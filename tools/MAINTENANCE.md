@@ -294,8 +294,68 @@ weighted topology masses, deduplicating overlapping cohorts. It preserves the
 separate-line diagnostic. These configured weights are not measured branching
 fractions; the single-photon candidate model does not resolve full cobalt
 cascades, coincidences or overlapping photons. All these source entries retain
-unpropagated position uncertainty and lack passive-material/ADC-selection
-calibration; their range profiles are not confidence intervals.
+their original ideal response by default; the explicit model extensions below
+are separate recorded choices. Their range profiles are not confidence intervals.
+
+For the canonical cryostat's incident unscattered component, pass
+`--source-response canonical-unscattered --passive-rates PASSIVE_RECEIPT` to the
+continuous single-line or cobalt entry. `gegi_passive_rates.py` initializes the
+existing Geant4 physics and exports exact-energy G4_Al/G4_AIR coefficients with
+zero primaries through `transport/gegi_passive_rates.cc`. Its CLI takes
+`--geometry GDML --macro INITIALIZATION_MACRO --output NEW_DIRECTORY` in the
+existing transport environment. `gegi_passive_source.py` uses the same six enclosure solids,
+air world and external-source screen as transport. The candidate density and
+topology normalizer receive the same transmission. Original grid points remain
+in the result, including those outside the declared source domain; a radial
+interior solution can still approach a world or enclosure boundary. Passive
+scattering and source capsules are not represented by the unscattered component.
+
+`--energy-selection RECIPE.json` applies a measured per-site minimum and/or
+total-energy window to that same likelihood. The JSON kind is
+`gegi_measured_two_site_energy_selection_v1`; `minimum_site_keV` is a finite
+number or null, `sum_window_keV` is `[lower, upper]` or null, and
+`quadrature_order` defaults to 64. Use the selection actually declared for the
+observations. `gegi_measured_energy_selection.py` integrates the existing two
+Gaussian energy observations over that domain for both absorption and escape
+normalizer branches. This accounts for the declared energy selection, not the
+detector's trigger, strip-topology or ADC-quality efficiency.
+
+Preparation's `--position-quadrature` carries two-vertex position covariance
+and discrete alternatives into the source numerator. The default
+`gegi_joint_position_measure.py` rule extracts the position marginal of a full
+joint position/energy/onset covariance, keeping measured energies fixed so the
+existing energy-response width is not counted twice. Full joint input remains
+available; explicit `full_joint_sensitivity` is an additional model assumption.
+Unknown covariance or positive unknown alternative mass remains unavailable;
+it is never replaced by zero covariance or normalized away. The positive
+cubature rule matches local first and second moments and retains inter-vertex
+correlations, but does not establish calibrated confidence intervals.
+
+### Native ADC-to-position development controls
+
+`gegi_blind_native.py prepare --output ROOT --center MATCHING_CENTER_BANK`
+declares the training lattice and separate off-grid controls; `collect --output
+ROOT` reuses the existing native worker and matching cached fields. Run native
+collection on the platform that owns those fields. `gegi_blind_position.py`
+provides `export`, `acquire`, `fit` and `score` stages with the same `--output`.
+The analysis stages use the existing NumPy/SciPy environment. All 34 electrode
+ADCs enter the fit; measured collectors select supported topology hypotheses,
+and positions, energies and common onset are fitted parameters. Acquisition
+writes truth separately, and only the scoring stage reads it.
+
+`gegi_blind_refine_native.py prepare --parent ROOT --output CHILD` adds missing
+depth nodes; `--fine-lateral` adds the denser transverse grid, and repeated
+`--prior` paths reuse completed refinements. It preserves earlier training,
+controls and failed fits. Export with `gegi_blind_position.py export-refinement
+--output ROOT --refinement CHILD`; fit with its `--direct-grid` and a distinct
+`--fit-name`. These are development controls with independently injected
+positions, not a photon-source localization data set. Repeated noise phases and
+combinations of the same native positions remain conditional controls.
+
+After freezing the bank and fitter, `gegi_blind_validation.py` provides
+`prepare`, `collect`, `acquire`, `fit` and `score` for a predeclared new set of
+off-grid controls. It binds the exact frozen algorithm and calibration, keeps
+truth separate, and includes unresolved observations in the reported census.
 
 `gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
 `support`; all modes take `--archive` and `--output`, and `support` also takes

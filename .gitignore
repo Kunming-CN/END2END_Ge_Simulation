@@ -159,6 +159,7 @@
 !simulation/test_readout_profiles.jl
 !transport/cs137.py
 !transport/cryostat_export.cc
+!transport/gegi_passive_rates.cc
 !transport/cryostat_nominal.json
 !transport/test_cs137.py
 

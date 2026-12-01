@@ -19,6 +19,7 @@ import gegi_empirical_measured_grid as response
 import gegi_first_compton_arrival as arrival
 import gegi_photon_continuation as photon
 import gegi_trial_curve_quadrature_repair as repair
+import gegi_joint_position_measure as position_measure
 import scenario_workflow as W
 
 
@@ -50,7 +51,7 @@ def selected_cohorts(selection, triggers):
     return groups
 
 
-def input_records(imaging, archive, selection, energies, crystal):
+def input_records(imaging, archive, selection, energies, crystal, *, position_quadrature=False):
     saved, lookup, archive_sha = scorer.saved_inputs(imaging, archive)
     groups = selected_cohorts(selection, lookup)
     requested = {i for g in groups.values() for i in g['selected_original_trigger_ids']}
@@ -62,6 +63,12 @@ def input_records(imaging, archive, selection, energies, crystal):
             pairs = scorer.pairing_inputs(saved, row, record)
             result.append(observed.measured_branches(dict(row, archive_record_sha256=record_sha,
                 archive_adc_sha256=adc, conditional_escape_pairings=pairs), energies, crystal))
+            if position_quadrature:
+                for prepared, fitted in zip(result[-1]['pairs'], pairs, strict=True):
+                    for key in ('position_covariance_mm2', 'position_alternatives', 'position_fit_status'):
+                        if key in fitted:
+                            prepared[key] = fitted[key]
+                    prepared['position_measure'] = position_measure.pair_measure(prepared)
             shape = [len(record['card'][axis+'_collecting_strips']) for axis in 'xy']
             uncertainties = []
             for pair in pairs:
@@ -74,6 +81,10 @@ def input_records(imaging, archive, selection, energies, crystal):
                 uncertainties.append(dict(pair_index=pair['pair_index'], covariance_mm2=covariance,
                     status='unknown' if covariance is None else 'retained_not_propagated',
                     coordinate_order=['site0_x','site0_y','site0_z','site1_x','site1_y','site1_z']))
+                if position_quadrature:
+                    compiled = result[-1]['pairs'][len(uncertainties)-1]['position_measure']
+                    uncertainties[-1].update(status='unknown' if compiled['unknown_mass'] else 'joint_moment_cubature',
+                        represented_mass=compiled['represented_mass'], unknown_mass=compiled['unknown_mass'])
             metadata.append(dict(original_trigger_id=tid, collecting_strip_topology=f'{shape[0]}x{shape[1]}',
                 position_uncertainty=uncertainties, modeled_topologies=['compton_photoelectric', 'compton_compton_escape'],
                 site_index_orders=[[0, 1], [1, 0]], order_prior='equal_diagnostic_split_of_original_pair_mass'))
@@ -104,7 +115,47 @@ def coefficient_inputs(paths, geometry, kernel, normal, grid):
     return rates, basis
 
 
-def geometry_index(triggers, crystal, sigma):
+def joint_order_geometry(measure, order, line, crystal, sigma):
+    """Compile a joint distribution for one photon order, retaining invalid mass."""
+    nodes, models = [], {}
+    normals, offsets = crystal
+    for node in measure['nodes']:
+        xyz = np.asarray(node['positions_mm'])
+        status = ('unsupported_site_count' if len(xyz) != 2 else
+                  'fitted_vertex_outside_crystal' if np.any(xyz@normals.T > offsets+1e-9) else
+                  'coincident_fitted_vertices' if np.array_equal(xyz[0], xyz[1]) else 'available_geometry')
+        item = dict(incident_keV=line, site_index_order=order, geometry_status=status,
+            position_node_weight=node['weight'], alternative_index=node['alternative_index'],
+            position_node_index=node['node_index'], onset_relative_to_trigger_ns=node['onset_relative_to_trigger_ns'],
+            uncertainty_scope=node['uncertainty_scope'], local_covariance_status=node['local_covariance_status'],
+            boundaries=node['boundaries'], covariance_scope=node['covariance_scope'],
+            optimizer_success=node['optimizer_success'], cells=node['cells'])
+        if status == 'available_geometry':
+            fst, snd = order
+            model = BANK.curve_identity(xyz[fst].tolist(), xyz[snd].tolist(), node['energies_keV'][snd], sigma)
+            key = W.digest(model)
+            models[key] = model
+            item.update(curve_key=key, measured_first_site_keV=node['energies_keV'][fst])
+        nodes.append(item)
+    return nodes, models
+
+
+def blind_geometry_index(fit, lines, crystal, sigma):
+    """Bridge actual ADC fits without relabeling observation IDs as transport IDs."""
+    measure = position_measure.joint_measure(fit['alternatives'], fit['status'])
+    summary = {k: v for k, v in measure.items() if k != 'nodes'}
+    rows, models = [], {}
+    for line in lines:
+        for order in ([0, 1], [1, 0]):
+            nodes, added = joint_order_geometry(measure, order, line, crystal, sigma)
+            rows.append(dict(observation_id=fit['observation_id'], incident_keV=line, site_index_order=order,
+                             position_measure=summary, position_nodes=nodes,
+                             geometry_status='joint_position_measure'))
+            models.update(added)
+    return rows, models
+
+
+def geometry_index(triggers, crystal, sigma, *, position_quadrature=False):
     rows, models = [], {}
     for tid, pair, order, line, status in BANK.trial.scoped_branches(dict(measured_triggers=triggers), crystal):
         row = dict(original_trigger_id=tid, pair_index=pair['pair_index'], site_index_order=order['site_index_order'],
@@ -114,10 +165,52 @@ def geometry_index(triggers, crystal, sigma):
             positions, measured = pair['fitted_vertices_mm'], pair['measured_site_energies_keV']
             model = BANK.curve_identity(positions[fst], positions[snd], measured[snd], sigma)
             key = W.digest(model)
-            models[key] = model
+            if not position_quadrature:
+                models[key] = model
             row.update(curve_key=key, measured_first_site_keV=measured[fst])
+        if position_quadrature:
+            measure = position_measure.pair_measure(pair)
+            row['position_measure'] = {k: v for k, v in measure.items() if k != 'nodes'}
+            nodes, added = joint_order_geometry(measure, order['site_index_order'], line['incident_line_keV'], crystal, sigma)
+            row['position_nodes'] = [dict(node, original_trigger_id=tid, pair_index=pair['pair_index']) for node in nodes]
+            models.update(added)
         rows.append(row)
     return rows, models
+
+
+def response_rows(data):
+    return [node for row in data.indexed['branch_rows'] for node in row.get('position_nodes', [row])]
+
+
+def evaluate_position_grid(data, point_indices):
+    """Integrate each original branch without changing pair/order identities or mass."""
+    rows = response_rows(data)
+    models = {key: curves[0]['model'] for key, curves in data.closed.items()}
+    expanded = SimpleNamespace(**vars(data))
+    expanded.indexed = dict(data.indexed, branch_rows=rows)
+    expanded.first_log = first_arrival_grid(rows, models, data.points, data.crystal, data.rates,
+                                            data.normalization['recipe']['line_energies_keV'],
+                                            source_model=getattr(data, 'source_model', None))
+    values = response.evaluate(expanded, point_indices)
+    arrays = {key: np.full((len(data.indexed['branch_rows']), len(point_indices)), np.nan) for key in values}
+    offset = 0
+    for index, row in enumerate(data.indexed['branch_rows']):
+        nodes = row['position_nodes']
+        take = slice(offset, offset+len(nodes))
+        offset += len(nodes)
+        measure = row['position_measure']
+        # Unknown covariance or out-of-domain nodes are unavailable, not a
+        # truncated/reweighted conditional distribution.
+        if measure['unknown_mass'] > 0. or not nodes or any(n['geometry_status'] != 'available_geometry' for n in nodes):
+            continue
+        weights = np.asarray([node['position_node_weight'] for node in nodes])
+        for key in response.FIELDS:
+            known = ~np.isnan(values[key][take]).any(axis=0)
+            arrays[key][index, known] = np.logaddexp.reduce(
+                values[key][take][:, known]+np.log(weights)[:, None], axis=0)
+        arrays['escape_unknown_atom_mass'][index] = np.sum(
+            weights[:, None]*values['escape_unknown_atom_mass'][take], axis=0)
+    return arrays
 
 
 def known_curves(paths, models, basis, extensions, calibration, normal_sha):
@@ -144,7 +237,7 @@ def known_curves(paths, models, basis, extensions, calibration, normal_sha):
             for key,model in models.items()}
 
 
-def first_arrival_grid(rows, models, points, crystal, rates, energies):
+def first_arrival_grid(rows, models, points, crystal, rates, energies, *, source_model=None):
     rate_at, _ = BANK.trial.rate_functions(rates)
     first_log = np.full((len(rows),len(points)), np.nan)
     cache = {}
@@ -156,7 +249,8 @@ def first_arrival_grid(rows, models, points, crystal, rates, energies):
         key = tuple(first), incident
         if key not in cache:
             rate = rate_at(incident)
-            values = [arrival.first_compton_arrival(crystal, p, first, rate)['log_first_compton_per_emitted_photon_mm3']
+            values = [arrival.first_compton_arrival(crystal, p, first, rate,
+                       source_model=source_model, incident_keV=incident)['log_first_compton_per_emitted_photon_mm3']
                       for p in points]
             cache[key] = np.asarray(values, dtype=float)
         first_log[i] = cache[key]
@@ -168,7 +262,7 @@ def required_escape_domains(data):
     limits = {}
     mass = data.kernel['native_metadata']['native_electron_rest_keV']
     lines = data.normalization['recipe']['line_energies_keV']
-    for i, branch in enumerate(data.indexed['branch_rows']):
+    for i, branch in enumerate(response_rows(data)):
         if branch['incident_keV'] not in lines or branch['geometry_status'] != 'available_geometry':
             continue
         key = branch['curve_key']
@@ -256,14 +350,20 @@ def run(args):
               'Use the same first- and second-scatter electron masses as the normalizer')
     unsupported = normal['recipe']['unsupported']
     requested = sorted(set(energies) | {r['incident_keV'] for r in unsupported})
+    quadrature = getattr(args, 'position_quadrature', False)
     triggers, groups, archive_sha, metadata, population = input_records(
-        args.imaging, args.archive, W.read(args.selection), requested, crystal)
-    rows, models = geometry_index(triggers, crystal, plan['sigma_second_keV'])
+        args.imaging, args.archive, W.read(args.selection), requested, crystal, position_quadrature=quadrature)
+    rows, models = geometry_index(triggers, crystal, plan['sigma_second_keV'], position_quadrature=quadrature)
     index = dict(kind='gegi_prepared_empirical_measured_index_v1', basis=basis, branch_rows=rows,
                  measured_triggers=triggers, measured_cohorts=groups, trial_grid=plan['trial_grid'], source_region_codes=REGIONS,
                  candidate_inputs=metadata, population=population,
                  measurement_sigmas_keV=dict(first=plan['sigma_first_keV'], second=plan['sigma_second_keV']),
                  position_response='Point estimates; retained covariance is not yet propagated. Missing covariance is unknown.')
+    if quadrature:
+        index.update(position_quadrature=True, position_response=
+            'Positive joint moment cubature with declared discrete mode weights. Unknown mass is retained; '
+            'default position marginal holds fitted energy/onset fixed and retains full joint covariance for future '
+            'common measurement modeling. Conditional local response, not ADC selection or calibrated intervals.')
     points, region, _ = scorer.normalization_grid(normal, index)
     normals, offsets = crystal
     margin = np.min(offsets-points@normals.T, axis=1)
@@ -274,13 +374,14 @@ def run(args):
                        rates=sorted(W.sha(p) for p in args.rate_table))
     closed = known_curves(args.escape_bank, models, basis, normal['recipe']['rate_extensions'],
                           calibration, W.sha(args.normalization))
-    first = first_arrival_grid(rows, models, points, crystal, rates, energies)
+    first = None if quadrature else first_arrival_grid(rows, models, points, crystal, rates, energies)
     data = SimpleNamespace(indexed=index, first_log=first, points=points, region=region, kernel=kernel, crystal=crystal,
                            rates=rates, closed=closed, sigma_first=plan['sigma_first_keV'], normalization=normal,
-                           normalization_sha256=W.sha(args.normalization))
+                           normalization_sha256=W.sha(args.normalization), full_angular_support=quadrature)
     escape_path = getattr(args, 'build_escape_bank', None) or args.output.with_name(args.output.stem+'-escape.sqlite')
     built_bank = complete_escape_bank(data, escape_path, calibration)
-    arrays = response.evaluate(data, np.arange(len(points)))
+    arrays = (evaluate_position_grid(data, np.arange(len(points))) if quadrature else
+              response.evaluate(data, np.arange(len(points))))
     with dataset.open('xb') as stream:
         np.savez_compressed(stream, **arrays)
     response.write(index_path, index)
@@ -296,6 +397,8 @@ def run(args):
                   finite_absorption_states=int(np.count_nonzero(np.isfinite(arrays[response.FIELDS[0]]))),
                   finite_escape_states=int(np.count_nonzero(np.isfinite(arrays[response.FIELDS[1]]))),
                   elapsed_seconds=time.perf_counter()-started, source_sha256=W.sha(__file__))
+    if quadrature:
+        result['position_measure_source_sha256'] = W.sha(position_measure.__file__)
     response.write(args.output, result)
     return result
 
@@ -307,6 +410,8 @@ if __name__ == '__main__':
     p.add_argument('--rate-table', type=Path, required=True, action='append')
     p.add_argument('--escape-bank', type=Path, action='append', default=[])
     p.add_argument('--build-escape-bank', type=Path, help='Optional resumable bank for missing measured geometries')
+    p.add_argument('--position-quadrature', action='store_true',
+                   help='Propagate supplied joint covariance/modes; missing covariance remains unavailable')
     result = run(p.parse_args())
     print(dict(triggers=len(result['original_trigger_ids']), uncovered_states=result['uncovered_escape_states']),
           flush=True)

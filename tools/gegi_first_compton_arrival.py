@@ -47,7 +47,7 @@ def incoming_ge_path(crystal, source_mm, first_mm):
                 ge_path_start_mm=start.tolist(), ge_path_to_first_mm=length)
 
 
-def first_compton_arrival(crystal, source_mm, first_mm, rates):
+def first_compton_arrival(crystal, source_mm, first_mm, rates, *, source_model=None, incident_keV=None):
     """Return ln of the first-Compton density in mm^-3 per emitted photon.
 
     `rates` holds Ge inverse-mm coefficients at the selected incident energy.
@@ -62,12 +62,19 @@ def first_compton_arrival(crystal, source_mm, first_mm, rates):
                   log_first_compton_per_emitted_photon_mm3=None)
     if status != 'ge_path_computed':
         return result
+    if source_model is not None and not source_model.admissible(source_mm):
+        return dict(result,density_status='source_outside_canonical_domain')
     spreading = -math.log(4*math.pi)-2*math.log(path['source_to_vertex_mm'])
     result['log_isotropic_spreading_per_mm2'] = spreading
     if rates is None:
         return dict(result, density_status='incident_coefficients_unavailable')
     depth = rates.total_per_mm*path['ge_path_to_first_mm']
     log_density = (spreading-depth+math.log(rates.compton_per_mm)) if rates.compton_per_mm else None
+    if source_model is not None:
+        passive = float(source_model.log_transmission(source_mm,first_mm,incident_keV))
+        result.update(passive_log_transmission=passive, passive_unscattered_transmission=math.exp(passive))
+        if log_density is not None:
+            log_density += passive
     return dict(result, density_status='computed' if log_density is not None else 'zero_first_compton_rate',
                 ge_no_interaction_survival=math.exp(-depth), ge_optical_depth=depth,
                 total_rate_per_mm=rates.total_per_mm, integrated_compton_rate_per_mm=rates.compton_per_mm,
