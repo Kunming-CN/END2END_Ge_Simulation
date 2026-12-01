@@ -55,7 +55,11 @@ def solve_case(parameters,cells,observed,response,bounds,config,on_iteration=lam
             row.update(parameters_after=point.tolist(),native_chi2_after=initial_chi2,
                        scaled_gradient_inf_after=gradient,stop_reason=reason)
             history.append(row);on_iteration(history);break
-        point=np.asarray(result['parameters']);after,j_after=F.linearize(point,cells,observed,response)
+        point=np.asarray(result['parameters'])
+        row.update(parameters_after=point.tolist(),native_chi2_after=result['native_objective_chi2'],gradient_pending=True)
+        on_iteration([*history,row])
+        after,j_after=F.linearize(point,cells,observed,response)
+        row.pop('gradient_pending',None)
         chi2=float(after@after);gradient_after=float(np.max(np.abs((j_after*scales).T@after)))
         delta=point-before;relative=(initial_chi2-chi2)/max(1.,initial_chi2);scaled_step=float(np.linalg.norm(delta/scales))
         row.update(parameters_after=point.tolist(),native_chi2_after=chi2,
@@ -127,6 +131,75 @@ def prepare(output,control_prefix,candidate_prefix,config):
     return {'cases':[row['case_id'] for row in cases],'config':config,'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
 
 
+def prepare_saved(output,source,center,config):
+    """Expand every retained initial alternative, without using injected positions."""
+    checked_config(config);output,source,center=map(lambda p:Path(p).resolve(),(output,source,center))
+    W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
+        (not output.exists() or not any(output.iterdir())),'Use a new project-local native validation root.')
+    observations=F.read_gzip(source/'observations.json.gz');initial=F.read_gzip(source/'frozen-blind-fits.json.gz')
+    adc_receipt=W.read(source/'adc-complete.json')
+    for ref in ('observations.json.gz','adc-windows.npz'):
+        W.require(W.sha(source/ref)==adc_receipt['artifacts'][ref]==initial['input_sha256'][ref],
+                  'Saved validation ADC identity changed.')
+    with np.load(center,allow_pickle=False) as archive:manifest=json.loads(archive['manifest_utf8'].tobytes())
+    direct=W.ROOT/initial['direct_grid']['ref']
+    W.require(W.sha(direct)==initial['direct_grid']['sha256'],'Frozen initial direct calibration changed.')
+    with np.load(direct,allow_pickle=False) as archive:bank=json.loads(archive['manifest_utf8'].tobytes())
+    W.require(bank['center_sha256']==W.sha(center) and observations['native_response_identity']==manifest['native_response_identity']==bank['native_response_identity'],
+              'Validation ADCs and calibration native identity differ.')
+    geometry={row['id']:row for row in manifest['channels']};pitch=geometry[2]['strip_center_mm']-geometry[1]['strip_center_mm']
+    observed={r['observation_id']:r for r in observations['observations']};rows=initial['fits'];ids=[r['observation_id'] for r in rows]
+    W.require(len(ids)==len(set(ids))==adc_receipt['requested'] and set(ids)==set(observed),'Saved observation/mode census differs.')
+    cases=[];initial_census=[]
+    for row in rows:
+        oid=row['observation_id'];obs=observed[oid]
+        W.require(obs['status']=='measured' and row['alternatives'],'Every saved observation must retain its measured ADC and initial alternatives.')
+        emax=max(50.,sum(r['slow_energy_keV'] for r in obs['measured_collectors'])*1.5)
+        for index,alternative in enumerate(row['alternatives']):
+            cells=alternative['cells'];n=len(cells)
+            W.require(n in (1,2),'The frozen fit scope is single/two distinct cells.')
+            point=[v for xyz,energy in zip(alternative['positions_mm'],alternative['energies_keV'],strict=True) for v in (*xyz,energy)]
+            point.append(alternative['onset_relative_to_trigger_ns']);lo=[];hi=[]
+            for cell in cells:
+                x,y=(geometry[cid]['strip_center_mm'] for cid in cell)
+                lo.extend((x-.4*pitch,y-.4*pitch,-5.,.01));hi.extend((x+.4*pitch,y+.4*pitch,5.,emax))
+            lo.append(-40.);hi.append(20.)
+            W.require(np.all(np.asarray(point)>lo) and np.all(np.asarray(point)<hi),'Preserve initial modes; an initial point is outside the frozen bounds.')
+            case={'case_id':f'validation-{oid:02d}-mode-{index:02d}','observation_id':oid,'original_trigger_id':None,
+                'original_status':row['status'],'initial_mode_index':index,'initial_alternative':alternative,
+                'cells':cells,'parameters':point,'bounds':[lo,hi],
+                'parameter_order':[f'{axis}{i+1}_{unit}' for i in range(n) for axis,unit in
+                    (('x','mm'),('y','mm'),('z','mm'),('energy','keV'))]+['onset_ns'],
+                'source_adc':{'ref':(source/'adc-windows.npz').relative_to(W.ROOT).as_posix(),'sha256':W.sha(source/'adc-windows.npz')},
+                'source_input_binding':{},'source_adc_window_volts_sha256':None,'source_archive_adc_sha256':None,
+                'mode_cluster_scales':[v for _ in cells for v in (.4*pitch,.4*pitch,5.,max(20.,emax/3.))]+[20.]}
+            cases.append(case)
+        initial_census.append({'observation_id':oid,'original_status':row['status'],'initial_mode_count':len(row['alternatives'])})
+    canonical=source/'direct-native-fits.json.gz';seal=source/'direct-native-fits-COMPLETE.json'
+    W.require(not canonical.exists() and not seal.exists(),'Preserve any previously sealed canonical native validation.')
+    bindings={}
+    for path in (source/'observations.json.gz',source/'adc-windows.npz',source/'adc-complete.json',source/'frozen-blind-fits.json.gz',center,direct):
+        bindings[path.relative_to(W.ROOT).as_posix()]=W.sha(path)
+    for case in cases:case['source_input_binding']={Path(ref).name:{'ref':ref,'sha256':h} for ref,h in bindings.items()}
+    output.mkdir(parents=True,exist_ok=True)
+    request=F.native.mixed.native_request(output,1,response_mode='native_signals_only_v1',
+        event_id_policy=F.native.mixed.STREAMING_EVENT_ID_POLICY,drift_cap_ns=1000.,corrected_native=True)
+    refs=('gegi_native_local_fit.py','gegi_native_forward_refinement.py','gegi_blind_native.py',
+          'gegi_native_center_calibration.py','gegi_pulse_stream.py','gegi_digital_readout.py')
+    plan={'kind':KIND,'cases':cases,'config':config,'native_response_identity':manifest['native_response_identity'],
+        'input_binding':bindings,'source_sha256':{ref:W.sha(Path(__file__).with_name(ref)) for ref in refs},
+        'native_request_sha256':W.sha(request),'main_position_difference_step_mm':.02,'sensitivity_case_id':None,
+        'reuse_prefix_sources':[],'source_observation_count':len(rows),'source_initial_mode_count':len(cases),
+        'initial_mode_census':initial_census,'manifest_source':source.relative_to(W.ROOT).as_posix(),
+        'canonical_fits_ref':canonical.relative_to(W.ROOT).as_posix(),'canonical_seal_ref':seal.relative_to(W.ROOT).as_posix(),
+        'noise_model':{'sigma_V':F.SIGMA_V,'pre_ADC_noise_rms_V':F.digital._PROFILE['optional_noise_rms_V'],
+                      'ADC_lsb_V':F.digital._LSB_V,'p_min':1e-6,'free_decay_nuisance_parameters':34},
+        'scope':'Every original ADC and initial mode; no compatible-status filter, truth, injected-position native store, new transport or training grid. Only local native forward queries.'}
+    F.native.mixed.candidates.write_new(output/'plan.json',plan)
+    return {'observations':len(rows),'initial_modes':len(cases),'site_modes':sum(len(c['cells']) for c in cases),
+        'config':config,'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
+
+
 def checked(output):
     output=Path(output).resolve();plan=W.read(output/'plan.json');request=W.read(output/'native-request.json')
     W.require(plan['kind']==KIND and W.sha(output/'native-request.json')==plan['native_request_sha256'] and
@@ -162,15 +235,16 @@ class ReuseResponses:
             self.hits[(self.active_case,key)]+=1;time_ns=F.SAMPLE_NS-float(onset);voltage=np.zeros((34,len(time_ns)))
             active=time_ns>=0;voltage[:,active]=F.pulse._sample_pulse(self.old[key]['pulse'],time_ns[active])/F.native.ENERGY_KEV
             return voltage
-        before=len(self.fresh.records);value=self.fresh(position,cell,onset)
-        if len(self.fresh.records)>before:self.new_assignments.append({'case_id':self.active_case,'new_event_id':self.fresh.records[-1]['event_id']})
-        return value
+        before=len(self.fresh.records)
+        try:return self.fresh(position,cell,onset)
+        finally:
+            if len(self.fresh.records)>before:self.new_assignments.append({'case_id':self.active_case,'new_event_id':self.fresh.records[-1]['event_id']})
 
     def receipt(self):
         return {'old_sources':self.source_census,'old_unique_nodes_loaded':len(self.old),
             'reused_old_unique_nodes':len({key for _,key in self.hits}),
             'old_hits':[{'case_id':name,'calls':count,**{k:v for k,v in self.old[key].items() if k!='pulse'}} for (name,key),count in self.hits.items()],
-            'new_assignments':self.new_assignments,'new_group_count':len(self.fresh.cache)}
+            'new_assignments':self.new_assignments,'new_group_count':len(self.fresh.records)}
 
 
 def run(output):
@@ -192,36 +266,53 @@ def run(output):
                 all(ready['source_code_sha256'].get(k)==v for k,v in actual['source_sha256'].items()),'Local-fit worker native identity differs from original ADCs.')
             W.write(output/'native-ready.json',ready);path=output/'native.sqlite'
             store=F.storage.Store(path,{'plan_sha256':W.sha(output/'plan.json')},create=not path.exists())
-            fresh=F.NativeResponse(worker,store,ready['channels'],output,monitor);response=ReuseResponses(plan['cases'],fresh)
+            fresh=F.NativeResponse(worker,store,ready['channels'],output,monitor)
+            response=ReuseResponses(plan.get('reuse_prefix_sources',plan['cases']),fresh)
             arrays={}
             for case in plan['cases']:
-                name=case['case_id'];response.active_case=name;start_id=len(fresh.cache)
+                name=case['case_id'];response.active_case=name;start_id=len(fresh.records)
                 with np.load(W.ROOT/case['source_adc']['ref'],allow_pickle=False) as windows:
                     observed=windows[str(case['observation_id'])]*F.digital._LSB_V
-                def checkpoint(history):W.write(output/'iterations.json',{'completed_cases':states,'active_case_id':name,'active_iterations':history})
-                result,residual,jacobian=solve_case(case['parameters'],case['cells'],observed,response,case['bounds'],plan['config'],checkpoint)
+                active_history=[]
+                def checkpoint(history):
+                    active_history[:]=history
+                    W.write(output/'iterations.json',{'completed_cases':states,'active_case_id':name,'active_iterations':history})
+                try:
+                    result,residual,jacobian=solve_case(case['parameters'],case['cells'],observed,response,case['bounds'],plan['config'],checkpoint)
+                except F.NativePointUnavailable as error:
+                    last=active_history[-1]['parameters_after'] if active_history else case['parameters']
+                    result={'parameters':last,'optimization_status':'stopped_native_unavailable',
+                        'stop_reason':'known_native_point_unavailable','iterations':list(active_history),
+                        'attempted_steps':len(active_history),'accepted_steps':sum(r['accepted'] for r in active_history),
+                        'native_objective_chi2':None,'native_weighted_residual_rms':None,'final_scaled_gradient_inf':None,
+                        'native_failure':error.record,'failed_prefix_context':getattr(error,'prefix_context',None)}
+                    residual=jacobian=None
                 result.update(case_id=name,observation_id=case['observation_id'],original_status=case['original_status'],
-                    original_trigger_id=case['observation_id'] if name=='trigger4' else None,
+                    original_trigger_id=case.get('original_trigger_id',case['observation_id'] if name=='trigger4' else None),
                     source_adc_identity={'file_binding':case['source_adc'],'voltage_window_sha256':F.storage.sha(np.asarray(observed,dtype='<f8',order='C')),
                                          'archive_adc_sha256':case['source_archive_adc_sha256'],'input_binding':case['source_input_binding']},
-                    cells=case['cells'],parameter_order=case['parameter_order'],new_evaluation_ids=[start_id,len(fresh.cache)])
+                    cells=case['cells'],parameter_order=case['parameter_order'],new_evaluation_ids=[start_id,len(fresh.records)])
+                for key in ('initial_mode_index','initial_alternative','mode_cluster_scales'):
+                    if key in case:result[key]=case[key]
                 states.append(result)
-                arrays[name+'_residual']=residual;arrays[name+'_jacobian']=jacobian
-                arrays[name+'_prediction_V']=F.predict(result['parameters'],case['cells'],response)
-                if name==plan['sensitivity_case_id']:
-                    before=len(fresh.cache);half_r,half_j=F.linearize(result['parameters'],case['cells'],observed,response,position_step_mm=.01)
+                if residual is not None:
+                    arrays[name+'_residual']=residual;arrays[name+'_jacobian']=jacobian
+                    arrays[name+'_prediction_V']=F.predict(result['parameters'],case['cells'],response)
+                if residual is not None and name==plan['sensitivity_case_id']:
+                    before=len(fresh.records);half_r,half_j=F.linearize(result['parameters'],case['cells'],observed,response,position_step_mm=.01)
                     W.require(np.array_equal(half_r,residual),'Sensitivity check changed the final model response or ADC residual.')
-                    arrays[name+'_jacobian_half']=half_j;result['sensitivity_new_evaluation_ids']=[before,len(fresh.cache)]
+                    arrays[name+'_jacobian_half']=half_j;result['sensitivity_new_evaluation_ids']=[before,len(fresh.records)]
                 W.write(output/'iterations.json',{'completed_cases':states,'active_case_id':None,'active_iterations':[]})
-            expected=[(i,0) for i in range(len(fresh.cache))]
-            W.require(list(store.keys())==expected and [r['event_id'] for r in fresh.records]==list(range(len(fresh.cache))) and
-                [r['new_event_id'] for r in response.new_assignments]==list(range(len(fresh.cache))), 'New native group/mapping census changed.')
+            expected=[(i,0) for i in range(len(fresh.records))]
+            W.require(list(store.keys())==expected and [r['event_id'] for r in fresh.records]==list(range(len(fresh.records))) and
+                [r['new_event_id'] for r in response.new_assignments]==list(range(len(fresh.records))), 'New native group/mapping census changed.')
             W.write(output/'reuse-census.json',response.receipt())
             with (output/'final-direct-arrays.npz').open('xb') as stream:np.savez_compressed(stream,**arrays)
             if store.db.execute('SELECT 1 FROM completion').fetchone() is None:store.seal({'plan_sha256':W.sha(output/'plan.json'),'new_group_keys':expected})
             store.close();store=None
         result={'kind':KIND,'status':'native_steps_completed_response_check_pending','plan_sha256':W.sha(output/'plan.json'),
-            'cases':states,'new_native_groups':len(fresh.cache),'newly_executed_native_groups':fresh.new_groups,
+            'cases':states,'new_native_groups':len(fresh.records),'newly_executed_native_groups':fresh.new_groups,
+            'unavailable_native_points':len(fresh.unavailable),
             'worker_load_seconds':load_seconds,'elapsed_seconds':time.perf_counter()-begun,
             'artifacts':{ref:W.sha(output/ref) for ref in ('native.sqlite','native-ready.json','forward-progress.json','iterations.json','reuse-census.json','final-direct-arrays.npz')}}
         F.native.mixed.candidates.write_new(output/'RUN_COMPLETE.json',result);return result
@@ -239,11 +330,18 @@ def finalize(output):
     W.require(run_result['plan_sha256']==W.sha(output/'plan.json') and
               all(W.sha(output/ref)==h for ref,h in run_result['artifacts'].items()),'Final direct response or native artifacts changed.')
     if (output/'COMPLETE.json').exists():
-        prior=W.read(output/'COMPLETE.json');W.require(W.sha(output/'native-local-fits.json.gz')==prior['fits_sha256'],'Final local-fit receipt changed.');return prior
+        prior=W.read(output/'COMPLETE.json')
+        path=W.ROOT/prior['fits_ref'] if 'fits_ref' in prior else output/'native-local-fits.json.gz'
+        W.require(W.sha(path)==prior['fits_sha256'],'Final local-fit receipt changed.');return prior
     fits=[];sensitivity=None
     with np.load(output/'final-direct-arrays.npz',allow_pickle=False) as arrays:
         for case,result in zip(plan['cases'],run_result['cases'],strict=True):
             name=case['case_id'];W.require(name==result['case_id'],'Case identity changed.')
+            if result['optimization_status']=='stopped_native_unavailable':
+                fits.append({**result,'kind':KIND,'status':'unknown_native_response','current_response_status':'unavailable_native',
+                    'point_estimate_status':'unavailable_direct_response','alternatives':[],
+                    'uncertainty_calibration_status':'unavailable_native_response'})
+                continue
             point=np.asarray(result['parameters']);n=len(case['cells']);residual=arrays[name+'_residual'];jac=arrays[name+'_jacobian']
             scales=scales_for(case['cells']);cov=covariance(jac,scales);dof=len(residual)-34-len(point)
             p=float(chi2.sf(float(residual@residual),dof));compatible=p>=plan['noise_model']['p_min']
@@ -279,6 +377,8 @@ def finalize(output):
                     'standard_deviation_half':None if half_cov['matrix'] is None else half_cov['standard_deviation'].tolist(),
                     'standard_deviation_relative_change':None if matrix is None or half_cov['matrix'] is None else (half_cov['standard_deviation']/cov['standard_deviation']-1).tolist(),
                     'parameter_order':case['parameter_order'],'scope':'One final trigger4 point only; derivative/covariance sensitivity, not a second optimization or a convergence pass gate.'}
+    if plan.get('manifest_source'):
+        return seal_saved_modes(output,plan,run_result,fits,chi2)
     result={'kind':KIND,'fits':fits,'config':plan['config'],'sensitivity':sensitivity,
         'plan_sha256':W.sha(output/'plan.json'),'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),
         'scope':'Original status, numerical stopping, final response consistency and conditional covariance are distinct. Fitted denotes a retained response-consistent local estimate, not global uniqueness or calibrated confidence.'}
@@ -295,13 +395,111 @@ def finalize(output):
     F.native.mixed.candidates.write_new(output/'COMPLETE.json',receipt);return receipt
 
 
+def merge_observation_modes(modes,cutoff):
+    """Exactly the initial fitter's same-cell/order, normalized <1e-3 rule."""
+    evaluated=[row for row in modes if row['alternatives']];unavailable=[row['initial_mode_index'] for row in modes if not row['alternatives']]
+    first=modes[0]
+    base={'observation_id':first['observation_id'],'original_trigger_id':None,'original_status':first['original_status'],
+        'source_adc_identity':first['source_adc_identity'],'initial_alternatives':[r['initial_alternative'] for r in modes],
+        'initial_mode_count':len(modes),'unavailable_initial_mode_indices':unavailable,
+        'mode_coverage_status':'incomplete_native_support' if unavailable else 'all_initial_modes_evaluated',
+        'mode_outcomes':[{'initial_mode_index':r['initial_mode_index'],'status':r['status'],
+            'optimization_status':r['optimization_status'],'stop_reason':r['stop_reason'],
+            'objective_chi2':r['alternatives'][0]['objective_chi2'] if r['alternatives'] else None,
+            'completion_sha256':F.storage.sha(F.storage.encoded(r))} for r in modes]}
+    if not evaluated:
+        return {**base,'status':'unknown_native_response','current_response_status':'unavailable_native',
+            'point_estimate_status':'unavailable_direct_response','optimization_status':'all_modes_native_unavailable',
+            'alternatives':[],'mode_clusters':[]}
+    evaluated=sorted(evaluated,key=lambda row:row['alternatives'][0]['objective_chi2']);clusters=[]
+    for row in evaluated:
+        alt=row['alternatives'][0];point=np.asarray(alt['parameters']);scales=np.asarray(row['mode_cluster_scales'])
+        duplicate=next((group for group in clusters if group['representative']['cells']==alt['cells'] and
+            np.linalg.norm((point-np.asarray(group['representative']['parameters']))/scales)<1e-3),None)
+        if duplicate is None:clusters.append({'representative':alt,'representative_row':row,'initial_mode_indices':[row['initial_mode_index']]})
+        else:duplicate['initial_mode_indices'].append(row['initial_mode_index'])
+    best=clusters[0]['representative'];selected=[c for c in clusters if c['representative']['objective_chi2']-best['objective_chi2']<=cutoff]
+    weights=np.exp(-.5*np.asarray([c['representative']['objective_chi2']-best['objective_chi2'] for c in selected]));weights/=weights.sum()
+    alternatives=[]
+    for group,weight in zip(selected,weights,strict=True):
+        alternatives.append({**group['representative'],'weight':float(weight),'merged_initial_mode_indices':group['initial_mode_indices']})
+    compatible=best['model_compatible'];status=('unknown_incomplete_support' if unavailable else
+        'unknown_model_incompatible' if not compatible else 'ambiguous' if len(selected)>1 or best['joint_covariance'] is None else 'fitted')
+    return {**base,'status':status,'current_response_status':'nominal_noise_consistent' if compatible else 'nominal_noise_inconsistent',
+        'point_estimate_status':'available_local_estimate' if compatible else 'model_limited_local_estimate',
+        'parameters':best['parameters'],'optimization_status':clusters[0]['representative_row']['optimization_status'],
+        'stop_reason':clusters[0]['representative_row']['stop_reason'],'alternatives':alternatives,
+        'mode_clusters':[{'representative_initial_mode_index':c['representative_row']['initial_mode_index'],
+            'initial_mode_indices':c['initial_mode_indices'],'objective_chi2':c['representative']['objective_chi2'],
+            'retained':c in selected} for c in clusters],
+        'mode_weight_scope':'Relative native waveform likelihood conditional on evaluated retained modes; unavailable native support remains unknown and is not assigned zero mass.',
+        'uncertainty_calibration_status':'conditional_final_direct_jacobian_pending_saved_truth_scoring',
+        'mode_scope':'Only the complete initial mode list was refined; global uniqueness and alternative topologies outside that list were not tested.'}
+
+
+def _write_new_gzip(path,value):
+    if path.exists():
+        W.require(F.storage.encoded(F.read_gzip(path))==F.storage.encoded(value),'Existing finalization output differs; preserve it.')
+        return
+    with gzip.open(path,'xt',encoding='utf-8') as stream:json.dump(value,stream,allow_nan=False,separators=(',',':'))
+
+
+def seal_saved_modes(output,plan,run_result,modes,chi2):
+    expected=[(c['observation_id'],c['initial_mode_index']) for c in plan['cases']]
+    actual=[(r['observation_id'],r['initial_mode_index']) for r in modes]
+    W.require(actual==expected and len(actual)==len(set(actual))==plan['source_initial_mode_count'],
+              'Do not seal partial or duplicate initial-mode processing.')
+    mode_path=output/'mode-local-fits.json.gz'
+    mode_payload={'kind':KIND,'fits':modes,'config':plan['config'],'plan_sha256':W.sha(output/'plan.json'),
+        'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),'scope':'All initial modes, including unavailable results, without truth access.'}
+    _write_new_gzip(mode_path,mode_payload)
+    aggregated=[]
+    for source in plan['initial_mode_census']:
+        rows=[r for r in modes if r['observation_id']==source['observation_id']]
+        W.require(len(rows)==source['initial_mode_count'],'An original observation lost an initial alternative.')
+        dimensions=len(rows[0]['parameters']);aggregated.append(merge_observation_modes(rows,float(chi2.ppf(.95,dimensions))))
+    source=W.ROOT/plan['manifest_source'];canonical=W.ROOT/plan['canonical_fits_ref'];seal_path=W.ROOT/plan['canonical_seal_ref']
+    payload={'kind':'gegi_direct_native_saved_validation_v1','fits':aggregated,'config':plan['config'],
+        'status_counts':dict(Counter(r['status'] for r in aggregated)),
+        'initial_modes':len(modes),'input_sha256':{ref:W.sha(source/ref) for ref in ('observations.json.gz','adc-windows.npz','frozen-blind-fits.json.gz')},
+        'mode_results':{'ref':mode_path.relative_to(W.ROOT).as_posix(),'sha256':W.sha(mode_path)},
+        'native_run':{'ref':(output/'RUN_COMPLETE.json').relative_to(W.ROOT).as_posix(),'sha256':W.sha(output/'RUN_COMPLETE.json')},
+        'source_sha256':plan['source_sha256'],'scope':'Every original ADC and all initial modes retained. This file was sealed before truth scoring; repeated phases are not independent physical positions.'}
+    _write_new_gzip(canonical,payload)
+    unavailable=sum(not row['alternatives'] for row in modes)
+    seal={'kind':'gegi_direct_native_validation_seal_v1','status':'sealed_all_initial_modes_processed',
+        'expected_observation_ids':[r['observation_id'] for r in plan['initial_mode_census']],
+        'expected_initial_modes':len(expected),'completed_modes':len(modes),'aggregated_rows':len(aggregated),
+        'unavailable_mode_count':unavailable,'fits_sha256':W.sha(canonical),
+        'input_binding':{ref:{'ref':(source/ref).relative_to(W.ROOT).as_posix(),'sha256':W.sha(source/ref)}
+                         for ref in ('observations.json.gz','adc-windows.npz','frozen-blind-fits.json.gz')},
+        'mode_results':payload['mode_results'],'mode_census':[{'observation_id':r['observation_id'],
+            'initial_mode_index':r['initial_mode_index'],'completion_status':r['status'],
+            'completion_sha256':F.storage.sha(F.storage.encoded(r))} for r in modes],
+        'producer_sha256':{('tools/'+ref):h for ref,h in plan['source_sha256'].items()},'native_run':payload['native_run'],
+        'scope':'Processing completion includes explicit unavailable modes and does not claim that every observation was reconstructed.'}
+    if seal_path.exists():W.require(F.storage.encoded(W.read(seal_path))==F.storage.encoded(seal),'Existing validation seal changed.')
+    else:F.native.mixed.candidates.write_new(seal_path,seal)
+    receipt={'kind':KIND,'status':'all_initial_modes_processed','observations':len(aggregated),'initial_modes':len(modes),
+        'unavailable_mode_count':unavailable,'state_counts':dict(Counter(r['status'] for r in aggregated)),
+        'mode_state_counts':dict(Counter(r['status'] for r in modes)),
+        'optimization_state_counts':dict(Counter(r['optimization_status'] for r in modes)),
+        'fits_ref':canonical.relative_to(W.ROOT).as_posix(),'fits_sha256':W.sha(canonical),
+        'seal_ref':seal_path.relative_to(W.ROOT).as_posix(),'seal_sha256':W.sha(seal_path),
+        'mode_results':payload['mode_results'],'native_run':payload['native_run'],'new_native_groups':run_result['new_native_groups'],
+        'native_run_elapsed_seconds':run_result['elapsed_seconds'],'worker_load_seconds':run_result['worker_load_seconds'],
+        'plan_sha256':W.sha(output/'plan.json')}
+    F.native.mixed.candidates.write_new(output/'COMPLETE.json',receipt);return receipt
+
+
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('stage',choices=('prepare','run','finalize'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('stage',choices=('prepare','prepare-saved','run','finalize'))
     parser.add_argument('--output',type=Path,required=True);parser.add_argument('--control-prefix',type=Path);parser.add_argument('--candidate-prefix',type=Path)
+    parser.add_argument('--source',type=Path);parser.add_argument('--center-calibration',type=Path)
     parser.add_argument('--max-steps',type=int,default=3);parser.add_argument('--scaled-gradient-inf-tol',type=float,default=1e-3)
     parser.add_argument('--relative-chi2-tol',type=float,default=1e-6);parser.add_argument('--scaled-step-tol',type=float,default=1e-3);args=parser.parse_args()
     config={key:getattr(args,key) for key in DEFAULT_CONFIG}
-    result=prepare(args.output,args.control_prefix,args.candidate_prefix,config) if args.stage=='prepare' else run(args.output) if args.stage=='run' else finalize(args.output)
+    result=prepare(args.output,args.control_prefix,args.candidate_prefix,config) if args.stage=='prepare' else prepare_saved(args.output,args.source,args.center_calibration,config) if args.stage=='prepare-saved' else run(args.output) if args.stage=='run' else finalize(args.output)
     print(json.dumps({k:v for k,v in result.items() if k!='cases'}|{'cases':result.get('cases') if args.stage!='run' else
         [{k:r[k] for k in ('case_id','optimization_status','stop_reason','native_weighted_residual_rms')} for r in result['cases']]},allow_nan=False))
 

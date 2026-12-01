@@ -389,6 +389,22 @@ direct Jacobian's conditional covariance for the existing position-response
 interface. The recorded 0.02/0.01 mm derivative comparison is a sensitivity
 measurement, not an independent interval-coverage validation.
 
+For the retained off-grid validation observations, use the same entry's
+`prepare-saved --output ROOT --source SAVED_VALIDATION --center-calibration
+CENTER_BANK --max-steps N`, then `run` and `finalize`. The original measured
+ADCs and every initial mode drive local queries; original injected positions
+are not fit inputs. Finalization saves every mode plus `direct-native-fits.json.gz`
+and its completion receipt beside the original saved observations, without
+replacing them. Known unavailable native points retain their query IDs and
+leave the observation's missing mode support explicit.
+
+Only after finalization, `gegi_native_validation_score.py --source
+SAVED_VALIDATION` checks the completed observation/mode identities and reuses
+the existing score-only functions. It compares statuses, position errors and
+conditional covariance containment on the same saved inputs. Repeated ADC
+phases and reuse of a previously diagnosed validation set do not constitute
+new independent physical positions or a newly held-out accuracy measurement.
+
 `gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
 `support`; all modes take `--archive` and `--output`, and `support` also takes
 `--probe`. `capture` uses the native runtime pinned by its archive; `assemble` and `support`

@@ -85,7 +85,11 @@ def local_prefix(parameters,cells,observed,site_response,bounds):
         trial=point+fraction*step
         if np.any(trial<=lo) or np.any(trial>=hi):
             result['trials'].append({'fraction':fraction,'status':'outside_declared_support'});continue
-        remainder=(project_tail(predict(trial,cells,site_response)-observed)/SIGMA_V).ravel()
+        try:
+            remainder=(project_tail(predict(trial,cells,site_response)-observed)/SIGMA_V).ravel()
+        except NativePointUnavailable as error:
+            error.prefix_context={**result,'failed_trial_fraction':fraction,'failed_trial_parameters':trial.tolist()}
+            raise
         cost=float(remainder@remainder)
         result['trials'].append({'fraction':fraction,'status':'evaluated','native_objective_chi2':cost,
                                  'native_weighted_residual_rms':float(np.sqrt(np.mean(remainder**2)))})
@@ -148,15 +152,23 @@ def checked(output):
     return output,plan,request
 
 
+class NativePointUnavailable(W.ControlError):
+    """A retained known native domain/collection failure for one queried point."""
+    def __init__(self,record):
+        super().__init__('Direct native response unavailable; original input/failure is retained.')
+        self.record=record
+
+
 class NativeResponse:
     def __init__(self,worker,store,channels,output,monitor):
         self.worker=worker;self.store=store;self.channels=channels;self.output=output;self.monitor=monitor
-        self.cache={};self.records=[];self.new_groups=0
+        self.cache={};self.records=[];self.new_groups=0;self.unavailable={}
 
     def __call__(self,position,cell,onset):
         xyz=tuple(float(v) for v in position);key=(tuple(cell),xyz)
+        if key in self.unavailable:raise NativePointUnavailable(self.unavailable[key])
         if key not in self.cache:
-            ordinal=len(self.cache);group={'event_id':ordinal,'group_id':0,'primary_time_ns':0.,'group_origin_time_ns':0.,
+            ordinal=len(self.records);group={'event_id':ordinal,'group_id':0,'primary_time_ns':0.,'group_origin_time_ns':0.,
                 'horizon_ns':100000.,'refinement_role':'blind_forward_response',
                 'steps':[{'raw_row_index':0,'position_mm':list(xyz),'time_ns':0.,'energy_keV':native.ENERGY_KEV}]}
             digest=storage.sha(storage.encoded(group));cached=self.store.has(ordinal,0,digest);begun=time.perf_counter()
@@ -166,7 +178,9 @@ class NativeResponse:
                                  'reused_saved_group':cached,'elapsed_seconds':time.perf_counter()-begun,'input_sha256':digest})
             W.write(self.output/'forward-progress.json',{'groups':self.records,'new_groups':self.new_groups})
             self.monitor.sample()
-            W.require(valid,'Direct native response unavailable; original input/failure is retained.')
+            if not valid:
+                self.unavailable[key]=self.records[-1]
+                raise NativePointUnavailable(self.records[-1])
             self.cache[key]=pulse.prepare_native(signals,self.channels,terminal_complete=True)
         time_ns=SAMPLE_NS-float(onset);voltage=np.zeros((34,len(time_ns)));active=time_ns>=0
         voltage[:,active]=pulse._sample_pulse(self.cache[key],time_ns[active])/native.ENERGY_KEV
