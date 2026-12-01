@@ -19,6 +19,7 @@ import zlib
 import numpy as np
 import scipy
 import gegi_candidate_storage as storage
+import gegi_calibration_admission as calibration_admission
 import gegi_continuous_plane as plane
 import gegi_digital_readout as digital
 import gegi_joint_calibration as calibration
@@ -100,7 +101,9 @@ def _admit_calibration(request, manifest, channels):
                 'digital_timing_sha256': digital.TIMING_SHA256}
     W.require(identity == expected and manifest['channels'] == channels,
               'Candidate acquisition and center calibration differ in fields, precision, channels or digital settings')
+    native = calibration_admission.admit_center_native(request, manifest, field_precision_bits=32)
     return {'kind': 'gegi_exact_saved_cache_calibration_admission_v1', 'identity': expected,
+            **({'native_response_identity': native} if native is not None else {}),
             'basis': 'Existing gegi_source_library exact model/cache Float32 admission; saved requests remain hash-bound.',
             'admission_source_sha256': W.sha(Path(library.__file__))}
 
@@ -134,7 +137,8 @@ def _checkpoint(db, identity):
 
 def run(report_path, calibration_path, *, z_mm, extent_mm=120., step_mm=4., sigma_deg=5.,
         plane_prior=plane.DEFAULT_PLANE_PRIOR, trigger_ids=None, max_two_strip=None, compatibility=False,
-        position_model='center', lateral_calibration_path=None, include_shared_strip=False, shared_trigger_ids=None):
+        position_model='center', lateral_calibration_path=None, include_shared_strip=False, shared_trigger_ids=None,
+        shared_fit_cache=None):
     """Return one map/fit/provenance document. Optional subsets retain unresolved mass."""
     begun = time.perf_counter(); report_path = Path(report_path); calibration_path = Path(calibration_path)
     raw = report_path.read_bytes(); report = json.loads(raw); directory = report_path.parent
@@ -147,6 +151,8 @@ def run(report_path, calibration_path, *, z_mm, extent_mm=120., step_mm=4., sigm
     W.require(type(compatibility) is bool, 'Select whether to record all-electrode fit diagnostics')
     W.require(type(include_shared_strip) is bool and (include_shared_strip or shared_trigger_ids is None),
               'Select shared-strip imaging before choosing original shared-strip trigger IDs')
+    W.require(shared_fit_cache is None or include_shared_strip,
+              'Select shared-strip imaging to retain its fit progress')
     W.require(position_model in ('center', 'lateral') and (lateral_calibration_path is not None) == (position_model == 'lateral'),
               'The lateral position model requires its separate lateral calibration and the matching center archive')
     fit_options = {'compatibility': True} if compatibility else {}
@@ -244,6 +250,12 @@ def run(report_path, calibration_path, *, z_mm, extent_mm=120., step_mm=4., sigm
         import gegi_candidate_shared_imaging as shared_imaging
 
         shared_plane = shared_imaging.reconstruct(acquisition, report, database, manifest, templates, shared_trigger_ids,
+                                                  fit_cache=shared_fit_cache,
+                                                  fit_cache_binding={'calibration_archive_sha256': calibration_archive_sha,
+                                                      'calibration_content_sha256': calibration_content_sha,
+                                                      **({'lateral_archive_sha256': lateral_bundle['archive_sha256'],
+                                                          'lateral_content_sha256': lateral_bundle['content_sha256']}
+                                                         if lateral_bundle is not None else {})},
                                                   **settings)
         W.require(not {row['original_trigger_id'] for row in result['triggers']}.intersection(
             row['original_trigger_id'] for row in shared_plane['triggers']), 'Original two-by-two and shared-strip IDs overlap')
@@ -305,13 +317,15 @@ def main():
                         help='Add a separate conditional plane view for 1×2 and 2×1 strip candidates')
     parser.add_argument('--shared-trigger-id', type=int, action='append',
                         help='Select an original shared-strip trigger for a partial companion view, repeatable')
+    parser.add_argument('--shared-fit-cache', type=Path,
+                        help='Save completed shared-strip fits in this SQLite file and resume them on the next analysis')
     args = parser.parse_args(); W.safe_path(args.output.absolute().parent, args.output.name)
     W.require(not args.output.exists(), 'Choose a new analysis output; existing evidence is preserved')
     result = run(args.report, args.calibration, z_mm=args.plane_z_mm, extent_mm=args.extent_mm, step_mm=args.step_mm,
                  sigma_deg=args.sigma_deg, plane_prior=args.plane_prior, trigger_ids=args.trigger_id,
                  max_two_strip=args.max_two_strip, compatibility=args.compatibility, position_model=args.position_model,
                  lateral_calibration_path=args.lateral_calibration, include_shared_strip=args.include_shared_strip,
-                 shared_trigger_ids=args.shared_trigger_id)
+                 shared_trigger_ids=args.shared_trigger_id, shared_fit_cache=args.shared_fit_cache)
     data = gzip.compress(W.encoded(result), mtime=0)
     with args.output.open('xb') as handle: handle.write(data)
     print(json.dumps({'output': str(args.output), 'scope': result['candidate_analysis']['scope'],

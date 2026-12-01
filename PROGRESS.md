@@ -1,5 +1,111 @@
 # GeSignal handoff
 
+## December 1 integrated GeGI reconstruction milestone
+
+Manual continuation is on `codex/gegi-reconstruction-dec01`, based on main
+`a9f9606`. The prior supervisor was not loaded, both project automations were
+paused, and no Windows/WSL science worker was running before ownership was
+recorded in the existing reconstruction lock. Three implementation agents use
+the owner's requested GPT-6 Astra Ultra. The completed five-second acquisition
+and its original producer/data remain the baseline; no production acquisition
+has restarted.
+
+Exact 661.657 keV Cs support reuses all 11,000 native samples retained from the
+November 21 failed final count assertion: 8,000/2,000 Livermore fit/holdout and
+800/200 free-Klein–Nishina controls. Kernel SHA256 is
+`69d6e3a84f8d5edc0c5795a18f80a6bc93893ca793c57413ab1335f691d79ea5`.
+Nine saved-data checks pass; 68/90/95% holdout coverage is 67.05/90.45/95.45%
+(worst angular-bin 68% coverage 55.13%). Original failure and sample identities
+are preserved. Six declared source trials now have matching exact-line
+normalization; all 48 seed/power masses agree with the continuous interface.
+Of six retained Cs IDs, two are scoreable and four remain unknown. Actual
+acceptance exposed a better radial-profile point being ignored by final
+selection; the solver now retains/refines the best evaluated point. Reusing
+the original profiles improves the Cs score by 5.46754, while preserving the
+stopped-optimizer status and unidentified-distance interpretation.
+
+Generic empirical preparation now accepts ordinary and shared-strip identities,
+retains unavailable position covariance, and builds missing ordered escape
+responses. Original sealed-21 response arrays and score values are unchanged;
+35 reported nearest-grid angles differ by about 5.3e-14 degree across the
+recorded environments. New shared IDs 11/13 pass prepare/score in 57.111 s,
+202,973,184 B peak RSS, with four verified response curves and no uncovered
+escape states. Their continuous physical-response fit passes exact grid-score
+parity and evaluates 1,338 fresh points in 36.595 s. The best radius is the
+20 mm lower search boundary; this is not an identified source distance.
+
+Shared fits now have a per-candidate SQLite checkpoint. Actual selected-ID
+roundtrip preserves complete rows and serialized bytes. All 4,410 candidates
+are processed: 3,832 scored, one unconverged, 102 missing templates, 473
+unqualified energies and two masked histories. The full phase took 392.056 s
+and 599,703,552 B peak RSS. Evidence is under
+`.local/gegi-reconstruction-v1/shared-coverage-dec01/`.
+The old `candidate-imaging-shared-acceptance.json.gz` contains only two shared
+fits and omits 4,408, despite its completed ordinary 2x2 baseline. Control map
+labels now distinguish these coverage counts. The new saved
+`candidate-imaging-all-topologies-dec01.json.gz` attaches all shared fits while
+preserving the original 3,822-candidate baseline maps, fits, weights and IDs
+exactly. Its 8,232 distinct IDs retain 6,625.5 projected and 1,606.5 unresolved
+nominal weight; unavailable mass is not dropped.
+
+The cobalt common-position prototype mixes the two raw per-event line responses
+with explicitly configured equal emitted-photon weights and divides by the
+same mixture of topology normalizers. Actual shared IDs 11/13 pass exact grid
+parity and a 55.351 s continuous/profile fit. The best radius remains the 20 mm
+lower boundary. This is a single-photon candidate model, not a full cobalt
+cascade/overlap or ADC-selection model; passive attenuation and position
+uncertainty remain next work. Independent single-line results are retained.
+
+Normal acquisition/Control now exposes drift support and corrected boundary /
+64-bit drift, with matching native-calibration identity and saved resume settings.
+Original drift remains the default while the new matching bank is established.
+The actual four-cell bank uses 44 training and eight independent depth-control
+injections, all 52 qualified, under
+`.local/gegi-reconstruction-v1/normal-entry-integration/corrected-center-with-holdouts`.
+Known cell/energy/onset, noiseless all-channel depth RMS is 0.00410188903 mm,
+maximum 0.00582327100 mm; this interpolation check is not experimental resolution.
+Native collection took 72.59505 s with 3,883,048,960 B peak RSS. The owner freed
+memory and explicitly directed execution. No environment was installed or altered.
+A normal 100-parent startup run (seed 20261201, corrected native, 1,000 ns support)
+also completed: 92 zero and eight nonzero parents; eight native groups partition
+into four complete, one unavailable and three after the acquisition. Four readout
+rises retain one candidate, with exact signed-ADC verification. Its original
+unavailable group remains recorded. The remaining 212 supported cells completed
+2,332/2,332 qualified injections in 316.7293 s, native peak 3,534,807,040 B.
+Their exact merge with the four-cell bank has 216 centers and 2,376 training
+injections; the older bank's other 40 requested-but-missing cells remain outside
+this extension. `.local/gegi-corrected-center-calibration.npz` is 303,778,905 B,
+SHA256 `fbf12f58c45f7937735e9abd88a75863b33f0daeb6e015b46f12788fd7c065f0`.
+Template bytes are preserved and its manifest contains no absolute private path.
+The normal 100-parent run's sole retained candidate, original trigger 4, then
+passes shared-strip reconstruction with this bank in 8.026 s: cells (15,29)
+and (15,30), one allowed order, projected weight one and unresolved weight zero.
+Its ordinary 2x2 population is correctly empty. Compact exact-input receipts are
+in `.local/gegi-reconstruction-v1/normal-entry-integration/`.
+Targeted request,
+streaming, identity, storage and calibration software tests pass; root's 12
+imaging, 16 Control and frontend DOM checks pass. Real desktop Chrome opens the
+new controls, reports all 11 required prerequisites ready and displays the
+original five-second candidate waveforms. The complete shared map opens on the
+actual desktop with 4,410/4,410 analyzed, 3,734 projected and 676 unresolved.
+Two saved-merge regressions preserve every original 2x2 value and reject changed
+input identity or overlapping IDs. All seven student package checks pass in the
+locked WSL environment, with the extracted Windows HTTP check also passing;
+default Windows network restriction and absent optional host SciPy were reported
+separately. The guide is generated with 42 publication tests and build
+`a15025d497daeff5e7ea76f7402ba2806c6dc8ac3fa8702b14fb133c8e1fbe2f`.
+Distribution uses the software-only student release and the separate
+`gegi-corrected-center-calibration-v1` asset; exact public-asset and live-site
+receipts belong under `.local/gegi-reconstruction-v1/` and the maintained
+`.local/student-runtime-p1/delivery.json`.
+
+The owner's additional one-time GPT-6 Astra Ultra planning analysis is reflected
+in `tools/NEXT_DEVELOPMENT_PLAN.md`. Next: independent off-grid ADC-to-position
+closure in a directly supported region, joint uncertainty propagation, matching
+cryostat/selection response and source-range identifiability. The corrected bank
+does not replace the original five-second calibration. No recurring review or
+large production acquisition was introduced.
+
 ## November 24 complete student prerequisites and installation route
 
 The maintained setup guide now exposes both platform routes and a complete

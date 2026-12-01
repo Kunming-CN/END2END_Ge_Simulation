@@ -155,6 +155,8 @@ function load_fields(req,model,out,cfg,report)
         check(sim.config_dict==fresh.config_dict,"Cached fields use a different model")
         report["fields"]=Dict("mode"=>"explicit_exact_model_cache","cache_sha256"=>cache["sha256"],
             "precision_bits"=>8sizeof(SSD.get_precision_type(sim)),"solve_seconds"=>0.0,
+            "cached_solution_precision_bits"=>8sizeof(SSD.get_precision_type(sim)),
+            "drift_precision_bits"=>8sizeof(SSD.get_precision_type(sim)),
             "qualification"=>"Reuses saved numerical fields; no new convergence claim")
         if get(get(req,"numerics",Dict()),"cached_drift_precision_bits",nothing)==64 && SSD.get_precision_type(sim)==Float32
             sim=promote_cached_drift(sim)

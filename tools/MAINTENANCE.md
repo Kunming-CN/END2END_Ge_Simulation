@@ -21,6 +21,77 @@ verification and report contract. `gegi_native_continuation.py` and
 silently rebaseline an existing store or use nominal new-parent count as a bound
 on transport IDs that include initial daughters.
 
+New mixed/streaming acquisitions accept `--drift-cap-ns` and
+`--corrected-native`; Control exposes the same settings under More settings.
+The default remains the original method with 1,000 ns support so the existing
+calibration stays usable. The explicit corrected method enables the accepted
+analytic semiconductor boundary and Float64 carrier arithmetic. A promoted
+Float32 cache remains a Float32 field solution: the saved samples and grid are
+reused exactly, without a fresh Float64 field solve. New requests bind the
+boundary implementation hashes. Resume keeps the saved settings and rejects an
+explicit mismatch. Count-mode readout extends its existing tail by additional
+configured drift support; a duration-mode recording still ends at its specified
+physical time. Unknown-history bounds use the configured native signal support.
+
+`gegi_calibration_admission.py` binds new center templates to model/cache,
+serialized field precision, drift arithmetic, native time step/support, boundary
+method, producer/environment hashes and readout profile. The portable bank also
+binds all 34 electrode channels and digital settings. A legacy 32-bit bank cannot
+be relabeled for corrected response or different support. Missing calibrated
+cells and unavailable native responses remain explicit.
+
+`gegi_native_center_calibration.py` prepares fixed independent 500-keV center
+injections and runs them through the normal resident native worker. Its three
+stages share one owned output directory:
+
+```sh
+python -B tools/gegi_native_center_calibration.py prepare --output .local/native-center-calibration --cell 3:29 --cell 4:29 --cell 10:23 --cell 10:25 --holdout-depth-mm -2.5 --holdout-depth-mm 2.5 --drift-cap-ns 1000 --scales-from .local/gegi-center-calibration.npz
+python -B tools/gegi_native_center_calibration.py collect --output .local/native-center-calibration
+python -B tools/gegi_native_center_calibration.py export --output .local/native-center-calibration
+```
+
+On Windows, run `prepare` and `export` from the existing WSL project directory
+using `./transport/workflow.sh python` in place of `python`; that locked analysis
+environment supplies SciPy. Run `collect` with the existing Windows Python/NumPy
+and pinned Julia used by Control; it does not import SciPy. On macOS, use the same
+script with the existing locked Python environment and pinned native Julia. These
+commands do not install another environment. `--scales-from` copies only existing
+fit residual scales with their provenance; it never reuses old waveform templates.
+
+The example declares 44 training injections at eleven integer depths from −5 to
++5 mm and eight independent controls at −2.5/+2.5 mm, with distinct IDs 0–51.
+One worker loads the exact fields once for both sets. Only training records enter
+the portable bank. Export fits each control's depth from all 34 analog waveforms,
+holding its declared cell, 500-keV energy and onset fixed; the true depth scores
+the completed fit. This tests center interpolation before noise/ADC, not full
+event reconstruction, off-center accuracy or experimental agreement. It reports
+individual errors, RMS/maximum error and unknown counts without a fitted pass
+threshold.
+
+Keep `plan.json`, `native-request.json`, `native.sqlite`, `native-ready.json`,
+`native-complete.json`, the exported `gegi-center-calibration.npz` and
+`COMPLETE.json` together. The SQLite store retains available all-34 signed signals
+and carrier endpoints for training and controls; unavailable responses stay null.
+Completed collection/export verifies
+these bindings without repeating native work. The owner's current acceptance
+preparations and compact software evidence are in
+`.local/gegi-reconstruction-v1/normal-entry-integration/`: the original 44-point
+`corrected-center-bank` plan is retained unexecuted; the separate
+`corrected-center-with-holdouts` plan declares all 52 points. Its local measurement
+driver records load/group timing, process memory and any original failure; the
+plan itself is not evidence that collection or interpolation validation ran.
+
+`gegi_merge_center_calibration.py --input BANK_A --input BANK_B --output NEW_BANK`
+combines disjoint requested-cell sets only when their complete native, electrode,
+digital and residual-scale identities agree. It verifies that every exported
+template retains its original Float64 bytes. Use `--validation VALIDATION_JSON`
+to retain an exact source bank's independent-control qualification; it applies
+only to that source bank's named cells. The current extension targets the old
+bank's 216 **calibrated** cells, reuses the four completed cells and requests
+2,332 injections for the remaining 212. The old manifest requested 256 cells;
+its other 40 missing cells remain outside this target. The merged bank belongs
+in the separate calibration download, while original native records stay local.
+
 `gegi_candidate_imaging.py` connects completed candidate archives to the existing
 calibration, two-strip fit and conditional-map functions. The same five-second
 acquisition is complete: 1,109,875 new parents (924,676 Cs-137 / 185,199 Co-60),
@@ -192,10 +263,51 @@ and compares saved relative CFD times and opposite-face energies without refits,
 timing cuts or weight changes. Missing crossings remain unavailable and adjacent
 strip patterns remain ambiguous. This is a research diagnostic, not a new
 charge-loss calibration or event-selection rule.
-`gegi_candidate_empirical_score.py` scores an explicitly supplied prepared
-empirical numerator/index with its matching normalizer and original candidate
-archive. It is a prepared-grid consumer; it does not itself prepare arbitrary
-acquisitions or supply ADC-selection calibration.
+The empirical source tools below are explicit research CLI entries; they do not
+replace Control's default candidate imaging or its optional shared-strip map.
+Run saved-data entries from the project root with the existing SciPy environment:
+`./transport/workflow.sh python -B tools/TOOL.py` in WSL on Windows, or the
+existing locked Python environment on macOS. Each entry provides `--help`.
+
+`gegi_candidate_empirical_prepare.py` owns saved 2x2/1x2/2x1 input preparation.
+Supply `--imaging`, `--archive`, `--selection`, `--geometry`, `--kernel`,
+`--normalization`, `--grid`, `--output` and each matching `--rate-table`.
+Selection JSON may name explicit IDs, for example
+`{"chosen":{"selected_original_trigger_ids":[11,13]}}`, or a measured energy
+window or `all_saved_candidates`. Optional repeated `--escape-bank` inputs reuse
+verified curves; missing domains go into a resumable sibling bank, or the named
+`--build-escape-bank`. Outputs retain identities, original weights, unknown
+geometry/covariance, a branch index and numerator arrays.
+
+`gegi_candidate_empirical_score.py` consumes `--numerator` and `--index` with the
+same `--imaging`, `--archive`, `--normalization` and a fresh `--output`.
+`gegi_candidate_empirical_continuous.py` adds `--score`, `--kernel`, `--geometry`,
+`--grid`, repeated `--rate-table`/`--escape-bank`, and optional `--cohort`,
+`--line` and `--profile-shell`. It evaluates physical responses and matching
+normalizers at fresh exterior coordinates; the grid supplies starting points.
+It retains the best evaluated radial solution and any refinement stop status.
+
+`gegi_candidate_cobalt_joint.py` uses the same file inputs and `--cohort`, with
+`--emission-weights 0.5 0.5` for the declared 1173.228/1332.492-keV photon mixture.
+It mixes each event's unnormalized line responses and divides by the same
+weighted topology masses, deduplicating overlapping cohorts. It preserves the
+separate-line diagnostic. These configured weights are not measured branching
+fractions; the single-photon candidate model does not resolve full cobalt
+cascades, coincidences or overlapping photons. All these source entries retain
+unpropagated position uncertainty and lack passive-material/ADC-selection
+calibration; their range profiles are not confidence intervals.
+
+`gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
+`support`; all modes take `--archive` and `--output`, and `support` also takes
+`--probe`. `capture` uses the native runtime pinned by its archive; `assemble` and `support`
+consume retained samples. `recover` applies only to the preserved complete-output
+final-count assertion failure. Historical 662-keV data remain a separate line.
+`gegi_exact_cs_normalization.py --probe PROBE --kernel KERNEL --support SUPPORT
+--grid-output GRID --output NORMALIZER` creates the matching six previously
+declared trial points. Pass that exact kernel, grid and normalizer to the common
+preparation/scoring entries; continuous fitting evaluates the same measure at
+new points without replacing the six-point record.
+
 `gegi_candidate_kinematics.py` uses only saved measured pairing energies and
 `gegi_incident_hypotheses.py` for explicit incident-line diagnostics, without
 refitting ADC. Both paths retain original counts, weights and unknown cases.
@@ -401,6 +513,7 @@ settings, with no measured hardware or physical-resolution claim.
 
 | Area | Edit these sources |
 |---|---|
+| Configurable GeGI native response and matched center calibration | `tools/gegi_mixed_acquisition.py`, `gegi_streaming_acquisition.py`, `gegi_calibration_admission.py`, `gegi_native_center_calibration.py`, `gegi_merge_center_calibration.py`, `gegi_joint_calibration.py`; `simulation/gegi_response.jl`, `gegi_campaign_response.jl`, `gegi_pixel_calibration.jl`. Keep cache precision separate from drift arithmetic, preserve legacy requests and retain independent controls outside the template fit. |
 | Separate synthetic waveform acquisition | `simulation/waveform_acquisition.jl`, `test_waveform_acquisition.jl`; `tools/waveform_acquisition.py`, profile and tests; existing Control read-only viewer sources. Original Readout and PSD1 inputs stay immutable. |
 | Saved full-resolution waveform features | `tools/psd_features.py`, `psd_feature_profile.json`, `test_psd_features.py`; protected read-only Control integration in `local_ui.py`, `local_ui_workflow_jobs.py`, `local_workflow.html/js`. Canonical bundles stay under `.local/psd-features/`; no waveform ADC or classifier claim. |
 | Home, hubs and navigation | `tools/site_restructure.py`, `site_routes.py`, `site_previews.py`; Results / Detectors / Run locally / Methods share fixed ownership, breadcrumbs and context-aware dataset views. Saved-result anchors `#teaching`, `#gamma`, `#tenk`, `#million` keep different studies distinct. |

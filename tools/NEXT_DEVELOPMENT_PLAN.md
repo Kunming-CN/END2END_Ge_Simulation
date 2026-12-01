@@ -7,24 +7,25 @@ The student workflow runs from detector and source selection through transport, 
 | 1. Electrode signals | Saved complete signed traces cover 32 strips and two guards, including transient charge on noncollecting neighbors. |
 | 2. Fast and slow readout | Fresh continuous acquisition and saved replay use the same nominal digitized preamplifier readout. The fast branch measures signed area, the slow branch measures pulse energy and collecting-strip timing supplies a depth observable. |
 | 3. Single-site position | Four directly calibrated strip pairs, lateral transfer on nine additional pairs, and apparent-depth timing curves across 216 pixels. Control shows evidence and availability per estimate. |
-| 4. Two-site reconstruction | All 3,822 eligible two-strip candidates were processed from the completed five-second archive; 11,087 remain outside that original fit scope. Optional shared-strip companion imaging is now connected to CLI/Control, with two selected shared candidates accepted. Its 4,410-candidate input census is not a completed full refit. |
+| 4. Two-site reconstruction | The original 3,822-candidate 2×2 result is preserved. All 4,410 shared-strip candidates are now processed: 3,832 scored, one unconverged, 102 without templates, 473 without qualified energy and two masked histories. The combined saved map retains 8,232 distinct IDs and all unresolved weight. |
 | 5. Experimental comparison | The 32-channel simulated spectrum export is available. Matching the instrument selection, pixel map and spectra requires a common acquisition and its metadata. |
 
 ## Delivery order
 
-**Active reconstruction development, November 21:** the owner has resumed work
-after the completed readiness delivery. The current-thread `gegi` heartbeat runs
-every 30 minutes. This supersedes the completed-readiness pause below for this
-development scope. The five-second archive is the development baseline; new
+**Active reconstruction development, December 1:** the owner has resumed manual
+work with GPT-6 Astra Ultra implementation agents. The actual `gegi` heartbeat
+is paused; this turn has not enabled a recurring schedule. The inspected dormant
+November 21 ownership is retained in the current lock record. The five-second
+archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
 
 | Delivery | Implementation and acceptance |
 |---|---|
 | 1. Edge-peak attribution | Delivered. Reuse the three-window contributions and exact dominant histories to choose physical hypotheses; do not repeat event archaeology as a delivery prerequisite. |
-| 2. Native response repair | Cause-specific repairs and the 1,971-group reconciliation are delivered. Connect accepted numerics and configurable support to new normal acquisitions, with matching calibration; preserve old producers and distinguish native completion from readout recovery. |
-| 3. Internal positions | Shared-strip CLI/Control is delivered on selected controls. Complete saved-candidate coverage, full-34-channel fits, independent lateral/depth tests and joint uncertainty propagation. Extend direct full-3D calibration toward all 216 pixels without symmetry substitutions. |
+| 2. Native response repair | Cause-specific repairs and the 1,971-group reconciliation are delivered. Corrected boundary/64-bit drift and configurable support now reach normal acquisition and Control, with strict matching calibration. A fresh 100-parent normal-entry run is complete; its one unavailable native group is retained. |
+| 3. Internal positions | Shared-strip saved-candidate coverage and resumable full-34-channel fits are complete. All 216 corrected center cells are delivered with 2,376 qualified training injections; four cells also pass eight independent noiseless depth controls. A fresh normal-entry shared candidate fits with the matching bank. Full lateral/depth uncertainty and direct full-3D coverage remain distinct next work. |
 | 4. Fixed-plane closure | Reuse the same-event substitutions and retained photon histories. Apply supported topology/escape alternatives and quantify angular errors and retained/unknown counts on identical candidate IDs. |
-| 5. Candidate 3D localization | Generalize empirical candidate preparation, add the exact Cs line and continuous empirical source fitting; incorporate matched passive geometry, observation/selection response and cobalt double-line inference. Then connect joint Cs/Co localization to CLI/Control. |
+| 5. Candidate 3D localization | Generic empirical preparation, exact Cs-137 line support, continuous response/profile fitting and a cobalt double-line single-photon prototype pass saved-data controls. Matched passive geometry, observation/selection response, joint uncertainty and full cobalt cascade/overlap treatment remain before promoting joint Cs/Co localization to Control. |
 | 6. Independent statistics | Freeze algorithm/selection, then use retained held-out controls and targeted independent full-chain positions/seeds. Measure distance/direction/strength/depth behavior and failure/unknown rates; larger production still requires the owner's launch decision. |
 
 The implementation uses the existing software and saved inputs; no new frontend,
@@ -32,6 +33,55 @@ review rounds or full acquisition restart. Each integrated result advances the
 next executable step. A finite optimum or an optimizer covariance alone is not
 a calibrated range interval; report open profiles and model sensitivity. Retain
 one compact current handoff, source/input hashes and necessary unique evidence.
+
+### Next integrated milestone after the December 1 delivery
+
+The owner's one-time planning analysis adds the following concrete sequence;
+it does not establish recurring reviews or authorize a production acquisition.
+Keep the original five-second ADC bound to its original native/calibration pair.
+Use corrected templates only with matching newly generated inputs.
+
+1. **Blind interaction-position closure after readout.** Start with a small
+   directly supported region and independent positions between training nodes.
+   Pass single-site, unequal-energy two-site and shared-strip inputs through
+   the existing noise, ADC phase, trigger and energy measurement. Fit positions,
+   energies and onset without reading their truth values. Extend direct lateral
+   templates where this control requires them, retaining all 34 electrodes.
+   Report bias, error quantiles and unknown/multiple-solution rates by independent
+   position; repeated noise realizations are conditional controls, not additional
+   independent positions. Reuse `gegi_native_center_calibration.py`,
+   `gegi_joint_two_site.py`, `gegi_adc_topology.py` and their calibration interfaces.
+2. **Propagate the observed ambiguity.** Reuse the same-event position/energy
+   substitutions to distinguish position error from wrong topology or photon
+   order. Carry joint position/energy/onset uncertainty or discrete alternatives
+   into empirical preparation and scoring. The current optional position
+   covariance field is not yet integrated by the continuous likelihood. Flat
+   or multiple solutions must not be summarized as a well-determined Gaussian.
+3. **Match source response and selection.** In parallel, make the declared
+   external-source domain respect the canonical cryostat, rather than only Ge.
+   Add supported passive-material transmission to both first-arrival response
+   and its normalizer; distinguish attenuation from passive scattering. Then
+   include the same measurement response, thresholds, energy windows, supported
+   topology and quality selection in numerator and denominator. First deliver
+   one explicit supported subset using saved IDs, not a full-archive rerun.
+4. **Measure source identifiability.** Re-optimize direction at each radius and
+   compare the far-field limit using the matched response. Separate numerical
+   integration error, independent-candidate variation and model sensitivity.
+   A boundary optimum or open range profile can remain the correct result.
+   Preserve the declared cobalt two-line mixture; add cascade/overlap response
+   where retained histories demonstrate its impact before joint Cs/Co promotion.
+5. **Freeze and validate independently.** After template/model/selection choices
+   settle, run targeted fresh source positions and seeds through the normal
+   chain. Measure a prefix before sizing the remaining inputs. Report direction,
+   position, open-range, wrong-topology and unknown rates, with sample counts and
+   uncertainty on interval coverage. Then publish the usable CLI/Control path,
+   separate calibration and saved-result exhibit through existing tooling.
+
+The nearest deliverable is a supported-region ADC-to-position workflow plus
+same-identity source profiles that propagate its measured limitations. Completing
+all 216 lateral grids or obtaining a finite source-distance peak is not its
+acceptance condition. The 20-million-parent / 90.09 s production case remains
+after algorithm/event-selection decisions and the owner's launch decision.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or
@@ -60,10 +110,15 @@ without waiting for unavailable measured GeGI data. Keep the six scientific
 stages above. Performance improvements are a parallel implementation lane, not
 a new prerequisite for every candidate or source-reconstruction delivery.
 
-### Immediate normal-workflow integration
+### Normal-workflow integration baseline and delivered changes
+
+The numbered items below retain the November 21 baseline rationale. On December 1,
+items 1–3 were implemented and tested as summarized above and in `PROGRESS.md`.
+The final corrected center-bank export and normal-entry reconstruction are complete.
+The original five-second data and its producers remain unchanged.
 
 1. **Deliver accepted native numerics to new acquisitions.** The inspected
-   `gegi_mixed_acquisition.native_request()` still omits
+   the baseline `gegi_mixed_acquisition.native_request()` omitted
    `analytic_semiconductor_boundary` and `cached_drift_precision_bits` and sets
    a 1,000 ns drift support. Connect the validated boundary correction and
    promoted drift precision explicitly through request creation, runtime and
@@ -102,7 +157,8 @@ a new prerequisite for every candidate or source-reconstruction delivery.
    comparison, then exercise genuinely different saved IDs. Add 661.657 keV to
    the empirical sampler with separate fitting/holdout data and required energy
    support; retain 662 keV as a distinct historical line. Do not add unrelated
-   photon lines. Exact-Cs sampling is prepared, not yet accepted, at this baseline.
+   photon lines. Exact-Cs sampling was prepared at that baseline; December 1
+   acceptance reuses its 11,000 saved samples and records held-out coverage.
 
 Deliver these changes through the existing CLI and Control, using the usual
 software-only release and separate calibration download. Publish new results

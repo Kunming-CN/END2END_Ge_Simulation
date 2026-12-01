@@ -206,7 +206,8 @@ class CandidateControl:
             refs = ['.local/gegi-lateral-calibration.npz', '.local/gegi-reconstruction-v1/gegi-lateral-calibration.npz']
             imports = safe_path(self.root, '.local/gegi-saved-inputs/lateral-calibrations')
         else:
-            refs = ['.local/gegi-center-calibration.npz', '.local/gegi-joint-two-site/gegi-center-calibration.npz']
+            refs = ['.local/gegi-center-calibration.npz', '.local/gegi-joint-two-site/gegi-center-calibration.npz',
+                    '.local/gegi-corrected-center-calibration.npz']
             imports = safe_path(self.root, '.local/gegi-saved-inputs/calibrations')
         if imports.is_dir():
             refs += [p.relative_to(self.root).as_posix() for p in sorted(imports.glob('*.npz'))]
@@ -299,7 +300,10 @@ class CandidateControl:
                 'plane_prior': view['model']['plane_prior'],
                 'compatibility': view['candidate_analysis'].get('compatibility', False),
                 'position_model': view['candidate_analysis'].get('position_model', 'center'),
-                **({'include_shared_strip': True} if 'shared_strip_plane' in view else {})})
+                **({'include_shared_strip': True,
+                    'shared_analyzed': len(view['shared_strip_plane']['original_trigger_ids']),
+                    'shared_total': view['shared_strip_plane']['population']['shared_strip_candidates']}
+                   if 'shared_strip_plane' in view else {})})
         return sorted(maps, key=lambda row: (row['scope'] != 'all_two_strip_candidates', row['analysis_id']))
 
     def analysis_plane(self, name, report_sha256, analysis_id, analysis_sha256):
@@ -513,7 +517,11 @@ class CandidateControl:
         if analysis.get('compatibility'):
             argv.append('--compatibility')
         if analysis.get('include_shared_strip'):
-            argv.append('--include-shared-strip')
+            from gegi_candidate_shared_fit_cache import producer_identity
+            cache_key = W.digest({'inputs': {key: analysis.get(key) for key in
+                                 ('report_sha256', 'calibration_sha256', 'lateral_calibration_sha256')},
+                                 'fit_producers': producer_identity()})
+            argv += ['--include-shared-strip', '--shared-fit-cache', prefix+'shared-fits-'+cache_key+'.sqlite']
         if analysis.get('lateral_calibration_ref'):
             argv += ['--position-model', 'lateral', '--lateral-calibration', '../'+analysis['lateral_calibration_ref']]
         return argv
@@ -671,8 +679,11 @@ class CandidateControl:
                                 'recent quiet level. Slow energy uses the 880–980 ns gate and fixed pulser gain.'}
 
     def start(self, name, primary_count=100, seed=20261120, activities_bq=(185000, 37000),
-              positions_mm=((-40, 0, 40), (40, 0, 40)), *, duration_s=None):
+              positions_mm=((-40, 0, 40), (40, 0, 40)), *, duration_s=None,
+              drift_cap_ns=1000., corrected_native=False):
         directory = self._directory(name)
+        W.require(_finite(drift_cap_ns) and drift_cap_ns > 1., 'Choose a drift support longer than the 1 ns integration step.')
+        W.require(type(corrected_native) is bool, 'Select the native drift method.')
         if duration_s is None:
             W.require(type(primary_count) is int and primary_count > 0,
                       'Choose a positive integer number of new parent decays.')
@@ -693,6 +704,7 @@ class CandidateControl:
                    'duration_s': duration_s, 'mode': 'count' if duration_s is None else 'duration',
                    'initial_state_policy': STARTUP_POLICY if duration_s is None else STEADY_POLICY, 'seed': seed,
                    'activities_bq': list(activities_bq), 'positions_mm': [list(p) for p in positions_mm],
+                   'drift_cap_ns': drift_cap_ns, 'corrected_native': corrected_native,
                    'started_utc': W.utc(), 'output': OUTPUTS + '/' + name}
             self.jobs[name] = job
             return self._launch(job, resume=False)
@@ -751,6 +763,9 @@ class CandidateControl:
                 W.verify_dispatch_reservations(None, self.root)
                 runner = self.runner
                 settings = {}
+                for key in ('drift_cap_ns', 'corrected_native'):
+                    if key in job:
+                        settings[key] = job[key]
                 if job.get('duration_s') is None:
                     settings['primary_count'] = job['primary_count']
                 else:

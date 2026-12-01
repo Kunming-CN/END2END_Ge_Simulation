@@ -9,6 +9,17 @@ import gegi_event_store as S
 
 
 class EventStoreTests(unittest.TestCase):
+    def test_configured_long_native_support_roundtrips_without_sample_ceiling(self):
+        values=[float(i)/8 for i in range(200003)]
+        digest,count,packed=S.pack_array(values)
+        restored=S.unpack_array(digest,count,packed)
+        self.assertEqual(struct.pack('<'+'d'*count,*restored),struct.pack('<'+'d'*count,*values))
+        for wrong in (count-1,count+1):
+            with self.assertRaisesRegex(ValueError,'Truncated or oversized'):
+                S.unpack_array(digest,wrong,packed)
+        with self.assertRaisesRegex(ValueError,'hash changed'):
+            S.unpack_array('0'*64,count,packed)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='gegi-store-', dir=Path(__file__).resolve().parents[1]/'.local')
         self.addCleanup(self.temp.cleanup)

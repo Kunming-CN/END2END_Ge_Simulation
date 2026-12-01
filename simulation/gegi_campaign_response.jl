@@ -78,8 +78,10 @@ function initialize(requestpath,out)
     readout["expected_primary_count"]=n # Metadata only; the pinned profile bytes and electronics settings remain unchanged.
     check(readout["peak_policy"]==E.SIGNED_PEAK_POLICY,"GeGI requires signed-input readout")
     tail=1000*readout["tail_shaping_constants"]*readout["shaping_tau_us"]
-    check((cfg.max_steps-1)*cfg.dt+tail<GROUP_HORIZON_NS,"Native drift cap plus electronics tail exceeds pulse horizon")
-    P.window_config(readout,GROUP_HORIZON_NS,cfg.dt)
+    if response_mode!=G.NATIVE_SIGNAL_ONLY
+        check((cfg.max_steps-1)*cfg.dt+tail<GROUP_HORIZON_NS,"Native drift cap plus electronics tail exceeds pulse horizon")
+        P.window_config(readout,GROUP_HORIZON_NS,cfg.dt)
+    end
     frozen=sources();requestsha=G.hashfile(requestpath)
     identity=Dict("kind"=>PROTOCOL,"request_sha256"=>requestsha,"source_code_sha256"=>frozen)
     out=owned_output(out,identity)
@@ -239,6 +241,7 @@ function serve(requestpath,out;input=stdin,output=stdout)
                 elseif name=="calibrate"
                     stopfile=joinpath(ctx.out,"calibration-stop.request")
                     result=K.build(ctx.sim,ctx.cfg,ctx.channels,command["output"];field_cache=ctx.req["field_cache"],
+                        field_metadata=ctx.ready["fields"],
                         injection_energy_keV=ctx.readout["calibration_energy_keV"],
                         max_new_injections=get(command,"max_new_injections",nothing),stop_requested=()->isfile(stopfile))
                     Dict("status"=>result.status,"calibration_path"=>result.calibration_path,

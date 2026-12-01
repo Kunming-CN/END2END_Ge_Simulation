@@ -189,6 +189,18 @@ class CandidateControlTests(unittest.TestCase):
         with self.assertRaisesRegex(W.ControlError, 'fresh acquisition name'):
             self.control.start(**self.settings())
 
+    def test_native_settings_reach_worker_and_survive_saved_job(self):
+        for changes in ({'drift_cap_ns': 1}, {'drift_cap_ns': True},
+                        {'drift_cap_ns': float('inf')}, {'corrected_native': 'true'}):
+            self.assertEqual(self.request('start', self.settings() | changes)[0], 400)
+        status, job = self.request('start', self.settings() | {'drift_cap_ns': 250000., 'corrected_native': True})
+        self.assertEqual(status, 200)
+        self.assertTrue(self.ready.wait(2))
+        self.finish()
+        saved = self.control.state('mixed-unit')
+        self.assertEqual((saved['drift_cap_ns'], saved['corrected_native']), (250000., True))
+        self.assertEqual((self.calls[0][1]['drift_cap_ns'], self.calls[0][1]['corrected_native']), (250000., True))
+
     def test_default_streaming_stop_restart_resume_keeps_original_settings_and_results(self):
         invocations = []
         identity = {'scope': 'synthetic_control_checkpoint_only'}

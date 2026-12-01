@@ -44,6 +44,51 @@ class Admission(unittest.TestCase):
         W.write(self.bank/'identity.json',identity)
         W.write(self.bank/'depth-calibration.json',{'identity_sha256':W.sha(self.bank/'identity.json')})
 
+    def test_same_field_cache_does_not_admit_changed_drift_or_boundary(self):
+        for settings in ({'cached_drift_precision_bits':64},{'analytic_semiconductor_boundary':True}):
+            request=copy.deepcopy(self.request);request['numerics'].update(settings)
+            with self.subTest(settings=settings),self.assertRaisesRegex(W.ControlError,'drift arithmetic precision or semiconductor boundary'):
+                A._match(self.identity,request,self.channels,field_precision=32,
+                    native_sources=self.identity['source_sha256'],manifest_sha256='c'*64)
+
+    def test_center_identity_binds_precision_boundary_support_and_producer(self):
+        request=copy.deepcopy(self.request);request['profile_sha256']='a'*64
+        request['source_sha256'].update({'simulation/'+name:'f'*64 for name in A.BOUNDARY_NATIVE})
+        request['numerics'].update(cached_drift_precision_bits=64,analytic_semiconductor_boundary=True)
+        identity=A.native_response_identity(request,field_precision_bits=32)
+        self.assertEqual((identity['field_precision_bits'],identity['drift_precision_bits']),(32,64))
+        self.assertEqual(identity['max_steps'],1001)
+        manifest={'native_response_identity':identity}
+        self.assertEqual(A.admit_center_native(request,manifest,field_precision_bits=32),identity)
+        with self.assertRaisesRegex(W.ControlError,'original 32-bit drift'):
+            A.admit_center_native(request,{},field_precision_bits=32)
+        for mutate in (lambda x:x['numerics'].update(drift_cap_ns=5000.),
+                       lambda x:x['numerics'].update(analytic_semiconductor_boundary=False),
+                       lambda x:x['numerics'].pop('cached_drift_precision_bits'),
+                       lambda x:x['source_sha256'].update({'simulation/native_segment_crossing.jl':'0'*64}),
+                       lambda x:x.update(profile_sha256='0'*64)):
+            altered=copy.deepcopy(request);mutate(altered)
+            with self.assertRaisesRegex(W.ControlError,'Center calibration differs'):
+                A.admit_center_native(altered,manifest,field_precision_bits=32)
+        self.assertIsNone(A.admit_center_native(self.request,{},field_precision_bits=32))
+
+    def test_promoted_saved_calibration_keeps_original_cache_precision(self):
+        request=copy.deepcopy(self.request)
+        request['numerics'].update(cached_drift_precision_bits=64,analytic_semiconductor_boundary=True)
+        identity=copy.deepcopy(self.identity);identity.update(drift_precision_bits=64)
+        identity['numerics']['analytic_boundary']=True
+        identity['source_sha256'].update({name:'f'*64 for name in A.BOUNDARY_NATIVE})
+        self.save_bank(identity)
+        receipt={'model_sha256':request['model_sha256'],'channels':self.channels,
+            'fields':{'cache_sha256':'e'*64,'precision_bits':32,'cached_solution_precision_bits':32,'drift_precision_bits':64},
+            'source_code_sha256':identity['source_sha256'],
+            'environment':{'environment_manifest_sha256':'c'*64,'julia_version':'1.13.0'}}
+        result=A.standalone(self.bank,request,receipt,self.channels)
+        self.assertEqual((result['field_precision_bits'],result['drift_precision_bits']),(32,64))
+        receipt['fields']['drift_precision_bits']=32
+        with self.assertRaisesRegex(W.ControlError,'Standalone native drift arithmetic'):
+            A.standalone(self.bank,request,receipt,self.channels)
+
     def test_exact_cache_and_retained_request_generations_are_admitted(self):
         result=A.campaign(self.campaign,self.bank,root=self.root)
         self.assertEqual(result['sealed_chunks_checked'],2)

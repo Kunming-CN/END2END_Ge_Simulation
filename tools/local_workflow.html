@@ -1207,6 +1207,18 @@
               Random seed
               <input id="gegi-candidate-seed" type="number" min="1" max="2147483646" step="1" value="20261120">
             </label>
+            <label for="gegi-candidate-drift-cap">
+              Carrier drift support · ns
+              <input id="gegi-candidate-drift-cap" type="number" min="1" step="any" value="1000">
+            </label>
+            <label for="gegi-candidate-native-method">
+              Native drift method
+              <select id="gegi-candidate-native-method">
+                <option value="legacy" selected>Original drift · existing calibration</option>
+                <option value="corrected">Corrected boundary · 64-bit drift</option>
+              </select>
+            </label>
+            <p class="muted">Drift support sets how long each charge carrier is followed. Reconstruction uses a calibration made with the same method and support. The corrected method reuses the saved field solution.</p>
             <details>
               <summary>Storage estimate</summary>
               <label for="gegi-candidate-estimate-count">
@@ -1486,9 +1498,11 @@
             <section id="gegi-candidate-imaging" hidden>
               <h3>Reconstruct a source-plane map</h3>
               <p>
-                Analyze the saved two-strip candidates with the separate matching waveform calibration. This reads existing data and creates a derived map; it does not run radiation transport or carrier drift. Download the separate calibration into
-                <code>.local/gegi-center-calibration.npz</code>
-                , then refresh saved acquisitions.
+                Reconstruct a map from saved candidate waveforms using the matching external calibration.
+                For original drift, use <code>.local/gegi-center-calibration.npz</code>;
+                for corrected drift at 1,000 ns, use <code>.local/gegi-corrected-center-calibration.npz</code>.
+                The <a href="https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#gegi-candidate-storage" target="_blank" rel="noopener noreferrer">setup guide</a>
+                provides both downloads. Refresh saved acquisitions after adding the file.
               </p>
               <label>
                 External calibration
