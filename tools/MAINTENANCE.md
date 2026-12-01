@@ -357,6 +357,27 @@ After freezing the bank and fitter, `gegi_blind_validation.py` provides
 off-grid controls. It binds the exact frozen algorithm and calibration, keeps
 truth separate, and includes unresolved observations in the reported census.
 
+For an actual saved candidate, `gegi_direct_position_calibration.py prepare
+--output ROOT --center CENTER_BANK --cell X:Y` accepts repeated measured strip
+pairs. `collect` and `export` reuse the corresponding native worker and exact
+center samples, producing a direct 5x5x11 lattice bound to that native identity.
+`gegi_candidate_blind_fit.py --run RUN --trigger-id ID --center-calibration
+CENTER_BANK --direct-grid DIRECT_BANK --output RESULT` extracts the original
+signed ADC window, validates its history/native identity and runs the frozen
+blind fitter. Missing support, multiple modes and waveform incompatibility
+remain explicit in its result.
+
+`gegi_native_forward_refinement.py` measures a local correction of a completed
+development control using `prepare` and `run-prefix`. The saved-acquisition
+adapter `gegi_candidate_native_forward.py` prepares the same calculation from
+an original candidate and its blind-fit receipt. It binds the original ADC,
+time grid, acquisition and calibration before evaluating direct native response
+near the ADC-derived position. The common correction uses spatial differences,
+linear energy scaling and a free common onset, accepting a step only after an
+actual decrease in the same ADC residual. Its single-step result reports native
+calls and measured cost; it does not establish optimizer convergence or replace
+the original fit's covariance with a calibrated uncertainty.
+
 `gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
 `support`; all modes take `--archive` and `--output`, and `support` also takes
 `--probe`. `capture` uses the native runtime pinned by its archive; `assemble` and `support`
