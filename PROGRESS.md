@@ -2,8 +2,8 @@
 
 ## December 1 blind-position and matched-source milestone
 
-Development continues on `codex/gegi-saved-native-dec01` from published main
-`c94cebc` (PR #6, source `2ff3e45`), using GPT-6.1 Sol Ultra implementation
+Development continues on `codex/gegi-native-validation-dec01` from published main
+`e62d104` (PR #7, source `c73eaaf`), using GPT-6.1 Sol Ultra implementation
 agents. The saved-candidate and first native-prefix source is `44a2303`.
 The current owner is
 `gegi-blind-source-dec01-root`; its exclusive record reuses the verified empty
@@ -98,15 +98,37 @@ preserved. This remains unqualified position uncertainty. Root's 14 saved-input
 checks and 20 local-fit/geometry-interface checks pass; the student runtime and
 Pages remain unchanged.
 
-Next, preserve this implementation and apply it to all 28 already-saved frozen
-validation ADCs, keeping every original ID and initial alternative. Reuse the
-eight physical positions, report repeated phase/noise observations separately,
-and read truth only after the reconstructed results are sealed. Compare actual
-status, error and conditional covariance containment, including failures.
-`blind_positions` retains sole native execution ownership. The saved-result
-geometry interface is complete and needs no further simulation. No new
-acquisition, training grid or noise change is needed. The 90.09-second /
-20-million-parent production acquisition is not launched.
+The same method now completes all 28 retained validation ADCs and all 33 initial
+modes (16 single-site and 17 two-site). All 1,323 native queries qualify, with
+IDs 0..1322 intact, in 158.092 s; peak native/Python RSS is
+3,446,005,760/318,705,664 B. The native worker has exited. Aggregated status is
+26 fitted and two ambiguous (IDs 18 and 26), including all 15 originally
+incompatible observations. Of the 33 individual modes, 17 meet numerical
+stopping tolerances, nine stop without a decrease and seven reach the declared
+three-step setting; one incompatible mode remains recorded. No initial mode,
+ADC or stopped-optimizer state was discarded. The canonical fit SHA256 is
+`43078c8dbd07974b1a089ad0ae00b0b735b8f3ba1d2de208fcf27fc69e3411db`.
+
+Only after sealing every fit did the unchanged scoring functions read truth.
+The same 40 site observations improve from 0.299383 to 0.180683 mm 3D RMS;
+single/ordinary/shared-X/shared-Y classes are 0.013043/0.012591/0.340748/
+0.215928 mm. Nominal joint-position containment is 22/26, versus the retained
+0/10 baseline; site containment is 28/36 versus 0/13. Eligibility denominators
+differ. These reuse the same eight physical positions after diagnosing their
+interpolation error, not a fresh independent holdout or calibrated 95% coverage.
+Evidence is `native-validation-dec01/` and
+`blind-position-dec01/frozen-validation/direct-native-fits-score.json`.
+Root's 14 targeted solver/mode/score checks pass. The student runtime and Pages
+remain unchanged.
+
+Next, `saved_blind_fit` prepares the actual trigger-4 same-event photon/site
+handoff from the completed normal acquisition and sealed native fit, using truth
+only for subsequent scoring. Reuse the existing same-event control method to
+separate interaction-position and energy contributions before a source profile.
+Shared-strip uncertainty remains a measured limitation; universal event recovery
+is not a prerequisite to this usable path. No new acquisition or training grid
+has been launched. The 90.09-second / 20-million-parent production case remains
+after the owner's launch decision.
 
 ## December 1 integrated GeGI reconstruction milestone
 
