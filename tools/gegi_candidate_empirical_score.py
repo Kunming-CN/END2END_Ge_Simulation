@@ -67,6 +67,7 @@ def pairing_inputs(saved, row, record):
                 saved_waveform_positions_mm=positions,
                 saved_waveform_position_model='shared_strip_center' if positions is not None else None,
                 position_covariance_mm2=pair.get('position_covariance_mm2')))
+            result[-1].update({key: pair[key] for key in ('position_alternatives', 'position_fit_status') if key in pair})
         return result
     fit = saved['fit_receipt']
     fitted = fit['candidates'][row['two_strip_ordinal']-1]
@@ -90,6 +91,8 @@ def pairing_inputs(saved, row, record):
             saved_waveform_positions_mm=waveform['positions_mm'] if valid else None,
             saved_waveform_position_model=model if valid else None,
             position_covariance_mm2=waveform.get('position_covariance_mm2') if valid else None))
+        if valid:
+            result[-1].update({key: waveform[key] for key in ('position_alternatives', 'position_fit_status') if key in waveform})
     return result
 
 
@@ -121,6 +124,14 @@ def validate_candidates(imaging, archive, triggers):
                 actual = tuple(pair[k] for k in ('cells','measured_site_energies_keV','original_pair_mass',
                                                  'fitted_vertices_mm','waveform_model'))
                 W.require(expected == actual, f'Prepared trigger {tid}, pair {i} changed fitted geometry, energy or weight')
+                if 'position_measure' in pair:
+                    import gegi_joint_position_measure as joint_position
+                    for key in ('position_covariance_mm2', 'position_alternatives', 'position_fit_status'):
+                        W.require(pair.get(key) == fitted_pair.get(key),
+                                  f'Prepared trigger {tid}, pair {i} changed supplied joint uncertainty')
+                    basis = {k: v for k, v in pair.items() if k != 'position_measure'}
+                    W.require(pair['position_measure'] == joint_position.pair_measure(basis),
+                              f'Prepared trigger {tid}, pair {i} changed its joint position measure')
     return archive_sha
 
 

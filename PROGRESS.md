@@ -1,5 +1,70 @@
 # GeSignal handoff
 
+## December 1 blind-position and matched-source milestone
+
+Development continues on `codex/gegi-blind-source-dec01` from published main
+`2c4fa45`, using GPT-6.1 Sol Ultra implementation agents. The current owner is
+`gegi-blind-source-dec01-root`; its exclusive record reuses the verified empty
+residual lock directory. The owner's `gegi` heartbeat is active every 20 minutes
+in this chat and must reuse current workers. Original five-second data and the
+preceding published milestone remain intact; no production acquisition restarted.
+
+Six directly supported cells now have a 5x5x11 native waveform lattice: 1,584
+new training injections plus 66 reused centers, with eight separate development
+positions. All 34 electrode ADCs enter a blind fit of position, energy and onset.
+The original 3x3x3 interpolation failed the nominal-noise waveform check on all
+28 controls. Same-data diagnostics verified the ADC timing/noise contract and
+identified interpolation error. The retained successive grids and final tensor
+cubic model yield 16 fitted and 12 model-incompatible controls; no input or
+failure was discarded. The final direct bank SHA256 is
+`fa81d5226f0a14592bdc85733a64c97fa42322dd946fa6da4481237683b86ff9`.
+
+After freezing the algorithm and bank, eight new off-grid positions produced all
+28 requested ADC observations: 10 fitted, three ambiguous and 15 incompatible.
+All 40 site observations, including incompatible best fits, have 3D RMS error
+0.299382834 mm; single/ordinary/shared-X/shared-Y classes are respectively
+0.078842888/0.076944097/0.472458498/0.454511363 mm. These repeated phase/noise
+controls represent eight independent physical positions. Critically, the
+nominal local 95% covariance regions contain 0/10 joint-position errors and
+0/13 site errors. Noise-compatible waveforms therefore do not establish
+calibrated position uncertainty: interpolation bias remains. The eight-position
+native check took 48.898 s, peak native RSS 3,448,193,024 B; its frozen fit took
+59.468 s, peak RSS 1,557,282,816 B. One unnecessary manual interruption before
+any completed group was preserved and the same plan resumed; no OOM occurred.
+All evidence is bound by `blind-position-dec01/COMPLETE.json` beneath the current
+reconstruction evidence root. The long uninstrumented export interval is not
+reported as measured computation time.
+
+Canonical-source mode now uses the transport enclosure/world domain and the
+same incident Al/air unscattered transmission in numerator and normalizer.
+Initialized Geant4 11.3.2 coefficients used zero primaries. Twelve retained ideal
+points reproduce exactly. Same-ID Cs fitting approaches the air-world boundary
+within 0.005261 mm; cobalt's legal optimum remains at the 20 mm tested lower
+radius. Neither identifies source distance. A separately declared per-site
+5 keV measured-energy selection integrates the existing Gaussian observations
+in the same normalizer and retains the cobalt IDs. Old grids, out-of-domain
+points, independent integration checks and original results remain available
+under `passive-source-dec01/`.
+
+Optional position propagation preserves the two vertices' 6x6 marginal,
+discrete modes and unknown mass, while retaining the full 9x9 input and keeping
+measured energies fixed. The delta-rule limit reproduces 72 saved response
+values exactly; missing covariance stays unknown. Actual compatible development
+observation 16 passes 12 correlated position nodes and 26 verified escape curves
+through three predeclared legal source points in 241.631 s. This demonstrates
+conditional response sensitivity, not calibrated intervals or same-photon source
+recovery. Evidence is `position-uncertainty-dec01/actual-obs16.json`.
+
+Root's integrated 43 targeted software checks pass. These research CLI changes
+do not change the explicit student runtime, guide or generated Pages files.
+Next, `saved_blind_fit` connects the frozen fitter to original trigger 4 of the
+retained corrected 100-parent normal acquisition, adding only the two measured
+cells' missing direct lattice. It owns the next native worker after a separate
+host-memory check. `blind_positions` develops direct native local refinement
+to address the measured interpolation bias, without changing the frozen fitter,
+loosening noise criteria or starting a competing worker. Continue these tasks;
+the 90.09-second / 20-million-parent acquisition is not launched.
+
 ## December 1 integrated GeGI reconstruction milestone
 
 Manual continuation is on `codex/gegi-reconstruction-dec01`, based on main

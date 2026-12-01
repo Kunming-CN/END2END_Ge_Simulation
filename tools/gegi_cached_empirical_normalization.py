@@ -31,13 +31,23 @@ def prepare_streams(kernel, energies, powers, seeds, coefficients):
     return result
 
 
-def evaluate_point(crystal, point, streams, powers):
+def transmitted_weights(crystal, ray, factors, incident, source_model=None):
+    """Apply the same incident survival used by the point-vertex numerator."""
+    weights, bound = empirical.ideal_shared.cached_exact_weights(crystal,ray,factors)
+    if source_model is not None:
+        weights[ray['indices']] *= source_model.ray_transmission(ray,incident)[:,None]
+    # The previous unresolved-mass bound remains a valid conservative bound
+    # because unscattered passive transmission lies in [0,1].
+    return weights,bound
+
+
+def evaluate_point(crystal, point, streams, powers, source_model=None):
     shared = empirical.ideal_shared
     samples = {incident: [] for incident in streams[0][2]}
     for seed, u, factors in streams:
         ray = shared.first_rays(crystal, point['source_mm'], u)
         for incident, factors_at_energy in factors.items():
-            rows, bound = shared.cached_exact_weights(crystal, ray, factors_at_energy)
+            rows, bound = transmitted_weights(crystal,ray,factors_at_energy,incident,source_model)
             samples[incident].append(shared.seed_summary(seed, rows, ray, bound, powers))
     return dict(point, lines=[dict(incident_keV=e, estimates=shared.summarize(by_seed, powers), seed_results=by_seed)
                               for e, by_seed in samples.items()])

@@ -40,6 +40,8 @@ def conditional_line_weights(weights, topology_masses):
 class JointResponse:
     def __init__(self, data, ids, weights):
         self.crystal, self.ids, self.weights = data.crystal, ids, weights
+        self.source_model = getattr(data,'source_model',None)
+        self.energy_selection = getattr(data,'energy_selection',None)
         self.components = []
         for line, weight in zip(LINES, weights, strict=True):
             if weight == 0.:
@@ -50,6 +52,7 @@ class JointResponse:
             for tid in ids:
                 event = copy(base)
                 event.ids, event.branches, event.cache = [tid], {tid:base.branches[tid]}, {}
+                event.unknown_position_mass = {tid:base.unknown_position_mass[tid]}
                 events[tid] = event
             self.components.append(events)
         self.cache = {}
@@ -145,12 +148,16 @@ def allocation_diagnostics(resp, norm, point):
     with np.errstate(divide='ignore'):
         posterior = np.exp(logs+np.log(resp.weights)[:,None]-mixed)
     masses = norm.line_masses(point,norm.powers[-1],norm.original).mean(axis=1)
-    return dict(pre_selection_photon_weights=resp.weights.tolist(), ideal_topology_masses=masses.tolist(),
+    result = dict(pre_selection_photon_weights=resp.weights.tolist(), ideal_topology_masses=masses.tolist(),
         conditional_line_weights_given_ideal_topology=conditional_line_weights(resp.weights,masses).tolist(),
         event_line_probabilities=[dict(original_trigger_id=tid, probabilities=posterior[:,i].tolist())
                                   for i,tid in enumerate(resp.ids)],
         interpretation='Latent-line probabilities under this declared single-photon response model; '
                        'not identified isotope histories or calibrated experimental probabilities.')
+    if resp.source_model is not None or resp.energy_selection is not None:
+        result['modeled_topology_masses'] = result.pop('ideal_topology_masses')
+        result['conditional_line_weights_given_modeled_topology'] = result.pop('conditional_line_weights_given_ideal_topology')
+    return result
 
 
 def run(args):
@@ -195,6 +202,27 @@ def run(args):
         elapsed_seconds=time.perf_counter()-started,
         source_sha256={Path(p).name:W.sha(p) for p in (__file__,single.__file__,single.preparation.__file__,
             single.response.__file__,single.normalization.__file__)})
+    if data.source_model is not None:
+        blind['source_response'] = data.source_model.describe()
+        blind['observation_model'] = blind['observation_model'].replace('weighted ideal topology masses',
+            'weighted topology masses with matching incident unscattered Al/air transmission')
+        blind['limitations'] = blind['limitations'].replace('passive materials and ADC candidate selection',
+            'passive-scattered response and ADC candidate selection')
+        result['blind_sha256'] = W.digest(blind)
+        result['source_sha256'][Path(single.passive.__file__).name] = W.sha(single.passive.__file__)
+    if data.energy_selection is not None:
+        blind['energy_selection'] = data.energy_selection.describe()
+        blind['observation_model'] += (' The same independent-Gaussian measured-energy threshold/window is '
+            'integrated in both line normalizers and imposed on each observed numerator branch.')
+        result['blind_sha256'] = W.digest(blind)
+        result['input_sha256']['energy_selection'] = W.sha(args.energy_selection)
+        result['source_sha256'][Path(single.energy_selection.__file__).name] = W.sha(single.energy_selection.__file__)
+    if data.indexed.get('position_quadrature',False):
+        blind['position_response'] = data.indexed.get('position_response')
+        blind['limitations'] = blind['limitations'].replace('Position covariance is unknown or unpropagated;',
+            'Declared conditional local position cubature is a response sensitivity, not a full ADC likelihood;')
+        result['blind_sha256'] = W.digest(blind)
+        result['source_sha256'][Path(single.position_measure.__file__).name] = W.sha(single.position_measure.__file__)
     single.response.write(args.output,result)
     print(dict(original_trigger_ids=resp.ids, selected_mm=selected.tolist(),
         radial_boundary_status=fitted['radial_boundary_status'], elapsed_seconds=result['elapsed_seconds']),flush=True)
@@ -215,6 +243,8 @@ def main():
     p.add_argument('--angular-step',type=float,default=.12)
     p.add_argument('--profile-shell',type=int,dest='profile_shells',action='append')
     p.add_argument('--validation-seeds',type=int,nargs='+',default=[6100,6101,6102,6103])
+    single.passive.add_arguments(p)
+    single.energy_selection.add_arguments(p)
     run(p.parse_args())
 
 

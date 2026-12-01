@@ -12,20 +12,22 @@ The student workflow runs from detector and source selection through transport, 
 
 ## Delivery order
 
-**Active reconstruction development, December 1:** the owner has resumed manual
-work with GPT-6 Astra Ultra implementation agents. The actual `gegi` heartbeat
-is paused; this turn has not enabled a recurring schedule. The inspected dormant
-November 21 ownership is retained in the current lock record. The five-second
-archive is the development baseline; new
+**Active reconstruction development, December 1:** the owner has resumed work
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-blind-source-dec01`.
+The `gegi` heartbeat is active every 20 minutes in the current chat at the
+owner's request. The current supervisor owns `gegi-blind-source-dec01-root`;
+scheduled activations reuse its running work rather than starting competitors.
+The preceding integrated milestone is published at source `735b8cd` / main
+`2c4fa45`. The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
 
 | Delivery | Implementation and acceptance |
 |---|---|
 | 1. Edge-peak attribution | Delivered. Reuse the three-window contributions and exact dominant histories to choose physical hypotheses; do not repeat event archaeology as a delivery prerequisite. |
 | 2. Native response repair | Cause-specific repairs and the 1,971-group reconciliation are delivered. Corrected boundary/64-bit drift and configurable support now reach normal acquisition and Control, with strict matching calibration. A fresh 100-parent normal-entry run is complete; its one unavailable native group is retained. |
-| 3. Internal positions | Shared-strip saved-candidate coverage and resumable full-34-channel fits are complete. All 216 corrected center cells are delivered with 2,376 qualified training injections; four cells also pass eight independent noiseless depth controls. A fresh normal-entry shared candidate fits with the matching bank. Full lateral/depth uncertainty and direct full-3D coverage remain distinct next work. |
+| 3. Internal positions | All 216 corrected centers are delivered. Six cells now have a direct 5x5x11 lattice and blind full-34-ADC position/energy/onset fitting. Frozen independent controls retain 10 fitted, three ambiguous and 15 incompatible observations; nominal local covariance misses all 10 qualified joint-position errors. Next connect a real saved normal-run candidate and address measured interpolation bias with local native forward refinement. |
 | 4. Fixed-plane closure | Reuse the same-event substitutions and retained photon histories. Apply supported topology/escape alternatives and quantify angular errors and retained/unknown counts on identical candidate IDs. |
-| 5. Candidate 3D localization | Generic empirical preparation, exact Cs-137 line support, continuous response/profile fitting and a cobalt double-line single-photon prototype pass saved-data controls. Matched passive geometry, observation/selection response, joint uncertainty and full cobalt cascade/overlap treatment remain before promoting joint Cs/Co localization to Control. |
+| 5. Candidate 3D localization | Canonical external-source domain, matching unscattered Al/air transmission and declared Gaussian energy selection now work in numerator and normalizer. Positive joint-position cubature runs on a compatible ADC control while retaining unknown mass. Same-ID Cs/Co profiles remain domain/radius limited. Calibrated interaction uncertainty, full ADC selection and cobalt cascade/overlap treatment remain before promoting source localization to Control. |
 | 6. Independent statistics | Freeze algorithm/selection, then use retained held-out controls and targeted independent full-chain positions/seeds. Measure distance/direction/strength/depth behavior and failure/unknown rates; larger production still requires the owner's launch decision. |
 
 The implementation uses the existing software and saved inputs; no new frontend,
@@ -82,6 +84,15 @@ same-identity source profiles that propagate its measured limitations. Completin
 all 216 lateral grids or obtaining a finite source-distance peak is not its
 acceptance condition. The 20-million-parent / 90.09 s production case remains
 after algorithm/event-selection decisions and the owner's launch decision.
+
+**Measured next action after this milestone:** the frozen eight-position control
+exposes interpolation bias omitted by the local covariance (0/10 nominal joint
+95% regions contain the error). Keep that failure as evidence. Use a directly
+evaluated native response near an ADC-derived starting position to test a small
+local refinement, before adding more global grid density or changing uncertainty
+claims. In parallel, connect the existing corrected normal-run candidate to the
+blind fitter with matching direct templates for its measured strip support.
+No source truth enters either fit. Only one native worker runs at a time.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or
