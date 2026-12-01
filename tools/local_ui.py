@@ -641,7 +641,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(200, self.server.workflow_controller.gegi_candidates().run_range(**data))
             if self.path == '/api/workflow/gegi-candidates/start':
                 common = {'name', 'seed', 'activities_bq', 'positions_mm'}
-                if (type(data) is not dict or set(data) not in (common | {'primary_count'}, common | {'duration_s'})
+                native = {'drift_cap_ns', 'corrected_native'}
+                if (type(data) is not dict or set(data) - native not in (common | {'primary_count'}, common | {'duration_s'})
                         or ('duration_s' in data and data['duration_s'] is None)
                         or self.server.workflow_controller is None):
                     raise ValueError('Choose both sources, seed, name and either a startup count or physical duration')

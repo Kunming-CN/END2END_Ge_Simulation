@@ -1885,6 +1885,7 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   assert.match(html,/Duration follows the detector's acquisition clock; the number of new source decays is random/);
   assert.match(html,/Historical readout diagnostic · saved source libraries/);
   for(const [id,value]of Object.entries({'gegi-candidate-mode':'count','gegi-candidate-count':'100','gegi-candidate-seed':'20261120',
+    'gegi-candidate-drift-cap':'1000','gegi-candidate-native-method':'legacy',
     'gegi-candidate-name':'fresh-ui-unit','gegi-candidate-activity-a':'185000','gegi-candidate-activity-b':'37000',
     'gegi-candidate-a-x':'-40','gegi-candidate-a-y':'0','gegi-candidate-a-z':'40',
     'gegi-candidate-b-x':'40','gegi-candidate-b-y':'0','gegi-candidate-b-z':'40'}))get(id).value=value;
@@ -1899,6 +1900,12 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   assert.equal(freshRequest[0],'/api/workflow/gegi-candidates/start');
   assert.deepEqual(freshRequest[1],{name:'fresh-ui-unit',primary_count:100,seed:20261120,
     activities_bq:[185000,37000],positions_mm:[[-40,0,40],[40,0,40]]});
+  get('gegi-candidate-drift-cap').value='250000';get('gegi-candidate-native-method').value='corrected';
+  await run('startCandidateRun()');
+  assert.equal(run('candidateFixtureCalls.at(-1)[1].drift_cap_ns'),250000);
+  assert.equal(run('candidateFixtureCalls.at(-1)[1].corrected_native'),true);
+  run('candidateFixtureCalls.pop()');
+  get('gegi-candidate-drift-cap').value='1000';get('gegi-candidate-native-method').value='legacy';
   assert.equal(get('gegi-candidate-start').disabled,true);
   assert.equal(get('gegi-candidate-stop').disabled,false);
   assert.equal(get('gegi-candidate-resume').disabled,true);
@@ -2101,7 +2108,7 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   run('showCandidateJob(candidateMapJob)');await run('Promise.resolve()');
   assert.equal(get('gegi-candidate-imaging').hidden,false);
   assert.equal(get('gegi-candidate-map').value,'candidate-imaging.json.gz');
-  assert.match(get('gegi-candidate-map').children.at(-1).textContent,/Partial analysis/);
+  assert.match(get('gegi-candidate-map').children.at(-1).textContent,/Selected 2×2 candidates/);
   for(const [id,value]of Object.entries({z:'40',extent:'120',step:'4',sigma:'5'}))get('gegi-candidate-plane-'+id).value=value;
   get('gegi-candidate-plane-prior').value='uniform-area';
   await get('gegi-candidate-analyze').onclick();

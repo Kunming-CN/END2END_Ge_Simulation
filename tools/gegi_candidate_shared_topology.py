@@ -2,11 +2,12 @@
 
 from bisect import bisect_right
 from collections import Counter
-from contextlib import closing
+from contextlib import closing, nullcontext
 import hashlib
 from itertools import product
 import json
 import math
+import platform
 import zlib
 
 import numpy as np
@@ -17,6 +18,7 @@ import gegi_candidate_storage as storage
 import gegi_dual_source as dual
 import gegi_imaging as compton
 import gegi_joint_two_site as joint
+import gegi_candidate_shared_fit_cache as cache
 
 
 SHARED_SHAPES = {(1, 2), (2, 1)}
@@ -165,31 +167,51 @@ def census(report, database, binding, neighbors, templates, trigger_ids):
             'original_record_chain_sha256': chain.hexdigest()}, chosen
 
 
-def run(report, database, manifest, templates, trigger_ids):
+def run(report, database, manifest, templates, trigger_ids, *, fit_cache=None, fit_cache_binding=None):
     saved = storage.store_summary(database)
     binding = saved['completion']
     if (saved['status'] != 'completed' or saved['metadata']['identity'] != report['identity'] or
             any(binding[key] != value for key, value in report['storage_counts'].items())):
         raise ValueError('Completed acquisition and retained candidate archive identities or counts differ')
-    request, _ = imaging._request_chain(database.parent, report)
+    request, request_chain = imaging._request_chain(database.parent, report)
     with closing(storage._open_readonly(database)) as db:
         state = imaging._checkpoint(db, report['identity'])
     admission = imaging._admit_calibration(request, manifest, state['channels'])
     neighbors = dual._strip_neighbors(state['channels'])
     totals, chosen = census(report, database, binding, neighbors, templates, trigger_ids)
+    saved_fits = nullcontext(None)
+    if fit_cache is not None:
+        required = ('calibration_archive_sha256','calibration_content_sha256')
+        if not fit_cache_binding or any(not isinstance(fit_cache_binding.get(key),str) or
+                len(fit_cache_binding[key]) != 64 or
+                any(c not in '0123456789abcdef' for c in fit_cache_binding[key]) for key in required):
+            raise ValueError('Shared-fit cache requires the loaded calibration archive and content SHA256')
+        identity = dict(acquisition_identity=report['identity'], archive_completion=binding,
+            original_record_chain_sha256=totals['original_record_chain_sha256'],
+            native_request_chain=request_chain, calibration=fit_cache_binding,
+            calibration_manifest_sha256=hashlib.sha256(cache.encoded(manifest)).hexdigest(),
+            available_template_cells=sorted(templates), excluded_intervals_ns=report['excluded_intervals_ns'],
+            producer_sha256=cache.producer_identity(),
+            software=dict(python=platform.python_version(),numpy=np.__version__,scipy=imaging.scipy.__version__))
+        saved_fits = cache.FitCache(fit_cache,identity)
     rows = []
-    for trigger, digest, adc, status, window in chosen:
-        archived = storage.load_candidate(database, trigger)
-        card = archived['card']
-        collectors = shared_collectors(card, archived['readout'], neighbors)
-        energy = split_energy(card, collectors)
-        volts = None
-        if window == 'captured':
-            volts, check = imaging.voltage_window(archived, report['excluded_intervals_ns'])
-            if check != 'captured':
-                raise ValueError(f'The original ADC context changed for {trigger}')
-        result = fit_shared(energy, collectors, templates, volts) if status == 'ready' else {'status': status}
-        rows.append({'original_trigger_id': trigger, 'archive_record_sha256': digest, 'archive_adc_sha256': adc,
+    with saved_fits as checkpoint:
+        for trigger, digest, adc, status, window in chosen:
+            previous = checkpoint.get(trigger,digest,adc) if checkpoint is not None else None
+            if previous is not None:
+                rows.append(previous)
+                continue
+            archived = storage.load_candidate(database, trigger)
+            card = archived['card']
+            collectors = shared_collectors(card, archived['readout'], neighbors)
+            energy = split_energy(card, collectors)
+            volts = None
+            if window == 'captured':
+                volts, check = imaging.voltage_window(archived, report['excluded_intervals_ns'])
+                if check != 'captured':
+                    raise ValueError(f'The original ADC context changed for {trigger}')
+            result = fit_shared(energy, collectors, templates, volts) if status == 'ready' else {'status': status}
+            row = {'original_trigger_id': trigger, 'archive_record_sha256': digest, 'archive_adc_sha256': adc,
                      'trigger_time_ns': archived['trigger_time_ns'], 'original_measured_energy_keV': card['energy_keV'],
                      'original_face_totals_keV': [card['x_sum_keV'], card['y_sum_keV']],
                      'original_x_collecting_strips': card['x_collecting_strips'],
@@ -197,7 +219,10 @@ def run(report, database, manifest, templates, trigger_ids):
                      'original_event_energy_flags': card['event_energy_flags'], 'adc_window_status': window,
                      'original_projection_status': 'outside_two_by_two_projection_scope',
                      'physical_interaction_multiplicity': 'unidentified', 'imaging_weight': None,
-                     'collectors': collectors, 'conditional_energy_allocation': energy, 'fit': result})
+                     'collectors': collectors, 'conditional_energy_allocation': energy, 'fit': result}
+            if checkpoint is not None:
+                checkpoint.put(row)
+            rows.append(row)
     return {'complete_saved_candidate_population': totals, 'exact_center_calibration_admission': admission,
             'analyzed_original_trigger_ids': [r['original_trigger_id'] for r in rows],
             'omitted_original_trigger_count': totals['shared_strip_candidates'] - len(rows),

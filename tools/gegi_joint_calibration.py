@@ -34,11 +34,14 @@ LATERAL_UNITS = {'correction': 'V/keV', 'storage': 'little-endian float64',
 LATERAL_SHAPE = tuple(len(axis) for axis in LATERAL_AXES.values())
 
 
-def require_identity(acquisition, identity):
+def require_identity(acquisition, identity, native_response_identity=None):
     sources = acquisition['sources']
     if (not sources or any(source['original'].get(key) != identity[key] for source in sources for key in FIELD_KEYS)
             or any(acquisition['receipt'][key] != identity[key] for key in DIGITAL_KEYS)):
         raise ValueError('Acquisition and calibration templates must share detector fields and a digital profile')
+    if native_response_identity is not None and any(
+            source['original'].get('native_response_identity')!=native_response_identity for source in sources):
+        raise ValueError('Acquisition and calibration templates must share the exact native response identity')
 
 
 def _geometry(channels):
@@ -68,6 +71,10 @@ def _validate(manifest, voltage):
             or any(identity[key] != expected for key, expected in zip(
                 DIGITAL_KEYS, (digital.PROFILE_SHA256, digital.TIMING_SHA256), strict=True))):
         raise ValueError('Center calibration has invalid field identity or incompatible digital settings')
+    native_identity=manifest.get('native_response_identity')
+    if native_identity is not None and (native_identity.get('kind')!='gegi_native_response_identity_v1' or
+            any(native_identity.get(key)!=identity[key] for key in FIELD_KEYS)):
+        raise ValueError('Center calibration native identity differs from its declared field state')
     scales = manifest['feature_scales']
     if any(not math.isfinite(scales[key]) or scales[key] <= 0 for key in ('fast', 'centered_cfd', 'pair_cfd')):
         raise ValueError('Center calibration has invalid feature scales')
@@ -85,7 +92,7 @@ def _validate(manifest, voltage):
     return centers, pitch, calibrated
 
 
-def save(path, *, identity, channels, scales, requested, templates, provenance):
+def save(path, *, identity, channels, scales, requested, templates, provenance, native_response_identity=None):
     """Export lossless center responses and a manifest; leave existing files intact."""
     calibrated = sorted(templates)
     voltage = np.empty((len(calibrated), *TEMPLATE_SHAPE), dtype='<f8')
@@ -101,6 +108,8 @@ def save(path, *, identity, channels, scales, requested, templates, provenance):
                 'requested_cells': sorted(requested), 'calibrated_cells': calibrated,
                 'missing_cells': sorted(set(requested) - set(calibrated)), 'center_sha256': sha(voltage),
                 'provenance': provenance}
+    if native_response_identity is not None:
+        manifest['native_response_identity']=native_response_identity
     manifest_bytes = encoded(manifest)
     _validate(json.loads(manifest_bytes), voltage)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +241,7 @@ def fit_portable_acquisition(acquisition, acquisition_sha256, windows_path, cali
     """Fit eligible measured pairings using only the supplied center archive and ADC windows."""
     started = perf_counter()
     manifest, templates, content_hash, archive_hash = load(calibration_path)
-    require_identity(acquisition, manifest['identity'])
+    require_identity(acquisition, manifest['identity'], manifest.get('native_response_identity'))
     records, cells = measured_selection(acquisition)
     fits = fit_windows(acquisition, acquisition_sha256, records, windows_path,
                        manifest['channels'], templates, manifest['feature_scales'], portable=True)

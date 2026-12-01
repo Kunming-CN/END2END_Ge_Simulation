@@ -86,9 +86,39 @@ class AcquisitionTests(unittest.TestCase):
 
     def request(self, output, count, **options):
         path = output / 'native-request.json'
+        numerical={'drift_dt_ns':1.,'drift_cap_ns':options.pop('drift_cap_ns',1000.)}
+        if options.pop('corrected_native',False):
+            numerical.update(analytic_semiconductor_boundary=True,cached_drift_precision_bits=64)
         A.candidates.write_new(path, {'synthetic': True, 'selection': {'primary_count': count},
-            'numerics': {'drift_dt_ns': 1., 'drift_cap_ns': 1000.}, **options})
+            'numerics': numerical, **options})
         return path
+
+    def test_configured_native_support_and_correction_survive_resume(self):
+        output=self.root/'.local/corrected-support'
+        A.run(output,4,block_parents=2,stop_after_blocks=1,drift_cap_ns=5000.,corrected_native=True)
+        original_request=(output/'native-request.json').read_bytes()
+        original_data=(output/S.ARCHIVE_NAME).read_bytes()
+        for change in ({'drift_cap_ns':1000.},{'corrected_native':False}):
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'original drift support'):
+                A.run(output,4,resume=True,block_parents=2,**change)
+            self.assertEqual((output/S.ARCHIVE_NAME).read_bytes(),original_data)
+        result=A.run(output,4,resume=True,block_parents=2)
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(result['identity']['readout_tail_ns'],14000.)
+        self.assertEqual(result['live_time_ns'],22000.)
+        self.assertEqual((output/'native-request.json').read_bytes(),original_request)
+        self.assertEqual(FakeWorker.calls,[(0,0),(2,0)])
+
+    def test_configured_support_reaches_unknown_history(self):
+        output=self.root/'.local/corrected-missing-support'
+        result=A.run(output,duration_s=.00002,initial_state_policy=A.STEADY_POLICY,
+                     block_parents=2,drift_cap_ns=5000.25,corrected_native=True)
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(result['live_time_ns'],20000.)
+        with closing(sqlite3.connect(output/S.ARCHIVE_NAME)) as db:
+            record=json.loads(db.execute('SELECT state FROM checkpoint').fetchone()[0])
+        # The support includes SSD's signal-support step and rounds cap/dt upward.
+        self.assertEqual(record['missing_history']['native_support_ns'],5002.)
 
     def transport(self, args, log):
         action = args[0]

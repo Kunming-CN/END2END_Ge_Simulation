@@ -182,6 +182,7 @@ end
         @test result.status=="partial" && result.calibration===nothing && length(G.calls)==1
         identity=G.E.readjson(joinpath(out,"identity.json"));idsha=G.hashfile(joinpath(out,"identity.json"))
         @test identity["signal_coverage"]==K.signal_coverage()
+        @test identity["field_precision_bits"]==64 && identity["drift_precision_bits"]==64
         @test identity["source_sha256"]["gegi_pixel_calibration.jl"]==G.hashfile(joinpath(@__DIR__,"..","simulation","gegi_pixel_calibration.jl"))
         row=K.read_record(joinpath(out,"injections","9-26","z1.json"),idsha)
         @test row["signal_coverage"]==identity["signal_coverage"] && length(row["channel_signals"])==34
@@ -189,5 +190,21 @@ end
         before=read(joinpath(out,"identity.json"))
         @test_throws ArgumentError K.build(SIM,CFG,channels,out;field_cache=cache,max_new_injections=1)
         @test read(joinpath(out,"identity.json"))==before && length(G.calls)==1
+    end
+end
+
+@testset "Promoted arithmetic preserves serialized field precision in calibration" begin
+    reset()
+    mktempdir(joinpath(G.ROOT,".local")) do folder
+        field=joinpath(folder,"fixture-field.txt");write(field,"not a field; software-only fixture")
+        cache=Dict("ref"=>relpath(field,G.ROOT),"sha256"=>G.hashfile(field),"model_sha256"=>G.MODEL_HASH)
+        metadata=Dict("cache_sha256"=>cache["sha256"],"precision_bits"=>32,"drift_precision_bits"=>64)
+        channels=H.channel_metadata(SIM.config_dict);out=joinpath(folder,"promoted-calibration")
+        result=K.build(SIM,CFG,channels,out;field_cache=cache,field_metadata=metadata,max_new_injections=1)
+        identity=G.E.readjson(joinpath(out,"identity.json"))
+        @test result.status=="partial"
+        @test identity["field_precision_bits"]==32 && identity["drift_precision_bits"]==64
+        metadata["drift_precision_bits"]=32
+        @test_throws ArgumentError K.build(SIM,CFG,channels,joinpath(folder,"invalid");field_cache=cache,field_metadata=metadata,max_new_injections=1)
     end
 end

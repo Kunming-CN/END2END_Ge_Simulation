@@ -169,8 +169,9 @@ def evaluate(data, point_indices, extra=None):
     for k, rows in data.closed.items():
         added = [] if extra is None else [extra[k+':'+side] for side in ('lower', 'upper') if k+':'+side in extra]
         by_key[k] = compiled_segments(rows+added)
+    lines = data.normalization['recipe']['line_energies_keV'] if hasattr(data, 'normalization') else COBALT
     for i, b in enumerate(data.indexed['branch_rows']):
-        if b['incident_keV'] not in COBALT or b['geometry_status'] != 'available_geometry':
+        if b['incident_keV'] not in lines or b['geometry_status'] != 'available_geometry':
             continue
         first = data.first_log[i, point_indices]
         usable = np.isfinite(first)

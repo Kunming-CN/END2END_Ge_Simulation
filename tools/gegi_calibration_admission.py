@@ -13,12 +13,54 @@ ROOT=Path(__file__).resolve().parents[1]
 KIND='gegi_saved_calibration_admission_v1'
 SHARED_NATIVE=('gegi_response.jl','gegi_signal_helpers.jl','run.jl','replay.jl',
                'readout.jl','readout_profiles.jl','readout_demo.json')
+BOUNDARY_NATIVE=('native_boundary_guard.jl','native_segment_crossing.jl')
+RESPONSE_IDENTITY_KIND='gegi_native_response_identity_v1'
 # One verified readout-only refactor. All source bytes before the new shared
 # channel helper and after process_event are identical to Git 7690255; this
 # includes native numerics, field loading and native_deposit. Other pins stay exact.
 GEGI_READOUT_SOURCE_PAIR=frozenset((
     'b249bea43f855123f67dfab204eeb47562fefdf9a73294cc02cc203327bde495',
     '31fc44e2de8614328381cfa92964f6e60ebb4bb36d8e2bf725d35d772c9650d7'))
+
+
+def native_response_identity(request, *, field_precision_bits):
+    """Bind new templates to cached solution precision and actual drift arithmetic."""
+    numerical=request.get('numerics') or {}
+    dt=numerical.get('drift_dt_ns',1.);cap=numerical.get('drift_cap_ns',1000.)
+    promotion=numerical.get('cached_drift_precision_bits')
+    analytic=numerical.get('analytic_semiconductor_boundary',False)
+    W.require(field_precision_bits in (32,64) and promotion in (None,64) and type(analytic) is bool and
+              type(dt) in (int,float) and math.isfinite(dt) and dt>0 and
+              type(cap) in (int,float) and math.isfinite(cap) and cap>dt and
+              numerical.get('diffusion',False) is False and numerical.get('self_repulsion',False) is False,
+              'Native calibration requires explicit valid field, arithmetic, boundary and drift settings.')
+    names=SHARED_NATIVE+BOUNDARY_NATIVE+('Manifest.toml','Project.toml')
+    sources={name:request.get('source_sha256',{}).get('simulation/'+name) for name in names}
+    W.require(all(isinstance(value,str) and len(value)==64 for value in sources.values()) and
+              isinstance(request.get('profile_sha256'),str) and len(request['profile_sha256'])==64,
+              'Native calibration requires exact native producer and readout profile hashes.')
+    return {'kind':RESPONSE_IDENTITY_KIND,'model_sha256':request['model_sha256'],
+        'field_cache_sha256':request['field_cache']['sha256'],'field_precision_bits':field_precision_bits,
+        'drift_precision_bits':promotion or field_precision_bits,'drift_dt_ns':dt,
+        'max_steps':math.ceil(cap/dt)+1,'analytic_semiconductor_boundary':analytic,
+        'diffusion':False,'self_repulsion':False,'profile_sha256':request['profile_sha256'],
+        'source_sha256':sources}
+
+
+def admit_center_native(request, manifest, *, field_precision_bits):
+    """Legacy banks keep their original scope; new numerical settings need a bound bank."""
+    saved=manifest.get('native_response_identity')
+    if saved is None:
+        numerical=request.get('numerics') or {}
+        W.require(numerical.get('cached_drift_precision_bits') is None and
+                  numerical.get('analytic_semiconductor_boundary',False) is False and
+                  numerical.get('drift_dt_ns',1.)==1. and numerical.get('drift_cap_ns',1000.)==1000. and
+                  numerical.get('diffusion',False) is False and numerical.get('self_repulsion',False) is False,
+                  'This center calibration uses the original 32-bit drift and 1000 ns support. Select a matching native-response calibration for the requested boundary, precision and support.')
+        return None
+    expected=native_response_identity(request,field_precision_bits=field_precision_bits)
+    W.require(saved==expected,'Center calibration differs from the exact native producer, drift support, boundary or arithmetic precision.')
+    return expected
 
 
 def _identity(calibration):
@@ -45,11 +87,16 @@ def _match(identity,request,channels,*,field_precision,native_sources,manifest_s
               numerical.get('diffusion',False) is False and numerical.get('self_repulsion',False) is False and
               grid.get('dt')==dt and grid.get('max_steps')==math.ceil(cap/dt)+1,
               'Independent templates differ from the native waveform time step or drift assumptions.')
+    W.require(identity.get('drift_precision_bits',identity['field_precision_bits'])==
+                  (numerical.get('cached_drift_precision_bits') or identity['field_precision_bits']) and
+              grid.get('analytic_boundary',False)==numerical.get('analytic_semiconductor_boundary',False),
+              'Independent templates differ from the native drift arithmetic precision or semiconductor boundary.')
     environment=identity.get('environment') or {};sources=identity.get('source_sha256') or {}
     W.require(manifest_sha256 and environment.get('manifest_sha256')==manifest_sha256 and
               (julia_version is None or environment.get('julia_version')==julia_version),
               'Independent templates differ from the pinned native environment.')
-    changed=[k for k in SHARED_NATIVE if not native_sources.get(k) or native_sources[k]!=sources.get(k)]
+    required=SHARED_NATIVE+(BOUNDARY_NATIVE if numerical.get('analytic_semiconductor_boundary',False) else ())
+    changed=[k for k in required if not native_sources.get(k) or native_sources[k]!=sources.get(k)]
     bridge=None
     if changed==['gegi_response.jl'] and frozenset((native_sources['gegi_response.jl'],
                                                  sources.get('gegi_response.jl'))) == GEGI_READOUT_SOURCE_PAIR:
@@ -75,12 +122,16 @@ def standalone(calibration,request,receipt,channels):
     actual=receipt.get('fields') or {};field=request.get('field_cache') or {}
     W.require(actual.get('cache_sha256')==field.get('sha256') and actual.get('precision_bits') in (32,64),
               'Standalone native field identity or precision is unavailable.')
+    W.require(actual.get('drift_precision_bits',actual['precision_bits'])==
+                  (request.get('numerics',{}).get('cached_drift_precision_bits') or actual['precision_bits']),
+              'Standalone native drift arithmetic differs from the requested cached-field precision policy.')
     environment=receipt.get('environment') or {}
     bridge=_match(identity,request,channels,field_precision=actual['precision_bits'],
         native_sources=receipt.get('source_code_sha256') or {},
         manifest_sha256=environment.get('environment_manifest_sha256'),julia_version=environment.get('julia_version'))
     return {**report,'status':'compatible_saved_response_identity','model_sha256':identity['model_sha256'],
         'field_cache_sha256':field['sha256'],'field_precision_bits':actual['precision_bits'],
+        'drift_precision_bits':actual.get('drift_precision_bits',actual['precision_bits']),
         'channel_count':len(channels),'drift_dt_ns':identity['numerics']['dt'],
         **({'source_compatibility_bridges':[bridge]} if bridge else {}),
         'max_steps':identity['numerics']['max_steps'],'scope':'Compatibility only; no experimental or complete-response validation.'}

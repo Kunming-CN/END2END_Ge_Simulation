@@ -1321,8 +1321,8 @@ function showCandidateJob(job){
   if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();}
   const priorMap=$('gegi-candidate-map').value,maps=job.analysis_maps||[];
   options('gegi-candidate-map',[{id:'',label:'Choose a saved map'},...maps.map(row=>({id:row.analysis_id,
-    label:(row.scope==='all_two_strip_candidates'?'Full analysis':'Partial analysis')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
-      (row.include_shared_strip?' · shared-strip map':'')+
+    label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
+      (row.include_shared_strip?' · shared-strip map'+(Number.isInteger(row.shared_analyzed)?' · '+row.shared_analyzed+'/'+row.shared_total+' analyzed':''):'')+
       (row.position_model==='lateral'?' · Lateral where calibrated':'')+
       (row.compatibility?' · All-electrode fit residuals':'')}))]);
   $('gegi-candidate-map').value=maps.some(row=>row.analysis_id===priorMap)?priorMap:maps[0]?.analysis_id||'';
@@ -1386,6 +1386,11 @@ async function startCandidateRun(){
     }else{
       request.primary_count=exactInteger($('gegi-candidate-count').value.trim(),'New parent decays');
     }
+    const driftCap=value('gegi-candidate-drift-cap'),nativeMethod=$('gegi-candidate-native-method').value;
+    if(driftCap<=1)throw Error('Choose a drift support longer than the 1 ns integration step.');
+    if(!['legacy','corrected'].includes(nativeMethod))throw Error('Select the native drift method.');
+    if(driftCap!==1000)request.drift_cap_ns=driftCap;
+    if(nativeMethod==='corrected')request.corrected_native=true;
     ++candidateGeneration;++candidateEventGeneration;
     const job=await api('/api/workflow/gegi-candidates/start',request),select=$('gegi-candidate-job');
     const entry=node('option',job.name+' · '+job.status);entry.value=job.name;select.append(entry);select.value=job.name;showCandidateJob(job);openRunDetail('gegi');

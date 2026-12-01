@@ -91,7 +91,8 @@ def producer_identity(config, request):
         'candidate_truth_kind': truth.KIND,
         'environment': {'python': platform.python_version(), 'numpy': np.__version__, 'sqlite': sqlite3.sqlite_version},
         'source_sha256': {ref: mixed.file_sha(ROOT / ref) for ref in sources},
-        'readout_tail_ns': mixed.READOUT_TAIL_NS, 'scope': 'Fresh shared-clock bounded streaming acquisition.',
+        'readout_tail_ns': mixed.readout_tail_ns(response.read(request)['numerics']),
+        'scope': 'Fresh shared-clock bounded streaming acquisition.',
         'native_primary_count_semantics': 'Configured count for startup; expected new-parent count for duration. Actual census is measured separately.'}
 
 
@@ -263,7 +264,11 @@ def run(output, primary_count=100, seed=20261120, activities_bq=(185000, 37000),
         positions_mm=((-40, 0, 40), (40, 0, 40)), on_progress=None, *, block_parents=None,
         resume=False, stop_requested=None, stop_after_blocks=None, stop_after_groups=None,
         retain_validation_inputs=False, duration_s=None, initial_state_policy=STARTUP_POLICY,
-        retain_photon_kinematics=None):
+        retain_photon_kinematics=None, drift_cap_ns=None, corrected_native=None):
+    if drift_cap_ns is not None:
+        mixed.validate_native_options(drift_cap_ns, False)
+    if corrected_native is not None and type(corrected_native) is not bool:
+        raise ValueError('Corrected native response must be explicitly enabled or disabled.')
     output = Path(output).resolve()
     if not output.is_relative_to((ROOT / '.local').resolve()) or output == (ROOT / '.local').resolve():
         raise ValueError('Use an owned acquisition directory under this project .local')
@@ -308,6 +313,12 @@ def run(output, primary_count=100, seed=20261120, activities_bq=(185000, 37000),
         request = output / ('stream-id-repair/native-request.json' if (output / 'stream-id-continuation.json').exists()
                             else 'native-only/native-request.json' if (output / 'native-only-continuation.json').exists()
                             else 'native-request.json')
+        saved_numerics = response.read(request)['numerics']
+        saved_corrected = (saved_numerics.get('analytic_semiconductor_boundary', False) is True and
+                           saved_numerics.get('cached_drift_precision_bits') == 64)
+        if (drift_cap_ns is not None and drift_cap_ns != saved_numerics.get('drift_cap_ns', mixed.DEFAULT_DRIFT_CAP_NS)
+                or corrected_native is not None and corrected_native != saved_corrected):
+            raise ValueError('Resume requires the original drift support and native boundary/precision settings.')
     else:
         if output.exists() and any(output.iterdir()):
             raise FileExistsError('Choose a fresh name or explicitly resume the existing acquisition')
@@ -317,6 +328,8 @@ def run(output, primary_count=100, seed=20261120, activities_bq=(185000, 37000),
         # source denominator. Duration counts are measured only by transport census.
         nominal_count = primary_count if duration_s is None else max(1, math.ceil(sum(activities_bq) * duration_s))
         request = mixed.native_request(output, nominal_count, response_mode='native_signals_only_v1',
+            drift_cap_ns=mixed.DEFAULT_DRIFT_CAP_NS if drift_cap_ns is None else drift_cap_ns,
+            corrected_native=False if corrected_native is None else corrected_native,
             **({'event_id_policy': 'streaming_transport_driver_v1'} if duration_s is not None else {}))
     current_identity = producer_identity(config, request)
     active = (stream_ids.admit(output, current_identity) or continuation.admit(output, current_identity)) if resume else None
@@ -469,7 +482,7 @@ def run(output, primary_count=100, seed=20261120, activities_bq=(185000, 37000),
                 source = state['source_checkpoint']
                 frontier = source['safe_frontier_ns']
                 if source['finished']:
-                    frontier = duration_ns if duration_ns is not None else source['last_parent_time_ns'] + mixed.READOUT_TAIL_NS
+                    frontier = duration_ns if duration_ns is not None else source['last_parent_time_ns'] + identity['readout_tail_ns']
                     state['live_time_ns'] = frontier
                 if should_stop():
                     return suspended('Stopped at a durable acquisition checkpoint')
@@ -615,6 +628,10 @@ def main():
     parser.add_argument('--stop-after-blocks', type=int)
     parser.add_argument('--stop-after-groups', type=int)
     parser.add_argument('--retain-validation-inputs', action='store_true')
+    parser.add_argument('--drift-cap-ns', type=float,
+                        help='Native drift support in ns; new runs default to 1000, resumed runs keep their saved setting.')
+    parser.add_argument('--corrected-native', action='store_true', default=None,
+                        help='Use accepted boundary/Float64 drift corrections; position fitting requires matching calibration.')
     parser.add_argument('--retain-photon-kinematics', action='store_true', default=None,
                         help='Record the exact Geant4 kinematics of candidate-linked Ge gamma steps.')
     args = parser.parse_args()
@@ -623,7 +640,8 @@ def main():
             resume=args.resume, stop_after_blocks=args.stop_after_blocks,
             stop_after_groups=args.stop_after_groups,
             retain_validation_inputs=args.retain_validation_inputs, duration_s=args.duration_s,
-            initial_state_policy=args.initial_state_policy, retain_photon_kinematics=args.retain_photon_kinematics)
+            initial_state_policy=args.initial_state_policy, retain_photon_kinematics=args.retain_photon_kinematics,
+            drift_cap_ns=args.drift_cap_ns, corrected_native=args.corrected_native)
     print(json.dumps({'status': result['status'], 'source': result['source']}))
 
 

@@ -38,8 +38,7 @@ def trace_hash(trace):
 
 
 def pack_array(values):
-    require(isinstance(values, list) and len(values) <= 200000,
-            'Native array exceeds bounded event support')
+    require(isinstance(values, list), 'Native signal samples must be a list')
     require(all(type(v) in (int, float) and math.isfinite(v) for v in values),
             'Nonfinite or nonnumeric native signal')
     raw = struct.pack('<' + 'd' * len(values), *values)
@@ -48,7 +47,7 @@ def pack_array(values):
 
 
 def unpack_array(digest, count, blob):
-    require(type(count) is int and 0 <= count <= 200000, 'Invalid native array size')
+    require(type(count) is int and count >= 0, 'Invalid native array size')
     inflater = zlib.decompressobj()
     shuffled = inflater.decompress(blob, count * 8 + 1)
     require(len(shuffled) == count * 8 and inflater.eof and not inflater.unused_data,

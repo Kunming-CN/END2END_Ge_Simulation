@@ -194,7 +194,7 @@ central pixel runs first; the same checkpoints resume into the full fixed map.
 This API does not acquire the parent's supervisor lock: only one writer may call
 it for a given directory. No existing central calibration is read or overwritten.
 """
-function build(sim,cfg,channels,out;field_cache,injection_energy_keV=500.,stop_requested=()->false,max_new_injections=nothing)
+function build(sim,cfg,channels,out;field_cache,field_metadata=nothing,injection_energy_keV=500.,stop_requested=()->false,max_new_injections=nothing)
     check(H.finite(injection_energy_keV) && injection_energy_keV>0,"Invalid independent injection energy")
     check(max_new_injections===nothing || (G.E.integer(max_new_injections) && max_new_injections>0),"Invalid calibration pilot bound")
     check(field_cache["model_sha256"]==G.MODEL_HASH,"Wrong GeGI field cache model")
@@ -205,12 +205,19 @@ function build(sim,cfg,channels,out;field_cache,injection_energy_keV=500.,stop_r
         "Pixel calibration requires all frozen weighting potentials")
     check(!ismissing(sim.electric_field),"Pixel calibration requires the previously loaded native field")
     sources=source_hashes()
+    drift_precision=8sizeof(SSD.get_precision_type(sim))
+    field_precision=field_metadata===nothing ? drift_precision : field_metadata["precision_bits"]
+    if field_metadata!==nothing
+        check(field_metadata["cache_sha256"]==field_cache["sha256"] && field_precision in (32,64) &&
+            get(field_metadata,"drift_precision_bits",field_precision)==drift_precision,
+            "Calibration field-cache identity or drift precision differs from the loaded state")
+    end
     pixel_order=[(9,26);[(x,y) for x in 1:16 for y in 18:33 if (x,y)!=(9,26)]]
     identity=Dict("kind"=>"gegi_pixel_calibration_identity_v1","model_sha256"=>G.MODEL_HASH,
         "field_cache"=>Dict(k=>field_cache[k] for k in ("ref","sha256","model_sha256")),
         "source_sha256"=>sources,"environment"=>G.E.environment(),"channels"=>channels,
         "numerics"=>Dict(string(k)=>getproperty(cfg,k) for k in propertynames(cfg)),
-        "field_precision_bits"=>8sizeof(SSD.get_precision_type(sim)),"depth_mm"=>DEPTHS,
+        "field_precision_bits"=>field_precision,"drift_precision_bits"=>drift_precision,"depth_mm"=>DEPTHS,
         "pixel_order"=>[collect(p) for p in pixel_order],
         "injection_energy_keV"=>Float64(injection_energy_keV),"timing_method"=>TIMING_METHOD,
         "signal_coverage"=>signal_coverage(),
