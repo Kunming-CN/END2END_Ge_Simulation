@@ -15,6 +15,13 @@ import numpy as np
 KIND = 'gegi_joint_position_measure_v1'
 COORDINATES = ['site0_x_mm', 'site0_y_mm', 'site0_z_mm', 'site0_energy_keV',
                'site1_x_mm', 'site1_y_mm', 'site1_z_mm', 'site1_energy_keV', 'onset_ns']
+FIT_STATE_FIELDS = ('original_status', 'current_response_status', 'optimization_status', 'stop_reason',
+                    'point_estimate_status', 'uncertainty_calibration_status', 'mode_scope', 'source_adc_identity')
+
+
+def fit_state(fit):
+    """Keep local-estimate availability distinct from optimizer and noise checks."""
+    return {key: fit[key] for key in FIT_STATE_FIELDS if key in fit}
 
 
 def covariance_nodes(mean, covariance):
@@ -127,6 +134,8 @@ def joint_measure(alternatives, status='fitted', *, mode='position_marginal'):
                         cells=row.get('cells'), local_covariance_status=row.get('local_covariance_status'))
             item.update(boundaries=row.get('boundaries'), covariance_scope=row.get('covariance_scope'),
                         optimizer_success=row.get('optimizer_success'))
+            if 'optimization_status' in row:
+                item['optimization_status'] = row['optimization_status']
             if np.any(energy <= 0.):
                 unknown.append(dict(alternative_index=index, node_index=number, weight=item['weight'],
                                     reason='quadrature_energy_outside_positive_support'))

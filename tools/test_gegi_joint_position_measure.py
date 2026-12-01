@@ -128,6 +128,30 @@ class JointPositionMeasureTests(unittest.TestCase):
             self.assertEqual(node['energies_keV'], mode['energies_keV'])
             self.assertEqual(node['onset_relative_to_trigger_ns'], mode['onset_relative_to_trigger_ns'])
 
+    def test_local_fit_optimizer_state_and_real_trigger_identity_survive_geometry(self):
+        mode = alternative(covariance=np.eye(6).tolist())
+        mode.update(optimizer_success=False, optimization_status='stopped_no_decrease')
+        fit = dict(observation_id=4, original_trigger_id=4, case_id='trigger4', status='fitted',
+            original_status='unknown_model_incompatible', current_response_status='nominal_noise_consistent',
+            optimization_status='stopped_no_decrease', stop_reason='backtracking_did_not_reduce_native_chi2',
+            uncertainty_calibration_status='not_independently_validated_for_direct_native_estimator',
+            source_adc_identity=dict(archive_adc_sha256='unchanged-adc'), alternatives=[mode])
+        crystal = np.r_[np.eye(3), -np.eye(3)], np.full(6, 10.)
+        state = measure.fit_state(fit)
+        fitted = trigger(mode)
+        fitted['original_trigger_id'] = 4
+        fitted['pairs'][0]['position_fit_state'] = state
+        rows, _ = prepare.geometry_index([fitted], crystal, 2., position_quadrature=True)
+        blind_rows, _ = prepare.blind_geometry_index(fit, [661.657], crystal, 2.)
+        for row in rows+blind_rows:
+            self.assertEqual(row['original_trigger_id'], 4)
+            self.assertEqual(row['position_fit_state'], state)
+            self.assertEqual(row['position_measure']['unknown_mass'], 0.)
+            for node in row['position_nodes']:
+                self.assertEqual(node['position_fit_state'], state)
+                self.assertFalse(node['optimizer_success'])
+                self.assertEqual(node['optimization_status'], 'stopped_no_decrease')
+
     def test_grid_integration_is_linear_in_declared_weights(self):
         rows = [dict(position_measure=dict(unknown_mass=0.), position_nodes=[
             dict(position_node_weight=.25, geometry_status='available_geometry'),

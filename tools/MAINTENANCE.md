@@ -378,6 +378,17 @@ actual decrease in the same ADC residual. Its single-step result reports native
 calls and measured cost; it does not establish optimizer convergence or replace
 the original fit's covariance with a calibrated uncertainty.
 
+`gegi_native_local_fit.py prepare --output ROOT --control-prefix CONTROL_PREFIX
+--candidate-prefix CANDIDATE_PREFIX --max-steps N`, followed by `run` and
+`finalize` with the same output root, continues the two retained acceptance
+cases. It reuses old native stores read-only and keeps new query identities
+separate. `run` uses one existing Windows native worker; `finalize` uses the
+locked SciPy environment. The result distinguishes original fit status, current
+waveform consistency and numerical stopping. Its alternatives contain the final
+direct Jacobian's conditional covariance for the existing position-response
+interface. The recorded 0.02/0.01 mm derivative comparison is a sensitivity
+measurement, not an independent interval-coverage validation.
+
 `gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
 `support`; all modes take `--archive` and `--output`, and `support` also takes
 `--probe`. `capture` uses the native runtime pinned by its archive; `assemble` and `support`

@@ -130,6 +130,8 @@ def joint_order_geometry(measure, order, line, crystal, sigma):
             uncertainty_scope=node['uncertainty_scope'], local_covariance_status=node['local_covariance_status'],
             boundaries=node['boundaries'], covariance_scope=node['covariance_scope'],
             optimizer_success=node['optimizer_success'], cells=node['cells'])
+        if 'optimization_status' in node:
+            item['optimization_status'] = node['optimization_status']
         if status == 'available_geometry':
             fst, snd = order
             model = BANK.curve_identity(xyz[fst].tolist(), xyz[snd].tolist(), node['energies_keV'][snd], sigma)
@@ -144,13 +146,20 @@ def blind_geometry_index(fit, lines, crystal, sigma):
     """Bridge actual ADC fits without relabeling observation IDs as transport IDs."""
     measure = position_measure.joint_measure(fit['alternatives'], fit['status'])
     summary = {k: v for k, v in measure.items() if k != 'nodes'}
+    state = position_measure.fit_state(fit)
     rows, models = [], {}
     for line in lines:
         for order in ([0, 1], [1, 0]):
             nodes, added = joint_order_geometry(measure, order, line, crystal, sigma)
+            if state:
+                for node in nodes:
+                    node['position_fit_state'] = state
             rows.append(dict(observation_id=fit['observation_id'], incident_keV=line, site_index_order=order,
                              position_measure=summary, position_nodes=nodes,
                              geometry_status='joint_position_measure'))
+            if state:
+                rows[-1]['position_fit_state'] = state
+            rows[-1].update({key: fit[key] for key in ('case_id', 'original_trigger_id') if key in fit})
             models.update(added)
     return rows, models
 
@@ -173,6 +182,10 @@ def geometry_index(triggers, crystal, sigma, *, position_quadrature=False):
             row['position_measure'] = {k: v for k, v in measure.items() if k != 'nodes'}
             nodes, added = joint_order_geometry(measure, order['site_index_order'], line['incident_line_keV'], crystal, sigma)
             row['position_nodes'] = [dict(node, original_trigger_id=tid, pair_index=pair['pair_index']) for node in nodes]
+            if 'position_fit_state' in pair:
+                row['position_fit_state'] = pair['position_fit_state']
+                for node in row['position_nodes']:
+                    node['position_fit_state'] = pair['position_fit_state']
             models.update(added)
         rows.append(row)
     return rows, models

@@ -1,0 +1,309 @@
+"""Continue two retained local native fits with one resident worker.
+
+Old response stores are read-only. Run uses Windows NumPy; finalize reuses the
+locked SciPy environment after the native worker exits. No truth is read.
+"""
+from __future__ import annotations
+import argparse
+from collections import Counter
+import gzip
+import json
+from pathlib import Path
+import time
+
+import numpy as np
+
+import gegi_native_forward_refinement as F
+
+W=F.W
+KIND='gegi_continuous_native_local_fit_v1'
+DEFAULT_CONFIG={'max_steps':3,'scaled_gradient_inf_tol':1e-3,'relative_chi2_tol':1e-6,'scaled_step_tol':1e-3}
+
+
+def scales_for(cells):
+    return np.asarray([v for _ in cells for v in (.25,.25,.25,10.)]+[2.])
+
+
+def checked_config(config):
+    W.require(type(config['max_steps']) is int and config['max_steps']>=0 and all(
+        type(config[key]) in (int,float) and np.isfinite(config[key]) and config[key]>0 for key in DEFAULT_CONFIG if key!='max_steps'),
+        'Use a nonnegative configurable step count and finite positive numerical tolerances.')
+    return config
+
+
+def solve_case(parameters,cells,observed,response,bounds,config,on_iteration=lambda rows:None):
+    """Reuse the existing one-step solver; keep numerical stopping separate."""
+    checked_config(config);point=np.asarray(parameters,dtype=float);scales=scales_for(cells);history=[]
+    status='stopped_max_steps';reason='configured_max_steps_exhausted'
+    for index in range(config['max_steps']):
+        before=point.copy();residual,jacobian=F.linearize(point,cells,observed,response)
+        gradient=float(np.max(np.abs((jacobian*scales).T@residual)))
+        initial_chi2=float(residual@residual)
+        if gradient<=config['scaled_gradient_inf_tol']:
+            history.append({'step_index':index,'accepted':False,'evaluation_only':True,
+                'parameters_before':before.tolist(),'parameters_after':point.tolist(),'native_chi2_before':initial_chi2,
+                'native_chi2_after':initial_chi2,'scaled_gradient_inf_before':gradient,'scaled_gradient_inf_after':gradient,
+                'stop_reason':'scaled_gradient_tolerance_met','trials':[]})
+            status='numerical_converged';reason='scaled_gradient_tolerance_met';on_iteration(history);break
+        result=F.local_prefix(point,cells,observed,response,bounds)
+        row={'step_index':index,'parameters_before':before.tolist(),'scaled_gradient_inf_before':gradient,
+             'native_chi2_before':initial_chi2,'native_step_status':result['status'],'trials':result['trials'],
+             'accepted':result['status']=='native_step_decreased'}
+        if not row['accepted']:
+            status='stopped_rank_deficient' if result['status']=='unknown_native_local_rank' else 'stopped_no_decrease'
+            reason='native_local_rank_deficient' if status=='stopped_rank_deficient' else 'backtracking_did_not_reduce_native_chi2'
+            row.update(parameters_after=point.tolist(),native_chi2_after=initial_chi2,
+                       scaled_gradient_inf_after=gradient,stop_reason=reason)
+            history.append(row);on_iteration(history);break
+        point=np.asarray(result['parameters']);after,j_after=F.linearize(point,cells,observed,response)
+        chi2=float(after@after);gradient_after=float(np.max(np.abs((j_after*scales).T@after)))
+        delta=point-before;relative=(initial_chi2-chi2)/max(1.,initial_chi2);scaled_step=float(np.linalg.norm(delta/scales))
+        row.update(parameters_after=point.tolist(),native_chi2_after=chi2,
+            native_weighted_residual_rms=float(np.sqrt(np.mean(after**2))),relative_chi2_decrease=relative,
+            parameter_step=delta.tolist(),scaled_step_l2=scaled_step,scaled_gradient_inf_after=gradient_after)
+        if gradient_after<=config['scaled_gradient_inf_tol']:
+            status='numerical_converged';reason='scaled_gradient_tolerance_met';row['stop_reason']=reason
+        elif relative<=config['relative_chi2_tol'] and scaled_step<=config['scaled_step_tol']:
+            status='numerical_converged';reason='relative_chi2_and_scaled_step_tolerances_met';row['stop_reason']=reason
+        history.append(row);on_iteration(history)
+        if status=='numerical_converged':break
+    residual,jacobian=F.linearize(point,cells,observed,response)
+    result={'parameters':point.tolist(),'optimization_status':status,'stop_reason':reason,'iterations':history,
+        'attempted_steps':len(history),'accepted_steps':sum(row['accepted'] for row in history),
+        'native_objective_chi2':float(residual@residual),'native_weighted_residual_rms':float(np.sqrt(np.mean(residual**2))),
+        'final_scaled_gradient_inf':float(np.max(np.abs((jacobian*scales).T@residual))),
+        'gradient_definition':'Infinity norm of (J diag(parameter_scales))^T r for objective chi2/2; residual r is tail-projected and whitened by the unchanged nominal sigma. Dimensionless scaled coordinates.',
+        'parameter_scales':scales.tolist(),'parameter_scale_units':['mm','mm','mm','keV']*len(cells)+['ns']}
+    return result,residual,jacobian
+
+
+def covariance(jacobian,scales):
+    scaled=jacobian*scales;_,singular,right=np.linalg.svd(scaled,full_matrices=False)
+    rank=int(np.linalg.matrix_rank(scaled));result={'rank':rank,'scaled_jacobian_singular_values':singular.tolist()}
+    if rank<len(scales):return {**result,'matrix':None,'standard_deviation':None}
+    inverse=(right.T/singular**2)@right
+    matrix=inverse*scales[:,None]*scales[None,:];matrix=(matrix+matrix.T)/2
+    return {**result,'matrix':matrix,'standard_deviation':np.sqrt(np.diag(matrix))}
+
+
+def prepare(output,control_prefix,candidate_prefix,config):
+    checked_config(config);output=Path(output).resolve()
+    W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
+              (not output.exists() or not any(output.iterdir())),'Use an empty project-local local-fit root.')
+    cases=[];bindings={};identity=None
+    for name,path,oid in (('obs16',control_prefix,16),('trigger4',candidate_prefix,4)):
+        path,old,_=F.checked(path);complete=W.read(path/'COMPLETE.json')
+        W.require(complete['plan_sha256']==W.sha(path/'plan.json') and complete['observation_id']==oid and
+                  all(W.sha(path/ref)==h for ref,h in complete['artifacts'].items()),'Retained prefix identity changed.')
+        W.require(identity is None or identity==old['native_response_identity'],'Cases have different native detector responses.')
+        identity=old['native_response_identity']
+        initial_status=old.get('initial_candidate_status')
+        if initial_status is None:
+            fitted=F.read_gzip(W.ROOT/old['input_binding']['blind-fits-cubic.json.gz']['ref'])
+            initial_status=next(row['status'] for row in fitted['fits'] if row['observation_id']==oid)
+        case={'case_id':name,'observation_id':oid,'original_status':initial_status,'cells':old['cells'],
+            'parameters':complete['parameters'],'bounds':old['bounds'],'parameter_order':old['parameter_order'],
+            'source_prefix_ref':path.relative_to(W.ROOT).as_posix(),'source_prefix_sha256':W.sha(path/'COMPLETE.json'),
+            'source_adc':old['input_binding']['adc-windows.npz'],'source_input_binding':old['input_binding'],
+            'source_adc_window_volts_sha256':old.get('original_adc_window_volts_sha256'),
+            'source_archive_adc_sha256':old.get('original_archive_adc_sha256'),
+            'starting_direct_native_weighted_residual_rms':complete['native_weighted_residual_rms']}
+        cases.append(case)
+        for b in old['input_binding'].values():bindings[b['ref']]=b['sha256']
+        for ref in ('plan.json','COMPLETE.json','native.sqlite','native-ready.json','forward-progress.json'):
+            bindings[(path/ref).relative_to(W.ROOT).as_posix()]=W.sha(path/ref)
+    output.mkdir(parents=True,exist_ok=True)
+    request=F.native.mixed.native_request(output,1,response_mode='native_signals_only_v1',
+        event_id_policy=F.native.mixed.STREAMING_EVENT_ID_POLICY,drift_cap_ns=1000.,corrected_native=True)
+    refs=('gegi_native_local_fit.py','gegi_native_forward_refinement.py','gegi_blind_native.py',
+          'gegi_native_center_calibration.py','gegi_pulse_stream.py','gegi_digital_readout.py')
+    plan={'kind':KIND,'cases':cases,'config':config,'native_response_identity':identity,'input_binding':bindings,
+        'source_sha256':{ref:W.sha(Path(__file__).with_name(ref)) for ref in refs},'native_request_sha256':W.sha(request),
+        'main_position_difference_step_mm':.02,'sensitivity_case_id':'trigger4','sensitivity_position_difference_step_mm':.01,
+        'noise_model':{'sigma_V':F.SIGMA_V,'pre_ADC_noise_rms_V':F.digital._PROFILE['optional_noise_rms_V'],
+                      'ADC_lsb_V':F.digital._LSB_V,'p_min':1e-6,'free_decay_nuisance_parameters':34},
+        'scope':'The original two ADC cases only; one worker, old response stores read-only, exact-node reuse and local queries. No truth, new transport, field solve or training grid.'}
+    F.native.mixed.candidates.write_new(output/'plan.json',plan)
+    return {'cases':[row['case_id'] for row in cases],'config':config,'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
+
+
+def checked(output):
+    output=Path(output).resolve();plan=W.read(output/'plan.json');request=W.read(output/'native-request.json')
+    W.require(plan['kind']==KIND and W.sha(output/'native-request.json')==plan['native_request_sha256'] and
+        all(W.sha(W.ROOT/ref)==h for ref,h in plan['input_binding'].items()) and
+        all(W.sha(Path(__file__).with_name(ref))==h for ref,h in plan['source_sha256'].items()),'Local-fit inputs, old stores or implementation changed.')
+    return output,plan,request
+
+
+class ReuseResponses:
+    """Old nodes never enter NativeResponse.cache: fresh IDs therefore start at 0."""
+    def __init__(self,cases,fresh):
+        self.fresh=fresh;self.old={};self.hits=Counter();self.active_case=None;self.new_assignments=[];self.source_census=[]
+        for case in cases:
+            path=W.ROOT/case['source_prefix_ref'];rows=W.read(path/'forward-progress.json')['groups']
+            ready=W.read(path/'native-ready.json');store=F.native.open_store(path)
+            try:
+                keys=list(store.keys());W.require(keys==[(i,0) for i in range(len(rows))],'Old response group census changed.')
+                for row in rows:
+                    eid=row['event_id'];cell=tuple(row['cell']);xyz=tuple(row['position_mm']);key=(cell,xyz)
+                    saved,signals=store.read(eid,0,with_signals=True)
+                    step=saved['input_group']['steps'][0]
+                    W.require(row['qualified'] and F.native.center.qualify_cell(saved,signals,cell) and
+                        step['position_mm']==list(xyz) and step['energy_keV']==F.native.ENERGY_KEV and key not in self.old,
+                        'Old point response identity, intended cell or uniqueness changed.')
+                    self.old[key]={'pulse':F.pulse.prepare_native(signals,ready['channels'],terminal_complete=True),
+                        'source_ref':case['source_prefix_ref'],'source_event_id':eid,'cell':list(cell),'position_mm':list(xyz)}
+                self.source_census.append({'source_ref':case['source_prefix_ref'],'old_group_keys':keys})
+            finally:store.close()
+
+    def __call__(self,position,cell,onset):
+        key=(tuple(cell),tuple(float(v) for v in position))
+        if key in self.old:
+            self.hits[(self.active_case,key)]+=1;time_ns=F.SAMPLE_NS-float(onset);voltage=np.zeros((34,len(time_ns)))
+            active=time_ns>=0;voltage[:,active]=F.pulse._sample_pulse(self.old[key]['pulse'],time_ns[active])/F.native.ENERGY_KEV
+            return voltage
+        before=len(self.fresh.records);value=self.fresh(position,cell,onset)
+        if len(self.fresh.records)>before:self.new_assignments.append({'case_id':self.active_case,'new_event_id':self.fresh.records[-1]['event_id']})
+        return value
+
+    def receipt(self):
+        return {'old_sources':self.source_census,'old_unique_nodes_loaded':len(self.old),
+            'reused_old_unique_nodes':len({key for _,key in self.hits}),
+            'old_hits':[{'case_id':name,'calls':count,**{k:v for k,v in self.old[key].items() if k!='pulse'}} for (name,key),count in self.hits.items()],
+            'new_assignments':self.new_assignments,'new_group_count':len(self.fresh.cache)}
+
+
+def run(output):
+    output,plan,request=checked(output)
+    if (output/'RUN_COMPLETE.json').exists():
+        result=W.read(output/'RUN_COMPLETE.json')
+        W.require(all(W.sha(output/ref)==h for ref,h in result['artifacts'].items()),'Completed local-fit native outputs changed.')
+        return result
+    begun=time.perf_counter();monitor=F.Monitor(output);monitor.data['available_memory_before_worker_bytes']=F.available_memory()
+    worker=F.native.response.ResidentWorker(output/'native-request.json',output/'native-spool');store=None;states=[]
+    try:
+        with monitor:
+            start=time.perf_counter();ready=worker.start();load_seconds=time.perf_counter()-start
+            monitor.pids['native']=worker.process.pid;monitor.sample()
+            actual=F.admission.native_response_identity(request,field_precision_bits=ready['fields']['precision_bits'])
+            W.require(actual==plan['native_response_identity'] and ready['new_field_solve'] is False and
+                ready['fields']['drift_precision_bits']==actual['drift_precision_bits'] and
+                ready['native_boundary_policy']['analytic_semiconductor_boundary']==actual['analytic_semiconductor_boundary'] and
+                all(ready['source_code_sha256'].get(k)==v for k,v in actual['source_sha256'].items()),'Local-fit worker native identity differs from original ADCs.')
+            W.write(output/'native-ready.json',ready);path=output/'native.sqlite'
+            store=F.storage.Store(path,{'plan_sha256':W.sha(output/'plan.json')},create=not path.exists())
+            fresh=F.NativeResponse(worker,store,ready['channels'],output,monitor);response=ReuseResponses(plan['cases'],fresh)
+            arrays={}
+            for case in plan['cases']:
+                name=case['case_id'];response.active_case=name;start_id=len(fresh.cache)
+                with np.load(W.ROOT/case['source_adc']['ref'],allow_pickle=False) as windows:
+                    observed=windows[str(case['observation_id'])]*F.digital._LSB_V
+                def checkpoint(history):W.write(output/'iterations.json',{'completed_cases':states,'active_case_id':name,'active_iterations':history})
+                result,residual,jacobian=solve_case(case['parameters'],case['cells'],observed,response,case['bounds'],plan['config'],checkpoint)
+                result.update(case_id=name,observation_id=case['observation_id'],original_status=case['original_status'],
+                    original_trigger_id=case['observation_id'] if name=='trigger4' else None,
+                    source_adc_identity={'file_binding':case['source_adc'],'voltage_window_sha256':F.storage.sha(np.asarray(observed,dtype='<f8',order='C')),
+                                         'archive_adc_sha256':case['source_archive_adc_sha256'],'input_binding':case['source_input_binding']},
+                    cells=case['cells'],parameter_order=case['parameter_order'],new_evaluation_ids=[start_id,len(fresh.cache)])
+                states.append(result)
+                arrays[name+'_residual']=residual;arrays[name+'_jacobian']=jacobian
+                arrays[name+'_prediction_V']=F.predict(result['parameters'],case['cells'],response)
+                if name==plan['sensitivity_case_id']:
+                    before=len(fresh.cache);half_r,half_j=F.linearize(result['parameters'],case['cells'],observed,response,position_step_mm=.01)
+                    W.require(np.array_equal(half_r,residual),'Sensitivity check changed the final model response or ADC residual.')
+                    arrays[name+'_jacobian_half']=half_j;result['sensitivity_new_evaluation_ids']=[before,len(fresh.cache)]
+                W.write(output/'iterations.json',{'completed_cases':states,'active_case_id':None,'active_iterations':[]})
+            expected=[(i,0) for i in range(len(fresh.cache))]
+            W.require(list(store.keys())==expected and [r['event_id'] for r in fresh.records]==list(range(len(fresh.cache))) and
+                [r['new_event_id'] for r in response.new_assignments]==list(range(len(fresh.cache))), 'New native group/mapping census changed.')
+            W.write(output/'reuse-census.json',response.receipt())
+            with (output/'final-direct-arrays.npz').open('xb') as stream:np.savez_compressed(stream,**arrays)
+            if store.db.execute('SELECT 1 FROM completion').fetchone() is None:store.seal({'plan_sha256':W.sha(output/'plan.json'),'new_group_keys':expected})
+            store.close();store=None
+        result={'kind':KIND,'status':'native_steps_completed_response_check_pending','plan_sha256':W.sha(output/'plan.json'),
+            'cases':states,'new_native_groups':len(fresh.cache),'newly_executed_native_groups':fresh.new_groups,
+            'worker_load_seconds':load_seconds,'elapsed_seconds':time.perf_counter()-begun,
+            'artifacts':{ref:W.sha(output/ref) for ref in ('native.sqlite','native-ready.json','forward-progress.json','iterations.json','reuse-census.json','final-direct-arrays.npz')}}
+        F.native.mixed.candidates.write_new(output/'RUN_COMPLETE.json',result);return result
+    except BaseException as error:
+        with (output/'failures.jsonl').open('a',encoding='utf-8') as stream:stream.write(json.dumps({'error':str(error),'type':type(error).__name__})+'\n')
+        raise
+    finally:
+        if store is not None:store.close()
+        worker.close();W.write(output/'resources.json',monitor.data)
+
+
+def finalize(output):
+    from scipy.stats import chi2
+    output,plan,_=checked(output);run_result=W.read(output/'RUN_COMPLETE.json')
+    W.require(run_result['plan_sha256']==W.sha(output/'plan.json') and
+              all(W.sha(output/ref)==h for ref,h in run_result['artifacts'].items()),'Final direct response or native artifacts changed.')
+    if (output/'COMPLETE.json').exists():
+        prior=W.read(output/'COMPLETE.json');W.require(W.sha(output/'native-local-fits.json.gz')==prior['fits_sha256'],'Final local-fit receipt changed.');return prior
+    fits=[];sensitivity=None
+    with np.load(output/'final-direct-arrays.npz',allow_pickle=False) as arrays:
+        for case,result in zip(plan['cases'],run_result['cases'],strict=True):
+            name=case['case_id'];W.require(name==result['case_id'],'Case identity changed.')
+            point=np.asarray(result['parameters']);n=len(case['cells']);residual=arrays[name+'_residual'];jac=arrays[name+'_jacobian']
+            scales=scales_for(case['cells']);cov=covariance(jac,scales);dof=len(residual)-34-len(point)
+            p=float(chi2.sf(float(residual@residual),dof));compatible=p>=plan['noise_model']['p_min']
+            lo,hi=map(np.asarray,case['bounds']);boundaries=[label for label,v,a,b in zip(case['parameter_order'],point,lo,hi,strict=True) if min(v-a,b-v)<1e-4]
+            indices=[4*i+j for i in range(n) for j in range(3)];matrix=cov['matrix']
+            local_status='rank_deficient' if matrix is None else 'boundary_conditional' if boundaries else 'local_linearized'
+            site=point[:-1].reshape(n,4)
+            alternative={'cells':case['cells'],'positions_mm':site[:,:3].tolist(),'energies_keV':site[:,3].tolist(),
+                'onset_relative_to_trigger_ns':float(point[-1]),'parameters':point.tolist(),'parameter_names':case['parameter_order'],
+                'physical_parameter_names':case['parameter_order'],'joint_covariance':None if matrix is None else matrix.tolist(),
+                'position_covariance_mm2':None if matrix is None else matrix[np.ix_(indices,indices)].tolist(),
+                'local_covariance_status':local_status,'covariance_scope':'Conditional local noise sensitivity from the final direct-native Jacobian, not the old interpolation Jacobian. Finite-difference sensitivity and physics/model error are not calibrated by independent coverage. No global uniqueness claim.',
+                'model_compatible':compatible,'nominal_noise_p_value':p,'objective_chi2':float(residual@residual),'dof':dof,
+                'weighted_residual_rms':float(np.sqrt(np.mean(residual**2))),'weight':1.,'boundaries':boundaries,
+                'optimizer_success':result['optimization_status']=='numerical_converged','optimization_status':result['optimization_status'],
+                'scaled_jacobian_singular_values':cov['scaled_jacobian_singular_values']}
+            row={**result,'kind':KIND,'status':'fitted' if compatible and matrix is not None else 'unknown_model_incompatible' if not compatible else 'ambiguous',
+                'current_response_status':'nominal_noise_consistent' if compatible else 'nominal_noise_inconsistent',
+                'point_estimate_status':'available_local_estimate' if compatible else 'model_limited_local_estimate',
+                'uncertainty_calibration_status':'not_independently_validated_for_direct_native_estimator',
+                'alternatives':[alternative],'mode_scope':'One retained initial local basin; no global uniqueness or alternate-topology search.'}
+            fits.append(row)
+            if name==plan['sensitivity_case_id']:
+                half=arrays[name+'_jacobian_half'];half_cov=covariance(half,scales)
+                sensitivity={'case_id':name,'position_steps_mm':[.02,.01],
+                    'same_final_parameters':point.tolist(),'same_residual_objective_chi2':float(residual@residual),
+                    'new_native_evaluation_ids':result['sensitivity_new_evaluation_ids'],
+                    'scaled_jacobian_relative_frobenius_change':float(np.linalg.norm((half-jac)*scales)/np.linalg.norm(jac*scales)),
+                    'scaled_gradient_inf_main':float(np.max(np.abs((jac*scales).T@residual))),
+                    'scaled_gradient_inf_half':float(np.max(np.abs((half*scales).T@residual))),
+                    'rank_main':cov['rank'],'rank_half':half_cov['rank'],
+                    'standard_deviation_main':None if matrix is None else cov['standard_deviation'].tolist(),
+                    'standard_deviation_half':None if half_cov['matrix'] is None else half_cov['standard_deviation'].tolist(),
+                    'standard_deviation_relative_change':None if matrix is None or half_cov['matrix'] is None else (half_cov['standard_deviation']/cov['standard_deviation']-1).tolist(),
+                    'parameter_order':case['parameter_order'],'scope':'One final trigger4 point only; derivative/covariance sensitivity, not a second optimization or a convergence pass gate.'}
+    result={'kind':KIND,'fits':fits,'config':plan['config'],'sensitivity':sensitivity,
+        'plan_sha256':W.sha(output/'plan.json'),'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),
+        'scope':'Original status, numerical stopping, final response consistency and conditional covariance are distinct. Fitted denotes a retained response-consistent local estimate, not global uniqueness or calibrated confidence.'}
+    with gzip.open(output/'native-local-fits.json.gz','xt',encoding='utf-8') as stream:json.dump(result,stream,allow_nan=False,separators=(',',':'))
+    receipt={'kind':KIND,'status':'completed_two_original_ADC_cases','config':plan['config'],
+        'cases':[{'case_id':r['case_id'],'original_status':r['original_status'],'status':r['status'],
+            'current_response_status':r['current_response_status'],'optimization_status':r['optimization_status'],'stop_reason':r['stop_reason'],
+            'native_weighted_residual_rms':r['native_weighted_residual_rms'],'attempted_steps':r['attempted_steps'],
+            'accepted_steps':r['accepted_steps'],'final_scaled_gradient_inf':r['final_scaled_gradient_inf'],
+            'nominal_noise_p_value':r['alternatives'][0]['nominal_noise_p_value']} for r in fits],
+        'sensitivity':sensitivity,'new_native_groups':run_result['new_native_groups'],'worker_load_seconds':run_result['worker_load_seconds'],
+        'native_run_elapsed_seconds':run_result['elapsed_seconds'],'fits_sha256':W.sha(output/'native-local-fits.json.gz'),
+        'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),'plan_sha256':W.sha(output/'plan.json')}
+    F.native.mixed.candidates.write_new(output/'COMPLETE.json',receipt);return receipt
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('stage',choices=('prepare','run','finalize'))
+    parser.add_argument('--output',type=Path,required=True);parser.add_argument('--control-prefix',type=Path);parser.add_argument('--candidate-prefix',type=Path)
+    parser.add_argument('--max-steps',type=int,default=3);parser.add_argument('--scaled-gradient-inf-tol',type=float,default=1e-3)
+    parser.add_argument('--relative-chi2-tol',type=float,default=1e-6);parser.add_argument('--scaled-step-tol',type=float,default=1e-3);args=parser.parse_args()
+    config={key:getattr(args,key) for key in DEFAULT_CONFIG}
+    result=prepare(args.output,args.control_prefix,args.candidate_prefix,config) if args.stage=='prepare' else run(args.output) if args.stage=='run' else finalize(args.output)
+    print(json.dumps({k:v for k,v in result.items() if k!='cases'}|{'cases':result.get('cases') if args.stage!='run' else
+        [{k:r[k] for k in ('case_id','optimization_status','stop_reason','native_weighted_residual_rms')} for r in result['cases']]},allow_nan=False))
+
+
+if __name__=='__main__':main()

@@ -77,13 +77,36 @@ Trigger 4 improves from 1.910014 to 0.987529 noise RMS (chi-square 3597.078 to
 `saved-blind-fit-dec01/native-forward-trigger4/`. These are actual waveform
 improvements, not optimizer convergence or calibrated interval coverage.
 
-Next, `blind_positions` owns the sole native worker for repeated local correction
-of these same two ADCs, reusing exact old native queries. Keep the original fit
-status and report current direct-response compatibility separately. Check the
-final direct Jacobian with one 0.02/0.01 mm difference comparison; do not reuse
-the old interpolated covariance at a new point. No new acquisition, training
-grid, noise change or competing native worker is authorized by this step. The
-90.09-second / 20-million-parent production acquisition is not launched.
+Repeated direct-native correction of both saved ADCs is now complete. One worker
+used 88 qualified new queries and exactly reused four of the 32 bound old nodes
+in 54.361 s, peak native RSS 3,451,908,096 B. Observation 16 reaches 0.955478
+noise RMS (p=0.8380), then stops with no further decrease. Actual trigger 4
+reaches 0.987499 RMS (p=0.33047), meeting the predeclared cost/step tolerances;
+its scaled gradient 0.2380 does not meet the gradient tolerance. Original status,
+current response compatibility and optimization status remain separate.
+The final trigger-4 Jacobian changes 1.0571% between 0.02/0.01 mm differences;
+conditional standard deviations change at most 1.0365%, while the scaled
+gradient changes to 3.2265. This is not derivative stationarity or calibrated
+uncertainty. The covariance is from the final direct Jacobian, not the old
+interpolated fit. Evidence is `native-local-fit-dec01/COMPLETE.json` and
+`native-local-fit-dec01/native-local-fits.json.gz`; all native processes exited.
+The actual downstream geometry interface retains trigger 4's original identity,
+observation 16's control identity, both photon orders, 12 position nodes per
+order, total mass one and zero unknown mass. Reconstructed covariance differs
+by less than 2.15e-17 mm2; original/current/optimizer states and ADC hashes are
+preserved. This remains unqualified position uncertainty. Root's 14 saved-input
+checks and 20 local-fit/geometry-interface checks pass; the student runtime and
+Pages remain unchanged.
+
+Next, preserve this implementation and apply it to all 28 already-saved frozen
+validation ADCs, keeping every original ID and initial alternative. Reuse the
+eight physical positions, report repeated phase/noise observations separately,
+and read truth only after the reconstructed results are sealed. Compare actual
+status, error and conditional covariance containment, including failures.
+`blind_positions` retains sole native execution ownership. The saved-result
+geometry interface is complete and needs no further simulation. No new
+acquisition, training grid or noise change is needed. The 90.09-second /
+20-million-parent production acquisition is not launched.
 
 ## December 1 integrated GeGI reconstruction milestone
 
