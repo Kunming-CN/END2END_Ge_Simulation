@@ -2,14 +2,38 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-fresh-holdout-dec02`,
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-kernel-dec02`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-fresh-holdout-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-adc-kernel-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The full-recording ADC measurement likelihood is complete, implemented by
+`saved_blind_fit` for explicitly declared saved histories. The previous
+96 trials retained measured scalar features and ADC hashes, but no complete
+ADC codes or per-trial fitted positions. In the near-threshold case, 29 of the
+30 retained trials have no qualified reconstructed card energy. Retention alone
+therefore cannot supply the current source model's joint measured density.
+Root recovered all six predeclared existing trials (one per history and phase):
+every original decision, scalar feature, full ADC chain and context digest matches
+exactly, including replay from Windows NumPy 1.26.4 into WSL NumPy 2.5.3.
+Each record has 34x816 codes including the 16-frame noisy preamble; all 18
+cross-history log probabilities are finite. Four records remain selected and
+two remain rejected. Equal preselection history weights give estimated selected
+masses 2/3 and 0.625 at the two declared phases. These are finite-noise estimates,
+with component Wilson intervals preserved, not exact source efficiencies.
+Fourteen kernel tests and 13 selector regressions pass; the 13 selector checks
+also pass on Windows. Original inputs/96-trial statistics are unchanged. Evidence:
+`.local/gegi-reconstruction-v1/adc-kernel-dec02/COMPLETE.json`, SHA-256
+`38c36beab052b8dbe73081634b09238a773e4f97ac6b57c1aace162ea31f35dc`.
+The measurement kernel uses exact Gaussian ADC-bin probabilities and includes
+rail tails. It does not multiply retention into the selected numerator again.
+No new native/transport/field calculation or independent noise trial was run.
+Next connect supported physical histories, including their vertex/energy measure,
+to this joint measurement response; the existing source normalizer stays separate.
 
 The fresh eight-position acceptance is complete under
 `.local/gegi-reconstruction-v1/fresh-holdout-dec02/`, implemented by

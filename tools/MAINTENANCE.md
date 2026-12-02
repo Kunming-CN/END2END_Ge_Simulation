@@ -467,6 +467,35 @@ The default recording-edge policy still applies to a quiet start. This helper
 does not replace source normalization or imply detector efficiency, independent
 physical samples, or localization qualification.
 
+`gegi_adc_measurement_kernel.py --plan PLAN.json --history-id HISTORY_ID
+--trial-id TRIAL_ID --output NEW_DIRECTORY` recovers one declared original
+trial's full ADC record through the same selector and checks its saved identity.
+The plan declares one fixed ADC phase, hash-bound history/trial/selection files,
+and nonnegative preselection history weights summing to one. All histories share
+the recording length and readout contract. Full signed ADC codes include every
+channel and the noisy preamble; they are separate from the old sparse-context
+hashes. The observed record is scored against each history's unquantized analog
+mean using independent Gaussian probabilities integrated over its exact ADC bins.
+Clipped rail codes include infinite tails. Quantization is already integrated,
+so no extra quantization-noise variance is added.
+
+For accepted record Y, the finite-history numerator is `sum(w[h]*P(Y|h))`;
+rejected records have zero selected numerator. The matching selected mass is
+estimated as `sum(w[h]*retention[h])` from the original same-phase trials.
+Do not multiply the numerator by retention again. Component noise intervals and
+unknown-trial bounds remain separate; zero observed retention is not exact zero
+probability. The conditional likelihood uses this finite-sample normalizer.
+These weights define a saved-history measurement control, not photon/source
+populations. Physical history integration is required before replacing the
+source-position scorer or its normalizer.
+Use the existing locked Python/SciPy analysis environment for the complete or
+scoring command. On Windows this is `./transport/workflow.sh python` from the
+project's WSL directory. The optional `--stage capture` can run in the existing
+Windows NumPy runtime; `--stage score --capture NEW_DIRECTORY/observation.json`
+then reads the preserved record without drawing noise again. The completed
+six-record acceptance reproduces the original Windows records exactly in WSL,
+so it did not require this split route or another environment.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

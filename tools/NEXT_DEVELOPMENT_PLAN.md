@@ -13,9 +13,9 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 2:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-fresh-holdout-dec02`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-kernel-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-fresh-holdout-dec02-root`;
+owner's request. The most recent supervisor is `gegi-adc-kernel-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
@@ -137,6 +137,27 @@ two native positions and quiet starts; they do not establish general source
 efficiency or a multi-event background response. Use this measurement interface
 to define an explicit supported selection response in numerator and denominator,
 including the actual ambiguity rule, before replacing the Gaussian-only example.
+
+The joint measured-density prerequisite is complete, beyond another
+retention fraction. The saved 96 trials contain complete scalar readout features
+and code hashes, but no full ADC record or per-trial position fits; 29 of the
+30 retained near-threshold trials have no qualified card energy. The complete
+ADC measurement likelihood now uses the normal independent pre-ADC noise and
+exact quantizer-bin probabilities conditional on declared native histories.
+All six predeclared records reproduce every original feature, decision and
+digest exactly, including the noisy preamble. Eighteen cross-history likelihoods
+complete; four selected and two rejected outcomes are retained. A declared
+equal-weight finite-history mixture uses the selected joint likelihood in its
+numerator and existing same-phase selection Monte Carlo estimates (2/3 and
+0.625) in its denominator. Fourteen kernel and 13 selector tests pass. Do not multiply
+the already selected numerator by retention, add extra quantization noise, or
+call the finite-history weights photon/source weights. This supplies the
+measurement kernel needed before integrating supported physical histories into
+the source model; it does not replace the existing source normalizer by itself.
+Next retain the physical first/second vertex and deposited-energy measure when
+evaluating supported histories; absorption and escape use their own second-site
+travel. Selection depends on those waveforms/positions, so the current
+position-independent Gaussian energy factors cannot be relabeled as ADC response.
 
 The separate December 2 internal-position holdout is now complete, without
 retuning the estimator or expanding the bank. Seed 2026120208 declares eight
