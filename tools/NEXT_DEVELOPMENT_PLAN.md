@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-selection-stability-dec02-root`;
+owner's request. The most recent supervisor is `gegi-selection-proposal-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -133,16 +133,37 @@ strata supply 99.2727%, and ten terms supply 90.0328% (ESS 8.25767). Evidence is
 preserves the four original results. These observations establish concentration
 and cross-batch differences, not a confirmed coverage defect or code bug.
 
-Next decompose the saved selection-denominator target/q weights, especially
-absorption and the observation-guided proposal's coverage, then implement an
-evidence-based proposal change and necessary small validation. Keep the completed
-numerator. Do not automatically add noise draws, repeat the original 704 physical
-histories/native work, or publish a source likelihood ratio. Student runtime and
-Pages remain unchanged.
+The saved weight decomposition now reproduces positive terms within 1.42e-14
+in log and associates large absorption contributions with continuous proposal
+tails. A predeclared 32-row control uses the existing Student-t sampler at scale
+985.6064773244776, corresponding to onset proposal scale 15 ns, and complete
+physical atom probabilities. Source, physical target, anchor and measurement
+remain unchanged. It retains 25 zeros and seven native requests: six qualified,
+one step-limit hole trajectory. No new field solve or transport was used.
+Independent proposal-density, atom, target/q and complete-chain checks pass.
+
+The 96 evaluated noise draws give 36 anchor outcomes and 60 nonanchor outcomes.
+The native-unknown history retains [0,1] selection uncertainty. Known mass is
+9.348378198701231e-7, relative MC standard error 76.5567%, with finite unknown
+contribution giving total upper estimate 1.008640150298315e-6. Its 16.6831-order
+difference from the old local-proposal estimate exposes severe proposal
+sensitivity, not convergence of this new small sample. Original 704-row results
+remain unchanged; proposals are not pooled. Evidence is
+`selection-proposal-dec02/COMPLETE.json` and its bound numerical diagnostics.
+
+Next implement a broad proposal from the original geometry and onset support,
+retaining exact density/weight contracts and all zero/unknown rows. In parallel,
+check actual finite-window support of saved step-limit ordinal 7: the required
+native endpoint is 985.152535 ns, while a 100000 ns recorded readout horizon is
+not evidence of solved drift support. Use one explicit extended-support control
+if needed; do not simply relax terminal admission or replace the original failure.
+Keep the completed numerator, avoid blindly adding local-proposal/noise samples,
+and do not publish a calibrated source likelihood ratio. Runtime and Pages are
+unchanged.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #26 are merged into base main `226eabb`. This milestone checks
-the frozen fixed-anchor selection mass across retained prefixes; `selection-stability-dec02/delivery.json`
+PR #9 through #27 are merged into base main `c8776b2`. This milestone measures
+a broader selection proposal; `selection-proposal-dec02/delivery.json`
 records its publication state. The owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.

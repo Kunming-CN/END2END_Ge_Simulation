@@ -3,17 +3,65 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#26 are merged into base main `226eabb`. This milestone reuses the frozen
-fixed-anchor selection tool for stability checks; `selection-stability-dec02/delivery.json` records its
+#27 are merged into base main `c8776b2`. This milestone measures a broader
+selection proposal; `selection-proposal-dec02/delivery.json` records its
 publication state. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-selection-stability-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-selection-proposal-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
 
-The fixed-anchor stability check is complete on the other retained 32-, 128-
+The saved 704-row weight decomposition reproduces every positive contribution
+within 1.42e-14 in log. For the absorption strata, the continuous proposal term
+spans 18.80/21.32 log units, while physical density with its atom mass removed
+spans only about 1.66/1.89. Large contributions are associated with continuous
+proposal tails; atom target/q also matters. This is a measured concentration
+diagnostic, not proof of a code defect.
+
+A predeclared 32-row control uses the existing sampler with scale multiplier
+985.6064773244776 and physical atom fraction 1. The new onset Student-t scale is
+15 ns (the original 60 ns target-prior width divided by four); it is a proposal
+scale, not a calibrated uncertainty. Source, physical target, fixed anchor,
+all-pre measurement and N=8 per stratum remain unchanged. Seeds are
+2026121600 through 2026121603; noise seeds are 2026121700 plus original ordinal.
+Independent density/Jacobian, atom-probability and target/q checks pass without
+changing executable source or repeating its existing tests.
+
+The control retains 22 physical zeros, three onset-prior zeros and seven native
+requests. Six native responses qualify; ordinal 7 retains a step-limit hole
+trajectory. At 1001 samples its endpoint is z=5.481731 mm, about 18.269 micrometres
+from the z=5.5 mm contact plane. Native work took 46.004 s, including 32.891 s
+loading, with the original cached field and no new field solve or transport.
+The six responses give 96 noise draws: 36 satisfy the original anchor and 60
+do not. The unavailable native row retains selection uncertainty [0,1]; no
+noise draws or successful waveform are fabricated for it.
+
+Known selection mass is 9.348378198701231e-7 (log -13.882892777387088), with
+estimated relative MC standard error 76.5567%. The unknown upper contribution
+has log -16.42187552822077, giving total upper estimate 1.008640150298315e-6.
+These are finite-sample MC terms, not confidence bounds. The known estimate is
+16.6831 decimal orders above the old 704-row local-proposal estimate. This
+exposes severe proposal sensitivity; the new small control does not establish
+global coverage or convergence. Different proposals are not pooled. The original
+704-row numerator and selection results are unchanged; the new prefix's
+required full-context score stays separate.
+
+All new groups, readout/card/code bindings, weights, original denominators and
+unknown-term arithmetic pass independent checks. Evidence is
+`selection-proposal-dec02/COMPLETE.json`, SHA-256
+`bd69bc4446cd6f179008a6d5c206f86746397e41ae4f852b23470da3fda61a4b`;
+the same directory retains `weight-diagnosis.json` and `parameter-check.json`.
+Next implement a broad proposal using the original geometry and onset support,
+with exact target/q and every zero/unknown row. In parallel, inspect the saved
+step-limit response's actual finite-window support; its last required native
+time is 985.152535 ns. The recorded 100000 ns readout horizon alone is not proof
+of solved drift support. If needed, use one explicit extended-support control;
+do not silently relax terminal admission or overwrite the failure. Do not simply
+increase local-proposal or noise counts. Student runtime and Pages are unchanged.
+
+The preceding fixed-anchor stability check completed the retained 32-, 128-
 and 512-row prefixes, with M=16 independent noise draws per qualified response.
 The tool, original physical/native data and all-pre measurement/anchor contract
 are unchanged. The five selection tests and existing pooling tests are reused;
@@ -54,11 +102,8 @@ The concentration diagnostic has SHA-256
 
 Evidence is `selection-stability-dec02/COMPLETE.json`, SHA-256
 `55366afa7b7eaaa47f0bd2894b7f7dff50385d9feb6af545ae862bed1ead9c4f`.
-Next decompose the saved selection target/q weights, focusing on absorption
-and coverage of the observation-guided proposal. Use that evidence to implement
-a proposal suited to the selection denominator and a necessary small validation.
-Do not automatically increase noise draws or repeat the original 704 histories,
-native work or completed numerator. No source likelihood ratio is published.
+The weight decomposition and independent proposal control above continue this
+result. No source likelihood ratio is published.
 Student runtime and Pages remain unchanged.
 
 The fixed-anchor selection-mass tool is implemented in
