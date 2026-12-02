@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-geometry-selection-dec02-root`;
+owner's request. The most recent supervisor is `gegi-finite-aggregate-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -171,14 +171,27 @@ interpolation and group interpolation are included; the 100000 ns horizon is
 not treated as solved drift. Six complete saved responses match existing replay
 exactly, and future-tail mutation does not change the partial prefix.
 
-Next give the aggregate path an explicit finite-window response contract,
-preserving global terminal failure and old artifacts; reuse the new receipt
-and saved data. Then measure an independent repeat of the frozen geometry
-proposal to assess physical-history concentration before increasing noise.
-Keep the completed numerator and the quiet-start/old two-pre-code distinctions;
-no calibrated source likelihood ratio is published. Runtime and Pages are
-unchanged. PR #9 through #28 are merged into base main `0e205f5`;
-`geometry-selection-dec02/delivery.json` records this milestone's publication.
+The finite-window selection aggregate now passes six targeted tests and actual
+retained-data acceptance. It preserves all 31 unaffected rows and replaces only
+old ordinal 7, retaining its raw global false qualification and step-limit status.
+The prepared M16 control has run with seed 2026122007: all16 triggers start one
+sample early at18597, giving known fixed-anchor False outcomes while retaining
+their own missing-left-support DSP unknowns. No readout/card is fabricated.
+The new same-prefix aggregate reuses96 original trials plus16, with36 selected,
+76 nonselected and0 unknown anchor outcomes. N8 and components[4,4] are unchanged.
+Known mass and relative MC error remain9.348378198701231e-7 and76.5567%; the
+new zero selected frequency is not a true-zero probability assertion. Evidence:
+`finite-aggregate-dec02/acceptance.json`. Original outputs and producer hashes
+are unchanged; no native/field/transport rerun or duplicate noise was used.
+
+Next independently repeat the frozen geometry proposal to assess physical-
+history concentration before increasing noise. Reuse finite-window responses
+where applicable; the original observed-code numerator also needs an explicit
+matching finite-response update before use with a revised normalizer. Preserve
+the original704 numerator and quiet-start/old two-pre-code distinctions; no
+calibrated source likelihood ratio is published. Runtime and Pages are unchanged.
+PR #9 through #29 are merged into base main `546638b`;
+`finite-aggregate-dec02/delivery.json` records this milestone's publication.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
