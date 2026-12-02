@@ -3,13 +3,46 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#23 are merged; the full-context predictive generator entered main at `67c53f2`. Implementation
+#24 are merged; the finite-context selector entered main at `018b24d`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-conditional-selector-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-full-context-integral-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The full-context observed-candidate integral is implemented in
+`tools/gegi_full_context_integral.py`, with four passing targeted tests.
+Preparation reads existing native stores and resamples their saved pulses;
+scoring uses the all-pre-code `ConditionalContext` and original latent row and
+fixed-component estimators. Per-row progress resumes under the bound new target.
+Every original input identity, proposal weight, component allocation, zero and
+unknown denominator is retained. All old 29-frame observed and native-mean
+crops match exactly inside the full 81-frame context.
+
+All four retained batches (32, 32, 128 and 512 rows) now complete this new target:
+528 computed responses, 176 physical zeros and no unknown contributions across
+704 rows. Preparation took 0.548/0.413/1.592/6.165 s; scoring took
+5.943/5.563/26.709/206.963 s (245.178 s total scoring). No new proposal draws,
+transport, native workers or field solves were used. Independent arithmetic
+reproduces every batch's weighted mean and fixed-component variance and the
+704-row pooled result. Its log numerator is -3833.950584496125 and estimated
+relative Monte Carlo standard error is 28.6813%. The dominant 1173-keV escape
+stratum has ESS 10.7886 and largest contribution 18.7606%. Original history 192
+in the 512 batch reproduces the earlier full-context likelihood exactly.
+This is the new 29-pre-code target; the old two-pre-code 704-row result and its
+17.0% relative error remain separate. Neither result establishes convergence.
+
+Evidence is `.local/gegi-reconstruction-v1/full-context-integral-dec02/COMPLETE.json`,
+SHA-256 `8c633d04e23e1005584414ab81428cf8d568a6e2198ddfb099b642e3173afc0b`.
+Next connect the same full-context conditional response and normal selector to
+a physical-history-weighted selection denominator. First specify its trigger
+alignment and finite search/support contract, then measure it on an existing
+prefix while retaining missing-support unknown mass and the original proposal
+denominators. Reuse saved native pulses and the completed numerator; do not
+substitute the old quiet-start selection mass or enlarge physical samples just
+to lower the current error. Source optimization and independent source-position
+validation remain after the measurement/selection contract is matched.
 
 Normal finite-context trigger re-detection and candidate selection are implemented
 in `tools/gegi_conditional_adc_selector.py`, with six passing targeted tests.
@@ -36,13 +69,8 @@ Evidence is `.local/gegi-reconstruction-v1/conditional-selector-dec02/COMPLETE.j
 SHA-256 `1c86c6ad09777afe723cc654971fb110eb4d6fcb322f1fb164da85a7aa27b2e0`.
 The compressed ledger retains every original draw ordinal, history identity,
 detected groups, card, decision and exact readout hash without copying ADC arrays.
-Next connect this full-context measurement contract to the retained physical
-history integral. Re-sample the saved native pulses on the original full clock,
-preserving target/proposal weights, component allocations and all physical-zero
-or unknown rows. Start from an existing prefix and measure scoring cost before
-processing additional retained prefixes. Keep the old two-pre-code integrals
-separate, and distinguish the observed-context numerator from a selection
-normalizer. No new production acquisition or automatic sample enlargement.
+This finite selector control supplies one component of the next normalization
+work; its one-history retention fraction is not a source selection denominator.
 
 The full-context conditional response is implemented in
 `tools/gegi_conditional_adc_context.py`, with five passing targeted tests. All

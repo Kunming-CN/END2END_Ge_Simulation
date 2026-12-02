@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-conditional-selector-dec02-root`;
+owner's request. The most recent supervisor is `gegi-full-context-integral-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -83,15 +83,26 @@ every original draw ordinal, card/decision and readout hash. Evidence is
 unknowns pass separate deterministic controls. The adapter does not infer a
 final acquisition boundary from a received prefix, or claim external native
 history qualification or whole-acquisition efficiency.
-Next connect the full-context measurement contract to retained physical histories:
-sample their existing native pulses on the original full clock, preserve all
-target/proposal weights, component allocations and physical-zero/unknown rows,
-and measure scoring cost on an existing prefix before additional retained work.
-Keep the observed-context numerator separate from the selection normalizer and
-the old two-pre-code results. No automatic new samples or production acquisition.
+The full-context integral adapter now passes four targeted tests and all four
+retained batches: 704 rows, 528 computed responses, 176 physical zeros, no unknowns.
+Every old observed/native-mean crop, weight, component allocation and original
+denominator is retained; there are no new proposal draws or physics calls.
+Scoring costs are 5.943/5.563/26.709/206.963 s for 32/32/128/512 rows. Independent
+weighted-mean and fixed-component variance calculations confirm the pooled log
+numerator -3833.950584496125, relative MC standard error 28.6813%, and dominant
+escape-stratum ESS 10.7886. The previous single-history full-context likelihood
+reproduces exactly. Evidence is `full-context-integral-dec02/COMPLETE.json`.
+This new all29-pre-code target remains separate from the old two-pre-code result;
+the precision values are not convergence evidence.
+Next connect the same conditional response and normal selector to a physical
+history-weighted selection denominator. Make trigger alignment and the finite
+search/support contract explicit, then measure an existing prefix, retaining
+unavailable-support unknown mass and original proposal counts. Reuse all saved
+native pulses and the completed numerator; prioritize matching the selection
+model before more physical samples or source optimization.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #23 are now merged into main `67c53f2`; the owner authorizes
+PR #9 through #24 are now merged into main `018b24d`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
