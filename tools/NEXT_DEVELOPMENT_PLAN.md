@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-finite-aggregate-dec02-root`;
+owner's request. The current supervisor is `gegi-kn-proposal-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -206,17 +206,45 @@ are preserved. Actual32 draws, completed reuse, allN/weights/identities and
 Weight decomposition cancels atom/1-L-squared/onset/4pi factors exactly. Dominant
 escape/absorption ratios64.0085 and32.2384 mainly reflect the actual intermediate
 energy Compton/photoelectric rate ratios; higher physical weights can have K0/16.
-Next change only escape E2 sampling to the normalized full-support Klein-Nishina
-conditional distribution for the already chosen original energy atom. The35/64
-kinematic zeros motivate this controlled adjustment, not a variance-gain claim.
-Verify independent normalization, kinematic endpoints, angle-energy Jacobian,
-sampled/evaluated q, factor sums, identities, N and unknowns before one separately
-declared small full-chain batch. Keep box-ray/onset/source/target/atom roster and
-anchor unchanged; do not pool the new proposal with old geometry or Student-t.
-The original704 numerator remains separate and needs an explicit matching finite
-response contract before a revised normalizer is used. Runtime and Pages stay
-unchanged. PR9–31 are merged into base main3e44836;
-`finite-followup-dec02/delivery.json` records this milestone's publication.
+
+The conditional Klein-Nishina escape-E2 proposal is now delivered with seven
+targeted tests and one independently declared32-row full-chain batch, N8 per
+four line/branch strata. All27 requested native responses qualify, five physical
+zeros remain, and there are no unknown contributions or finite-control replacements.
+The432 actual noise trials give80 anchor-selected and352 nonselected outcomes;
+336 nonselected trials retain nonanchor DSP unknowns. Known mass is
+4.161581636457465e-4, relative MC standard error53.9000%, and concentration
+ESS3.36825. Five histories contribute positive selected terms, with the largest
+supplying44.4443%. This single batch does not establish variance improvement or
+convergence. Exact source checks preserve all52 earlier producers and verify
+the two new proposal/test sources.
+
+For the same14 geometry/atom inputs, saved unused uniform E2 values have10
+kinematic support failures, while the actual conditional-KN samples have none;
+the other two escape draws remain geometry zeros. This paired support check
+does not fabricate old-uniform native or selection outcomes. Evidence is
+`kn-proposal-dec02/finite-policy.json` and `comparison.json`; old uniform32/128,
+finite uniform128 replacement and same-uniform pooled160 results remain separate.
+
+Next freeze this KN proposal and declare an independent128-row repeat, N32 per
+four original line/branch strata, with distinct physical, energy and noise seeds.
+Keep box-ray/onset/source/physical target/atom roster, all29 pre codes and
+anchor18598 unchanged. Retain all original rows, zeros, unknowns and fixed-N
+denominators; measure actual selection counts, MC standard error and concentration.
+Pool only independently drawn batches with the exact same KN proposal and target,
+after checking their bindings and seed independence. Do not pool KN with uniform-E2
+geometry or Student-t proposals, or increase repeated noise as a substitute for
+physical coverage.
+
+In parallel, complete the matched finite-window observed-code numerator adapter
+using the saved ordinal90/98 support proofs and responses, without new native or
+noise work. Bind the same physical histories, original clocks, all29-pre-code
+conditioning and complete context; preserve global failure flags and the original
+numerator. The original704 numerator remains separate until its matching finite
+response contract is explicit; no calibrated source likelihood ratio is supplied.
+Runtime and Pages stay unchanged. PR9–32 are merged into base main35b7fa0;
+`kn-proposal-dec02/delivery.json` records the current proposal milestone's
+publication; `finite-followup-dec02/delivery.json` retains the preceding one.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).

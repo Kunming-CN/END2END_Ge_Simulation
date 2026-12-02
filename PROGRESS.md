@@ -3,89 +3,93 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#31 are merged into base main `3e44836`. The current finite-response follow-up
-is recorded in `finite-followup-dec02/delivery.json`. Supervisor
-`gegi-finite-followup-dec02-root` used GPT-6.1 Sol Ultra implementation and
-numerical-work agents. Inspect `.local/autonomy/state.json`, ownership, actual
-processes and Git before resuming. The `gegi` heartbeat remains ACTIVE every
-20 minutes. Verified milestones commit/push/merge automatically, including
-exact-head administrator merge when required; keep branch protection. No reset
-or new environment was used.
+#32 are merged into base main `35b7fa0`. The current conditional Klein-Nishina
+(KN) proposal is recorded in `kn-proposal-dec02/delivery.json` after publication.
+Supervisor `gegi-kn-proposal-dec02-root` used GPT-6.1 Sol Ultra implementation
+and numerical-work agents. Inspect `.local/autonomy/state.json`, ownership,
+actual processes and Git before resuming. The `gegi` heartbeat remains ACTIVE
+every 20 minutes. Verified milestones commit/push/merge automatically, including
+exact-head administrator merge when required; keep branch protection unchanged.
+No reset or new environment was used. Student runtime and Pages are unchanged.
 
-The reusable `tools/gegi_finite_context_control.py` now prepares and runs authentic
-saved-window controls. The selection adapter accepts the new proof chain and
-the retained legacy ordinal7 control. Thirteen targeted tests pass; the four
-tests affected by the runtime fix also pass. Actual acceptance independently
-checks all32 new ADC groups/readouts/cards, pre codes, weights, original N,
-126 untouched rows, and completed reuse without writes or redraw. The prior
-49 backend source bindings remain unchanged; only the existing aggregate adapter
-changes, with a new producer and tests. Student runtime and Pages are unchanged.
+`tools/gegi_kn_history_proposal.py` changes only escape second-deposit sampling.
+It first selects the original complete empirical atom, then draws the normalized
+free-electron KN energy law at that atom's intermediate energy. The full recoil
+support and energy-angle Jacobian are verified independently. Spatial box-ray,
+onset, original atom probabilities, physical target, source, fields, all34 channels
+and fixed anchor18598 remain unchanged. Separate declared energy streams preserve
+the original geometry/onset/atom draws. Internal rejection samples the energy law;
+it never rejects a physical history or changes original N. Missing atom tables
+retain unknowns and no invented energy density. This proposal is not pooled with
+the old uniform-E2 or Student-t proposals.
 
-Geometry-repeat ordinal98 reuses its original saved response: required
-995.0842405251286 ns, right knot996 ns, qualified grid997 ns. Ordinal90 received
-one separate native control, changing only drift cap1000 to1040 ns. Its required
-1018.6161139940199 ns/right1019 ns now lies within the1038 ns proven grid.
-All34 channels'999 samples through the original998 ns are byte-identical.
-Both original and extended raw records remain step_limit/global-unqualified.
-The control takes45.319 s, including31.758 s worker loading and13.156 s response,
-using the same cached fields and exact original history; no transport or field
-solve is run. Original stores, failures, weights and identities remain intact.
+Seven targeted tests pass in0.211 s, covering independent normalization and
+Jacobian, sampled CDF, reproducible streams, units, original IDs/N, zeros/unknowns
+and importance factors. All52 previous backend/test source bindings are unchanged;
+the new producer and tests bring the current binding set to54. Actual acceptance
+independently checks the new physical weights and all432 ADC trials, original
+conditioning codes, groups, readout/card hashes, identities and fixed-N variance.
 
-The independently declared noise seeds2026122498 and2026122490 each draw M16.
-Ordinal98 triggers at18597 and ordinal90 at18596; all32 are False at the original
-anchor18598 while their own DSP remains unknown. Those unknowns are retained;
-no completed readout/card is fabricated. K=0/16 is not a zero-probability claim.
-The separate replacement aggregate retains N32 per four original strata and
-all128 histories:70 original complete responses,56 zeros and2 supported finite
-responses. It reuses1120 original trials plus32, giving159 selected and993
-nonselected, with no unknown anchor outcome in this finite draw. Its known
-mass remains5.993728134038386e-4 (log-7.419626760460294, RSE59.9810%). The old
-base aggregate still retains its two unknown contributions; it is not overwritten
-or pooled with its own replacement.
+The predeclared32-row pilot has N8 per four line/branch strata, physical seeds
+2026122600..2603, energy seeds2026122700..2703 and M16 noise draws per native
+response at seed2026122800+ordinal. All27 requested native responses qualify;
+five geometric zeros retain their original denominators and no unknown remains.
+Native collection takes44.088 s including30.395 s loading, reusing cached fields.
+Scoring and selection take14.687 s. No transport, field solve or finite-window
+native extension was needed. Of14 escape rows with a selectable atom, all14
+sampled energies have physical kinematic support; the unused old uniform energies
+at these same geometry/atom inputs would have produced10 kinematic zeros.
 
-Pooling only original32 plus replacement128 gives160 physical histories and
-1424 actual noise trials (191 selected,1233 nonselected). The known mass remains
-4.814152151354229e-4 (log-7.638780427100174), relative MC standard error59.9423%,
-two dominant contributions84.8844% and concentration ESS2.71274. These finite
-noise frequencies remove the two unknown MC terms but do not establish true-zero
-probabilities, convergence or statistical calibration. Original704 numerator,
-Student-t and old two-pre/quiet-start targets remain distinct.
+The432 actual noise draws give80 selected and352 nonselected at anchor18598,
+with no unknown anchor outcome. Of the nonselected draws,336 retain nonanchor
+DSP unknowns. Five physical histories contribute positive mass, each K16/16.
+The estimated selection mass is4.161581636457465e-4 (log-7.784445168889618), with
+relative Monte Carlo standard error53.9000%, largest contribution44.4443%,
+top-two share70.1376% and concentration ESS3.36825. This small pilot establishes
+correct sampling and a functioning chain, not lower variance or convergence.
+The old finite uniform-proposal160 estimate remains separate:4.814152151354229e-4,
+relative error59.9423%, top-two84.8844%, ESS2.71274. Do not infer a precision gain
+from this descriptive comparison or replace physical coverage with more noise
+trials on the same five histories.
 
-Actual preparation exposed NumPy runtime-dependent mean bytes before any noise
-draw: Windows Python3.12.7/NumPy1.26.4 versus Linux Python3.13.15/NumPy2.5.3.
-Maximum difference is2.0816681711721685e-17 V, or2.7284841053187847e-12 ADC LSB;
-all support-proof fields match exactly. Original and regenerated means now keep
-separate exact hashes and runtime provenance, without relaxing physical checks
-or numerical tolerances. Preserve the first control98 preparation and failure,
-`numeric-runtime.json` and the pre-draw runtime amendment; the completed replacement
-is `control98-runtime-linux`. Do not rerun the completed controls.
+Preserve two operational failures. Direct CLI use with Python -P removed the
+tools import path; ordinary -B CLI preparation succeeded before any native work.
+A subsequent WSL full-mean preparation failed the exact short-mean crop binding
+because saved short means were produced by Windows NumPy1.26.4, while WSL uses
+NumPy2.5.3. Run full-context preparation with the same Windows ParaView Python as
+native mean collection, then score and select in the existing WSL environment.
+The corrected preparation preserves byte equality; it did not rerun native
+responses or relax the original check. Both original logs remain in the receipt.
 
-Weight decomposition reconstructs all13 positive contributions with maximum
-log residual7.11e-15. Atom probability,1/L²,onset and4π cancel in target/q.
-For the dominant1173.228-keV escape histories40/35, escape versus absorption
-weights at the same spatial/atom inputs differ by64.0085/32.2384, mainly from
-Compton/photoelectric rate ratios57.3065/27.7651. The largest physical weight
-is not selected; concentration reflects physical coverage and fixed-anchor
-selection, not a demonstrated counting bug. Of64 new escape histories,35 are
-kinematic zeros. See `weight-factors.json`; do not change physical rates to
-reduce the observed spread.
+Current evidence is `.local/gegi-reconstruction-v1/kn-proposal-dec02/`:
+`kn-acceptance.json` SHA-256 617e2c088622c8d48297c0319d8ada8cab18ec159195c0e09ba1ffe0ef061061,
+`comparison.json` SHA-256 2263ae97170c1b27a139031571fb5ffa6828aae458d5b1a3528360320ddf5a48,
+and `COMPLETE.json` SHA-256 9a4a7dd026f825a7b2ddd6c0069b17f9de72e740ce0159d14a449bb04013d826.
+The receipt binds all54 sources, predeclaration, native/score/selection outputs,
+actual verification, seven-test log and retained failures. Earlier geometry,
+finite-window and original704 numerator evidence remains unchanged.
 
-Next implement a separately declared normalized conditional Klein-Nishina E2
-proposal for the selected original intermediate-energy atom. Keep spatial box-ray,
-onset, atom masses, source, physical target and anchor frozen. Verify full support,
-independent normalization, energy-angle Jacobian, sampled/evaluated q, original
-N/IDs/zeros/unknowns and factor reconstruction. Then run one independent small
-full-chain batch and measure its actual MC error/concentration. Do not pool the
-changed proposal with these saved geometry or Student-t batches or promise a
-variance improvement. The observed-code numerator still needs an explicit matching
-finite-window response contract before using a revised normalizer; no calibrated
-source likelihood ratio is published. No90.09-second/20-million-parent production.
+Next freeze this KN proposal and predeclare one independent128-row repeat
+(N32 per original stratum), with distinct physical/energy/noise seeds and the
+same source, target, field and M16. Compare physical concentration and estimated
+error; pool only matching KN batches with exact original denominators. In parallel,
+complete the matching finite-window observed-code numerator adapter using saved
+authentic controls90/98 and their proofs, without redrawing noise or native work.
+Retain the old704 numerator separately. No calibrated source likelihood ratio or
+90.09-second/20-million-parent production is authorized by this pilot.
 
-Current evidence is `.local/gegi-reconstruction-v1/finite-followup-dec02/`:
-`acceptance.json` SHA-256 9d527b05374e3e4c24549424b0aa6d8c5e46b9d4b7f44817c1b4858dce00364f,
-`COMPLETE.json` SHA-256 b2e5031e116198957b46d4f9493c4b6afb7ffd011a060cc9bbac6a6673beadb3,
-and the exact input/runtime/factor receipts they bind. Reuse earlier
-`geometry-repeat-dec02` and `finite-aggregate-dec02` evidence.
+The preceding finite-response follow-up is merged in PR #32. Its reusable control
+producer and aggregate adapter pass13 targeted tests and four affected runtime
+checks. Ordinal98 reuses saved support through997 ns; ordinal90 has a separate
+1040-ns drift-cap control with proven support through1038 ns. All34 channels and
+999 original samples through998 ns match byte-for-byte; global step-limit flags
+remain unchanged. Thirty-two independent M16 control trials are nonanchor, with
+DSP unknowns retained. The replacement128 aggregate preserves126 untouched rows
+and the two original histories; original32 plus replacement128 retain1424 trials,
+191 selected and1233 nonselected. Reuse `finite-followup-dec02/COMPLETE.json`
+SHA-256 b2e5031e116198957b46d4f9493c4b6afb7ffd011a060cc9bbac6a6673beadb3,
+its runtime comparison, extended-native receipt and weight-factor decomposition.
+The old base aggregate retains its original unknown terms and is not overwritten.
 
 The preceding broader Student-t control retained 32 rows, six qualified native
 responses and one step-limit unknown; 96 noise draws gave 36 anchor selections.

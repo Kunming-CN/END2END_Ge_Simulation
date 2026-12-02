@@ -731,6 +731,23 @@ factor two or hidden branch prior. Collect the new prefix with the existing
 latent native collector, then prepare/score the full context and run selection
 as above. Different proposal batches are not directly pooled.
 
+`gegi_kn_history_proposal.py --output NEW_PREFIX --experiment EXPERIMENT
+--reference-prefix SEALED_PREFIX` keeps the box-ray positions, onset and original
+empirical atom probabilities, then samples escape E2 conditional on the selected
+atom's intermediate energy Ej. The proposal is the existing normalized
+Klein-Nishina outgoing-energy density at Ej-E2; the recoil-energy Jacobian has
+magnitude one. Its full support is 0 to Ej-Ej/(1+2Ej/me), where me is the electron
+rest energy in keV. The independent `proposal.energy_seeds` specify each stratum's
+energy stream; absorption does not consume that stream. Internal rejection
+samples the normalized energy law and does not reject a physical history.
+Rows without a selectable atom keep explicit unavailable energy-q metadata and
+their original zero/unknown accounting. Original physical N remains unchanged.
+The method follows the unpolarized free-electron energy law in the
+[Geant4 Compton sampling reference](https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/electromagnetic/gamma_incident/compton/compton.html).
+This is a separate proposal family; do not pool its results with uniform-E2 or
+Student-t proposals. Use the existing native/full-context/selection entries and
+proven saved-window controls; this research CLI does not change the student UI.
+
 `gegi_native_finite_context.evaluate_finite_context(saved_event, signals,
 channels, request, relative_times_ns)` returns a mean and a separate finite-window
 receipt. Callers must authenticate the original store and its bindings first.
