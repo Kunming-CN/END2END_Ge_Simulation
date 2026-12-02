@@ -809,6 +809,16 @@ unchanged. The new `finite-integral-plan.json`, `score-progress.json` and
 validates saved results without recomputing likelihoods. Do not pool this
 replacement with its own base.
 
+`gegi_conditional_normalization.py --numerator COMPLETED_FULL_CONTEXT --selection
+COMPLETED_SELECTION --output NEW_DIAGNOSTIC.json` reads original full-context
+numerator outputs and original or finite selection outputs; repeat `--numerator`
+and `--selection` for independent batches. Each lane pools only the same proposal;
+different proposals across lanes require the exact common physical and measured
+target. The log ratio estimates conditional observed-code mass at one fixed source.
+Its MCSE uses the independent-lane first-order delta approximation. Saved data
+remain read-only, unknown contributions remain explicit, and the diagnostic
+provides neither a confidence interval nor a two-source likelihood ratio.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

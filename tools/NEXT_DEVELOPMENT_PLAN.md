@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The current supervisor is `gegi-kn-repeat-dec02-root`;
+owner's request. The current supervisor is `gegi-normalization-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -264,19 +264,49 @@ both with100% estimated relative MC error. These broad spatial proposals poorly
 cover the particular observed codes and do not supply reliable numerators.
 Evidence is `kn-repeat-dec02/numerator-acceptance.json`.
 
-Next explicitly bind the saved original704 observed-code numerator and current
-finite-window selection to one response, measurement and physical-target contract.
-Reuse the original guided704 result, log numerator-3833.950584496125 and estimated
-relative MC standard error28.6813%, only after verifying that common contract.
-Build a reproducible MC normalization diagnostic from the saved results, retaining
-separate numerator/selection uncertainty, unknown accounting, original identities
-and uncalibrated status. Different proposal draws must not be directly pooled.
-Do not automatically add physical samples: use the remaining concentration and
-paired sampling error to choose the next independent physical check, rather than
-only increasing repeated noise. No extra review round or large production is added.
-Runtime and Pages stay unchanged. PR9–33 are merged into base main40c3e92;
-`kn-proposal-dec02/delivery.json` and `finite-followup-dec02/delivery.json` retain
-the preceding proposal and finite-response publication records.
+The shared physical-target, observation and finite-window response contract is
+now explicit and verified. Eight targeted normalization tests pass, with one
+affected source-table test rechecked. Saved guided704 numerator and KN160 selection
+remain separate proposal lanes: logN=-3833.950584496125/RSE28.6813% and
+logZ=-6.726351996611814/RSE37.3627%. All192 declared physical/energy/noise seeds
+are unique across lanes and roles. Their current-source conditional code-mass
+estimate is log(N/Z)=-3827.224232499513; the independent first-order delta log
+MC standard error is0.4710186058. This is not a confidence interval, calibrated
+source likelihood ratio or independent source-position validation.
+
+Independent row/component arithmetic reproduces both lanes. Numerator concentration
+ESS is10.78861816, largest share18.7606%, top-two29.9091% and top-ten83.2872%;
+the512-row batch supplies66.8676%. Selection ESS is6.78881385, largest28.1217%,
+top-two46.7833% and top-ten90.7885%; the new128 supplies93.0577%. The numerator
+retains528 finite positive log terms and176 original physical zeros. Its raw
+estimate/variance and444 tiny normalized shares underflow Float64; these are
+not additional physical zeros or true-zero probabilities. Logs, fixed component
+counts, unknown accounting and original identities remain intact. Evidence is
+`normalization-dec02/diagnostic.json` and `independent-statistics.json`.
+
+Next make one same-event source-position comparison along the incident ray
+defined by the saved measured-only fitted first interaction and current sealed
+source S0, without truth-selected coordinates. The planned comparison point is
+S1=r1_fit+2*(S0-r1_fit)=[85.58393091760612,9.445512416650445,
+-51.008609460182925]mm, moving its distance from the fitted first vertex from
+38.18508238288801 to76.37016476577601mm. This point is only planned: source-domain,
+physical-target and proposal-support checks and the comparison itself have not run.
+
+First implement and bind that source declaration, its canonical source domain,
+passive transmission, new-source kernel and full physical atom target/proposal
+support. Preserve the original atom roster and exact target/q bookkeeping at the
+new source; do not silently reuse old-source atom densities or truncate unknown
+support. Reuse the accepted detector fields and original measured ADC/clock/selection
+contract. Then predeclare the smallest complete independent guided-numerator and
+selection samples with distinct physical/energy/noise seeds, and run one small
+full-chain comparison with its own MC errors, unknowns and concentration.
+Reuse the current point's704/160 estimates. Keep different proposal/source-target
+draws separate; do not substitute large samples or more repeated noise for this
+check, and do not claim that one event's range is already identifiable. No extra
+review round, planning document or large production is added.
+Runtime and Pages stay unchanged. PR9–34 are merged into base main84537a3;
+`kn-repeat-dec02/delivery.json`, `kn-proposal-dec02/delivery.json` and
+`finite-followup-dec02/delivery.json` retain the preceding publication records.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
