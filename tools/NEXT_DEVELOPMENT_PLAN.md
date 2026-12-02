@@ -13,9 +13,9 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 1:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-saved-source-profile-dec01`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-selection-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-blind-source-dec01-root`;
+owner's request. The most recent supervisor is `gegi-adc-selection-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
@@ -126,6 +126,17 @@ Cs/Co modeling on a supported subset before source-location UI promotion.
 Source `ede1bef`
 and its verified student ZIP are prepared in PR #9; automatic approval review
 requires the owner's explicit administrator-merge authorization, now pending.
+
+The next selection bridge now runs the exact normal streaming ADC/readout and
+candidate policy on declared saved native histories. Thirteen targeted checks
+pass and 96 actual noise/phase trials complete: single240 retains 0/32, ordinary
+180+420 keV retains 32/32 and near-threshold 180+5 keV retains 30/32. Five of the
+last case's retained candidates are explicitly uncertain. Fixed-phase Wilson
+intervals retain finite sampling uncertainty. The three histories use the same
+two native positions and quiet starts; they do not establish general source
+efficiency or a multi-event background response. Use this measurement interface
+to define an explicit supported selection response in numerator and denominator,
+including the actual ambiguity rule, before replacing the Gaussian-only example.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or

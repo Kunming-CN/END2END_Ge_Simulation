@@ -435,6 +435,21 @@ truth only after the profile and input bindings have been sealed; it cannot
 supply search starts or select a source. A single-candidate profile and its
 numerical sensitivity do not establish source distance or confidence coverage.
 
+`gegi_adc_selection_response.py --input HISTORY.json --trials TRIALS.json
+--output RESULT.json` measures conditional candidate retention from declared
+saved native pulse components. The history binds the exact native store, channel
+metadata and completion receipt, component IDs/onsets/linear scales, quiet initial
+state and finite recording length. Trials declare unique IDs, noise seeds and
+ADC phases. The implementation calls normal `StreamingReadout`, trigger-card,
+`MissingHistory` and candidate-decision functions. All trigger outcomes and
+declared trials remain in the ledger; retained ambiguous candidates are known
+retention outcomes, distinct from unavailable calculations. Fixed-phase Wilson
+intervals describe only independent noise sampling. Missing/failed calculations
+produce explicit unknowns and a nonzero CLI exit after evidence is saved.
+The default recording-edge policy still applies to a quiet start. This helper
+does not replace source normalization or imply detector efficiency, independent
+physical samples, or localization qualification.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
