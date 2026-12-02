@@ -743,9 +743,26 @@ The proof accounts for both exporter grids, deposition delay, interpolation
 right knots and floating-point margins; the requested window must lie inside
 that proven prefix. Uncertifiable support remains unavailable. The helper never
 changes global terminal qualification or the original failed record, and never
-uses the declared readout horizon as solved drift support. Current aggregate
-tools retain their terminal-qualified contract; a finite-window control is
-saved separately until an explicit aggregate adapter adopts its receipt.
+uses the declared readout horizon as solved drift support. Original aggregate
+tools retain their terminal-qualified contract.
+
+`gegi_finite_context_selection.py --output NEW_AGGREGATE --base-selection
+COMPLETED_SELECTION --control SAVED_FINITE_CONTROL` combines a completed base
+with one or more independently saved finite-window controls (repeat `--control`
+for additional original ordinals). Each control directory retains its
+`control-plan.json`, `conditional-adc-draws.npz` and `COMPLETE.json`. The adapter
+authenticates the saved proof/mean, native inputs, original history, all-pre-code
+target, fixed anchor, noise counts and trial ledger. It keeps every untouched
+base row exactly and replaces only previously undrawn native-unqualified rows.
+Raw global qualification remains false; finite-window qualification is separate.
+Original target/q, component allocations and physical N remain unchanged.
+`aggregate-plan.json` and `finite-selection-mass.json` are new outputs; repeated
+assembly verifies them and returns without rewriting or drawing again. This is
+a replacement for the same physical prefix, not another independent batch to
+pool with the base. The retained observed-code numerator remains unchanged.
+Nonanchor triggers' DSP unknowns remain in their ledgers even when their known
+start makes the fixed-anchor event false. Zero selected frequency is not proof
+of zero probability.
 
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled

@@ -3,66 +3,73 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#28 are merged into base main `0e205f5`. This milestone adds geometry-wide
-history proposals and authenticated finite native-window support;
-`geometry-selection-dec02/delivery.json` records its publication state.
+#29 are merged into base main `546638b`. This milestone integrates saved finite
+native-window controls into a distinct selection aggregate;
+`finite-aggregate-dec02/delivery.json` records its publication state.
 Implementation agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-geometry-selection-dec02-root`; inspect `.local/autonomy/state.json` and
-`.local/autonomy/gegi-reconstruction.lock/owner.json` before resuming.
-The `gegi` heartbeat remains ACTIVE every 20 minutes in this chat. Reuse running
-work and completed evidence. Completed verified changes merge automatically,
-including exact-head administrator merge if required; keep branch protection.
-No reset, new environment or production acquisition was used.
+`gegi-finite-aggregate-dec02-root`; inspect `.local/autonomy/state.json` and
+`.local/autonomy/gegi-reconstruction.lock/owner.json` before resuming. The
+`gegi` heartbeat remains ACTIVE every 20 minutes. Completed verified changes
+merge automatically, including exact-head administrator merge when required;
+keep branch protection. No reset, new environment or new native run was used.
 
-`gegi_geometry_history_proposal.py` now samples the original convex GDML
-covering box: uniform first vertex, isotropic direction, then uniform distance
-to the box exit. Its spatial density includes the spherical inverse-square
-Jacobian; onset is uniform on the original [-40,20] ns and escape energy on
-[0,incident_keV). Complete physical atom probabilities, line masses, exact
-target/q, ordered vertices and original N are preserved. No fitted coordinates
-select these samples, and no outside-Ge or kinematic zero is resampled.
+`gegi_finite_context_selection.py` now combines a completed base selection with
+saved finite-window controls. Six targeted tests pass. It verifies the original
+history, inputs, finite proof/mean, all-pre-code target, anchor and trial ledger;
+raw global native qualification remains false. The new aggregate preserves
+all 31 untouched rows exactly and replaces only the old undrawn ordinal 7.
+The original 32 physical rows, N=8 per stratum and fixed components [4,4] remain.
+This is a replacement aggregate of the same prefix, not another independent
+physical batch. Existing source/native/selection outputs remain unchanged.
 
-Five proposal tests and seven finite-window tests pass. One predeclared 32-row
-actual acceptance (N=8 per original line/branch, seeds 2026121800..1803) retains
-17 qualified all34 native responses and 15 physical zeros, with no unknowns.
-Native work takes 47.150 s, including 32.372 s loading the existing cached field;
-there is no new field solve or transport. M=16 conditional noise draws with
-seed base 2026121900 plus original ordinal retain 272 trials: 32 satisfy anchor
-18598 and 240 do not. Independent density/Jacobian, target/q, identity, all29
-pre-code, group/readout/card and fixed-N mean/variance checks pass.
+The formerly prepared single-history control has now run: M=16, seed
+2026122007, original all29 pre codes and full34x81 window. All 16 triggers start
+at 18597, one sample before fixed anchor 18598, so the anchor outcome is False.
+Their own DSP classifications are unknown because left support is missing;
+these unknowns are retained, with no fabricated readout/card or recentering.
+K=0/16 is an empirical frequency, not a true-zero probability assertion.
+Control receipt SHA-256 is
+`0ccd488a22106d918f78d6a6fc7474df76c492b704e54c477f3313e2d3efffc9`.
 
-Known selection mass is 9.58482206175855e-6 (log -11.555329745879094), estimated
-relative MC standard error 70.9296%. Only two physical histories contribute
-positive selected terms. This validates the implemented broad-domain workflow,
-not statistical convergence. The new full-context numerator, required by the
-current selector interface, stays separate (log -457446507.4771991, RSE 100%).
-Different proposals are not pooled; the original 704-row results are unchanged.
-Evidence is `geometry-selection-dec02/geometry-acceptance.json`, SHA-256
-`6d7ca737b99a77f9df189d89c677d69bca903907f6f275185a283c3227cb170f`.
+The aggregate reuses 96 original noise trials plus these 16: 36 anchor-selected,
+76 nonselected, zero unknown anchor outcomes. Original native census remains
+six globally qualified and one step-limit failure, while seven have usable
+finite-window responses. Known selection mass is unchanged at
+9.348378198701231e-7 (log -13.882892777387088), with estimated relative MC
+standard error 76.5567%. The formerly unavailable row now contributes its saved
+zero selected frequency; its former unknown upper MC term is absent from this
+new finite-window estimate. This does not prove zero selection probability or
+global drift completion. Independent row/weight/variance and original-byte
+checks pass. Evidence is `finite-aggregate-dec02/acceptance.json`, SHA-256
+`29776bb4f01d62079018397c3f17c5b70dc01cc5849ac0a60944659e68a51096`.
 
-`gegi_native_finite_context.py` keeps global terminal qualification separate
-from a proven finite-window mean. Pinned SSD/exporter semantics, completed
-competitor upper bounds, both interpolation grids and numerical margins show
-the saved old ordinal 7 supports the group grid through 998 ns. Its required
-last time is 985.1525347986029 ns and right knot 986 ns. Sample count alone is
-only an upper time bound; the true terminal time remains unknown. Its raw
-step-limit status is unchanged. The mean SHA-256 is
+The prior finite-support proof remains unchanged: the saved step-limit ordinal
+7 supports the group grid through 998 ns, required last time is
+985.1525347986029 ns and right knot 986 ns. Exact terminal time is unknown.
+Pinned SSD/exporter semantics account for completed competitors, both delayed
+interpolation grids and numerical margins. The mean hash remains
 `c75b7a9cc06d12fb98301adaa75ee0edcf742601189fcae06d589b47d2e50bc8`.
-All six complete saved responses exactly match the original replay; replacing
-charge values after the required right knot with NaN leaves this mean unchanged.
-The corrected receipt is `finite-context-support-corrected.json`, SHA-256
-`41bee03bc537ce6f41b9ac0236c326313f489e09e714bbaae3712d5dac149e22`;
-the initial receipt is retained. Existing aggregate tools still use their
-original global terminal contract; the new finite-window API does not silently
-change an old selection result.
+All six complete responses match original replay exactly; future-tail mutation
+does not change the partial mean. Preserve the corrected support receipt and
+the original failure. The aggregate performs no native, noise or likelihood run.
 
-Next integrate the separate finite-window receipt into an explicit new
-aggregate adapter, preserving the original global failure flag and all old
-outputs. Reuse saved draws/means wherever the measurement is identical. Then
-measure an independently declared repeat of the frozen geometry proposal to
-assess its two-term concentration; do not increase noise counts as a substitute
-for physical-history coverage. Keep the completed numerator and do not publish
-a calibrated source likelihood ratio. Student runtime and Pages are unchanged.
+The preceding geometry box-and-ray proposal passed 12 targeted tests and a
+32-row actual acceptance: 17 complete native responses, 15 physical zeros,
+272 noise trials (32 anchor-selected, 240 others), no unknowns. Its original
+geometry/source/target and explicit spherical target/q are retained, without
+fitted-coordinate sampling or zero rejection. Log selection mass is
+-11.555329745879094, relative MC standard error 70.9296%; only two physical
+histories contribute positive selected terms. Geometry evidence remains in
+`geometry-selection-dec02/COMPLETE.json`. Different proposals are not pooled.
+
+Next independently repeat the frozen geometry proposal with predeclared
+physical seeds and counts to measure its two-history concentration; do not
+increase noise as a substitute for physical coverage. Reuse the finite response
+adapter and saved data for any applicable incomplete histories. The observed-
+code numerator still uses its original qualification contract: apply the same
+finite-window response explicitly before using it with a revised normalizer.
+Keep the original 704-row numerator and distinct targets; do not publish a
+calibrated source likelihood ratio. Student runtime and Pages are unchanged.
 
 The preceding broader Student-t control retained 32 rows, six qualified native
 responses and one step-limit unknown; 96 noise draws gave 36 anchor selections.
