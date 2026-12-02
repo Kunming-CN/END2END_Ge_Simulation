@@ -2,15 +2,36 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-saved-source-profile-dec01`,
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-selection-dec02`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-blind-source-dec01-root`; inspect `.local/autonomy/state.json` and
+`gegi-adc-selection-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
-No native
-worker remains running. Inspect actual processes, Git and local state before
+No native worker remains running. Inspect actual processes, Git and local state before
 resuming. No reset or new environment has been used.
+
+The conditional ADC-selection adapter and its 13 targeted tests are complete,
+implemented by `saved_blind_fit` (GPT-6.1 Sol Ultra). It reuses normal
+`StreamingReadout`, trigger-card and candidate-decision functions, including
+the existing recording-edge masks. Root prepared three retained-native pulse
+histories under `.local/gegi-reconstruction-v1/adc-selection-dec02/`: single
+240 keV, ordinary 180+420 keV and near-threshold 180+5 keV. They use unchanged
+native events 0/4, explicitly linear energy scaling, an 8117.3 ns onset and
+16000 ns quiet-start recording. Each declares 16 independent noise seeds at
+each of two ADC phases; no new transport/native calculation is launched.
+Root ran all 96 declared trials; every trial completed with its identity and
+denominator retained. Candidate retention was 0/32, 32/32 and 30/32 respectively.
+The threshold case has 25 multistrip candidates, five uncertain candidates kept
+by the normal policy and two clean-single-pair rejections. Its two phases give
+16/16 and 14/16; intervals are reported separately per phase. There are no failed,
+no-trigger or multiple-trigger trials in this actual sample; relevant unit tests
+retain those outcomes. Input hashes stay unchanged. Each 32-trial CLI took about
+1.0–1.24 s including interpreter startup. This measures conditional retention,
+not source/hardware efficiency or a source normalizer. The completed bridge and
+the near-threshold ambiguity are the next inputs for a declared supported
+measurement-selection response; do not substitute a simple two-energy cut for
+the existing selector. No implementation agent or scientific process remains active.
 
 Source `ede1bef` is pushed in PR #9. Its committed student ZIP is verified
 (1,460,005 B; SHA-256 `e7f85c0d5637af49b9a0db964afc0d75ca7930fac60ae0f346fcb1e7b893325d`).
@@ -181,6 +202,8 @@ All paths below are beneath `.local/gegi-reconstruction-v1/`:
   and `saved-blind-fit-dec01/position-response-comparison.json`: matching conditional
   position response and the unchanged-grid comparison; `saved-source-dec01-delivery.json`
   records source publication.
+- `adc-selection-dec02/COMPLETE.json`: all 96 retained-native normal-stream
+  selection trials, input/result hashes, conditional phase intervals and timings.
 
 The separate corrected calibration release remains
 `gegi-corrected-center-calibration-v1`. Current student packaging and public asset
