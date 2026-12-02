@@ -3,47 +3,58 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#19 are merged; fixed-component source `9b0e44f` entered main at `f4c35bf`. Implementation
+#20 are merged; the pooled-analysis source `5d3d195` entered main at `c62ddd9`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-variance-scaling-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-independent-integral-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
 
-The frozen-proposal variance-scaling milestone is complete. A new predeclared
-128-row batch (seeds 2026120300--303, 16 draws per component in each of four
-strata) retains 96 qualified native groups, 32 physical zeros and no unknowns.
-The same 34x29 observed codes, source, physical model and all 30 producer files
-are unchanged. Native collection took 51.408 s (33.754 s loading), with native
-peak RSS 3,450,195,968 B; scoring took 14.307 s. The startup/incremental projection
-was 48.05--50.24 s, an estimate rather than an execution limit. Root checked
-original identities, photon clocks, signal hashes, target/q weights and sample
-variance independently. No transport or field solve was run.
+The independent frozen-proposal repeat is complete: 512 predeclared rows,
+seeds 2026120320--323, with 64 draws per component in each of four strata.
+All 384 requested native groups qualify; 128 physical zeros and no unknowns
+remain. The same 34x29 observed codes, source, physical model and all 30 producer
+files are unchanged. Native collection took 69.995 s (33.603 s loading), with
+native peak RSS 3,446,894,592 B; scoring took 98.833 s. Measured-cost projections
+were 66.377 and 57.228 s respectively; the score projection underestimated this
+run and no specific bottleneck is inferred without profiling. No transport or
+field solve was run. Existing six pooling tests are reused because their source
+is unchanged; new actual identities, clocks, signal hashes and target/q weights
+are checked, with component means/sample variances calculated independently.
 
-`gegi_latent_integral_stability.py` now pools retained independent batches with
-their original component allocations and zero/unknown denominators. Six new
-targeted tests pass, including unequal batch sizes and allocations. The new
-128-row log numerator is -2082.214061688862, with estimated relative Monte Carlo
-standard error 28.4%. Pooling all 192 original draws gives -2082.206939625303 and
-22.4%. For comparison, direct pooling of the old 64 draws gives 38.7%; the earlier
-41.4% value was the variance estimate obtained by averaging the two batch
-estimates, not recomputing sample variance over pooled component draws. These
-are numerical repeats at one observed candidate/source, not independent physical
-events or demonstrated integral convergence/source localization.
+The new 512-row log numerator is -2082.081917732584, with estimated relative
+Monte Carlo standard error 21.5%. Exact pooling of all four retained batches
+gives 704 draws, log numerator -2082.1144941988473 and relative error 17.0%.
+The dominant new escape stratum has ESS 16.363 and largest contribution 19.8%.
+This is a smaller precision improvement than the 14.2% new-batch / 11.7% pooled
+inverse-square-root projections; those estimates were not acceptance thresholds.
+The new and independent old 192-draw estimates differ by 0.4023 combined
+estimated Monte Carlo standard errors. Their comparison and original bindings
+are in `.local/gegi-reconstruction-v1/independent-integral-dec02/COMPLETE.json`,
+SHA-256 `6a709193b66669a4781e57f6bb158af358bbc6da3592e7911bc47cd5ef8ff078`.
+These numerical repeats at one observed candidate/source do not establish
+integral convergence, independent-event performance or source localization.
 
-Use the existing locked scoring environment for this analysis CLI. The first
-Windows invocation differed from the saved ESS by 2 ULP and the exact summary
-comparison rejected it; the original error is retained. The same invocation in
-the original locked environment passed. Other values and all original data are
-unchanged. Evidence is `.local/gegi-reconstruction-v1/variance-scaling-dec02/`;
-`COMPLETE.json` SHA-256 is
-`654c0a5d6c7886a14e6ddb66525818c59da0377ca085b4d748c260f246acf40e`.
-Next retain this frozen model/proposal and use a predeclared independent batch
-to measure numerical stability and contribution concentration before source
-search or selection-normalizer work. Reuse all completed prefixes. This CLI-only
-change leaves student runtime and Pages content unchanged; reuse their existing
-publication checks. Commit, push and merge verified milestones automatically.
+The previous 128-row batch remains at `variance-scaling-dec02/`; its log numerator
+was -2082.214061688862 and relative error 28.4%. Pooling the earlier 192 draws gave
+-2082.206939625303 and 22.4%. Direct pooling of the first 64 draws gave 38.7%;
+the historical 41.4% was the estimated error from averaging two batch estimates.
+`gegi_latent_integral_stability.py` preserves original component allocations and
+zero/unknown denominators. Use its original locked scoring environment: an earlier
+Windows invocation differed only in ESS by 2 ULP and exact comparison rejected it.
+That error remains preserved; no original result or producer was changed.
+
+Next implement conditional predictive ADC draws from the same two observed
+pre-signal codes and two homogeneous pole states. Check the conditional moments,
+original noise/quantization and retained pre-code identities against the existing
+likelihood, then connect this matching response to the normal selector with its
+required timing/history context. Reuse the completed numerical prefixes; do not
+substitute the quiet-start selector normalizer for the conditional measured window.
+This is the next model/selection integration task, not another automatic increase
+in sample count or a source-position fit. Student runtime and Pages content are
+unchanged; reuse their existing publication checks. Automatically commit, push
+and merge each verified milestone.
 
 Fixed allocation to both continuous proposal components is implemented, with
 exact N*alpha/n importance factors and component-based Monte Carlo variance.
