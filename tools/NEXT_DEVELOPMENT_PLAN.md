@@ -13,12 +13,12 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 1:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-native-validation-dec01`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-same-event-dec01`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
 owner's request. The current supervisor owns `gegi-blind-source-dec01-root`;
 scheduled activations reuse its running work rather than starting competitors.
-The saved-candidate native correction is published at source `c73eaaf` / main
-`e62d104` (PR #7). The five-second archive is the development baseline; new
+The retained-ADC native validation is published at source `be9c51f` / main
+`0344f4b` (PR #8). The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
 
 | Delivery | Implementation and acceptance |
@@ -26,7 +26,7 @@ independent inputs establish generalization after selection/model choices settle
 | 1. Edge-peak attribution | Delivered. Reuse the three-window contributions and exact dominant histories to choose physical hypotheses; do not repeat event archaeology as a delivery prerequisite. |
 | 2. Native response repair | Cause-specific repairs and the 1,971-group reconciliation are delivered. Corrected boundary/64-bit drift and configurable support now reach normal acquisition and Control, with strict matching calibration. A fresh 100-parent normal-entry run is complete; its one unavailable native group is retained. |
 | 3. Internal positions | All 216 corrected centers and six control/two candidate direct lattices are delivered. The real trigger-4 native correction reaches 0.9875 noise RMS. All 28 retained validation ADCs and 33 modes are now processed: 26 fitted, two ambiguous; all-site RMS improves 0.299383 to 0.180683 mm. Conditional joint-position containment is 22/26, with the original 0/10 failure preserved. Shared-strip error and uncalibrated covariance remain explicit; this reused dataset is not a fresh holdout. |
-| 4. Fixed-plane closure | Next reuse the same-event substitutions on the actual saved trigger-4 fit and its original photon histories. Separate position and energy effects, retain both photon orders and supported escape alternatives, and quantify angular errors on the identical candidate before a source profile. |
+| 4. Fixed-plane closure | Actual trigger 4 is traced to one Co-60 gamma and two Compton partitions. Four fixed position/energy substitutions and both photon orders are complete. Forward-order angular residual changes from the 1.014387-degree truth-partition baseline to 1.521801 degrees for the fitted inputs; the position contribution dominates. Photon vertices and deposit centroids remain distinct, and exiting gamma kinetic energy is unobserved. |
 | 5. Candidate 3D localization | Canonical external-source domain, matching unscattered Al/air transmission and declared Gaussian energy selection now work in numerator and normalizer. Positive joint-position cubature runs on a compatible ADC control while retaining unknown mass. Same-ID Cs/Co profiles remain domain/radius limited. Calibrated interaction uncertainty, full ADC selection and cobalt cascade/overlap treatment remain before promoting source localization to Control. |
 | 6. Independent statistics | Freeze algorithm/selection, then use retained held-out controls and targeted independent full-chain positions/seeds. Measure distance/direction/strength/depth behavior and failure/unknown rates; larger production still requires the owner's launch decision. |
 
@@ -96,11 +96,15 @@ All 28 retained ADCs and 33 modes have now been processed and scored only after
 sealing. Status, errors, incomplete numerical convergence and conditional
 covariance containment remain available on identical IDs. The observations reuse
 eight previously diagnosed physical positions, not a fresh independent holdout.
-Proceed to the saved actual candidate's same-event position/energy substitutions
-and escape-aware angular closure. Do not demand universal shared-strip recovery
-before testing that complete usable path; preserve its measured limitations.
-Only one native worker may run at a time; no new acquisition or global training
-grid is needed for the same-event step.
+The saved actual candidate's position/energy substitutions and escape-aware
+angular closure are now complete. A primary truth-clock double offset found in
+the same-event tracing is corrected without changing transport/native/ADC data;
+publish this runtime correction in the student package. Next connect the qualified
+saved point/mode result to the existing candidate source-response/profile path,
+keeping the actual partial-absorption hypothesis, unknown mode mass and the
+distinction between photon vertices and charge-centroid estimates. Do not demand
+universal shared-strip recovery before testing that usable path. Only one native
+worker may run at a time; this handoff does not launch a new acquisition or grid.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or

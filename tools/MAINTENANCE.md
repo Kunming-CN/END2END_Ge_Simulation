@@ -405,6 +405,21 @@ conditional covariance containment on the same saved inputs. Repeated ADC
 phases and reuse of a previously diagnosed validation set do not constitute
 new independent physical positions or a newly held-out accuracy measurement.
 
+`gegi_same_event_closure.py --same-event RECEIPT --output RESULT
+--incident-kev ENERGY` scores a completed, identity-bound candidate using the
+existing fixed-line escape kinematics. It keeps both photon orders and four
+position/energy substitutions; source truth scores the fixed reconstruction
+without selecting a source point. Photon vertices and finite deposit centroids
+are different targets. The energy remaining after deposition is a conditional
+balance unless outgoing gamma kinetic energy was actually recorded.
+
+`gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
+the candidate acquisition's initial-decay-time reset contract. The scheduled
+primary retains its raw transport vertex clock separately; its canonical birth
+is relative zero and its absolute birth receives the parent offset once.
+Descendant times retain their physical delays. Existing original truth archives
+and their producer identities remain unchanged by this correction.
+
 `gegi_exact_cs_kernel.py` owns exact 661.657-keV `capture`, `assemble` and
 `support`; all modes take `--archive` and `--output`, and `support` also takes
 `--probe`. `capture` uses the native runtime pinned by its archive; `assemble` and `support`
