@@ -496,6 +496,40 @@ then reads the preserved record without drawing noise again. The completed
 six-record acceptance reproduces the original Windows records exactly in WSL,
 so it did not require this split route or another environment.
 
+`gegi_physical_history_measure.py` exports the existing empirical photon's
+weighted Sobol histories with source, row, line and branch identities. Use
+`--source-trial-index` or `--source-mm`, plus `--incident-kev`, `--seed`, `--power`
+and a fresh `--output`. `--experiment` binds a declared acceptance and its exact
+geometry/rate/kernel inputs. Positions use the canonical transport-world frame;
+each branch retains its own second flight, deposited energy and relative photon
+time. Raw weight divided by the original proposal count is already the
+per-emitted-photon contribution. Missed/zero/unknown rows remain in the census.
+
+`gegi_physical_history_native.py prepare --measure HISTORIES.json --output
+NATIVE_ROOT`, followed by `collect` and `export` with that root, connects
+two-positive-deposit histories to the existing corrected resident worker.
+Preparation verifies composed GDML placement against the native coordinate
+contract. First interaction time is zero and the second is separation/c; the
+combined waveform receives the first-interaction ADC onset once. Collection
+reuses fields and original history/ordinal mappings; unavailable native responses
+retain their physical weights. Export writes `adc-response/plan.json` and small
+history/trial references to the one native store, without copying waveforms.
+
+`gegi_physical_adc_response.py --index NATIVE_ROOT/adc-response/plan.json
+--output NEW_DIRECTORY` runs normal selection and the full-record kernel with
+raw physical weights. Its two capture IDs are fixed before native availability
+or trigger outcomes. The numerator uses `sum(w[h]*P(Y|h))` with the observed
+selection indicator; its matched selected mass uses the same histories and
+their measured retention. Positive unknown mass leaves the conditional point
+score unavailable, with known contributions and bounds preserved. Sampling
+intervals are separate from those identification bounds. Optional `--stage
+select` on Windows followed by WSL `--stage score --index
+NEW_DIRECTORY/response-index.json --output NEW_DIRECTORY` reuses captured ADCs.
+The sampler and scoring use the existing locked SciPy environment; native
+collection uses the existing Windows runtime. This coarse point-deposit
+two-interaction integration does not establish source-fit convergence,
+instrument efficiency or a nuclear-cascade response.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
