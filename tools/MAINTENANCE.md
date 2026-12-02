@@ -530,6 +530,24 @@ collection uses the existing Windows runtime. This coarse point-deposit
 two-interaction integration does not establish source-fit convergence,
 instrument efficiency or a nuclear-cascade response.
 
+`gegi_photon_vertex_density.evaluate` exposes that same physical model at
+ordered latent vertices, preserving the empirical first-scatter angular density
+and discrete outgoing-energy atom. Absorption uses the six-dimensional vertex
+measure; escape additionally uses second deposited energy and the existing
+Klein-Nishina energy Jacobian and azimuth-averaged survival. Missing coefficient
+support stays unknown, with an unattenuated exit bound where applicable.
+`conditional_atoms` retains original atom indices and duplicate energies.
+
+`gegi_latent_history_proposal` reads the sealed measured fit and its exact ADC
+identity. Its two-order Student-t mixture uses the full correlated numerical
+metric; the mixture density includes both orders without an extra factor two.
+`sample_stratum` retains every fixed-seed row and the original branch/line
+denominator. `select_physical_atom` draws from the unchanged conditional masses.
+The declared onset prior is uniform on [-40,20] ns; proposal tails outside that
+prior remain zero-target rows. These components have 14 passing targeted tests.
+They do not yet provide an integrated actual-candidate likelihood or source fit:
+the two-pole conditional ADC window adapter and orchestration remain unfinished.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
