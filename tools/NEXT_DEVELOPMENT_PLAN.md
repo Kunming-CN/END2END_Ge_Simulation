@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The current supervisor is `gegi-normalization-dec02-root`;
+owner's request. The current supervisor is `gegi-source-distance-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -284,27 +284,28 @@ not additional physical zeros or true-zero probabilities. Logs, fixed component
 counts, unknown accounting and original identities remain intact. Evidence is
 `normalization-dec02/diagnostic.json` and `independent-statistics.json`.
 
-Next make one same-event source-position comparison along the incident ray
-defined by the saved measured-only fitted first interaction and current sealed
-source S0, without truth-selected coordinates. The planned comparison point is
+The source-distance declaration and preparation tool is delivered with six
+targeted tests passing in11.675 s. It uses the sealed measured fit to derive
 S1=r1_fit+2*(S0-r1_fit)=[85.58393091760612,9.445512416650445,
--51.008609460182925]mm, moving its distance from the fitted first vertex from
-38.18508238288801 to76.37016476577601mm. This point is only planned: source-domain,
-physical-target and proposal-support checks and the comparison itself have not run.
+-51.008609460182925]mm. Reference fit slot1 is not assumed to be the physical
+first scatter; both orders remain. Its distance changes from38.18508238288801
+to76.37016476577601mm. The actual source-domain and deterministic kernel checks
+pass. The swapped order exhibits parallax and changed conditional atom energies
+and masses, so all source-dependent target/q terms are recomputed by the existing
+guided and KN preparers. No global inverse-square weight scaling is used.
 
-First implement and bind that source declaration, its canonical source domain,
-passive transmission, new-source kernel and full physical atom target/proposal
-support. Preserve the original atom roster and exact target/q bookkeeping at the
-new source; do not silently reuse old-source atom densities or truncate unknown
-support. Reuse the accepted detector fields and original measured ADC/clock/selection
-contract. Then predeclare the smallest complete independent guided-numerator and
-selection samples with distinct physical/energy/noise seeds, and run one small
-full-chain comparison with its own MC errors, unknowns and concentration.
-Reuse the current point's704/160 estimates. Keep different proposal/source-target
-draws separate; do not substitute large samples or more repeated noise for this
-check, and do not claim that one event's range is already identifiable. No extra
-review round, planning document or large production is added.
-Runtime and Pages stay unchanged. PR9–34 are merged into base main84537a3;
+Next complete the independent guided128 and KN128 comparison. Use the retained
+declarations under `source-distance-dec02/`, accepted detector fields and original measured
+ADC/clock/selection contract. Collect native responses serially; retain original
+zeros/unknowns and use authentic finite support without automatic extensions.
+Run the guided numerator and KN M16 selection, then compare the two source targets
+with their MC errors and concentration. The full S1 native/noise comparison has
+not run. Reuse S0's704/160 estimates without recomputing them or pooling across
+source targets. Preserve the[-40,20] ns onset and[0,L12/c] offsets. This control
+provides no independent emission clock or proof of single-event range identification.
+No extra review round, planning document or large production is added.
+Runtime and Pages stay unchanged. PR9–35 are merged into base main9f948df;
+`source-distance-dec02/delivery.json` records the preparation-tool publication.
 `kn-repeat-dec02/delivery.json`, `kn-proposal-dec02/delivery.json` and
 `finite-followup-dec02/delivery.json` retain the preceding publication records.
 Future verified milestones merge automatically, including exact-head
