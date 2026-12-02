@@ -3,98 +3,101 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#33 are merged into base main `40c3e92`. The current independent KN repeat and
-finite observed-code numerator milestone is recorded in
-`kn-repeat-dec02/delivery.json` after publication. Supervisor
-`gegi-kn-repeat-dec02-root` used GPT-6.1 Sol Ultra implementation and numerical
-agents. Inspect `.local/autonomy/state.json`, ownership, processes and Git before
-resuming. The `gegi` heartbeat remains ACTIVE every20 minutes. Verified milestones
-commit/push/merge automatically, including exact-head administrator merge when
-required; keep branch protection unchanged. No reset or new environment was used.
-Student runtime and Pages are unchanged.
+#34 are merged into base main `84537a3`. The current matched conditional
+normalization milestone is recorded in `normalization-dec02/delivery.json` after
+publication. Supervisor `gegi-normalization-dec02-root` used GPT-6.1 Sol Ultra
+implementation and numerical agents. Inspect `.local/autonomy/state.json`,
+ownership, processes and Git before resuming. The `gegi` heartbeat remains ACTIVE
+every20 minutes. Verified milestones commit/push/merge automatically, including
+exact-head administrator merge when required; keep protection unchanged. No reset
+or new environment was used. Student runtime and Pages are unchanged.
 
-The conditional Klein-Nishina (KN) escape-energy proposal is unchanged from PR33.
-This independently predeclared128-row repeat uses N32 per four line/branch strata,
-physical seeds2026122900..2903, energy seeds2026123000..3003 and M16 noise draws
-at seed2026123100+ordinal. All54 prior source bindings remain unchanged. Native
-collection completes100 globally qualified responses,27 geometric zeros and one
-original step-limit response, ordinal18. Collection takes50.234 s including31.016 s
-loading; native peak resident memory is3,461,410,816 bytes. Cached fields are reused
-without transport or field solving. All128 original histories and denominators remain.
+`tools/gegi_conditional_normalization.py` now reads saved full-context numerators
+and original/finite selection aggregates. It verifies the same physical target,
+source, all34-channel34x81 observation, all29-pre-code state measure, native response
+and fixed original anchor18598. The observed codes actually pass that selector.
+Complete native means and authenticated partial-window means use the same causal
+two-pole operator; original global failure flags remain intact. Proposal fit
+parameters are retained within each lane, while common observation provenance
+matches across lanes. Equal-weight Co photon lines and the declared two-interaction
+measure remain the scope, not a whole-acquisition/cascade model.
 
-Ordinal18 needs972.2140756867968 ns/right knot973 ns, within its saved proven997 ns
-window. Its original global qualification remains false. The separately bound
-finite control uses its previously undrawn seed2026123118 and M16: all16 select
-anchor18598. No native extension or rerun is needed. Original base results retain
-their one unknown term; the separate replacement aggregate reuses127 other rows
-unchanged. Across1616 actual noise trials,254 select the anchor and1362 do not;
-1149 nonselected trials retain nonanchor DSP unknowns. No anchor outcome remains
-unknown in this finite sample. Actual weights, N, clocks, all34 codes, all29 pre
-frames, groups and readout/card identities pass independent verification.
+The original guided704 numerator and KN160 selection are pooled separately, with
+all original component allocations, zeros and unknown accounting. Their physical,
+energy and noise streams have192 distinct declared seeds. Guided strata have N176
+and component counts[88,88]; KN strata have N40 and[40]. Different proposals are
+not pooled together. Eight targeted tests pass in3.733 s; a final source-inventory
+assertion passes its affected test in0.880 s. Actual execution uses that final
+source-table version. All56 previous sources remain unchanged; the new tool and
+tests bring the verified binding set to58.
 
-The new128 selection-mass estimate is0.0013945836796805204
-(log-6.575159345755146), with relative Monte Carlo standard error39.8144%.
-The new versus original32 estimates differ by1.63386 combined estimated standard
-errors. Exact same-KN pooling gives160 histories and2048 actual trials,
-334 selected and1714 nonselected, with1485 nonanchor DSP unknowns retained.
-The pooled estimate is0.0011988985764735654 (log-6.726351996611814), relative error
-37.3627%, largest contribution28.1217%, top-two46.7833%, top-ten90.7885% and
-concentration ESS6.78881. The new batch contributes93.0577% of pooled mass.
-Twenty-three histories have positive terms. This is not convergence evidence.
+Independent calculations from every saved row reproduce both fixed-component
+means, variances and concentrations. Guided numerator log estimate remains
+-3833.950584496125 with relative MC standard error28.6813%. Its concentration
+ESS is10.78861816, largest term18.76064965%, top-two29.90907741%, top-ten83.28722510%;
+the512 batch supplies66.86755367%. There are528 finite positive log terms and176
+physical zeros. Of the positive terms,444 normalized floating-point fractions
+underflow; they are not new physical zeros or missing histories.
 
-The full target/proposal signatures match exactly after removing only the four
-explicit energy RNG seeds; the frozen generic signature currently includes this
-sampling field. The local diagnostic records those exact differences and checks
-all176 declared physical/energy/noise seeds are unique across batches and roles.
-Every density parameter and stratum proposal hash stays in the comparison. No
-uniform-E2/Student-t batch or base/replacement duplicate is pooled. New50 atom-
-available escape energies all lie within kinematic support; the unused old uniform
-values at those same inputs would fail40 times. Other14 escape rows remain geometry
-zeros. This support check does not invent uniform-proposal native/DSP outcomes.
+KN160 selection log estimate remains-6.726351996611814, mass0.0011988985764735654,
+relative MC standard error37.3627%, ESS6.78881385, largest28.12173489%,
+top-two46.78330466% and top-ten90.78851674%. Its independent128 batch supplies
+93.05765856%. All2048 actual saved noise trials remain:334 anchor-selected,
+1714 nonselected, with1485 nonanchor DSP unknowns retained. No new native response,
+noise draw, likelihood integral or physics input is generated this milestone.
 
-`tools/gegi_finite_context_integral.py` now scores authentic saved finite means
-under the same all-pre-code conditional observed-code likelihood. It replaces only
-matching unavailable numerator rows and preserves original weights, fixed N,
-IDs, global failure flags and all unaffected rows. Selection K/M never weights
-this numerator. Six new targeted tests pass in39.818 s; prior KN tests are reused.
-Actual old uniform128 controls90/98 and new KN128 control18 pass exact input,
-conditioning, weight and independent fixed-N mean/variance checks. Their126/127
-other rows and all original data/control files remain unchanged. Completed reuse
-performs no score or noise draw. Both replacement numerators have no unknown rows,
-but estimated relative MC error100%: log-287654078.44461536 for uniform128 and
--249726865.78820613 for KN128. The wide spatial proposals poorly cover the specific
-observed codes; they do not replace the retained guided704 numerator.
+At the current measured-only source, log(N/Z)=-3827.224232499513. Independent-lane
+first-order delta propagation gives log-ratio MC standard error0.4710186057606971,
+also the first-order relative error of the ratio. Independent reconstruction
+agrees within5.75e-14. The ordinary numeric probability underflows to0; the finite
+log value is authoritative. Both finite-MC known estimates have no unknown terms,
+but their spread and concentration remain substantial. This is a conditional
+code-mass diagnostic at one source, not a two-source likelihood ratio, calibrated
+confidence statement, convergence result or independent source-position test.
 
-Current evidence is `.local/gegi-reconstruction-v1/kn-repeat-dec02/`:
-`kn-acceptance.json` SHA-256 fea051aebd8a331c7c1eb7e8f8ca8b2c64aafffd2df36168c8fcb6afeb610b7e,
-`finite-acceptance.json` SHA-256 10efdb2f80eef5fba7e995eb918f9575a76da45e9e479fc691ec23b838afb505,
-`comparison.json` SHA-256 a08c3cd7ccc3fed5b9a8e4778fa33afb110c1e91971b13c63d21be937b1f50ab,
-`numerator-acceptance.json` SHA-256 d0a2c1aac9b11d861aec942416e8b2225064c55fefd62d9cf27fef3cdbcf95d0,
-and `COMPLETE.json` SHA-256 91cba21a1943a61f63a2f40147541d46bf06f65f114ffb4968e41f7f0a228940.
-The completion receipt binds all56 current sources, predeclaration, tests, real
-outputs, resources and verification. One local comparison reader initially used
-a nonexistent COMPLETE top-level ordinal; it now reads the hash-bound declaration.
-The original KeyError and correction are retained in the receipt, without changing
-inputs or rerunning science. Native/full-context execution itself succeeded.
+Actual reuse is verified with native construction, noise draw, likelihood scoring
+and all write paths disabled: the diagnostic reproduces exactly, while109 input,
+source and result files retain their bytes and modification times. Current evidence
+is `.local/gegi-reconstruction-v1/normalization-dec02/`:
+`diagnostic.json` SHA-256 b857d9723d81d840fb55b3913b22724d19d314f975ce1b3fc7339ddcc7261ff7,
+`independent-statistics.json` SHA-256 7b4d9a3d94244452a2e8c6b3eb3dc376652171b750da4cf2497dc61eb9268b3a,
+`acceptance.json` SHA-256 d253b23bbf9017e8396288e727c74ae4718f5f051443869d4d4d531489a82d62,
+and `COMPLETE.json` SHA-256 650d426e5efda89b9c6f319aa994ff26d9947ccf112e3bb01c9558156c35dd25.
+The common-target digest is2943e3acc6cfaa29bc69207370e4fdbbef5009f89dcca8cc0b1bda9638fcda0f.
+All original result files and previous failure evidence remain unchanged.
 
-Next explicitly bind the retained guided704 observed-code numerator and current
-selection estimate to the same physical target, measurement and finite-window
-response contract, then provide reproducible conditional MC normalization
-diagnostics with their own errors. Reuse saved data before more physical sampling;
-keep the distinct proposal estimators and all unknowns/concentration visible.
-The original guided704 all-pre numerator remains log-3833.950584496125 with
-28.6813% relative MC error. A ratio of estimates alone is not a calibrated source
-likelihood ratio or an independent source-position test. Choose subsequent
-independent physical checks from these diagnostics, not by only increasing noise.
-No90.09-second/20-million-parent production.
+Next implement one same-event source-distance comparison from measured inputs.
+Use the fitted first vertex r1=[33.29220840815355,19.148707197048395,
+3.7985600927126626] mm and current source S0=[59.43806966287984,
+14.29710980684942,-23.60502468373513] mm. The planned control
+S1=r1+2*(S0-r1)=[85.58393091760612,9.445512416650445,-51.008609460182925] mm
+preserves the incident ray at r1 while changing source-to-r1 distance from
+38.18508238288801 to76.37016476577601 mm. These are canonical native coordinates;
+the control is planned only, not yet run or accepted. Do not use truth to choose it.
+First implement explicit new-source declaration and check its canonical source
+domain, passive survival, source-dependent kernel/atom target and proposal support.
+Then predeclare the smallest useful independent guided/selection samples and
+seeds for one complete comparison with MC errors, reusing cached fields and the
+current source704/160 results. Do not reuse old source-dependent weights or pool
+different source targets. A source-distance contrast does not itself establish
+single-event range identifiability. No90.09-second/20-million-parent production.
+
+The preceding KN128 repeat and finite-numerator tool are merged in PR34. Its
+100 global-complete responses,27 physical zeros and one step-limit ordinal18 all
+retain original N. Ordinal18 needs972.2140756867968 ns/right973 within its saved
+997 ns support; its M16 seed2026123118 control is16/16 selected with globalfalse
+preserved. New1616 trials give254 selected/1362 nonselected. Old uniform12890/98
+and newKN12818 finite numerators preserve126/127 other rows but both have100%
+estimated MC error; their broad spatial proposals poorly cover the observed codes.
+Keep `kn-repeat-dec02/COMPLETE.json` SHA-256
+91cba21a1943a61f63a2f40147541d46bf06f65f114ffb4968e41f7f0a228940 and its bindings.
 
 Operational continuity: native short means and full-context preparation both use
 the existing Windows ParaView Python3.12.7/NumPy1.26.4 to preserve the exact crop;
 scoring/selection use existing WSL Python3.13.15/NumPy2.5.3/SciPy1.18.1. Direct
 tools CLIs use -B without -P; local scripts explicitly add tools before imports.
-Retain the prior import/cross-runtime failures and `kn-proposal-dec02/COMPLETE.json`
-SHA-256 9a4a7dd026f825a7b2ddd6c0069b17f9de72e740ce0159d14a449bb04013d826.
-Do not rerun either completed KN batch or their noise controls.
+Retain prior import/cross-runtime failures. Do not rerun completed native batches,
+noise controls or likelihood integrals merely to rebuild this diagnostic.
 
 The preceding finite-response follow-up is merged in PR #32. Its reusable control
 producer and aggregate adapter pass13 targeted tests and four affected runtime
