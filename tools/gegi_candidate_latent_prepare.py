@@ -1,0 +1,263 @@
+"""Prepare the declared measured-candidate latent prefix without a native launch.
+
+All continuous draws, physical zeros and unresolved densities retain their
+original stratum denominator. The plan refers to the original measured ADC;
+it neither copies waveforms nor writes the Windows native request.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import importlib
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+import gegi_latent_history_proposal as proposal
+import gegi_physical_history_native as bridge
+import scenario_workflow as W
+
+KIND = 'gegi_candidate_latent_integral_v1'
+EXPERIMENT_KIND = 'gegi_candidate_latent_integral_experiment_v1'
+DEFAULT_EXPERIMENT = W.ROOT/'.local/gegi-reconstruction-v1/latent-integral-dec02/experiment.json'
+DECLARED_EXPERIMENT_SHA256 = '59561398006b8d1a3ff8d07740d82f04690a2bdeacaaf72044fb7fc750c4dd65'
+
+
+def flat_bindings(*documents):
+    """Flatten existing ref/hash bindings, retaining exact paths and conflicts."""
+    found = {}
+    def visit(value):
+        if isinstance(value, dict):
+            if 'ref' in value and 'sha256' in value:
+                item = {'ref': value['ref'], 'sha256': value['sha256']}
+                W.require(item['ref'] not in found or found[item['ref']] == item,
+                          'One input path has conflicting sealed hashes.')
+                found[item['ref']] = item
+            else:
+                for child in value.values(): visit(child)
+        elif isinstance(value, (list, tuple)):
+            for child in value: visit(child)
+    for document in documents: visit(document)
+    return list(found.values())
+
+
+def checked_experiment(path):
+    path = Path(path).resolve(); experiment = W.read(path)
+    W.require(path != DEFAULT_EXPERIMENT or W.sha(path) == DECLARED_EXPERIMENT_SHA256,
+              'The original predeclared 32-row experiment changed.')
+    W.require(experiment.get('kind') == EXPERIMENT_KIND and experiment['original_trigger_id'] == 4 and
+              len(experiment['incident_lines_keV']) == len(experiment['line_masses']) and
+              len(experiment['seeds']) == len(experiment['incident_lines_keV'])*len(experiment['branches']) and
+              experiment['branches'] == ['absorption', 'escape'] and
+              type(experiment['samples_per_stratum']) is int and experiment['samples_per_stratum'] > 0 and
+              experiment['first_interaction_onset_prior'] ==
+                  {'bounds_ns': proposal.ONSET_SUPPORT_NS, 'density_per_ns': 1./60.} and
+              all(type(v) in (int, float) and math.isfinite(v) and v > 0. for v in experiment['line_masses']) and
+              math.isclose(math.fsum(experiment['line_masses']), 1., rel_tol=0., abs_tol=1e-14),
+              'Use the complete predeclared line/branch strata and original uniform onset prior.')
+    for item in flat_bindings(experiment): proposal._bound(item)
+    return experiment
+
+
+def load_physical_context(experiment):
+    """Reuse the physical measure's initialized rate/kernel/geometry functions."""
+    physical = importlib.import_module('gegi_physical_history_measure')
+    density = importlib.import_module('gegi_photon_vertex_density')
+    inputs = experiment['physical_inputs']
+    paths = {key: proposal._bound(value) for key, value in inputs.items() if key != 'rate_tables'}
+    rate_paths = [proposal._bound(item) for item in inputs['rate_tables']]
+    preparation = physical.preparation
+    rates, basis = preparation.coefficient_inputs(rate_paths, paths['geometry'], paths['kernel'],
+                                                 W.read(paths['normalization']), paths['grid'])
+    rate_at, outgoing_total = preparation.BANK.trial.rate_functions(rates)
+    crystal = preparation.photon.ge_halfspaces_from_gdml(paths['geometry'])
+    model = physical.passive.load(paths['passive_rates'], paths['geometry'], experiment['incident_lines_keV'])
+    W.require(model.admissible(experiment['source_mm']), 'Keep the declared exterior source inside the canonical source domain.')
+    kernel = W.read(paths['kernel'])
+    return {'density': density, 'kernel': kernel, 'crystal': crystal, 'rate_at': rate_at,
+            'outgoing_total': outgoing_total, 'coefficient_support_keV': (min(rates), max(rates)),
+            'source_model': model, 'basis': basis, 'source_description': model.describe(),
+            'angular_models': {line: density.joint.angular_model(kernel, line) for line in experiment['incident_lines_keV']},
+            'producer_paths': [module.__file__ for module in (physical, density, physical.normalization,
+                physical.empirical, physical.shared, physical.ideal, preparation, preparation.photon,
+                physical.passive, density.joint, density.arrival,
+                importlib.import_module(density.first_compton_state.__module__))]}
+
+
+def load_measured_observation(fit):
+    window = importlib.import_module('gegi_candidate_adc_window')
+    identity = fit['source_adc_identity']
+    document = proposal._bound(identity['input_binding']['candidate_observation'])
+    codes = proposal._bound(identity['file_binding']); prefix_plan = document.parent/'plan.json'
+    observed = window.load_observation(document, adc_windows=codes, plan=prefix_plan)
+    observation = {'document': proposal.binding(document), 'codes_file': identity['file_binding'],
+        'original_trigger_id': fit['original_trigger_id'], 'observation_index': str(fit['original_trigger_id']),
+        'bindings': observed['bindings'], 'source_adc_identity': identity}
+    W.require(observed['bindings']['original_trigger_id'] == fit['original_trigger_id'],
+              'The original measured trigger identity changed.')
+    return observation, np.asarray(observed['times_ns'], dtype=float)
+
+
+def _empty_branch(status, *, unknown=False):
+    return {'status': status, 'density_per_emitted_photon': None if unknown else 0.,
+            'log_density_per_emitted_photon': None, 'unknown_density_upper_bound': None if unknown else 0.,
+            'log_unknown_density_upper_bound': None}
+
+
+def evaluate_sample(sample, experiment, context):
+    """Draw the unchanged conditional atom and retain known/unknown target terms."""
+    first = sample['r1_mm']; second = sample['r2_mm']; branch = sample['branch']
+    source = experiment['source_mm']; line = sample['incident_keV']; density = context['density']
+    result = {'atom': None, 'atom_table': None, 'q_atom_mass': None, 'logq_atom': None,
+              'first_mm': first, 'second_mm': second, 'deposited_energies_keV': None,
+              'interaction_offsets_ns': [0., math.dist(first, second)/bridge.C_MM_PER_NS]}
+    if math.dist(first, second) == 0. or math.dist(source, first) == 0.:
+        result['physical_branch_density'] = _empty_branch('unknown_degenerate_latent_geometry', unknown=True)
+        return result
+    state = density.first_compton_state(source, first, second, line)
+    table = density.conditional_atoms(context['kernel'], line, state['first_scatter_cosine'],
+                                      model=context['angular_models'][line])
+    result['atom_table'] = {'status': table['status'], 'angular_density_per_sr': table['angular_density_per_sr'],
+                           'atom_count': len(table['atoms']), 'conditional_mass': table['conditional_mass'],
+                           'atoms_sha256': bridge.storage.sha(bridge.storage.encoded(table['atoms']))}
+    if table['angular_density_per_sr'] == 0.:
+        result['physical_branch_density'] = _empty_branch('zero_empirical_angular_density')
+        return result
+    if not table['atoms']:
+        result['physical_branch_density'] = _empty_branch(table['status'], unknown=True)
+        return result
+    atom = proposal.select_physical_atom(table, sample['atom_uniform'])
+    result.update(atom=atom, q_atom_mass=atom['q_atom_mass'], logq_atom=atom['logq_atom'])
+    second_energy = atom['intermediate_keV'] if branch == 'absorption' else sample['second_deposit_keV']
+    result['deposited_energies_keV'] = [atom['first_deposit_keV'], second_energy]
+    evaluated = density.evaluate(crystal=context['crystal'], source_mm=source, first_mm=first, second_mm=second,
+        incident_keV=line, kernel=context['kernel'], atom_index=atom['atom_index'], rate_at=context['rate_at'],
+        outgoing_total=context['outgoing_total'], coefficient_support_keV=context['coefficient_support_keV'],
+        second_deposit_keV=second_energy if branch == 'escape' else None,
+        source_model=context['source_model'], azimuth_samples=experiment['azimuth_samples'],
+        angular_model=context['angular_models'][line])
+    result.update(physical_branch_density=evaluated[branch], physical_evaluation=evaluated)
+    return result
+
+
+def build_histories(experiment, fit, context):
+    """Fixed line-outer/branch-inner strata, with every original draw retained."""
+    histories = []; strata = []; models = {}
+    config = experiment['proposal']; count = experiment['samples_per_stratum']
+    for branch in experiment['branches']:
+        models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
+                                                permutation_masses=config['permutation_masses'])
+    for line_index, (line, line_mass) in enumerate(zip(experiment['incident_lines_keV'], experiment['line_masses'], strict=True)):
+        for branch in experiment['branches']:
+            stratum_ordinal = len(strata); seed = experiment['seeds'][stratum_ordinal]
+            stratum_id = f'line-{line_index}:{branch}'
+            draws = proposal.sample_stratum(models[branch], count, seed, incident_keV=line,
+                                            line_mass=line_mass, source_mm=experiment['source_mm'])
+            W.require(len(draws['samples']) == count and [r['sample_index'] for r in draws['samples']] == list(range(count)),
+                      'Keep every original draw in each fixed-N stratum.')
+            strata.append({**draws['stratum'], 'stratum_id': stratum_id, 'stratum_ordinal': stratum_ordinal,
+                           'proposal_count': count, 'proposal_sha256': draws['proposal_sha256']})
+            for sample in draws['samples']:
+                evaluated = evaluate_sample(sample, experiment, context); physical = evaluated['physical_branch_density']
+                log_known = physical['log_density_per_emitted_photon']
+                log_unknown = physical['log_unknown_density_upper_bound']
+                model_unknown = (log_known is None and physical['density_per_emitted_photon'] is None or
+                                 log_unknown is not None or physical['unknown_density_upper_bound'] is None)
+                inside = proposal.ONSET_SUPPORT_NS[0] <= sample['onset_ns'] <= proposal.ONSET_SUPPORT_NS[1]
+                logq_atom = evaluated['logq_atom']; shift = None
+                if logq_atom is not None and inside:
+                    shift = -sample['logq_continuous']-logq_atom+math.log(line_mass)+math.log(1./60.)
+                weight = log_known+shift if log_known is not None and shift is not None else None
+                upper = log_unknown+shift if log_unknown is not None and shift is not None else None
+                unknown = bool(model_unknown and inside)
+                if not inside:
+                    status = 'zero_target_outside_onset_prior'
+                elif unknown:
+                    status = 'unknown_physical_density'
+                elif weight is not None:
+                    status = 'weighted_known_history'
+                else:
+                    status = 'physical_zero'
+                energies = evaluated['deposited_energies_keV']
+                positive_deposits = energies is not None and all(math.isfinite(v) and v > 0. for v in energies)
+                potential = weight is not None or unknown
+                requestable = bool(inside and positive_deposits and potential)
+                if inside and potential and not positive_deposits and evaluated['atom'] is not None:
+                    status = 'unknown_native_point_deposit_support'
+                ordinal = len(histories)
+                histories.append({**sample, **evaluated, 'history_id': f'trigger-{fit["original_trigger_id"]}:{stratum_id}:draw-{sample["sample_index"]}',
+                    'stratum_id': stratum_id, 'stratum_ordinal': stratum_ordinal, 'draw_index': sample['sample_index'],
+                    'ordinal': ordinal, 'proposal_row_index': ordinal, 'sobol_row_index': None,
+                    'source_id': 'predeclared_measured_candidate_source', 'seed': seed, 'status': status,
+                    'native_requestable': requestable, 'native_support_status': 'not_evaluated' if requestable else 'not_requested',
+                    'physical_model_unknown': bool(model_unknown), 'physical_unknown': unknown,
+                    'log_importance_weight_before_draw_average': weight, 'log_importance_weight': weight,
+                    'log_unknown_importance_upper_bound_before_draw_average': upper,
+                    'weight_rule': 'Physical branch density includes the sampled empirical atom mass. Divide by continuous mixture q and that exact atom mass, then multiply line mass and uniform onset density. Original stratum /N is applied only during scoring.'})
+    W.require(len(histories) == count*len(strata) and len({h['history_id'] for h in histories}) == len(histories),
+              'Latent physical-zero/unknown rows or their original IDs disappeared.')
+    return histories, strata, models
+
+
+def source_hashes(context):
+    paths = []
+    for name, digest in bridge.producer_hashes().items():
+        candidates = [W.ROOT/directory/name for directory in ('tools', 'transport', 'simulation')]
+        matched = [path for path in candidates if path.is_file() and W.sha(path) == digest]
+        W.require(len(matched) == 1, 'Resolve one exact existing native bridge producer: '+name)
+        paths.append(matched[0])
+    paths.extend(Path(path) for path in context['producer_paths'])
+    paths.extend(W.ROOT/'tools'/name for name in ('gegi_candidate_latent_prepare.py', 'gegi_candidate_latent_integral.py',
+        'gegi_latent_history_proposal.py', 'gegi_photon_vertex_density.py', 'gegi_candidate_adc_window.py'))
+    return {path.resolve().relative_to(W.ROOT).as_posix(): W.sha(path) for path in paths}
+
+
+def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
+    output = Path(output).resolve(); experiment_path = Path(experiment_path).resolve()
+    W.require(output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
+              all(not (output/name).exists() for name in ('plan.json', 'native-request.json', 'native-complete.json')),
+              'Keep existing latent evidence; preparation requires a new plan and no native request.')
+    experiment_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
+    fit = proposal.load_fit(); W.require(fit['original_trigger_id'] == experiment['original_trigger_id'], 'Measured trigger and declaration differ.')
+    observation, times = load_measured_observation(fit)
+    fit_plan = W.read(proposal._bound(fit['bindings']['native_plan']))
+    run = W.read(proposal._bound(fit['bindings']['native_run']))
+    ready_path = proposal._bound({'ref': (proposal._bound(fit['bindings']['native_run']).parent/'native-ready.json').relative_to(W.ROOT).as_posix(),
+                                 'sha256': run['artifacts']['native-ready.json']})
+    ready = W.read(ready_path)
+    context = load_physical_context(experiment)
+    histories, strata, models = build_histories(experiment, fit, context)
+    sources = source_hashes(context)
+    inputs = flat_bindings(experiment_binding, experiment, fit['bindings'], fit['source_adc_identity'], observation, proposal.binding(ready_path))
+    for item in inputs: proposal._bound(item)
+    W.require(W.sha(experiment_path) == experiment_binding['sha256'], 'Experiment changed during latent preparation.')
+    plan = {'kind': KIND, 'experiment': experiment_binding, 'input_bindings': inputs, 'source_sha256': sources,
+            'physical_inputs': experiment['physical_inputs'], 'native_response_identity': fit_plan['native_response_identity'],
+            'native_channels': ready['channels'], 'native_ready_binding': proposal.binding(ready_path),
+            'sample_time_from_trigger_ns': times.tolist(), 'observation': observation, 'codesref': observation['codes_file'],
+            'onset_support_ns': experiment['first_interaction_onset_prior']['bounds_ns'],
+            'original_trigger_id': fit['original_trigger_id'], 'source_mm': experiment['source_mm'],
+            'source_choice': experiment['source_choice'],
+            'histories': histories, 'strata': strata, 'fit': fit, 'proposals': models,
+            'physical_context': {'base_rate_basis': context['basis'], 'source_response': context['source_description'],
+                                 'coefficient_support_keV': list(context['coefficient_support_keV'])},
+            'census': {'declared_histories': len(histories), 'status_counts': dict(Counter(h['status'] for h in histories)),
+                       'physical_unknown_rows': sum(h['physical_unknown'] for h in histories),
+                       'native_requestable_rows': sum(h['native_requestable'] for h in histories)},
+            'scope': experiment['scope'], 'native_started': False, 'adc_started': False}
+    output.mkdir(parents=True, exist_ok=True)
+    with (output/'plan.json').open('xb') as stream: stream.write(bridge.storage.encoded(plan)+b'\n')
+    return {'plan': proposal.binding(output/'plan.json'), 'histories': len(histories), 'strata': len(strata),
+            'census': plan['census'], 'native_started': False, 'adc_started': False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True); parser.add_argument('--experiment', type=Path, default=DEFAULT_EXPERIMENT)
+    args = parser.parse_args(); print(json.dumps(prepare(args.output, args.experiment), allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

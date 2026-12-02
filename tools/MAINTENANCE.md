@@ -545,8 +545,28 @@ metric; the mixture density includes both orders without an extra factor two.
 denominator. `select_physical_atom` draws from the unchanged conditional masses.
 The declared onset prior is uniform on [-40,20] ns; proposal tails outside that
 prior remain zero-target rows. These components have 14 passing targeted tests.
-They do not yet provide an integrated actual-candidate likelihood or source fit:
-the two-pole conditional ADC window adapter and orchestration remain unfinished.
+
+`gegi_candidate_adc_window` loads the original all34 measured window, binding
+its signed codes, times, flags and producers. It integrates both homogeneous
+analog pole amplitudes conditional on exactly two nonrail pre-signal codes.
+The exact Gaussian ADC-bin target includes rail tails; no quantization variance
+is added. Independent quadrature-order agreement is a numerical diagnostic,
+with unresolved cases returned as unknown. This isolated-history response
+excludes ongoing unmodeled prior current and supplies no selection normalizer.
+
+`gegi_candidate_latent_integral.py prepare --experiment EXPERIMENT.json
+--output ROOT`, then `collect --output ROOT` and `score --output ROOT`, connects
+the measured-fit proposal, physical density, cached-field native worker and
+conditional ADC window. Prepare and score use the existing locked SciPy
+environment; collect uses the existing Windows runtime without SciPy. Native
+groups and score rows resume from their exact input/producer bindings. Every
+draw, physical zero and unknown retains its original stratum denominator;
+line weights and the onset prior enter target/q once, with no branch prior or
+extra order factor. The output is a conditional window numerator at one fixed
+source, not a selected-source likelihood or localization result. The declared
+32-row acceptance completes all 25 requested native groups with seven zeros
+and no unknown contributions. Its near-one effective sample sizes identify
+proposal improvement as the next step; they do not establish convergence.
 
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
