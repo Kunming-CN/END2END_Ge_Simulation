@@ -63,6 +63,65 @@ class ProposalMathTests(unittest.TestCase):
                             for r in first['samples']))
         self.assertFalse(first['native_started'])
 
+    def test_default_iid_samples_match_the_recorded_original_seed_bytes(self):
+        expected = {'absorption': '75d4aedc8884b15adb40e0b8083e2dcd66fd139cd10059e456fa36e8b149c1ca',
+                    'escape': 'e1fb723f6193e97b72355b6a880c76d1e7d7450a3cca18c2e5255f5181a08d25'}
+        for branch, digest in expected.items():
+            result = proposal.sample_stratum(proposal.proposal_model(fit_fixture(), branch), 8, 2026120260,
+                incident_keV=1173.228, line_mass=.5, source_mm=[64., 0., 442.])
+            self.assertEqual(proposal.storage.sha(proposal.storage.encoded(result['samples'])), digest)
+            self.assertNotIn('sampling_design', result['stratum'])
+            self.assertTrue(all('allocation_importance_factor' not in row and 'component_draw_index' not in row
+                                for row in result['samples']))
+
+    def test_fixed_allocation_covers_both_full_support_components_without_rejecting_zero_rows(self):
+        fit = fit_fixture(); fit['mean'][-1] = 10000.
+        model = proposal.proposal_model(fit, 'absorption')
+        settings = dict(incident_keV=1173.228, line_mass=.5, source_mm=[64., 0., 442.], component_counts=[4, 4])
+        result = proposal.sample_stratum(model, 8, 2026120280, **settings)
+        self.assertEqual(result, proposal.sample_stratum(model, 8, 2026120280, **settings))
+        self.assertEqual(result['stratum']['sampling_design'], 'fixed_component_counts')
+        self.assertEqual(result['stratum']['component_counts'], [4, 4])
+        self.assertEqual(result['stratum']['component_masses'], [.5, .5])
+        self.assertEqual(result['stratum']['declared_samples'], 8)
+        self.assertEqual([r['sample_index'] for r in result['samples']], list(range(8)))
+        self.assertEqual([r['sampled_component_index'] for r in result['samples']], [0]*4+[1]*4)
+        self.assertEqual([r['component_draw_index'] for r in result['samples']], list(range(4))*2)
+        for row in result['samples']:
+            self.assertEqual(row['target_support_status'], 'zero_target_outside_onset_prior')
+            self.assertEqual(row['allocation_importance_factor'], 1.)
+            self.assertEqual(row['log_allocation_importance_factor'], 0.)
+            self.assertEqual(row['logq_continuous'], proposal.logq(model, row['latent_parameters']))
+        for component in model['components']:
+            for point in (model['components'][0]['mean'], model['components'][1]['mean'], np.full(7, 1e100)):
+                self.assertTrue(math.isfinite(proposal.student_t_logpdf(point, component['mean'],
+                    component['student_t_scale_matrix'], model['df'])))
+
+    def test_unequal_allocation_weights_give_exact_unbiased_overlapping_toy_integral(self):
+        model = proposal.proposal_model(fit_fixture(), 'escape')
+        result = proposal.sample_stratum(model, 8, 2026120281, incident_keV=1173.228,
+            line_mass=.5, source_mm=[64., 0., 442.], component_counts=[2, 6])
+        self.assertEqual([component['mass'] for component in model['components']], [.5, .5])
+        self.assertEqual([row['component_draw_index'] for row in result['samples']], [0, 1]+list(range(6)))
+        self.assertEqual([row['allocation_importance_factor'] for row in result['samples']], [2.]*2+[2./3.]*6)
+        for row in result['samples']:
+            self.assertEqual(row['logq_continuous'], proposal.logq(model, row['latent_parameters']))
+            self.assertEqual(row['log_allocation_importance_factor'], math.log(row['allocation_importance_factor']))
+        # Both normalized proposals overlap at every toy atom; enumerate the expectation exactly.
+        component_probabilities = ([.6, .3, .1], [.2, .4, .4]); target_mass = [2., 3., 4.]
+        mixture = [.5*(first+second) for first, second in zip(*component_probabilities, strict=True)]
+        expected = math.fsum(row['allocation_importance_factor']*math.fsum(
+            probability*target/q for probability, target, q in zip(
+                component_probabilities[row['sampled_component_index']], target_mass, mixture, strict=True))
+            for row in result['samples'])/8
+        self.assertAlmostEqual(expected, math.fsum(target_mass), places=14)
+
+    def test_fixed_allocation_requires_positive_integer_counts_and_original_total(self):
+        model = proposal.proposal_model(fit_fixture(), 'absorption')
+        for counts in ([0, 8], [2, 5], [True, 7], [1., 7], [1, 1, 6], '4,4'):
+            with self.subTest(counts=counts), self.assertRaisesRegex(proposal.W.ControlError, 'positive integer count'):
+                proposal.sample_stratum(model, 8, 2026120280, incident_keV=1173.228,
+                    line_mass=.5, source_mm=[64., 0., 442.], component_counts=counts)
     def test_atom_selection_keeps_duplicate_energy_atoms_and_exact_physical_masses(self):
         table = {'atoms': [{'atom_index': 9, 'intermediate_keV': 500., 'conditional_atom_mass': .25},
                            {'atom_index': 10, 'intermediate_keV': 500., 'conditional_atom_mass': .75}]}

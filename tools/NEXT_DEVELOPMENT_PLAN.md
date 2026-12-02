@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-latent-resume-dec02-root`;
+owner's request. The most recent supervisor is `gegi-component-strata-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -31,9 +31,16 @@ implemented with 17 passing relevant tests. Its independently declared 32-row
 prefix has 22 qualified native groups, ten physical zeros and no unknowns;
 log numerator -2085.5056797768707, dominant-stratum ESS 1.720877 and relative
 Monte Carlo standard error 72.2%. Keep both prefixes. Only two dominant escape
-draws have nonzero physical weight. Next improve coverage of the two site-order
-proposal components with correct stratified weights/variance and measure
-independent stability before any source search. Do not relabel the quiet-start
+draws have nonzero physical weight. Fixed component allocation is now delivered
+with 38 passing relevant tests and two predeclared independent 32-row repeats.
+Each keeps 24 qualified native groups, eight zeros and no unknowns. The log
+estimates are -2082.0575396648715 and -2082.349367916228; their difference is
+0.350 estimated MC standard errors. The averaged estimate still has 41.4%
+estimated relative error. Next keep the proposal fixed and use the measured
+memory/startup/incremental costs to size a larger declared numerical batch and
+check variance scaling, reusing these completed prefixes. This is integration
+stability at one observed ADC/source, not independent-event source validation.
+Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
 PR #9 through #17 are now merged into main `21668dc`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
