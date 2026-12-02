@@ -668,6 +668,20 @@ received-prefix watermark is not a final physical acquisition boundary.
 Retention bounds concern this declared local search, not whole-acquisition
 efficiency, photon association or a source normalizer.
 
+`gegi_full_context_integral.py prepare --output NEW --prefix EXISTING --archive
+ORIGINAL --trigger-id ID` reads a completed latent prefix and its original
+candidate context. Run preparation in the original native sampling environment
+so every old mean crop remains byte-identical. It verifies the original archive
+ADC/record hashes and input groups, resamples saved signed native pulses on the
+full clock, and writes only the new observed context, full means and bindings.
+There is no native-worker or proposal-generation stage. `score --output NEW`
+runs in the existing SciPy environment and resumes bound per-row progress.
+It uses `ConditionalContext` and the original latent integral's row and
+fixed-component estimators, retaining weights, zero/unknown rows and every
+original denominator. The all-pre-code target has a distinct measurement kind;
+its numerator must remain separate from the old two-pre-code target and any
+selection normalizer. Existing completed scores are checked against their rows.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
