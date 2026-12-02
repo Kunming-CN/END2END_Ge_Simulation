@@ -184,14 +184,34 @@ new zero selected frequency is not a true-zero probability assertion. Evidence:
 `finite-aggregate-dec02/acceptance.json`. Original outputs and producer hashes
 are unchanged; no native/field/transport rerun or duplicate noise was used.
 
-Next independently repeat the frozen geometry proposal to assess physical-
-history concentration before increasing noise. Reuse finite-window responses
-where applicable; the original observed-code numerator also needs an explicit
-matching finite-response update before use with a revised normalizer. Preserve
-the original704 numerator and quiet-start/old two-pre-code distinctions; no
-calibrated source likelihood ratio is published. Runtime and Pages are unchanged.
-PR #9 through #29 are merged into base main `546638b`;
-`finite-aggregate-dec02/delivery.json` records this milestone's publication.
+The independently declared128-row geometry repeat now completes with the exact
+same proposal/target/source, N32 perstratum, physical seeds2026122100..2103 and
+noise M16/base2026122300. It retains70 qualified native responses,56 zeros and
+2 step-limit unknowns;1120 actual draws give159 selected and961 nonselected.
+Native work takes48.621 s using existing fields. No new transport, field solve
+or unchanged test suite is run. Independent input/identity/density/ADC/weight
+checks pass; old32/new128 target signatures match and RNG seeds are unique.
+
+New log known mass is-7.419626760460294 with59.9810% estimated relative MC error.
+Pooling only these same-proposal160 physical rows gives logmass-7.638780427100174,
+mass4.814152151354229e-4 and59.9423% relative MC error, retaining2 unknown rows.
+The new/old difference is1.64024 estimated combined MC standard errors; two
+1173.228-keV escape histories supply84.8844% of pooled known mass and ESS is2.71274.
+Concentration remains strong; this does not establish convergence. Preserve
+`geometry-repeat-dec02/statistics.json` and its complete original denominators.
+
+The saved-prefix check identifies a usable finite window for new ordinal98
+(required995.084241 ns, right996 ns, qualified grid997 ns) and missing late support
+for ordinal90 (required1018.616114 ns, qualified grid998 ns). Neither baseline
+unknown row has been replaced yet. Next reuse98's saved prefix through the finite
+control/aggregate path and run one separately recorded extended-support control
+for90's original input, verifying the unchanged common prefix. Do not restart
+the128 histories. Then inspect the dominant escape-weight factors before
+choosing a proposal adjustment or larger physical count. Keep the original704
+numerator and distinct targets; the numerator needs its own explicit matching
+finite-window response update before using a revised normalizer.
+Runtime and Pages are unchanged. PR #9 through #30 are merged into base main
+`981555c`; `geometry-repeat-dec02/delivery.json` records this milestone's publication.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
