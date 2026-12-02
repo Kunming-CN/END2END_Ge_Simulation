@@ -2,38 +2,42 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-latent-integral-dec02`,
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-window-dec02`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-latent-integral-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-latent-resume-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
 
-The next actual-candidate integral is checkpointed, not complete. All three
-GPT-6.1 Sol Ultra agents hit the explicit usage limit on December 2; the tool
-reports retry availability as "Dec 7th, 2026 10:38 AM" without a timezone.
-Do not retry agents, substitute models or consume a reset to bypass that limit.
-Two concrete components are complete: `gegi_photon_vertex_density.py` retains
-the empirical first-scatter angle/energy atoms and physical absorption/escape
-densities, and `gegi_latent_history_proposal.py` constructs a correlated
-two-order Student-t proposal from the sealed measured trigger-4 fit. Root ran
-all 14 targeted tests successfully in the existing WSL environment. The full
-9x9 proposal metric and original all34 ADC identity were verified; it remains
-an uncalibrated numerical proposal, not a confidence region.
+The owner resumed the checkpointed actual-candidate integral after capacity
+returned on December 2. Its conditional ADC window, preparation and integrated
+runner are complete, with 23 new targeted tests and six existing ADC-bin tests
+passing. The earlier usage error and original draft remain in the checkpoint.
+No model substitution, reset, new environment or field solve was used.
 
-No new native or ADC calculation was started. The declared 32-row experiment
-and unfinished orchestration draft are retained under
-`.local/gegi-reconstruction-v1/latent-integral-dec02/`; `checkpoint.json` is the
-compact continuation record. The pending prerequisite is an exact conditional
-ADC-window response including both existing analog poles (50,000 and 20 ns).
-The actual 34x29 window spans -80 through 480 ns. Its first two samples precede
-the declared onset interval [-40,20] ns, and the observed baseline is nonzero.
-Integrate both unknown homogeneous pole amplitudes conditional on those two
-pre-signal ADC codes; do not apply the quiet-record likelihood or selector
-normalizer. Then finish preparation/native/scoring and execute the unchanged
-declared prefix. No source optimization or converged source integral is claimed.
+The unchanged declared 32-row experiment is now complete under
+`.local/gegi-reconstruction-v1/latent-integral-dec02/prefix/`. All 25 nonzero
+native groups qualify; seven physical-zero rows remain in the four original
+eight-draw denominators. Native collection took 45.957 s including 32.537 s
+loading, with peak native RSS 3,447,828,480 B. Scoring took 3.355 s. The actual
+trigger-4 34x29 ADC window keeps its original codes, times and ambiguity flags.
+Both unknown homogeneous pole amplitudes (50,000 and 20 ns) are integrated
+conditional on the two pre-signal codes. Exact ADC-bin masses predict the other
+918 codes, including the nonzero baseline. All 850 channel integrations satisfy
+the independent-order diagnostic; maximum absolute log change is 1.49e-8.
+There are no unknown contributions. Root verified all identities, photon clocks,
+28 input bindings, 29 producer bindings and the fixed-denominator sum.
+
+The conditional numerator has log estimate -2093.56970274232 at the predeclared
+measured-only source point. Every stratum has effective sample size about one;
+the total relative Monte Carlo standard error is about 100%. This completes the
+execution path, not a converged integral or source fit. Improve the measured-only
+importance proposal next, retaining this prefix as evidence. Do not apply the
+quiet-record selector normalizer to this conditional window. The compact receipt
+`latent-integral-dec02/COMPLETE.json` has SHA-256
+`55354e245028cd4dcedc92d7a8fb0e04616a88f6c7f4463a89f6d25cd369f002`.
 
 The physical-history -> native -> ADC prefix is complete. The three GPT-6.1 Sol
 Ultra implementation agents are finished and all actual workers have exited.

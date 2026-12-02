@@ -13,19 +13,23 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 2:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-latent-integral-dec02`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-window-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-latent-integral-dec02-root`;
+owner's request. The most recent supervisor is `gegi-latent-resume-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
-The December 2 latent-integral work is checkpointed after all three implementation
-agents reported a usage limit. The empirical vertex density and measured-fit
-proposal components pass 14 targeted tests; the actual 32-row prefix has not
-started. Resume from `latent-integral-dec02/checkpoint.json` under the existing
-local reconstruction evidence root when the permitted agent capacity returns.
-First implement the two-pole conditional ADC-window likelihood, then finish the
-prepared importance/native/scoring path. Keep the declared experiment and the
-previous completed physical prefix. Do not relabel the quiet-start selection
-normalizer as a normalizer for this conditional measured window.
+The resumed December 2 latent integral now completes its unchanged 32-row
+experiment: 25 native groups qualify and seven physical-zero rows retain their
+original denominators. The two-pole conditional ADC-window adapter, preparation
+and orchestration pass 23 new tests plus six ADC-bin regressions. Native work
+took 45.957 s and scoring 3.355 s, with no new fields or unknown contributions.
+The original 34x29 codes, clocks, flags and producer identities are verified.
+`latent-integral-dec02/COMPLETE.json` binds the results and retained checkpoint.
+The log numerator is -2093.56970274232 at the unchanged measured-only source
+point, but effective sample size is about one in each stratum and relative
+Monte Carlo standard error is about 100%. Next improve the measured-only
+importance proposal from this concrete concentration result, retaining the
+prefix and exact target/proposal weights. Do not relabel the quiet-start
+selection normalizer as a normalizer for this conditional measured window.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
