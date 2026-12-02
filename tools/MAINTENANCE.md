@@ -798,6 +798,17 @@ Nonanchor triggers' DSP unknowns remain in their ledgers even when their known
 start makes the fixed-anchor event false. Zero selected frequency is not proof
 of zero probability.
 
+`gegi_finite_context_integral.py --output NEW_NUMERATOR --full-output
+COMPLETED_FULL_CONTEXT --control COMPLETED_FINITE_CONTROL` reuses completed
+controls' authentic means and proofs to update only the matching observed-code
+likelihood terms; repeat `--control` for additional ordinals. Selection frequency
+K/M does not multiply this numerator. Original N, IDs, weights, conditioning and
+global failure flags remain intact; untouched rows and the base output remain
+unchanged. The new `finite-integral-plan.json`, `score-progress.json` and
+`finite-score.json` retain the replacement and its bindings. Completed reuse
+validates saved results without recomputing likelihoods. Do not pool this
+replacement with its own base.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
