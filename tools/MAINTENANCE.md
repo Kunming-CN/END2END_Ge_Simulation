@@ -423,7 +423,14 @@ not isotope identification in the joint Cs/Co acquisition. Both photon orders,
 absorption/escape branches and raw represented/unknown mode mass remain explicit.
 Canonical Al/air transmission and the declared Gaussian energy selection apply
 to both response and normalization. The joint covariance stays bound but is
-not propagated by this point-mode baseline. `--truth-for-score RECEIPT` reads
+not propagated by this default `--position-mode point` baseline.
+`--position-mode conditional-marginal` reuses the existing positive joint-position
+nodes from the fitted 6x6 marginal covariance, holding energy and onset fixed.
+This is local response sensitivity, not calibrated source uncertainty or a
+correction from charge centroids to photon vertices. `--reuse-escape-bank BANK`
+reads matching prior curves through their existing calibration contract and
+stores only new required curves under the new output root.
+`--truth-for-score RECEIPT` reads
 truth only after the profile and input bindings have been sealed; it cannot
 supply search starts or select a source. A single-candidate profile and its
 numerical sensitivity do not establish source distance or confidence coverage.

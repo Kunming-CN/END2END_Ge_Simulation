@@ -1,9 +1,11 @@
-"""Adapt one sealed saved ADC/native point-mode candidate to existing source profiles.
+"""Adapt one sealed saved ADC/native candidate to existing source profiles.
 
 The source hypothesis is a fixed Co-60 single-photon line mixture with both
 photon orders and absorption/escape continuations. This point-mode baseline
 conditions on retained charge-position estimates; it does not propagate the
-bound joint covariance, calibrate source uncertainty, or fit a nuclear cascade.
+bound joint covariance. Optional conditional-marginal mode reuses its positive
+joint position nodes as an uncalibrated local sensitivity, with energy/onset
+fixed. Neither mode calibrates source uncertainty or fits a nuclear cascade.
 """
 from __future__ import annotations
 
@@ -77,7 +79,31 @@ def point_mode_measure(fit):
             'a point is not a zero-error covariance statement. The original joint covariance remains bound, unpropagated.')
 
 
-def candidate_inputs(fit_path, interface_path, observation_path, geometry_path):
+def position_measure(fit, position_mode='point'):
+    if position_mode == 'point':
+        return point_mode_measure(fit)
+    W.require(position_mode == 'conditional-marginal', 'Choose point or conditional-marginal position response')
+    # The shared helper extracts the 6x6 marginal from the original covariance;
+    # do not rebuild it or vary fit energies/onset through another noise model.
+    measure = uncertainty.joint_measure(fit['alternatives'], fit['status'], mode='position_marginal')
+    ledger = []
+    for index, mode in enumerate(fit['alternatives']):
+        represented = math.fsum(n['weight'] for n in measure['nodes'] if n['alternative_index'] == index)
+        unknown = math.fsum(u['weight'] for u in measure['unknown_components'] if u.get('alternative_index') == index)
+        ledger.append(dict(alternative_index=index, weight=mode['weight'], represented_mass=represented,
+            unknown_mass=unknown, cells=mode['cells'], optimization_status=mode.get('optimization_status')))
+    measure.update(full_mode_ledger=ledger,
+        normalized_conditional_geometry_measure=[dict(alternative_index=n['alternative_index'], node_index=n['node_index'],
+            positions_mm=n['positions_mm'], conditional_weight=n['weight']/measure['represented_mass'])
+            for n in measure['nodes']] if measure['represented_mass'] else [],
+        interpretation='Positive joint position-marginal nodes from the bound conditional local covariance. Original raw '
+            'mode/node weights and unknown mass remain in source scoring; normalized geometry weights are diagnostic '
+            'only given represented support. Fit energy and onset remain fixed. This is uncalibrated local source-response '
+            'sensitivity, not full source uncertainty or correction of charge-centroid/photon-vertex displacement.')
+    return measure
+
+
+def candidate_inputs(fit_path, interface_path, observation_path, geometry_path, *, position_mode='point'):
     """Use measured/saved reconstruction identities only; no source truth input."""
     interface = W.read(interface_path)
     W.require(interface['input_sha256']['native_local_fits'] == W.sha(fit_path) and
@@ -105,7 +131,7 @@ def candidate_inputs(fit_path, interface_path, observation_path, geometry_path):
               'Decoded original ADC voltage bytes changed')
     W.require([order['site_index_order'] for order in bound['orders']] == [[0, 1], [1, 0]] and
               [order['diagnostic_prior'] for order in bound['orders']] == [.5, .5], 'Original diagnostic order mass changed')
-    measure = point_mode_measure(fit)
+    measure = position_measure(fit, position_mode)
     W.require(math.isclose(measure['represented_mass'], bound['conditional_represented_mass'], abs_tol=2e-12) and
               math.isclose(measure['unknown_mass'], bound['conditional_unknown_mass'], abs_tol=2e-12),
               'Point/interface availability differs; do not convert unknown mass into a known point')
@@ -140,6 +166,18 @@ def declared_grid(plan, radial_indices):
     return selected, points
 
 
+def escape_inputs(reuse_paths, output_bank, models, basis, extensions, calibration, normal_sha):
+    """Read reuse banks through the existing exact calibration/curve contract."""
+    paths = list(reuse_paths)
+    resolved = [path.resolve() for path in paths]
+    W.require(len(set(resolved)) == len(resolved) and output_bank.resolve() not in resolved,
+              'Declare distinct read-only reuse banks separate from the new output bank')
+    bindings = [dict(ref=str(path), sha256=W.sha(path)) for path in paths]
+    if output_bank.exists():
+        paths.append(output_bank)
+    return prepare.known_curves(paths, models, basis, extensions, calibration, normal_sha), bindings
+
+
 def write_new(path, data):
     with Path(path).open('xb') as stream:
         stream.write(W.encoded(data)+b'\n')
@@ -155,7 +193,8 @@ def run(args):
     weights = cobalt.emission_weights(args.emission_weights)
     normal, plan, kernel = map(W.read, (args.normalization, args.grid, args.kernel))
     W.require(set(cobalt.LINES) <= set(normal['recipe']['line_energies_keV']), 'Use exact normalizers for both declared cobalt lines')
-    fit, observation, bound, measure = candidate_inputs(args.fit, args.interface, args.observation, args.geometry)
+    fit, observation, bound, measure = candidate_inputs(args.fit, args.interface, args.observation, args.geometry,
+                                                       position_mode=args.position_mode)
     rates, basis = prepare.coefficient_inputs(args.rate_table, args.geometry, args.kernel, normal, args.grid)
     crystal = prepare.photon.ge_halfspaces_from_gdml(args.geometry)
     indexed, models = measured_index(fit, observation, measure, crystal, plan['sigma_second_keV'])
@@ -164,27 +203,36 @@ def run(args):
     source = single.passive.load(args.passive_rates, args.geometry, cobalt.LINES)
     selection = single.energy_selection.from_args(args)
     calibration = dict(kernel=W.sha(args.kernel), geometry=W.sha(args.geometry), rates=sorted(W.sha(p) for p in args.rate_table))
-    recipe = dict(kind='gegi_saved_candidate_point_profile_recipe_v1', original_trigger_id=4,
+    bank_path = output/'escape.sqlite'
+    closed, reused_banks = escape_inputs(args.reuse_escape_bank, bank_path, models, basis,
+        normal['recipe']['rate_extensions'], calibration, W.sha(args.normalization))
+    covariance_scope = ('Original 6x6/9x9 matrices remain in the exact bound native fit/interface; not propagated here.'
+        if args.position_mode == 'point' else 'The original 6x6 position marginal is propagated with the existing positive '
+        'joint nodes. Energy/onset are fixed; full 9x9 input is retained. Conditional local sensitivity is uncalibrated '
+        'and excludes charge-centroid/photon-vertex displacement and missing model errors.')
+    recipe = dict(kind=('gegi_saved_candidate_point_profile_recipe_v1' if args.position_mode == 'point'
+                        else 'gegi_saved_candidate_conditional_marginal_profile_recipe_v1'), original_trigger_id=4,
         model_condition='conditional_on_declared_cobalt_model; not isotope identification in the joint Cs/Co acquisition',
         original_adc_identity=fit['source_adc_identity'], measured_input=observation,
-        point_mode_measure=measure, indexed=indexed, original_position_interface_sha256=W.sha(args.interface),
-        position_covariance_scope='Original 6x6/9x9 matrices remain in the exact bound native fit/interface; not propagated here.',
+        position_mode=args.position_mode, position_measure=measure, indexed=indexed,
+        original_position_interface_sha256=W.sha(args.interface), position_covariance_scope=covariance_scope,
+        reused_escape_banks=reused_banks,
         lines_keV=list(cobalt.LINES), emission_weights=weights.tolist(),
         original_plan_radial_indices=args.radial_indices, declared_grid=grid,
         source_response=source.describe(), energy_selection=selection.describe() if selection is not None else None,
-        settings={key: getattr(args, key) for key in ('starts', 'max_evals', 'profile_max_evals', 'angular_step', 'validation_seeds')},
+        settings={key: getattr(args, key) for key in ('position_mode', 'starts', 'max_evals', 'profile_max_evals', 'angular_step', 'validation_seeds')},
         input_sha256={name: W.sha(getattr(args, name)) for name in
             ('fit', 'interface', 'observation', 'geometry', 'grid', 'normalization', 'kernel', 'passive_rates', 'energy_selection')},
         source_sha256={Path(p).name: W.sha(p) for p in (__file__, cobalt.__file__, single.__file__, prepare.__file__,
-            single.response.__file__, single.normalization.__file__, single.passive.__file__, single.energy_selection.__file__)})
+            single.response.__file__, single.normalization.__file__, single.passive.__file__, single.energy_selection.__file__,
+            uncertainty.__file__)})
+    if args.position_mode == 'point':
+        recipe['point_mode_measure'] = measure
     recipe_path = output/'recipe.json'
     if recipe_path.exists():
         W.require(W.read(recipe_path) == recipe, 'Interrupted source preparation has different frozen inputs/settings')
     else:
         write_new(recipe_path, recipe)
-    bank_path = output/'escape.sqlite'
-    banks = [bank_path] if bank_path.exists() else []
-    closed = prepare.known_curves(banks, models, basis, normal['recipe']['rate_extensions'], calibration, W.sha(args.normalization))
     data = SimpleNamespace(indexed=indexed, points=points, normalization=normal, normalization_sha256=W.sha(args.normalization),
         crystal=crystal, kernel=kernel, rates=rates, closed=closed, sigma_first=plan['sigma_first_keV'],
         sigma_second=plan['sigma_second_keV'], full_angular_support=True, source_model=source, energy_selection=selection)
@@ -203,6 +251,7 @@ def run(args):
             first_index = next(i for i, p in enumerate(points) if source.admissible(p))
             prefix_value = single.objective(resp, norm, points[first_index], norm.powers[-1], norm.original)
             prefix = dict(kind='gegi_saved_candidate_source_prefix_v1', candidate_grid_points=len(points),
+                position_mode=args.position_mode,
                 first_admissible_grid_index=first_index, first_evaluation=prefix_value,
                 source_preparation_seconds=source_preparation_seconds,
                 escape_preparation_seconds=preparation_seconds, prefix_evaluation_seconds=time.perf_counter()-prefix_at,
@@ -215,12 +264,14 @@ def run(args):
             group = dict(selected_original_trigger_ids=[4], fixed_supported_trigger_ids=[4], unknown_trigger_ids=[])
             fitted = single.fit_profile(data, group, {}, resp, norm, cfg)
             selected = np.asarray(fitted['selected']['source_mm'])
-            result = dict(kind='gegi_saved_candidate_point_source_profile_v1', original_trigger_id=4,
+            result = dict(kind=('gegi_saved_candidate_point_source_profile_v1' if args.position_mode == 'point'
+                               else 'gegi_saved_candidate_conditional_marginal_source_profile_v1'), original_trigger_id=4,
                 model_condition='conditional_on_declared_cobalt_model',
                 original_adc_identity=fit['source_adc_identity'], original_context_group_ordinals=observation['diagnostic_input_group_ordinals'],
-                recipe_sha256=W.sha(recipe_path), point_mode_measure=measure,
+                recipe_sha256=W.sha(recipe_path), position_mode=args.position_mode, position_measure=measure,
+                position_covariance_scope=covariance_scope, reused_escape_banks=reused_banks,
                 mode_mass_interpretation='Raw represented/unknown mode mass is preserved. Normalized conditional geometry '
-                    'weights apply only given represented point support; source scoring uses original raw weights.',
+                    'weights apply only given represented local geometry support; source scoring uses original raw weights.',
                 source_density_measure=dict(raw_log_score='Log density per emitted photon per mm^6 per keV^2, marginalizing declared modes/orders/lines.',
                     known_mass='Dimensionless modeled absorption+escape probability with the same line mixture, passive transmission and declared Gaussian energy selection.',
                     log_score='raw_log_score - log(known_mass) for this one candidate. This is conditional geometry/energy density given modeled selected topology; it is not normalized over source positions or calibrated ADC acceptance.'),
@@ -234,16 +285,23 @@ def run(args):
                     radial_shells=len(grid['radii_mm']), evaluated_response_points=len(resp.cache),
                     evaluated_normalizer_points_by_line_seed_power=norm.computed),
                 generated_escape_bank=extension, uncertainty_qualification='unqualified_position_uncertainty',
-                scope='One saved candidate and its fixed retained charge-position point modes. Both diagnostic photon orders, '
-                    'both declared cobalt lines and absorption/escape branches are marginalized. The full joint covariance '
-                    'is bound but unpropagated, not treated as measured zero error. Charge centroids and photon vertices '
+                scope='One saved candidate and its retained charge-position modes. Both diagnostic photon orders, '
+                    'both declared cobalt lines and absorption/escape branches are marginalized. '+covariance_scope+' Charge centroids and photon vertices '
                     'remain distinct. Full ADC selection, nuclear cascade/overlap response and calibrated intervals are absent. '
                     'Cobalt is a predeclared conditional hypothesis, not an isotope classification or joint Cs/Co localization. '
                     'Open/domain-boundary profiles are not source localization success or an identified source distance. No source truth entered this fit.')
+            if args.position_mode == 'point':
+                result['point_mode_measure'] = measure
             write_new(output/'profile.json', result)
         W.write(output/'resources.json', monitor.data)
-        write_new(output/'COMPLETE.json', dict(kind='gegi_saved_candidate_point_profile_complete_v1', status='sealed_before_truth_score',
-            artifacts={name: W.sha(output/name) for name in ('recipe.json', 'prefix.json', 'escape.sqlite', 'profile.json', 'resources.json')},
+        artifacts = {name: W.sha(output/name) for name in
+                     ('recipe.json', 'prefix.json', 'profile.json', 'resources.json')}
+        if bank_path.is_file():
+            artifacts['escape.sqlite'] = W.sha(bank_path)
+        write_new(output/'COMPLETE.json', dict(kind=('gegi_saved_candidate_point_profile_complete_v1' if args.position_mode == 'point'
+            else 'gegi_saved_candidate_conditional_marginal_profile_complete_v1'), position_mode=args.position_mode,
+            status='sealed_before_truth_score',
+            artifacts=artifacts, reused_escape_banks=reused_banks,
             original_trigger_id=4, elapsed_seconds=time.perf_counter()-started))
         return result
     except BaseException as error:
@@ -301,6 +359,9 @@ def parser():
     p.add_argument('--passive-rates', type=Path, default=ROOT/'passive-source-dec01/material-rates/passive-rates.json')
     p.add_argument('--energy-selection', type=Path, default=ROOT/'passive-source-dec01/energy-selection.json')
     p.add_argument('--output-root', type=Path, required=True)
+    p.add_argument('--position-mode', choices=['point', 'conditional-marginal'], default='point')
+    p.add_argument('--reuse-escape-bank', type=Path, action='append', default=[],
+                   help='Read an existing verified bank through its exact calibration/geometry contract; never copy or modify it.')
     p.add_argument('--radial-index', type=int, nargs='+', dest='radial_indices', default=[0, 8, 16, 24])
     p.add_argument('--emission-weights', type=float, nargs=2, default=[.5, .5])
     p.add_argument('--starts', type=int, default=2)

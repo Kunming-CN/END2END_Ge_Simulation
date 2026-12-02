@@ -4,9 +4,11 @@
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-saved-source-profile-dec01`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
-agents are GPT-6.1 Sol Ultra. The owner is `gegi-blind-source-dec01-root` in
-`.local/autonomy/gegi-reconstruction.lock/owner.json`. The `gegi` heartbeat is
-ACTIVE every 20 minutes in this chat; reuse its owner and workers. No native
+agents are GPT-6.1 Sol Ultra. The most recent supervisor is
+`gegi-blind-source-dec01-root`; inspect `.local/autonomy/state.json` and
+`.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
+The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
+No native
 worker remains running. Inspect actual processes, Git and local state before
 resuming. No reset or new environment has been used.
 
@@ -25,6 +27,13 @@ frozen at SHA-256
 The output is `saved-blind-fit-dec01/candidate-source-profile` under the existing
 evidence root. Its completion receipt binds the profile before truth scoring.
 Root owns integration and publication; the clock/closure tasks are done.
+The follow-on conditional joint-position comparison completed in 227.8 s,
+using source SHA-256
+`2bff39471cf3822a8d4d2f8dc535eaa51443056b0b4fde34eccf3f8d315ab607`.
+Its separate output is `saved-blind-fit-dec01/candidate-source-profile-conditional-marginal`.
+Seven root-observed adapter tests pass. This uses existing fitted covariance,
+fixed energies/onset and the same grid; no transport/native solve was launched.
+Both source-profile processes exited normally. No implementation agent remains active.
 Root's 30 integrated clock/closure/streaming/package checks pass, plus five
 Windows clock checks. The actual desktop Control opens with all 11 required
 prerequisites ready; ordinary and GeGI Start controls are enabled. The retained
@@ -119,8 +128,20 @@ score drops are only 0.283754/0.684608. No finite source distance is established
 After sealing, source-truth scoring gives 75.240879 degrees direction error and
 78.990498 mm position error. Preserve this single-candidate failure/ambiguity;
 do not use truth to change starts, orders, source positions or selection.
-Next compare the existing conditional joint-position integration against this
-fixed point-mode baseline, reusing its necessary inputs and curves.
+The corresponding 12-node conditional position marginal also completes, with
+24 qualified new curves, 904 response and 7,352 normalizer evaluations, at
+168,894,464 B peak Python RSS. ADC identity, physical inputs, declared grid and
+finite support are identical: 207 of 384 grid positions are finite in both.
+Both grids select index 177; its log-score change is +0.008349892. Continuous
+selected positions differ by 17.367612 mm; the marginal run's 158.740105 and
+1259.921050 mm score drops are 0.698699 and 1.101478. Its post-fit direction and
+position errors are 67.254066 degrees and 68.028267 mm. Large changes in tiny
+Gaussian tails do not imply improved localization. This is conditional local
+response sensitivity, not calibrated source uncertainty or a recovered source.
+Preserve both runs. Next address matched ADC candidate selection and multi-event
+Cs/Co treatment on a declared supported subset before promoting source-location
+estimates to Control or freezing independent validation. Do not restart the old
+five-second archive or automatically launch production.
 
 Canonical-source mode includes the declared cryostat/world domain and matching
 unscattered Al/air transmission in response and normalization. Geant4 11.3.2
@@ -156,6 +177,10 @@ All paths below are beneath `.local/gegi-reconstruction-v1/`:
   current actual event, closure and original clock-failure evidence.
 - `saved-blind-fit-dec01/candidate-source-profile/COMPLETE.json` and
   `truth-score.json`: completed point-mode source profile and post-fit-only score.
+- `saved-blind-fit-dec01/candidate-source-profile-conditional-marginal/COMPLETE.json`
+  and `saved-blind-fit-dec01/position-response-comparison.json`: matching conditional
+  position response and the unchanged-grid comparison; `saved-source-dec01-delivery.json`
+  records source publication.
 
 The separate corrected calibration release remains
 `gegi-corrected-center-calibration-v1`. Current student packaging and public asset
