@@ -649,8 +649,24 @@ Gaussian pre-bin draws and fresh Gaussian post noise. Quadrature is used for
 likelihoods, not to replace the continuous posterior by a discrete grid. The
 original full context adds observed pre codes, so it defines a new measurement
 contract and does not reuse the short-window source numerator as its own.
-Normal trigger grouping and selector normalization remain separate downstream
-work; the observed grouping must not be copied onto newly generated ADC draws.
+The finite-context adapter below re-detects normal trigger groups. Source-level
+selector normalization remains downstream work.
+
+`gegi_conditional_adc_selector.ConditionalSelector(context_metadata, channels)`
+re-detects activity from new integer codes using the original acquisition
+baseline, sample clock and normal fast-branch increment/grouping routines.
+`evaluate(codes)` returns all local coincident triggers, normal fast/slow readout,
+candidate cards and retention decisions. `evaluate_draws(codes)` retains every
+draw index and candidate/rejected/unknown denominator. Observed groups, pivot
+and following-activity metadata do not select the new trigger groups.
+Required support outside the supplied samples and unclosed boundary activity
+remain unknown; samples are neither padded nor extrapolated. Normal context
+origins are retained so the saved observed readout can be reproduced exactly.
+This adapter applies the finite ADC DSP/card policy. External native-history
+qualification requires an explicitly supplied `missing_history` object; a saved
+received-prefix watermark is not a final physical acquisition boundary.
+Retention bounds concern this declared local search, not whole-acquisition
+efficiency, photon association or a source normalizer.
 
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled

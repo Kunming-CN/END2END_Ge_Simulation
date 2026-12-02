@@ -3,13 +3,46 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#22 are merged; the short-window predictive generator entered main at `665ab16`. Implementation
+#23 are merged; the full-context predictive generator entered main at `67c53f2`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-full-context-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-conditional-selector-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+Normal finite-context trigger re-detection and candidate selection are implemented
+in `tools/gegi_conditional_adc_selector.py`, with six passing targeted tests.
+The original trigger 4 groups, complete fast/slow readout, candidate card and
+retention reason reproduce exactly. New codes determine new activity groups;
+the original groups, pivot and following-activity metadata are not reused.
+The adapter calls the existing grouping, context, readout, card and retention
+routines. A 60 ns shift control changes the detected trigger; missing support
+and unclosed boundary activity remain unknown with their original denominators.
+
+All 4,096 retained full-context draws were evaluated, without new sampling or
+transport/native/field work. Each produced one coincident trigger and one
+multistrip imaging candidate: 4,096 retained, zero rejected, zero unknown.
+Every trigger remained at the original sample index; all required supports fit
+the original 81 frames. An independent accumulated-level/fast-average difference
+calculation gave exactly the same groups for every draw. The complete readout
+and compact ledger took 12.749 s. Reconstructed energy ranged from 642.1900 to
+642.4614 keV (mean 642.3206 keV) for this one retained native history. These are
+conditional sample outcomes, not whole-acquisition efficiency or source-position
+validation. External native-history qualification was not evaluated; the original
+received-prefix watermark is not treated as a final acquisition boundary.
+
+Evidence is `.local/gegi-reconstruction-v1/conditional-selector-dec02/COMPLETE.json`,
+SHA-256 `1c86c6ad09777afe723cc654971fb110eb4d6fcb322f1fb164da85a7aa27b2e0`.
+The compressed ledger retains every original draw ordinal, history identity,
+detected groups, card, decision and exact readout hash without copying ADC arrays.
+Next connect this full-context measurement contract to the retained physical
+history integral. Re-sample the saved native pulses on the original full clock,
+preserving target/proposal weights, component allocations and all physical-zero
+or unknown rows. Start from an existing prefix and measure scoring cost before
+processing additional retained prefixes. Keep the old two-pre-code integrals
+separate, and distinguish the observed-context numerator from a selection
+normalizer. No new production acquisition or automatic sample enlargement.
 
 The full-context conditional response is implemented in
 `tools/gegi_conditional_adc_context.py`, with five passing targeted tests. All
@@ -38,16 +71,10 @@ this stopping-rule ratio describes cost, not an independent binomial validation.
 
 Evidence is `.local/gegi-reconstruction-v1/full-context-dec02/COMPLETE.json`,
 SHA-256 `4bfa5ce1b28c4699f199ecfac68677bad25586bf5b591a6b301509a7c3c9c7e4`.
-The original full context, acquisition baseline and activity timing already
-replay the exact normal fast/slow readout. Next re-detect activity and triggers
-from the generated ADC using those same normal routines, then build candidate
-cards and retention decisions. Do not copy the observed trigger grouping onto
-new draws. Preserve unknown outcomes when a shifted trigger requires samples
-outside the declared context; do not fill that support with quiet or backward
-fast-pole extrapolation. First deliver this matched conditional selector control,
-then integrate it with retained physical histories. No full-selector source
-normalizer or source localization is yet supplied. Student runtime and Pages
-remain unchanged; automatically merge each verified research milestone.
+The original full context and acquisition baseline now support the matched
+finite-context selector control above. No full-selector source normalizer or
+source localization is yet supplied. Student runtime and Pages remain unchanged;
+automatically merge each verified research milestone.
 
 The earlier matched short-window ADC generator remains available in
 `tools/gegi_conditional_adc_predictive.py`, with eight passing targeted tests.
