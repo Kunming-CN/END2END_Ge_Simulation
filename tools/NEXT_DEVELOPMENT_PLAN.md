@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-selection-mass-dec02-root`;
+owner's request. The most recent supervisor is `gegi-selection-stability-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -110,14 +110,39 @@ All-pre posterior normalization, per-history noise M=16 and physical N=8 per
 stratum are separate denominators. The completed numerator remains unchanged;
 no source likelihood ratio, convergence or whole-acquisition efficiency is claimed.
 
-Next reuse the other completed prefixes with independent noise seeds for this
-same aligned selection event, retaining missing-support unknown mass and checking
-selection-mass stability. Reuse saved full means and the completed numerator;
-do not launch new native work or physical samples for this continuation.
+The stability check now completes the other retained 32-, 128- and 512-row
+prefixes with M=16 independent noise draws per qualified response. Their log
+selection masses are -55.71669993985557, -56.25029114334549 and
+-51.98436401397584, with estimated relative MC standard errors 86.4292%,
+70.7095% and 34.5276%. Together with the original batch, 704 physical rows
+(528 native responses, 176 zeros) retain 8,448 noise trials: 8,413 selected,
+35 nonselected and no unknown anchor outcomes. All 35 nonselected trials trigger
+at 18597 (-20 ns); their nonanchor DSP classification is
+`unknown:insufficient_adc_context_support` from missing left support. The known
+start is not anchor 18598, so S_anchor is False; the window is not padded or
+recentered. All 8,064 new trial groups, readout/card hashes,
+conditioning codes, seeds, physical weights and pooled variance pass independent
+checks. Frozen source and existing test evidence are reused without reruns.
+
+Pooled log selection mass is -52.297264461623335 with estimated relative MC
+standard error 34.4625%. The 512-row estimate is about 67.34 times the old
+192-row estimate (2.85258 combined estimated MC standard errors); stability is
+not established. The 512 batch supplies 99.4462% of pooled mass, absorption
+strata supply 99.2727%, and ten terms supply 90.0328% (ESS 8.25767). Evidence is
+`selection-stability-dec02/COMPLETE.json`; the bound concentration diagnostic
+preserves the four original results. These observations establish concentration
+and cross-batch differences, not a confirmed coverage defect or code bug.
+
+Next decompose the saved selection-denominator target/q weights, especially
+absorption and the observation-guided proposal's coverage, then implement an
+evidence-based proposal change and necessary small validation. Keep the completed
+numerator. Do not automatically add noise draws, repeat the original 704 physical
+histories/native work, or publish a source likelihood ratio. Student runtime and
+Pages remain unchanged.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #25 are merged into base main `b972f64`. This milestone implements
-and validates the fixed-anchor selection mass; `selection-mass-dec02/delivery.json`
+PR #9 through #26 are merged into base main `226eabb`. This milestone checks
+the frozen fixed-anchor selection mass across retained prefixes; `selection-stability-dec02/delivery.json`
 records its publication state. The owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
