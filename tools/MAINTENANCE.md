@@ -413,6 +413,21 @@ without selecting a source point. Photon vertices and finite deposit centroids
 are different targets. The energy remaining after deposition is a conditional
 balance unless outgoing gamma kinetic energy was actually recorded.
 
+`gegi_saved_candidate_profile.py --output-root ROOT` connects the sealed
+trigger-4 native point modes, ADC observation and position interface to the
+existing continuous source-response/profile implementation. Its default spatial
+grid is the declared plan's radial indices 0, 8, 16 and 24, with all 96 directions
+per radius; direction is reoptimized at each retained radius. The fixed
+1173.228/1332.492 keV equal-weight photon mixture is a conditional Co-60 model,
+not isotope identification in the joint Cs/Co acquisition. Both photon orders,
+absorption/escape branches and raw represented/unknown mode mass remain explicit.
+Canonical Al/air transmission and the declared Gaussian energy selection apply
+to both response and normalization. The joint covariance stays bound but is
+not propagated by this point-mode baseline. `--truth-for-score RECEIPT` reads
+truth only after the profile and input bindings have been sealed; it cannot
+supply search starts or select a source. A single-candidate profile and its
+numerical sensitivity do not establish source distance or confidence coverage.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
