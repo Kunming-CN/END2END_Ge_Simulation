@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The current supervisor is `gegi-kn-proposal-dec02-root`;
+owner's request. The current supervisor is `gegi-kn-repeat-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -226,25 +226,57 @@ does not fabricate old-uniform native or selection outcomes. Evidence is
 `kn-proposal-dec02/finite-policy.json` and `comparison.json`; old uniform32/128,
 finite uniform128 replacement and same-uniform pooled160 results remain separate.
 
-Next freeze this KN proposal and declare an independent128-row repeat, N32 per
-four original line/branch strata, with distinct physical, energy and noise seeds.
-Keep box-ray/onset/source/physical target/atom roster, all29 pre codes and
-anchor18598 unchanged. Retain all original rows, zeros, unknowns and fixed-N
-denominators; measure actual selection counts, MC standard error and concentration.
-Pool only independently drawn batches with the exact same KN proposal and target,
-after checking their bindings and seed independence. Do not pool KN with uniform-E2
-geometry or Student-t proposals, or increase repeated noise as a substitute for
-physical coverage.
+The frozen KN proposal now completes its independent128-row repeat, N32 per
+four strata:100 global-qualified native responses,27 geometric zeros and one
+step-limit history, ordinal18, qualified only for its saved finite window.
+Its previously undrawn M16 control at the original ordinal seed is16/16 selected;
+the raw global-failure flag is retained. The final1616 actual trials give254
+selected and1362 nonselected, with no unknown MC term;1149 nonselected trials
+retain nonanchor DSP unknowns. Known mass is1.3945836796805204e-3, log
+-6.575159345755146, with estimated relative MC standard error39.8144%.
 
-In parallel, complete the matched finite-window observed-code numerator adapter
-using the saved ordinal90/98 support proofs and responses, without new native or
-noise work. Bind the same physical histories, original clocks, all29-pre-code
-conditioning and complete context; preserve global failure flags and the original
-numerator. The original704 numerator remains separate until its matching finite
-response contract is explicit; no calibrated source likelihood ratio is supplied.
-Runtime and Pages stay unchanged. PR9–32 are merged into base main35b7fa0;
-`kn-proposal-dec02/delivery.json` records the current proposal milestone's
-publication; `finite-followup-dec02/delivery.json` retains the preceding one.
+Exact same-proposal pooling with the original32 gives160 physical rows, N40 per
+stratum, and mass1.1988985764735654e-3 (log-6.726351996611814), estimated relative
+MC standard error37.3627%, and no unknown MC term. There are2048 actual trials:
+334 selected and1714 nonselected;1485 retain nonanchor DSP unknowns. Twenty-three
+physical histories contribute positive terms, the largest28.1217%, top two46.7833%,
+top ten90.7885%, and concentration ESS6.78881. New128 versus old32 differs by
+1.63386 estimated combined MC standard errors; this does not establish convergence.
+Independent fixed-N mean/variance and unknown-upper arithmetic pass. The complete
+target/proposal signatures match after excluding only the declared energy RNG
+seeds, whose176 total physical/energy/noise seeds are independently checked across
+both batches. All density parameters and stratum proposal hashes remain exact.
+
+The new50 selectable escape atoms have no KN support failure; their saved unused
+uniform energies would give40 kinematic failures. Together with the pilot this
+is0/64 versus50/64 at the same geometry/atom inputs. The new27 physical zeros are
+18 first-vertex and nine second-vertex geometry failures. Do not fabricate old
+uniform response outcomes or pool uniform-E2/Student-t draws with these KN draws.
+Evidence is `kn-repeat-dec02/comparison.json` and its bound finite policy.
+
+The matching finite-window observed-code numerator adapter is implemented with
+six passing targeted tests. Actual saved-response scoring and independent checks
+now pass for old uniform128 ordinals90/98 and new KN128 ordinal18, preserving126
+and127 unaffected rows respectively. Global-failure flags, old native/mean/control
+bytes and modification times remain unchanged; completed reuse does not rescore
+or redraw. Their log numerators are-287654078.44461536 and-249726865.78820613,
+both with100% estimated relative MC error. These broad spatial proposals poorly
+cover the particular observed codes and do not supply reliable numerators.
+Evidence is `kn-repeat-dec02/numerator-acceptance.json`.
+
+Next explicitly bind the saved original704 observed-code numerator and current
+finite-window selection to one response, measurement and physical-target contract.
+Reuse the original guided704 result, log numerator-3833.950584496125 and estimated
+relative MC standard error28.6813%, only after verifying that common contract.
+Build a reproducible MC normalization diagnostic from the saved results, retaining
+separate numerator/selection uncertainty, unknown accounting, original identities
+and uncalibrated status. Different proposal draws must not be directly pooled.
+Do not automatically add physical samples: use the remaining concentration and
+paired sampling error to choose the next independent physical check, rather than
+only increasing repeated noise. No extra review round or large production is added.
+Runtime and Pages stay unchanged. PR9–33 are merged into base main40c3e92;
+`kn-proposal-dec02/delivery.json` and `finite-followup-dec02/delivery.json` retain
+the preceding proposal and finite-response publication records.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
