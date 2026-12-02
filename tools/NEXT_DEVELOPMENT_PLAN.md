@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-full-context-dec02-root`;
+owner's request. The most recent supervisor is `gegi-conditional-selector-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -72,16 +72,26 @@ errors. The single-code frequency differs by -0.629 binomial standard errors.
 Evidence is `full-context-dec02/COMPLETE.json`. Original native pulses are reused
 and both old mean/code crops match exactly; this new conditioning target remains
 distinct from the old two-pre-code integral.
-Next re-detect triggers/activity from generated full-context ADC using the normal
-baseline/filter/grouping routines, then call the existing card/retention policy.
-First reproduce the original observed result, then retain every declared draw's
-candidate, rejection or unknown outcome. Shifted triggers requiring unavailable
-context must remain unknown; never substitute the observed grouping or invented
-quiet samples. Deliver the conditional selector control before combining it with
-the retained physical-history integral or source optimization.
+The normal finite-context selector now passes six targeted tests. Original
+trigger 4 groups, full readout, card and retention reason match exactly. All
+4,096 saved draws produce one multistrip candidate each, with zero rejected or
+unknown draws, the original trigger index and available 81-frame support.
+An independent accumulated-level/fast-average difference reproduces every group.
+Processing took 12.749 s with no new sampling or physics. The ledger retains
+every original draw ordinal, card/decision and readout hash. Evidence is
+`conditional-selector-dec02/COMPLETE.json`. Trigger shifts and missing-support
+unknowns pass separate deterministic controls. The adapter does not infer a
+final acquisition boundary from a received prefix, or claim external native
+history qualification or whole-acquisition efficiency.
+Next connect the full-context measurement contract to retained physical histories:
+sample their existing native pulses on the original full clock, preserve all
+target/proposal weights, component allocations and physical-zero/unknown rows,
+and measure scoring cost on an existing prefix before additional retained work.
+Keep the observed-context numerator separate from the selection normalizer and
+the old two-pre-code results. No automatic new samples or production acquisition.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #22 are now merged into main `665ab16`; the owner authorizes
+PR #9 through #23 are now merged into main `67c53f2`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
