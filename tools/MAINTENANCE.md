@@ -714,6 +714,39 @@ native-history qualification is not evaluated, and a received-prefix watermark
 does not become a final acquisition boundary. This aligned finite-context mass
 must remain separate from quiet-start or whole-acquisition selection estimates.
 
+`gegi_geometry_history_proposal.py --output NEW_PREFIX --experiment EXPERIMENT
+--reference-prefix SEALED_PREFIX` prepares a new latent plan in the existing
+SciPy environment. The experiment retains the sealed physical target and source,
+declares `proposal.kind=gegi_geometry_box_history_proposal_v1`, one component
+with count N, and independent seeds for each original line/branch stratum.
+It uses the original convex GDML halfspaces, deriving a covering box from six
+linear extrema. The first vertex is uniform in this box; the second uses an
+isotropic direction and a uniform distance to the box exit. Against
+`d3r1 d3r2`, the spatial density is `1/(Vbox*4*pi*Lexit*r^2)`; onset contributes
+`1/60 ns`, and the escape branch adds `1/incident_keV`. The spherical Jacobian
+matches the target's radial factor. Full conditional physical atom masses supply
+the atom proposal. Fitted positions do not determine these draws. Outside-Ge
+and kinematic zeros stay in N, as do unknown rows. Ordered vertices need no
+factor two or hidden branch prior. Collect the new prefix with the existing
+latent native collector, then prepare/score the full context and run selection
+as above. Different proposal batches are not directly pooled.
+
+`gegi_native_finite_context.evaluate_finite_context(saved_event, signals,
+channels, request, relative_times_ns)` returns a mean and a separate finite-window
+receipt. Callers must authenticate the original store and its bindings first.
+Times are relative to the already combined native pulse, after subtracting
+onset once. Completed events reuse the original response exactly. The supported
+partial case is one unfinished carrier with pinned exporter semantics: its
+trajectory must uniquely explain the saved output grid after excluding all
+completed competitors. Sample count gives only an upper drift-time bound.
+The proof accounts for both exporter grids, deposition delay, interpolation
+right knots and floating-point margins; the requested window must lie inside
+that proven prefix. Uncertifiable support remains unavailable. The helper never
+changes global terminal qualification or the original failed record, and never
+uses the declared readout horizon as solved drift support. Current aggregate
+tools retain their terminal-qualified contract; a finite-window control is
+saved separately until an explicit aggregate adapter adopts its receipt.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

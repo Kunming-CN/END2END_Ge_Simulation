@@ -3,63 +3,73 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#27 are merged into base main `c8776b2`. This milestone measures a broader
-selection proposal; `selection-proposal-dec02/delivery.json` records its
-publication state. Implementation
-agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-selection-proposal-dec02-root`; inspect `.local/autonomy/state.json` and
-`.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
-The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
-Inspect actual processes, Git and local state before resuming. No reset or new
-environment has been used.
+#28 are merged into base main `0e205f5`. This milestone adds geometry-wide
+history proposals and authenticated finite native-window support;
+`geometry-selection-dec02/delivery.json` records its publication state.
+Implementation agents are GPT-6.1 Sol Ultra. The most recent supervisor is
+`gegi-geometry-selection-dec02-root`; inspect `.local/autonomy/state.json` and
+`.local/autonomy/gegi-reconstruction.lock/owner.json` before resuming.
+The `gegi` heartbeat remains ACTIVE every 20 minutes in this chat. Reuse running
+work and completed evidence. Completed verified changes merge automatically,
+including exact-head administrator merge if required; keep branch protection.
+No reset, new environment or production acquisition was used.
 
-The saved 704-row weight decomposition reproduces every positive contribution
-within 1.42e-14 in log. For the absorption strata, the continuous proposal term
-spans 18.80/21.32 log units, while physical density with its atom mass removed
-spans only about 1.66/1.89. Large contributions are associated with continuous
-proposal tails; atom target/q also matters. This is a measured concentration
-diagnostic, not proof of a code defect.
+`gegi_geometry_history_proposal.py` now samples the original convex GDML
+covering box: uniform first vertex, isotropic direction, then uniform distance
+to the box exit. Its spatial density includes the spherical inverse-square
+Jacobian; onset is uniform on the original [-40,20] ns and escape energy on
+[0,incident_keV). Complete physical atom probabilities, line masses, exact
+target/q, ordered vertices and original N are preserved. No fitted coordinates
+select these samples, and no outside-Ge or kinematic zero is resampled.
 
-A predeclared 32-row control uses the existing sampler with scale multiplier
-985.6064773244776 and physical atom fraction 1. The new onset Student-t scale is
-15 ns (the original 60 ns target-prior width divided by four); it is a proposal
-scale, not a calibrated uncertainty. Source, physical target, fixed anchor,
-all-pre measurement and N=8 per stratum remain unchanged. Seeds are
-2026121600 through 2026121603; noise seeds are 2026121700 plus original ordinal.
-Independent density/Jacobian, atom-probability and target/q checks pass without
-changing executable source or repeating its existing tests.
+Five proposal tests and seven finite-window tests pass. One predeclared 32-row
+actual acceptance (N=8 per original line/branch, seeds 2026121800..1803) retains
+17 qualified all34 native responses and 15 physical zeros, with no unknowns.
+Native work takes 47.150 s, including 32.372 s loading the existing cached field;
+there is no new field solve or transport. M=16 conditional noise draws with
+seed base 2026121900 plus original ordinal retain 272 trials: 32 satisfy anchor
+18598 and 240 do not. Independent density/Jacobian, target/q, identity, all29
+pre-code, group/readout/card and fixed-N mean/variance checks pass.
 
-The control retains 22 physical zeros, three onset-prior zeros and seven native
-requests. Six native responses qualify; ordinal 7 retains a step-limit hole
-trajectory. At 1001 samples its endpoint is z=5.481731 mm, about 18.269 micrometres
-from the z=5.5 mm contact plane. Native work took 46.004 s, including 32.891 s
-loading, with the original cached field and no new field solve or transport.
-The six responses give 96 noise draws: 36 satisfy the original anchor and 60
-do not. The unavailable native row retains selection uncertainty [0,1]; no
-noise draws or successful waveform are fabricated for it.
+Known selection mass is 9.58482206175855e-6 (log -11.555329745879094), estimated
+relative MC standard error 70.9296%. Only two physical histories contribute
+positive selected terms. This validates the implemented broad-domain workflow,
+not statistical convergence. The new full-context numerator, required by the
+current selector interface, stays separate (log -457446507.4771991, RSE 100%).
+Different proposals are not pooled; the original 704-row results are unchanged.
+Evidence is `geometry-selection-dec02/geometry-acceptance.json`, SHA-256
+`6d7ca737b99a77f9df189d89c677d69bca903907f6f275185a283c3227cb170f`.
 
-Known selection mass is 9.348378198701231e-7 (log -13.882892777387088), with
-estimated relative MC standard error 76.5567%. The unknown upper contribution
-has log -16.42187552822077, giving total upper estimate 1.008640150298315e-6.
-These are finite-sample MC terms, not confidence bounds. The known estimate is
-16.6831 decimal orders above the old 704-row local-proposal estimate. This
-exposes severe proposal sensitivity; the new small control does not establish
-global coverage or convergence. Different proposals are not pooled. The original
-704-row numerator and selection results are unchanged; the new prefix's
-required full-context score stays separate.
+`gegi_native_finite_context.py` keeps global terminal qualification separate
+from a proven finite-window mean. Pinned SSD/exporter semantics, completed
+competitor upper bounds, both interpolation grids and numerical margins show
+the saved old ordinal 7 supports the group grid through 998 ns. Its required
+last time is 985.1525347986029 ns and right knot 986 ns. Sample count alone is
+only an upper time bound; the true terminal time remains unknown. Its raw
+step-limit status is unchanged. The mean SHA-256 is
+`c75b7a9cc06d12fb98301adaa75ee0edcf742601189fcae06d589b47d2e50bc8`.
+All six complete saved responses exactly match the original replay; replacing
+charge values after the required right knot with NaN leaves this mean unchanged.
+The corrected receipt is `finite-context-support-corrected.json`, SHA-256
+`41bee03bc537ce6f41b9ac0236c326313f489e09e714bbaae3712d5dac149e22`;
+the initial receipt is retained. Existing aggregate tools still use their
+original global terminal contract; the new finite-window API does not silently
+change an old selection result.
 
-All new groups, readout/card/code bindings, weights, original denominators and
-unknown-term arithmetic pass independent checks. Evidence is
-`selection-proposal-dec02/COMPLETE.json`, SHA-256
-`bd69bc4446cd6f179008a6d5c206f86746397e41ae4f852b23470da3fda61a4b`;
-the same directory retains `weight-diagnosis.json` and `parameter-check.json`.
-Next implement a broad proposal using the original geometry and onset support,
-with exact target/q and every zero/unknown row. In parallel, inspect the saved
-step-limit response's actual finite-window support; its last required native
-time is 985.152535 ns. The recorded 100000 ns readout horizon alone is not proof
-of solved drift support. If needed, use one explicit extended-support control;
-do not silently relax terminal admission or overwrite the failure. Do not simply
-increase local-proposal or noise counts. Student runtime and Pages are unchanged.
+Next integrate the separate finite-window receipt into an explicit new
+aggregate adapter, preserving the original global failure flag and all old
+outputs. Reuse saved draws/means wherever the measurement is identical. Then
+measure an independently declared repeat of the frozen geometry proposal to
+assess its two-term concentration; do not increase noise counts as a substitute
+for physical-history coverage. Keep the completed numerator and do not publish
+a calibrated source likelihood ratio. Student runtime and Pages are unchanged.
+
+The preceding broader Student-t control retained 32 rows, six qualified native
+responses and one step-limit unknown; 96 noise draws gave 36 anchor selections.
+Known mass was 9.348378198701231e-7 with 76.5567% relative MC standard error and
+total upper MC estimate 1.008640150298315e-6. Its 16.6831-decimal-order change
+from the original local proposal exposed proposal sensitivity. Preserve
+`selection-proposal-dec02/COMPLETE.json` and its weight/parameter diagnostics.
 
 The preceding fixed-anchor stability check completed the retained 32-, 128-
 and 512-row prefixes, with M=16 independent noise draws per qualified response.
