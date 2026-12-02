@@ -41,6 +41,13 @@ def attach(db, path):
 
 
 def store_event(db, event, manifest, manifest_hash):
+    """Keep birth times parent-relative, retaining the primary's raw clock.
+
+    This acquisition schedules its primary vertex at the parent clock. With
+    ResetInitialDecayTime, descendants use the reset relative clock while the
+    primary retains its raw transport vertex/track clock. Check that reference
+    before normalizing the primary; do not reinterpret other transport modes.
+    """
     photon_truth = event['candidate_photon_truth']
     descriptor = manifest.get('photon_step_observation')
     observation = {'status': 'unavailable_not_recorded'}
@@ -59,7 +66,16 @@ def store_event(db, event, manifest, manifest_hash):
         raise ValueError('Observed Ge photon kinematics must be bound to the source manifest')
     abstart = event['absolute_parent_time_ns']
     photons = [dict(step, absolute_time_ns=abstart+step['time_ns']) for step in chords]
-    births = [dict(track, absolute_birth_time_ns=abstart+track['birth_time_ns']) for track in photon_truth['track_births']]
+    births = []
+    for track in photon_truth['track_births']:
+        birth = dict(track)
+        if track['parent_track_id'] == 0:
+            if track['birth_time_ns'] != abstart:
+                raise ValueError('Primary birth clock differs from the scheduled absolute parent time')
+            birth.update(birth_time_ns=0., raw_birth_time_ns=track['birth_time_ns'],
+                         raw_birth_time_reference='transport_primary_vertex')
+        birth['absolute_birth_time_ns'] = abstart+birth['birth_time_ns']
+        births.append(birth)
     deposits = [{key: step[key] for key in ('raw_row_index', 'deposit_id', 'energy_keV', 'position_mm',
                 'pre_position_mm', 'post_position_mm', 'absolute_time_ns', 'parent_relative_time_ns',
                 'track_id', 'parent_track_id', 'pdg')} for step in event['steps']]
