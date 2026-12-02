@@ -631,6 +631,27 @@ its wider 34x81 fast/slow context (-620 to 980 ns) and acquisition baseline. The
 34x29 window (-80 to 480 ns) alone does not supply that normal-selector context;
 retain the original time/history boundary when extending the response.
 
+`gegi_conditional_adc_context.ConditionalContext(codes, times_ns, onset_support_ns)`
+conditions on every strictly pre-signal code, with the earliest two pre means
+as two-pole coordinates. `log_likelihood(signal_mean_V)` divides the full exact-bin
+integral by the all-pre integral; their common coordinate scale cancels.
+`draw(signal_mean_V, count=N, seed=SEED, batch_size=256)` samples the continuous
+posterior and returns original-digitizer codes, analog volts, the two coordinate
+means and sampling-cost diagnostics. Batch size controls memory, not total draws.
+All pre codes must be nonrail and all signal means there exactly zero.
+
+For bin width w and original noise sigma, the second derivative of log bin mass
+is `(Var[V|bin]-sigma^2)/sigma^4`. Since that variance is at most `w^2/4`, the
+pre-log-density Hessian is bounded above by `-P`, with
+`P=(1-w^2/(4*sigma^2))*A.T@A/sigma^2`. Its tangent quadratic gives the Gaussian
+rejection envelope at the least-squares anchor. Accepted states feed truncated
+Gaussian pre-bin draws and fresh Gaussian post noise. Quadrature is used for
+likelihoods, not to replace the continuous posterior by a discrete grid. The
+original full context adds observed pre codes, so it defines a new measurement
+contract and does not reuse the short-window source numerator as its own.
+Normal trigger grouping and selector normalization remain separate downstream
+work; the observed grouping must not be copied onto newly generated ADC draws.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

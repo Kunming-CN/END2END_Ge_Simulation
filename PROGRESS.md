@@ -3,15 +3,53 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#21 are merged; the independent-integral handoff entered main at `2b46db7`. Implementation
+#22 are merged; the short-window predictive generator entered main at `665ab16`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-conditional-predictive-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-full-context-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
 
-The matched conditional ADC generator is implemented in
+The full-context conditional response is implemented in
+`tools/gegi_conditional_adc_context.py`, with five passing targeted tests. All
+29 strictly pre-signal frames of the original 34x81 ADC context condition the
+two pole states; the other 52 frames per contact are predicted. Exact Gaussian
+bin likelihoods enter both numerator and pre-code denominator. Continuous
+posterior draws use a Gaussian rejection envelope derived from the bin-width
+variance bound, then truncated original noise for pre samples and fresh original
+noise for post samples. This changes the measurement conditioning from the old
+two-pre-code window; old numerator/normalizer estimates remain separate.
+
+A declared 4,096-draw control (seed 2026120420, batch size 256) reused the same
+original escape history 192. Its full 81-point native mean was sampled from the
+retained native pulse; the original 29-point mean and observed-code crops match
+exactly. No transport, native worker or field solve was rerun. Likelihood took
+0.3916 s and generation 1.8249 s. The conditional log likelihood for this one
+history/observed context is -5227.922115416156; it is not a source-integrated
+numerator. Independent fixed-OLS quadrature at orders 32/64 gives posterior
+normalizers agreeing within 1.28e-13 in log. Maximum latent mean/covariance
+discrepancies are 2.073/2.671 estimated MC standard errors; post-sample values
+are 3.144/2.790. The declared single-code frequency 790/4096=0.19287109375 differs
+from quadrature 0.19677545075629177 by -0.629 binomial standard errors; adaptive
+integral ratios agree within 6e-16. All conditioning codes and original quantizer
+outputs are retained. 139,264 accepted contact-state draws used 145,800 proposals;
+this stopping-rule ratio describes cost, not an independent binomial validation.
+
+Evidence is `.local/gegi-reconstruction-v1/full-context-dec02/COMPLETE.json`,
+SHA-256 `4bfa5ce1b28c4699f199ecfac68677bad25586bf5b591a6b301509a7c3c9c7e4`.
+The original full context, acquisition baseline and activity timing already
+replay the exact normal fast/slow readout. Next re-detect activity and triggers
+from the generated ADC using those same normal routines, then build candidate
+cards and retention decisions. Do not copy the observed trigger grouping onto
+new draws. Preserve unknown outcomes when a shifted trigger requires samples
+outside the declared context; do not fill that support with quiet or backward
+fast-pole extrapolation. First deliver this matched conditional selector control,
+then integrate it with retained physical histories. No full-selector source
+normalizer or source localization is yet supplied. Student runtime and Pages
+remain unchanged; automatically merge each verified research milestone.
+
+The earlier matched short-window ADC generator remains available in
 `tools/gegi_conditional_adc_predictive.py`, with eight passing targeted tests.
 It samples the same two-pole posterior as the frozen window likelihood: the
 two pre-bin analog values are uniform inside their original quantization bins,
@@ -33,18 +71,8 @@ The retained generated artifact is 13,222,550 B. Evidence is
 `.local/gegi-reconstruction-v1/conditional-predictive-dec02/COMPLETE.json`, SHA-256
 `84873e7c872a0f523cb949390c900b9253ed9d15d603c897019623277dccfd5d`.
 
-The original candidate also retains a 34x81 ADC context (-620 to 980 ns), its
-acquisition baseline and activity timing. Normal fast/slow readout replays
-exactly, and the 29-frame likelihood window is an exact crop. Next extend the
-conditional response to this full context, making its observed prehistory and
-trigger-alignment conditioning explicit before using the normal selector. The
-full context has 29 strictly pre-signal frames for the current onset support;
-conditioning on them changes the current two-pre-code target and must be recorded
-as a new model contract. Reuse retained native pulses and the saved selector;
-do not silently extrapolate the short window's fast pole backward to fill history.
-The current generator supplies no full-selector normalizer or source localization.
-Student runtime and Pages content are unchanged; no repackaging or site rebuild
-is needed for this research helper. Automatically merge verified milestones.
+The full 34x81 context (-620 to 980 ns), its acquisition baseline and exact 29-frame
+crop are now used by the separately declared full-context response above.
 
 The independent frozen-proposal repeat is complete: 512 predeclared rows,
 seeds 2026120320--323, with 64 draws per component in each of four strata.
