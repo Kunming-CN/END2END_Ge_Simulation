@@ -49,6 +49,27 @@ def stratum_census(plan):
         W.require(type(count) is int and count > 0 and len(selected) == count and
                   sorted(h['draw_index'] for h in selected) == list(range(count)),
                   'Keep every stratum draw, including physical zeros and unavailable responses.')
+        design = stratum.get('sampling_design')
+        W.require(design in (None, 'iid_mixture', 'fixed_component_counts'), 'Unknown latent sampling design.')
+        if design == 'fixed_component_counts':
+            counts, masses = stratum['component_counts'], stratum['component_masses']
+            W.require(len(counts) == len(masses) and bool(counts) and
+                      all(type(n) is int and n > 0 for n in counts) and sum(counts) == count and
+                      all(type(m) in (int, float) and math.isfinite(m) and m > 0 for m in masses) and
+                      math.isclose(math.fsum(masses), 1., rel_tol=0., abs_tol=1e-12),
+                      'Keep the positive fixed component allocations and original mixture masses.')
+            W.require(all(type(h.get('sampled_component_index')) is int and
+                          0 <= h['sampled_component_index'] < len(counts) for h in selected),
+                      'Every fixed-allocation row needs its original component identity.')
+            for j, (n, mass) in enumerate(zip(counts, masses, strict=True)):
+                component = [h for h in selected if h['sampled_component_index'] == j]
+                factor = count*mass/n
+                W.require(len(component) == n and sorted(h['component_draw_index'] for h in component) == list(range(n)) and
+                          all(math.isclose(h['allocation_importance_factor'], factor, rel_tol=1e-12, abs_tol=0.) and
+                              ('log_allocation_importance_factor' not in h or math.isclose(
+                                  h['log_allocation_importance_factor'], math.log(factor), rel_tol=1e-12, abs_tol=1e-12))
+                              for h in component),
+                          'Keep every component draw, zero/unknown row and the already-applied allocation factor.')
     W.require(all(h['stratum_id'] in strata and h['ordinal'] == i for i, h in enumerate(histories)),
               'History ordinal and stratum identity must remain unchanged.')
     return strata
@@ -207,6 +228,62 @@ def summarize_terms(log_terms, count):
             'uncertainty_scope': 'IID Monte Carlo diagnostic conditional on the fitted proposal; few concentrated terms do not establish convergence.'}
 
 
+def _component_variance(log_values, components, counts, divisor):
+    """Variance of sum(z)/divisor for fixed, independent component allocations.
+
+    z already includes N*alpha_j/n_j. None is a zero of the *known-part*
+    estimator, not a claim that an unknown physical contribution is zero.
+    Compute each component's centered squares on its own log scale so a weak
+    component's nonzero variance survives beside a strong constant component.
+    """
+    common = {'variance_method': 'sum_j n_j * sample_variance_j(z) / divisor^2; sample variance uses n_j-1',
+              'uncertainty_scope': 'Fixed component allocation: sample variance of the supplied contribution terms, conditional on this proposal. Unrepresented physical/response contributions remain separate. Zero sample variance does not establish convergence.',
+              'concentration_scope': 'ESS and largest fraction describe concentration only; they are not the stratified MC standard error.'}
+    if any(n == 1 for n in counts):
+        return dict(common, variance_estimate=None, log_variance_estimate=None, standard_error=None,
+                    log_standard_error=None, relative_standard_error=None, log_relative_standard_error=None,
+                    variance_status='unestimable_singleton_component')
+    positive = [x for x in log_values if x is not None]
+    pieces = []
+    for j, n in enumerate(counts):
+        local = [value for value, component in zip(log_values, components, strict=True) if component == j]
+        W.require(len(local) == n, 'Use the full fixed component count in the variance estimator.')
+        local_positive = [x for x in local if x is not None]
+        if not local_positive:
+            continue
+        largest = max(local_positive)
+        scaled = [0. if x is None else math.exp(x-largest) for x in local]
+        mean = math.fsum(scaled)/n
+        variance = math.fsum((x-mean)**2 for x in scaled)/(n-1)
+        if variance:
+            pieces.append((largest, math.log(n*variance)))
+    if not pieces:
+        return dict(common, variance_estimate=0., log_variance_estimate=None, standard_error=0.,
+                    log_standard_error=None, relative_standard_error=0. if positive else None,
+                    log_relative_standard_error=None, variance_status='zero_within_component_sample_variance')
+    log_variance = _logsum([2*largest+log_square-2*math.log(divisor) for largest, log_square in pieces])
+    # RSE^2 = sum_j n_j*s_j(z)^2 / sum(z)^2: divisor cancels.
+    largest = max(positive)
+    log_scaled_total = math.log(math.fsum(math.exp(x-largest) for x in positive))
+    log_rse = .5*_logsum([2*(scale-largest)+log_square-2*log_scaled_total for scale, log_square in pieces])
+    def raw(log_value):
+        return math.exp(log_value) if log_value <= math.log(np.finfo(float).max) else None
+    variance = raw(log_variance)
+    return dict(common, variance_estimate=variance, log_variance_estimate=log_variance,
+                standard_error=raw(log_variance/2), log_standard_error=log_variance/2,
+                relative_standard_error=raw(log_rse), log_relative_standard_error=log_rse,
+                variance_status=('positive_raw_overflow' if variance is None else
+                                 'positive_raw_underflow' if variance == 0. else 'positive'))
+
+
+def _fixed_summary(rows, field, stratum):
+    values = [row[field] for row in rows]
+    result = summarize_terms([x for x in values if x is not None], stratum['proposal_count'])
+    result.update(_component_variance(values, [row['sampled_component_index'] for row in rows],
+                                     stratum['component_counts'], stratum['proposal_count']))
+    return result
+
+
 def score_history(history, record, signal_mean, window):
     """Score a complete row; an unknown never receives accepted-subset weights."""
     known = history['log_importance_weight_before_draw_average']
@@ -215,6 +292,8 @@ def score_history(history, record, signal_mean, window):
     W.require(type(physical_unknown) is bool and all(x is None or math.isfinite(x) for x in (known, physical_bound)) and
               (physical_unknown or physical_bound is None), 'Keep finite log weights and explicit unknown support.')
     row = {name: history[name] for name in ('history_id', 'ordinal', 'stratum_id', 'draw_index', 'incident_keV', 'branch')}
+    row.update({name: history[name] for name in ('sampled_component_index', 'component_draw_index',
+        'allocation_importance_factor', 'log_allocation_importance_factor') if name in history})
     row.update(physical_status=history['status'], native_status=record['status'],
                log_importance_weight_before_draw_average=known, physical_unknown=physical_unknown,
                log_known_numerator_term_before_draw_average=None, has_unknown=physical_unknown,
@@ -258,11 +337,30 @@ def summarize_rows(plan, rows):
                  if r['log_known_numerator_term_before_draw_average'] is not None]
         bound = [r['log_unknown_numerator_upper_term_before_draw_average'] for r in selected
                  if r['log_unknown_numerator_upper_term_before_draw_average'] is not None]
-        summaries.append(dict(stratum, status_counts=dict(Counter(r['status'] for r in selected)),
+        summary = dict(stratum, status_counts=dict(Counter(r['status'] for r in selected)),
             known=summarize_terms(known, stratum['proposal_count']),
             finite_unknown_upper_terms=summarize_terms(bound, stratum['proposal_count']),
             unknown_rows=sum(r['has_unknown'] for r in selected),
-            unknown_bound_unavailable_rows=sum(r['unknown_bound_unavailable'] for r in selected)))
+            unknown_bound_unavailable_rows=sum(r['unknown_bound_unavailable'] for r in selected))
+        if stratum.get('sampling_design') == 'fixed_component_counts':
+            for history, row in zip(plan['histories'], rows, strict=True):
+                if history['stratum_id'] == key:
+                    W.require(all(row.get(name) == history.get(name) for name in ('sampled_component_index',
+                        'component_draw_index', 'allocation_importance_factor', 'log_allocation_importance_factor')),
+                        'Scoring must preserve original component allocation metadata.')
+            summary['known'] = _fixed_summary(selected, 'log_known_numerator_term_before_draw_average', stratum)
+            summary['finite_unknown_upper_terms'] = _fixed_summary(selected,
+                'log_unknown_numerator_upper_term_before_draw_average', stratum)
+            summary['component_census'] = [dict(sampled_component_index=j, proposal_count=n,
+                rows=sum(r['sampled_component_index'] == j for r in selected),
+                known_positive_terms=sum(r['sampled_component_index'] == j and
+                    r['log_known_numerator_term_before_draw_average'] is not None for r in selected),
+                unknown_upper_positive_terms=sum(r['sampled_component_index'] == j and
+                    r['log_unknown_numerator_upper_term_before_draw_average'] is not None for r in selected),
+                unknown_rows=sum(r['sampled_component_index'] == j and r['has_unknown'] for r in selected),
+                unknown_bound_unavailable_rows=sum(r['sampled_component_index'] == j and r['unknown_bound_unavailable'] for r in selected))
+                for j, n in enumerate(stratum['component_counts'])]
+        summaries.append(summary)
     known_logs = [s['known']['log_estimate'] for s in summaries if s['known']['log_estimate'] is not None]
     unknown_logs = [s['finite_unknown_upper_terms']['log_estimate'] for s in summaries
                     if s['finite_unknown_upper_terms']['log_estimate'] is not None]
@@ -276,13 +374,31 @@ def summarize_rows(plan, rows):
         divisor = math.fsum(relative)
         rse = math.sqrt(math.fsum((weight/divisor*summary['relative_standard_error'])**2
                                  for weight, summary in zip(relative, positive, strict=True)))
-    return {'strata': summaries, 'log_known_mc_numerator': total,
+    result = {'strata': summaries, 'log_known_mc_numerator': total,
             'log_estimated_unknown_numerator_upper_bound': None if unavailable else _logsum(unknown_logs),
             'log_finite_unknown_upper_terms_mc_estimate': _logsum(unknown_logs),
             'unknown_rows': sum(r['has_unknown'] for r in rows), 'unknown_bound_unavailable_rows': unavailable,
             'known_mc_relative_standard_error': rse, 'status_counts': dict(Counter(r['status'] for r in rows)),
             'denominator_rule': 'Each stratum uses its original fixed proposal_count exactly once. Line mass and onset prior are already in target/q. Both physical branches are summed; site permutations are already in q.',
             'unknown_bound_scope': 'MC estimates for these declared proposal draws using P(post|pre,h)<=1; not global physical bounds, confidence bounds, or accepted-subset normalization.'}
+    if any(s.get('sampling_design') == 'fixed_component_counts' for s in summaries):
+        values = []; components = []; counts = []
+        for key, stratum in strata.items():
+            selected = [r for r in rows if r['stratum_id'] == key]
+            fixed = stratum.get('sampling_design') == 'fixed_component_counts'
+            offset = len(counts)
+            counts.extend(stratum['component_counts'] if fixed else [stratum['proposal_count']])
+            for row in selected:
+                log_value = row['log_known_numerator_term_before_draw_average']
+                values.append(log_value-math.log(stratum['proposal_count']) if log_value is not None else None)
+                components.append(offset+row['sampled_component_index'] if fixed else offset)
+        combined = _component_variance(values, components, counts, 1)
+        result.update(known_mc_relative_standard_error=combined['relative_standard_error'],
+            known_mc_log_relative_standard_error=combined['log_relative_standard_error'],
+            known_mc_variance_estimate=combined['variance_estimate'], known_mc_log_variance_estimate=combined['log_variance_estimate'],
+            known_mc_standard_error=combined['standard_error'], known_mc_log_standard_error=combined['log_standard_error'],
+            known_mc_variance_status=combined['variance_status'], known_mc_uncertainty_scope=combined['uncertainty_scope'])
+    return result
 
 
 def score(output):

@@ -582,6 +582,23 @@ physical target still contains `p[j]`, while the importance weight divides by
 original physical-mass draw and its numerical behavior. Reuse original outputs;
 a changed declaration or producer belongs in a new prepared prefix.
 
+An optional `proposal.component_counts` (for example `[4,4]`) allocates a fixed
+positive number of draws to each continuous Student-t component; its sum is the
+original stratum count N. Omit it to preserve the original IID draw path. The
+complete mixture density q and component masses alpha remain unchanged. A draw
+from component j receives `N*alpha[j]/n[j]` once in both its known and unknown
+importance terms. Scoring still divides their sum by N; components are proposal
+distributions with overlapping support, not extra physical branches.
+
+For this fixed allocation, `gegi_candidate_latent_integral` computes variance
+as `sum(n[j]*sample_variance(z[j]))/N^2`, where z already includes the allocation
+factor. Each sample variance uses its original `n[j]-1` denominator and retains
+zero/unknown rows in the known-part estimate. A singleton component leaves
+variance unavailable; raw floating-point underflow retains its finite log value.
+ESS and largest weight remain concentration diagnostics and are not substituted
+for the stratified standard error. Independent numerical repeats at one saved
+ADC/source test integration stability, not independent-event coverage.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

@@ -58,6 +58,8 @@ def checked_experiment(path):
               all(type(v) in (int, float) and math.isfinite(v) and v > 0. for v in experiment['line_masses']) and
               math.isclose(math.fsum(experiment['line_masses']), 1., rel_tol=0., abs_tol=1e-14),
               'Use the complete predeclared line/branch strata and original uniform onset prior.')
+    if 'component_counts' in experiment['proposal']:
+        proposal.checked_component_counts(experiment['proposal']['component_counts'], experiment['samples_per_stratum'])
     for item in flat_bindings(experiment): proposal._bound(item)
     return experiment
 
@@ -166,6 +168,8 @@ def build_histories(experiment, fit, context):
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
+    allocation = ({'component_counts': proposal.checked_component_counts(config['component_counts'], count)}
+                  if 'component_counts' in config else {})
     for branch in experiment['branches']:
         models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
                                                 permutation_masses=config['permutation_masses'])
@@ -174,7 +178,7 @@ def build_histories(experiment, fit, context):
             stratum_ordinal = len(strata); seed = experiment['seeds'][stratum_ordinal]
             stratum_id = f'line-{line_index}:{branch}'
             draws = proposal.sample_stratum(models[branch], count, seed, incident_keV=line,
-                                            line_mass=line_mass, source_mm=experiment['source_mm'])
+                                            line_mass=line_mass, source_mm=experiment['source_mm'], **allocation)
             W.require(len(draws['samples']) == count and [r['sample_index'] for r in draws['samples']] == list(range(count)),
                       'Keep every original draw in each fixed-N stratum.')
             strata.append({**draws['stratum'], 'stratum_id': stratum_id, 'stratum_ordinal': stratum_ordinal,
@@ -190,6 +194,8 @@ def build_histories(experiment, fit, context):
                 logq_atom = evaluated['logq_atom']; shift = None
                 if logq_atom is not None and inside:
                     shift = -sample['logq_continuous']-logq_atom+math.log(line_mass)+math.log(1./60.)
+                    if allocation:
+                        shift += sample['log_allocation_importance_factor']
                 weight = log_known+shift if log_known is not None and shift is not None else None
                 upper = log_unknown+shift if log_unknown is not None and shift is not None else None
                 unknown = bool(model_unknown and inside)
@@ -219,6 +225,8 @@ def build_histories(experiment, fit, context):
                     'weight_rule': 'Physical branch density includes the sampled empirical atom mass. Divide by continuous mixture q and that exact atom mass, then multiply line mass and uniform onset density. Original stratum /N is applied only during scoring.'})
                 if atom_settings is not None:
                     histories[-1]['weight_rule'] = ('The physical branch retains its original empirical atom mass. Divide by the unchanged continuous mixture q and the declared measured-conditional atom mixture q_atom; physical mass and q_atom do not cancel. Line mass and uniform onset prior multiply target/q; original stratum /N is applied only during scoring.')
+                if allocation:
+                    histories[-1]['weight_rule'] += (' Fixed mixture-component allocation additionally multiplies N*alpha_j/n_j exactly once, for known weight and unknown upper bound alike. Each component spans the full ordered latent space; it is not a separate physical-order integral.')
     W.require(len(histories) == count*len(strata) and len({h['history_id'] for h in histories}) == len(histories),
               'Latent physical-zero/unknown rows or their original IDs disappeared.')
     return histories, strata, models

@@ -27,7 +27,7 @@ def fit_fixture():
         'covariance_eligibility': {'eligible': True}, 'original_trigger_id': 4}
 
 
-def fixed_samples(model, count, seed, *, incident_keV, line_mass, source_mm):
+def fixed_samples(model, count, seed, *, incident_keV, line_mass, source_mm, component_counts=None):
     rows = []
     for i in range(count):
         onset = 100. if i == 4 else -3.
@@ -37,8 +37,18 @@ def fixed_samples(model, count, seed, *, incident_keV, line_mass, source_mm):
             'onset_ns': onset, 'logq_continuous': .7, 'atom_uniform': .1 if i % 2 == 0 else .8,
             'latent_parameters': model['components'][0]['mean'],
             'sampling_site_permutation': [0, 1], 'sampled_component_index': 0})
-    return {'samples': rows, 'stratum': {'branch': model['branch'], 'incident_keV': incident_keV,
-        'line_mass': line_mass, 'seed': seed, 'declared_samples': count}, 'proposal_sha256': 'a'*64}
+    stratum = {'branch': model['branch'], 'incident_keV': incident_keV,
+        'line_mass': line_mass, 'seed': seed, 'declared_samples': count}
+    if component_counts is not None:
+        counts = prepare.proposal.checked_component_counts(component_counts, count)
+        stratum.update(sampling_design='fixed_component_counts', component_counts=counts,
+                       component_masses=[component['mass'] for component in model['components']])
+        for i, row in enumerate(rows):
+            index = 0 if i < counts[0] else 1
+            factor = count*model['components'][index]['mass']/counts[index]
+            row.update(sampled_component_index=index, component_draw_index=i if index == 0 else i-counts[0],
+                       allocation_importance_factor=factor, log_allocation_importance_factor=math.log(factor))
+    return {'samples': rows, 'stratum': stratum, 'proposal_sha256': 'a'*64}
 
 
 def branch_value(status, *, known=None, unknown=None, zero=False, unbounded=False):
@@ -177,6 +187,56 @@ class HistoryPreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(prepare.W.ControlError, 'Explicitly declare'):
             prepare.build_histories(experiment, fit_fixture(), context_fixture())
 
+    def test_equal_component_allocation_keeps_original_weights_and_all_zero_unknown_identities(self):
+        original, _, _ = self.build()
+        experiment = experiment_fixture(); experiment['proposal']['component_counts'] = [4, 4]
+        with patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples):
+            histories, strata, _ = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+        self.assertEqual([r['history_id'] for r in histories], [r['history_id'] for r in original])
+        self.assertEqual([r['status'] for r in histories], [r['status'] for r in original])
+        for stratum in strata:
+            self.assertEqual(stratum['sampling_design'], 'fixed_component_counts')
+            self.assertEqual(stratum['component_counts'], [4, 4])
+            self.assertEqual(stratum['component_masses'], [.5, .5])
+            self.assertEqual(stratum['declared_samples'], 8); self.assertEqual(stratum['proposal_count'], 8)
+        for before, after in zip(original, histories, strict=True):
+            self.assertEqual(after['log_importance_weight'], before['log_importance_weight'])
+            self.assertEqual(after['log_unknown_importance_upper_bound_before_draw_average'],
+                             before['log_unknown_importance_upper_bound_before_draw_average'])
+            self.assertEqual(after['logq_continuous'], before['logq_continuous'])
+            self.assertEqual(after['q_atom_mass'], before['q_atom_mass'])
+            self.assertEqual(after['allocation_importance_factor'], 1.)
+
+    def test_unequal_component_allocation_multiplies_known_and_unknown_ratios_exactly_once(self):
+        experiment = experiment_fixture(); experiment['proposal']['component_counts'] = [2, 6]
+        experiment['proposal']['atom_proposal_config'] = {'kind': prepare.measured_atoms.KIND, 'physical_mass_fraction': .1}
+        with patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples):
+            histories, strata, _ = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+            del experiment['proposal']['component_counts']
+            original, _, _ = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+        self.assertEqual(len(histories), 32)
+        self.assertEqual(len({r['history_id'] for r in histories}), 32)
+        self.assertTrue(all(r['proposal_count'] == 8 and r['component_counts'] == [2, 6] for r in strata))
+        for before, after in zip(original, histories, strict=True):
+            factor = 2. if after['draw_index'] < 2 else 2./3.
+            self.assertEqual(after['history_id'], before['history_id'])
+            self.assertEqual(after['status'], before['status'])
+            self.assertEqual(after['physical_branch_density'], before['physical_branch_density'])
+            self.assertEqual(after['q_atom_mass'], before['q_atom_mass'])
+            self.assertEqual(after['logq_continuous'], before['logq_continuous'])
+            self.assertEqual(after['allocation_importance_factor'], factor)
+            for key in ('log_importance_weight_before_draw_average', 'log_importance_weight',
+                        'log_unknown_importance_upper_bound_before_draw_average'):
+                if before[key] is None:
+                    self.assertIsNone(after[key])
+                else:
+                    self.assertAlmostEqual(after[key], before[key]+math.log(factor))
+        self.assertEqual(histories[1]['status'], 'physical_zero')
+        self.assertTrue(histories[2]['physical_unknown'])
+        self.assertIsNotNone(histories[2]['log_unknown_importance_upper_bound_before_draw_average'])
+        self.assertEqual(histories[4]['status'], 'zero_target_outside_onset_prior')
+        self.assertEqual([r['component_draw_index'] for r in histories[:8]], [0, 1]+list(range(6)))
+
 
 class PlanPreparationTests(unittest.TestCase):
     def setUp(self):
@@ -226,6 +286,16 @@ class PlanPreparationTests(unittest.TestCase):
         prepare.W.write(self.experiment_path, self.experiment)
         with self.assertRaisesRegex(prepare.W.ControlError, 'predeclared line/branch strata'):
             prepare.checked_experiment(self.experiment_path)
+
+    def test_declared_component_allocation_is_checked_before_preparation(self):
+        self.experiment['proposal']['component_counts'] = [2, 6]
+        prepare.W.write(self.experiment_path, self.experiment)
+        self.assertEqual(prepare.checked_experiment(self.experiment_path)['proposal']['component_counts'], [2, 6])
+        for counts in ([0, 8], [4, 3], [True, 7], None):
+            self.experiment['proposal']['component_counts'] = counts
+            prepare.W.write(self.experiment_path, self.experiment)
+            with self.subTest(counts=counts), self.assertRaisesRegex(prepare.W.ControlError, 'positive integer count'):
+                prepare.checked_experiment(self.experiment_path)
 
 
 if __name__ == '__main__': unittest.main()

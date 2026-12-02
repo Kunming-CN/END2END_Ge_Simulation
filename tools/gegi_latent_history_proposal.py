@@ -149,17 +149,28 @@ def logq(model, values):
     return largest+math.log(math.fsum(math.exp(term-largest) for term in terms))
 
 
-def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm):
+def checked_component_counts(component_counts, count, component_count=2):
+    W.require(isinstance(component_counts, (list, tuple)) and len(component_counts) == component_count and
+              all(type(value) is int and value > 0 for value in component_counts) and sum(component_counts) == count,
+              'Declare one positive integer count per mixture component, summing to the original stratum N.')
+    return list(component_counts)
+
+
+def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm, component_counts=None):
     """Fixed-N branch/line stratum; retain every draw, including zero-target rows."""
     W.require(type(count) is int and count > 0 and type(seed) is int and 0 <= seed < 2**64 and
               type(incident_keV) in (int, float) and math.isfinite(incident_keV) and incident_keV > 0. and
               type(line_mass) in (int, float) and math.isfinite(line_mass) and line_mass > 0. and
               len(source_mm) == 3 and all(type(v) in (int, float) and math.isfinite(v) for v in source_mm),
               'Declare the original fixed-N stratum, uint64 seed, physical line mass and finite source point.')
+    counts = None if component_counts is None else checked_component_counts(component_counts, count, len(model['components']))
+    fixed_indices = None if counts is None else [index for index, draws in enumerate(counts) for _ in range(draws)]
+    component_draws = [0]*len(model['components'])
     rng = np.random.Generator(np.random.PCG64(seed)); rows = []; dimension = len(model['latent_order'])
     cumulative = np.cumsum([component['mass'] for component in model['components']])
     for ordinal in range(count):
-        index = min(int(np.searchsorted(cumulative, rng.random(), side='right')), len(cumulative)-1)
+        index = (min(int(np.searchsorted(cumulative, rng.random(), side='right')), len(cumulative)-1)
+                 if fixed_indices is None else fixed_indices[ordinal])
         component = model['components'][index]; lower = np.linalg.cholesky(component['student_t_scale_matrix'])
         value = np.asarray(component['mean'])+lower@rng.standard_normal(dimension)/math.sqrt(rng.chisquare(model['df'])/model['df'])
         onset = float(value[-1]); inside = ONSET_SUPPORT_NS[0] <= onset <= ONSET_SUPPORT_NS[1]
@@ -173,11 +184,20 @@ def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm):
             'onset_target_prior_density_per_ns': 1./60. if inside else 0.,
             'target_support_status': 'onset_inside_geometry_not_evaluated' if inside else 'zero_target_outside_onset_prior',
             'physical_geometry_status': 'not_evaluated', 'native_status': 'not_requested'})
+        if counts is not None:
+            factor = count*component['mass']/counts[index]
+            rows[-1].update(component_draw_index=component_draws[index], allocation_importance_factor=factor,
+                            log_allocation_importance_factor=math.log(factor))
+            component_draws[index] += 1
+    stratum = {'branch': model['branch'], 'incident_keV': incident_keV, 'line_mass': line_mass,
+        'source_mm': list(source_mm), 'declared_samples': count, 'seed': seed, 'rng': 'NumPy PCG64',
+        'numpy_version': np.__version__, 'python_version': platform.python_version(),
+        'denominator': 'Original count for this separate line/branch integral; there is no random branch proposal or hidden q_branch.'}
+    if counts is not None:
+        stratum.update(sampling_design='fixed_component_counts', component_counts=counts,
+                       component_masses=[component['mass'] for component in model['components']])
     return {'kind': KIND+'_samples', 'proposal': model, 'proposal_sha256': storage.sha(storage.encoded(model)),
-            'stratum': {'branch': model['branch'], 'incident_keV': incident_keV, 'line_mass': line_mass,
-                'source_mm': list(source_mm), 'declared_samples': count, 'seed': seed, 'rng': 'NumPy PCG64',
-                'numpy_version': np.__version__, 'python_version': platform.python_version(),
-                'denominator': 'Original count for this separate line/branch integral; there is no random branch proposal or hidden q_branch.'},
+            'stratum': stratum,
             'samples': rows, 'native_started': False}
 
 
@@ -205,12 +225,13 @@ def main():
     parser.add_argument('--incident-kev', required=True, type=float); parser.add_argument('--line-mass', required=True, type=float)
     parser.add_argument('--source-mm', nargs=3, type=float, required=True); parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--df', type=float, default=5.); parser.add_argument('--scale-multiplier', type=float, default=1.)
+    parser.add_argument('--component-counts', nargs=2, type=int)
     args = parser.parse_args(); output = args.output.resolve()
     W.require(output.is_relative_to(W.ROOT/'.local') and not output.exists(), 'Write one new project-local proposal artifact.')
     fit = load_fit(args.fit_root, case_id=args.case_id)
     model = proposal_model(fit, args.branch, df=args.df, scale_multiplier=args.scale_multiplier)
     result = sample_stratum(model, args.count, args.seed, incident_keV=args.incident_kev,
-                           line_mass=args.line_mass, source_mm=args.source_mm)
+                           line_mass=args.line_mass, source_mm=args.source_mm, component_counts=args.component_counts)
     result['producer_sha256'] = {Path(__file__).name: W.sha(__file__), Path(local.__file__).name: W.sha(local.__file__)}
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('xb') as stream:

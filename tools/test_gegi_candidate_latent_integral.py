@@ -48,6 +48,116 @@ class CandidateLatentIntegralTests(unittest.TestCase):
         return [integral.score_history(h, r, np.zeros((34, 29)) if r['native_qualified'] else None, window)
                 for h, r in zip(plan['histories'], records, strict=True)]
 
+    def fixed_plan(self, counts=(4, 4), masses=(.5, .5)):
+        plan = self.plan()
+        for stratum in plan['strata']:
+            stratum.update(sampling_design='fixed_component_counts', component_counts=list(counts), component_masses=list(masses))
+            selected = [h for h in plan['histories'] if h['stratum_id'] == stratum['stratum_id']]
+            start = 0
+            for j, (count, mass) in enumerate(zip(counts, masses, strict=True)):
+                factor = 8*mass/count
+                for k, history in enumerate(selected[start:start+count]):
+                    history.update(sampled_component_index=j, component_draw_index=k,
+                        allocation_importance_factor=factor, log_allocation_importance_factor=math.log(factor))
+                start += count
+        return plan
+
+    def score_values(self, plan, values, *, qualified=True):
+        records = self.records(plan)
+        for h, r, value in zip(plan['histories'], records, values):
+            if value is not None:
+                h['log_importance_weight_before_draw_average'] = value
+                r.update(native_qualified=qualified, status='native_qualified' if qualified else 'unknown_native')
+        window = Window(*[{'status': 'completed', 'log_probability': 0.} for _ in range(32)])
+        rows = self.rows(plan, records, window)
+        return rows, integral.summarize_rows(plan, rows)
+
+    def test_fixed_component_constants_have_zero_variance_despite_iid_between_component_spread(self):
+        logs = [0.]*4+[math.log(3.)]*4
+        plan = self.fixed_plan()
+        rows, result = self.score_values(plan, logs)
+        known = result['strata'][0]['known']
+        self.assertAlmostEqual(known['log_estimate'], math.log(2.), places=14)
+        self.assertEqual(known['variance_estimate'], 0.)
+        self.assertEqual(known['relative_standard_error'], 0.)
+        self.assertEqual(result['known_mc_relative_standard_error'], 0.)
+        self.assertGreater(integral.summarize_terms(logs, 8)['relative_standard_error'], 0.)
+        self.assertAlmostEqual(known['effective_sample_size'], 6.4, places=14)
+        self.assertEqual(known['largest_fraction'], 3./16.)
+        self.assertEqual([r['component_draw_index'] for r in rows[:8]], [0, 1, 2, 3]*2)
+        self.assertEqual(rows[0]['allocation_importance_factor'], 1.)
+
+    def test_unequal_allocation_uses_already_adjusted_weights_and_same_unknown_denominator(self):
+        plan = self.fixed_plan(counts=(2, 6))
+        # N*alpha/n=(2,2/3); base weights (1,3) and six 3s yield z=(2,6,2,...,2).
+        logs = [math.log(2.), math.log(6.)]+[math.log(2.)]*6
+        _, result = self.score_values(plan, logs)
+        known = result['strata'][0]['known']
+        self.assertAlmostEqual(math.exp(known['log_estimate']), 2.5, places=14)
+        self.assertAlmostEqual(known['variance_estimate'], .25, places=14)
+        self.assertAlmostEqual(known['relative_standard_error'], .2, places=14)
+        self.assertAlmostEqual(result['known_mc_variance_estimate'], .25, places=14)
+        self.assertAlmostEqual(result['known_mc_relative_standard_error'], .2, places=14)
+        plan = self.fixed_plan(counts=(2, 6))
+        _, unknown = self.score_values(plan, logs, qualified=False)
+        summary = unknown['strata'][0]
+        self.assertIsNone(unknown['log_known_mc_numerator'])
+        self.assertAlmostEqual(math.exp(unknown['log_estimated_unknown_numerator_upper_bound']), 2.5, places=14)
+        self.assertAlmostEqual(summary['finite_unknown_upper_terms']['variance_estimate'], .25, places=14)
+        self.assertEqual([c['rows'] for c in summary['component_census']], [2, 6])
+        self.assertEqual([c['unknown_rows'] for c in summary['component_census']], [2, 6])
+        self.assertEqual(summary['finite_unknown_upper_terms']['proposal_count'], 8)
+
+    def test_fixed_component_zeros_are_in_variance_and_all_zero_mean_has_no_rse(self):
+        plan = self.fixed_plan()
+        _, result = self.score_values(plan, [None, math.log(2.), None, math.log(2.)]+[None]*4)
+        known = result['strata'][0]['known']
+        self.assertAlmostEqual(math.exp(known['log_estimate']), .5, places=14)
+        self.assertAlmostEqual(known['variance_estimate'], 1./12., places=14)
+        self.assertAlmostEqual(known['relative_standard_error'], 1./math.sqrt(3.), places=14)
+        self.assertEqual([c['known_positive_terms'] for c in result['strata'][0]['component_census']], [2, 0])
+        empty = self.fixed_plan()
+        _, zero = self.score_values(empty, [])
+        self.assertIsNone(zero['log_known_mc_numerator'])
+        self.assertEqual(zero['known_mc_variance_estimate'], 0.)
+        self.assertIsNone(zero['known_mc_relative_standard_error'])
+        self.assertTrue(all(s['known']['proposal_count'] == 8 for s in zero['strata']))
+
+    def test_singleton_component_variance_is_unestimable_even_if_observed_zero(self):
+        plan = self.fixed_plan(counts=(1, 7))
+        _, result = self.score_values(plan, [0.]*8)
+        self.assertIsNone(result['strata'][0]['known']['variance_estimate'])
+        self.assertIsNone(result['strata'][0]['known']['relative_standard_error'])
+        self.assertIsNone(result['known_mc_variance_estimate'])
+        self.assertIsNone(result['known_mc_relative_standard_error'])
+        self.assertEqual(result['known_mc_variance_status'], 'unestimable_singleton_component')
+        _, empty = self.score_values(self.fixed_plan(counts=(1, 7)), [])
+        self.assertIsNone(empty['known_mc_variance_estimate'])
+
+    def test_extreme_fixed_logs_retain_weak_component_variance_in_log_space(self):
+        plan = self.fixed_plan()
+        strong, weak = -1e12, -1e12-1000.
+        _, result = self.score_values(plan, [strong]*4+[None]*3+[weak])
+        known = result['strata'][0]['known']
+        self.assertEqual(known['variance_estimate'], 0.)  # Raw exponentiation underflows.
+        self.assertEqual(known['variance_status'], 'positive_raw_underflow')
+        self.assertAlmostEqual(known['log_variance_estimate'], 2*weak-math.log(64.), places=3)
+        self.assertAlmostEqual(known['log_relative_standard_error'], -1000.-math.log(4.), places=12)
+        self.assertTrue(math.isfinite(result['known_mc_log_variance_estimate']))
+
+    def test_fixed_component_census_rejects_changed_allocation_draws_and_score_metadata(self):
+        for field, value in (('component_draw_index', 1), ('sampled_component_index', 1),
+                             ('allocation_importance_factor', 2.)):
+            with self.subTest(field=field):
+                plan = self.fixed_plan(); plan['histories'][0][field] = value
+                with self.assertRaisesRegex(Exception, 'component draw|component identity'):
+                    integral.stratum_census(plan)
+        plan = self.fixed_plan()
+        rows = self.rows(plan, self.records(plan), Window())
+        rows[0]['allocation_importance_factor'] = 9.
+        with self.assertRaisesRegex(Exception, 'allocation metadata'):
+            integral.summarize_rows(plan, rows)
+
     def test_fixed_strata_sum_has_no_extra_branch_or_permutation_factor(self):
         plan = self.plan(); records = self.records(plan)
         for ordinal in (0, 8, 16, 24):

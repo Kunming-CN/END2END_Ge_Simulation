@@ -5,11 +5,38 @@
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
 #17 are merged; scientific source `2a7caae` entered main at `21668dc`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-latent-resume-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-component-strata-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+Fixed allocation to both continuous proposal components is implemented, with
+exact N*alpha/n importance factors and component-based Monte Carlo variance.
+All 38 relevant tests pass; the original IID seed outputs remain byte-identical.
+Two independent numerical repeats were declared before sampling under
+`component-strata-dec02/experiment-a.json` and `experiment-b.json`: 32 rows each,
+four draws per component in every line/branch stratum, seeds 2026120280--283 and
+2026120290--293. Both are complete. Each retains 24 qualified native groups,
+eight physical-zero rows and no unknown contributions. Existing fields and the
+same measured trigger/source/atom mixture were reused; no transport was run.
+Native collection took 46.842 and 44.596 s, and scoring 3.443 and 3.388 s.
+Root independently verified identities, clocks, allocation weights and the
+component sample-variance formula. Raw probability/variance underflow retains
+finite log values and explicit status; it is not a zero-error result.
+
+The two log numerator estimates are -2082.0575396648715 and -2082.349367916228,
+with relative Monte Carlo standard errors 48.4% and 72.0%. Their arithmetic
+average has log -2082.1928458867337 and estimated relative error 41.4%; the
+difference is 0.350 estimated MC standard errors. Dominant-stratum ESS values
+are 2.350 and 1.566. This improves component coverage and supplies the correct
+uncertainty calculation; the repeats are still too small to establish integral
+convergence or source localization. Next freeze this proposal and measure a
+larger predeclared numerical batch, sized from the observed fixed memory and
+startup/incremental costs, to check variance scaling before changing the sampler
+again. Reuse all completed prefixes and keep selection normalization separate.
+The completion receipt `component-strata-dec02/COMPLETE.json` has SHA-256
+`d9588c061f0b51324790cf1c0de919f0f79bb33b018788599f8c908486ede70d`.
 
 The owner resumed the checkpointed actual-candidate integral after capacity
 returned on December 2. Its conditional ADC window, preparation and integrated
