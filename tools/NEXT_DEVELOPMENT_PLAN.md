@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-conditional-predictive-dec02-root`;
+owner's request. The most recent supervisor is `gegi-full-context-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -63,16 +63,25 @@ match; the declared one-code frequency differs from independent quadrature by
 -0.720 binomial standard errors, while the existing likelihood and quadrature
 agree within 2e-16. Evidence is `conditional-predictive-dec02/COMPLETE.json`.
 The original full 34x81 context (-620 to 980 ns) and acquisition baseline replay
-the exact fast/slow readout; the 34x29 likelihood window is an exact crop. Next
-extend conditional generation and likelihood to that complete context. Its 29
-strictly pre-signal frames supply additional conditioning, so record this as a
-new measurement contract and keep prior two-pre-code results distinct. Preserve
-trigger alignment and observed history when reconnecting the normal selector;
-do not infer the earlier context by backward fast-pole extrapolation. Reuse
-retained native pulses and completed prefixes before source optimization.
+the exact fast/slow readout; the 34x29 likelihood window is an exact crop. The
+complete-context response now passes five targeted tests and a 4,096-draw actual
+control. Its 29 pre frames condition a continuous two-pole posterior and 52 later
+frames are predicted. Fixed-OLS independent quadrature confirms posterior
+normalizers and moments; maximum moment discrepancy is 3.145 estimated MC standard
+errors. The single-code frequency differs by -0.629 binomial standard errors.
+Evidence is `full-context-dec02/COMPLETE.json`. Original native pulses are reused
+and both old mean/code crops match exactly; this new conditioning target remains
+distinct from the old two-pre-code integral.
+Next re-detect triggers/activity from generated full-context ADC using the normal
+baseline/filter/grouping routines, then call the existing card/retention policy.
+First reproduce the original observed result, then retain every declared draw's
+candidate, rejection or unknown outcome. Shifted triggers requiring unavailable
+context must remain unknown; never substitute the observed grouping or invented
+quiet samples. Deliver the conditional selector control before combining it with
+the retained physical-history integral or source optimization.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #21 are now merged into main `2b46db7`; the owner authorizes
+PR #9 through #22 are now merged into main `665ab16`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
