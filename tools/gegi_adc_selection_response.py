@@ -90,11 +90,13 @@ def _retention(rows):
 
 def evaluate_history(*, history_id, components, channels, trials, live_time_ns,
                      electronics_initial_state, trigger_profile='standard', readout_settings=None,
-                     input_provenance=None, input_error=None):
+                     input_provenance=None, input_error=None, on_adc_block=None):
     """Run the normal all34 acquisition/selector path independently per trial.
 
     Components contain ``native`` (prepared NativePulse), component_id, onset_ns
-    and scale. No truth, fitted source or localization qualification enters here.
+    and scale. Optional on_adc_block(trial, first_index, codes) borrows each
+    original block, including preamble; copy it to retain it. No truth, fitted
+    source or localization qualification enters here.
     """
     trials = _trials(trials)
     if type(history_id) is not str or not history_id or electronics_initial_state != QUIET_START:
@@ -147,7 +149,9 @@ def evaluate_history(*, history_id, components, channels, trials, live_time_ns,
                         'adc_context_sha256': native_store.sha(code.tobytes()),
                         'context': {key: value for key, value in context.items() if key != 'adc_codes'}})
                 readout = streaming.StreamingReadout(noise_seed=trial['noise_seed'], phase_ns=trial['adc_phase_ns'],
-                    live_time_ns=live_time_ns, trigger_profile=trigger_profile, on_readout_context=observe, **settings)
+                    live_time_ns=live_time_ns, trigger_profile=trigger_profile, on_readout_context=observe,
+                    on_adc_block=(lambda first, code: on_adc_block(trial, first, code)) if on_adc_block is not None else None,
+                    **settings)
                 for item in components:
                     readout.push(item['native'], item['onset_ns'], item['scale'])
                 stats = readout.finalize(live_time_ns)
