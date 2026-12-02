@@ -2,8 +2,8 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-atom-proposal-dec02`,
-based on main `415df15` after PR #9 through #16 were merged. Implementation
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
+#17 are merged; scientific source `2a7caae` entered main at `21668dc`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
 `gegi-latent-resume-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
@@ -140,11 +140,20 @@ the existing selector. Those selection measurements are complete.
 Source `ede1bef` is pushed in PR #9. Its committed student ZIP is verified
 (1,460,005 B; SHA-256 `e7f85c0d5637af49b9a0db964afc0d75ca7930fac60ae0f346fcb1e7b893325d`).
 The owner explicitly authorized immediate administrator merging and automatic
-future merging after validation on December 2. PR #9 through #16 are merged
+future merging after validation on December 2. PR #9 through #17 are merged
 into main, with branch protection settings unchanged. This supersedes the
 earlier pending-approval instruction; the original rejection and prepared
 artifacts remain in `.local/gegi-reconstruction-v1/same-event-dec01-delivery.json`.
 The new rule is recorded at the top of AGENTS.md.
+The verified software-only student package is published as the latest release,
+`student-runtime-ede1bef4b601`. A real download from the latest-download URL
+matches all 1,460,005 bytes, the recorded SHA-256 and PACKAGE.json source commit.
+This source remains the student runtime version; later research CLI additions
+do not require repackaging the unchanged student runtime. Pages deployment of
+main `21668dc` succeeded (run 46932310608). Forty-two publication tests pass.
+The live check also passes: 1,018 remote files match the local snapshot of
+1,914 files / 538,400,140 bytes. Its build ID is
+`a15025d497daeff5e7ea76f7402ba2806c6dc8ac3fa8702b14fb133c8e1fbe2f`.
 `uncertainty_bridge` completed the saved trigger-4 native point/mode adapter,
 with four targeted tests passing. Root completed its actual saved-input source
 profile in 45.749 s; no transport/native worker was launched. The tested source is
