@@ -13,9 +13,9 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 2:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-kernel-dec02`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-physical-kernel-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-adc-kernel-dec02-root`;
+owner's request. The most recent supervisor is `gegi-physical-kernel-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
@@ -158,6 +158,31 @@ Next retain the physical first/second vertex and deposited-energy measure when
 evaluating supported histories; absorption and escape use their own second-site
 travel. Selection depends on those waveforms/positions, so the current
 position-independent Gaussian energy factors cannot be relabeled as ADC response.
+
+The completed integrated prefix declares 16 Sobol rows (seed 2026120242) for
+1173.228 keV at the existing exterior trial point
+[64.38140475151008, 0, 442.55512054683345] mm. Export both physical branch
+histories and exactly reproduce their existing per-emitted-photon quadrature
+weights, including misses and unknown contributions. After verifying GDML-to-native
+coordinates, use one existing-field native worker, then four declared noise draws
+per history through the normal selector. Preserve raw physical weights through
+the ADC numerator and selected-mass estimate; any unavailable positive-weight
+history keeps its unknown contribution. Capture the first positive branch history
+of each kind before looking at selection, retaining rejection/unavailability.
+The actual 16 rows yield eight missed rays and 16 branch histories; all 16 native
+responses qualify without a field solve. All 64 noise trials complete, retaining
+40 multistrip and eight uncertain candidates and rejecting 16 clean single pairs.
+Raw modeled mass is 6.13132977427936e-5; the matched selected-mass estimate is
+5.9969298244628336e-5 per emitted photon. Both predeclared captures are uncertain
+retained candidates, and all 32 cross-history likelihoods are finite. Twenty-one
+targeted tests pass; no source position was fitted or chosen from scoring truth.
+This closes the physical-measure-to-ADC entry on a small explicit prefix; a
+coarse history dictionary does not establish convergence of the full ADC integral.
+Actual-candidate source fitting will require appropriate latent importance
+sampling and separate uncertainty checks, rather than simply enlarging production.
+The current native bridge accepts two positive deposits. The sampler preserves
+zero-transfer vertices, which need the existing zero-deposit handling connected
+if a later declared sample contains them; do not discard their physical weights.
 
 The separate December 2 internal-position holdout is now complete, without
 retuning the estimator or expanding the bank. Seed 2026120208 declares eight

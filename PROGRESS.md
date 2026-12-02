@@ -2,14 +2,37 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-kernel-dec02`,
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-physical-kernel-dec02`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-adc-kernel-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-physical-kernel-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The physical-history -> native -> ADC prefix is complete. The three GPT-6.1 Sol
+Ultra implementation agents are finished and all actual workers have exited.
+Root used the existing exterior trial [64.38140475151008, 0, 442.55512054683345]
+mm, 1173.228 keV, Sobol seed 2026120242 and 16 proposal rows: eight misses and
+eight hits yield 16 absorption/escape alternatives. Exported weights match the
+existing normalizer exactly, with total modeled mass 6.13132977427936e-5 per
+emitted photon. Exact GDML/native coordinate identity and both deposit clocks
+are verified. All 16 native groups qualify using one worker and existing fields,
+in 46.899 s including 32.867 s loading; peak native RSS is 3,456,757,760 B.
+All 64 declared noise trials complete: 40 multistrip and eight uncertain
+candidates are retained, with 16 clean-single-pair rejections. Nothing is dropped
+from the physical weights. The selected-mass estimate is 5.9969298244628336e-5.
+Both predeclared first-row captures are retained uncertain candidates; all 32
+cross-history likelihoods are finite. Raw and normalized-weight diagnostic
+algebra agrees within 7.28e-12 in log probability. Twenty-one targeted tests pass.
+Evidence `.local/gegi-reconstruction-v1/physical-kernel-dec02/COMPLETE.json` has
+SHA-256 `a6cb9c57a1a97b3b4564a197d972234526c6b1c31aeb2b46e89af28e0324bab4`.
+This is a coarse single-photon point-deposit integration prefix, not a source
+fit or converged efficiency estimate. Next develop latent-history importance
+sampling for actual candidate source integration, retaining these controls.
+The native bridge currently requires two positive deposits; sampler-retained
+zero-transfer vertices are outside this demonstrated native subset.
 
 The full-recording ADC measurement likelihood is complete, implemented by
 `saved_blind_fit` for explicitly declared saved histories. The previous
@@ -17,23 +40,18 @@ The full-recording ADC measurement likelihood is complete, implemented by
 ADC codes or per-trial fitted positions. In the near-threshold case, 29 of the
 30 retained trials have no qualified reconstructed card energy. Retention alone
 therefore cannot supply the current source model's joint measured density.
-Root recovered all six predeclared existing trials (one per history and phase):
-every original decision, scalar feature, full ADC chain and context digest matches
-exactly, including replay from Windows NumPy 1.26.4 into WSL NumPy 2.5.3.
-Each record has 34x816 codes including the 16-frame noisy preamble; all 18
-cross-history log probabilities are finite. Four records remain selected and
-two remain rejected. Equal preselection history weights give estimated selected
-masses 2/3 and 0.625 at the two declared phases. These are finite-noise estimates,
-with component Wilson intervals preserved, not exact source efficiencies.
-Fourteen kernel tests and 13 selector regressions pass; the 13 selector checks
-also pass on Windows. Original inputs/96-trial statistics are unchanged. Evidence:
+Source `b16ad7a` / PR #13 recovered all six predeclared records exactly, including
+Windows-to-WSL code/feature/decision identity. The 18 cross-history log
+probabilities are finite over 34x816 codes each, including the noisy preamble.
+Four records stay selected and two rejected; finite-history selected-mass
+estimates are 2/3 and 0.625 by phase. Fourteen kernel and 13 selector tests pass,
+with the 13 selector regressions also passing on Windows. Evidence:
 `.local/gegi-reconstruction-v1/adc-kernel-dec02/COMPLETE.json`, SHA-256
 `38c36beab052b8dbe73081634b09238a773e4f97ac6b57c1aace162ea31f35dc`.
-The measurement kernel uses exact Gaussian ADC-bin probabilities and includes
-rail tails. It does not multiply retention into the selected numerator again.
-No new native/transport/field calculation or independent noise trial was run.
-Next connect supported physical histories, including their vertex/energy measure,
-to this joint measurement response; the existing source normalizer stays separate.
+Exact Gaussian ADC-bin probabilities include rail tails; the selected numerator
+is not multiplied by retention again. Original 96-trial statistics and component
+Wilson intervals remain intact. These finite-history weights are not source
+weights. No native/transport/field calculation was needed for that milestone.
 
 The fresh eight-position acceptance is complete under
 `.local/gegi-reconstruction-v1/fresh-holdout-dec02/`, implemented by
