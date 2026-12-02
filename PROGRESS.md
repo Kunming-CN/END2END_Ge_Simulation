@@ -3,13 +3,47 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#17 are merged; scientific source `2a7caae` entered main at `21668dc`. Implementation
+#19 are merged; fixed-component source `9b0e44f` entered main at `f4c35bf`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-component-strata-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-variance-scaling-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The frozen-proposal variance-scaling milestone is complete. A new predeclared
+128-row batch (seeds 2026120300--303, 16 draws per component in each of four
+strata) retains 96 qualified native groups, 32 physical zeros and no unknowns.
+The same 34x29 observed codes, source, physical model and all 30 producer files
+are unchanged. Native collection took 51.408 s (33.754 s loading), with native
+peak RSS 3,450,195,968 B; scoring took 14.307 s. The startup/incremental projection
+was 48.05--50.24 s, an estimate rather than an execution limit. Root checked
+original identities, photon clocks, signal hashes, target/q weights and sample
+variance independently. No transport or field solve was run.
+
+`gegi_latent_integral_stability.py` now pools retained independent batches with
+their original component allocations and zero/unknown denominators. Six new
+targeted tests pass, including unequal batch sizes and allocations. The new
+128-row log numerator is -2082.214061688862, with estimated relative Monte Carlo
+standard error 28.4%. Pooling all 192 original draws gives -2082.206939625303 and
+22.4%. For comparison, direct pooling of the old 64 draws gives 38.7%; the earlier
+41.4% value was the variance estimate obtained by averaging the two batch
+estimates, not recomputing sample variance over pooled component draws. These
+are numerical repeats at one observed candidate/source, not independent physical
+events or demonstrated integral convergence/source localization.
+
+Use the existing locked scoring environment for this analysis CLI. The first
+Windows invocation differed from the saved ESS by 2 ULP and the exact summary
+comparison rejected it; the original error is retained. The same invocation in
+the original locked environment passed. Other values and all original data are
+unchanged. Evidence is `.local/gegi-reconstruction-v1/variance-scaling-dec02/`;
+`COMPLETE.json` SHA-256 is
+`654c0a5d6c7886a14e6ddb66525818c59da0377ca085b4d748c260f246acf40e`.
+Next retain this frozen model/proposal and use a predeclared independent batch
+to measure numerical stability and contribution concentration before source
+search or selection-normalizer work. Reuse all completed prefixes. This CLI-only
+change leaves student runtime and Pages content unchanged; reuse their existing
+publication checks. Commit, push and merge verified milestones automatically.
 
 Fixed allocation to both continuous proposal components is implemented, with
 exact N*alpha/n importance factors and component-based Monte Carlo variance.
@@ -30,11 +64,9 @@ with relative Monte Carlo standard errors 48.4% and 72.0%. Their arithmetic
 average has log -2082.1928458867337 and estimated relative error 41.4%; the
 difference is 0.350 estimated MC standard errors. Dominant-stratum ESS values
 are 2.350 and 1.566. This improves component coverage and supplies the correct
-uncertainty calculation; the repeats are still too small to establish integral
-convergence or source localization. Next freeze this proposal and measure a
-larger predeclared numerical batch, sized from the observed fixed memory and
-startup/incremental costs, to check variance scaling before changing the sampler
-again. Reuse all completed prefixes and keep selection normalization separate.
+uncertainty calculation; the repeats alone are too small to establish integral
+convergence or source localization. The larger frozen-proposal batch above now
+extends this evidence. Keep selection normalization separate.
 The completion receipt `component-strata-dec02/COMPLETE.json` has SHA-256
 `d9588c061f0b51324790cf1c0de919f0f79bb33b018788599f8c908486ede70d`.
 

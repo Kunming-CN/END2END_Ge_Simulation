@@ -599,6 +599,19 @@ ESS and largest weight remain concentration diagnostics and are not substituted
 for the stratified standard error. Independent numerical repeats at one saved
 ADC/source test integration stability, not independent-event coverage.
 
+`gegi_latent_integral_stability.py --batch ROOT_A --batch ROOT_B
+--output .local/.../stability.json` reads sealed fixed-component batches in the
+same locked Python environment used for scoring. It verifies their common
+physical/ADC/proposal target, artifact bindings and distinct RNG/seed streams.
+For each original row it removes `N_batch*alpha/n_batch` and applies
+`N_total*alpha/n_total`, then recomputes the pooled component sample variance.
+Unequal batch sizes and allocations are supported; zeros and unknown upper
+terms keep their original denominators. Only compact batch/pool summaries and
+original bindings are written, with no native or ADC probability recomputation.
+The summary comparison is exact: another numerical environment can differ in
+the final ESS bits, so use the original locked environment rather than editing
+the saved summary. This remains a conditional numerical-precision diagnostic.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
