@@ -13,7 +13,7 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 2:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-atom-proposal-dec02`.
+with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
 owner's request. The most recent supervisor is `gegi-latent-resume-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
@@ -35,7 +35,7 @@ draws have nonzero physical weight. Next improve coverage of the two site-order
 proposal components with correct stratified weights/variance and measure
 independent stability before any source search. Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #16 are now merged into main `415df15`; the owner authorizes
+PR #9 through #17 are now merged into main `21668dc`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
