@@ -35,6 +35,7 @@ def fixed_samples(model, count, seed, *, incident_keV, line_mass, source_mm):
             'incident_keV': incident_keV, 'line_mass': line_mass, 'r1_mm': [float(i), 1., 2.],
             'r2_mm': [float(i)+1., 2., 3.], 'second_deposit_keV': -1. if i == 5 else 200.,
             'onset_ns': onset, 'logq_continuous': .7, 'atom_uniform': .1 if i % 2 == 0 else .8,
+            'latent_parameters': model['components'][0]['mean'],
             'sampling_site_permutation': [0, 1], 'sampled_component_index': 0})
     return {'samples': rows, 'stratum': {'branch': model['branch'], 'incident_keV': incident_keV,
         'line_mass': line_mass, 'seed': seed, 'declared_samples': count}, 'proposal_sha256': 'a'*64}
@@ -139,6 +140,42 @@ class HistoryPreparationTests(unittest.TestCase):
         self.assertEqual(prepare.flat_bindings({'a': first}, [first, second]), [first, second])
         with self.assertRaisesRegex(prepare.W.ControlError, 'conflicting sealed hashes'):
             prepare.flat_bindings(first, {**first, 'sha256': 'c'*64})
+
+    def test_absent_new_config_keeps_original_mass_path_and_numerical_results(self):
+        experiment = experiment_fixture()
+        with patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples), \
+                patch.object(prepare.measured_atoms, 'build_distribution', side_effect=AssertionError('New proposal enabled implicitly')):
+            original = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+            experiment['proposal']['atom_proposal'] = 'Original empirical conditional masses; no atom removal or energy retuning'
+            unchanged = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+        self.assertEqual(original, unchanged)
+        self.assertEqual(original[0][0]['atom'], prepare.proposal.select_physical_atom(
+            FakeDensity().conditional_atoms({}, 1173.228, 0.), .1))
+        self.assertAlmostEqual(original[0][0]['log_importance_weight'], math.log(2.)-.7+math.log(.5)+math.log(1./60.))
+
+    def test_explicit_atom_mixture_keeps_physical_target_and_recomputes_known_and_unknown_ratios(self):
+        experiment = experiment_fixture()
+        experiment['proposal']['atom_proposal_config'] = {'kind': prepare.measured_atoms.KIND, 'physical_mass_fraction': .1}
+        with patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples):
+            histories, strata, _ = prepare.build_histories(experiment, fit_fixture(), context_fixture())
+        self.assertEqual(len(histories), 32); self.assertTrue(all(s['proposal_count'] == 8 for s in strata))
+        first = histories[0]; original_mass = first['atom']['conditional_atom_mass']
+        self.assertNotAlmostEqual(first['q_atom_mass'], original_mass)
+        expected = math.log(2.*original_mass)-.7-first['logq_atom']+math.log(.5)+math.log(1./60.)
+        self.assertAlmostEqual(first['log_importance_weight'], expected)
+        self.assertEqual(first['physical_branch_density']['density_per_emitted_photon'], 2.*original_mass)
+        self.assertEqual(first['atom']['atom_proposal_rule'], prepare.measured_atoms.KIND)
+        unknown = histories[2]
+        expected_upper = math.log(5.*unknown['atom']['conditional_atom_mass'])-.7-unknown['logq_atom']+math.log(.5)+math.log(1./60.)
+        self.assertAlmostEqual(unknown['log_unknown_importance_upper_bound_before_draw_average'], expected_upper)
+        self.assertTrue(unknown['physical_unknown'])
+        self.assertFalse(histories[4]['native_requestable'])
+        self.assertIn('helper', first['atom']['atom_proposal_bindings'])
+
+    def test_unrecognized_atom_config_cannot_silently_fall_back_to_original_mass(self):
+        experiment = experiment_fixture(); experiment['proposal']['atom_proposal_config'] = {'kind': 'typo', 'physical_mass_fraction': .1}
+        with self.assertRaisesRegex(prepare.W.ControlError, 'Explicitly declare'):
+            prepare.build_histories(experiment, fit_fixture(), context_fixture())
 
 
 class PlanPreparationTests(unittest.TestCase):

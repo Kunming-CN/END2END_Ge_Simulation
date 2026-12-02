@@ -13,7 +13,7 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 2:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-window-dec02`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-atom-proposal-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
 owner's request. The most recent supervisor is `gegi-latent-resume-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
@@ -24,14 +24,22 @@ and orchestration pass 23 new tests plus six ADC-bin regressions. Native work
 took 45.957 s and scoring 3.355 s, with no new fields or unknown contributions.
 The original 34x29 codes, clocks, flags and producer identities are verified.
 `latent-integral-dec02/COMPLETE.json` binds the results and retained checkpoint.
-The log numerator is -2093.56970274232 at the unchanged measured-only source
-point, but effective sample size is about one in each stratum and relative
-Monte Carlo standard error is about 100%. Next improve the measured-only
-importance proposal from this concrete concentration result, retaining the
-prefix and exact target/proposal weights. Do not relabel the quiet-start
+The original log numerator is -2093.56970274232 at the unchanged measured-only
+source point, with ESS about one and relative Monte Carlo standard error about
+100%. A complete-atom proposal guided by conditional measured energy is now
+implemented with 17 passing relevant tests. Its independently declared 32-row
+prefix has 22 qualified native groups, ten physical zeros and no unknowns;
+log numerator -2085.5056797768707, dominant-stratum ESS 1.720877 and relative
+Monte Carlo standard error 72.2%. Keep both prefixes. Only two dominant escape
+draws have nonzero physical weight. Next improve coverage of the two site-order
+proposal components with correct stratified weights/variance and measure
+independent stability before any source search. Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-The retained-ADC native validation is published at source `be9c51f` / main
-`0344f4b` (PR #8). The five-second archive is the development baseline; new
+PR #9 through #16 are now merged into main `415df15`; the owner authorizes
+automatic merging of future verified milestones, including administrator merge
+when required reviews would block them, with branch protection settings retained.
+The retained-ADC native validation was source `be9c51f` (PR #8).
+The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
 
 | Delivery | Implementation and acceptance |

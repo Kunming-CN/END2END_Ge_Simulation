@@ -1,5 +1,17 @@
 # Project working rules
 
+## Owner update — 2026-12-02 automatic merge after validation
+
+The owner explicitly requests immediate merging of the completed development
+stack into main and automatic merging of future completed project changes.
+After the relevant checks, diff inspection and current handoff update, commit,
+push and merge the verified milestone without requesting routine confirmation.
+The owner explicitly authorizes administrator merge when the existing required
+review rule would otherwise block these project changes. Keep branch protection
+settings unchanged and match the exact verified head commit. This authorization
+supersedes the previous pending-approval note for PR #9. Continue the existing
+software-only student release and Pages rules after merging. No resets.
+
 ## Owner update — 2026-11-21 signal reconstruction development
 
 Resume the signal -> interaction -> source-position development in

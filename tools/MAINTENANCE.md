@@ -568,6 +568,20 @@ source, not a selected-source likelihood or localization result. The declared
 and no unknown contributions. Its near-one effective sample sizes identify
 proposal improvement as the next step; they do not establish convergence.
 
+`gegi_measured_conditional_atom_proposal` provides an optional proposal for the
+same complete empirical atom table. Declare
+`proposal.atom_proposal_config = {"kind":"measured_conditional_atom_mixture_v1",
+"physical_mass_fraction":0.1}` in a new experiment to enable it. The sealed
+full nine-parameter fit supplies conditional Gaussian energy scores; both
+permutation responsibilities come from the original continuous Student-t
+mixture. These scores guide sampling only. With original masses `p[j]` and
+scores `L[j]`, the proposal is `q[j] = 0.1*p[j] + 0.9*p[j]*L[j]/sum(p*L)`.
+Every original atom index, including repeated energies, is retained. The
+physical target still contains `p[j]`, while the importance weight divides by
+`q[j]`; these factors no longer cancel. Omit the configuration to retain the
+original physical-mass draw and its numerical behavior. Reuse original outputs;
+a changed declaration or producer belongs in a new prepared prefix.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
