@@ -3,13 +3,48 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#20 are merged; the pooled-analysis source `5d3d195` entered main at `c62ddd9`. Implementation
+#21 are merged; the independent-integral handoff entered main at `2b46db7`. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-independent-integral-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-conditional-predictive-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The matched conditional ADC generator is implemented in
+`tools/gegi_conditional_adc_predictive.py`, with eight passing targeted tests.
+It samples the same two-pole posterior as the frozen window likelihood: the
+two pre-bin analog values are uniform inside their original quantization bins,
+their original Gaussian noises determine noiseless pre means, and only future
+samples receive fresh original noise. The unchanged digitizer quantizes all
+samples; the original pre codes are preserved without overwriting generated
+codes. Analytic means and covariance retain shared pole uncertainty, pre/post
+correlation and independent contact streams. No physical producer was modified.
+
+The predeclared actual-window control used 8,192 draws, seed 2026120400, and
+the first qualified escape history (original ordinal 192) from the retained 512
+batch, without likelihood/truth selection. It reused the original 34x29 codes
+and native mean. Generation took 0.2235 s. Maximum mean and second-moment errors
+were 2.677 and 3.024 estimated MC standard errors. A declared single-code marginal
+gave 832/8192=0.1015625 versus independent quadrature 0.10398932466979847; the
+existing likelihood gave 0.10398932466979831. The sample difference was -0.720
+binomial standard errors. All pre codes and original quantizer outputs match.
+The retained generated artifact is 13,222,550 B. Evidence is
+`.local/gegi-reconstruction-v1/conditional-predictive-dec02/COMPLETE.json`, SHA-256
+`84873e7c872a0f523cb949390c900b9253ed9d15d603c897019623277dccfd5d`.
+
+The original candidate also retains a 34x81 ADC context (-620 to 980 ns), its
+acquisition baseline and activity timing. Normal fast/slow readout replays
+exactly, and the 29-frame likelihood window is an exact crop. Next extend the
+conditional response to this full context, making its observed prehistory and
+trigger-alignment conditioning explicit before using the normal selector. The
+full context has 29 strictly pre-signal frames for the current onset support;
+conditioning on them changes the current two-pre-code target and must be recorded
+as a new model contract. Reuse retained native pulses and the saved selector;
+do not silently extrapolate the short window's fast pole backward to fill history.
+The current generator supplies no full-selector normalizer or source localization.
+Student runtime and Pages content are unchanged; no repackaging or site rebuild
+is needed for this research helper. Automatically merge verified milestones.
 
 The independent frozen-proposal repeat is complete: 512 predeclared rows,
 seeds 2026120320--323, with 64 draws per component in each of four strata.
@@ -45,16 +80,9 @@ zero/unknown denominators. Use its original locked scoring environment: an earli
 Windows invocation differed only in ESS by 2 ULP and exact comparison rejected it.
 That error remains preserved; no original result or producer was changed.
 
-Next implement conditional predictive ADC draws from the same two observed
-pre-signal codes and two homogeneous pole states. Check the conditional moments,
-original noise/quantization and retained pre-code identities against the existing
-likelihood, then connect this matching response to the normal selector with its
-required timing/history context. Reuse the completed numerical prefixes; do not
-substitute the quiet-start selector normalizer for the conditional measured window.
-This is the next model/selection integration task, not another automatic increase
-in sample count or a source-position fit. Student runtime and Pages content are
-unchanged; reuse their existing publication checks. Automatically commit, push
-and merge each verified milestone.
+The matched short-window predictive generator is now delivered above. Keep all
+completed numerical prefixes; the quiet-start selector mass remains separate
+from this conditional window and cannot supply its missing selection normalizer.
 
 Fixed allocation to both continuous proposal components is implemented, with
 exact N*alpha/n importance factors and component-based Monte Carlo variance.

@@ -612,6 +612,25 @@ The summary comparison is exact: another numerical environment can differ in
 the final ESS bits, so use the original locked environment rather than editing
 the saved summary. This remains a conditional numerical-precision diagnostic.
 
+`gegi_conditional_adc_predictive` generates the same conditional distribution
+used by `gegi_candidate_adc_window`, without changing the frozen likelihood.
+Call `draw_window(prepared, signal_mean_V, count=N, seed=SEED)` with an existing
+`ConditionalWindow`; it returns all 34 integer codes, analog voltages and the
+two noiseless pre-sample means. For each conditioned bin, draw its latent analog
+value U uniformly inside the bin and its original Gaussian noise E, then use
+Z=U-E as the noiseless pre-sample mean. Future samples use the two-pole basis
+times Z, the signal, and fresh original Gaussian noise. Pre samples keep U and
+are quantized by the same digitizer, with no replacement of generated codes.
+`conditional_moments` gives analog means, the shared within-contact covariance
+and latent pre-mean moments in V and V^2. Contacts are independent; times share
+pole uncertainty. Quantizer-bin variance describes the conditional posterior,
+not an extra noise term added to the original ADC likelihood.
+
+This generator is a window response. The original trigger 4 record also retains
+its wider 34x81 fast/slow context (-620 to 980 ns) and acquisition baseline. The
+34x29 window (-80 to 480 ns) alone does not supply that normal-selector context;
+retain the original time/history boundary when extending the response.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
