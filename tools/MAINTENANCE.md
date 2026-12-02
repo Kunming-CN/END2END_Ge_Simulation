@@ -356,6 +356,14 @@ After freezing the bank and fitter, `gegi_blind_validation.py` provides
 `prepare`, `collect`, `acquire`, `fit` and `score` for a predeclared new set of
 off-grid controls. It binds the exact frozen algorithm and calibration, keeps
 truth separate, and includes unresolved observations in the reported census.
+For a fresh sample, `prepare --output NEW_ROOT --parent CALIBRATION_ROOT
+--positions-json POSITIONS_JSON --noise-seed-base SEED` reads eight declared
+positions, two per supported control cell, and binds their file, estimator and
+training-bank hashes. Keep `NEW_ROOT` under `.local/`; the calibration remains
+read-only in its existing directory. The declaration uses x/y pitch fractions
+and z in millimetres. Run `fit --output NEW_ROOT --calibration-root
+CALIBRATION_ROOT` to fit only the sealed ADC metadata and bank bindings without
+opening the injection plan. Numeric fitting and native refinement are unchanged.
 
 For an actual saved candidate, `gegi_direct_position_calibration.py prepare
 --output ROOT --center CENTER_BANK --cell X:Y` accepts repeated measured strip
@@ -404,6 +412,15 @@ the existing score-only functions. It compares statuses, position errors and
 conditional covariance containment on the same saved inputs. Repeated ADC
 phases and reuse of a previously diagnosed validation set do not constitute
 new independent physical positions or a newly held-out accuracy measurement.
+For a newly declared sample, first check the completed seal, then create the
+baseline acceptance and covariance scores using the existing `score` stage and
+`gegi_blind_uncertainty_score.py --output SAVED_VALIDATION`. Invoke the native
+comparison with `--dataset-origin predeclared_holdout` to verify and record its
+declaration, seeds and frozen estimators/banks. The default `reused_inputs`
+retains the older comparison's meaning. Fresh physical positions still share
+noise phases and site combinations; report the physical-position count separately
+from ADC/site counts. Nominal covariance containment remains a conditional
+diagnostic until its calibration is established.
 
 `gegi_same_event_closure.py --same-event RECEIPT --output RESULT
 --incident-kev ENERGY` scores a completed, identity-bound candidate using the

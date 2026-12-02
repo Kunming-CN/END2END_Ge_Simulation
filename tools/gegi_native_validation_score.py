@@ -1,8 +1,8 @@
-"""Score a sealed direct-native repair on the retained 28-observation ADC set.
+"""Score sealed baseline/direct-native estimates on identical ADC observations.
 
-The original eight physical positions are reused after exposing interpolation
-error. This is a same-input repair comparison, not a new independent holdout or
-calibration of nominal 95% confidence. Truth is read only after check_seal passes.
+Previously inspected inputs and explicitly declared fresh holdouts have distinct
+provenance. Neither establishes calibrated nominal 95% confidence. Truth is read
+only after check_seal passes.
 """
 from __future__ import annotations
 
@@ -105,7 +105,37 @@ def covariance_summary(record):
     return {key: record[key] for key in keys}
 
 
-def run(source, *, fit_name='direct-native-fits', baseline_name='frozen-blind-fits', seal_path=None, output=None):
+def dataset_provenance(source, adc_complete, origin):
+    if origin == 'reused_inputs':
+        return dict(origin=origin, scope='Previously inspected physical positions are reused; this is not a new independent holdout.')
+    W.require(origin == 'predeclared_holdout', 'Declare reused inputs or a predeclared holdout')
+    plan_path = Path(source)/'plan.json'
+    W.require(W.sha(plan_path) == adc_complete.get('generation_plan_sha256'),
+              'Fresh holdout ADCs must bind the predeclared generation plan')
+    plan = W.read(plan_path)
+    specification = plan.get('position_spec_binding')
+    W.require(specification is not None, 'Fresh holdouts require their original position declaration')
+    spec = W.read(bound(specification))
+    W.require(spec.get('kind') == 'gegi_fresh_independent_position_spec_v1' and spec['points'] == plan['points'] and
+              spec['ADC_noise_seed_base'] == plan['noise_seed_base'] and spec['ADC_phases_ns'] == plan['phases_ns'] and
+              spec['ADC_onset_ns'] == plan['onset_ns'], 'Fresh position or noise declarations differ')
+    estimators = ('gegi_blind_position.py', 'gegi_native_forward_refinement.py', 'gegi_native_local_fit.py')
+    for name in estimators:
+        digest = W.sha(W.ROOT/'tools'/name)
+        W.require(plan['internal_estimator_sha256'].get(name) == spec['frozen_source_sha256'].get('tools/'+name) == digest,
+                  'The estimator changed after fresh positions were declared; report reused inputs instead')
+    for ref, digest in spec['frozen_banks'].items():
+        W.require(W.sha(W.ROOT/ref) == digest, 'A frozen training bank changed')
+    return dict(origin=origin, generation_plan_sha256=W.sha(plan_path), position_specification=specification,
+        position_seed=spec['position_seed'], noise_seed_base=plan['noise_seed_base'],
+        declared_optimizer_settings=spec['native_local_config'],
+        frozen_estimator_sha256=plan['internal_estimator_sha256'], frozen_training_banks=spec['frozen_banks'],
+        scope='Predeclared fresh physical positions with unchanged estimators and training banks. Baseline/direct '
+              'estimates use the same new ADCs; repeated phases and combinations are not independent physical positions.')
+
+
+def run(source, *, fit_name='direct-native-fits', baseline_name='frozen-blind-fits', seal_path=None, output=None,
+        dataset_origin='reused_inputs'):
     ready = check_seal(source, fit_name, baseline_name, seal_path)
     source = ready['source']
     output = Path(output) if output else source/(fit_name+'-score.json')
@@ -118,6 +148,7 @@ def run(source, *, fit_name='direct-native-fits', baseline_name='frozen-blind-fi
     truth_sha = W.sha(source/'truth-score-only.json')
     adc_complete = W.read(source/'adc-complete.json')
     W.require(truth_sha == adc_complete['artifacts']['truth-score-only.json'], 'The original scoring truth changed')
+    provenance = dataset_provenance(source, adc_complete, dataset_origin)
     old_acceptance_path = source/(baseline_name+'-acceptance.json')
     old_uncertainty_path = source/(baseline_name+'-uncertainty-score.json')
     old_acceptance, old_uncertainty = map(W.read, (old_acceptance_path, old_uncertainty_path))
@@ -153,6 +184,7 @@ def run(source, *, fit_name='direct-native-fits', baseline_name='frozen-blind-fi
     mode_optimization = Counter(row.get('optimization_status', 'not_reported') for row in ready['mode_rows'])
     mode_stops = Counter(row.get('stop_reason', 'not_reported') for row in ready['mode_rows'])
     result = dict(kind='gegi_same_adc_direct_native_repair_score_v1',
+        dataset_provenance=provenance,
         requested_observations=len(ready['expected_ids']), processed_initial_modes=len(ready['expected_modes']),
         unavailable_initial_modes=ready['seal']['unavailable_mode_count'],
         independent_physical_positions=acceptance['independent_native_positions'],
@@ -175,8 +207,7 @@ def run(source, *, fit_name='direct-native-fits', baseline_name='frozen-blind-fi
             new_acceptance=W.sha(acceptance_path), new_uncertainty=W.sha(uncertainty_path)),
         source_sha256={Path(path).name: W.sha(path) for path in (__file__, B.__file__, U.__file__)},
         uncertainty_qualification='unqualified_position_uncertainty',
-        scope='Same retained eight physical positions and 28 conditional ADC observations after an interpolation defect '
-              'was exposed. This compares a concrete repair on reused inputs, not a new independent holdout. All original '
+        scope=provenance['scope']+' This compares baseline and direct-native estimates on identical ADCs. All original '
               'IDs, unknown/ambiguous states and initial local modes are retained. Existing frozen scorers match sites '
               'after fitting; truth never selects modes or source locations. Nominal covariance containment is conditional, '
               'not calibrated 95% confidence, independent-binomial coverage or experimental resolution.')
@@ -192,8 +223,10 @@ def main():
     parser.add_argument('--baseline-name', default='frozen-blind-fits')
     parser.add_argument('--seal', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--dataset-origin', choices=('reused_inputs', 'predeclared_holdout'), default='reused_inputs')
     args = parser.parse_args()
-    result = run(args.source, fit_name=args.fit_name, baseline_name=args.baseline_name, seal_path=args.seal, output=args.output)
+    result = run(args.source, fit_name=args.fit_name, baseline_name=args.baseline_name, seal_path=args.seal,
+                 output=args.output, dataset_origin=args.dataset_origin)
     print(json.dumps({key: result[key] for key in ('requested_observations', 'processed_initial_modes',
         'original_status_counts', 'current_status_counts', 'current_error_summary', 'current_conditional_covariance')}, allow_nan=False))
 

@@ -10,6 +10,37 @@ import gegi_native_validation_score as score
 
 
 class NativeValidationScoreTests(unittest.TestCase):
+    def test_fresh_label_binds_declared_positions_and_unchanged_estimator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'tools').mkdir()
+            hashes = {}
+            for name in ('gegi_blind_position.py', 'gegi_native_forward_refinement.py', 'gegi_native_local_fit.py'):
+                path = root/'tools'/name
+                path.write_text('# frozen estimator\n', encoding='utf-8')
+                hashes[name] = score.W.sha(path)
+            bank = root/'bank.npz'
+            bank.write_bytes(b'frozen training data')
+            spec = dict(kind='gegi_fresh_independent_position_spec_v1', points=[dict(cell=[3, 29], coordinates=[.1, .2, .3])],
+                position_seed=123, ADC_noise_seed_base=456, ADC_phases_ns=[3.7, 11.9], ADC_onset_ns=173.7,
+                native_local_config={'max_steps': 3}, frozen_source_sha256={'tools/'+k: v for k, v in hashes.items()},
+                frozen_banks={'bank.npz': score.W.sha(bank)})
+            score.W.write(root/'positions.json', spec)
+            plan = dict(points=spec['points'], noise_seed_base=456, phases_ns=spec['ADC_phases_ns'], onset_ns=173.7,
+                position_spec_binding=dict(ref='positions.json', sha256=score.W.sha(root/'positions.json')),
+                internal_estimator_sha256=hashes)
+            score.W.write(root/'plan.json', plan)
+            receipt = dict(generation_plan_sha256=score.W.sha(root/'plan.json'))
+            with patch.object(score.W, 'ROOT', root):
+                actual = score.dataset_provenance(root, receipt, 'predeclared_holdout')
+                self.assertEqual(actual['position_seed'], 123)
+                self.assertEqual(actual['origin'], 'predeclared_holdout')
+                self.assertFalse((root/'truth-score-only.json').exists())
+                (root/'tools'/'gegi_native_local_fit.py').write_text('# changed estimator\n', encoding='utf-8')
+                with self.assertRaises(score.W.ControlError):
+                    score.dataset_provenance(root, receipt, 'predeclared_holdout')
+                self.assertEqual(score.dataset_provenance(root, {}, 'reused_inputs')['origin'], 'reused_inputs')
+
     def test_only_complete_identity_bound_mode_census_can_reach_scoring(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
