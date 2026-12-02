@@ -13,10 +13,10 @@ The student workflow runs from detector and source selection through transport, 
 ## Delivery order
 
 **Active reconstruction development, December 1:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-same-event-dec01`.
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-saved-source-profile-dec01`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The current supervisor owns `gegi-blind-source-dec01-root`;
-scheduled activations reuse its running work rather than starting competitors.
+owner's request. The most recent supervisor is `gegi-blind-source-dec01-root`;
+scheduled activations inspect ownership and reuse any running work.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
@@ -105,6 +105,27 @@ keeping the actual partial-absorption hypothesis, unknown mode mass and the
 distinction between photon vertices and charge-centroid estimates. Do not demand
 universal shared-strip recovery before testing that usable path. Only one native
 worker may run at a time; this handoff does not launch a new acquisition or grid.
+
+The saved point-mode adapter is implemented with four targeted tests passing;
+its actual saved-input profile completed in 45.749 s at 166.5 MB peak Python RSS.
+It uses the original plan's four declared radial shells
+and 96 directions each, the conditional fixed cobalt two-line mixture, matched
+canonical passive transmission and declared Gaussian energy selection. Full
+ADC selection is not yet propagated. Farther valid
+shells at 158.740105/1259.921050 mm lose only 0.283754/0.684608 in log score;
+the 10000 mm shell is outside the canonical world. A selected interior radius
+is not identified distance. Preserve the point-mode result and its 75.240879-degree
+post-fit direction error. The matching 12-node conditional joint-position
+sensitivity is now complete in 227.8 s: 24 qualified curves, 168.9 MB peak RSS,
+same 207/384 finite grid positions and the same best grid index. At that fixed
+grid point the log-score change is +0.008349892. Continuous selected coordinates
+move 17.367612 mm and farther profiles stay broad; the 67.254066-degree post-fit
+direction error is not successful localization or uncertainty calibration.
+Both runs are retained. Continue with matched ADC selection and multi-event
+Cs/Co modeling on a supported subset before source-location UI promotion.
+Source `ede1bef`
+and its verified student ZIP are prepared in PR #9; automatic approval review
+requires the owner's explicit administrator-merge authorization, now pending.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or
