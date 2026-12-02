@@ -12,10 +12,10 @@ The student workflow runs from detector and source selection through transport, 
 
 ## Delivery order
 
-**Active reconstruction development, December 1:** the owner has resumed work
-with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-adc-selection-dec02`.
+**Active reconstruction development, December 2:** the owner has resumed work
+with GPT-6.1 Sol Ultra implementation agents on `codex/gegi-fresh-holdout-dec02`.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-adc-selection-dec02-root`;
+owner's request. The most recent supervisor is `gegi-fresh-holdout-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The retained-ADC native validation is published at source `be9c51f` / main
 `0344f4b` (PR #8). The five-second archive is the development baseline; new
@@ -25,10 +25,10 @@ independent inputs establish generalization after selection/model choices settle
 |---|---|
 | 1. Edge-peak attribution | Delivered. Reuse the three-window contributions and exact dominant histories to choose physical hypotheses; do not repeat event archaeology as a delivery prerequisite. |
 | 2. Native response repair | Cause-specific repairs and the 1,971-group reconciliation are delivered. Corrected boundary/64-bit drift and configurable support now reach normal acquisition and Control, with strict matching calibration. A fresh 100-parent normal-entry run is complete; its one unavailable native group is retained. |
-| 3. Internal positions | All 216 corrected centers and six control/two candidate direct lattices are delivered. The real trigger-4 native correction reaches 0.9875 noise RMS. All 28 retained validation ADCs and 33 modes are now processed: 26 fitted, two ambiguous; all-site RMS improves 0.299383 to 0.180683 mm. Conditional joint-position containment is 22/26, with the original 0/10 failure preserved. Shared-strip error and uncalibrated covariance remain explicit; this reused dataset is not a fresh holdout. |
+| 3. Internal positions | All 216 corrected centers and six control/two candidate direct lattices are delivered. The real trigger-4 native correction reaches 0.9875 noise RMS. The retained 28-ADC/33-mode repair is complete and preserved. A separate fresh eight-position sample now completes all 28 new ADCs/modes with frozen estimators: all-site RMS 0.159591 to 0.125035 mm, shared-X RMS 0.278715 mm and conditional joint containment 23/28. Waveform compatibility is 28/28; only 14 optimizer stops meet a tolerance. Covariance remains uncalibrated. |
 | 4. Fixed-plane closure | Actual trigger 4 is traced to one Co-60 gamma and two Compton partitions. Four fixed position/energy substitutions and both photon orders are complete. Forward-order angular residual changes from the 1.014387-degree truth-partition baseline to 1.521801 degrees for the fitted inputs; the position contribution dominates. Photon vertices and deposit centroids remain distinct, and exiting gamma kinetic energy is unobserved. |
 | 5. Candidate 3D localization | Canonical external-source domain, matching unscattered Al/air transmission and declared Gaussian energy selection now work in numerator and normalizer. Positive joint-position cubature runs on a compatible ADC control while retaining unknown mass. Same-ID Cs/Co profiles remain domain/radius limited. Calibrated interaction uncertainty, full ADC selection and cobalt cascade/overlap treatment remain before promoting source localization to Control. |
-| 6. Independent statistics | Freeze algorithm/selection, then use retained held-out controls and targeted independent full-chain positions/seeds. Measure distance/direction/strength/depth behavior and failure/unknown rates; larger production still requires the owner's launch decision. |
+| 6. Independent statistics | Frozen-estimator internal-position holdout is complete at eight fresh physical positions; its 28 ADCs are correlated controls. Source-model/selection freeze and independent full-chain source-position tests remain. Measure distance/direction/strength/depth behavior and failure/unknown rates; larger production still requires the owner's launch decision. |
 
 The implementation uses the existing software and saved inputs; no new frontend,
 review rounds or full acquisition restart. Each integrated result advances the
@@ -137,6 +137,20 @@ two native positions and quiet starts; they do not establish general source
 efficiency or a multi-event background response. Use this measurement interface
 to define an explicit supported selection response in numerator and denominator,
 including the actual ambiguity rule, before replacing the Gaussian-only example.
+
+The separate December 2 internal-position holdout is now complete, without
+retuning the estimator or expanding the bank. Seed 2026120208 declares eight
+fresh positions before acquisition and preserves all first draws. All 28 ADCs
+and their 28 actual initial modes are sealed before scoring. Direct refinement
+uses 1,074 qualified native queries; its response is compatible for all 28,
+while numerical stops remain 14 by tolerance, nine without improvement and five
+at three steps. Single/ordinary/shared-X/shared-Y RMS is
+0.008639/0.005774/0.278715/0.017423 mm; the maximum error is 0.738435 mm.
+Conditional joint/site containment is 23/28 and 33/40. The shared-X tail and
+uncalibrated covariance stay explicit in downstream position response. Repeated
+phases/combinations share eight physical positions and cannot supply independent
+binomial coverage. Reuse this completed test; the next source-selection work
+must not convert it into source-localization or hardware-efficiency validation.
 
 Owner refinement: prioritize complete usable paths, concrete program/algorithm
 defects and usable events excluded by an unsupported interface. Some noisy or

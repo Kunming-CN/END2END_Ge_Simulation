@@ -2,14 +2,24 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-selection-dec02`,
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-fresh-holdout-dec02`,
 based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-adc-selection-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-fresh-holdout-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
-No native worker remains running. Inspect actual processes, Git and local state before
-resuming. No reset or new environment has been used.
+Inspect actual processes, Git and local state before resuming. No reset or new
+environment has been used.
+
+The fresh eight-position acceptance is complete under
+`.local/gegi-reconstruction-v1/fresh-holdout-dec02/`, implemented by
+`blind_positions` (GPT-6.1 Sol Ultra). Its estimator, three-step native refinement,
+mode handling and ADC combination design stay frozen at source `21a83ba`.
+All native workers exited and all 28 new ADC fits were sealed before truth
+scoring. The result tests internal positions conditionally; full source selection
+and source confidence remain unfinished. Reuse these results rather than
+restarting the controls or tuning against their truth. Next integrate the measured
+ADC candidate policy into an explicitly supported source-response subset.
 
 The conditional ADC-selection adapter and its 13 targeted tests are complete,
 implemented by `saved_blind_fit` (GPT-6.1 Sol Ultra). It reuses normal
@@ -31,7 +41,7 @@ retain those outcomes. Input hashes stay unchanged. Each 32-trial CLI took about
 not source/hardware efficiency or a source normalizer. The completed bridge and
 the near-threshold ambiguity are the next inputs for a declared supported
 measurement-selection response; do not substitute a simple two-energy cut for
-the existing selector. No implementation agent or scientific process remains active.
+the existing selector. Those selection measurements are complete.
 
 Source `ede1bef` is pushed in PR #9. Its committed student ZIP is verified
 (1,460,005 B; SHA-256 `e7f85c0d5637af49b9a0db964afc0d75ca7930fac60ae0f346fcb1e7b893325d`).
@@ -54,7 +64,7 @@ using source SHA-256
 Its separate output is `saved-blind-fit-dec01/candidate-source-profile-conditional-marginal`.
 Seven root-observed adapter tests pass. This uses existing fitted covariance,
 fixed energies/onset and the same grid; no transport/native solve was launched.
-Both source-profile processes exited normally. No implementation agent remains active.
+Both source-profile processes exited normally.
 Root's 30 integrated clock/closure/streaming/package checks pass, plus five
 Windows clock checks. The actual desktop Control opens with all 11 required
 prerequisites ready; ordinary and GeGI Start controls are enabled. The retained
@@ -99,6 +109,31 @@ Eligibility denominators differ. This reuses eight previously diagnosed physical
 positions; it is not a fresh holdout or calibrated confidence coverage.
 Root's 14 targeted checks pass. These research CLI changes did not change the
 student package or Pages.
+
+The December 2 fresh holdout independently draws eight positions across the
+same supported four cells (PCG64 seed 2026120208, noise seed base 202612028000).
+All first draws are retained, including depths near both domain edges. Existing
+fields, training banks and numeric estimators are unchanged. Explicit input
+options bind the declaration and let fitting use ADC metadata without opening
+the injected-position plan. Four entry tests and two scorer tests pass.
+All eight native injections and 28 new ADC observations complete. The baseline
+has 12 compatible fits and 16 incompatible; all 28 actual initial modes are
+processed, using 1,074 qualified native queries in 132.687 s (3.449 GB peak native
+RSS). Direct response compatibility reaches 28/28, with optimizer stops kept
+separate: 14 tolerance stops, nine without further decrease and five at three
+steps. No transport, field solve or new calibration grid was run.
+
+After sealing, same-40-site RMS changes 0.159591 to 0.125035 mm. Current
+single/ordinary/shared-X/shared-Y RMS is 0.008639/0.005774/0.278715/0.017423 mm;
+the shared-X tail remains material. Radial median/90th/95th/maximum errors are
+0.006116/0.015640/0.053765/0.738435 mm. Conditional nominal 95% joint-position
+containment is 23/28 and site containment 33/40, versus the baseline's 0/12 and
+0/15 with different eligibility denominators. Eight physical positions share
+phases/combinations; these counts do not establish calibrated 95% coverage or
+source confidence. Score SHA-256:
+`8f68879cb4b91a127de2775740a29752a733f78bc6f0922c3de6ee708a3e6034`.
+Only declaration/entry/provenance code changed; numeric scoring is unchanged.
+The student runtime and Pages are unaffected by this research CLI milestone.
 
 ## Actual same-event closure and clock repair
 
