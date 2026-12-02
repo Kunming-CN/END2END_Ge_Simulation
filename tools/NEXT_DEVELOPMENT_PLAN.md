@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-independent-integral-dec02-root`;
+owner's request. The most recent supervisor is `gegi-conditional-predictive-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -56,15 +56,23 @@ independent-event source validation is inferred. New512 versus old192 differs
 by 0.4023 combined estimated Monte Carlo standard errors. The frozen software's tests
 are reused; actual identities, clocks, response hashes and component arithmetic
 are verified in `independent-integral-dec02/COMPLETE.json`.
-Next build conditional predictive ADC draws from the same two observed pre-signal
-codes and two pole states, checking moments and exact noise/quantization against
-the current window likelihood. Then connect the matching conditional response to
-the existing normal selector, explicitly retaining the required timing/history
-context. Reuse all completed prefixes rather than automatically increasing sample
-count. This advances the model/selection interface before source optimization.
+Matched conditional predictive generation now passes eight targeted tests and
+an 8,192-draw actual-window control with the original pre codes and saved native
+mean. Conditional means/covariance, all 34 contact streams and original quantizer
+match; the declared one-code frequency differs from independent quadrature by
+-0.720 binomial standard errors, while the existing likelihood and quadrature
+agree within 2e-16. Evidence is `conditional-predictive-dec02/COMPLETE.json`.
+The original full 34x81 context (-620 to 980 ns) and acquisition baseline replay
+the exact fast/slow readout; the 34x29 likelihood window is an exact crop. Next
+extend conditional generation and likelihood to that complete context. Its 29
+strictly pre-signal frames supply additional conditioning, so record this as a
+new measurement contract and keep prior two-pre-code results distinct. Preserve
+trigger alignment and observed history when reconnecting the normal selector;
+do not infer the earlier context by backward fast-pole extrapolation. Reuse
+retained native pulses and completed prefixes before source optimization.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #20 are now merged into main `c62ddd9`; the owner authorizes
+PR #9 through #21 are now merged into main `2b46db7`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
