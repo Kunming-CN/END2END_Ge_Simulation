@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-variance-scaling-dec02-root`;
+owner's request. The most recent supervisor is `gegi-independent-integral-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -45,14 +45,26 @@ relative error. Direct pooling of the old 64 draws yields 38.7% (the preceding
 41.4% was the estimated error of the average of two batch estimates). Root
 independently verifies both mean and within-component sample variance. The
 receipt is `variance-scaling-dec02/COMPLETE.json`; all original prefixes remain.
-Next use a predeclared independent numerical batch with this frozen model and
-proposal to measure stability and contribution concentration before source
-search or further proposal changes. Reuse the completed prefixes and measured
-resources. This is integration stability at one observed ADC/source, not
-independent-event source validation or demonstrated convergence.
+The independent 512-row frozen-model repeat now completes: 384 native groups
+qualify, 128 physical zeros and no unknowns remain, and the log numerator is
+-2082.081917732584 with 21.5% relative Monte Carlo standard error. Its dominant
+escape stratum has ESS 16.363 and a 19.8% largest contribution. Pooling all 704
+original draws gives -2082.1144941988473 and 17.0% relative error. Native work
+took 69.995 s and scoring 98.833 s. Precision improved less than the simple
+inverse-square-root projections (14.2% new / 11.7% pooled); no convergence or
+independent-event source validation is inferred. New512 versus old192 differs
+by 0.4023 combined estimated Monte Carlo standard errors. The frozen software's tests
+are reused; actual identities, clocks, response hashes and component arithmetic
+are verified in `independent-integral-dec02/COMPLETE.json`.
+Next build conditional predictive ADC draws from the same two observed pre-signal
+codes and two pole states, checking moments and exact noise/quantization against
+the current window likelihood. Then connect the matching conditional response to
+the existing normal selector, explicitly retaining the required timing/history
+context. Reuse all completed prefixes rather than automatically increasing sample
+count. This advances the model/selection interface before source optimization.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #19 are now merged into main `f4c35bf`; the owner authorizes
+PR #9 through #20 are now merged into main `c62ddd9`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
