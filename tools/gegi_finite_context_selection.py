@@ -22,6 +22,7 @@ import scenario_workflow as W
 
 KIND = 'gegi_finite_context_anchor_selection_mass_v1'
 CONTROL_KIND = 'gegi_single_history_finite_context_selection_control_v1'
+PROOF_KIND = 'gegi_finite_context_native_proof_v1'
 SCOPE = ('Replacement aggregate of one original physical prefix using independently saved finite-window '
          'controls at the identical original anchor and all-pre-code target. Original weights, allocations, '
          'physical N and global native flags remain unchanged. K/M and U/M are finite Monte Carlo frequencies; '
@@ -36,6 +37,10 @@ def _object_sha(value):
 
 def _array_sha(value, dtype):
     return bridge.storage.sha(np.asarray(value, dtype=dtype, order='C').tobytes())
+
+
+def _support_fields(proof):
+    return {name: value for name, value in proof.items() if name != 'signal_mean_sha256'}
 
 
 def finite_response_row(base_row, history, raw_native, proof, *, draws_per_history,
@@ -125,6 +130,8 @@ def _contains_bindings(declaration, paths):
 
 def _checked_proof(declaration, prefix, full_output, history, raw_native, observed, times):
     """Authenticate the saved proof chain and mean; do not repeat its physics."""
+    if 'finite_proof' in declaration:
+        return _checked_generated_proof(declaration, prefix, full_output, history, raw_native, observed, times)
     receipts = [item for item in declaration['input_bindings'] if
                 Path(item['ref']).name == 'finite-context-support-corrected.json']
     W.require(len(receipts) == 1, 'Bind one corrected finite-window support receipt.')
@@ -164,6 +171,126 @@ def _checked_proof(declaration, prefix, full_output, history, raw_native, observ
     return receipts[0]
 
 
+def _checked_generated_proof(declaration, prefix, full_output, history, raw_native, observed, times):
+    receipt = W.read(bridge.selection._bound(declaration['finite_proof']))
+    full._check_bindings(receipt['input_bindings'], receipt['source_sha256'])
+    paths = [prefix/name for name in ('plan.json', 'native-complete.json', 'native-request.json',
+                                     'native-ready.json', 'native.sqlite')]
+    paths += [full_output/'prepared.json', full_output/'observed-context.npz']
+    _contains_bindings(receipt, paths)
+    _contains_bindings(declaration, paths+[bridge.selection._bound(declaration['finite_proof']),
+                                         bridge.selection._bound(declaration['signal_mean'])])
+    proof = declaration['window_proof']
+    if receipt.get('extended_native') is not None:
+        extension = receipt['extended_native']
+        directory = bridge.selection._bound(extension['complete']).parent
+        _, done, bindings = _checked_extended_native(directory, prefix, full_output, history, raw_native)
+        W.require(extension == bindings and _support_fields(proof) == _support_fields(done['control_finite_proof']) and
+                  receipt['original_extension_signal_mean_sha256'] == done['control_finite_proof']['signal_mean_sha256'] and
+                  declaration.get('extended_native_ref') == directory.relative_to(W.ROOT).as_posix(),
+                  'Finite proof changed its separately retained extended-native control.')
+        _contains_bindings(receipt, [bridge.selection._bound(bindings[key]) for key in
+                                    ('complete', 'plan', 'request', 'ready', 'store', 'input_group', 'mean')])
+    W.require(receipt['kind'] == PROOF_KIND and receipt['ordinal'] == history['ordinal'] and
+              receipt['history_id'] == history['history_id'] and
+              receipt['original_physical_history_sha256'] == _object_sha(history) and
+              receipt['raw_native_record'] == raw_native and receipt['original_native_qualified'] is False and
+              receipt['native_input_sha256'] == raw_native['input_sha256'] ==
+              _object_sha(bridge.injection_group(history, history['ordinal'])) and
+              receipt['source_sha256'] == declaration['source_sha256'] and
+              receipt['helper'] == bridge.binding(W.ROOT/'tools/gegi_native_finite_context.py') and
+              receipt['source_sha256'].get(receipt['helper']['ref']) == receipt['helper']['sha256'] and
+              receipt['source_sha256'].get('tools/gegi_finite_context_control.py') ==
+              W.sha(W.ROOT/'tools/gegi_finite_context_control.py') and
+              receipt['window_proof'] == proof and receipt['onset_ns'] == history['onset_ns'] and
+              receipt['sample_time_from_trigger_ns'] == times.tolist() and
+              all(isinstance(receipt['runtime'].get(name), str) and receipt['runtime'][name] for name in ('python', 'numpy')) and
+              receipt['signal_mean'] == declaration['signal_mean'],
+              'Finite proof changed its original native input, history, source, mean or measurement identity.')
+    full._check_bindings([], proof['exporter_sha256'])
+    request = W.read(prefix/'native-request.json')
+    W.require(all(request['source_sha256'].get(ref) == digest for ref, digest in proof['exporter_sha256'].items()),
+              'Finite proof changed its pinned native exporter request.')
+    with np.load(bridge.selection._bound(receipt['signal_mean']), allow_pickle=False) as saved:
+        mean = saved['signal_mean_V']
+        W.require(np.array_equal(saved['sample_time_from_trigger_ns'], times) and
+                  np.array_equal(saved['relative_times_ns'], times-history['onset_ns']) and
+                  mean.shape == observed.shape and np.isfinite(mean).all() and
+                  np.all(mean[:, declaration['measurement_contract']['pre_signal_indices']] == 0.) and
+                  _array_sha(mean, '<f8') == proof['signal_mean_sha256'] == declaration['mean_sha256'],
+                  'Finite response mean changed its time alignment, pre-signal zeros or values.')
+    W.require(proof['shape'] == list(observed.shape) and proof['finite_window_qualified'] is True and
+              proof['terminal_contacts_complete'] is False and proof['native_global_qualification_changed'] is False and
+              proof['raw_native_status'] == raw_native.get('native_status', raw_native['status']) and
+              proof['required_native_time_ns'] == float(max(times-history['onset_ns'])) and
+              proof['required_right_knot_ns'] <= proof['conservative_real_support_end_ns'],
+              'Saved finite qualification does not cover this original measurement window.')
+    return declaration['finite_proof']
+
+
+def _checked_extended_native(directory, prefix, full_output, history, raw_native):
+    """Authenticate the one-history drift-cap extension, without native replay."""
+    directory = Path(directory).resolve()
+    W.require(directory.is_relative_to(W.ROOT/'.local'), 'Keep the separate extended-native control project-local.')
+    done = W.read(directory/'COMPLETE.json'); plan = W.read(directory/'plan.json')
+    full._check_bindings(done['input_bindings'], {plan['producer']['ref']: plan['producer']['sha256']})
+    _contains_bindings(done, [prefix/name for name in ('plan.json', 'native-request.json', 'native-ready.json',
+                                                    'native-complete.json', 'native.sqlite')]+[full_output/'observed-context.npz'])
+    W.require(done['kind'] == 'gegi_single_history_extended_native_control_v1' and done['status'] == 'completed_control' and
+              plan['kind'] == 'gegi_single_history_extended_native_control_plan_v1' and
+              done['declaration'] == bridge.binding(directory/'plan.json') and
+              done['input_bindings'] == plan['input_bindings'] and plan['original_physical_history'] == history and
+              done['ordinal'] == plan['ordinal'] == history['ordinal'] and
+              done['history_id'] == plan['history_id'] == history['history_id'] and
+              done['input_sha256'] == plan['input_sha256'] == raw_native['input_sha256'] and
+              W.read(directory/'input-group.json') == bridge.injection_group(history, history['ordinal']) and
+              done['original_native_qualified'] is False and done['original_bindings_unchanged'] is True and
+              done['accepted_for_finite_use'] is True and done['common_prefix_equal'] is True and
+              done['native_groups'] == plan['native_groups'] == 1 and plan['new_physical_histories'] == 0 and
+              done['new_field_solve'] is False and done['new_transport_calls'] == 0 and
+              done['original_native_status'] == done['control_native_status'] == 'step_limit',
+              'Extended native control changed its original history, inputs or separate single-response scope.')
+    for key, filename in (('native_request', 'native-request.json'), ('native_ready', 'native-ready.json'), ('native_store', 'native.sqlite')):
+        W.require(done[key] == bridge.binding(directory/filename), 'Extended native artifact binding changed: '+key)
+    original_request = W.read(prefix/'native-request.json'); request = W.read(directory/'native-request.json')
+    expected = deepcopy(original_request); original_cap = original_request['numerics']['drift_cap_ns']
+    control_cap = request['numerics']['drift_cap_ns']; expected['numerics']['drift_cap_ns'] = control_cap
+    W.require(type(control_cap) in (int, float) and math.isfinite(control_cap) and control_cap > original_cap and request == expected and
+              done['only_request_change'] == plan['only_request_change'] ==
+              {'numerics.drift_cap_ns': {'original': original_cap, 'control': control_cap}},
+              'Only an explicitly increased drift cap may differ in the extended native request.')
+    original_ready = W.read(prefix/'native-ready.json'); ready = W.read(directory/'native-ready.json')
+    original_fields = {key: value for key, value in original_ready['fields'].items() if key != 'load_or_solve_seconds'}
+    fields = {key: value for key, value in ready['fields'].items() if key != 'load_or_solve_seconds'}
+    W.require(ready['new_field_solve'] is False and ready['request_sha256'] == W.sha(directory/'native-request.json') and
+              fields == original_fields and fields['solve_seconds'] == 0. and
+              all(ready[key] == original_ready[key] for key in ('channels', 'field_cache_sha256',
+                  'model_sha256', 'profile_sha256', 'source_code_sha256', 'source_sha256')) and
+              done['common_prefix_end_ns'] == plan['common_prefix_end_ns'] ==
+              done['original_finite_proof']['conservative_real_support_end_ns'],
+              'Extended native fields, exporter, channels or original proven prefix changed.')
+    records = done['common_prefix_channels']
+    W.require([row['contact_id'] for row in records] == list(bridge.digital.CONTACT_IDS) and
+              all(row['time_bytes_equal'] is True and row['charge_bytes_equal'] is True and
+                  row['max_abs_charge_difference_keV'] == 0. and row['samples'] > 1 for row in records),
+              'Keep all34 independently compared exact common native prefixes.')
+    with np.load(full_output/'observed-context.npz', allow_pickle=False) as observed:
+        times = observed['times_ns'].copy()
+    with np.load(directory/'finite-mean.npz', allow_pickle=False) as saved:
+        W.require(np.array_equal(saved['sample_time_from_trigger_ns'], times) and
+                  np.array_equal(saved['relative_times_ns'], times-history['onset_ns']) and
+                  list(saved['signal_mean_V'].shape) == done['control_finite_proof']['shape'] and
+                  np.isfinite(saved['signal_mean_V']).all() and
+                  _array_sha(saved['signal_mean_V'], '<f8') == done['control_finite_proof']['signal_mean_sha256'],
+                  'Original extended-native mean changed its separately recorded hash or time alignment.')
+    bindings = {'complete': bridge.binding(directory/'COMPLETE.json'), 'plan': done['declaration'],
+        'request': done['native_request'], 'ready': done['native_ready'], 'store': done['native_store'],
+        'mean': bridge.binding(directory/'finite-mean.npz'),
+        'input_group': bridge.binding(directory/'input-group.json'), 'common_prefix_end_ns': done['common_prefix_end_ns'],
+        'common_prefix_channels': records}
+    return request, done, bindings
+
+
 def _checked_control(control, base_selection, declaration, full_output, prepared, prefix, plan, native, base_result):
     control = Path(control).resolve(); declared = W.read(control/'control-plan.json'); done = W.read(control/'COMPLETE.json')
     W.require(control.is_relative_to(W.ROOT/'.local'), 'Use a saved project-local finite-window control.')
@@ -195,6 +322,11 @@ def _checked_control(control, base_selection, declaration, full_output, prepared
     W.require(declared['original_native_qualified'] is False and declared['finite_window_qualified'] is True and
               done['original_bindings_unchanged'] is True,
               'Finite qualification must preserve the original false global native flag.')
+    if 'finite_proof' in declared:
+        proof_receipt = W.read(bridge.selection._bound(declared['finite_proof']))
+        W.require(done['mean_runtime'] == proof_receipt['runtime'] and
+                  all(isinstance(done['runtime'].get(name), str) and done['runtime'][name] for name in ('python', 'numpy')),
+                  'New finite control must retain separate mean and noise runtime provenance.')
     with np.load(full_output/'observed-context.npz', allow_pickle=False) as saved:
         observed = saved['codes'].copy(); times = saved['times_ns'].copy()
     proof_binding = _checked_proof(declared, prefix, full_output, history, raw, observed, times)

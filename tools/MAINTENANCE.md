@@ -746,6 +746,23 @@ changes global terminal qualification or the original failed record, and never
 uses the declared readout horizon as solved drift support. Original aggregate
 tools retain their terminal-qualified contract.
 
+`gegi_finite_context_control.py prepare --output NEW_CONTROL --base-selection
+COMPLETED_SELECTION --ordinal ORIGINAL_ORDINAL --noise-seed SEED` authenticates
+one original saved native response, proves its requested time window and saves
+the mean, proof and noise declaration. `run --output NEW_CONTROL` evaluates the
+declared M draws once; completed runs authenticate and reuse saved results.
+Insufficient native support retains an unavailable proof without drawing noise.
+The optional `prepare --extended-native COMPLETED_NATIVE_CONTROL` accepts a
+separately retained single-history extension with only a larger drift cap, the
+same input and fields, and byte-identical signals across the original proven
+prefix on all 34 channels. It does not launch that native control. Measured load
+times remain in the receipts and are separate from field identity. Global native
+qualification remains false for both step-limit responses; the finite response
+has its own qualification. Original and regenerated means retain their own
+exact hashes and runtime versions; support-proof fields must match independently
+of platform-dependent mean bytes. These are research CLI tools, outside the
+student runtime.
+
 `gegi_finite_context_selection.py --output NEW_AGGREGATE --base-selection
 COMPLETED_SELECTION --control SAVED_FINITE_CONTROL` combines a completed base
 with one or more independently saved finite-window controls (repeat `--control`

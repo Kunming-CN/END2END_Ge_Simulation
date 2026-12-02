@@ -184,34 +184,39 @@ new zero selected frequency is not a true-zero probability assertion. Evidence:
 `finite-aggregate-dec02/acceptance.json`. Original outputs and producer hashes
 are unchanged; no native/field/transport rerun or duplicate noise was used.
 
-The independently declared128-row geometry repeat now completes with the exact
-same proposal/target/source, N32 perstratum, physical seeds2026122100..2103 and
-noise M16/base2026122300. It retains70 qualified native responses,56 zeros and
-2 step-limit unknowns;1120 actual draws give159 selected and961 nonselected.
-Native work takes48.621 s using existing fields. No new transport, field solve
-or unchanged test suite is run. Independent input/identity/density/ADC/weight
-checks pass; old32/new128 target signatures match and RNG seeds are unique.
+The independent128-row geometry repeat and its finite-response follow-up are
+complete. Keep the original source/target/all29-pre-code/anchor18598 and N32 per
+four strata. Ordinal98 reuses saved997ns support; one separate ordinal90 control
+extends drift cap1000→1040ns and proves1038ns support with all34 common prefixes
+through998ns byte-identical. Both raw step-limit records remain global-unqualified.
+New seeds2026122498/2490 give32 fixed-anchor False outcomes, retaining their
+nonanchor DSP unknowns. The replacement128 aggregate has1152 actual trials,
+159 selected/993 nonselected, no unknown MC terms, and unchanged known mass
+5.993728134038386e-4/RSE59.9810%. It replaces its base, never pools with it.
+Original32 plus replacement128 retain mass4.814152151354229e-4/RSE59.9423%,
+dominant-two fraction84.8844% and ESS2.71274. No convergence is established.
 
-New log known mass is-7.419626760460294 with59.9810% estimated relative MC error.
-Pooling only these same-proposal160 physical rows gives logmass-7.638780427100174,
-mass4.814152151354229e-4 and59.9423% relative MC error, retaining2 unknown rows.
-The new/old difference is1.64024 estimated combined MC standard errors; two
-1173.228-keV escape histories supply84.8844% of pooled known mass and ESS is2.71274.
-Concentration remains strong; this does not establish convergence. Preserve
-`geometry-repeat-dec02/statistics.json` and its complete original denominators.
+The reusable finite-control producer and adapter pass13 targeted tests plus4
+affected runtime-fix rechecks. Windows/Linux means differ by at most2.08e-17V;
+exact support identity and separate original/regenerated hash/runtime records
+are preserved. Actual32 draws, completed reuse, allN/weights/identities and
+126 untouched rows are independently checked. Evidence is
+`finite-followup-dec02/COMPLETE.json` and `acceptance.json`.
 
-The saved-prefix check identifies a usable finite window for new ordinal98
-(required995.084241 ns, right996 ns, qualified grid997 ns) and missing late support
-for ordinal90 (required1018.616114 ns, qualified grid998 ns). Neither baseline
-unknown row has been replaced yet. Next reuse98's saved prefix through the finite
-control/aggregate path and run one separately recorded extended-support control
-for90's original input, verifying the unchanged common prefix. Do not restart
-the128 histories. Then inspect the dominant escape-weight factors before
-choosing a proposal adjustment or larger physical count. Keep the original704
-numerator and distinct targets; the numerator needs its own explicit matching
-finite-window response update before using a revised normalizer.
-Runtime and Pages are unchanged. PR #9 through #30 are merged into base main
-`981555c`; `geometry-repeat-dec02/delivery.json` records this milestone's publication.
+Weight decomposition cancels atom/1-L-squared/onset/4pi factors exactly. Dominant
+escape/absorption ratios64.0085 and32.2384 mainly reflect the actual intermediate
+energy Compton/photoelectric rate ratios; higher physical weights can have K0/16.
+Next change only escape E2 sampling to the normalized full-support Klein-Nishina
+conditional distribution for the already chosen original energy atom. The35/64
+kinematic zeros motivate this controlled adjustment, not a variance-gain claim.
+Verify independent normalization, kinematic endpoints, angle-energy Jacobian,
+sampled/evaluated q, factor sums, identities, N and unknowns before one separately
+declared small full-chain batch. Keep box-ray/onset/source/target/atom roster and
+anchor unchanged; do not pool the new proposal with old geometry or Student-t.
+The original704 numerator remains separate and needs an explicit matching finite
+response contract before a revised normalizer is used. Runtime and Pages stay
+unchanged. PR9–31 are merged into base main3e44836;
+`finite-followup-dec02/delivery.json` records this milestone's publication.
 Future verified milestones merge automatically, including exact-head
 administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
