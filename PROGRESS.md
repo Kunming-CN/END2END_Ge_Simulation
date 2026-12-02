@@ -3,15 +3,63 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#25 are merged into base main `b972f64`. This milestone adds the validated
-fixed-anchor selection mass; `selection-mass-dec02/delivery.json` records its
+#26 are merged into base main `226eabb`. This milestone reuses the frozen
+fixed-anchor selection tool for stability checks; `selection-stability-dec02/delivery.json` records its
 publication state. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-selection-mass-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-selection-stability-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The fixed-anchor stability check is complete on the other retained 32-, 128-
+and 512-row prefixes, with M=16 independent noise draws per qualified response.
+The tool, original physical/native data and all-pre measurement/anchor contract
+are unchanged. The five selection tests and existing pooling tests are reused;
+no unchanged tests were rerun and no physical/native simulation was launched.
+
+| Retained prefix | Log selection mass | Estimated relative MC standard error | Processing time (s) |
+|---|---:|---:|---:|
+| Independent 32-row B | -55.71669993985557 | 86.4292% | 6.377897034 |
+| 128 rows | -56.25029114334549 | 70.7095% | 15.558035383 |
+| 512 rows | -51.98436401397584 | 34.5276% | 55.613186829 |
+
+The new batches retain 383/1531/6118 anchor-selected trials and 1/5/26
+nonselected trials respectively, with no unknowns. Together with the original
+32-row A result below, all 704 physical rows (528 native responses, 176 zeros)
+retain 8,448 noise trials: 8,413 selected, 35 nonselected, zero unknown anchor
+outcomes. All 35 nonselected trials trigger at 18597 (-20 ns); those nonanchor
+triggers have `unknown:insufficient_adc_context_support` because left-side DSP
+support is missing. Their known start differs from anchor 18598, so S_anchor is
+False. Zero unknown anchor outcomes does not imply complete nonanchor DSP;
+neither quiet padding nor a different anchor is substituted. Root
+independently verifies all 8,064 new groups, readout/card hashes, pre codes,
+seeds, physical weights and pooled component variance; the original 384-trial
+acceptance is reused.
+
+The pooled log selection mass is -52.297264461623335, with estimated relative
+MC standard error 34.4625%. The 512-row estimate exceeds the old 192-row estimate
+by 4.2097587300520445 in log mass (about 67.34 times), or 2.85258 estimated
+combined MC standard errors. This does not establish stability. The retained
+`concentration.json` binds all four results: the 512-row batch supplies 99.4462%
+of pooled estimated mass, the two absorption-line strata supply 99.2727%, and
+the top ten contributions supply 90.0328%. Concentration ESS is 8.25767 and the
+largest contribution is 20.5455%. Weight concentration and cross-batch differences
+are confirmed; a proposal-coverage cause or code defect is not yet established.
+Continuous components 0/1 remain the original site-permutation proposals; the
+atom proposal's separate 0.1/0.9 mixture is unchanged.
+The concentration diagnostic has SHA-256
+`0709b894d730e6b13ae5791104d9090d926ccc402a630e914062a2ef03aa1713`.
+
+Evidence is `selection-stability-dec02/COMPLETE.json`, SHA-256
+`55366afa7b7eaaa47f0bd2894b7f7dff50385d9feb6af545ae862bed1ead9c4f`.
+Next decompose the saved selection target/q weights, focusing on absorption
+and coverage of the observation-guided proposal. Use that evidence to implement
+a proposal suited to the selection denominator and a necessary small validation.
+Do not automatically increase noise draws or repeat the original 704 histories,
+native work or completed numerator. No source likelihood ratio is published.
+Student runtime and Pages remain unchanged.
 
 The fixed-anchor selection-mass tool is implemented in
 `tools/gegi_full_context_selection_mass.py`, with five passing targeted tests.
@@ -42,11 +90,9 @@ and original 29 pre codes, plus every physical weight, allocation and denominato
 The compact receipt is `selection-mass-dec02/COMPLETE.json`, SHA-256
 `7620c82370c3c8286e29812ac10afad884121d25c3766b26842764beb0c7daf3`.
 A history's 0/16 selected draws is an empirical frequency, not a true-zero claim.
-Next reuse the other completed physical prefixes with independent noise seeds
-under this same selection event, checking stability
-and unknown support while retaining the completed numerator. Do not launch new
-native or physical sampling for that continuation. Student runtime and Pages
-remain unchanged.
+The current stability round above reuses the other completed prefixes while
+retaining the completed numerator and this original first-batch result.
+Student runtime and Pages remain unchanged.
 
 The full-context observed-candidate integral is implemented in
 `tools/gegi_full_context_integral.py`, with four passing targeted tests.
