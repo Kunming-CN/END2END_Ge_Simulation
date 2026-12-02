@@ -3,73 +3,86 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#29 are merged into base main `546638b`. This milestone integrates saved finite
-native-window controls into a distinct selection aggregate;
-`finite-aggregate-dec02/delivery.json` records its publication state.
-Implementation agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-finite-aggregate-dec02-root`; inspect `.local/autonomy/state.json` and
-`.local/autonomy/gegi-reconstruction.lock/owner.json` before resuming. The
-`gegi` heartbeat remains ACTIVE every 20 minutes. Completed verified changes
-merge automatically, including exact-head administrator merge when required;
-keep branch protection. No reset, new environment or new native run was used.
+#30 are merged into base main `981555c`. This milestone completes an independent
+128-row repeat of the frozen geometry proposal; `geometry-repeat-dec02/delivery.json`
+records its publication state. The most recent supervisor is
+`gegi-finite-aggregate-dec02-root`, using GPT-6.1 Sol Ultra implementation and
+numerical-work agents. Inspect `.local/autonomy/state.json`, its ownership lock,
+actual processes and Git before resuming. The `gegi` heartbeat remains ACTIVE
+every 20 minutes. Verified milestones merge automatically, including exact-head
+administrator merge when required; keep branch protection. No reset or new
+environment was used.
 
-`gegi_finite_context_selection.py` now combines a completed base selection with
-saved finite-window controls. Six targeted tests pass. It verifies the original
-history, inputs, finite proof/mean, all-pre-code target, anchor and trial ledger;
-raw global native qualification remains false. The new aggregate preserves
-all 31 untouched rows exactly and replaces only the old undrawn ordinal 7.
-The original 32 physical rows, N=8 per stratum and fixed components [4,4] remain.
-This is a replacement aggregate of the same prefix, not another independent
-physical batch. Existing source/native/selection outputs remain unchanged.
+The independent repeat keeps the exact geometry box-and-ray proposal, source,
+physical target, all29-pre-code measurement and anchor18598. It declares N=32
+per four original line/branch strata, physical seeds2026122100..2103 and M=16
+noise seeds2026122300 plus original ordinal. All128 rows survive:70 qualified
+native responses,56 physical zeros and2 step-limit responses (ordinals90,98).
+Native work takes48.621 s including30.929 s loading the same cached fields;
+no field solve or transport is launched. Its1120 actual noise trials give159
+anchor-selected and961 nonselected outcomes, with no unknown anchor outcome
+among evaluated trials. The two unavailable responses each retain [0,1]
+selection support; their32 conceptual unknown slots are not actual noise draws.
 
-The formerly prepared single-history control has now run: M=16, seed
-2026122007, original all29 pre codes and full34x81 window. All 16 triggers start
-at 18597, one sample before fixed anchor 18598, so the anchor outcome is False.
-Their own DSP classifications are unknown because left support is missing;
-these unknowns are retained, with no fabricated readout/card or recentering.
-K=0/16 is an empirical frequency, not a true-zero probability assertion.
-Control receipt SHA-256 is
-`0ccd488a22106d918f78d6a6fc7474df76c492b704e54c477f3313e2d3efffc9`.
+| Geometry proposal batch | Log known selection mass | Estimated relative MC standard error | Native unknown rows |
+|---|---:|---:|---:|
+| Original32 | -11.555329745879094 | 70.9296% | 0 |
+| Independent128 | -7.419626760460294 | 59.9810% | 2 |
+| Same-proposal pooled160 | -7.638780427100174 | 59.9423% | 2 |
 
-The aggregate reuses 96 original noise trials plus these 16: 36 anchor-selected,
-76 nonselected, zero unknown anchor outcomes. Original native census remains
-six globally qualified and one step-limit failure, while seven have usable
-finite-window responses. Known selection mass is unchanged at
-9.348378198701231e-7 (log -13.882892777387088), with estimated relative MC
-standard error 76.5567%. The formerly unavailable row now contributes its saved
-zero selected frequency; its former unknown upper MC term is absent from this
-new finite-window estimate. This does not prove zero selection probability or
-global drift completion. Independent row/weight/variance and original-byte
-checks pass. Evidence is `finite-aggregate-dec02/acceptance.json`, SHA-256
-`29776bb4f01d62079018397c3f17c5b70dc01cc5849ac0a60944659e68a51096`.
+The pooled known mass is4.814152151354229e-4. Its finite unknown upper term has
+log -8.664382202621127 and total upper MC estimate has log -7.332339937475481;
+these are finite-sample terms, not global or confidence bounds. New128 versus
+old32 differs by4.1357029854188 in log, or1.6402409974573513 estimated combined
+MC standard errors. Only13 physical histories have positive selected terms.
+Two new1173.228-keV escape histories, ordinals40 and35, supply84.8844% of pooled
+known mass; the largest supplies46.9821%, top ten99.4777%, concentration ESS2.71274.
+The new batch supplies99.6018%. This remains concentrated and does not establish
+convergence. Only these two identical geometry-proposal batches are pooled;
+the earlier Student-t studies and original704 numerator remain separate.
 
-The prior finite-support proof remains unchanged: the saved step-limit ordinal
-7 supports the group grid through 998 ns, required last time is
-985.1525347986029 ns and right knot 986 ns. Exact terminal time is unknown.
-Pinned SSD/exporter semantics account for completed competitors, both delayed
-interpolation grids and numerical margins. The mean hash remains
-`c75b7a9cc06d12fb98301adaa75ee0edcf742601189fcae06d589b47d2e50bc8`.
-All six complete responses match original replay exactly; future-tail mutation
-does not change the partial mean. Preserve the corrected support receipt and
-the original failure. The aggregate performs no native, noise or likelihood run.
+Exact target signatures, all8 physical seeds and160 per-history noise seeds,
+original counts, input hashes and independent fixed-component mean/variance
+checks pass. Root also independently checks every new ADC group/readout/card,
+pre code, target/q and unknown contribution; old272 trial checks are reused.
+Across both batches1392 evaluated draws give191 selected and1201 nonselected.
+Of the new961 nonselected trials,775 retain nonanchor DSP unknowns; the old240
+also retain them. Known starts differing from18598 make the anchor event False,
+without removing those DSP unknowns. Numerical evidence is
+`geometry-repeat-dec02/statistics.json`, SHA-256
+`8d4b0ebda4a3e8dd2557ea11085b46be240259f9ab509dcc458e29fda5c9601a`;
+the new full-chain receipt is `geometry-acceptance.json`, SHA-256
+`efc0abbb75babd19b28401ec9a905b1034eadd80ed899617fb6860f16292a5bd`.
+Unchanged executable tests are reused, with no new test suite or broad review.
 
-The preceding geometry box-and-ray proposal passed 12 targeted tests and a
-32-row actual acceptance: 17 complete native responses, 15 physical zeros,
-272 noise trials (32 anchor-selected, 240 others), no unknowns. Its original
-geometry/source/target and explicit spherical target/q are retained, without
-fitted-coordinate sampling or zero rejection. Log selection mass is
--11.555329745879094, relative MC standard error 70.9296%; only two physical
-histories contribute positive selected terms. Geometry evidence remains in
-`geometry-selection-dec02/COMPLETE.json`. Different proposals are not pooled.
+The saved-prefix diagnostic distinguishes the two failures. Ordinal90 needs
+native time1018.6161139940199 ns, beyond saved/proven support; its qualified grid
+ends998 ns. Ordinal98 needs995.0842405251286 ns, right knot996 ns, within its
+qualified grid through997 ns. It can use the finite-window API, but no new
+noise or replacement aggregate has yet been generated for it. Both original
+global flags and baseline unknown terms remain intact. The diagnostic is
+`finite-support.json`, SHA-256
+`075eb6958277da55f493db054b6f89c0dfa0b2550ba1851cecc130ec023deed2`.
 
-Next independently repeat the frozen geometry proposal with predeclared
-physical seeds and counts to measure its two-history concentration; do not
-increase noise as a substitute for physical coverage. Reuse the finite response
-adapter and saved data for any applicable incomplete histories. The observed-
-code numerator still uses its original qualification contract: apply the same
-finite-window response explicitly before using it with a revised normalizer.
-Keep the original 704-row numerator and distinct targets; do not publish a
-calibrated source likelihood ratio. Student runtime and Pages are unchanged.
+Next reuse ordinal98's saved prefix through the finite-control/aggregate path,
+and perform one separately recorded extended-support control for ordinal90's
+original injected history. Keep both original failures and verify the common
+prefix; do not restart128 histories or change fields/inputs. Then decompose
+the two dominant escape contributions before choosing a proposal change or
+more physical samples. The original observed-code numerator also requires an
+explicit matching finite-window update before use with a revised normalizer.
+No calibrated source likelihood ratio is published. Student runtime and Pages
+are unchanged.
+
+The preceding finite-window aggregate is delivered in PR30 with six passing
+targeted tests. It preserves31 original rows and replaces old Student-t ordinal7
+using its saved998-ns supported prefix. Sixteen new draws at seed2026122007 all
+trigger one sample early, so fixed-anchor K=0/16 while their own DSP stays unknown.
+The replacement keeps raw global failure and original N8/components[4,4]; its
+112 actual trials yield36 selected,76 nonselected. Known mass remains
+9.348378198701231e-7 with76.5567% estimated relative MC error. This empirical zero
+frequency is not a zero-probability claim. Reuse `finite-aggregate-dec02/COMPLETE.json`
+and `tools/gegi_finite_context_selection.py`; do not redraw that completed control.
 
 The preceding broader Student-t control retained 32 rows, six qualified native
 responses and one step-limit unknown; 96 noise draws gave 36 anchor selections.
