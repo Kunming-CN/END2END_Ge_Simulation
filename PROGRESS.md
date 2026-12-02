@@ -3,14 +3,33 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#34 are merged into base main `84537a3`. The current matched conditional
-normalization milestone is recorded in `normalization-dec02/delivery.json` after
-publication. Supervisor `gegi-normalization-dec02-root` used GPT-6.1 Sol Ultra
+#35 are merged into base main `9f948df`. The source-distance preparation
+milestone is recorded in `source-distance-dec02/delivery.json` after publication.
+Supervisor `gegi-source-distance-dec02-root` used GPT-6.1 Sol Ultra
 implementation and numerical agents. Inspect `.local/autonomy/state.json`,
 ownership, processes and Git before resuming. The `gegi` heartbeat remains ACTIVE
 every20 minutes. Verified milestones commit/push/merge automatically, including
 exact-head administrator merge when required; keep protection unchanged. No reset
 or new environment was used. Student runtime and Pages are unchanged.
+
+`tools/gegi_source_distance.py` now declares the new source from the sealed
+measured fit and reuses the existing guided and KN preparation paths. Six targeted
+tests pass in11.675 s. The first test run's two fixture-assumption failures are
+preserved; corrected fixtures pass without a producer change. The original58
+bound sources remain unchanged. Declaration and preparation are delivered;
+the full S1 native-response/noise comparison has not run.
+
+The reference is saved fit slot1, not an assumed physical first scatter. Both
+photon orders remain. The deterministic actual-geometry check accepts S0/S1 in
+the canonical source domain and confirms the38.18508238-to76.37016477 mm distance
+change. At the reference slot, first-arrival density ratios are about0.24993
+including additional air attenuation. The swapped order has parallax: its
+first-scatter cosine changes from0.6245459025 to0.6669147618, changing the conditional
+atom energies and probabilities. Recompute each history's target/q; do not apply
+a global one-quarter factor. Keep the original[-40,20] ns onset relative to the
+trigger and[0,L12/c] deposit offsets, without inventing an emission-time observation.
+Evidence is `source-distance-dec02/source-check.json` SHA-256
+ea95df3cadd301fbe780073d6b0c16533221685524ead230b9971d9d4940ee67.
 
 `tools/gegi_conditional_normalization.py` now reads saved full-context numerators
 and original/finite selection aggregates. It verifies the same physical target,
@@ -66,21 +85,22 @@ and `COMPLETE.json` SHA-256 650d426e5efda89b9c6f319aa994ff26d9947ccf112e3bb01c95
 The common-target digest is2943e3acc6cfaa29bc69207370e4fdbbef5009f89dcca8cc0b1bda9638fcda0f.
 All original result files and previous failure evidence remain unchanged.
 
-Next implement one same-event source-distance comparison from measured inputs.
-Use the fitted first vertex r1=[33.29220840815355,19.148707197048395,
+Next complete one same-event source-distance comparison from measured inputs.
+Use the reference fitted vertex r1=[33.29220840815355,19.148707197048395,
 3.7985600927126626] mm and current source S0=[59.43806966287984,
 14.29710980684942,-23.60502468373513] mm. The planned control
 S1=r1+2*(S0-r1)=[85.58393091760612,9.445512416650445,-51.008609460182925] mm
 preserves the incident ray at r1 while changing source-to-r1 distance from
-38.18508238288801 to76.37016476577601 mm. These are canonical native coordinates;
-the control is planned only, not yet run or accepted. Do not use truth to choose it.
-First implement explicit new-source declaration and check its canonical source
-domain, passive survival, source-dependent kernel/atom target and proposal support.
-Then predeclare the smallest useful independent guided/selection samples and
-seeds for one complete comparison with MC errors, reusing cached fields and the
-current source704/160 results. Do not reuse old source-dependent weights or pool
-different source targets. A source-distance contrast does not itself establish
-single-event range identifiability. No90.09-second/20-million-parent production.
+38.18508238288801 to76.37016476577601 mm. These are canonical native coordinates.
+The declaration and source-domain checks are implemented; full comparison remains
+pending. Use independent guided128/KN128 plans with the declared seeds under
+`source-distance-dec02/`, cached fields and current-source704/160 results. Collect native responses
+serially, then score the guided numerator and run KN selection with M16 and the
+declared ordinal noise seeds. Keep original zeros/unknowns and only use authenticated
+finite support without automatic native extension. Compare separate source targets
+with MC errors and concentration; never reuse old source-dependent weights or pool
+across sources. A source-distance contrast does not establish single-event range
+identifiability. No90.09-second/20-million-parent production.
 
 The preceding KN128 repeat and finite-numerator tool are merged in PR34. Its
 100 global-complete responses,27 physical zeros and one step-limit ordinal18 all

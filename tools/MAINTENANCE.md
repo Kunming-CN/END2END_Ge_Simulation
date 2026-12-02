@@ -819,6 +819,21 @@ Its MCSE uses the independent-lane first-order delta approximation. Saved data
 remain read-only, unknown contributions remain explicit, and the diagnostic
 provides neither a confidence interval nor a two-source likelihood ratio.
 
+`gegi_source_distance.py declare --reference-prefix ORIGINAL_GUIDED --output
+SOURCE_DECLARATION.json` derives S1=r1_fit+2*(S0-r1_fit) from the sealed measured
+fit and checks its canonical source domain. The reference vertex is saved fit
+slot 1, not an assumed first scatter; both photon orders remain. Its `prepare`
+command takes `--proposal guided|kn --output NEW_PREFIX --experiment EXPERIMENT
+--reference-prefix REFERENCE --source-declaration SOURCE_DECLARATION.json`.
+The new experiment binds `source_declaration` and `source_distance_producer`
+as `{ref,sha256}` records and uses the exact declared `source_mm`. Guided
+preparation references the original guided prefix; KN preparation references the
+new guided prefix. Existing preparers recompute all source-dependent target and
+proposal terms. Preserve the onset prior and inter-site flight offsets; this
+control introduces no source-emission clock or waveform shift. Declaration and
+preparation do not run native responses or noise, and are not a completed source
+comparison. Keep different source targets separate when estimating results.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth
