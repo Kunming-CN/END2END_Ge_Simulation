@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-component-strata-dec02-root`;
+owner's request. The most recent supervisor is `gegi-variance-scaling-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -36,13 +36,23 @@ with 38 passing relevant tests and two predeclared independent 32-row repeats.
 Each keeps 24 qualified native groups, eight zeros and no unknowns. The log
 estimates are -2082.0575396648715 and -2082.349367916228; their difference is
 0.350 estimated MC standard errors. The averaged estimate still has 41.4%
-estimated relative error. Next keep the proposal fixed and use the measured
-memory/startup/incremental costs to size a larger declared numerical batch and
-check variance scaling, reusing these completed prefixes. This is integration
-stability at one observed ADC/source, not independent-event source validation.
+estimated relative error. A larger predeclared 128-row batch now completes with
+the same frozen proposal/model: 96 qualified native groups, 32 physical zeros,
+no unknowns, 51.408 s native collection and 14.307 s scoring. Six new pooling
+tests pass. Its relative Monte Carlo standard error is 28.4%; exact pooling with
+the two old batches gives 192 draws, log numerator -2082.206939625303 and 22.4%
+relative error. Direct pooling of the old 64 draws yields 38.7% (the preceding
+41.4% was the estimated error of the average of two batch estimates). Root
+independently verifies both mean and within-component sample variance. The
+receipt is `variance-scaling-dec02/COMPLETE.json`; all original prefixes remain.
+Next use a predeclared independent numerical batch with this frozen model and
+proposal to measure stability and contribution concentration before source
+search or further proposal changes. Reuse the completed prefixes and measured
+resources. This is integration stability at one observed ADC/source, not
+independent-event source validation or demonstrated convergence.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #17 are now merged into main `21668dc`; the owner authorizes
+PR #9 through #19 are now merged into main `f4c35bf`; the owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
