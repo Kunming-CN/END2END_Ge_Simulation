@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-selection-proposal-dec02-root`;
+owner's request. The most recent supervisor is `gegi-geometry-selection-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -151,22 +151,36 @@ sensitivity, not convergence of this new small sample. Original 704-row results
 remain unchanged; proposals are not pooled. Evidence is
 `selection-proposal-dec02/COMPLETE.json` and its bound numerical diagnostics.
 
-Next implement a broad proposal from the original geometry and onset support,
-retaining exact density/weight contracts and all zero/unknown rows. In parallel,
-check actual finite-window support of saved step-limit ordinal 7: the required
-native endpoint is 985.152535 ns, while a 100000 ns recorded readout horizon is
-not evidence of solved drift support. Use one explicit extended-support control
-if needed; do not simply relax terminal admission or replace the original failure.
-Keep the completed numerator, avoid blindly adding local-proposal/noise samples,
-and do not publish a calibrated source likelihood ratio. Runtime and Pages are
-unchanged.
-Do not relabel the quiet-start
-selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #27 are merged into base main `c8776b2`. This milestone measures
-a broader selection proposal; `selection-proposal-dec02/delivery.json`
-records its publication state. The owner authorizes
-automatic merging of future verified milestones, including administrator merge
-when required reviews would block them, with branch protection settings retained.
+The geometry box-and-ray proposal and separate finite native-window helper
+are now implemented with 12 passing targeted tests. The independent 32-row
+acceptance retains 17 qualified native responses and 15 physical zeros, no
+unknowns, and 272 conditional noise draws (32 anchor selections, 240 others).
+The original geometry/target/source/anchor, all34 channels and all29 pre codes
+are preserved. Native work takes 47.150 s using the existing fields. Log
+selection mass is -11.555329745879094 with 70.9296% estimated relative MC standard
+error; only two physical histories contribute positive selected terms. This
+small full-chain acceptance does not establish convergence. Different proposals
+and the retained numerator are not pooled. Exact checks are retained in
+`geometry-selection-dec02/geometry-acceptance.json`.
+
+Pinned exporter/upstream rules qualify the old step-limit ordinal 7 only for
+its finite requested context: authenticated group support ends at 998 ns,
+while the last needed time is 985.152535 ns and interpolation right knot is
+986 ns. Exact terminal time stays unknown. Both deposition-shifted native
+interpolation and group interpolation are included; the 100000 ns horizon is
+not treated as solved drift. Six complete saved responses match existing replay
+exactly, and future-tail mutation does not change the partial prefix.
+
+Next give the aggregate path an explicit finite-window response contract,
+preserving global terminal failure and old artifacts; reuse the new receipt
+and saved data. Then measure an independent repeat of the frozen geometry
+proposal to assess physical-history concentration before increasing noise.
+Keep the completed numerator and the quiet-start/old two-pre-code distinctions;
+no calibrated source likelihood ratio is published. Runtime and Pages are
+unchanged. PR #9 through #28 are merged into base main `0e205f5`;
+`geometry-selection-dec02/delivery.json` records this milestone's publication.
+Future verified milestones merge automatically, including exact-head
+administrator merge when required reviews block them, with protection retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
 The five-second archive is the development baseline; new
 independent inputs establish generalization after selection/model choices settle.
