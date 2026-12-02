@@ -3,13 +3,50 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#24 are merged; the finite-context selector entered main at `018b24d`. Implementation
+#25 are merged into base main `b972f64`. This milestone adds the validated
+fixed-anchor selection mass; `selection-mass-dec02/delivery.json` records its
+publication state. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
-`gegi-full-context-integral-dec02-root`; inspect `.local/autonomy/state.json` and
+`gegi-selection-mass-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
 The `gegi` heartbeat is ACTIVE every 20 minutes in this chat; reuse running work.
 Inspect actual processes, Git and local state before resuming. No reset or new
 environment has been used.
+
+The fixed-anchor selection-mass tool is implemented in
+`tools/gegi_full_context_selection_mass.py`, with five passing targeted tests.
+It uses the same full 34x81 clock and all 29 pre codes as the completed numerator.
+The selected event requires a newly detected trigger to start at original anchor
+18598 and pass the normal candidate policy. Other trigger times stay in the
+ledger but do not satisfy that aligned event; missing support remains unknown.
+Original weights, component allocations, IDs, physical zeros and N are retained.
+Saved per-history ADC codes and receipt bindings support resume without redrawing.
+
+The first retained prefix has 32 physical rows: 24 qualified native responses
+and eight physical zeros. Sixteen noise draws per response, seeds
+2026120500 plus original ordinal and batch size 32, give 384 evaluated trials:
+381 satisfy the anchor event, three start one sample earlier (18597, -20 ns),
+and none is unknown. The original observed context passes the same event.
+Selection took 11.7652 s without new
+physical samples, transport, native work or field solves. The log selection-mass
+estimate is -56.69406531845626 with estimated relative Monte Carlo standard error
+63.0908%; this small prefix does not establish convergence or source efficiency.
+The all-pre posterior normalization, per-history noise denominator M=16 and
+original physical denominator N=8 in each of four strata are distinct. Neither
+the noise count nor the 384 evaluated trials replaces physical N.
+
+The result is `selection-mass-dec02/prefix-a/selection-mass.json`, SHA-256
+`d81f6054938f8004de5136e61b66e49da4106344d26dfd6bb838b3e6aa6d0c24`.
+Root independently reproduces every trial's groups, normal readout/card hashes
+and original 29 pre codes, plus every physical weight, allocation and denominator.
+The compact receipt is `selection-mass-dec02/COMPLETE.json`, SHA-256
+`7620c82370c3c8286e29812ac10afad884121d25c3766b26842764beb0c7daf3`.
+A history's 0/16 selected draws is an empirical frequency, not a true-zero claim.
+Next reuse the other completed physical prefixes with independent noise seeds
+under this same selection event, checking stability
+and unknown support while retaining the completed numerator. Do not launch new
+native or physical sampling for that continuation. Student runtime and Pages
+remain unchanged.
 
 The full-context observed-candidate integral is implemented in
 `tools/gegi_full_context_integral.py`, with four passing targeted tests.
@@ -35,14 +72,9 @@ This is the new 29-pre-code target; the old two-pre-code 704-row result and its
 
 Evidence is `.local/gegi-reconstruction-v1/full-context-integral-dec02/COMPLETE.json`,
 SHA-256 `8c633d04e23e1005584414ab81428cf8d568a6e2198ddfb099b642e3173afc0b`.
-Next connect the same full-context conditional response and normal selector to
-a physical-history-weighted selection denominator. First specify its trigger
-alignment and finite search/support contract, then measure it on an existing
-prefix while retaining missing-support unknown mass and the original proposal
-denominators. Reuse saved native pulses and the completed numerator; do not
-substitute the old quiet-start selection mass or enlarge physical samples just
-to lower the current error. Source optimization and independent source-position
-validation remain after the measurement/selection contract is matched.
+The completed numerator remains separate from the fixed-anchor selection mass
+above and the old quiet-start selection target. No source likelihood ratio or
+source-position validation is inferred from these finite-prefix calculations.
 
 Normal finite-context trigger re-detection and candidate selection are implemented
 in `tools/gegi_conditional_adc_selector.py`, with six passing targeted tests.

@@ -682,6 +682,38 @@ original denominator. The all-pre-code target has a distinct measurement kind;
 its numerator must remain separate from the old two-pre-code target and any
 selection normalizer. Existing completed scores are checked against their rows.
 
+`gegi_full_context_selection_mass.py --output NEW_SELECTION --full-output
+COMPLETED_FULL_PREFIX --archive ORIGINAL --draws-per-history 16 --seed-base
+2026120500 --batch-size 32` runs in the same locked SciPy scoring environment.
+It reuses the completed full-context preparation and numerator without scoring
+the numerator again, drawing new physical histories or invoking a native worker.
+The archive must match the full preparation's binding. Its original codes must
+pass the selected event: a freshly detected trigger starts at the original fixed
+ADC anchor and the normal candidate policy retains it. Other trigger times stay
+in the ledger; waveforms are not shifted or recentered to make them match.
+
+Each eligible history uses `seed_base + original_ordinal`. The all-pre posterior
+normalization, per-history noise denominator M and original physical proposal
+denominator N are distinct; noise trials never replace physical N. For known
+weight w, finite physical-unknown upper weight b, K selected and U unknown trials,
+the known lower term is `w*K/M` and the unknown upper term is
+`w*U/M + b*(K+U)/M`. Unbounded physical unknowns stay unbounded. Positive weights
+without native support retain selection support `[0,1]`; physical-zero rows
+stay in N without fabricated waveforms. A zero selected frequency is not a known
+zero probability. The summary explicitly aliases the total lower/upper MC
+selection mass; these are finite-sample estimates, not global confidence bounds.
+
+Keep `selection-plan.json`, `draws/history-ORDINAL.npz`,
+`histories/history-ORDINAL.json`, `selection-progress.json` and
+`selection-mass.json` together. Draw files save ADC codes and sampler diagnostics,
+without duplicate analog arrays. Receipts retain every trial's detected groups,
+trigger decisions and readout/card hashes. Resume can finish selection from
+already saved codes without redrawing; completed rows and summaries are checked
+against their bound receipts. Missing finite support remains unknown. External
+native-history qualification is not evaluated, and a received-prefix watermark
+does not become a final acquisition boundary. This aligned finite-context mass
+must remain separate from quiet-start or whole-acquisition selection estimates.
+
 `gegi_candidate_truth.store_event` keeps track-birth times parent-relative under
 the candidate acquisition's initial-decay-time reset contract. The scheduled
 primary retains its raw transport vertex clock separately; its canonical birth

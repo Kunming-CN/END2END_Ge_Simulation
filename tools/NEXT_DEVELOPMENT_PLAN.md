@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The most recent supervisor is `gegi-full-context-integral-dec02-root`;
+owner's request. The most recent supervisor is `gegi-selection-mass-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -94,15 +94,31 @@ escape-stratum ESS 10.7886. The previous single-history full-context likelihood
 reproduces exactly. Evidence is `full-context-integral-dec02/COMPLETE.json`.
 This new all29-pre-code target remains separate from the old two-pre-code result;
 the precision values are not convergence evidence.
-Next connect the same conditional response and normal selector to a physical
-history-weighted selection denominator. Make trigger alignment and the finite
-search/support contract explicit, then measure an existing prefix, retaining
-unavailable-support unknown mass and original proposal counts. Reuse all saved
-native pulses and the completed numerator; prioritize matching the selection
-model before more physical samples or source optimization.
+The fixed-anchor selection-mass tool now passes five targeted tests. Its event
+requires a newly detected candidate at original trigger index 18598 on the same
+34x81 clock, conditional on all 29 pre codes. The first existing 32-row prefix
+retains 24 qualified native responses, eight physical zeros, original weights
+and component allocations. Sixteen independent noise draws per response give
+384 trials: 381 satisfy the anchor event, three start one sample earlier
+(18597, -20 ns), and none is unknown.
+The log selection-mass estimate is -56.69406531845626 with estimated relative
+MC standard error 63.0908%; processing took 11.7652 s with no physical/native
+rerun. Independent checks reproduce all trial groups, readout/card hashes,
+conditioning codes, physical weights and component denominators. The receipt is
+`selection-mass-dec02/COMPLETE.json`.
+All-pre posterior normalization, per-history noise M=16 and physical N=8 per
+stratum are separate denominators. The completed numerator remains unchanged;
+no source likelihood ratio, convergence or whole-acquisition efficiency is claimed.
+
+Next reuse the other completed prefixes with independent noise seeds for this
+same aligned selection event, retaining missing-support unknown mass and checking
+selection-mass stability. Reuse saved full means and the completed numerator;
+do not launch new native work or physical samples for this continuation.
 Do not relabel the quiet-start
 selection normalizer as a normalizer for this conditional measured window.
-PR #9 through #24 are now merged into main `018b24d`; the owner authorizes
+PR #9 through #25 are merged into base main `b972f64`. This milestone implements
+and validates the fixed-anchor selection mass; `selection-mass-dec02/delivery.json`
+records its publication state. The owner authorizes
 automatic merging of future verified milestones, including administrator merge
 when required reviews would block them, with branch protection settings retained.
 The retained-ADC native validation was source `be9c51f` (PR #8).
