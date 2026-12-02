@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 import gegi_latent_history_proposal as proposal
+import gegi_measured_conditional_atom_proposal as measured_atoms
 import gegi_physical_history_native as bridge
 import scenario_workflow as W
 
@@ -106,8 +107,19 @@ def _empty_branch(status, *, unknown=False):
             'log_unknown_density_upper_bound': None}
 
 
-def evaluate_sample(sample, experiment, context):
-    """Draw the unchanged conditional atom and retain known/unknown target terms."""
+def atom_proposal_config(experiment):
+    config = experiment['proposal'].get('atom_proposal_config')
+    if config is None:
+        return None
+    W.require(isinstance(config, dict) and config.get('kind') == measured_atoms.KIND and
+              type(config.get('physical_mass_fraction')) in (int, float) and
+              math.isfinite(config['physical_mass_fraction']) and 0. < config['physical_mass_fraction'] <= 1.,
+              'Explicitly declare the measured conditional atom mixture and a positive original physical-mass fraction.')
+    return config
+
+
+def evaluate_sample(sample, experiment, context, *, continuous_model=None):
+    """Draw the declared atom proposal and retain the original physical target."""
     first = sample['r1_mm']; second = sample['r2_mm']; branch = sample['branch']
     source = experiment['source_mm']; line = sample['incident_keV']; density = context['density']
     result = {'atom': None, 'atom_table': None, 'q_atom_mass': None, 'logq_atom': None,
@@ -128,7 +140,14 @@ def evaluate_sample(sample, experiment, context):
     if not table['atoms']:
         result['physical_branch_density'] = _empty_branch(table['status'], unknown=True)
         return result
-    atom = proposal.select_physical_atom(table, sample['atom_uniform'])
+    settings = atom_proposal_config(experiment)
+    if settings is None:
+        atom = proposal.select_physical_atom(table, sample['atom_uniform'])
+    else:
+        W.require(continuous_model is not None, 'The measured atom proposal needs its matching continuous mixture.')
+        distribution = measured_atoms.build_distribution(table, continuous_model, sample['latent_parameters'],
+            physical_mass_fraction=settings['physical_mass_fraction'])
+        atom = measured_atoms.select_atom(distribution, sample['atom_uniform'])
     result.update(atom=atom, q_atom_mass=atom['q_atom_mass'], logq_atom=atom['logq_atom'])
     second_energy = atom['intermediate_keV'] if branch == 'absorption' else sample['second_deposit_keV']
     result['deposited_energies_keV'] = [atom['first_deposit_keV'], second_energy]
@@ -146,6 +165,7 @@ def build_histories(experiment, fit, context):
     """Fixed line-outer/branch-inner strata, with every original draw retained."""
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
+    atom_settings = atom_proposal_config(experiment)
     for branch in experiment['branches']:
         models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
                                                 permutation_masses=config['permutation_masses'])
@@ -160,7 +180,8 @@ def build_histories(experiment, fit, context):
             strata.append({**draws['stratum'], 'stratum_id': stratum_id, 'stratum_ordinal': stratum_ordinal,
                            'proposal_count': count, 'proposal_sha256': draws['proposal_sha256']})
             for sample in draws['samples']:
-                evaluated = evaluate_sample(sample, experiment, context); physical = evaluated['physical_branch_density']
+                evaluated = evaluate_sample(sample, experiment, context, continuous_model=models[branch])
+                physical = evaluated['physical_branch_density']
                 log_known = physical['log_density_per_emitted_photon']
                 log_unknown = physical['log_unknown_density_upper_bound']
                 model_unknown = (log_known is None and physical['density_per_emitted_photon'] is None or
@@ -196,6 +217,8 @@ def build_histories(experiment, fit, context):
                     'log_importance_weight_before_draw_average': weight, 'log_importance_weight': weight,
                     'log_unknown_importance_upper_bound_before_draw_average': upper,
                     'weight_rule': 'Physical branch density includes the sampled empirical atom mass. Divide by continuous mixture q and that exact atom mass, then multiply line mass and uniform onset density. Original stratum /N is applied only during scoring.'})
+                if atom_settings is not None:
+                    histories[-1]['weight_rule'] = ('The physical branch retains its original empirical atom mass. Divide by the unchanged continuous mixture q and the declared measured-conditional atom mixture q_atom; physical mass and q_atom do not cancel. Line mass and uniform onset prior multiply target/q; original stratum /N is applied only during scoring.')
     W.require(len(histories) == count*len(strata) and len({h['history_id'] for h in histories}) == len(histories),
               'Latent physical-zero/unknown rows or their original IDs disappeared.')
     return histories, strata, models
@@ -210,7 +233,8 @@ def source_hashes(context):
         paths.append(matched[0])
     paths.extend(Path(path) for path in context['producer_paths'])
     paths.extend(W.ROOT/'tools'/name for name in ('gegi_candidate_latent_prepare.py', 'gegi_candidate_latent_integral.py',
-        'gegi_latent_history_proposal.py', 'gegi_photon_vertex_density.py', 'gegi_candidate_adc_window.py'))
+        'gegi_latent_history_proposal.py', 'gegi_photon_vertex_density.py', 'gegi_candidate_adc_window.py',
+        'gegi_measured_conditional_atom_proposal.py'))
     return {path.resolve().relative_to(W.ROOT).as_posix(): W.sha(path) for path in paths}
 
 
@@ -247,6 +271,8 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
                        'physical_unknown_rows': sum(h['physical_unknown'] for h in histories),
                        'native_requestable_rows': sum(h['native_requestable'] for h in histories)},
             'scope': experiment['scope'], 'native_started': False, 'adc_started': False}
+    if atom_proposal_config(experiment) is not None:
+        plan['atom_proposal_config'] = atom_proposal_config(experiment)
     output.mkdir(parents=True, exist_ok=True)
     with (output/'plan.json').open('xb') as stream: stream.write(bridge.storage.encoded(plan)+b'\n')
     return {'plan': proposal.binding(output/'plan.json'), 'histories': len(histories), 'strata': len(strata),

@@ -2,8 +2,8 @@
 
 ## Active work and ownership
 
-Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-adc-window-dec02`,
-based on published main `0344f4b` (PR #8, source `be9c51f`). Implementation
+Continue `tools/NEXT_DEVELOPMENT_PLAN.md` on `codex/gegi-atom-proposal-dec02`,
+based on main `415df15` after PR #9 through #16 were merged. Implementation
 agents are GPT-6.1 Sol Ultra. The most recent supervisor is
 `gegi-latent-resume-dec02-root`; inspect `.local/autonomy/state.json` and
 `.local/autonomy/gegi-reconstruction.lock/owner.json` if present before resuming.
@@ -16,6 +16,30 @@ returned on December 2. Its conditional ADC window, preparation and integrated
 runner are complete, with 23 new targeted tests and six existing ADC-bin tests
 passing. The earlier usage error and original draft remain in the checkpoint.
 No model substitution, reset, new environment or field solve was used.
+The completed source is `dc6cc64` / PR #16, stacked on PR #15. All three new
+producer files and tests match the committed bytes. One unchanged dependency,
+`gegi_campaign_response.py`, retains existing CRLF locally versus LF in Git;
+the separate executed/repository hashes are recorded in `delivery.json`.
+
+The measured-only atom proposal is implemented and tested: 17 relevant tests
+pass, including old default behavior and exact physical-target/proposal ratios.
+It retains the full empirical atom roster and original physical target, mixing
+0.1 original mass with 0.9 conditional-energy-guided mass. The continuous
+Student-t proposal, source and physical kernels are unchanged. The new declared
+32-row experiment at `atom-proposal-dec02/experiment.json`, seeds 2026120270
+through 2026120273, is complete: 22 native groups qualify, ten physical zeros
+remain, and no contributions are unknown. Native work took 46.250 s and scoring
+3.971 s; peak native RSS was 3,444,535,296 B. All original ADC identities, clocks,
+29 input bindings, 30 producer bindings and revised target/q weights are checked.
+Its log numerator is -2085.5056797768707. The dominant stratum ESS is 1.720877,
+largest contribution 0.701369, and total estimated relative Monte Carlo standard
+error 0.721981. This small prefix improves concentration but remains unconverged;
+it is not a demonstrated general speedup or source localization. Only two of the
+eight dominant escape draws have nonzero physical weight. Next address sampling
+of both site-order components and measure independent integral stability, keeping
+physical-zero rows and appropriate stratified variance accounting. The receipt
+`atom-proposal-dec02/COMPLETE.json` has SHA-256
+`4ded02b13ddd57c446166e4dc5dc704e7cbe49daa8c294215d48acc88a795547`.
 
 The unchanged declared 32-row experiment is now complete under
 `.local/gegi-reconstruction-v1/latent-integral-dec02/prefix/`. All 25 nonzero
@@ -115,11 +139,12 @@ the existing selector. Those selection measurements are complete.
 
 Source `ede1bef` is pushed in PR #9. Its committed student ZIP is verified
 (1,460,005 B; SHA-256 `e7f85c0d5637af49b9a0db964afc0d75ca7930fac60ae0f346fcb1e7b893325d`).
-Automatic approval review rejected the requested administrator merge because it
-requires explicit owner authorization for the review exception. That question
-is pending; do not retry the merge or publish this as the latest release until
-resolved. The exact rejection and prepared artifacts are recorded in
-`.local/gegi-reconstruction-v1/same-event-dec01-delivery.json`.
+The owner explicitly authorized immediate administrator merging and automatic
+future merging after validation on December 2. PR #9 through #16 are merged
+into main, with branch protection settings unchanged. This supersedes the
+earlier pending-approval instruction; the original rejection and prepared
+artifacts remain in `.local/gegi-reconstruction-v1/same-event-dec01-delivery.json`.
+The new rule is recorded at the top of AGENTS.md.
 `uncertainty_bridge` completed the saved trigger-4 native point/mode adapter,
 with four targeted tests passing. Root completed its actual saved-input source
 profile in 45.749 s; no transport/native worker was launched. The tested source is
