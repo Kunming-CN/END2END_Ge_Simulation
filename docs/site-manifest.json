@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "build_id": "a07a96177345cff1c419370e71a1db52ee64167d2d70b22ca0c7ee9664876398",
+  "build_id": "7739c647bce3cbf764db8752263ef5a563706032b2f9eb4b148511a2127c8796",
   "file_count": 1914,
-  "total_bytes": 538404357,
+  "total_bytes": 538403139,
   "html_pages": 127,
   "local_links_checked": 3797,
-  "resource_references_checked": 4027,
+  "resource_references_checked": 4026,
   "page_navigation_checked": 2024,
   "fragments_checked": 356,
   "downloads_checked": 775,
   "media_references_checked": 1164,
-  "metadata_references_checked": 62,
+  "metadata_references_checked": 61,
   "other_references_checked": 2,
   "files": [
     {
@@ -7725,8 +7725,8 @@
     },
     {
       "path": "guide.html",
-      "bytes": 115295,
-      "sha256": "d46f8ba1df786a85692eddd60ddef1649fdd3905724b6f8663ed552362f87856"
+      "bytes": 114077,
+      "sha256": "0c08b1e9860cd42847c3e105de693ab1d15ec4095dad0a9fce4b3e67180882a0"
     },
     {
       "path": "index.html",

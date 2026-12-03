@@ -95,36 +95,29 @@ __PAGE_NAVIGATION__
 <ol>
 <li><strong>Install Windows Python and NumPy.</strong> Install the <a href="https://docs.python.org/3/using/windows.html#python-install-manager">official Python install manager</a> from Python.org, then open a new PowerShell window. Install Python 3.13 if it is not already available:
 <pre><code>py install 3.13
-py -3.13 --version
 py -3.13 -m pip install numpy
-py -3.13 -c "import sys, numpy; print(sys.executable); print('NumPy', numpy.__version__)"
 $env:SITE_PYTHON = py -3.13 -c "import sys; print(sys.executable)"</code></pre>
-<p><strong>Checkpoint:</strong> Python reports 3.13.x and the import prints a NumPy version. The <a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">Python packaging guide</a> explains interpreter-specific pip commands. These commands prepare the Windows Python used by Control, not the WSL Python. For direct Windows HDF5 or GeGI analysis outside the managed transport route, use <code>py -3.13 -m pip install h5py scipy PyYAML</code> in this same interpreter.</p></li>
+<p>The <a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">Python packaging guide</a> explains interpreter-specific pip commands. These commands prepare the Windows Python used by Control, not the WSL Python. For direct Windows HDF5 or GeGI analysis outside the managed transport route, use <code>py -3.13 -m pip install h5py scipy PyYAML</code> in this same interpreter.</p></li>
 <li><strong>Extract the student software.</strong> Use the <a href="#download-software">student ZIP above</a>, and keep its extracted folder in its final location. Run the remaining project commands in PowerShell from this folder, containing <code>Control.cmd</code>, <code>Run.cmd</code> and <code>simulation/</code>.</li>
 <li><strong>Install Juliaup, then the pinned Julia packages.</strong> The <a href="https://github.com/JuliaLang/juliaup#installation">official Juliaup Windows command</a> is:
 <pre><code>winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore</code></pre>
 <p>Open a new PowerShell window in the extracted project folder, then run:</p>
 <pre><code>juliaup add 1.13.0
 juliaup override set 1.13.0
-julia --version
-julia --startup-file=no --project=simulation -e "using Pkg; Pkg.instantiate(); using SolidStateDetectors, JSON, Unitful; Pkg.status()"</code></pre>
-<p><strong>Checkpoint:</strong> <code>julia --version</code> reports <strong>1.13.0</strong> and all three package imports succeed. <a href="https://pkgdocs.julialang.org/v1/api/#Pkg.instantiate">Pkg.instantiate</a> downloads the packages in the supplied manifest; do not install a separate SSD version or edit the Project/Manifest pair. The directory override applies to this project.</p></li>
+julia --startup-file=no --project=simulation -e "using Pkg; Pkg.instantiate()"</code></pre>
+<p><a href="https://pkgdocs.julialang.org/v1/api/#Pkg.instantiate">Pkg.instantiate</a> downloads the packages in the supplied manifest; do not install a separate SSD version or edit the Project/Manifest pair. The directory override applies to this project.</p></li>
 <li><strong>Install WSL2 with the named Ubuntu distribution.</strong> In an administrator PowerShell window, follow <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Microsoft's WSL installation</a> and run:
 <pre><code>wsl --install -d Ubuntu-24.04</code></pre>
-<p>Restart if requested. Open Ubuntu-24.04 once and complete its Linux username/password setup. Back in PowerShell:</p>
-<pre><code>wsl --list --verbose</code></pre>
-<p><strong>Checkpoint:</strong> the list contains <code>Ubuntu-24.04</code> with <code>VERSION 2</code>. If this existing distribution uses version 1, run <code>wsl --set-version Ubuntu-24.04 2</code>. Use the exact distribution name; a different Ubuntu version does not supply this launcher's configured environment.</p></li>
+<p>Restart if requested. Open Ubuntu-24.04 once and complete its Linux username/password setup. An existing WSL1 distribution can be converted with <code>wsl --set-version Ubuntu-24.04 2</code>. Use the exact distribution name; a different Ubuntu version does not supply this launcher's configured environment.</p></li>
 <li><strong>Install Pixi inside Ubuntu, then the locked transport packages.</strong> Open the Ubuntu shell from PowerShell:
 <pre><code>wsl -d Ubuntu-24.04</code></pre>
-<p>In the <strong>Ubuntu shell</strong>, run the <a href="https://pixi.prefix.dev/latest/installation/">official Linux Pixi installer</a>, verify it, then return to PowerShell:</p>
+<p>In the <strong>Ubuntu shell</strong>, run the <a href="https://pixi.prefix.dev/latest/installation/">official Linux Pixi installer</a>, then return to PowerShell:</p>
 <pre><code>curl -fsSL https://pixi.sh/install.sh | sh
-"$HOME/.pixi/bin/pixi" --version
 exit</code></pre>
 <p>In <strong>PowerShell in the extracted project root</strong>, install the <a href="https://pixi.prefix.dev/latest/reference/cli/pixi/install/">locked environment</a>:</p>
 <pre><code>$Project = (Get-Location).Path
-wsl.exe -d Ubuntu-24.04 --cd "$Project\transport" -- bash -lc '$HOME/.pixi/bin/pixi install --locked'
-.\transport\Run.cmd versions</code></pre>
-<p><strong>Checkpoint:</strong> the version check reports remage <strong>1.1.0</strong> and Geant4 <strong>11.3.2</strong>. Pixi installs Python 3.13, NumPy, SciPy, h5py, PyYAML, Geant4 data and the build tools from <code>transport/pixi.lock</code> into its Linux environment. Do not pip-install these packages into that locked environment. They do not replace Windows Python or its NumPy installation.</p></li>
+wsl.exe -d Ubuntu-24.04 --cd "$Project\transport" -- bash -lc '$HOME/.pixi/bin/pixi install --locked'</code></pre>
+<p>Pixi installs remage <strong>1.1.0</strong>, Geant4 <strong>11.3.2</strong>, Python 3.13, NumPy, SciPy, h5py, PyYAML, Geant4 data and build tools from <code>transport/pixi.lock</code> into its Linux environment. Do not pip-install these packages into that locked environment. They do not replace Windows Python or its NumPy installation.</p></li>
 <li><strong>Acquire the exact upstream cryostat files.</strong> Expand the recipe below. The nine files are fetched locally from the manifest-pinned commit and verified before use.
 <details open><summary>Download the nine pinned source files</summary>
 <p>The authority is <code>transport/cryostat-source.json</code>: <code>jintonic/geant4</code>, commit <code>1ff3371e0afb804115773af0541b3e56bd660f8c</code>, directory <code>detector/Ge/cryostat/LBNL</code>. Run this in the project root:</p>
@@ -152,10 +145,10 @@ foreach ($f in $m.files) {
 .\Run.cmd setup -BuildCatalogSourceExporter
 .\Run.cmd setup -BuildAngleSourceExporter
 .\Control.cmd</code></pre>
-<p>These explicit builds use the existing locked environment and record the exporter/source bindings. The first preserves the original five-model route; the second builds the shared geometry exporter for the additional compatible models; the third adds angular geometry support. They install or update no packages. In Control, open <strong>New simulation → Prerequisites &amp; setup</strong>. It checks automatically; choose <strong>Recheck prerequisites</strong> after completing a missing step. <strong>Start simulation</strong> checks the selected build, source, runtime and settings before launching. Address any reported missing or changed dependency. Control opens a protected local page on <code>127.0.0.1</code>.</p></li>
+<p>These explicit builds use the existing locked environment and record the exporter/source bindings. The first preserves the original five-model route; the second builds the shared geometry exporter for the additional compatible models; the third adds angular geometry support. They install or update no packages. Control opens a protected local page on <code>127.0.0.1</code>; use <strong>New simulation</strong> to configure and start a run.</p></li>
 </ol>
-<p><strong>Setup checkpoint:</strong> all three exporter builds complete, then Control opens <strong>Simulation Control</strong> with <strong>New simulation</strong>, <strong>My runs</strong> and <strong>Help</strong>. Use <strong>Prerequisites &amp; setup</strong> on <strong>New simulation</strong> to resolve any missing item, then continue to <a href="#local-control">the first SAP22 run</a>. When opening Control in a new PowerShell window, repeat the <code>$env:SITE_PYTHON = ...</code> and <code>.\Control.cmd</code> lines so it uses the Python you prepared.</p>
-<p class="note">The application and source-bound preparation have been verified on the existing Windows/WSL computer. Fresh-machine installation has not been established; student setup feedback will guide further fixes. A failed prerequisite check is not a successful installation.</p>
+<p>Continue to <a href="#local-control">the first SAP22 run</a>. When opening Control in a new PowerShell window, repeat the <code>$env:SITE_PYTHON = ...</code> and <code>.\Control.cmd</code> lines so it uses the Python you prepared.</p>
+<p class="note">The application and source-bound preparation have run on the existing Windows/WSL computer. Fresh-machine installation has not been established; student setup feedback will guide further fixes.</p>
 <details><summary>Select an existing Python or Julia executable</summary>
 <p>Control uses <code>SITE_PYTHON</code> when set, otherwise an existing ParaView 6.1.1 Python, otherwise an existing PATH Python. To select an already installed interpreter for this PowerShell session:</p>
 <pre><code>$env:SITE_PYTHON = 'C:\path\to\installed\python.exe'
@@ -172,16 +165,12 @@ foreach ($f in $m.files) {
 <pre><code>xcode-select --install
 curl -fsSL https://install.julialang.org | sh
 curl -fsSL https://pixi.sh/install.sh | sh</code></pre>
-<p>Complete Apple's installation dialog, then open a new native Terminal and check:</p>
-<pre><code>xcrun --sdk macosx --show-sdk-path
-"$HOME/.juliaup/bin/juliaup" --version
-"$HOME/.pixi/bin/pixi" --version</code></pre>
-<p><strong>Checkpoint:</strong> the SDK command prints an installed path, Juliaup is available, and Pixi is <strong>0.81.0 or newer</strong>. You do not need to install system Python or Python packages with pip for the default Mac launcher.</p></li>
+<p>Complete Apple's installation dialog, then open a new native Terminal. Use Pixi <strong>0.81.0 or newer</strong>. You do not need to install system Python or Python packages with pip for the default Mac launcher.</p></li>
 <li><strong>Extract the software and run <code>Setup.command</code>.</strong> Keep the extracted folder in its final location. In Terminal, change to that folder (replace the example path), then run:
 <pre><code>cd "/path/to/END2END-Ge-Student"
 bash Setup.command</code></pre>
 <p>Setup uses Juliaup to install native Julia <strong>1.13.0</strong>; Pixi installs Python <strong>3.13</strong>, NumPy, SciPy, h5py, PyYAML, remage <strong>1.1.0</strong>, Geant4 <strong>11.3.2</strong>, its data and build tools from <code>transport/macos/pixi.lock</code>. Julia's <code>Pkg.instantiate()</code> installs SolidStateDetectors.jl <strong>0.11.8</strong>, JSON <strong>1.9.0</strong>, Unitful <strong>1.29.0</strong> and their manifest dependencies. Setup also fetches the nine hash-checked cryostat files and builds all three geometry exporters. It runs no simulation.</p>
-<p><strong>Checkpoint:</strong> the terminal ends with <code>Mac setup complete. Open Control.command.</code> It must report no failing step. The installed packages are separate from the source ZIP and are reused on later launches.</p></li>
+<p>The installed packages are separate from the source ZIP and are reused on later launches.</p></li>
 <li><strong>Open <code>Control.command</code>.</strong> Keep its terminal window open while using the local application in your browser. The <strong>Simulation Control</strong> page opens with <strong>New simulation</strong>, <strong>My runs</strong> and <strong>Help</strong>. Continue with <a href="#local-control">the first SAP22 run</a>; the same <a href="#control-recovery">Stop/Resume controls</a> apply on both systems.</li>
 </ol>
 <p>If a launcher opens as text, open Terminal in the extracted folder and run <code>bash Setup.command</code> or <code>bash Control.command</code>. Opening Control uses the prepared environment; it installs nothing.</p>
@@ -278,6 +267,10 @@ bash Setup.command</code></pre>
 <p>The measured front stack has a 1.6 mm exterior cover, 0.8 mm inner shield and an 8.1 mm crystal-to-exterior-front distance. The missing side/rear dimensions and vacuum-gap split are explicit engineering approximations; both specified aluminium alloys use pure aluminium in this first transport model. The frozen 92.3 K, −879/0 V semiconductor model and its original assumptions are unchanged.</p>
 <p>X and Y each measure the same deposited charge and must not be added together as event energy. Fixed family wiring and independent injection calibration convert signed signals to readout energies. Failed or rejected nonzero events remain selectable; unavailable signal quantities remain null. Initial, zero-deposit, nonzero, failed and rejected counts retain the original efficiency denominator. Charge timing uses the saved analog numerical grid; a deposition time is not a drift time, and the peak ADC is not a digitized hardware waveform.</p>
 <p>Older saved GeGI runs use the historical terminal-charge CFD (constant-fraction discrimination) timing and strict two-by-two strip pairing, with central-pixel or explicitly supplied per-pixel timing tables. Those maps remain experimental legacy results. A displayed cone or two visible map peaks does not establish correct interaction depths or source locations. The separate <strong>Transport truth · evaluation only</strong> panel contains original radiation deposits; those positions and source coordinates do not choose signal-derived candidates.</p>
+<h3 id="gegi-source-studies">Source studies and saved scientific evidence</h3>
+<p>Open <strong>My runs → Saved analyses → Source studies</strong> to register a prepared study from your own acquisition. Enter its name and project-relative study manifest path. The manifest binds the acquisition, original trigger IDs, declared source points and model, prepared stages and saved artifacts. It can also register completed results and independent interaction evidence for reopening without another calculation.</p>
+<p><strong>Run missing stages</strong> uses the existing full-context ADC numerator, selection and normalization operations. <strong>Stop after current stage</strong> retains completed output; <strong>Resume</strong> keeps the registered configuration and reuses it. Saved results show the original IDs, unknown cases, numerical error and evidence limitations. A completed job may still have a <strong>numerically unresolved</strong> scientific result. The current framework consumes prepared physical histories; it does not prepare a new source campaign from these controls.</p>
+<p>The supported source-study model is the declared Co-60 two-line single-photon mixture. The existing <strong>GeGI two-source acquisition</strong> form configures joint Cs-137/Co-60 transport and shared readout. That acquisition support does not imply a complete cascade or mixed-source inference model. Source distance, activity and calibrated intervals remain unavailable when the saved result does not establish them.</p>
 <h3 id="gegi-saved-reconstruction">Reprocess a completed GeGI campaign without new simulation</h3>
 <p>In <strong>My runs → Saved analyses</strong>, open <strong>Reprocess saved GeGI signals</strong>. It accepts completed standalone Control runs and the campaign format with sealed <code>events.sqlite</code> stores and chunk <code>DONE.json</code> receipts. Imported campaign directories belong under <code>.local/gegi-saved-inputs/campaigns/NAME/</code>; independent saved template directories belong under <code>.local/gegi-saved-inputs/calibrations/NAME/</code>. Existing project dataset/campaign directories and immediate saved calibration siblings are also listed. No campaign, template bank or demonstration is bundled in the student ZIP. Standalone runs have no reprocessing checkpoint; campaign processing supports the chunk Stop/Resume controls below.</p>
 <ol><li>Click <strong>Refresh saved inputs</strong>, choose a completed sealed campaign and, when available, its compatible independent saved templates. With no compatible templates, depth remains unsupported.</li><li>Enter a new derivative name and click <strong>Reprocess saved signals</strong>. The action reads the original SQLite stores in read-only mode and checks the original seals and signal hashes. It runs the same <code>gegi_saved_reconstruction.py</code> entry used from the command line; it starts no radiation, native drift, field solve or calibration injection.</li><li>Follow the original pulse-group totals, conditional-candidate counts and status. <strong>Stop after current chunk</strong> preserves completed chunks. <strong>Resume selected derivative</strong> keeps the same saved inputs, calibration and implementation identity; incomplete unsealed output requires inspection.</li><li>Open the identity, progress, summary and completion records in Control. Actual compressed event derivatives remain in <code>.local/gegi-saved-reconstruction/NAME/chunks/</code>, with original primary/pulse-group IDs. Original initial/zero/nonzero/failure counts remain in the summary; no zero waveform is created.</li></ol>
@@ -430,13 +423,11 @@ cd END2END_Ge_Simulation
 git sparse-checkout set models simulation transport scenarios tools</code></pre>
 <p>To deliberately keep the saved website offline in a Git checkout, use <code>git sparse-checkout add docs</code>. A normal full clone includes the website and repository history; use the student runtime ZIP for the usual student workflow. The full source checkout is for development. Dependencies still need the platform setup above.</p></details>
 <details id="choose"><summary>Legacy Run.cmd setup and AK02/SAP22 generic runs</summary>
-<p>This older command-line route supports AK02 and SAP22, not the ring Control adapters. Its <code>check</code> and <code>-BuildExporter</code> refer to the legacy exporter, not Control's <code>-BuildPortableSourceExporter</code>. Prepare the common dependencies and pinned originals first.</p>
-<pre><code>.\Run.cmd check
-.\Run.cmd setup -BuildExporter
-.\Run.cmd check
+<p>This older command-line route supports AK02 and SAP22, not the ring Control adapters. Its <code>-BuildExporter</code> refers to the legacy exporter, not Control's <code>-BuildPortableSourceExporter</code>. Prepare the common dependencies and pinned originals first.</p>
+<pre><code>.\Run.cmd setup -BuildExporter
 .\Run.cmd detectors
 .\Run.cmd run -Name ak02-smoke -Detector AK02 -Preset smoke</code></pre>
-<p><code>smoke</code> uses 20 initial decays; <code>demo</code> uses 500. A larger run needs a matching verified pilot. <code>-Detector both</code> creates two serial cases, not two crystals together.</p>
+<p><code>smoke</code> uses 20 initial decays; <code>demo</code> uses 500. <code>-Detector both</code> creates two serial cases, not two crystals together.</p>
 <h3 id="electronics">Legacy saved electronics profiles</h3>
 <pre><code>.\Run.cmd settings
 .\Run.cmd settings show -View advanced
@@ -466,14 +457,11 @@ git sparse-checkout set models simulation transport scenarios tools</code></pre>
 .\Run.cmd native-readout -Name native-example -Resume</code></pre>
 <p>This route's default saved IDs and group checkpoint rules apply only here. On resume, omit Detector/PrimaryIds overrides. <code>StopAfterGroups</code> is an electronics-group boundary after native charge, not an immediate native stop. It selects <code>SITE_PYTHON</code> or the existing ParaView Python; set <code>SITE_PYTHON</code> explicitly for a standalone interpreter. See the <a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/blob/main/tools/NATIVE_READOUT_INTEGRATION.md">bounded native contract</a>.</p>
 </details>
-<details id="source-preparation"><summary>Check an advanced public source configuration</summary>
-<p>The separate preparation entry supports a finite AK02/SAP22 configuration set. Its public configuration check needs an existing Python 3.10+:</p>
-<pre><code>python transport/scenario_prepare.py check --config scenarios/m11a-ak02-mono_gamma_662_axis_v1-plus5mm.json</code></pre>
-<p>Native preparation additionally needs the pinned originals, exporter and locked environment. It writes checked geometry/macros in a new local root; it does not run particles, charge or readout. See <a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/blob/main/tools/SCENARIO_PREPARATION.md">source preparation</a>. A prepared geometry is not a completed pipeline or an experimental survey.</p>
+<details id="source-preparation"><summary>Advanced source preparation</summary>
+<p>The separate preparation entry supports a finite AK02/SAP22 configuration set. Native preparation uses the pinned originals, exporter and locked environment. It writes geometry/macros in a new local root; it does not run particles, charge or readout. See <a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/blob/main/tools/SCENARIO_PREPARATION.md">source preparation</a>. A prepared geometry is not a completed pipeline or an experimental survey.</p>
 </details>
 <details id="recovery"><summary>Inspect or reconcile an interrupted historical receipt</summary>
-<p>After reopening Control, a previous Gamma job may say <strong>verification-required</strong>. Open <strong>Previous saved jobs and recovery</strong> and use <strong>Verify saved completion</strong> for that job before checking another calculation. This reads saved artifacts and starts no new simulation.</p>
-<p>Preserve uncertain output and check actual process identities before another action. Control's <strong>Verify existing completion</strong> reads completed saved artifacts. <strong>Inspect denied launch</strong>, <strong>Finalize saved results</strong> and <strong>Continue from verified transport</strong> are limited to their specifically verified historical cases; they are not general failed-stage retry controls.</p>
+<p>Use <strong>Previous saved jobs and recovery</strong> to reopen a historical Gamma job. Preserve uncertain outputs and the job's saved identity. <strong>Inspect denied launch</strong>, <strong>Finalize saved results</strong> and <strong>Continue from verified transport</strong> apply only to their recorded historical cases; they are not general failed-stage retry controls.</p>
 <pre><code>.\Run.cmd recover -Name RUN_NAME -DryRun -Json
 .\Run.cmd recover -Name RUN_NAME -Json</code></pre>
 <p>This separate generic-run recovery reconciles a completed guarded child with its parent metadata. It requires compatible recorded intent and receipts; it starts no missing calculations and adopts no partial response. See <a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/blob/main/tools/RECOVERY.md">recovery boundaries</a>.</p>

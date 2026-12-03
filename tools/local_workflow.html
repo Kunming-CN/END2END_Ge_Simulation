@@ -1304,6 +1304,50 @@
           <div class="actions">
             <button id="open-saved-analysis" type="button">Open saved analyses</button>
           </div>
+          <details id="gegi-studies" tabindex="-1">
+          <summary id="gegi-studies-title">Source studies</summary>
+          <p>Register your study manifest to run its declared stages or reopen saved results. The manifest supplies the acquisition, original trigger IDs, source hypotheses and model.</p>
+          <p id="gegi-study-context" class="muted">Open a GeGI acquisition above to inspect its candidates and saved interactions.</p>
+          <div class="horizontal">
+            <label for="gegi-study-name">
+              Saved study
+              <select id="gegi-study-name"><option value="">Choose a study</option></select>
+            </label>
+            <div class="actions"><button id="gegi-study-refresh" type="button">Refresh studies</button></div>
+          </div>
+          <details>
+            <summary>Register a study manifest</summary>
+            <div class="horizontal">
+              <label for="gegi-study-register-name">
+                Study name
+                <input id="gegi-study-register-name" type="text" autocomplete="off" placeholder="my-source-study">
+              </label>
+              <label for="gegi-study-manifest">
+                Manifest path · relative to this project
+                <input id="gegi-study-manifest" type="text" autocomplete="off" placeholder=".local/my-source-study.json">
+              </label>
+            </div>
+            <button id="gegi-study-register" type="button">Register study</button>
+          </details>
+          <details>
+            <summary>Source models and acquisition</summary>
+            <label for="gegi-study-source-model">
+              Model support
+              <select id="gegi-study-source-model"><option value="">Choose a source model</option></select>
+            </label>
+            <p id="gegi-study-model-description" class="muted">The study uses the source model declared in its manifest.</p>
+            <button id="gegi-study-acquisition" type="button">Configure joint Cs-137 / Co-60 acquisition</button>
+          </details>
+          <div class="actions">
+            <button id="gegi-study-start" type="button" disabled>Run missing stages</button>
+            <button id="gegi-study-stop" type="button" disabled>Stop after current stage</button>
+            <button id="gegi-study-resume" type="button" disabled>Resume</button>
+            <button id="gegi-study-open" type="button" disabled>Open saved results</button>
+          </div>
+          <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or register your manifest.</p>
+          <div id="gegi-study-stages"></div>
+          <div id="gegi-study-results"></div>
+          </details>
         </section>
         <section>
           <details id="run-trash">
@@ -1520,6 +1564,7 @@
             <div class="actions">
               <button id="gegi-candidate-stop" disabled>Stop</button>
               <button id="gegi-candidate-resume" disabled>Resume saved acquisition</button>
+              <button id="gegi-study-from-candidates" type="button">Source studies</button>
               <button id="gegi-candidate-delete" class="danger" disabled>Delete run</button>
             </div>
             <p id="gegi-candidate-status" class="notice" role="status" aria-live="polite">Run a small fresh acquisition, or refresh to open saved candidates.</p>

@@ -1,0 +1,278 @@
+"""Read explicit saved source-study bindings without importing scientific solvers."""
+from __future__ import annotations
+
+import copy
+import gzip
+import json
+from pathlib import Path
+
+import scenario_workflow as W
+
+KIND = 'gegi_source_study_v1'
+COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
+HOLDOUT = 'gegi_six_cell_interaction_holdout_completion_v1'
+NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
+STAGE_KINDS = {'numerator': 'gegi_full_context_latent_integral_v1',
+               'selection': 'gegi_full_context_anchor_selection_mass_v1',
+               'normalization': NORMALIZATION}
+
+
+def source_models():
+    """Describe current model capabilities; selecting a label changes no inputs."""
+    return [
+        dict(id='co60_single_photon', title='Co-60 two-line single-photon hypothesis',
+             status='conditional_model_available_accuracy_unresolved',
+             incident_lines_keV=[1173.228, 1332.492],
+             line_weight_rule='Use the declared line masses; the saved reference uses [0.5, 0.5].',
+             units=dict(positions='mm', energy='keV', time='ns', activity='Bq'),
+             supported=['Full 34-channel finite-context conditional ADC numerator at declared source points.',
+                        'Actual fixed-anchor DSP/card selection mass and saved conditional normalization.',
+                        'Both photon orders, absorption/escape branches and unknown contributions.'],
+             unsupported=['Co-60 cascade coincidence and overlapping-photon source likelihood.',
+                          'Passive-scattered incident photons in the unscattered-source model.',
+                          'Validated source distance, calibrated source uncertainty or a complete selected-population likelihood when original cases remain unresolved.']),
+        dict(id='joint_cs137_co60_acquisition', title='Joint Cs-137 / Co-60 acquisition',
+             status='acquisition_supported_source_inference_unsupported',
+             incident_lines_keV=[661.657, 1173.228, 1332.492],
+             units=dict(positions='mm', energy='keV', time='ns', activity='Bq'),
+             supported=['One chronological stream of configurable Cs-137 and Co-60 decays with delayed daughters and original identities.',
+                        'Electrode currents combined in absolute time before shared electronics, noise, ADC and triggering.'],
+             unsupported=['A joint isotope/cascade/overlap source-inference likelihood.',
+                          'Calibrated source probabilities, distance or uncertainty coverage from the acquisition alone.'])]
+
+
+def _pick(value, keys):
+    return {key: copy.deepcopy(value[key]) for key in keys if key in value}
+
+
+def _document(path):
+    body = path.read_bytes()
+    value = json.loads(gzip.decompress(body) if path.suffix == '.gz' else body)
+    W.require(type(value) is dict, 'A study artifact must contain a JSON object.')
+    return value
+
+
+def _bound(root, binding):
+    path = W.safe_path(root, binding['ref'])
+    W.require(W.sha(path) == binding['sha256'], 'A saved study input changed: ' + binding['ref'])
+    return path
+
+
+def _reader(root):
+    """Reuse explicitly referenced documents during one registration boundary."""
+    documents = {}
+    def read(binding):
+        key = (binding['ref'], binding.get('sha256'))
+        if key not in documents:
+            path = _bound(root, binding) if binding.get('sha256') else W.safe_path(root, binding['ref'])
+            documents[key] = (path, _document(path))
+        return documents[key]
+    return read
+
+
+def _archive_identity(config, bindings):
+    acquisition = config.get('acquisition', {})
+    found = False
+    for role, expected_role in (('acquisition', 'report'), ('candidate_archive', 'candidate_archive')):
+        if role not in bindings:
+            continue
+        observed, expected = bindings[role], acquisition.get(expected_role)
+        W.require(expected is not None and observed.get('sha256') == expected['sha256']
+                  and observed.get('ref') == expected['ref'], 'Saved scientific result belongs to another acquisition or archive.')
+        found |= role == 'candidate_archive'
+    return found
+
+
+def _target_identity(config, target):
+    W.require(target.get('original_trigger_id') in config['original_trigger_ids'],
+              'Saved scientific result belongs to an unselected original ID.')
+    W.require(target.get('source_mm') in [row['source_mm'] for row in config['source_points']],
+              'Saved scientific result uses an undeclared source point.')
+    found = False
+    for observation in (target.get('fit_observation_identity', {}), target.get('observation', {}), target):
+        bindings = observation.get('source_adc_identity', {}).get('input_binding', {})
+        found |= _archive_identity(config, bindings)
+    return found
+
+
+def _identity(root, config, value, path, read):
+    kind = value.get('kind')
+    if kind == HOLDOUT:
+        return 'independent_evidence'
+    if kind == COMPARISON:
+        modeled = value.get('modeled_original_trigger_ids', [])
+        unknown = value.get('unresolved_original_trigger_ids', [])
+        W.require(len(modeled + unknown) == len(config['original_trigger_ids'])
+                  and set(modeled + unknown) == set(config['original_trigger_ids']),
+                  'The saved comparison must retain every selected original ID, including unknowns.')
+        declared = {str(row['id']): row['source_mm'] for row in config['source_points']}
+        W.require(value.get('compared_source_hypotheses_mm')
+                  and all(declared.get(str(key)) == xyz for key, xyz in value['compared_source_hypotheses_mm'].items()),
+                  'The saved comparison uses undeclared source hypotheses.')
+        found = False
+        if value.get('common_model'):
+            _, model = read(value['common_model'])
+            for candidate in model.get('candidates', []):
+                found |= _archive_identity(config, candidate.get('source_adc_identity', {}).get('input_binding', {}))
+        return 'bound' if found else 'unbound'
+    if kind == NORMALIZATION:
+        return 'bound' if _target_identity(config, value.get('common_target', {})) else 'unbound'
+    if kind == STAGE_KINDS['numerator'] and value.get('bindings', {}).get('prepared_sha256'):
+        prepared_ref = (path.parent / 'prepared.json').relative_to(root).as_posix()
+        _, prepared = read(dict(ref=prepared_ref, sha256=value['bindings']['prepared_sha256']))
+        W.require(prepared['original_trigger_id'] in config['original_trigger_ids']
+                  and value.get('source_mm') in [row['source_mm'] for row in config['source_points']],
+                  'Saved numerator belongs to another original ID or source point.')
+        archive = config.get('acquisition', {}).get('candidate_archive')
+        found = False
+        for binding in prepared.get('input_bindings', []):
+            if archive and Path(binding['ref']).name == Path(archive['ref']).name:
+                found |= _archive_identity(config, {'candidate_archive': binding})
+        return 'bound' if found else 'unbound'
+    if kind == STAGE_KINDS['selection'] and value.get('retained_full_numerator'):
+        numerator_path, numerator = read(value['retained_full_numerator'])
+        return _identity(root, config, numerator, numerator_path, read)
+    return 'unbound'
+
+
+def load(root, manifest_ref):
+    """Load one explicit manifest and its declared inputs; never discover histories."""
+    root = Path(root)
+    path = W.safe_path(root, manifest_ref)
+    config = _document(path)
+    W.require(config.get('kind') == KIND, 'Choose a saved GeGI source-study manifest.')
+    acquisition = config.get('acquisition', {})
+    ids = acquisition.get('selected_original_trigger_ids', [])
+    W.require(type(ids) is list and len(ids) == len(set(ids))
+              and all(type(tid) is int and tid > 0 for tid in ids), 'Keep distinct original candidate IDs.')
+    for role in ('report', 'candidate_archive'):
+        if role in acquisition:
+            _bound(root, acquisition[role])
+    for row in config.get('candidate_sources', []):
+        W.require(row['original_trigger_id'] in ids, 'A prepared source case belongs to an unselected original ID.')
+        for role in ('numerator', 'selection'):
+            if role in row:
+                _bound(root, row[role])
+    stages = config.setdefault('stages', [])
+    W.require(len({row['key'] for row in stages}) == len(stages), 'Use distinct declared study stages.')
+    for row in stages:
+        for binding in row.get('inputs', {}).values():
+            _bound(root, binding)
+    config.setdefault('artifacts', [])
+    config.setdefault('source_points', [])
+    config['run_name'] = acquisition.get('run_name') or Path(acquisition.get('run_ref', '')).name
+    config['original_trigger_ids'] = copy.deepcopy(ids)
+    config['source_model'] = config.get('source_model', acquisition.get('source_model'))
+    config['manifest_ref'] = path.relative_to(root).as_posix()
+    config['manifest_sha256'] = W.sha(path)
+    read = _reader(root)
+    config['_artifact_binding_status'] = {}
+    for binding in config['artifacts']:
+        artifact_path, value = read(binding)
+        W.require(not binding.get('kind') or binding['kind'] == value.get('kind'),
+                  'Saved study artifact kind differs from its declaration.')
+        key = binding['ref'] + '#' + (binding.get('sha256') or W.sha(artifact_path))
+        config['_artifact_binding_status'][key] = _identity(root, config, value, artifact_path, read)
+    return config
+
+
+def _mass_summary(value):
+    result = _pick(value, ('status_counts', 'unknown_rows', 'unknown_bound_unavailable_rows',
+        'log_known_mc_numerator', 'log_known_mc_selection_mass', 'known_mc_relative_standard_error',
+        'known_mc_uncertainty_scope', 'log_finite_unknown_upper_terms_mc_estimate',
+        'log_total_mc_selection_mass_lower', 'log_total_mc_selection_mass_upper',
+        'unknown_bound_scope', 'denominator_rule', 'field_interpretation', 'scope'))
+    result['strata'] = [_pick(row, ('stratum_id', 'incident_keV', 'branch', 'proposal_count',
+        'status_counts', 'unknown_rows', 'unknown_bound_unavailable_rows')) for row in value.get('strata', [])]
+    return result
+
+
+def _summary(value):
+    kind = value.get('kind')
+    result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind == COMPARISON:
+        result.update(_pick(value, ('modeled_original_trigger_ids', 'unresolved_original_trigger_ids',
+            'full_fixed_three_candidate_joint_status', 'compared_source_hypotheses_mm',
+            'modeled_pair_log_conditional_by_source', 'first_order_independent_mcse',
+            'finite_mc_unknown_contrast_envelope', 'accuracy_checks', 'total_original_histories',
+            'new_declared_physical_histories', 'distinct_declared_mc_streams', 'truth_accessed')))
+        # Retain the saved contrast's actual name rather than assuming source indices.
+        result.update({key: value[key] for key in value if key.endswith('_log_conditional')})
+        result['per_candidate_source'] = [dict(_pick(row, ('original_trigger_id', 'source_index')),
+            conditional=_pick(row.get('conditional', {}), ('log_conditional_estimate',
+                'first_order_log_ratio_mcse', 'log_mc_envelope_lower', 'log_mc_envelope_upper',
+                'unknown_contributions_present', 'unknowns', 'mc_envelope_scope')))
+            for row in value.get('per_candidate_source', [])]
+    elif kind == HOLDOUT:
+        result.update(_pick(value, ('independent_positions', 'physical_cases', 'conditional_ADC_observations',
+            'conditional_site_observations', 'current_error_summary', 'current_status_counts',
+            'independent_coverage_protocol', 'availability', 'conditional_position_containment',
+            'unknown_independent_positions', 'all20_conditional_covariance')))
+    elif kind == NORMALIZATION:
+        target = value.get('common_target', {})
+        result['target'] = _pick(target, ('original_trigger_id', 'source_mm', 'incident_lines_keV',
+            'line_masses', 'measurement_contract', 'native_channels', 'onset_support_ns'))
+        result['conditional_diagnostic'] = copy.deepcopy(value.get('conditional_diagnostic', {}))
+        result['lanes'] = {name: dict(_pick(lane, ('physical_histories', 'concentration')),
+            summary=_mass_summary(lane.get('summary', {}))) for name, lane in value.get('lanes', {}).items()}
+    elif kind in STAGE_KINDS.values():
+        result.update(_pick(value, ('measurement_contract', 'selection_event', 'source_choice')))
+        result['summary'] = _mass_summary(value.get('summary', {}))
+    else:
+        # An unfamiliar/legacy diagnostic retains its own name and is never relabelled full ADC.
+        result.update(_pick(value, ('measurement_contract', 'source_census', 'counts', 'storage_counts')))
+    return result
+
+
+def _artifact(root, binding, config):
+    path = _bound(root, binding) if binding.get('sha256') else W.safe_path(root, binding['ref'])
+    value = _document(path)
+    W.require(not binding.get('kind') or binding['kind'] == value.get('kind'),
+              'Saved study artifact kind differs from its declaration.')
+    identities = config.setdefault('_artifact_binding_status', {})
+    digest = binding.get('sha256') or W.sha(path)
+    key = binding['ref'] + '#' + digest
+    if key not in identities:
+        identities[key] = _identity(root, config, value, path, _reader(root))
+    identity = identities[key]
+    return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
+        role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
+        sha256=digest, binding_status=identity,
+        execution_status='unsupported' if identity == 'unbound' else 'completed',
+        scientific_status=value.get('status'), summary=_summary(value))
+
+
+def results(root, config):
+    """Return small summaries of existing files, keeping execution/science states separate."""
+    root = Path(root)
+    artifacts = [_artifact(root, row, config) for row in config.get('artifacts', [])]
+    stages = []
+    for row in config.get('stages', []):
+        stage = _pick(row, ('key', 'kind', 'output_ref', 'unsupported_reason'))
+        path = W.safe_path(root, row['output_ref']) if row.get('output_ref') else None
+        if row.get('status') == 'unsupported' or row['kind'] not in STAGE_KINDS:
+            stage['status'] = 'unsupported'
+        elif path is not None and path.is_file():
+            binding = dict(key=row['key'], title=row.get('title', row['key']), ref=row['output_ref'],
+                           kind=STAGE_KINDS[row['kind']])
+            if row.get('output_sha256'):
+                binding['sha256'] = row['output_sha256']
+            artifact = _artifact(root, binding, config)
+            artifacts.append(artifact)
+            stage.update(status=artifact['execution_status'], scientific_status=artifact['scientific_status'])
+        else:
+            stage['status'] = 'prepared'
+        stages.append(stage)
+    comparison = next((row['summary'] for row in artifacts
+                       if row['kind'] == COMPARISON and row['binding_status'] == 'bound'), {})
+    summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
+        selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+        source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
+        binding_status='bound' if comparison else 'no_bound_source_comparison',
+        scientific_status=comparison.get('status'), scope=comparison.get('scope'),
+        hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm', {})),
+        modeled_original_trigger_ids=copy.deepcopy(comparison.get('modeled_original_trigger_ids', [])),
+        unresolved_original_trigger_ids=copy.deepcopy(comparison.get('unresolved_original_trigger_ids', [])),
+        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope')))
+    return dict(summary=summary, artifacts=artifacts, stages=stages,
+                m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

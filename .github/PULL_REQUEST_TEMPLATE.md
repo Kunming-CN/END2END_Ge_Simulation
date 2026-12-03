@@ -1,16 +1,12 @@
 ## Change
 
-- Problem and resulting behavior:
-- Related issue, if any:
+Describe the actual change and resulting behavior.
 
-## Checks and limits
+## Known results
 
-- Exact commands, versions and results; or not run and why:
-- Known limitations; distinguish smoke, convergence and experimental agreement:
-- For physics/data changes: settings, units, seeds, input hashes and truth/selected/zero/null census:
+State results already observed. Distinguish implementation from measured behavior
+where relevant.
 
-## Ready for owner review
+## Unresolved issues
 
-- [ ] One scoped source change; `docs/` generated only through `tools/build_site.py`.
-- [ ] No private caches, paths or credentials; model/provenance/license changes explicitly identified for review.
-- [ ] Original data, event identities and signed signals retained; no fabricated validation or per-event calibration.
+Record actual outstanding issues, or state that none are known.

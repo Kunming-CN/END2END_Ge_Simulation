@@ -27,14 +27,13 @@ platform selector remains the single Windows/macOS setup route.
    no collaborator grant on the owner's repository is needed.
 3. Create a descriptive branch in your fork and make one bounded change.
 4. Open a pull request to the project's default branch. Explain the problem,
-   resulting behavior, checks actually run and remaining limitations.
-5. The owner reviews the change, requests fixes if needed, and decides whether
-   to merge. Keep discussion and proposed changes in the pull request.
+   actual change, known results and any actual unresolved issues. Keep discussion
+   and proposed changes in the pull request.
 
-External contributions use the PR and owner-review route above; they do not need
+External contributions use the PR route above; they do not need
 write access to this repository or the owner's private automation state or
-supervisor lock. Project policy forbids force-pushing or deleting the default
-branch. Required checks must correspond to checks the project actually runs.
+supervisor lock. Project policy forbids force-pushing. Never delete the default
+branch.
 
 ## Edit the maintained source
 
@@ -42,41 +41,27 @@ branch. Required checks must correspond to checks the project actually runs.
   website when the change requires updated output.
 - Keep the shared Windows/macOS setup authority in `tools/site_guide.html`.
 - Preserve model bytes, hashes, relative includes, catalog status and assumptions.
-  Propose model or physics changes deliberately with provenance and owner review;
-  never silently change bias, impurity, geometry or carrier physics to pass a test.
+  Record deliberate model or physics changes with their provenance; never silently
+  change bias, impurity, geometry or carrier physics to force a desired result.
 - Keep raw computation, private caches, machine paths and unique failure evidence
   local. Never submit credentials. Manuals, photographs, slides or raw inputs
-  require a specific reason and prior owner review.
+  may be shared only with explicit authorization for public release.
   Follow [retention rules](tools/DATA_RETENTION.md); completed science is permanent.
-
-## Choose relevant checks
-
-Use the documented existing runtime and record exact commands and results.
-Documentation-only edits do not require physics reruns or unchanged exports.
-
-| Change | Relevant checks |
-|---|---|
-| Website sources | Matching generator tests; `python tools/test_site.py` and `python tools/check_site.py` before publication; `tools/test_contacts.py` for contact views |
-| Canonical model handling | `python tools/export_models.py --validate`; reviewed byte/provenance changes require explicit review |
-| Local control | Matching `tools/test_local_ui*.py` tests and `node tools/test_local_workflow.js` for frontend behavior |
-| SSD runner/parser | The two lightweight validation commands in [simulation/README.md](simulation/README.md): parser tests and `--check-models` in the pinned project |
-| Transport/readout | Matching component tests and a bounded regression appropriate to the changed stage |
-
-Report unavailable dependencies, skipped checks and unperformed browser checks.
-Mocks, static checks and smoke tests establish software behavior; numerical
-convergence and agreement with experiment require their own evidence. Do not
-install new environments just to extend a PR's scope.
 
 ## Report a physics or data issue
 
-Include the commit, exact software versions and environment/input hashes,
-command, detector/source configuration, random seeds, units and actual timings.
-Record the truth, selected, zero-deposit, incomplete and null-response census.
+Describe the expected and observed behavior, known results and actual unresolved
+issues. Use existing provenance where relevant: commit, software versions, input
+hashes, configuration, seeds, units and timings. Distinguish implemented behavior,
+simulated results, numerical convergence and agreement with experiment; never
+invent results or imply work was performed when it was not.
+
+Preserve the truth, selected, zero-deposit, incomplete and null-response census.
 Keep all deposits of an event together and retain event IDs, creation times,
 signed signals and endpoint/cap/rejection flags. Edep truth and Erec readout are
 distinct; calibration must be independent, not adjusted separately per event.
-State expected versus observed behavior and a bounded reproduction. Share only
-reviewed public evidence; explain private dependencies without uploading them.
+Share only evidence authorized for public release; explain private dependencies
+without uploading them.
 
 ## License, citation and credit
 
@@ -89,7 +74,7 @@ Preserve file-specific provenance and notices.
 State who authored your contribution and any existing third-party terms; submit
 only work you may lawfully share. Submit original software/documentation changes
 under the project's MIT terms, and identify any separately licensed content before
-review. No new CLA or DCO is required.
+submission. No new CLA or DCO is required.
 Pinned LBNL cryostat inputs have no recorded explicit upstream license; originals
 stay local under the [recorded policy](transport/cryostat-source.json).
 Use [CITATION.cff](CITATION.cff) for this software, and cite the upstream tools and
