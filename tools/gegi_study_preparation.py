@@ -18,10 +18,29 @@ EXPERIMENT_KIND = 'gegi_candidate_latent_integral_experiment_v1'
 PHYSICAL_FIELDS = ('physical_inputs', 'incident_lines_keV', 'line_masses', 'branches',
                    'first_interaction_onset_prior', 'azimuth_samples')
 PROPOSAL_FIELDS = ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config')
+MODEL_LINES = {'co60_single_photon': [1173.228, 1332.492], 'cs137_single_photon': [661.657]}
 
 
 def _binding(root, path):
     return dict(ref=path.relative_to(root).as_posix(), sha256=W.sha(path))
+
+
+def _profile_support(root, value):
+    model=value['source_model'];physical=value['physical_model']
+    if model not in MODEL_LINES or physical['incident_lines_keV']!=MODEL_LINES[model]:
+        return 'unsupported','Use the explicit Co-60 two-line or exact 661.657 keV Cs-137 single-photon profile.'
+    if model=='cs137_single_photon':
+        if physical['line_masses']!=[1.]:
+            return 'unsupported','The exact Cs-137 single-photon target has one 661.657 keV line with mass 1.'
+        path=W.safe_path(root,physical['physical_inputs']['kernel']['ref'])
+        if not path.is_file():return 'unavailable','The exact 661.657 keV native kernel is not installed.'
+        kernel=W.read(path)
+        if (kernel.get('kind')!='gegi_exact_cs_native_compton_kernel_v1' or
+                kernel.get('incident_energies_keV')!=[661.657] or
+                len(kernel.get('incident_groups',[]))!=1 or kernel['incident_groups'][0].get('incident_keV')!=661.657 or
+                661.657 in kernel.get('explicit_unrepresented_incident_energies_keV',[])):
+            return 'unsupported','This profile needs the exact 661.657 keV native kernel; historical 662 keV atoms are a different input.'
+    return 'available',None
 
 
 def profiles(root):
@@ -35,10 +54,11 @@ def profiles(root):
         value = W.read(path)
         W.require(value.get('kind') == PROFILE_KIND, 'Choose a pure physical source-model profile: ' + path.name)
         binding = _binding(root, path)
+        status,reason=_profile_support(root,value)
         rows.append(dict(id=binding['sha256'], **binding, title=value.get('title', path.stem),
             source_model=value['source_model'], scope=value.get('scope'),
             incident_lines_keV=value['physical_model']['incident_lines_keV'],
-            status='available' if value['source_model'] == 'co60_single_photon' else 'unsupported',
+            status=status,reason=reason,
             defaults=dict(batch_size=32)))
     return rows
 
@@ -47,12 +67,13 @@ def _physical_profile(root, profile_id):
     row = next((row for row in profiles(root) if row['id'] == profile_id), None)
     W.require(row is not None, 'Choose an explicitly registered physical model profile.')
     value = W.read(W.safe_path(root, row['ref']))
-    W.require(value['source_model'] == 'co60_single_photon', 'This preparation route supports the declared Co-60 single-photon model only.')
+    W.require(row['status']=='available',row.get('reason') or 'The physical model profile is not supported.')
     physical = {key: copy.deepcopy(value['physical_model'][key]) for key in PHYSICAL_FIELDS}
-    W.require(physical['incident_lines_keV'] == [1173.228, 1332.492]
+    W.require(physical['incident_lines_keV'] == MODEL_LINES[value['source_model']]
               and physical['branches'] == ['absorption', 'escape']
               and physical['first_interaction_onset_prior'] == {'bounds_ns': [-40., 20.], 'density_per_ns': 1./60.}
-              and len(physical['line_masses']) == 2
+              and len(physical['line_masses']) == len(physical['incident_lines_keV'])
+              and (value['source_model']!='cs137_single_photon' or physical['line_masses']==[1.])
               and all(type(mass) in (int, float) and math.isfinite(mass) and mass > 0 for mass in physical['line_masses'])
               and math.isclose(math.fsum(physical['line_masses']), 1., rel_tol=0., abs_tol=1e-14)
               and type(physical['azimuth_samples']) is int and physical['azimuth_samples'] > 0,
@@ -158,7 +179,7 @@ def plan(root, candidate_controller, request):
     manifest = dict(kind='gegi_source_study_v1', title=request.get('title', name),
         acquisition=dict(run_ref=run.relative_to(root).as_posix(), run_name=request['candidate_name'],
                          report=report_binding, candidate_archive=archive, selected_original_trigger_ids=ids),
-        source_model='co60_single_photon', source_points=points, candidate_sources=[], stages=[], artifacts=[],
+        source_model=profile['source_model'], source_points=points, candidate_sources=[], stages=[], artifacts=[],
         physical_input_profile={key: profile[key] for key in ('ref', 'sha256')},
         calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
@@ -205,6 +226,7 @@ def plan(root, candidate_controller, request):
             experiments = {}
             for lane, seeds in (('guided', guided_seeds), ('kn', kn_seeds)):
                 experiment = dict(kind=EXPERIMENT_KIND, **copy.deepcopy(physical), original_trigger_id=tid,
+                    source_model=profile['source_model'],
                     measured_fit=copy.deepcopy(measured), source_mm=copy.deepcopy(point['source_mm']),
                     source_choice='Explicit user-declared source point; no truth or saved source selection.',
                     samples_per_stratum=count, seeds=seeds,

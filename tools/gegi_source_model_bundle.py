@@ -17,6 +17,14 @@ MANIFEST = 'BUNDLE.json'
 STAMP = (1980, 1, 1, 0, 0, 0)
 INPUT_ROOT = '.local/gegi-source-model-inputs'
 PROFILE_ROOT = '.local/gegi-saved-inputs/source-models'
+MODELS = {
+    'co60_single_photon': dict(prefix='co60', title='Corrected GeGI Co-60 model inputs',
+        description_title='Corrected GeGI Co-60 physical model inputs', lines='1173.228/1332.492',
+        unsupported='Co-60 cascade/overlap inference and passive-scattered incident photons are unsupported.'),
+    'cs137_single_photon': dict(prefix='cs137', title='GeGI Cs-137 661.657-keV model inputs',
+        description_title='GeGI Cs-137 661.657-keV physical model inputs', lines='661.657',
+        unsupported='Cs-137 full-decay/cascade/overlap source inference and passive-scattered incident photons are unsupported.'),
+}
 PHYSICAL_FIELDS = ('azimuth_samples', 'branches', 'first_interaction_onset_prior',
                    'incident_lines_keV', 'line_masses')
 KERNEL_FIELDS = ('kind', 'scope', 'cosine_bin_centers', 'cosine_bin_edges',
@@ -24,6 +32,9 @@ KERNEL_FIELDS = ('kind', 'scope', 'cosine_bin_centers', 'cosine_bin_edges',
     'kernel', 'native_data_release', 'native_expected_samples_per_energy',
     'native_seed_by_model_and_energy', 'input_sha256', 'producer_sha256', 'sampler_source_sha256',
     'split', 'initialized_build_sha256', 'max_abs_energy_closure_keV')
+CS_KERNEL_FIELDS = ('capture_sha256', 'parent_archive_sha256', 'source_sha256',
+    'sample_counts', 'development_counts', 'heldout_counts', 'global_support',
+    'historical_662_keV', 'invalid_source_rows', 'missing_source_rows', 'max_free_control_cosine_error')
 NATIVE_FIELDS = ('kind', 'LivermoreDataDir', 'SampleSecondaries_tmin_keV', 'Z', 'atomic_deexcitation',
     'binding_energy_policy', 'couple_index', 'density_g_cm3', 'geant4_version',
     'geant4_version_number', 'material', 'model_names', 'native_electron_rest_keV',
@@ -92,9 +103,20 @@ def _rebind(value, hashes):
     return hashes.get(value, value) if isinstance(value, str) else value
 
 
+def _profile_model(profile):
+    _need(profile.get('kind') == PROFILE_KIND and profile.get('source_model') in MODELS,
+          'Choose a declared Co-60 or exact 661.657-keV Cs-137 physical-input profile.')
+    if profile['source_model'] == 'cs137_single_photon':
+        physical = profile['physical_model']
+        _need(physical['incident_lines_keV'] == [661.657] and physical['line_masses'] == [1],
+              'The Cs-137 single-photon profile requires exactly 661.657 keV with line mass 1.')
+    return MODELS[profile['source_model']]
+
+
 def _identifier(manifest):
+    _need(manifest.get('source_model') in MODELS, 'Unsupported physical source model.')
     identity = {key: value for key, value in manifest.items() if key != 'bundle_id'}
-    return 'co60-' + _sha(_encoded(identity))[:20]
+    return MODELS[manifest['source_model']]['prefix'] + '-' + _sha(_encoded(identity))[:20]
 
 
 def _write_identical(path, body):
@@ -113,8 +135,7 @@ def build(root, profile_ref, archive):
     profile_path = _local(root, profile_ref)
     original_profile = profile_path.read_bytes()
     profile = json.loads(original_profile)
-    _need(profile.get('kind') == PROFILE_KIND and profile.get('source_model') == 'co60_single_photon',
-          'Choose the declared Co-60 physical-input profile.')
+    model = _profile_model(profile)
     physical = profile['physical_model']
     inputs = physical['physical_inputs']
     _need(set(inputs) == {'geometry', 'grid', 'kernel', 'normalization', 'passive_rates', 'rate_tables'}
@@ -139,7 +160,11 @@ def build(root, profile_ref, archive):
     bindings = {}
     bindings['geometry'] = add('geometry', 'inputs/geometry.gdml', original['geometry'][1], original['geometry'][1])
     kernel = json.loads(original['kernel'][1])
-    portable_kernel = _pick(kernel, KERNEL_FIELDS)
+    if profile['source_model'] == 'cs137_single_photon':
+        _need(kernel['incident_energies_keV'] == [661.657],
+              'Package the exact 661.657-keV native kernel; a 662-keV kernel is a different input.')
+    kernel_fields = KERNEL_FIELDS + CS_KERNEL_FIELDS if profile['source_model'] == 'cs137_single_photon' else KERNEL_FIELDS
+    portable_kernel = _pick(kernel, kernel_fields)
     portable_kernel['native_metadata'] = _pick(kernel['native_metadata'], NATIVE_FIELDS)
     bindings['kernel'] = add('kernel', 'inputs/kernel.json', _encoded(portable_kernel), original['kernel'][1],
         'Physical kernel tables, semantics and native seed/model provenance; diagnostic residual reports omitted.', kernel['kind'])
@@ -176,13 +201,16 @@ def build(root, profile_ref, archive):
     if continuous is not None:
         portable_profile['proposal']['continuous_proposal_config'] = _pick(continuous, ('kind', 'base_mass_fraction'))
     portable_profile['provenance'] = dict(kind='gegi_source_model_bundle_provenance_v1', source_profile_sha256=_sha(original_profile))
+    if profile['source_model'] == 'cs137_single_photon':
+        portable_profile['provenance']['existing_exact_cs'] = copy.deepcopy(profile['provenance']['existing_exact_cs'])
     add('profile', 'profile.json', _encoded(portable_profile), original_profile, 'Package-owned relative physical-input bindings.', PROFILE_KIND)
-    readme = ('# Corrected GeGI Co-60 physical model inputs\n\n'
-        'This separate data bank supplies the declared 1173.228/1332.492-keV single-photon model. '
+    readme = (f"# {model['description_title']}\n\n"
+        f"This separate data bank supplies the declared {model['lines']}-keV single-photon model. "
         'Physical table values, units, line masses and recipe numbers are unchanged. JSON wrappers and their kernel/grid bindings are derived for portability. '
         'The compact coefficient context contains the original recipe, not the old normalization cases.\n\n'
         'Use matching corrected 1000-ns sealed interaction inputs. Both photon orders, absorption/escape branches, original denominators and unknowns remain required. '
-        'Source precision and calibrated uncertainty are unresolved. Co-60 cascade/overlap inference and passive-scattered incident photons are unsupported. '
+        'Source precision and calibrated uncertainty are unresolved. '
+        f"{model['unsupported']} "
         'No observed ADC, candidate archive, saved source study, field cache or production result is included.\n\n'
         'The student software and center/direct calibration banks are separate downloads. '
         'BUNDLE.json records source-versus-derived hashes; it does not assert experimental accuracy. '
@@ -190,7 +218,7 @@ def build(root, profile_ref, archive):
     add('description', 'README.md', readme, derivation='Bundle description')
     license_body = _local(root, 'LICENSE').read_bytes()
     add('license', 'LICENSE', license_body, license_body)
-    manifest = dict(kind=KIND, schema_version=1, title=profile.get('title', 'Corrected GeGI Co-60 model inputs'),
+    manifest = dict(kind=KIND, schema_version=1, title=profile.get('title', model['title']),
         source_model=profile['source_model'], physical_inputs=11, attachments=1, members=members,
         scope='Explicit physical loader closure only; no recursive ref export, observations or campaigns.')
     manifest['bundle_id'] = _identifier(manifest)
@@ -227,7 +255,7 @@ def install(root, bundle_ref):
         manifest = json.loads(bundle.read(MANIFEST))
         _need(manifest.get('kind') == KIND and manifest.get('schema_version') == 1, 'Choose a supported physical model bundle.')
         identifier = manifest['bundle_id']
-        _need(re.fullmatch(r'co60-[0-9a-f]{20}', identifier) and identifier == _identifier(manifest), 'Bundle identity differs from its member manifest.')
+        _need(re.fullmatch(r'(?:co60|cs137)-[0-9a-f]{20}', identifier) and identifier == _identifier(manifest), 'Bundle identity differs from its member manifest.')
         records = manifest['members']
         _need(len({row['member'] for row in records}) == len(records)
               and set(names) == {MANIFEST, *(row['member'] for row in records)}, 'Physical bundle members differ from the manifest.')
@@ -240,6 +268,7 @@ def install(root, bundle_ref):
             payload[member] = body
     profile = json.loads(payload['profile.json'])
     _need(profile.get('kind') == PROFILE_KIND and profile.get('source_model') == manifest['source_model'], 'Bundle profile identity differs.')
+    _profile_model(profile)
     owned = INPUT_ROOT + '/' + identifier
     bindings = profile['physical_model']['physical_inputs']
     for role, value in bindings.items():
