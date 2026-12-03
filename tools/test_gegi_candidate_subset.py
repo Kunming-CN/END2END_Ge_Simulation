@@ -130,24 +130,27 @@ class SelectedControlTests(unittest.TestCase):
         self.assertEqual(self.request('analyze', self.request_data | {'source_analysis_id': view['analysis_id'],
                                'source_analysis_sha256': view['analysis_sha256']})[0], 400)
 
-    def test_matching_sealed_m1_from_registered_alias_replaces_event_once(self):
-        tid = 9
+    def seal_interaction(self,tid=9,unknown=True):
         with closing(storage._open_readonly(self.run/storage.ARCHIVE_NAME)) as db:
             original, adc_sha, record_sha = records._archive_record(db, tid)
         hashes = {'acquisition': self.request_data['report_sha256'],
                   'candidate_archive': self.saved['input_sha256']['candidate_store'],
                   'center_calibration': self.saved['input_sha256']['calibration'], 'direct_grid': 'synthetic-direct'}
-        result = {'kind': interaction.KIND, 'status': 'unknown_native_response', 'original_trigger_id': tid,
+        result = self.fixture.interaction(tid,unknown=unknown)
+        result.update({'kind': interaction.KIND,
             'method': 'native_refined', 'input_sha256': hashes,
             'observation': {'original_trigger_id': tid, 'archive_adc_sha256': adc_sha,
                 'archive_record_sha256': record_sha, 'trigger_time_ns': original['trigger_time_ns'],
-                'measured_energy_keV': original['card']['energy_keV'], 'adc_window_status': 'captured'},
-            'fit': {'status': 'unknown_native_response', 'alternatives': []}}
-        output = self.root/interaction.OUTPUTS/'earlier-alias'/'original-fit'; output.mkdir(parents=True)
+                'measured_energy_keV': original['card']['energy_keV'], 'adc_window_status': 'captured'}})
+        output = self.root/interaction.OUTPUTS/'earlier-alias'/('original-fit-'+str(tid)); output.mkdir(parents=True)
         W.write(output/'request.json', {'trigger_id': tid, 'input_sha256': hashes})
         W.write(output/interaction.RESULT, result)
         W.write(output/'COMPLETE.json', {'kind': interaction.KIND, 'original_trigger_id': tid,
             'input_sha256': hashes, 'result_sha256': W.sha(output/interaction.RESULT)})
+        return output,result
+
+    def test_matching_sealed_m1_from_registered_alias_replaces_event_once(self):
+        self.seal_interaction()
         view = self.launch(self.request_data | {'selected_original_trigger_ids': [9, 12]})
         self.assertEqual(view['candidate_analysis']['interaction_original_trigger_ids'], [9])
         self.assertEqual([row['original_trigger_id'] for row in view['event_contributions']], [9, 12])
@@ -155,6 +158,50 @@ class SelectedControlTests(unittest.TestCase):
                           view['layers']['all']['unresolved_mass']), (2, 1., 1.))
         self.assertEqual(view['event_contributions'][0]['reconstruction_method'], 'native_refined')
         self.assertEqual(len(view['candidate_analysis']['interaction_result_bindings']), 1)
+
+    def test_sealed_only_http_map_reopens_reuses_and_retains_unknown_without_source_map(self):
+        for tid in (9,12,20):self.seal_interaction(tid,unknown=tid==12)
+        self.source.unlink()
+        request=self.request_data | dict(selected_original_trigger_ids=[20,9,12],source_analysis_id=None,source_analysis_sha256=None)
+        originals={path:(path.read_bytes(),path.stat().st_mtime_ns) for path in (self.run/C.REPORT_NAME,self.run/storage.ARCHIVE_NAME)}
+        view=self.launch(request)
+        self.assertEqual(view['candidate_analysis']['source_mode'],'sealed_interactions_only')
+        self.assertIsNone(view['candidate_analysis']['source_analysis_id'])
+        self.assertIsNone(view['candidate_analysis']['source_analysis_sha256'])
+        self.assertEqual(view['candidate_analysis']['source_census'],self.saved['candidate_analysis']['source_census'])
+        self.assertEqual(view['candidate_analysis']['storage_counts'],self.saved['candidate_analysis']['storage_counts'])
+        self.assertEqual(view['candidate_analysis']['interaction_original_trigger_ids'],[9,12,20])
+        self.assertEqual(view['event_contributions'][1]['fit_status'],'unknown_native_response')
+        self.assertEqual((view['layers']['all']['triggers'],view['layers']['all']['projected_mass'],
+                          view['layers']['all']['unresolved_mass']),(3,2.,1.))
+        self.assertEqual(view['selection']['source_population']['qualified_triggers'],5)
+        restored=J.WorkflowController(self.root).gegi_candidates()
+        self.assertEqual(restored.analysis_plane('subset-unit',request['report_sha256'],view['analysis_id'],view['analysis_sha256']),view)
+        code,reused=self.request('analyze',request)
+        self.assertEqual((code,reused['status'],reused['reused']),(200,'completed',True))
+        self.assertEqual(len(self.calls),1)
+        self.assertEqual(originals,{path:(path.read_bytes(),path.stat().st_mtime_ns) for path in originals})
+
+    def test_sealed_only_missing_original_id_and_half_source_binding_rejected_before_launch(self):
+        self.seal_interaction(9)
+        request=self.request_data | dict(selected_original_trigger_ids=[9,12],source_analysis_id=None,source_analysis_sha256=None)
+        code,error=self.request('analyze',request)
+        self.assertEqual(code,400);self.assertIn('original IDs: 12',error['error'])
+        for changes in ({'source_analysis_id':self.source.name},{'source_analysis_sha256':W.sha(self.source)}):
+            self.assertEqual(self.request('analyze',request | changes)[0],400)
+        self.assertFalse(self.calls)
+
+    def test_sealed_only_worker_refuses_adc_mismatch_without_publishing(self):
+        output,result=self.seal_interaction(9)
+        result['observation']['archive_adc_sha256']='0'*64
+        W.write(output/interaction.RESULT,result)
+        seal=W.read(output/'COMPLETE.json');seal['result_sha256']=W.sha(output/interaction.RESULT);W.write(output/'COMPLETE.json',seal)
+        request=self.request_data | dict(selected_original_trigger_ids=[9],source_analysis_id=None,source_analysis_sha256=None)
+        with patch.object(W,'ROOT',self.root):
+            code,job=self.request('analyze',request);self.assertEqual((code,job['status']),(200,'running'));self.wait()
+        state=self.control.jobs['subset-unit']['analysis']
+        self.assertEqual(state['status'],'failed');self.assertIn('original ADC',state['error'])
+        self.assertFalse((self.run/state['analysis_id']).exists())
 
     def test_worker_refuses_changed_input_instead_of_publishing_a_new_result(self):
         original_runner = self.control.analysis_runner

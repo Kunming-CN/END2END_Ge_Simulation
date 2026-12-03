@@ -3,6 +3,7 @@
 from contextlib import closing
 import copy
 import json
+import math
 import zlib
 
 import numpy as np
@@ -174,7 +175,37 @@ def _interaction_event(result, original, adc_sha, record_sha, saved):
     return record, row
 
 
-def selected_map(saved, archive, original_ids, interaction_results=None, *, z_mm, extent_mm=120.,
+def _sealed_source_metadata(report, archive, bindings, interactions):
+    """Retain the real source census without constructing or fitting a source map."""
+    if (report.get('status')!='completed' or report.get('verification',{}).get('status')!='verified_exact'
+            or bindings['candidate_store']!=report['artifacts'][storage.ARCHIVE_NAME]['sha256']):
+        raise ValueError('Use a verified completed candidate acquisition for sealed interactions')
+    two_strip=0
+    with closing(storage._open_readonly(archive)) as db:
+        for (body,) in db.execute("SELECT record FROM triggers WHERE decision='candidate'"):
+            record=json.loads(zlib.decompress(body))
+            two_strip+=record['card'].get('two_strip_pairings') is not None
+    counts=report['counts'];storage_counts=report['storage_counts'];excluded=report.get('excluded_intervals_ns',[])
+    return dict(input_sha256=copy.deepcopy(bindings),
+        calibration_bundle={'archive_sha256':bindings['calibration'],
+            'direct_grid_archive_sha256':sorted({row['input_sha256']['direct_grid'] for row in interactions.values()
+                                               if 'direct_grid' in row['input_sha256']}),
+            'basis':'Sealed all-electrode interaction results retain their exact center/direct calibration inputs.'},
+        selection=dict(qualified_triggers=counts['qualified_triggers'],qualified_energies=counts['qualified_energies'],
+            triggers_without_energy=counts['qualified_triggers']-counts['qualified_energies'],two_strip_triggers=two_strip,
+            clock_live_time_ns=report['live_time_ns'],
+            qualified_adc_live_time_ns=report['live_time_ns']-math.fsum(hi-lo for lo,hi in excluded)),
+        candidate_analysis=dict(kind=ANALYSIS_KIND,scope='sealed_interactions_only',source_mode='sealed_interactions_only',
+            saved_candidates=storage_counts['saved_candidates'],two_strip_candidates=two_strip,
+            retained_candidates_outside_two_strip_scope=storage_counts['saved_candidates']-two_strip,
+            qualified_counts=copy.deepcopy(counts),storage_counts=copy.deepcopy(storage_counts),
+            excluded_intervals_ns=copy.deepcopy(excluded),source_census=copy.deepcopy(report.get('source',{})),
+            selection_policy=copy.deepcopy(report['selection_policy']),saved_readout_verification=copy.deepcopy(report['verification']),
+            streaming_adc_digest=copy.deepcopy(report.get('readout',{}).get('adc_digest'))))
+
+
+def selected_map(saved, archive, original_ids, interaction_results=None, *, source_report=None, source_input_sha256=None,
+                 z_mm, extent_mm=120.,
                  step_mm=4., sigma_deg=5., plane_prior=PLANE.DEFAULT_PLANE_PRIOR):
     """Project an explicit readout-selected subset, reusing saved fits exactly once per ID."""
     ids = list(original_ids); interactions = interaction_results or {}
@@ -182,10 +213,19 @@ def selected_map(saved, archive, original_ids, interaction_results=None, *, z_mm
             or not set(interactions) <= set(ids)):
         raise ValueError('Select distinct positive original trigger IDs from this acquisition')
     ids.sort()
+    sealed_only=saved is None
+    if sealed_only:
+        if set(interactions)!=set(ids):
+            raise ValueError('Missing sealed matching interaction results for original IDs: '+
+                             ', '.join(map(str,sorted(set(ids)-set(interactions))))+
+                             '. Reconstruct interactions for those original IDs, then build the map again.')
+        if source_report is None or source_input_sha256 is None:
+            raise ValueError('Bind the completed source acquisition and calibration for sealed interactions')
+        saved=_sealed_source_metadata(source_report,archive,source_input_sha256,interactions)
     if saved['candidate_analysis']['scope'] == SELECTED_SCOPE:
         raise ValueError('Choose the original saved acquisition map as the subset source')
     legacy_ids = [tid for tid in ids if tid not in interactions]
-    positions = {row['original_trigger_id']: i for i, row in enumerate(saved['triggers'])}
+    positions = {} if sealed_only else {row['original_trigger_id']: i for i, row in enumerate(saved['triggers'])}
     if not set(legacy_ids) <= positions.keys():
         raise ValueError('Selected ID needs a saved two-strip fit or a completed matching interaction reconstruction')
     legacy = {}
@@ -229,7 +269,7 @@ def selected_map(saved, archive, original_ids, interaction_results=None, *, z_mm
                     candidates=[dict(original_trigger_id=row['original_trigger_id'],
                                      method=row['reconstruction_method'], status=row.get('fit_status', 'saved')) for row in rows]))
     for key in ('position_model', 'lateral_calibration_bundle'):
-        if key in saved['fit_receipt']:
+        if key in saved.get('fit_receipt',{}):
             result['fit_receipt'][key] = copy.deepcopy(saved['fit_receipt'][key])
     result['model'].update(geometry='Selected measured candidates: saved waveform geometry or bound all-electrode interaction results.',
         normalization='Each finite-vertex angular contribution is normalized over the declared grid and plane prior, '

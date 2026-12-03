@@ -452,15 +452,35 @@ original Control receipts and26/30/31 derivatives retained hashes/sizes/mtimes.
 COMPLETE.json SHAdc01ed815be02dd7fd1c50a03ab03c8f1b27aea508c30ac9f9a73cdfdf5399d0
 binds the declared independent-case protocol and sealed scoring artifacts.
 
-Next reuse the existing selected-direction route for corrected original IDs26,
-30,31 with the same six-cell calibration and saved M1 outputs, retaining30's
-unknown contribution. The completed acquisition has no saved source map; the
-current subset route requires one even when all selected M1 results are sealed.
-Remove only that actual entry dependency, retaining the existing imaging engine,
-original source denominators and saved-result identity. Do not fit the full
-archive just to create a prerequisite map. This closes corrected multi-candidate
-workflow evidence without new native fits or a source-distance claim. M3 source
-precision/profile and M4 source-estimator validation remain unresolved.
+The corrected selected-direction entry now uses sealed M1 results directly,
+without a prerequisite source map or archive-wide fit. Actual protected HTTP
+acceptance for26/30/31 gives1/0,0/1,1/0 projected/unresolved nominal trigger units;
+the combined map is2/1. All five energy-layer arrays equal the sum of the three
+single-event maps exactly. Original30 remains unknown_model_incompatible.
+The5000-parent/70-qualified-trigger/25-saved-candidate census,58 qualified
+energies and7 two-strip candidates remain separate from the selected3. Both
+photon orders and all joint position nodes remain alternatives within each event.
+
+Evidence is `.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/`.
+`http-acceptance.json` SHA3da459717ac08362a4bb7ab751ba26e880ad91b1e69fbc68b955950a7a050267
+records normal analyze/plane/contributors, exact request reuse and saved reopens.
+Real Windows Chrome exercised the direct action, reopened the combined map,
+inspected its two peak contributors and opened original30/electrode34. No
+Download or Save As was clicked. Its original sealed result now reopens even
+after a producer update, with the original producer hashes retained and all four
+scientific input hashes matched. No fit is rerun or relabeled as a new producer.
+Missing native-unavailable metadata is displayed as unrecorded, never invented0.
+Final HTTP reopens verify all four maps, all three M1 results and15 unchanged
+original fingerprints. No transport, native, noise, calibration or score reran.
+
+Relevant record/subset checks15 and existing fixture checks33 passed; the
+producer-reopen correction passed8 reconstruction checks, frontend regression,
+package8 and website42/check_site. The initial HTTP400 came from an idle old
+Control process; its failure and safe restart evidence are retained. M3 source
+precision/profile and M4 source-estimator validation remain unresolved. Next
+measure cold/warm costs of this delivered workflow from existing data under M6;
+choose an optimization only from an actual bottleneck. No new source-tail ladder
+or production acquisition is needed for that measurement.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are

@@ -153,13 +153,17 @@ The bounded six-cell interaction check is now complete in
 20 conditional ADCs,18 compatible fits and2 retained missing-topology unknowns.
 RMS over28 conditional site observations is0.0118861 mm; the6 independent
 single/phase0 cases do not establish calibrated95 coverage. Reuse this evidence,
-the prior eight-position controls and actual26/30/31 Control acceptance. The next
-usable-workflow check is the existing selected-direction route on that fixed
-corrected26/30/31 subset, keeping30 unknown and all source denominators, without
-new fits or a source-distance claim. The current subset entry requires a saved
-source map that this acquisition lacks; permit the already sealed M1 inputs
-directly instead of fitting the full archive to create that prerequisite.
-Reuse the existing imaging engine. This does not clear M3 or M4 source accuracy.
+the prior eight-position controls and actual26/30/31 Control acceptance. The
+corrected workflow now connects the existing selected-direction route directly
+to sealed M1 results for corrected26/30/31, without a prerequisite source map or
+new fits. The protected HTTP acceptance gives2 projected and1 unresolved nominal
+trigger units, with30 retained as unknown; individual maps sum exactly to the
+combined map and all5000-parent/70-trigger/25-candidate denominators remain.
+Evidence is `.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/`.
+Reuse these results and the existing imaging engine. This does not clear M3 or
+M4 source accuracy. Next measure the delivered workflow's cold/warm resource
+costs from existing data under M6 before choosing an optimization; do not restart
+source-tail experiments or launch production to obtain a timing estimate.
 
 Freeze the relevant estimator/model/selection before choosing the evaluation
 results. Use fresh physical positions and seeds within the supported region,
