@@ -35,6 +35,13 @@ saved records under the same physical/ADC target, without executing old producer
 or reweighting old draws. All1120 current numerical streams are distinct. This
 completed new-method calculation must not be restarted or extended into an
 N/seed/component ladder. Preserve its failed precision and the original results.
+Source `521485de97c5` is delivered through PR67. Shared Windows/macOS software
+`student-runtime-521485de97c5` is published:1863732 bytes, SHA256
+`708f22d96fe02485eaad53c4b0183b97c58807da8b16dc2f7aabd9bdfbd0aebf`.
+Control was restarted as PID5396. No routine tests, browser acceptance or
+public-download recheck were run. Next use the completed31 records to distinguish
+physical-model support from numerical-proposal mismatch before implementing a
+cause-supported general correction; no new tail campaign or per-outlier patch.
 
 The source-proposal timing mismatch is now corrected. Physical histories already
 included photon flight between sites; the former numerical shape used simultaneous
