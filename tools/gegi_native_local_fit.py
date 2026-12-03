@@ -200,6 +200,87 @@ def prepare_saved(output,source,center,config):
         'config':config,'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
 
 
+def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
+    """Bind every retained blind mode to one original candidate's signed ADC."""
+    import gegi_candidate_blind_fit as candidate
+    import gegi_direct_position_calibration as calibration
+
+    config=checked_config(dict(DEFAULT_CONFIG if config is None else config))
+    output,run,initial_fit,center,direct_grid=map(lambda p:Path(p).resolve(),
+        (output,run,initial_fit,center,direct_grid))
+    W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
+        (not output.exists() or not any(output.iterdir())),'Use an empty project-local native-fit directory.')
+    initial=F.read_gzip(initial_fit);tid=initial['observation']['original_trigger_id']
+    files={'acquisition':run/'candidate-acquisition.json','candidate_archive':run/candidate.storage.ARCHIVE_NAME,
+        'center_calibration':center,'direct_grid':direct_grid}
+    W.require(initial['kind']==candidate.KIND and initial['input_sha256']=={k:W.sha(p) for k,p in files.items()},
+        'The original candidate, acquisition or calibration differs from its blind fit.')
+    manifest,_,bank=calibration.load(center,direct_grid)
+    observed,volts,provenance=candidate.observation(run,tid,manifest)
+    W.require(observed['status']=='measured' and F.storage.encoded(observed)==F.storage.encoded(initial['observation']) and
+        F.storage.encoded(provenance)==F.storage.encoded(initial['provenance']) and initial['fit']['alternatives'],
+        'Native refinement needs the exact measured ADC and retained initial alternatives.')
+    W.require(bank['native_response_identity']==manifest['native_response_identity']==initial['direct_grid']['native_response_identity'],
+        'Direct, center and observed native-response identities differ.')
+    volts=np.asarray(volts);codes=np.rint(volts/F.digital._LSB_V).astype('<i4')
+    W.require(volts.shape==(34,len(F.SAMPLE_NS)) and np.isfinite(volts).all() and
+        np.array_equal(volts,codes*F.digital._LSB_V) and np.all(codes>=F.digital._ADC_MIN) and np.all(codes<=F.digital._ADC_MAX) and
+        F.storage.sha(np.asarray(volts,dtype='<f8',order='C'))==observed['adc_window_volts_sha256'],
+        'Keep all 34 original signed ADC channels without interpolation or resampling.')
+    geometry={row['id']:row for row in manifest['channels']};pitch=geometry[2]['strip_center_mm']-geometry[1]['strip_center_mm']
+    emax=max(50.,sum(row['slow_energy_keV'] for row in observed['measured_collectors'])*1.5)
+    cases=[]
+    for index,alternative in enumerate(initial['fit']['alternatives']):
+        cells=alternative['cells'];n=len(cells)
+        W.require(n in (1,2) and len(alternative['positions_mm'])==len(alternative['energies_keV'])==n,
+            'The native fitter supports one or two retained interaction sites.')
+        point=[v for xyz,energy in zip(alternative['positions_mm'],alternative['energies_keV'],strict=True) for v in (*xyz,energy)]
+        point.append(alternative['onset_relative_to_trigger_ns']);lo=[];hi=[]
+        for cell in cells:
+            x,y=(geometry[cid]['strip_center_mm'] for cid in cell)
+            lo.extend((x-.4*pitch,y-.4*pitch,-5.,.01));hi.extend((x+.4*pitch,y+.4*pitch,5.,emax))
+        lo.append(-40.);hi.append(20.)
+        W.require(np.all(np.asarray(point)>lo) and np.all(np.asarray(point)<hi),
+            'A retained blind mode is outside the native fit bounds; preserve the initial result.')
+        cases.append({'case_id':f'trigger-{tid}-mode-{index}','observation_id':tid,'original_trigger_id':tid,
+            'original_status':initial['status'],'initial_mode_index':index,'initial_alternative':alternative,
+            'cells':cells,'parameters':point,'bounds':[lo,hi],
+            'parameter_order':[f'{axis}{i+1}_{unit}' for i in range(n) for axis,unit in
+                (('x','mm'),('y','mm'),('z','mm'),('energy','keV'))]+['onset_ns'],
+            'source_adc_window_volts_sha256':observed['adc_window_volts_sha256'],
+            'source_archive_adc_sha256':observed['archive_adc_sha256'],
+            'mode_cluster_scales':[v for _ in cells for v in (.4*pitch,.4*pitch,5.,max(20.,emax/3.))]+[20.]})
+    output.mkdir(parents=True,exist_ok=True)
+    with (output/'adc-windows.npz').open('xb') as stream:np.savez_compressed(stream,**{str(tid):codes})
+    W.write(output/'candidate-observation.json',observed)
+    original_request,_=candidate.imaging._request_chain(run,W.read(run/'candidate-acquisition.json'))
+    numerics=original_request.get('numerics',{})
+    request=F.native.mixed.native_request(output,1,response_mode='native_signals_only_v1',
+        event_id_policy=F.native.mixed.STREAMING_EVENT_ID_POLICY,
+        drift_cap_ns=numerics.get('drift_cap_ns',1000.),corrected_native=numerics.get('analytic_semiconductor_boundary',False))
+    W.require(F.admission.native_response_identity(W.read(request),field_precision_bits=manifest['native_response_identity']['field_precision_bits'])
+        ==manifest['native_response_identity'],'The current native worker cannot reproduce the selected calibration identity.')
+    files.update(initial_candidate_fit=initial_fit,**{'adc-windows.npz':output/'adc-windows.npz',
+        'candidate_observation':output/'candidate-observation.json'})
+    bindings={k:{'ref':p.relative_to(W.ROOT).as_posix(),'sha256':W.sha(p)} for k,p in files.items()}
+    for case in cases:case.update(source_adc=bindings['adc-windows.npz'],source_input_binding=bindings)
+    refs=('gegi_native_local_fit.py','gegi_native_forward_refinement.py','gegi_blind_native.py',
+        'gegi_native_center_calibration.py','gegi_pulse_stream.py','gegi_digital_readout.py',
+        'gegi_candidate_blind_fit.py','gegi_direct_position_calibration.py')
+    plan={'kind':KIND,'candidate_source':True,'original_trigger_id':tid,'cases':cases,'config':config,
+        'native_response_identity':manifest['native_response_identity'],
+        'input_binding':{b['ref']:b['sha256'] for b in bindings.values()},
+        'source_sha256':{ref:W.sha(Path(__file__).with_name(ref)) for ref in refs},'native_request_sha256':W.sha(request),
+        'main_position_difference_step_mm':.02,'sensitivity_case_id':None,'reuse_prefix_sources':[],
+        'initial_fit_state':{k:v for k,v in initial['fit'].items() if k!='alternatives'},
+        'source_initial_mode_count':len(cases),
+        'noise_model':{'sigma_V':F.SIGMA_V,'pre_ADC_noise_rms_V':F.digital._PROFILE['optional_noise_rms_V'],
+            'ADC_lsb_V':F.digital._LSB_V,'p_min':1e-6,'free_decay_nuisance_parameters':34},
+        'scope':'One original candidate and every retained blind mode; all34 measured ADC, no truth, new transport or field solve.'}
+    F.native.mixed.candidates.write_new(output/'plan.json',plan)
+    return {'original_trigger_id':tid,'initial_modes':len(cases),'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
+
+
 def checked(output):
     output=Path(output).resolve();plan=W.read(output/'plan.json');request=W.read(output/'native-request.json')
     W.require(plan['kind']==KIND and W.sha(output/'native-request.json')==plan['native_request_sha256'] and
@@ -379,6 +460,8 @@ def finalize(output):
                     'parameter_order':case['parameter_order'],'scope':'One final trigger4 point only; derivative/covariance sensitivity, not a second optimization or a convergence pass gate.'}
     if plan.get('manifest_source'):
         return seal_saved_modes(output,plan,run_result,fits,chi2)
+    if plan.get('candidate_source'):
+        return seal_candidate_modes(output,plan,run_result,fits,chi2)
     result={'kind':KIND,'fits':fits,'config':plan['config'],'sensitivity':sensitivity,
         'plan_sha256':W.sha(output/'plan.json'),'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),
         'scope':'Original status, numerical stopping, final response consistency and conditional covariance are distinct. Fitted denotes a retained response-consistent local estimate, not global uniqueness or calibrated confidence.'}
@@ -388,7 +471,7 @@ def finalize(output):
             'current_response_status':r['current_response_status'],'optimization_status':r['optimization_status'],'stop_reason':r['stop_reason'],
             'native_weighted_residual_rms':r['native_weighted_residual_rms'],'attempted_steps':r['attempted_steps'],
             'accepted_steps':r['accepted_steps'],'final_scaled_gradient_inf':r['final_scaled_gradient_inf'],
-            'nominal_noise_p_value':r['alternatives'][0]['nominal_noise_p_value']} for r in fits],
+            'nominal_noise_p_value':r['alternatives'][0]['nominal_noise_p_value'] if r['alternatives'] else None} for r in fits],
         'sensitivity':sensitivity,'new_native_groups':run_result['new_native_groups'],'worker_load_seconds':run_result['worker_load_seconds'],
         'native_run_elapsed_seconds':run_result['elapsed_seconds'],'fits_sha256':W.sha(output/'native-local-fits.json.gz'),
         'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),'plan_sha256':W.sha(output/'plan.json')}
@@ -399,7 +482,7 @@ def merge_observation_modes(modes,cutoff):
     """Exactly the initial fitter's same-cell/order, normalized <1e-3 rule."""
     evaluated=[row for row in modes if row['alternatives']];unavailable=[row['initial_mode_index'] for row in modes if not row['alternatives']]
     first=modes[0]
-    base={'observation_id':first['observation_id'],'original_trigger_id':None,'original_status':first['original_status'],
+    base={'observation_id':first['observation_id'],'original_trigger_id':first.get('original_trigger_id'),'original_status':first['original_status'],
         'source_adc_identity':first['source_adc_identity'],'initial_alternatives':[r['initial_alternative'] for r in modes],
         'initial_mode_count':len(modes),'unavailable_initial_mode_indices':unavailable,
         'mode_coverage_status':'incomplete_native_support' if unavailable else 'all_initial_modes_evaluated',
@@ -442,6 +525,33 @@ def _write_new_gzip(path,value):
         W.require(F.storage.encoded(F.read_gzip(path))==F.storage.encoded(value),'Existing finalization output differs; preserve it.')
         return
     with gzip.open(path,'xt',encoding='utf-8') as stream:json.dump(value,stream,allow_nan=False,separators=(',',':'))
+
+
+def seal_candidate_modes(output,plan,run_result,modes,chi2):
+    """Seal a candidate without dropping unsupported initial modes/topologies."""
+    expected=[(c['observation_id'],c['initial_mode_index']) for c in plan['cases']]
+    actual=[(r['observation_id'],r['initial_mode_index']) for r in modes]
+    W.require(actual==expected and len(actual)==len(set(actual))==plan['source_initial_mode_count'] and
+        all(r['original_trigger_id']==plan['original_trigger_id'] for r in modes),
+        'Every original candidate mode must have one retained native outcome.')
+    fit=merge_observation_modes(modes,float(chi2.ppf(.95,len(modes[0]['parameters']))))
+    fit['uncertainty_calibration_status']='not_independently_validated_for_direct_native_estimator'
+    fit['initial_fit_state']=plan['initial_fit_state']
+    if plan['initial_fit_state'].get('missing_hypotheses'):
+        fit['status']='unknown_incomplete_topology_support'
+        fit['missing_hypotheses']=plan['initial_fit_state']['missing_hypotheses']
+    payload={'kind':KIND,'fits':[fit],'mode_fits':modes,'config':plan['config'],
+        'plan_sha256':W.sha(output/'plan.json'),'native_run_sha256':W.sha(output/'RUN_COMPLETE.json'),
+        'scope':'Original candidate, complete retained mode outcomes and conditional local covariance; no calibrated confidence or global uniqueness.'}
+    _write_new_gzip(output/'native-local-fits.json.gz',payload)
+    receipt={'kind':KIND,'status':'all_candidate_initial_modes_processed','original_trigger_id':plan['original_trigger_id'],
+        'initial_modes':len(modes),'unavailable_mode_count':sum(not r['alternatives'] for r in modes),
+        'fit_status':fit['status'],'fits_sha256':W.sha(output/'native-local-fits.json.gz'),
+        'plan_sha256':payload['plan_sha256'],'native_run_sha256':payload['native_run_sha256'],
+        'new_native_groups':run_result['new_native_groups'],'native_run_elapsed_seconds':run_result['elapsed_seconds'],
+        'worker_load_seconds':run_result['worker_load_seconds']}
+    F.native.mixed.candidates.write_new(output/'COMPLETE.json',receipt)
+    return receipt
 
 
 def seal_saved_modes(output,plan,run_result,modes,chi2):

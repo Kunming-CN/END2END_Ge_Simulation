@@ -10,6 +10,7 @@ let dualLibraries=[],dualJob=null,dualBusy=false,dualGeneration=0;
 let candidateJob=null,candidateBusy=false,candidateGeneration=0,candidateEventGeneration=0,candidateOffset=0,candidatePage=null;
 let candidateEstimateGeneration=0;
 let candidatePlaneGeneration=0,candidateRangeRefresh=null;
+let candidateReconstruction=null,candidateReconstructionGeneration=0,candidateReconstructionBusy=false,candidateReconstructionKey=null;
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -107,8 +108,9 @@ function showRunStatusNotice(job){
   runStatusNotice={name:job.name,configuration_sha256:job.configuration_sha256,status:job.status};
 }
 function canDeleteRun(job){
-  return job?.can_delete===true&&!trashBusy&&!busy&&!candidateBusy&&
-    !['running','stop_requested'].includes(job.status)&&job.analysis?.status!=='running'&&job.range_analysis?.status!=='running';
+  return job?.can_delete===true&&!trashBusy&&!busy&&!candidateBusy&&!candidateReconstructionBusy&&
+    !['running','stop_requested'].includes(job.status)&&job.analysis?.status!=='running'&&job.range_analysis?.status!=='running'&&
+    !['running','stop_requested'].includes(job.reconstruction?.status);
 }
 function deleteRunButton(job,kind='workflow'){
   const button=action('Delete run',()=>deleteStoredRun(kind,job),'delete-run',false);
@@ -492,7 +494,7 @@ function renderJobs(state){
   }
   syncRunList($('runs'),cards,'No runs created in this application.');syncRunList($('run-detail-content'),detailCards);controls();renderTrash();
 }
-async function poll(){const generation=++pollGeneration;try{const [state,legacy]=await Promise.all([api('/api/workflow/state'),api('/api/state')]);if(generation!==pollGeneration)return;renderJobs(state);renderLegacy(legacy);if(savedGeGIJob)void pollSavedGeGI();if(dualJob?.status==='running')void inspectDualJob(dualJob.name);if(['running','stop_requested'].includes(candidateJob?.status)||candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running')void inspectCandidateJob(candidateJob.name);}catch(e){if(generation===pollGeneration)notice(e.message,true);}}
+async function poll(){const generation=++pollGeneration;try{const [state,legacy]=await Promise.all([api('/api/workflow/state'),api('/api/state')]);if(generation!==pollGeneration)return;renderJobs(state);renderLegacy(legacy);if(savedGeGIJob)void pollSavedGeGI();if(dualJob?.status==='running')void inspectDualJob(dualJob.name);if(['running','stop_requested'].includes(candidateJob?.status)||candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running'||['running','stop_requested'].includes(candidateJob?.reconstruction?.status))void inspectCandidateJob(candidateJob.name);if(['running','stop_requested'].includes(candidateReconstruction?.status))void loadCandidateReconstruction(true);}catch(e){if(generation===pollGeneration)notice(e.message,true);}}
 
 function savedGeGIControls(){
   const hasInput=!!savedGeGIOptions?.campaigns?.some(c=>c.id===$('gegi-saved-campaign').value),status=savedGeGIJob?.status;
@@ -1272,16 +1274,22 @@ async function estimateCandidateStorage(){
 function candidateControls(){
   const running=['running','stop_requested'].includes(candidateJob?.status);
   const analyzing=candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running';
-  $('gegi-candidate-start').disabled=candidateBusy||busy||trashBusy||active||running;
+  const reconstructing=['running','stop_requested'].includes(candidateReconstruction?.status)||['running','stop_requested'].includes(candidateJob?.reconstruction?.status);
+  $('gegi-candidate-start').disabled=candidateBusy||busy||trashBusy||active||running||reconstructing;
   $('gegi-candidate-stop').disabled=candidateBusy||candidateJob?.status!=='running';
-  $('gegi-candidate-resume').disabled=candidateBusy||busy||trashBusy||active||!candidateJob?.resumable;
+  $('gegi-candidate-resume').disabled=candidateBusy||busy||trashBusy||active||reconstructing||!candidateJob?.resumable;
   $('gegi-candidate-refresh').disabled=candidateBusy||trashBusy;
   $('gegi-candidate-previous').disabled=candidateBusy||candidateOffset===0;
   $('gegi-candidate-next').disabled=candidateBusy||!candidatePage||candidateOffset+candidatePage.items.length>=candidatePage.total;
-  $('gegi-candidate-analyze').disabled=candidateBusy||busy||trashBusy||active||analyzing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value;
+  $('gegi-candidate-analyze').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value;
   $('gegi-candidate-open-map').disabled=candidateBusy||!$('gegi-candidate-map').value;
   $('gegi-candidate-delete').disabled=!canDeleteRun(candidateJob);
   $('gegi-candidate-delete').title=candidateJob?.delete_reason||'Move this acquisition to the recycle bin. It can be restored.';
+  $('gegi-candidate-register').disabled=candidateBusy||candidateReconstructionBusy||busy||trashBusy||active||running||analyzing||reconstructing;
+  $('gegi-candidate-reconstruct').disabled=candidateReconstructionBusy||candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-reconstruction-calibration').value||!$('gegi-candidate-reconstruction-trigger').value.trim();
+  $('gegi-candidate-reconstruct').textContent=['stopped','interrupted','failed'].includes(candidateReconstruction?.status)?'Resume reconstruction':'Reconstruct interactions';
+  $('gegi-candidate-reconstruction-stop').hidden=!reconstructing;
+  $('gegi-candidate-reconstruction-stop').disabled=candidateReconstructionBusy||!reconstructing||candidateReconstruction?.status==='stop_requested'||candidateReconstruction?.stop_requested===true;
   candidateRangeRefresh?.(candidateJob);
 }
 function showCandidateOptions(reply){
@@ -1296,6 +1304,9 @@ function showCandidateOptions(reply){
       .map(row=>({...row,label:'Lateral where calibrated · '+row.label}));
     options('gegi-candidate-lateral-calibration',[{id:'',label:'Center templates'},...lateralOptions]);
     $('gegi-candidate-lateral-calibration').value=lateralOptions.some(row=>row.id===lateral)?lateral:'';
+    const reconstructionCalibration=$('gegi-candidate-reconstruction-calibration').value;
+    options('gegi-candidate-reconstruction-calibration',[{id:'',label:'Choose an imported interaction calibration'},...(reply.reconstruction_calibrations||[])]);
+    $('gegi-candidate-reconstruction-calibration').value=(reply.reconstruction_calibrations||[]).some(row=>row.id===reconstructionCalibration)?reconstructionCalibration:reply.reconstruction_calibrations?.[0]?.id||'';
     candidateStatus(reply.jobs.length+' saved acquisitions. Select one to inspect its statistics and candidates.');
 }
 async function refreshCandidateRuns(){
@@ -1308,6 +1319,7 @@ async function refreshCandidateRuns(){
 function clearCandidateSelection(){
   ++candidateGeneration;++candidateEventGeneration;++candidatePlaneGeneration;
   candidateJob=null;candidatePage=null;candidateOffset=0;candidateRangeRefresh=null;
+  resetCandidateReconstruction();$('gegi-candidate-reconstruction-trigger').value='';
   $('gegi-candidate-view').hidden=true;$('gegi-candidate-imaging').hidden=true;
   for(const id of ['gegi-candidate-map-view','gegi-candidate-summary','gegi-candidate-features','gegi-candidate-plots'])$(id).replaceChildren();
   for(const id of ['gegi-candidate-map','gegi-candidate-trigger','gegi-candidate-contact'])options(id,[]);
@@ -1318,7 +1330,7 @@ function showCandidateJob(job){
   const changed=candidateJob?.name!==job.name||candidateJob?.report_sha256!==job.report_sha256;
   candidateJob=job;const report=job.result,summary=$('gegi-candidate-summary');summary.replaceChildren();
   $('gegi-candidate-imaging').hidden=!report;
-  if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();}
+  if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();resetCandidateReconstruction();}
   const priorMap=$('gegi-candidate-map').value,maps=job.analysis_maps||[];
   options('gegi-candidate-map',[{id:'',label:'Choose a saved map'},...maps.map(row=>({id:row.analysis_id,
     label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
@@ -1706,6 +1718,122 @@ function candidateCompatibilityDetails(fit){
   }
   details.append(table);return details;
 }
+function resetCandidateReconstruction(){
+  ++candidateReconstructionGeneration;candidateReconstruction=null;candidateReconstructionKey=null;candidateReconstructionBusy=false;
+  $('gegi-candidate-reconstruction-result').replaceChildren();$('gegi-candidate-reconstruction-record').textContent='';
+  $('gegi-candidate-reconstruction-status').textContent='Choose an original trigger and matching interaction calibration.';
+}
+function candidateReconstructionRequest(){
+  if(!candidateJob?.report_sha256)return null;
+  const calibration_id=$('gegi-candidate-reconstruction-calibration').value;
+  if(!calibration_id)return null;
+  const trigger_id=exactInteger($('gegi-candidate-reconstruction-trigger').value.trim(),'Original trigger ID');
+  return {name:candidateJob.name,report_sha256:candidateJob.report_sha256,trigger_id,calibration_id};
+}
+function candidateReconstructionMatches(request,generation){
+  return generation===candidateReconstructionGeneration&&candidateJob?.name===request.name&&candidateJob?.report_sha256===request.report_sha256&&
+    $('gegi-candidate-reconstruction-calibration').value===request.calibration_id&&$('gegi-candidate-reconstruction-trigger').value.trim()===String(request.trigger_id);
+}
+function interactionValue(value){return Number.isFinite(value)?String(Number(value.toPrecision(7))):metricValue(value);}
+function showCandidateReconstruction(reply,request){
+  if(reply.name!==request.name||reply.report_sha256!==request.report_sha256||reply.original_trigger_id!==request.trigger_id||reply.calibration_id!==request.calibration_id)throw Error('Saved reconstruction and selected acquisition, original trigger or calibration identities differ.');
+  candidateReconstruction=reply;
+  const target=$('gegi-candidate-reconstruction-result'),status=$('gegi-candidate-reconstruction-status');target.replaceChildren();
+  $('gegi-candidate-reconstruction-record').textContent=JSON.stringify(reply,null,2);
+  const prefix='Original trigger '+request.trigger_id+' · ';
+  if(reply.status!=='completed'){
+    const state=reply.stop_requested?'stop_requested':reply.status;
+    status.textContent=prefix+({not_started:'No saved interaction result. Reconstruct this trigger to save one.',running:'Reconstructing measured ADC; completed stages are saved.',stop_requested:'Stopping after the current stage; completed stages will be kept.',stopped:'Stopped with saved stages. Resume reconstruction to continue.',interrupted:'The previous session ended. Resume reconstruction from its saved stages.',failed:'Reconstruction failed; saved stages and failure details are retained.'}[state]||state.replaceAll('_',' '))+(reply.error?' '+reply.error:'');
+    candidateControls();return;
+  }
+  const result=reply.result,fit=result.fit,observation=result.observation,interfaceCase=result.position_interface?.cases?.find(row=>row.original_trigger_id===request.trigger_id),state=interfaceCase?.position_fit_state||fit;
+  const label={fitted:'Available local fit',ambiguous:'Ambiguous interaction fit',ambiguous_multimode:'Multiple interaction modes',not_retained_rejected_rise:'Rejected rise · no retained candidate ADC'}[result.status]||result.status.replaceAll('_',' ');
+  status.textContent=prefix+label+(reply.reused?' · opened saved result':'');
+  const metrics=node('div',undefined,'metrics');
+  for(const [name,value]of [['Measured energy · keV',observation.measured_energy_keV],['Retained fit alternatives',fit.alternatives.length],['Electrode identities',observation.all_contact_ids?.length]]){const item=node('span',name);item.append(node('strong',metricValue(value)));metrics.append(item);}
+  target.append(metrics);
+  const method={native_refined:'Direct native refinement',blind_adc:'All-electrode measured ADC fit',unavailable:'Interaction estimate unavailable'}[result.method]||result.method;
+  target.append(node('p',method+' · '+(state.point_estimate_status||fit.status).replaceAll('_',' ')));
+  if(observation.adc_window_status)target.append(node('p','ADC window: '+observation.adc_window_status.replaceAll('_',' ')+'.','muted'));
+  if(state.current_response_status)target.append(node('p','Response availability: '+state.current_response_status.replaceAll('_',' ')+'.','muted'));
+  if(state.optimization_status)target.append(node('p','Optimizer: '+state.optimization_status.replaceAll('_',' ')+(state.stop_reason?' · '+state.stop_reason.replaceAll('_',' '):'')+'.','muted'));
+  if(result.reason)target.append(node('p',result.reason,'muted'));
+  for(const [index,alternative]of fit.alternatives.entries()){
+    const table=node('table',undefined,'interaction-table'),head=node('thead'),header=node('tr'),body=node('tbody');
+    for(const text of ['Site','X · mm','Y · mm','Z · mm','Energy · keV']){const cell=node('th',text);cell.scope='col';header.append(cell);}
+    head.append(header);table.append(head,body);
+    for(const [site,position]of alternative.positions_mm.entries()){
+      const row=node('tr');for(const value of [site+1,...position,alternative.energies_keV[site]])row.append(node('td',interactionValue(value)));body.append(row);
+    }
+    target.append(node('h4','Alternative '+(index+1)+(Number.isFinite(alternative.weight)?' · relative fit weight '+metricValue(alternative.weight):'')),table,
+      node('p','Common onset relative to trigger: '+interactionValue(alternative.onset_relative_to_trigger_ns)+' ns.','muted'));
+    if(alternative.optimization_status&&alternative.optimization_status!==state.optimization_status)target.append(node('p','Alternative optimizer: '+alternative.optimization_status.replaceAll('_',' ')+'.','muted'));
+    else if(!alternative.optimization_status&&typeof alternative.optimizer_success==='boolean')target.append(node('p','Alternative optimizer: '+(alternative.optimizer_success?'converged':'did not converge')+'.','muted'));
+  }
+  if(interfaceCase){
+    const orders=(interfaceCase.orders||[]).map(order=>order.site_index_order.map(site=>site+1).join(' → '));
+    if(orders.length)target.append(node('p','Retained photon orders: '+orders.join(' and ')+'.','muted'));
+    if(interfaceCase.conditional_unknown_mass!==undefined)target.append(node('p','Position interface: represented mass '+metricValue(interfaceCase.conditional_represented_mass)+' · unresolved mass '+metricValue(interfaceCase.conditional_unknown_mass)+'.','muted'));
+  }
+  if(fit.alternatives.length)target.append(node('p','Position uncertainty is uncalibrated; retained local fits do not establish a unique source position.','muted'));
+  candidateControls();
+}
+async function loadCandidateReconstruction(refresh=false){
+  if(candidateReconstructionBusy&&refresh)return;
+  let request;
+  try{request=candidateReconstructionRequest();}catch(error){$('gegi-candidate-reconstruction-status').textContent=error.message;return;}
+  if(!request)return;
+  const key=JSON.stringify(request);if(!refresh&&key===candidateReconstructionKey)return;
+  const generation=++candidateReconstructionGeneration;candidateReconstructionKey=key;
+  $('gegi-candidate-reconstruction-result').replaceChildren();$('gegi-candidate-reconstruction-record').textContent='';
+  $('gegi-candidate-reconstruction-status').textContent='Reading saved reconstruction for original trigger '+request.trigger_id+'…';
+  try{const reply=await api('/api/workflow/gegi-candidates/reconstruction?'+new URLSearchParams(request));
+    if(candidateReconstructionMatches(request,generation))showCandidateReconstruction(reply,request);
+  }catch(error){if(candidateReconstructionMatches(request,generation)){$('gegi-candidate-reconstruction-status').textContent=error.message;candidateReconstructionKey=null;}}
+}
+async function reconstructCandidate(){
+  let request,generation;
+  try{
+    request=candidateReconstructionRequest();if(!request)throw Error('Choose a completed acquisition and matching interaction calibration.');
+    const trigger=$('gegi-candidate-trigger'),id=String(request.trigger_id);
+    if(trigger.value!==id){
+      if(!Array.from(trigger.children).some(option=>option.value===id)){const option=node('option','Trigger '+id+' · requested original ID');option.value=id;trigger.append(option);}
+      trigger.value=id;void loadCandidateEvent();
+    }
+    generation=++candidateReconstructionGeneration;candidateReconstructionBusy=true;candidateControls();
+    $('gegi-candidate-reconstruction-result').replaceChildren();$('gegi-candidate-reconstruction-record').textContent='';
+    $('gegi-candidate-reconstruction-status').textContent='Starting measured-ADC reconstruction for original trigger '+id+'…';
+    const reply=await api('/api/workflow/gegi-candidates/reconstruct',request);
+    if(candidateReconstructionMatches(request,generation)){
+      if(reply.status==='completed'&&!reply.result){const saved=await api('/api/workflow/gegi-candidates/reconstruction?'+new URLSearchParams(request));if(candidateReconstructionMatches(request,generation))showCandidateReconstruction(saved,request);}
+      else showCandidateReconstruction(reply,request);
+      await inspectCandidateJob(request.name);
+    }
+  }catch(error){if(!request||generation===undefined||candidateReconstructionMatches(request,generation))$('gegi-candidate-reconstruction-status').textContent=error.message;}
+  finally{if(generation===candidateReconstructionGeneration){candidateReconstructionBusy=false;candidateControls();}}
+}
+async function stopCandidateReconstruction(){
+  const request=candidateReconstructionRequest(),generation=candidateReconstructionGeneration;if(!request)return;
+  candidateReconstructionBusy=true;candidateControls();
+  try{await api('/api/workflow/gegi-candidates/reconstruction-stop',{name:request.name});
+    if(candidateReconstructionMatches(request,generation)){
+      const saved=await api('/api/workflow/gegi-candidates/reconstruction?'+new URLSearchParams(request));
+      if(candidateReconstructionMatches(request,generation))showCandidateReconstruction(saved,request);
+      await inspectCandidateJob(request.name);
+    }
+  }catch(error){if(candidateReconstructionMatches(request,generation))$('gegi-candidate-reconstruction-status').textContent=error.message;}
+  finally{candidateReconstructionBusy=false;candidateControls();}
+}
+async function registerCandidateRun(){
+  candidateBusy=true;candidateControls();
+  try{
+    const request={name:$('gegi-candidate-import-name').value.trim(),run_ref:$('gegi-candidate-import-ref').value.trim()};
+    if(!request.name||!request.run_ref)throw Error('Enter a name and the existing acquisition directory relative to this project.');
+    const job=await api('/api/workflow/gegi-candidates/register',request);
+    await refreshCandidateRuns();$('gegi-candidate-job').value=job.name;clearCandidateSelection();showCandidateJob(job);openRunDetail('gegi');
+  }catch(error){$('gegi-candidate-import-status').textContent=error.message;}
+  finally{candidateBusy=false;candidateControls();}
+}
 async function loadCandidatePage(offset){
   const job=candidateJob,generation=++candidateEventGeneration;
   if(!job?.report_sha256)return;
@@ -1741,6 +1869,8 @@ async function openCandidateWaveforms(row){
 async function loadCandidateEvent(){
   const job=candidateJob,trigger_id=$('gegi-candidate-trigger').value,contact_id=$('gegi-candidate-contact').value,generation=++candidateEventGeneration;
   if(!job?.report_sha256||!trigger_id||!contact_id)return;
+  if($('gegi-candidate-reconstruction-trigger').value!==trigger_id){resetCandidateReconstruction();$('gegi-candidate-reconstruction-trigger').value=trigger_id;}
+  void loadCandidateReconstruction();candidateControls();
   $('gegi-candidate-event-status').textContent='Reading original trigger '+trigger_id+' · electrode '+contact_id+'…';
   $('gegi-candidate-plots').replaceChildren();$('gegi-candidate-features').replaceChildren();
   $('gegi-candidate-record').textContent='';
@@ -1755,6 +1885,11 @@ async function loadCandidateEvent(){
   }catch(e){if(job===candidateJob&&generation===candidateEventGeneration)$('gegi-candidate-event-status').textContent=e.message;}
 }
 $('gegi-candidate-refresh').onclick=refreshCandidateRuns;
+$('gegi-candidate-register').onclick=registerCandidateRun;
+$('gegi-candidate-reconstruct').onclick=reconstructCandidate;
+$('gegi-candidate-reconstruction-stop').onclick=stopCandidateReconstruction;
+$('gegi-candidate-reconstruction-calibration').onchange=()=>{resetCandidateReconstruction();candidateControls();void loadCandidateReconstruction();};
+$('gegi-candidate-reconstruction-trigger').oninput=()=>{resetCandidateReconstruction();candidateControls();};
 $('gegi-candidate-start').onclick=startCandidateRun;
 $('gegi-candidate-stop').onclick=()=>manageCandidateRun('stop');
 $('gegi-candidate-resume').onclick=()=>manageCandidateRun('resume');

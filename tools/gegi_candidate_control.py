@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import sys
 import threading
 import traceback
 import zlib
@@ -117,6 +118,9 @@ class CandidateControl:
         self._analysis_cache = {}
         self._contributors_cache = None
         self._analysis_running = set()
+        self._reconstruction_running = set()
+        self._reconstruction_stops = {}
+        self._reconstruction_hashes = {}
         self.jobs = {}
         self._stop_events = {}
         self._verified_stores = {}
@@ -135,9 +139,13 @@ class CandidateControl:
                     analysis = job.get(key)
                     if analysis and analysis['status'] == 'running' and not W.identity_ended(analysis.get('driver')):
                         self.workflow._active = f"gegi-candidate-{kind}-{job['name']}"
+                reconstruction = job.get('reconstruction')
+                if reconstruction and reconstruction['status'] == 'running' and not W.identity_ended(reconstruction.get('driver')):
+                    self.workflow._active = f"gegi-candidate-reconstruction-{job['name']}"
 
     def _directory(self, name):
-        return safe_path(self.root, OUTPUTS + '/' + _name(name))
+        _name(name)
+        return safe_path(self.root, self.jobs.get(name, {}).get('run_ref', OUTPUTS + '/' + name))
 
     def _persist(self):
         W.write(self.state_path, {'kind': KIND, 'jobs': list(self.jobs.values())})
@@ -194,12 +202,187 @@ class CandidateControl:
         busy = self.workflow.own_busy() or self.workflow._peer_busy()
         for name, job in jobs.items():
             job.update(self.workflow.run_trash().eligibility('candidate', name, busy=busy))
+        import gegi_candidate_reconstruction as reconstruction
         return {'kind': KIND, 'jobs': list(jobs.values()), 'calibrations': self._calibrations(),
+            'reconstruction_calibrations': reconstruction.calibrations(self.root, self._calibrations(), self._reconstruction_sha),
             'lateral_calibrations': self._calibrations(lateral=True), 'defaults': {
             'mode': 'duration', 'duration_s': 5, 'maximum_duration_s': None,
             'primary_count': 100, 'maximum_primary_count': None, 'seed': 20261120,
             'activities_bq': [185000, 37000], 'positions_mm': [[-40, 0, 40], [40, 0, 40]]},
             'new_science_calls': 0}
+
+    def register(self, name, run_ref):
+        """Register a completed project-local archive in place, without copying it."""
+        _name(name)
+        W.require(type(run_ref) is str and run_ref.startswith('.local/'),
+                  'Enter a completed acquisition folder relative to .local/ in this project.')
+        directory = safe_path(self.root, run_ref)
+        report = W.read(safe_path(directory, REPORT_NAME))
+        W.require(report.get('kind') == REPORT_KIND and report.get('status') == 'completed' and
+                  report.get('verification', {}).get('status') == 'verified_exact',
+                  'Register a completed, exactly verified candidate acquisition.')
+        with self.workflow._lock:
+            self.workflow._idle()
+            previous = self.jobs.get(name)
+            W.require(previous is None or previous.get('run_ref') == run_ref,
+                      'This saved name already identifies another acquisition.')
+            W.require(previous is not None or not safe_path(self.root, OUTPUTS+'/'+name).exists(),
+                      'This saved name already identifies another acquisition.')
+            self.jobs.setdefault(name, {'name': name, 'status': 'completed', 'run_ref': run_ref,
+                                       'report_sha256': W.sha(directory/REPORT_NAME)})
+            try:
+                self._database(name, self.jobs[name]['report_sha256'])
+            except Exception:
+                if previous is None:
+                    del self.jobs[name]
+                raise
+            self._persist()
+        return self.state(name)
+
+    def _reconstruction_sha(self, path):
+        stamp = path.stat(); signature = (stamp.st_size, stamp.st_mtime_ns)
+        cached = self._reconstruction_hashes.get(path)
+        if cached is None or cached[0] != signature:
+            cached = (signature, W.sha(path))
+            self._reconstruction_hashes[path] = cached
+        return cached[1]
+
+    def _reconstruction_request(self, name, report_sha256, trigger_id, calibration_id):
+        import gegi_candidate_reconstruction as reconstruction
+        W.require(type(trigger_id) is int and trigger_id > 0, 'Choose a positive original trigger ID.')
+        archive, _, digest = self._database(name, report_sha256)
+        with closing(storage._open_readonly(archive)) as db:
+            W.require(db.execute('SELECT 1 FROM triggers WHERE trigger_id=?', (trigger_id,)).fetchone() is not None,
+                      'This original trigger ID is absent from the acquisition.')
+        calibration = next((row for row in reconstruction.calibrations(self.root, self._calibrations(), self._reconstruction_sha)
+                            if row['id'] == calibration_id), None)
+        W.require(calibration is not None, 'Import the matching center and direct-position calibration banks and refresh.')
+        recipe = {'name': name, 'report_sha256': digest, 'trigger_id': trigger_id, 'calibration_id': calibration_id,
+            'run_ref': archive.parent.relative_to(self.root).as_posix(),
+            'center_ref': calibration['center_ref'], 'direct_ref': calibration['direct_ref'],
+            'input_sha256': reconstruction.inputs(archive.parent, safe_path(self.root, calibration['center_ref']),
+                                                 safe_path(self.root, calibration['direct_ref']), self._reconstruction_sha),
+            'source_sha256': {ref: self._reconstruction_sha(safe_path(self.root, 'tools/'+ref)) for ref in
+                             ('gegi_candidate_reconstruction.py', 'gegi_candidate_blind_fit.py',
+                              'gegi_native_local_fit.py', 'gegi_direct_position_calibration.py')}}
+        output_ref = reconstruction.OUTPUTS+'/'+name+'/'+W.digest(recipe)
+        return recipe, output_ref
+
+    def reconstruction(self, name, report_sha256, trigger_id, calibration_id):
+        import gegi_candidate_reconstruction as reconstruction
+        recipe, output_ref = self._reconstruction_request(name, report_sha256, trigger_id, calibration_id)
+        result = reconstruction.completed(safe_path(self.root, output_ref), recipe)
+        response = {'name': name, 'report_sha256': recipe['report_sha256'], 'original_trigger_id': trigger_id,
+                    'calibration_id': calibration_id, 'status': 'completed' if result else 'not_started'}
+        if result:
+            response.update(result=result, output=output_ref)
+            return response
+        with self.workflow._lock:
+            job = self.jobs.get(name, {}).get('reconstruction')
+            if job and job['output'] == output_ref:
+                if job['status'] == 'running' and name not in self._reconstruction_running and W.identity_ended(job.get('driver')):
+                    job.update(status='interrupted', error='The previous session ended; completed stages remain saved.')
+                    self._persist()
+                    if self.workflow._active == 'gegi-candidate-reconstruction-'+name:
+                        self.workflow._active = None
+                response.update(copy.deepcopy(job))
+        return response
+
+    def reconstruct(self, name, report_sha256, trigger_id, calibration_id):
+        state = self.reconstruction(name, report_sha256, trigger_id, calibration_id)
+        if state['status'] in ('completed', 'running'):
+            return state
+        recipe, output_ref = self._reconstruction_request(name, report_sha256, trigger_id, calibration_id)
+        output = safe_path(self.root, output_ref)
+        with self.workflow._lock:
+            self.workflow._idle()
+            output.mkdir(parents=True, exist_ok=True)
+            request = safe_path(output, 'request.json')
+            if request.exists():
+                W.require(W.read(request) == recipe, 'Saved reconstruction request changed; preserve it for inspection.')
+            else:
+                W.write(request, recipe)
+            job = self.jobs.setdefault(name, {'name': name, 'status': 'completed', 'report_sha256': report_sha256})
+            item = {'name': name, 'report_sha256': recipe['report_sha256'], 'original_trigger_id': trigger_id,
+                    'calibration_id': calibration_id, 'status': 'running', 'started_utc': W.utc(), 'output': output_ref}
+            job['reconstruction'] = item
+            reservation = 'gegi-candidate-reconstruction-'+name
+            self.workflow._active = reservation
+            self._reconstruction_running.add(name)
+            stop = threading.Event(); self._reconstruction_stops[name] = stop
+            self._persist()
+            thread = threading.Thread(target=self._reconstruction_work, args=(job, item, recipe, stop),
+                                      daemon=True, name=reservation)
+            try:
+                thread.start()
+            except RuntimeError:
+                self.workflow._active = None
+                self._reconstruction_running.discard(name)
+                item.update(status='failed', error='The reconstruction worker did not start.')
+                self._persist()
+                raise
+            return copy.deepcopy(item)
+
+    def reconstruction_stop(self, name):
+        with self.workflow._lock:
+            _name(name)
+            item = self.jobs.get(name, {}).get('reconstruction')
+            W.require(item is not None and item['status'] == 'running' and name in self._reconstruction_stops,
+                      'Choose a running interaction reconstruction.')
+            self._reconstruction_stops[name].set()
+            item['stop_requested'] = True
+            self._persist()
+            return copy.deepcopy(item)
+
+    def _reconstruction_arguments(self, stage, output_ref):
+        if stage == 'native':
+            argv = [sys.executable, '-B']
+            if Path(sys.executable).name.casefold() in ('pvpython', 'pvpython.exe'):
+                argv[1:1] = ['--no-mpi', '--disable-registry']
+            return argv + [str(self.root/'tools/gegi_candidate_reconstruction.py'), stage,
+                           '--output', str(safe_path(self.root, output_ref))]
+        return W.transport_prefix(self.root)+['env', 'OPENBLAS_NUM_THREADS=1', 'OMP_NUM_THREADS=1',
+            'python', '-B', '../tools/gegi_candidate_reconstruction.py', stage, '--output', '../'+output_ref]
+
+    def _reconstruction_work(self, job, item, recipe, stop):
+        import gegi_candidate_reconstruction as reconstruction
+        name = job['name']; output = safe_path(self.root, item['output'])
+        try:
+            with W.execution_lease(self.root):
+                W.verify_dispatch_reservations(None, self.root)
+                for stage in ('prepare', 'native', 'finalize'):
+                    if reconstruction.completed(output, recipe):
+                        break
+                    if stop.is_set():
+                        item['status'] = 'stopped'
+                        return
+                    if stage == 'native' and (output/'native'/'RUN_COMPLETE.json').is_file():
+                        continue
+                    with self.workflow._lock:
+                        item['stage'] = stage
+                        self._persist()
+                    argv = self._reconstruction_arguments(stage, item['output'])
+                    def spawned(pid, identity):
+                        with self.workflow._lock:
+                            item['driver'] = {'pid': pid, 'identity': identity}
+                            self._persist()
+                    with (output/'worker.log').open('a', encoding='utf-8') as log:
+                        result = self.analysis_runner(argv, cwd=self.root, env=os.environ.copy(),
+                                                      on_output=log.write, on_spawn=spawned)
+                    W.require(result['exit_code'] == 0,
+                              'Interaction reconstruction stopped with an error. Inspect its saved worker log.')
+                W.require(reconstruction.completed(output, recipe) is not None, 'The worker did not seal an interaction result.')
+                item['status'] = 'completed'
+        except Exception as error:
+            item.update(status='failed', error=str(error)[:1200])
+        finally:
+            with self.workflow._lock:
+                item['finished_utc'] = W.utc()
+                self._persist()
+                self._reconstruction_running.discard(name)
+                self._reconstruction_stops.pop(name, None)
+                if self.workflow._active == 'gegi-candidate-reconstruction-'+name:
+                    self.workflow._active = None
 
     def _calibrations(self, *, lateral=False):
         if lateral:
@@ -603,7 +786,7 @@ class CandidateControl:
             _, report, digest = self._report(name, job.get('report_sha256'))
             status = job['status'] if active else 'failed' if job['status'] == 'failed' else 'completed'
             job.update(status=status, report_sha256=digest, result=report,
-                       output=OUTPUTS + '/' + name, results_available=True)
+                       output=directory.relative_to(self.root).as_posix(), results_available=True)
             if status == 'completed':
                 job.pop('error', None)
             job['analysis_maps'] = self._analysis_maps(name, report, digest)

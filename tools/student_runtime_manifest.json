@@ -55,6 +55,13 @@
       "tools/gegi_pixel_depth.py", "tools/gegi_pixel_depth_calibration.json", "tools/gegi_trigger_windows.py", "tools/gegi_window_activity.py",
       "tools/gegi_continuous_plane.py", "tools/gegi_joint_calibration.py", "tools/gegi_joint_two_site.py", "tools/gegi_native_center_calibration.py", "tools/gegi_merge_center_calibration.py"
     ],
+    "candidate_interaction_runtime": [
+      "tools/gegi_candidate_reconstruction.py", "tools/gegi_candidate_blind_fit.py",
+      "tools/gegi_candidate_native_forward.py", "tools/gegi_direct_position_calibration.py",
+      "tools/gegi_blind_position.py", "tools/gegi_blind_native.py",
+      "tools/gegi_native_local_fit.py", "tools/gegi_native_forward_refinement.py",
+      "tools/gegi_position_measure.py"
+    ],
     "saved_data_and_readout_runtime": [
       "tools/charge_check.py", "tools/charge_check.ps1", "tools/replay_readout.py",
       "tools/replay_readout.ps1", "tools/replay_profile.ps1", "tools/group_checkpoints.py",
@@ -135,7 +142,12 @@
     ]
   },
   "entrypoint_dependencies": {
-    "tools/gegi_candidate_control.py": ["tools/gegi_candidate_storage.py", "tools/gegi_exposure_stream.py", "tools/gegi_pulse_stream.py", "tools/gegi_streaming_acquisition.py", "tools/gegi_candidate_imaging.py", "tools/gegi_candidate_records.py", "tools/gegi_candidate_range.py", "tools/local_ui_jobs.py"],
+    "tools/gegi_candidate_control.py": ["tools/gegi_candidate_storage.py", "tools/gegi_exposure_stream.py", "tools/gegi_pulse_stream.py", "tools/gegi_streaming_acquisition.py", "tools/gegi_candidate_imaging.py", "tools/gegi_candidate_records.py", "tools/gegi_candidate_range.py", "tools/gegi_candidate_reconstruction.py", "tools/local_ui_jobs.py"],
+    "tools/gegi_candidate_reconstruction.py": ["tools/gegi_candidate_blind_fit.py", "tools/gegi_candidate_native_forward.py", "tools/gegi_native_local_fit.py", "tools/gegi_position_measure.py"],
+    "tools/gegi_candidate_blind_fit.py": ["tools/gegi_blind_position.py", "tools/gegi_direct_position_calibration.py", "tools/gegi_candidate_imaging.py", "tools/gegi_candidate_shared_topology.py", "tools/gegi_candidate_storage.py"],
+    "tools/gegi_candidate_native_forward.py": ["tools/gegi_candidate_blind_fit.py", "tools/gegi_direct_position_calibration.py", "tools/gegi_native_forward_refinement.py"],
+    "tools/gegi_native_local_fit.py": ["tools/gegi_candidate_blind_fit.py", "tools/gegi_candidate_native_forward.py", "tools/gegi_native_forward_refinement.py", "tools/gegi_blind_native.py", "tools/gegi_native_center_calibration.py", "tools/gegi_pulse_stream.py", "tools/gegi_digital_readout.py"],
+    "tools/gegi_native_forward_refinement.py": ["tools/gegi_blind_native.py", "tools/gegi_blind_position.py", "tools/gegi_native_center_calibration.py", "tools/gegi_pulse_stream.py", "tools/gegi_digital_readout.py"],
     "tools/gegi_candidate_records.py": ["tools/gegi_candidate_imaging.py", "tools/gegi_joint_imaging.py"],
     "tools/gegi_candidate_range.py": ["tools/gegi_candidate_records.py", "tools/gegi_continuous_plane.py", "tools/gegi_incident_geometry.py", "tools/gegi_joint_imaging.py", "tools/gegi_source_range.py"],
     "tools/gegi_candidate_cone_spread.py": ["tools/gegi_candidate_range.py", "tools/gegi_candidate_records.py", "tools/gegi_cone_spread_geometry.py", "tools/gegi_event_store.py", "tools/scenario_workflow.py"],
