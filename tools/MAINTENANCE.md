@@ -643,6 +643,23 @@ physical target still contains `p[j]`, while the importance weight divides by
 original physical-mass draw and its numerical behavior. Reuse original outputs;
 a changed declaration or producer belongs in a new prepared prefix.
 
+For escape histories, an explicit
+`proposal.continuous_proposal_config = {"kind":"atom_aware_cartesian8_mixture_v1",
+"base_mass_fraction":0.1}` builds a separate continuous proposal for each incident
+line and source point. Each photon order retains an original Student-t component
+with positive mass, plus local affine shapes for the original empirical residual
+atoms at its anchor angle. A residual's identity is its line, angular parent bin
+and index within that bin; a conditional atom index is not reused across angles.
+The full9 numerical metric gives the Cartesian8 precision `D.T @ inv(C9) @ D`.
+Normalized slice integrals set proposal mixture masses; neither a Gaussian
+factor nor a surface Jacobian enters the physical target. All actual atoms and
+physical densities are reevaluated at each draw with the unchanged kernel.
+The conditional atom proposal above continues to use the separately bound
+original two-order full9 guidance, while continuous weights divide by the complete
+new mixture. Absorption uses the existing proposal. Plans key these models by
+line/branch stratum. This is a numerical proposal option, not evidence of improved
+integration precision or source accuracy; declare and check new streams separately.
+
 An optional `proposal.component_counts` (for example `[4,4]`) allocates a fixed
 positive number of draws to each continuous Student-t component; its sum is the
 original stratum count N. Omit it to preserve the original IID draw path. The
