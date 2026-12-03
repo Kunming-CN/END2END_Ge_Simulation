@@ -33,8 +33,15 @@ coefficient context retains its recipe without old normalization cases. Numerica
 values and original-to-portable bindings are preserved. The Control import action
 installs immutable data in `.local/gegi-source-model-inputs/` and registers its
 profile in `.local/gegi-saved-inputs/source-models/`. The physical bank, software
-and interaction calibration remain separate downloads. Source-model publication
-and the refreshed software release are being completed in this delivery.
+and interaction calibration remain separate downloads. The data release
+`gegi-source-model-corrected-co60-v1` and shared software
+`student-runtime-a2c13b0b4b22` are published. Source`a2c13b0b4b22` is delivered
+through PR61. Software ZIP:1839248 bytes, SHA256
+`7a7b92816e12f3f54ad8527ef8cbb7305b4586907061db1629b536b401b2f5ff`.
+The model-publication action was initially rejected by automatic approval review;
+a direct inspection established only public Geant4 model inputs and already-public
+geometry, no private paths or candidate data. The same action was then allowed.
+No public download recheck was performed.
 
 `corrected-source-plan` remains ready at
 `.local/gegi-source-studies/corrected-source-plan/study.json`: original26/31 have
