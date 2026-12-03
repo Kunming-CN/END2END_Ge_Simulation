@@ -10,9 +10,11 @@ and repair defects actually encountered. Do not request routine approval.
 
 The owner also requests faster development: finish the overall framework before
 refining details. M1/M2 and the corrected sealed-result directional workflow are
-delivered. Next connect the M3–M6 student workflow as a whole: configuration,
-run/stop/resume, saved results, reopening and result management. Reuse existing
-implementations instead of rebuilding components. Display
+delivered. The supported M3–M6 student workflow is now connected: configuration,
+physical-input import, multi-source hypotheses, run/stop/resume, saved results,
+reopening and registration archive/restore. Reuse these implementations rather
+than rebuilding components. This does not complete quantitative accuracy or
+unsupported model physics. Display
 `numerically_unresolved`, `unknown` and unsupported states accurately; numerical
 tails, optimization and edge cases are not prerequisites for this framework.
 
@@ -92,7 +94,7 @@ A directional compatibility map is not calibrated source probability or a
 distance estimate. Reuse candidate records, shared-topology, imaging and range
 routes without building another analysis interface.
 
-### M3 — Connect the quantitative-source workflow and its real states
+### M3 — Workflow connected; quantitative-source accuracy remains unresolved
 
 Control now creates study configurations from a completed acquisition and matching
 prepared input, preserving its complete original-ID group, source points and model.
@@ -128,7 +130,7 @@ tools/gegi_candidate_empirical_score.py, tools/gegi_saved_candidate_profile.py,
 tools/gegi_conditional_normalization.py and saved source-distance outputs.
 Connect the overall path before pursuing another tail detail.
 
-### M4 — Connect independent scientific evidence and its limitations
+### M4 — Independent evidence connected; retain its limitations
 
 Make the existing independent interaction/source evidence accessible alongside
 the supported estimator and its saved inputs. Keep ordinary, ambiguous and
@@ -148,12 +150,17 @@ independent positions. Truth may score sealed fits; it cannot choose sources,
 orders, starts or event cuts. No new source-accuracy claim follows from removing
 workflow gates.
 
-### M5 — Connect supported source-scenario configuration
+### M5 — Supported source-scenario controls connected
 
 Expose the declared Co-60 two-line single-photon mixture and the available joint
 Cs-137/Co-60 configuration through the same model/run/result path. Reuse joint
 chronological generation and shared readout; preserve661.657keV Cs support
 separately from historical662keV studies.
+The current portable physical kernel contains662.0,1173.228,1332.492keV and
+explicitly marks661.657keV unrepresented. The next Cs source-model extension must
+supply exact-energy kernel and attenuation inputs through the same profile path;
+do not relabel the historical662keV table as supported661.657keV physics. Keep
+the delivered Co-60 bank and existing scientific results immutable.
 
 Represent cascade, overlap, background and passive-scattering support accurately.
 A two-line single-photon mixture is not a complete Co decay. Separate waveform
@@ -161,12 +168,15 @@ replay libraries do not become a production acquisition by combining them.
 Keep unsupported scenarios, multiple/open range solutions and source confusion
 visible. Direction, distance, activity and interval coverage are distinct claims.
 
-### M6 — Connect operation and saved-result management
+### M6 — Operation and saved-record management connected
 
 Reuse existing configuration, run/stop/resume, checkpoint and result-management
 facilities across M3–M5. Preserve installation requirements, software/package
 information and native Windows/macOS source ownership. Do not create a new
 environment, frontend framework or competing job system.
+Source studies now supports active/archived registration lists and restoration;
+archived results remain readable, and all scientific files and references remain
+in place. Restore returns the same study to its existing run/resume controls.
 
 The saved cold/warm performance measurements are sufficient for the current
 workflow. Do not repeat profiling, organize an additional performance publication

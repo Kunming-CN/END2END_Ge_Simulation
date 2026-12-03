@@ -31,6 +31,13 @@ unknown original candidates and unavailable physical terms remain visible.
 The supported Co-60 two-line single-photon study model is distinct from the
 existing joint Cs-137/Co-60 acquisition configuration.
 
+Source-study archiving is registration metadata in the existing study registry.
+`archived` is separate from execution and scientific status; old entries default
+to active. Archive/restore leaves all manifests, outputs and shared references in
+place. Archived studies remain readable, and must be restored before Run/Resume.
+An active worker cannot be archived. This uses the same controller lock and saved
+registry; it is not a file recycle-bin or cleanup operation.
+
 The Control study form lists completed candidate acquisitions and matching
 prepared inputs from registered studies or immediate JSON manifests in
 `.local/gegi-saved-inputs/source-studies/`. Saving a configuration writes a new
