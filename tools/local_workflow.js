@@ -10,6 +10,7 @@ let dualLibraries=[],dualJob=null,dualBusy=false,dualGeneration=0;
 let candidateJob=null,candidateBusy=false,candidateGeneration=0,candidateEventGeneration=0,candidateOffset=0,candidatePage=null;
 let candidateEstimateGeneration=0;
 let candidatePlaneGeneration=0,candidateRangeRefresh=null;
+let candidateSelectedAnalysis=null;
 let candidateReconstruction=null,candidateReconstructionGeneration=0,candidateReconstructionBusy=false,candidateReconstructionKey=null;
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
@@ -1275,6 +1276,7 @@ function candidateControls(){
   const running=['running','stop_requested'].includes(candidateJob?.status);
   const analyzing=candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running';
   const reconstructing=['running','stop_requested'].includes(candidateReconstruction?.status)||['running','stop_requested'].includes(candidateJob?.reconstruction?.status);
+  const selectedSource=(candidateJob?.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
   $('gegi-candidate-start').disabled=candidateBusy||busy||trashBusy||active||running||reconstructing;
   $('gegi-candidate-stop').disabled=candidateBusy||candidateJob?.status!=='running';
   $('gegi-candidate-resume').disabled=candidateBusy||busy||trashBusy||active||reconstructing||!candidateJob?.resumable;
@@ -1283,6 +1285,7 @@ function candidateControls(){
   $('gegi-candidate-next').disabled=candidateBusy||!candidatePage||candidateOffset+candidatePage.items.length>=candidatePage.total;
   $('gegi-candidate-analyze').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value;
   $('gegi-candidate-open-map').disabled=candidateBusy||!$('gegi-candidate-map').value;
+  $('gegi-candidate-analyze-selected').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value||!selectedSource||selectedSource.scope==='explicit_selected_candidates'||!$('gegi-candidate-selected-ids').value.trim();
   $('gegi-candidate-delete').disabled=!canDeleteRun(candidateJob);
   $('gegi-candidate-delete').title=candidateJob?.delete_reason||'Move this acquisition to the recycle bin. It can be restored.';
   $('gegi-candidate-register').disabled=candidateBusy||candidateReconstructionBusy||busy||trashBusy||active||running||analyzing||reconstructing;
@@ -1319,6 +1322,8 @@ async function refreshCandidateRuns(){
 function clearCandidateSelection(){
   ++candidateGeneration;++candidateEventGeneration;++candidatePlaneGeneration;
   candidateJob=null;candidatePage=null;candidateOffset=0;candidateRangeRefresh=null;
+  candidateSelectedAnalysis=null;
+  $('gegi-candidate-selected-ids').value='';$('gegi-candidate-selected-status').textContent='Select a saved source map and original trigger IDs.';
   resetCandidateReconstruction();$('gegi-candidate-reconstruction-trigger').value='';
   $('gegi-candidate-view').hidden=true;$('gegi-candidate-imaging').hidden=true;
   for(const id of ['gegi-candidate-map-view','gegi-candidate-summary','gegi-candidate-features','gegi-candidate-plots'])$(id).replaceChildren();
@@ -1333,7 +1338,7 @@ function showCandidateJob(job){
   if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();resetCandidateReconstruction();}
   const priorMap=$('gegi-candidate-map').value,maps=job.analysis_maps||[];
   options('gegi-candidate-map',[{id:'',label:'Choose a saved map'},...maps.map(row=>({id:row.analysis_id,
-    label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
+    label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':row.scope==='explicit_selected_candidates'?'Selected original candidates':'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
       (row.include_shared_strip?' · shared-strip map'+(Number.isInteger(row.shared_analyzed)?' · '+row.shared_analyzed+'/'+row.shared_total+' analyzed':''):'')+
       (row.position_model==='lateral'?' · Lateral where calibrated':'')+
       (row.compatibility?' · All-electrode fit residuals':'')}))]);
@@ -1342,6 +1347,10 @@ function showCandidateJob(job){
   $('gegi-candidate-analysis-status').textContent=analysis?.status==='running'?'Analyzing saved candidates in the installed transport environment…':
     analysis?.status==='failed'?'Analysis failed: '+analysis.error:maps.length?'Saved maps are available. Opening a map does not repeat the fit.':
     'Choose the separate matching calibration and plane settings, then analyze all two-strip candidates.';
+  if(candidateSelectedAnalysis?.name===job.name&&candidateSelectedAnalysis.report_sha256===job.report_sha256&&analysis?.analysis_id===candidateSelectedAnalysis.analysis_id){
+    if(analysis.status==='completed'){$('gegi-candidate-map').value=analysis.analysis_id;candidateSelectedAnalysis=null;void openCandidatePlane();}
+    else if(analysis.status==='failed'){$('gegi-candidate-selected-status').textContent='Selected map failed: '+analysis.error;candidateSelectedAnalysis=null;}
+  }
   const entry=Array.from($('gegi-candidate-job').children).find(option=>option.value===job.name);
   if(entry)entry.textContent=job.name+' · '+job.status.replaceAll('_',' ');
   candidateStatus(job.name+' · '+job.status.replaceAll('_',' ')+(job.error?' · '+job.error:'')+
@@ -1419,26 +1428,49 @@ async function manageCandidateRun(action){
   }catch(e){if(generation===candidateGeneration)candidateStatus(e.message,true);}
   finally{candidateBusy=false;candidateControls();}
 }
-async function analyzeCandidateRun(){
+function selectedCandidateIds(){
+  const text=$('gegi-candidate-selected-ids').value.trim();
+  if(!text)throw Error('Enter original trigger IDs from the chosen saved map.');
+  const ids=text.split(/[\s,]+/).map(value=>exactInteger(value,'Original trigger ID'));
+  if(new Set(ids).size!==ids.length)throw Error('Enter each original trigger ID once.');
+  return ids.sort((a,b)=>a-b);
+}
+function selectedCandidateStatus(){
+  try{const ids=selectedCandidateIds(),source=(candidateJob?.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
+    if(source?.scope==='explicit_selected_candidates')throw Error('Choose an original acquisition map above to build another selection.');
+    $('gegi-candidate-selected-status').textContent=ids.length+' original candidates selected. The chosen saved map supplies their existing fits.';}
+  catch(error){$('gegi-candidate-selected-status').textContent=error.message;}
+  candidateControls();
+}
+async function analyzeCandidateRun(selectedOnly=false){
   const job=candidateJob,generation=candidateGeneration;
   if(!job?.report_sha256)return;
   candidateBusy=true;candidateControls();
   try{
     const request={name:job.name,report_sha256:job.report_sha256,calibration_id:$('gegi-candidate-calibration').value,
       plane_prior:$('gegi-candidate-plane-prior').value};
-    if($('gegi-candidate-compatibility').checked)request.compatibility=true;
-    if($('gegi-candidate-shared-strip').checked)request.include_shared_strip=true;
+    if(selectedOnly){
+      const source=(job.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
+      if(!source)throw Error('Choose the saved source map for these original trigger IDs.');
+      if(source.scope==='explicit_selected_candidates')throw Error('Choose an original acquisition map above to build another selection.');
+      request.selected_original_trigger_ids=selectedCandidateIds();
+      request.source_analysis_id=source.analysis_id;request.source_analysis_sha256=source.analysis_sha256;
+      $('gegi-candidate-selected-status').textContent='Building a directional compatibility map from '+request.selected_original_trigger_ids.length+' original candidates…';
+    }
+    if(!selectedOnly&&$('gegi-candidate-compatibility').checked)request.compatibility=true;
+    if(!selectedOnly&&$('gegi-candidate-shared-strip').checked)request.include_shared_strip=true;
     const lateral=$('gegi-candidate-lateral-calibration').value;
-    if(lateral)request.lateral_calibration_id=lateral;
+    if(!selectedOnly&&lateral)request.lateral_calibration_id=lateral;
     for(const [key,id]of [['z_mm','z'],['extent_mm','extent'],['step_mm','step'],['sigma_deg','sigma']]){
       const text=$('gegi-candidate-plane-'+id).value.trim();request[key]=Number(text);
       if(!text||!Number.isFinite(request[key]))throw Error('Enter finite plane settings.');
     }
     const reply=await api('/api/workflow/gegi-candidates/analyze',request);
     if(generation!==candidateGeneration||candidateJob?.name!==job.name)return;
+    if(selectedOnly&&!reply.reused)candidateSelectedAnalysis={name:job.name,report_sha256:job.report_sha256,analysis_id:reply.analysis_id};
     await inspectCandidateJob(job.name);
     if(reply.reused){$('gegi-candidate-map').value=reply.analysis_id;await openCandidatePlane();}
-  }catch(error){if(generation===candidateGeneration)$('gegi-candidate-analysis-status').textContent=error.message;}
+  }catch(error){if(generation===candidateGeneration)$(selectedOnly?'gegi-candidate-selected-status':'gegi-candidate-analysis-status').textContent=error.message;}
   finally{candidateBusy=false;candidateControls();}
 }
 async function openCandidatePlane(){
@@ -1454,8 +1486,11 @@ async function openCandidatePlane(){
     if(!current())return;
     if(reply.name!==job.name||reply.report_sha256!==job.report_sha256||reply.analysis_id!==selected.analysis_id||
       reply.analysis_sha256!==selected.analysis_sha256||reply.kind!=='gegi_continuous_measured_plane_backprojection_v1')throw Error('Saved imaging and selected acquisition identities differ.');
-    const {grid,layers,model,selection,candidate_analysis:analysis,shared_strip_plane:shared}=reply,partial=analysis.scope!=='all_two_strip_candidates';
-    status.textContent=(partial?'Partial analysis':'Full analysis')+' · '+analysis.selected_original_trigger_ids.length+' of '+analysis.two_strip_candidates+' two-strip candidates selected.';
+    const {grid,layers,model,selection,candidate_analysis:analysis,shared_strip_plane:shared}=reply,selectedOnly=analysis.scope==='explicit_selected_candidates',partial=analysis.scope!=='all_two_strip_candidates';
+    status.textContent=selectedOnly?'Selected analysis · '+analysis.selected_candidates+' original candidates · source map has '+analysis.source_two_strip_candidates+' two-strip candidates.':
+      (partial?'Partial analysis':'Full analysis')+' · '+analysis.selected_original_trigger_ids.length+' of '+analysis.two_strip_candidates+' two-strip candidates selected.';
+    if(selectedOnly)$('gegi-candidate-selected-status').textContent='Opened saved directional map for original triggers '+analysis.selected_original_trigger_ids.join(', ')+'.';
+    const population=selectedOnly?selection.source_population:selection;
     const source=analysis.source_census,layerChoice=node('select'),plot=node('div'),summary=node('p','','notice');
     const inspect=node('button','Inspect peak contributors'),contributors=node('div');
     const geometryNote=node('p',model.geometry+' '+model.ambiguity+' '+model.limits,'muted');
@@ -1464,14 +1499,18 @@ async function openCandidatePlane(){
     let contributorGeneration=0;
     for(const key of Object.keys(layers)){const option=node('option',key==='all'?'All measured energies':key==='other_energy'?'Outside line windows':parseFloat(key)+' keV');option.value=key;layerChoice.append(option);}
     layerChoice.value='all';const label=node('label','Measured energy window');label.append(layerChoice);
-    target.append(node('h4',partial?'Partial source-plane analysis':'Source-plane analysis'),
-      node('p',selection.qualified_triggers+' qualified triggers · '+selection.qualified_energies+' measured energies · '+selection.two_strip_triggers+' two-strip candidates. '+
-        selection.qualified_adc_live_time_ns/1e9+' of '+selection.clock_live_time_ns/1e9+' s qualified after unknown-history exclusion.'),
+    target.append(node('h4',selectedOnly?'Selected directional compatibility map':(partial?'Partial source-plane analysis':'Source-plane analysis')+' · directional compatibility'),
+      ...(selectedOnly?[node('p',selection.selected_triggers+' selected original candidates. Each event contributes at most one nominal trigger unit; photon orders and integration nodes remain alternatives.')]:[]),
+      node('p',(selectedOnly?'Source population: ':'')+population.qualified_triggers+' qualified triggers · '+population.qualified_energies+' measured energies · '+population.two_strip_triggers+' two-strip candidates. '+
+        population.qualified_adc_live_time_ns/1e9+' of '+population.clock_live_time_ns/1e9+' s qualified after unknown-history exclusion.'),
       node('p','Original source census: '+source.initial_parents+' new parents · '+source.initial_daughter_decays+' initial-daughter decays. Native groups unavailable: '+source.unavailable_native_groups+'.'),
       node('p','Assumed plane z = '+grid.assumed_z_mm+' mm; saved prior '+model.plane_prior+'. '+model.normalization),
+      node('p','Directional compatibility is shown on the declared plane. Source probability and position uncertainty are uncalibrated.','muted'),
       ...(mapLabel?[mapLabel]:[]),label,summary,plot,inspect,contributors,
       geometryNote,
-      featureDetails('Original IDs, full census and analysis provenance',{analysis_sha256:reply.analysis_sha256,input_sha256:reply.input_sha256,original_trigger_ids:reply.original_trigger_ids,candidate_analysis:analysis}));
+      featureDetails('Original IDs, full census and analysis provenance',{analysis_sha256:reply.analysis_sha256,input_sha256:reply.input_sha256,original_trigger_ids:reply.original_trigger_ids,candidate_analysis:analysis,
+        ...(selectedOnly?{selection,event_contributions:reply.event_contributions}:{})}));
+    if(selectedOnly)target.append(candidateEventContributionTable(reply.event_contributions,current));
     if(shared){
       for(const [value,text] of [['two-by-two','Two collecting strips on each face'],['shared','Shared strip on one face']]){
         const option=node('option',text);option.value=value;mapChoice.append(option);
@@ -1529,11 +1568,12 @@ async function openCandidatePlane(){
             metricValue(100*row.peak_cell_share)+'% of peak cell'));
           for(const pair of row.pairings){
             const usedModel=pair.waveform_position_model;
-            const waveform=pair.lateral_fit_diagnostics?.[usedModel]??pair.center_fit_diagnostics.waveform;
+            const waveform=pair.lateral_fit_diagnostics?.[usedModel]??pair.center_fit_diagnostics?.waveform;
             const cellText=pair.cells.map(cell=>'('+cell.join(', ')+')').join(' and ');
             const orders=pair.orders.map(order=>'order '+order.order.map(i=>i+1).join(' → ')+' · '+
               metricValue(100*order.peak_cell_mass/result.peak.mass)+'% of peak cell');
-            trigger.append(node('p','Pair '+pair.index+' · electrodes '+cellText+' · '+
+            const pairLabel=pair.node_index===undefined?'Pair '+pair.index:'Alternative '+(pair.alternative_index+1)+' · position sample '+(pair.node_index+1);
+            trigger.append(node('p',pairLabel+' · electrodes '+cellText+' · '+
               (waveform?'waveform residual RMS '+metricValue(waveform.weighted_residual_rms)+' in noise-scale units':pair.waveform_fit_status.replaceAll('_',' '))+
               (orders.length?' · '+orders.join(' · '):''),'muted'));
             if(pair.lateral_calibration_support){
@@ -1556,6 +1596,19 @@ async function openCandidatePlane(){
     inspect.onclick=()=>openContributors();
     layerChoice.onchange=paint;paint();
   }catch(error){if(current()){target.replaceChildren();status.textContent=error.message;}}
+}
+function candidateEventContributionTable(rows,current){
+  const section=node('section'),table=node('table',undefined,'interaction-table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+  section.append(node('h4','Selected original event contributions'));
+  for(const text of ['Original trigger','Measured energy · keV','Interaction method','Projected units','Unresolved units','']){const cell=node('th',text);cell.scope='col';labels.append(cell);}
+  head.append(labels);table.append(head,body);
+  for(const event of rows){
+    const row=node('tr'),method={saved_waveform_fit:'Saved waveform fit',native_refined:'Native refinement',blind_adc:'Measured ADC fit',unavailable:'Unavailable'}[event.reconstruction_method]||event.reconstruction_method.replaceAll('_',' ');
+    for(const value of [event.original_trigger_id,event.energy_keV,method,event.projected_mass,event.unresolved_mass])row.append(node('td',interactionValue(value)));
+    const cell=node('td'),open=node('button','Open trigger '+event.original_trigger_id+' waveforms');
+    open.onclick=()=>current()?openCandidateWaveforms(event):undefined;cell.append(open);row.append(cell);body.append(row);
+  }
+  section.append(table);return section;
 }
 function candidateRangePanel(map,current){
   const region=node('section'),message=node('p','','notice'),output=node('div'),choices=node('select');
@@ -1860,7 +1913,7 @@ async function openCandidateWaveforms(row){
     const option=node('option','Trigger '+id+' · '+metricValue(row.energy_keV)+' keV · peak contributor');option.value=id;trigger.append(option);
   }
   trigger.value=id;candidateContactOptions();
-  contact.value=String(row.pairings.find(pair=>pair.orders.some(order=>order.peak_cell_mass>0))?.cells[0][0]??1);
+  contact.value=String(row.pairings?.find(pair=>pair.orders.some(order=>order.peak_cell_mass>0))?.cells[0][0]??1);
   trigger.disabled=contact.disabled=false;view.hidden=false;
   if(!candidatePage)$('gegi-candidate-page').textContent='Original trigger selected from the saved image.';
   view.focus?.({preventScroll:true});view.scrollIntoView?.({behavior:'smooth'});
@@ -1901,10 +1954,12 @@ $('gegi-candidate-trigger').onchange=$('gegi-candidate-contact').onchange=loadCa
 $('gegi-candidate-previous').onclick=()=>loadCandidatePage(Math.max(0,candidateOffset-100));
 $('gegi-candidate-next').onclick=()=>loadCandidatePage(candidateOffset+100);
 $('gegi-candidate-estimate').onclick=estimateCandidateStorage;
-$('gegi-candidate-analyze').onclick=analyzeCandidateRun;
+$('gegi-candidate-analyze').onclick=()=>analyzeCandidateRun();
+$('gegi-candidate-analyze-selected').onclick=()=>analyzeCandidateRun(true);
+$('gegi-candidate-selected-ids').oninput=selectedCandidateStatus;
 $('gegi-candidate-open-map').onclick=openCandidatePlane;
 $('gegi-candidate-calibration').onchange=candidateControls;
-$('gegi-candidate-map').onchange=()=>{++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();candidateControls();};
+$('gegi-candidate-map').onchange=()=>{++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();if($('gegi-candidate-selected-ids').value.trim())selectedCandidateStatus();else candidateControls();};
 for(const id of ['gegi-candidate-estimate-count',...['a','b'].flatMap(source=>['gegi-candidate-activity-'+source,...['x','y','z'].map(axis=>'gegi-candidate-'+source+'-'+axis)])])$(id).addEventListener('input',invalidateCandidateEstimate);
 
 function importedGeGIConfig(c,batched){

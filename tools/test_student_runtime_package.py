@@ -124,12 +124,18 @@ class StudentRuntimePackage(unittest.TestCase):
     def test_candidate_interaction_runtime_closure_excludes_research_and_banks(self):
         for ref in ('tools/gegi_candidate_reconstruction.py', 'tools/gegi_candidate_blind_fit.py',
                     'tools/gegi_candidate_native_forward.py', 'tools/gegi_native_local_fit.py',
-                    'tools/gegi_native_forward_refinement.py', 'tools/gegi_position_measure.py'):
+                    'tools/gegi_native_forward_refinement.py', 'tools/gegi_position_measure.py',
+                    'tools/gegi_candidate_subset.py'):
             self.assertIn(ref, self.bodies)
             missing = dict(self.bodies)
             del missing[ref]
             with self.assertRaisesRegex(ValueError, 'Missing runtime dependency'):
                 package.dependencies(self.manifest, missing)
+        syntax = ast.parse(self.bodies['tools/gegi_candidate_subset.py'].decode())
+        source_refs = next(ast.literal_eval(node.value) for node in syntax.body if isinstance(node, ast.Assign)
+                           and any(isinstance(target, ast.Name) and target.id == 'SOURCE_FILES' for target in node.targets))
+        for ref in source_refs:
+            self.assertIn('tools/'+ref, self.bodies)
         self.assertFalse(any(ref.endswith(('.npz', '/gegi_joint_position_measure.py',
                                            '/gegi_empirical_measured_grid.py',
                                            '/gegi_interaction_hypothesis_controls.py'))
@@ -170,10 +176,11 @@ import local_ui,scenario_workflow,catalog_workflow,saved_focus_waveforms
 import gegi_digital_readout,gegi_digital_saved,gegi_substrip,gegi_digital_spectra,gegi_digital_pairs
 import gegi_streaming_acquisition,gegi_streaming_readout,gegi_resource_monitor,gegi_streaming_source
 import gegi_incident_hypotheses
-import gegi_candidate_reconstruction,gegi_native_local_fit,gegi_position_measure
+import gegi_candidate_reconstruction,gegi_native_local_fit,gegi_position_measure,gegi_candidate_subset
 assert gegi_incident_hypotheses.configuration([661.657])['incident_energies_keV']==[661.657]
 assert gegi_candidate_reconstruction.sources(root)=={'kind':'gegi_candidate_reconstruction_sources_v1','sources':[],'direct_grid_refs':[]}
 assert gegi_position_measure.joint_measure([])['unknown_mass']==1.
+assert all((root/'tools'/ref).is_file() for ref in gegi_candidate_subset.SOURCE_FILES)
 assert 'gegi_empirical_measured_grid' not in sys.modules and 'gegi_joint_position_measure' not in sys.modules
 assert 'CLHEP::HepRandom::saveEngineStatus' in gegi_streaming_source.RNG_SOURCE
 assert gegi_substrip.load_calibration(gegi_digital_saved.CALIBRATION)['digital_profile_sha256']==gegi_digital_readout.PROFILE_SHA256
@@ -213,6 +220,10 @@ print('Isolated student Control imports and 17-model/6-source browsing passed; m
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('{prepare,native,finalize}', result.stdout)
+            result = subprocess.run(arguments + ['-B', 'tools/gegi_candidate_subset.py', '--help'], cwd=root,
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('--request REQUEST', result.stdout)
 
     def test_clean_zip_control_http_check_and_start_without_science(self):
         """Real unpacked HTTP/controllers; prerequisite and launch seams run no science."""

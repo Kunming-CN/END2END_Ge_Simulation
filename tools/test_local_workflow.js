@@ -2284,6 +2284,79 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   get('gegi-candidate-shared-strip').checked=false;
   get('gegi-candidate-compatibility').checked=false;
   get('gegi-candidate-lateral-calibration').value='';
+  // Explicit selections reuse a sealed source map and count original events once.
+  run(`const selectedMapRow={analysis_id:'candidate-imaging-selected.json.gz',analysis_sha256:'3'.repeat(64),
+      scope:'explicit_selected_candidates',z_mm:40,plane_prior:'uniform-area',selected_candidates:3};
+    const selectedMapReply={...candidateMapReply,shared_strip_plane:undefined,analysis_id:selectedMapRow.analysis_id,
+      analysis_sha256:selectedMapRow.analysis_sha256,original_trigger_ids:[6,9,43],
+      selection:{...candidateMapReply.selection,selected_triggers:3,source_population:candidateMapReply.selection},
+      candidate_analysis:{...candidateMapReply.candidate_analysis,scope:'explicit_selected_candidates',selected_candidates:3,
+        selected_original_trigger_ids:[6,9,43],source_two_strip_candidates:3822},
+      event_contributions:[{original_trigger_id:6,energy_keV:662,reconstruction_method:'saved_waveform_fit',projected_mass:0.5,unresolved_mass:0.5,hypotheses:2},
+        {original_trigger_id:9,energy_keV:1173.25,reconstruction_method:'native_refined',projected_mass:1,unresolved_mass:0,hypotheses:24},
+        {original_trigger_id:43,energy_keV:1332.5,reconstruction_method:'saved_waveform_fit',projected_mass:0,unresolved_mass:1,hypotheses:0}]};
+    const selectedMapJob={...candidateMapJob,analysis_maps:[candidateMapRow,candidatePartialRow,selectedMapRow]};
+    const selectedContributionReply={...contributionReply,analysis_id:selectedMapRow.analysis_id,analysis_sha256:selectedMapRow.analysis_sha256,
+      items:[{original_trigger_id:9,energy_keV:1173.25,peak_cell_share:1,reconstruction_method:'native_refined',
+        pairings:[{index:0,alternative_index:0,node_index:11,cells:[[5,24],[8,27]],waveform_fit_status:'fitted',orders:[{order:[0,1],peak_cell_mass:0.5}]}]}]};
+    const candidateApiBeforeSelected=api;
+    let selectedApiCalls=[];
+    api=async(path,data)=>{selectedApiCalls.push([path,data]);
+      if(path.endsWith('/analyze'))return {status:'completed',reused:true,...selectedMapRow};
+      if(path.includes('/state?'))return selectedMapJob;
+      if(path.includes('/contributors?'))return selectedContributionReply;
+      if(path.includes('candidate-imaging-selected'))return selectedMapReply;
+      return candidateApiBeforeSelected(path,data);};`);
+  get('gegi-candidate-map').value='candidate-imaging.json.gz';
+  get('gegi-candidate-selected-ids').value='43, 6 9';get('gegi-candidate-selected-ids').oninput();
+  assert.match(get('gegi-candidate-selected-status').textContent,/3 original candidates selected/);
+  assert.equal(get('gegi-candidate-analyze-selected').disabled,false);
+  get('gegi-candidate-compatibility').checked=true;get('gegi-candidate-shared-strip').checked=true;get('gegi-candidate-lateral-calibration').value='external-lateral';
+  await get('gegi-candidate-analyze-selected').onclick();
+  assert.deepEqual(JSON.parse(run("JSON.stringify(selectedApiCalls.find(([path])=>path.endsWith('/analyze')))")),
+    ['/api/workflow/gegi-candidates/analyze',{name:'candidate-map',report_sha256:'e'.repeat(64),calibration_id:'external-calibration',
+      plane_prior:'uniform-area',selected_original_trigger_ids:[6,9,43],source_analysis_id:'candidate-imaging.json.gz',
+      source_analysis_sha256:'1'.repeat(64),z_mm:40,extent_mm:120,step_mm:4,sigma_deg:5}]);
+  assert.equal(get('gegi-candidate-map').value,'candidate-imaging-selected.json.gz');
+  assert.match(get('gegi-candidate-analysis-status').textContent,/Selected analysis · 3 original candidates · source map has 3822 two-strip candidates/);
+  assert.match(candidateMapText(),/Selected directional compatibility map.*3 selected original candidates/);
+  assert.match(candidateMapText(),/Source population: 4 qualified triggers · 3 measured energies · 2 two-strip candidates/);
+  assert.match(candidateMapText(),/Source probability and position uncertainty are uncalibrated/);
+  assert.match(candidateMapText(),/Selected original event contributions.*6 662 Saved waveform fit 0\.5 0\.5.*9 1173\.25 Native refinement 1 0.*43 1332\.5 Saved waveform fit 0 1/);
+  assert.match(candidateMapText(),/"hypotheses": 24/);
+  assert.ok(candidateButton('Inspect peak contributors'));
+  await candidateButton('Inspect peak contributors').onclick();
+  assert.match(candidateMapText(),/Trigger 9 · 1173\.25 keV.*Alternative 1 · position sample 12 · electrodes \(5, 24\) and \(8, 27\) · fitted · order 1 → 2/);
+  assert.doesNotMatch(candidateMapText(),/Pair 0 · electrodes/);
+  assert.equal(candidateButton('Run 3D range analysis'),undefined);
+  await get('gegi-candidate-open-map').onclick();
+  assert.equal(run("selectedApiCalls.filter(([path])=>path.endsWith('/analyze')).length"),1);
+  await get('gegi-candidate-analyze-selected').onclick();
+  assert.match(get('gegi-candidate-selected-status').textContent,/Choose an original acquisition map/);
+  assert.equal(run("selectedApiCalls.filter(([path])=>path.endsWith('/analyze')).length"),1);
+  get('gegi-candidate-map').value='candidate-imaging.json.gz';
+  for(const ids of ['6 6','0','1.5','x']){
+    get('gegi-candidate-selected-ids').value=ids;await get('gegi-candidate-analyze-selected').onclick();
+    assert.equal(run("selectedApiCalls.filter(([path])=>path.endsWith('/analyze')).length"),1);
+  }
+  assert.match(get('gegi-candidate-selected-status').textContent,/decimal integer/);
+  // A shared-strip-only original ID remains selectable even with no primary 2x2 rows.
+  run(`const selectedSharedReply={...selectedMapReply,original_trigger_ids:[4],selection:{...selectedMapReply.selection,selected_triggers:1},
+      candidate_analysis:{...selectedMapReply.candidate_analysis,selected_candidates:1,selected_original_trigger_ids:[4],source_two_strip_candidates:0},
+      event_contributions:[{original_trigger_id:4,energy_keV:661.657,reconstruction_method:'native_refined',projected_mass:1,unresolved_mass:0,hypotheses:24}]};
+    api=async(path,data)=>{selectedApiCalls.push([path,data]);
+      if(path.endsWith('/analyze'))return {status:'running',reused:false,...selectedMapRow};
+      if(path.includes('/state?'))return {...selectedMapJob,analysis:{status:'completed',analysis_id:selectedMapRow.analysis_id}};
+      return selectedSharedReply;};`);
+  get('gegi-candidate-selected-ids').value='4';get('gegi-candidate-selected-ids').oninput();
+  await get('gegi-candidate-analyze-selected').onclick();await run('Promise.resolve()');
+  assert.match(get('gegi-candidate-analysis-status').textContent,/Selected analysis · 1 original candidates · source map has 0 two-strip candidates/);
+  assert.match(candidateMapText(),/4 661\.657 Native refinement 1 0/);
+  assert.equal(run('candidateSelectedAnalysis'),null);
+  run('api=candidateApiBeforeSelected');
+  get('gegi-candidate-selected-ids').value='';
+  get('gegi-candidate-compatibility').checked=false;get('gegi-candidate-shared-strip').checked=false;get('gegi-candidate-lateral-calibration').value='';
+  console.log('Selected candidate maps: exact source/ID request, no refits, sorted unique IDs, selected/full accounting, per-event unresolved units/native method, shared-only ID, saved reopen, automatic completed-map opening and subset range refusal passed; mocked API only.');
   get('gegi-candidate-map').value='candidate-imaging-prefix.json.gz';get('gegi-candidate-map').onchange();
   await get('gegi-candidate-open-map').onclick();
   assert.match(get('gegi-candidate-analysis-status').textContent,/Partial analysis · 1 of 2/);

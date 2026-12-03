@@ -55,6 +55,10 @@ def _finite(value):
 
 
 def _matching_analysis(view, recipe):
+    if recipe.get('selected_original_trigger_ids') is not None:
+        from gegi_candidate_subset import identity, SCOPE
+        return (view['candidate_analysis']['scope'] == SCOPE and
+                view['candidate_analysis'].get('subset_recipe') == identity(recipe))
     return (view['candidate_analysis']['scope'] == 'all_two_strip_candidates'
             and view['input_sha256']['calibration'] == recipe['calibration_sha256']
             and all(view['grid'][key] == recipe[arg] for key, arg in
@@ -423,17 +427,32 @@ class CandidateControl:
                   and analysis['source_census'] == report.get('source', {})
                   and analysis['excluded_intervals_ns'] == report.get('excluded_intervals_ns', []),
                   'Saved imaging and acquisition identities or denominators differ.')
-        W.require(analysis['scope'] in ('all_two_strip_candidates', 'explicit_analysis_subset')
+        selected_scope = analysis['scope'] == 'explicit_selected_candidates'
+        W.require(analysis['scope'] in ('all_two_strip_candidates', 'explicit_analysis_subset', 'explicit_selected_candidates')
                   and type(analysis.get('compatibility', False)) is bool
                   and selection['qualified_triggers'] == report['counts']['qualified_triggers']
                   and selection['qualified_energies'] == report['counts']['qualified_energies']
                   and selection['two_strip_triggers'] == analysis['two_strip_candidates']
-                  and len(saved['triggers']) == analysis['two_strip_candidates']
                   and all(type(row['original_trigger_id']) is int and row['original_trigger_id'] > 0 for row in saved['triggers'])
-                  and saved['fit_receipt']['kind'] == 'gegi_candidate_measured_waveform_fits_v1'
-                  and saved['fit_receipt']['two_strip_triggers'] == analysis['two_strip_candidates']
                   and len({row['original_trigger_id'] for row in saved['triggers']}) == len(saved['triggers']),
                   'Saved imaging trigger identities or scope differ.')
+        if selected_scope:
+            denominator = analysis['selected_candidates']
+            W.require(type(denominator) is int and denominator > 0 and
+                      len(saved['triggers']) == selection['selected_triggers'] == denominator and
+                      saved['fit_receipt']['kind'] == 'gegi_selected_candidate_fits_v1' and
+                      saved['fit_receipt']['selected_triggers'] == len(saved['fit_receipt']['candidates']) == denominator and
+                      analysis['source_two_strip_candidates'] == analysis['two_strip_candidates'] and
+                      selection['source_population']['qualified_triggers'] == selection['qualified_triggers'] and
+                      selection['source_population']['qualified_energies'] == selection['qualified_energies'] and
+                      selection['source_population']['two_strip_triggers'] == selection['two_strip_triggers'],
+                      'Selected candidate totals or original source population differ.')
+        else:
+            denominator = analysis['two_strip_candidates']
+            W.require(len(saved['triggers']) == denominator and
+                      saved['fit_receipt']['kind'] == 'gegi_candidate_measured_waveform_fits_v1' and
+                      saved['fit_receipt']['two_strip_triggers'] == denominator,
+                      'Saved waveform fit totals differ from the acquisition scope.')
         position_model = analysis.get('position_model', 'center')
         W.require(position_model in ('center', 'lateral') and saved['fit_receipt'].get('position_model', 'center') == position_model
                   and ('lateral_calibration' in saved['input_sha256']) == (position_model == 'lateral'),
@@ -449,7 +468,8 @@ class CandidateControl:
         ids = analysis['selected_original_trigger_ids']
         W.require(all(type(tid) is int and tid > 0 for tid in ids) and len(ids) == len(set(ids))
                   and set(ids) <= {row['original_trigger_id'] for row in saved['triggers']}
-                  and (analysis['scope'] != 'all_two_strip_candidates' or len(ids) == analysis['two_strip_candidates']),
+                  and (analysis['scope'] != 'all_two_strip_candidates' or len(ids) == analysis['two_strip_candidates'])
+                  and (not selected_scope or ids == sorted(row['original_trigger_id'] for row in saved['triggers'])),
                   'Saved imaging selected trigger IDs differ.')
         nx, ny = len(grid['x_mm']), len(grid['y_mm'])
         W.require(min(nx, ny) >= 2 and _finite(grid['assumed_z_mm']) and _finite(grid['step_mm'])
@@ -458,9 +478,12 @@ class CandidateControl:
         for axis in ('x_mm', 'y_mm'):
             W.require(all(_finite(v) for v in grid[axis]) and all(math.isclose(b-a, grid['step_mm'], rel_tol=1e-8)
                       for a, b in zip(grid[axis], grid[axis][1:])), 'Invalid saved source-plane axis.')
-        _checked_layers(layers, nx, ny, analysis['two_strip_candidates'])
+        _checked_layers(layers, nx, ny, denominator)
         view = {key: saved[key] for key in ('kind', 'grid', 'model', 'layers', 'selection', 'candidate_analysis', 'input_sha256')}
         view['original_trigger_ids'] = [row['original_trigger_id'] for row in saved['triggers']]
+        if selected_scope:
+            view['event_contributions'] = [{key: row[key] for key in ('original_trigger_id', 'energy_keV',
+                'reconstruction_method', 'projected_mass', 'unresolved_mass', 'hypotheses')} for row in saved['triggers']]
         shared_view = _shared_plane_view(saved, nx, ny, view['original_trigger_ids'])
         if shared_view is not None:
             view['shared_strip_plane'] = shared_view
@@ -483,6 +506,9 @@ class CandidateControl:
                 'plane_prior': view['model']['plane_prior'],
                 'compatibility': view['candidate_analysis'].get('compatibility', False),
                 'position_model': view['candidate_analysis'].get('position_model', 'center'),
+                **({'selected_candidates': view['candidate_analysis']['selected_candidates'],
+                    'selected_original_trigger_ids': view['candidate_analysis']['selected_original_trigger_ids']}
+                   if view['candidate_analysis']['scope'] == 'explicit_selected_candidates' else {}),
                 **({'include_shared_strip': True,
                     'shared_analyzed': len(view['shared_strip_plane']['original_trigger_ids']),
                     'shared_total': view['shared_strip_plane']['population']['shared_strip_candidates']}
@@ -622,8 +648,40 @@ class CandidateControl:
                     layer=layer, peak=result['peak'], offset=offset, total=len(contributors), page_size=CONTRIBUTOR_PAGE_SIZE,
                     items=contributors[offset:offset+CONTRIBUTOR_PAGE_SIZE])
 
+    def _selected_interactions(self, report, digest, calibration_sha256, ids):
+        """Find the latest sealed M1 result for each selected original acquisition ID."""
+        import gegi_candidate_reconstruction as reconstruction
+        parent = safe_path(self.root, reconstruction.OUTPUTS)
+        if not parent.is_dir():
+            return []
+        selected = set(ids); latest = {}
+        for run_entry in parent.iterdir():
+            run_folder = safe_path(self.root, run_entry.relative_to(self.root).as_posix())
+            if not run_folder.is_dir():
+                continue
+            for entry in run_folder.iterdir():
+                output = safe_path(self.root, entry.relative_to(self.root).as_posix())
+                if not output.is_dir() or not (output/'COMPLETE.json').is_file():
+                    continue
+                request = W.read(output/'request.json')
+                tid = request['trigger_id']; hashes = request['input_sha256']
+                if (tid not in selected or hashes['acquisition'] != digest or
+                        hashes['candidate_archive'] != report['artifacts'][storage.ARCHIVE_NAME]['sha256'] or
+                        hashes['center_calibration'] != calibration_sha256):
+                    continue
+                result = reconstruction.completed(output, request)
+                W.require(result['original_trigger_id'] == tid and result['input_sha256'] == hashes,
+                          'The saved interaction result differs from its sealed original candidate.')
+                stamp = (output/'COMPLETE.json').stat().st_mtime_ns
+                if tid not in latest or stamp > latest[tid][0]:
+                    path = output/reconstruction.RESULT
+                    latest[tid] = (stamp, {'original_trigger_id': tid,
+                        'ref': path.relative_to(self.root).as_posix(), 'sha256': self._reconstruction_sha(path)})
+        return [latest[tid][1] for tid in sorted(latest)]
+
     def analyze(self, name, report_sha256, calibration_id, z_mm, extent_mm=120., step_mm=4., sigma_deg=5.,
-                plane_prior='uniform-area', compatibility=False, lateral_calibration_id=None, include_shared_strip=False):
+                plane_prior='uniform-area', compatibility=False, lateral_calibration_id=None, include_shared_strip=False,
+                selected_original_trigger_ids=None, source_analysis_id=None, source_analysis_sha256=None):
         W.require(all(_finite(v) for v in (z_mm, extent_mm, step_mm, sigma_deg))
                   and extent_mm > 0 and 0 < step_mm <= 2*extent_mm and sigma_deg > 0
                   and plane_prior in PLANE_PRIORS and (plane_prior != 'uniform-solid-angle' or z_mm != 0),
@@ -637,6 +695,32 @@ class CandidateControl:
         W.require(calibration is not None, 'Import the separate matching GeGI calibration and refresh the input list.')
         settings = dict(z_mm=z_mm, extent_mm=extent_mm, step_mm=step_mm, sigma_deg=sigma_deg, plane_prior=plane_prior)
         recipe = dict(report_sha256=digest, calibration_sha256=W.sha(safe_path(self.root, calibration['ref'])), **settings)
+        subset = selected_original_trigger_ids is not None
+        W.require(subset or source_analysis_id is source_analysis_sha256 is None,
+                  'Choose explicit original IDs when reusing a source map.')
+        if subset:
+            import gegi_candidate_subset as selected
+            ids = selected_original_trigger_ids
+            W.require(type(ids) is list and ids and all(type(tid) is int and tid > 0 for tid in ids) and
+                      len(ids) == len(set(ids)), 'Choose distinct positive original candidate IDs.')
+            W.require(type(source_analysis_id) is str and MAP_NAME.fullmatch(source_analysis_id) and
+                      type(source_analysis_sha256) is str, 'Open a saved source map before selecting candidates.')
+            view = self._analysis_view(safe_path(directory, source_analysis_id), report, digest)
+            W.require(view['candidate_analysis']['scope'] != selected.SCOPE,
+                      'Choose the original saved acquisition map as the subset source.')
+            W.require(view['analysis_sha256'] == source_analysis_sha256,
+                      'The source map changed. Reopen its saved result.')
+            W.require(view['input_sha256']['calibration'] == recipe['calibration_sha256'],
+                      'Choose the center calibration used by the saved source map.')
+            W.require(not compatibility and not include_shared_strip and lateral_calibration_id is None,
+                      'Selected-candidate maps reuse their source fits; use the saved source map to choose the position model.')
+            recipe.update(source_analysis_id=source_analysis_id, source_analysis_sha256=source_analysis_sha256,
+                selected_original_trigger_ids=sorted(ids),
+                interaction_results=self._selected_interactions(report, digest, recipe['calibration_sha256'], ids),
+                source_sha256={ref: self._reconstruction_sha(safe_path(self.root, 'tools/'+ref)) for ref in selected.SOURCE_FILES})
+            available = set(view['original_trigger_ids']) | {row['original_trigger_id'] for row in recipe['interaction_results']}
+            W.require(set(ids) <= available,
+                      'Selected IDs need a saved source waveform fit or a completed matching interaction reconstruction.')
         if compatibility:
             recipe['compatibility'] = True
         if include_shared_strip:
@@ -652,7 +736,8 @@ class CandidateControl:
                 if _matching_analysis(view, recipe):
                     return {'status': 'completed', 'reused': True, **row}
             self.workflow._idle()
-            stem = 'candidate-imaging-' + W.digest(recipe)
+            stem = ('candidate-imaging-selected-' + W.digest(recipe)[:16] if subset else
+                    'candidate-imaging-' + W.digest(recipe))
             filename = stem + '.json.gz'
             attempt = 1
             while safe_path(directory, filename).exists() or safe_path(directory, filename+'.log').exists():
@@ -661,6 +746,9 @@ class CandidateControl:
             job = self.jobs.setdefault(name, {'name': name, 'status': 'completed', 'report_sha256': digest})
             analysis = dict(status='running', started_utc=W.utc(), analysis_id=filename,
                             calibration_ref=calibration['ref'], **recipe)
+            if subset:
+                W.write(safe_path(directory, filename+'.request.json'),
+                        dict(recipe, calibration_ref=calibration['ref'], run_ref=directory.relative_to(self.root).as_posix()))
             if lateral is not None:
                 analysis['lateral_calibration_ref'] = lateral['ref']
             return self._launch_analysis(job, 'analysis', 'imaging', analysis)
@@ -692,6 +780,9 @@ class CandidateControl:
             if analysis['profile_background']:
                 argv.append('--profile-background')
             return argv
+        if analysis.get('selected_original_trigger_ids') is not None:
+            return ['../tools/gegi_candidate_subset.py', '--request', prefix+analysis['analysis_id']+'.request.json',
+                    '--output', prefix+analysis['analysis_id']]
         argv = ['../tools/gegi_candidate_imaging.py', '--report', prefix+REPORT_NAME, '--calibration',
                 '../'+analysis['calibration_ref'], '--output', prefix+analysis['analysis_id']]
         for key, flag in (('z_mm','--plane-z-mm'),('extent_mm','--extent-mm'),('step_mm','--step-mm'),
@@ -739,7 +830,7 @@ class CandidateControl:
                 else:
                     _, report, digest = self._report(job['name'], analysis['report_sha256'])
                     view = self._analysis_view(safe_path(directory, analysis['analysis_id']), report, digest)
-                    W.require(_matching_analysis(view, analysis), 'The imaging worker changed the requested full-analysis recipe.')
+                    W.require(_matching_analysis(view, analysis), 'The imaging worker changed the requested analysis recipe.')
                     analysis.update(status='completed', analysis_sha256=view['analysis_sha256'])
         except Exception as error:
             analysis.update(status='failed', error=str(error)[:1200])
