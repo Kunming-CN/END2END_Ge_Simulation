@@ -407,12 +407,21 @@ did not establish adequate integral precision. The component stays opt-in,
 with unchanged defaults. Do not append another component, add a count ladder,
 change seeds or source targets, or repeat this completed check/factor diagnosis.
 
-Next, progress the independent interaction-estimator validation (M4 interaction
-track) from the delivered M1 interface, first reusing the applicable eight-position
-evidence and checking its exact estimator/measurement identities. This does not
-clear M3: quantitative source accuracy, its full direction/radius profile and
-source-estimator validation remain unresolved. Do not replace30 or change the
-completed acquisition/calibration; preserve all original source comparisons.
+The M4 reuse lookup is complete: `fresh-holdout-dec02/COMPLETE.json` and its
+`direct-native-fits-COMPLETE.json`/`direct-native-fits-score.json` retain8 independent
+positions,14 physical cases,28 ADC observations (original IDs0–27) and40 site
+observations. All28 mode fits completed; the saved shared-X anomaly and interval
+undercoverage remain. The interaction solve core,34-channel29-sample measurement,
+noise/native identity and center bank match current M1, so reuse those common-chain
+checks. Its old cells3/29,4/29,10/23,10/25 do not overlap the current six-cell bank;
+the old accuracy numbers cannot validate the new cells. Do not repeat this lookup.
+
+Next freeze the current M1 estimator and six-cell bank for M4's interaction track,
+then cover only the new cells/candidate entry with a small independent-position
+acceptance. This does not clear M3: quantitative source accuracy, its full
+direction/radius profile and source-estimator validation remain unresolved.
+Do not replace30 or change the completed acquisition/calibration; preserve all
+original source comparisons.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
