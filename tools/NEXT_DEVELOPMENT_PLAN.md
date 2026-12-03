@@ -119,6 +119,17 @@ reports unavailable errors when those records do not support aggregation; these
 are numerical result fields, not another delivery-review procedure. All selected
 IDs and the common modeled subset remain separate.
 
+The current numerical proposal correction addresses an observed timing mismatch:
+physical histories already include the second site's `L/c` flight time, while
+the old full-context local proposal treated the sites as simultaneous. New
+candidate preparations use a separate full9 mean/metric for each interaction
+order, with onset defined at the first interaction relative to the trigger.
+Sampling, continuous q and conditional-atom guidance use that same order's
+shape. Original fits, ADC and old results remain unchanged. Saved-point evidence
+supports this local correction, but no independent new precision result exists;
+source comparisons remain `numerically_unresolved`, without an established MCSE
+or source accuracy improvement.
+
 Use the actual fixed-anchor ADC selection and the same geometry, measurement
 response, thresholds, photon lines/orders and observation clock in numerator
 and selection. Do not relabel an older Gaussian energy-selection diagnostic as

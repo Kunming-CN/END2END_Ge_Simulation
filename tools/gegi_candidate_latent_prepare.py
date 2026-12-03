@@ -216,7 +216,8 @@ def load_numerical_shape(config, fit):
     if binding is None:
         return None
     document = W.read(proposal._bound(binding))
-    W.require(document['kind'] == 'gegi_full_context_local_proposal_shape_v1' and
+    W.require(document['kind'] in ('gegi_full_context_local_proposal_shape_v1',
+                                  'gegi_full_context_flight_proposal_shape_v1') and
               document['status'] == 'available' and document['case_id'] == fit['case_id'] and
               document['original_trigger_id'] == fit['original_trigger_id'] and
               document['parameter_order'] == fit['full_parameter_order'] and
@@ -227,10 +228,55 @@ def load_numerical_shape(config, fit):
               'The declared numerical shape must retain the exact original fit, ADC identity, parameter order and frame.')
     for item in document['input_bindings']:
         proposal._bound(item)
-    return {'binding': binding, 'mean': document['proposal_mean'],
-            'joint_metric': document['proposal_metric_matrix'],
-            'observation_binding': document['observation_binding'],
-            'scope': document['scope']}
+    result = {'binding': binding, 'observation_binding': document['observation_binding'],
+              'scope': document['scope']}
+    if document['kind'] == 'gegi_full_context_flight_proposal_shape_v1':
+        orders = document['order_shapes']
+        W.require([row['site_permutation'] for row in orders] == [[0, 1], [1, 0]] and
+                  all(row['status'] == 'available' for row in orders) and
+                  document['proposal_onset_reference'] == 'first_interaction',
+                  'The finite-flight shape requires both original orders and first-interaction onset.')
+        result.update(order_shapes=[{'site_permutation': row['site_permutation'],
+            'mean': row['proposal_mean'], 'joint_metric': row['proposal_metric_matrix']} for row in orders],
+            interaction_timing=document['interaction_timing'])
+    else:
+        result.update(mean=document['proposal_mean'], joint_metric=document['proposal_metric_matrix'])
+    return result
+
+
+def resolve_numerical_shape(output, experiment, experiment_binding, fit):
+    """Resolve a declared saved-node shape on Run, without changing its declaration."""
+    request = experiment['proposal'].get('numerical_shape_request')
+    if request is None:
+        return experiment, experiment_binding
+    W.require(request['kind'] == 'finite_flight_full_context_saved_nodes_v1' and
+              'numerical_shape' not in experiment['proposal'],
+              'Declare the finite-flight saved-node shape or an existing bound shape, not both.')
+    import gegi_full_context_proposal as shapes
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    shape_path = W.safe_path(W.ROOT, request['output_ref'])
+    W.require(shape_path.is_relative_to(W.ROOT/'.local'), 'Save the generated proposal shape under .local.')
+    shape_path.parent.mkdir(parents=True, exist_ok=True)
+    if not shape_path.exists():
+        document = shapes.build_candidate(W.ROOT, proposal._bound(fit['bindings']['fit_complete']).parent,
+            proposal._bound(request['archive']), fit['case_id'])
+        with shape_path.open('xb') as stream:
+            stream.write(bridge.storage.encoded(document)+b'\n')
+    import copy
+    resolved = copy.deepcopy(experiment)
+    resolved['prepared_from'] = experiment_binding
+    resolved['proposal'].pop('numerical_shape_request')
+    resolved['proposal']['numerical_shape'] = proposal.binding(shape_path)
+    load_numerical_shape(resolved['proposal'], fit)
+    path = output/'resolved-experiment.json'
+    content = bridge.storage.encoded(resolved)+b'\n'
+    if path.exists():
+        W.require(path.read_bytes() == content, 'The saved resolved experiment belongs to a different declaration.')
+    else:
+        with path.open('xb') as stream:
+            stream.write(content)
+    return resolved, proposal.binding(path)
 
 
 def continuous_proposal_config(experiment):
@@ -396,8 +442,9 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     W.require(output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
               all(not (output/name).exists() for name in ('plan.json', 'native-request.json', 'native-complete.json', 'observation-plan.json')),
               'Keep existing latent evidence; preparation requires a new plan and no native request.')
-    experiment_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
+    declaration_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
     fit = load_declared_fit(experiment)
+    experiment, experiment_binding = resolve_numerical_shape(output, experiment, declaration_binding, fit)
     observation_plan = candidate_observation_plan(fit)
     if observation_plan is not None:
         output.mkdir(parents=True, exist_ok=True)
@@ -419,7 +466,7 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     if saved_components:
         inputs = flat_bindings(inputs, saved_components)
     for item in inputs: proposal._bound(item)
-    W.require(W.sha(experiment_path) == experiment_binding['sha256'], 'Experiment changed during latent preparation.')
+    W.require(W.sha(experiment_path) == declaration_binding['sha256'], 'Experiment changed during latent preparation.')
     plan = {'kind': KIND, 'experiment': experiment_binding, 'input_bindings': inputs, 'source_sha256': sources,
             'physical_inputs': experiment['physical_inputs'], 'native_response_identity': fit_plan['native_response_identity'],
             'native_channels': ready['channels'], 'native_ready_binding': proposal.binding(ready_path),

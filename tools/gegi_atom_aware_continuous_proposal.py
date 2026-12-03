@@ -26,6 +26,7 @@ def _logsum(values):
 def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction):
     """Retain each original order and add a full-support floor plus atom shapes."""
     from gegi_empirical_atom_anchors import atom_anchors
+    from gegi_latent_history_proposal import numerical_shape_for_order
     epsilon = float(base_mass_fraction)
     source = np.asarray(source_mm, dtype=float)
     if (base_model['branch'] != 'escape' or len(base_model['latent_order']) != 8 or
@@ -38,16 +39,17 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
     if 'atom_aware_continuous' in base_model:
         raise ValueError('Build atom-aware shapes from the original base model, not another nested mixture.')
     shape = base_model['numerical_shape'] if 'numerical_shape' in base_model else base_model['fit']
-    mean = np.asarray(shape['mean'], dtype=float)
-    covariance = np.asarray(shape['joint_metric'], dtype=float)
     scale = float(base_model['scale_multiplier'])
-    if (mean.shape != (9,) or covariance.shape != (9, 9) or not np.isfinite(mean).all() or
-            not np.isfinite(covariance).all() or not math.isfinite(scale) or scale <= 0.):
-        raise ValueError('Use the existing finite full9 numerical mean/metric and positive proposal scale.')
-    covariance = covariance*scale**2
     result = deepcopy(base_model)
     anchor_details = []
     for component in result['components']:
+        ordered_shape = numerical_shape_for_order(shape, component['site_permutation'])
+        mean = np.asarray(ordered_shape['mean'], dtype=float)
+        covariance = np.asarray(ordered_shape['joint_metric'], dtype=float)
+        if (mean.shape != (9,) or covariance.shape != (9, 9) or not np.isfinite(mean).all() or
+                not np.isfinite(covariance).all() or not math.isfinite(scale) or scale <= 0.):
+            raise ValueError('Use the existing finite full9 numerical mean/metric and positive proposal scale.')
+        covariance = covariance*scale**2
         anchor = np.asarray(component['mean'], dtype=float)
         if anchor.shape != (8,) or not np.isfinite(anchor).all():
             raise ValueError('Retain the finite ordered Cartesian8 base-component anchor.')

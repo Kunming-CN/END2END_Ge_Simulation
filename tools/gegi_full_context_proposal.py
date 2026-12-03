@@ -22,6 +22,8 @@ import gegi_pulse_stream as pulse
 import scenario_workflow as W
 
 KIND = 'gegi_full_context_local_proposal_shape_v1'
+ORDERED_KIND = 'gegi_full_context_flight_proposal_shape_v1'
+C_MM_PER_NS = 299.792458
 POSITION_STEP_MM = .02
 ONSET_STEP_NS = .1
 
@@ -114,13 +116,45 @@ class SavedResponses:
         return values
 
 
-def predict(parameters, cells, responses):
-    return sum(energy*responses(xyz, cell, float(parameters[-1]))
-               for (*xyz, energy), cell in zip(np.asarray(parameters[:-1]).reshape(-1, 4), cells, strict=True))
+def _interaction_offsets(parameters, interaction_order):
+    order = np.asarray(interaction_order)
+    sites = np.asarray(parameters[:-1], dtype=float).reshape(-1, 4)
+    W.require(order.shape == (2,) and order.dtype.kind in 'iu' and order.tolist() in ([0, 1], [1, 0])
+              and len(sites) == 2, 'Declare one two-site interaction order [0,1] or [1,0].')
+    delay = float(np.linalg.norm(sites[1, :3]-sites[0, :3]))/C_MM_PER_NS
+    offsets = np.zeros(2)
+    offsets[int(order[1])] = delay
+    return offsets
 
 
-def linearize(parameters, cells, responses):
-    """The original spatial stencil, energy linearity and common-onset stencil."""
+def predict(parameters, cells, responses, interaction_order=None):
+    if interaction_order is None:
+        return sum(energy*responses(xyz, cell, float(parameters[-1]))
+                   for (*xyz, energy), cell in zip(np.asarray(parameters[:-1]).reshape(-1, 4), cells, strict=True))
+    offsets = _interaction_offsets(parameters, interaction_order)
+    return sum(energy*responses(xyz, cell, float(parameters[-1])+float(offset))
+               for (*xyz, energy), cell, offset in zip(np.asarray(parameters[:-1]).reshape(-1, 4), cells, offsets, strict=True))
+
+
+def linearize(parameters, cells, responses, interaction_order=None):
+    """Use the original stencils, including position-dependent flight when ordered."""
+    if interaction_order is not None:
+        point = np.asarray(parameters, dtype=float)
+        prediction = predict(point, cells, responses, interaction_order)
+        offsets = _interaction_offsets(point, interaction_order)
+        columns = []
+        for site, ((*xyz, energy), cell) in enumerate(zip(point[:-1].reshape(-1, 4), cells, strict=True)):
+            for axis in range(3):
+                plus, minus = point.copy(), point.copy()
+                plus[4*site+axis] += POSITION_STEP_MM; minus[4*site+axis] -= POSITION_STEP_MM
+                columns.append(((predict(plus, cells, responses, interaction_order)-
+                                 predict(minus, cells, responses, interaction_order))/(2*POSITION_STEP_MM)).ravel())
+            columns.append(responses(xyz, cell, point[-1]+offsets[site]).ravel())
+        plus, minus = point.copy(), point.copy()
+        plus[-1] += ONSET_STEP_NS; minus[-1] -= ONSET_STEP_NS
+        columns.append(((predict(plus, cells, responses, interaction_order)-
+                         predict(minus, cells, responses, interaction_order))/(2*ONSET_STEP_NS)).ravel())
+        return prediction, np.column_stack(columns)
     point = np.asarray(parameters); prediction = predict(point, cells, responses); columns = []
     for (*xyz, energy), cell in zip(point[:-1].reshape(-1, 4), cells, strict=True):
         xyz = np.asarray(xyz)
@@ -190,14 +224,8 @@ def _catalog(inputs, responses, source, expected, *, qualified_only=False):
     return ready
 
 
-def _numerical_shape(inputs, base, plan, case, responses, observed, times, old_arrays, old_covariance, pre_samples):
-    """One saved-node stencil and metric calculation for both input routes."""
-    mean = np.asarray(base['original_fit_mean']); needed = required_nodes(mean, case['cells'])
-    missing = responses.missing(needed)
-    if missing:
-        return {**base, 'status': 'unavailable_missing_saved_nodes', 'missing_nodes': missing}, None
-    responses.load(needed)
-    prediction, raw_j = linearize(mean, case['cells'], responses)
+def _crop_validation(inputs, plan, case, observed, times, old_arrays, prediction, raw_j):
+    """Retain the original common-onset sealed-array identity once per build."""
     old_times = np.arange(-80., 481., 20.); crop = []
     for value in old_times:
         matches = np.flatnonzero(times == value)
@@ -221,20 +249,26 @@ def _numerical_shape(inputs, base, plan, case, responses, observed, times, old_a
     W.require(np.allclose(crop_prediction, old_prediction, rtol=1e-12, atol=1e-14) and
               np.allclose(reconstructed_r, old_r, rtol=1e-11, atol=1e-9) and np.allclose(reconstructed_j, old_j, rtol=1e-11, atol=1e-8),
               'Reconstructed original29 prediction/J/residual do not reproduce the sealed arrays.')
+    return parity
+
+
+def _shape_from_linearization(base, plan, observed, times, old_covariance, pre_samples, mean, prediction, raw_j):
+    """Reuse the existing nuisance projection and full9 numerical metric."""
+    sigma = plan['noise_model']['sigma_V']
     raw_r = (prediction-observed)/sigma; whitened_j = raw_j/sigma
     one_r = project_one(prediction-observed, times).ravel()/sigma
     one_j = np.column_stack([(project_one(raw_j.reshape(34, len(times), 9)[:, :, i], times)/sigma).ravel() for i in range(9)])
     prepared_metric = metric.proposal_metric(one_j, one_r, times)
     status = prepared_metric['status']
     if status != 'available':
-        return {**base, 'status': status, 'metric_diagnostics': prepared_metric, 'crop_validation': parity}, None
+        return {**base, 'status': status, 'metric_diagnostics': prepared_metric}, None
     covariance = np.asarray(prepared_metric['metric']); shift = np.asarray(prepared_metric['shift']); proposal_mean = mean+shift
     direct_r = project_two(raw_r, times).ravel(); direct_j = project_two(whitened_j, times)
     W.require(math.isclose(float(direct_r@direct_r), prepared_metric['diagnostics']['two_pole_residual_chi2'], abs_tol=1e-6),
               'Direct raw and nested two-pole residual projections differ.')
     old_covariance = np.asarray(old_covariance)
     shape = {**base, 'status': status, 'proposal_mean': proposal_mean.tolist(), 'proposal_metric_matrix': covariance.tolist(),
-        'linear_gauss_newton_shift': shift.tolist(), 'crop_validation': parity,
+        'linear_gauss_newton_shift': shift.tolist(),
         'full_context_diagnostics': {'shape': list(observed.shape), 'sample_times_ns': times.tolist(),
             'pre_signal_samples': pre_samples,
             'metric': prepared_metric, 'direct_two_pole_chi2': float(direct_r@direct_r),
@@ -242,10 +276,59 @@ def _numerical_shape(inputs, base, plan, case, responses, observed, times, old_a
             'original_metric_standard_deviation': np.sqrt(np.diag(old_covariance)).tolist(),
             'proposal_metric_standard_deviation': np.sqrt(np.diag(covariance)).tolist(),
             'standard_deviation_ratio_to_old': np.sqrt(np.diag(covariance)/np.diag(old_covariance)).tolist()},
-        'saved_nodes': responses.receipts, 'noise_drawn': False, 'likelihood_recomputed': False,
+        'noise_drawn': False, 'likelihood_recomputed': False,
         'producer_sha256': {Path(module.__file__).name: W.sha(module.__file__) for module in (pulse, digital, storage, metric)} |
                            {Path(__file__).name: W.sha(__file__)}}
     return shape, (prediction, whitened_j, mean, proposal_mean, covariance, sigma)
+
+
+def _numerical_shape(inputs, base, plan, case, responses, observed, times, old_arrays, old_covariance, pre_samples):
+    """Keep the original shared-onset research route and its saved-array identity."""
+    mean = np.asarray(base['original_fit_mean']); needed = required_nodes(mean, case['cells'])
+    missing = responses.missing(needed)
+    if missing:
+        return {**base, 'status': 'unavailable_missing_saved_nodes', 'missing_nodes': missing}, None
+    responses.load(needed)
+    prediction, raw_j = linearize(mean, case['cells'], responses)
+    parity = _crop_validation(inputs, plan, case, observed, times, old_arrays, prediction, raw_j)
+    shape, numerical = _shape_from_linearization(base, plan, observed, times, old_covariance, pre_samples,
+                                                mean, prediction, raw_j)
+    shape['crop_validation'] = parity
+    if numerical is not None:
+        shape['saved_nodes'] = responses.receipts
+    return shape, numerical
+
+
+def _ordered_numerical_shapes(inputs, base, plan, case, responses, observed, times, old_arrays, old_covariance, pre_samples):
+    """Build both finite-flight shapes from the same sealed native node set."""
+    orders = ([0, 1], [1, 0])
+    mean = np.asarray(base['original_fit_mean']); needed = required_nodes(mean, case['cells'])
+    missing = responses.missing(needed)
+    if missing:
+        return {**base, 'status': 'unavailable_missing_saved_nodes', 'missing_nodes': missing,
+                'order_shapes': [dict(site_permutation=order, status='unavailable_missing_saved_nodes') for order in orders]}
+    responses.load(needed)
+    common_prediction, common_j = linearize(mean, case['cells'], responses)
+    parity = _crop_validation(inputs, plan, case, observed, times, old_arrays, common_prediction, common_j)
+    shapes, producers = [], {}
+    for order in orders:
+        offsets = _interaction_offsets(mean, order)
+        order_base = dict(site_permutation=order, onset_reference='first_interaction',
+                          linearization_mean=mean.tolist(),
+                          linearization_flight_delay_ns=float(max(offsets)),
+                          linearization_offsets_ns_by_site=offsets.tolist())
+        prediction, raw_j = linearize(mean, case['cells'], responses, interaction_order=order)
+        shape, _ = _shape_from_linearization(order_base, plan, observed, times, old_covariance, pre_samples,
+                                             mean, prediction, raw_j)
+        producers.update(shape.pop('producer_sha256', {}))
+        shape.pop('noise_drawn', None); shape.pop('likelihood_recomputed', None)
+        shapes.append(shape)
+    statuses = [shape['status'] for shape in shapes]
+    status = 'available' if all(value == 'available' for value in statuses) else (
+        statuses[0] if len(set(statuses)) == 1 else 'unavailable_order_shapes')
+    return {**base, 'status': status, 'order_shapes': shapes, 'crop_validation': parity,
+            'saved_nodes': responses.receipts, 'producer_sha256': producers,
+            'noise_drawn': False, 'likelihood_recomputed': False}
 
 
 def build(root, fit_root, full_root, run_complete, case_id):
@@ -341,7 +424,7 @@ def _candidate_context(inputs, fit, archive):
 
 
 def build_candidate(root, fit_root, archive, case_id):
-    """Build the same numerical shape directly from one declared sealed M1 fit."""
+    """Build two ordered finite-flight proposal shapes from one sealed M1 fit."""
     import gegi_candidate_latent_prepare as declared
     import gegi_candidate_storage as candidates
 
@@ -365,14 +448,20 @@ def build_candidate(root, fit_root, archive, case_id):
         W.require(W.sha(module.__file__) == plan['source_sha256'][Path(module.__file__).name],
                   'The saved pulse/electronics response implementation changed.')
     observed, times, pre_samples, observation_binding = _candidate_context(inputs, fit, archive)
-    base = {'kind': KIND, 'case_id': case_id, 'original_trigger_id': fit['original_trigger_id'],
+    base = {'kind': ORDERED_KIND, 'case_id': case_id, 'original_trigger_id': fit['original_trigger_id'],
         'parameter_order': fit['full_parameter_order'], 'original_fit_binding': fit['bindings']['final_fit'],
         'original_fit_mean': fit['mean'], 'source_adc_identity': fit['source_adc_identity'],
         'position_frame': fit['position_frame'], 'observation_binding': observation_binding,
         'candidate_mode_ledger': fit['candidate_mode_ledger'],
-        'scope': 'Numerical local proposal center/covariance from the original full ADC context and sealed native nodes only. The physical fit, all initial modes and ADC are unchanged. No native point, sample, score, noise, truth, source location or calibrated confidence is supplied.'}
+        'original_fit_onset_reference': 'common_site_onset', 'proposal_onset_reference': 'first_interaction',
+        'interaction_timing': {'kind': 'ordered_photon_flight_v1', 'speed_mm_per_ns': C_MM_PER_NS,
+            'onset_reference': 'first_interaction_relative_to_trigger_ns',
+            'delay_rule': 'norm(r_second-r_first)/speed_mm_per_ns'},
+        'scope': 'Order-specific full9 numerical proposal mean/metric from the original full ADC context and sealed native nodes only. Parameters retain the physical site slots; proposal onset is the first interaction, with distance/c delay at the second site and delay variation in position derivatives. The original common-onset physical fit, all initial modes and ADC are unchanged. No native point, sample, score, noise, truth, source location or calibrated confidence is supplied.'}
     if not fit['covariance_eligibility']['eligible']:
-        return {**base, 'status': 'unavailable_original_fit_metric', 'input_bindings': inputs.unchanged(), 'native_started': False}
+        return {**base, 'status': 'unavailable_original_fit_metric',
+                'order_shapes': [dict(site_permutation=order, status='unavailable_original_fit_metric') for order in ([0, 1], [1, 0])],
+                'input_bindings': inputs.unchanged(), 'native_started': False}
     arrays_path = inputs.add(fit_root/'final-direct-arrays.npz', run['artifacts']['final-direct-arrays.npz'])
     with np.load(arrays_path, allow_pickle=False) as arrays:
         old_arrays = tuple(arrays[case_id+suffix].copy() for suffix in ('_prediction_V', '_residual', '_jacobian'))
@@ -384,7 +473,8 @@ def build_candidate(root, fit_root, archive, case_id):
               ready['fields']['drift_precision_bits'] == physics['drift_precision_bits'] and
               all(ready['source_code_sha256'].get(name) == digest for name, digest in physics['source_sha256'].items()),
               'The sealed native store differs from the original fit response identity.')
-    shape, _ = _numerical_shape(inputs, base, plan, case, responses, observed, times, old_arrays, fit['joint_metric'], pre_samples)
+    shape = _ordered_numerical_shapes(inputs, base, plan, case, responses, observed, times, old_arrays,
+                                      fit['joint_metric'], pre_samples)
     shape['retained_history_comparison'] = None
     shape['producer_sha256'] = shape.get('producer_sha256', {}) | {
         Path(module.__file__).name: W.sha(module.__file__) for module in

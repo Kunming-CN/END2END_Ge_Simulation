@@ -103,7 +103,9 @@ def fit_reference(model, history):
     """Compare actual deposited energies with the saved fit in the sampled order."""
     component = model['components'][history['sampled_component_index']]
     order = component['site_permutation']; original = np.asarray(model['fit']['mean'])
-    shape = model.get('numerical_shape', model['fit'])
+    from gegi_latent_history_proposal import numerical_shape_for_order
+    shapes = model.get('numerical_shape', model['fit'])
+    shape = numerical_shape_for_order(shapes, order)
     mean = np.asarray(shape['mean']); metric = np.asarray(shape['joint_metric'])*model['scale_multiplier']**2
     indices = component['marginal_indices']; point = np.asarray(history['latent_parameters'])
     energy_indices = [4*order[0]+3]+([4*order[1]+3] if history['branch'] == 'absorption' else [])
@@ -125,7 +127,7 @@ def fit_reference(model, history):
         'actual_minus_fit_deposits_keV': (actual-np.asarray([original[4*site+3] for site in order])).tolist(),
         'fit_onset_relative_to_trigger_ns': float(original[8]),
         'proposal_shape_origin': 'explicit_numerical_shape' if 'numerical_shape' in model else 'original_fit_metric',
-        'proposal_shape_binding': shape.get('binding'),
+        'proposal_shape_binding': shapes.get('binding'),
         'ordered_proposal_deposit_means_keV': [float(mean[4*site+3]) for site in order],
         'actual_minus_proposal_deposits_keV': (actual-np.asarray([mean[4*site+3] for site in order])).tolist(),
         'excluded_energy_conditional_mean_keV': conditional_mean.tolist(),

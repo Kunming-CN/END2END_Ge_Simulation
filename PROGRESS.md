@@ -15,6 +15,37 @@ delivery, not completion of quantitative source accuracy or unsupported physical
 models. Continue substantive remaining scientific capability through the existing
 plan; do not reopen broad reviews, source-tail ladders or peripheral publication.
 
+The source-proposal timing mismatch is now corrected. Physical histories already
+included photon flight between sites; the former numerical shape used simultaneous
+sites. On the saved26/source0 B50-minus-A54 comparison, the actual ADC log change
+is-0.9994986196420541, the old local prediction-11.644442983839781, and the finite-
+flight prediction-0.7414278855628709. This identifies a material local mismatch;
+it does not establish a new source-precision result.
+
+New candidate shapes retain both orders with separate full9 means/metrics and
+first-interaction onset. Sampling, continuous density and atom-energy guidance
+use the matching order. New Control declarations resolve this saved-node shape
+on Run and seal the resolved experiment; saving still creates metadata only.
+Existing declarations and scientific outputs are unchanged. Actual26/31 shapes
+and normalized model construction are complete in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/flight-proposal/`.
+Both orders are available for each; original30 remains unknown. No physical
+histories, native responses, noise or ADC scores were rerun, and old draws were
+not reweighted. Quantitative source precision remains numerically_unresolved.
+No test suite or browser acceptance was run. The existing WSL environment was
+used for SciPy-dependent atom-model assembly; no environment was installed.
+Source `058762fb869e` is delivered through PR66 with shared Windows/macOS
+`student-runtime-058762fb869e`:1862614 bytes, SHA256
+`1230604c21c13e1b9c403e8d95ecfb79719019fcdfa0411bd285c52768e9b95b`.
+The first package build exposed two missing runtime dependencies; both are now
+included and the package was built. Control was restarted as PID32764.
+Guide-only build:f9c2b9edbf82168844097309065a4629836a097b43c2c4f482b84e5cd8266282.
+No public-download recheck was performed. The next scientific operation uses a
+separately declared corrected proposal, retaining the completed selection results
+where their physical target matches; never rerun old source/Student-t campaigns
+or change old sample weights. A new precision result must remain separate from
+the completed implementation and must retain all unknowns.
+
 Generic source comparisons now aggregate saved conditional MCSE from directly
 bound distinct numerical streams, retain A/B stream differences and show source/
 contrast error tables in Control. Missing or overlapping evidence leaves aggregate

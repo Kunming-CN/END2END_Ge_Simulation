@@ -165,6 +165,13 @@ def load_fit(fit_root=DEFAULT_FIT, *, case_id='trigger4'):
             'position_frame': 'canonical_native_detector_local_mm', **candidate_ledger}
 
 
+def numerical_shape_for_order(shape, site_permutation):
+    """Select a full9 physical-slot shape; the loader owns the two-order contract."""
+    if 'order_shapes' not in shape:
+        return shape
+    return next(row for row in shape['order_shapes'] if row['site_permutation']==list(site_permutation))
+
+
 def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masses=(.5, .5), numerical_shape=None):
     W.require(branch in ('absorption', 'escape') and type(df) in (int, float) and math.isfinite(df) and df > 0. and
               type(scale_multiplier) in (int, float) and math.isfinite(scale_multiplier) and scale_multiplier > 0.,
@@ -173,12 +180,14 @@ def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masse
               for v in permutation_masses) and math.isclose(math.fsum(permutation_masses), 1., rel_tol=0., abs_tol=1e-14),
               'Declare two strictly positive permutation masses summing to one; do not infer a factor two.')
     shape = fit if numerical_shape is None else numerical_shape
-    covariance = _positive_matrix(shape['joint_metric'], 9)
-    W.require(fit['covariance_eligibility']['eligible'] and covariance is not None,
-              'The measured fit has no eligible full proposal metric; do not manufacture one.')
-    mean = np.asarray(shape['mean'], dtype=float); components = []
-    W.require(mean.shape == (9,) and np.isfinite(mean).all(), 'Use a finite full9 numerical proposal center.')
+    components = []
     for order, mass in zip(((0, 1), (1, 0)), permutation_masses, strict=True):
+        ordered_shape = numerical_shape_for_order(shape, order)
+        covariance = _positive_matrix(ordered_shape['joint_metric'], 9)
+        W.require(fit['covariance_eligibility']['eligible'] and covariance is not None,
+                  'The measured fit has no eligible full proposal metric; do not manufacture one.')
+        mean = np.asarray(ordered_shape['mean'], dtype=float)
+        W.require(mean.shape == (9,) and np.isfinite(mean).all(), 'Use a finite full9 numerical proposal center.')
         indices = [4*site+axis for site in order for axis in range(3)]
         if branch == 'escape': indices.append(4*order[1]+3)
         indices.append(8)

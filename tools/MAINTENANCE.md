@@ -755,17 +755,32 @@ inputs. Both routes share the same spatial stencil and nuisance projection.
 Missing saved nodes stay unavailable; the command never launches a native worker.
 Declare the new shape through `proposal.numerical_shape` as below. The original
 fit and all initial modes stay bound; an unknown case cannot be admitted by
-choosing a different case ID. Actual26/31 each reused14 nodes with exact original
-prediction/Jacobian/residual parity. These Gaussian shapes guide sampling only;
-they neither replace the exact ADC target nor calibrate position uncertainty.
+choosing a different case ID. The earlier 26/31 shapes each reused 14 nodes with
+exact original prediction/Jacobian/residual parity. New candidate preparations
+build a full9 mean and metric separately for each interaction order, including
+the second site's photon flight time `L/c`. Here `L` is the inter-site distance,
+`c` is the speed of light, and onset is the first interaction's time relative
+to the trigger. The physical histories already included this flight; the old
+full-context proposal assumed simultaneous sites. Original fits, ADC and saved
+outputs remain unchanged. These Gaussian shapes guide sampling only; they
+neither replace the exact ADC target nor calibrate position uncertainty.
+
+For saved26/source0 A54→B50, the dimensionless ADC log difference
+`log(B50)-log(A54)` is -0.9994986196420541. The old simultaneous-site local
+prediction was -11.644442983839781; including flight gives
+-0.7414278855628709, with flight about 0.0196146 ns. This identifies and corrects
+the observed local timing mismatch. There is no independent new precision
+result: source comparisons remain `numerically_unresolved`, and no MCSE or
+source accuracy improvement is established.
 
 `gegi_measured_conditional_atom_proposal` provides an optional proposal for the
 same complete empirical atom table. Declare
 `proposal.atom_proposal_config = {"kind":"measured_conditional_atom_mixture_v1",
 "physical_mass_fraction":0.1}` in a new experiment to enable it. The sealed
-full nine-parameter fit supplies conditional Gaussian energy scores; both
-permutation responsibilities come from the original continuous Student-t
-mixture. These scores guide sampling only. With original masses `p[j]` and
+full nine-parameter guidance supplies conditional Gaussian energy scores; new
+candidate preparations use the matching order-specific mean and metric for
+both energy scores and continuous Student-t responsibilities. These scores
+guide sampling only. With original masses `p[j]` and
 scores `L[j]`, the proposal is `q[j] = 0.1*p[j] + 0.9*p[j]*L[j]/sum(p*L)`.
 Every original atom index, including repeated energies, is retained. The
 physical target still contains `p[j]`, while the importance weight divides by
@@ -780,13 +795,14 @@ line and source point. Each photon order retains an original Student-t component
 with positive mass, plus local affine shapes for the original empirical residual
 atoms at its anchor angle. A residual's identity is its line, angular parent bin
 and index within that bin; a conditional atom index is not reused across angles.
-The full9 numerical metric gives the Cartesian8 precision `D.T @ inv(C9) @ D`.
+Each order's full9 numerical metric gives the Cartesian8 precision `D.T @ inv(C9) @ D`.
 Normalized slice integrals set proposal mixture masses; neither a Gaussian
 factor nor a surface Jacobian enters the physical target. All actual atoms and
 physical densities are reevaluated at each draw with the unchanged kernel.
-The conditional atom proposal above continues to use the separately bound
-original two-order full9 guidance, while continuous weights divide by the complete
-new mixture. Absorption uses the existing proposal. Plans key these models by
+For new candidate preparations, sampling, complete continuous-mixture q and
+conditional-atom guidance all use the corresponding order-specific full9
+shape. Older prepared outputs retain their bound guidance. Absorption keeps its
+existing proposal family with the same order-specific shapes. Plans key these models by
 line/branch stratum. This is a numerical proposal option, not evidence of improved
 integration precision or source accuracy. Each declared stream retains its own
 precision result and original sampling identity.
