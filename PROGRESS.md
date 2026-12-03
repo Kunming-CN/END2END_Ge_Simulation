@@ -78,7 +78,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–44 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–45 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -225,11 +225,15 @@ The declared400 target is finished, not extended or rerun.
 Only original corrected4 remains a retained actual corrected candidate across the
 three completed acquisitions (600 initial parents); this is a data gap, not a
 new numerical-estimator failure. Their sparse candidate yield is not a calibrated
-efficiency estimate. Next use the measured cost to declare one fixed5000-parent
-normal corrected dataset with an independent seed and all original outcomes.
-This is a small data-acquisition budget, not a same-event integration refinement
-or an automatic production launch. Finish that declared dataset regardless of
-candidate count; do not change its seed, source or selection to obtain a pass.
+efficiency estimate. A fixed5000-parent normal corrected dataset was proposed,
+but automatic approval review rejected its launch: the review interpreted current
+trusted authorization as a maximum500-new-parent small acceptance, which assistant
+plans and reminders cannot expand, and cited time/resource cost. No5000-parent
+output, declaration or worker was created. The concrete proposed inputs and stop
+condition are in `source-weight-dec03/candidate-dataset-proposal.json`; it remains
+awaiting explicit owner approval. Do not retry, split the request into smaller
+runs or use an indirect execution path to bypass this rejection. Existing results
+remain unchanged; no further data collection is authorized by this proposal.
 The400-parent measured work scaled at the same event mix would imply about16min
 active time; this is only a first-order projection, with stochastic event mix,
 loading and memory-pause uncertainty, not a measured5000-parent runtime.
