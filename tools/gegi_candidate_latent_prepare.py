@@ -241,7 +241,39 @@ def continuous_proposal_config(experiment):
         W.require(config.get('kind') == 'atom_aware_cartesian8_mixture_v1' and
                   type(fraction) in (int, float) and math.isfinite(fraction) and 0. < fraction < 1.,
                   'Declare the atom-aware Cartesian8 proposal with a positive original-q fraction below one.')
+        if 'saved_direction_component' in config:
+            binding = config['saved_direction_component']
+            W.require(isinstance(binding, dict) and set(binding) == {'ref', 'sha256'},
+                      'Bind one optional saved-direction component by its exact ref and sha256.')
     return config
+
+
+def load_saved_direction_component(experiment):
+    """Read one bound numerical component for one exact candidate/source stratum."""
+    config = continuous_proposal_config(experiment)
+    if config is None or 'saved_direction_component' not in config:
+        return None
+    declaration = W.read(proposal._bound(config['saved_direction_component']))
+    matching_lines = [index for index, line in enumerate(experiment['incident_lines_keV'])
+                      if line == declaration.get('incident_keV')]
+    order = declaration.get('site_permutation')
+    digest = declaration.get('base_proposal_sha256')
+    W.require(declaration.get('kind') == 'gegi_saved_direction_student_t_component_v1'
+              and type(declaration.get('original_trigger_id')) is int
+              and declaration['original_trigger_id'] == experiment['original_trigger_id']
+              and declaration.get('source_mm') == experiment['source_mm']
+              and declaration.get('branch') == 'escape' and 'escape' in experiment['branches']
+              and len(matching_lines) == 1
+              and declaration.get('stratum_id') == f'line-{matching_lines[0]}:escape'
+              and order in ([0, 1], [1, 0]) and all(type(index) is int for index in order)
+              and isinstance(digest, str) and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest),
+              'Saved-direction component must match this original ID, source, line, escape stratum, order and full base-model hash.')
+    bindings = declaration.get('input_bindings')
+    W.require(isinstance(bindings, list) and bindings and all(isinstance(item, dict) and {'ref', 'sha256'} <= item.keys()
+              for item in bindings), 'Retain the saved-direction component input bindings.')
+    for item in flat_bindings(bindings):
+        proposal._bound(item)
+    return declaration
 
 
 def build_histories(experiment, fit, context):
@@ -249,7 +281,8 @@ def build_histories(experiment, fit, context):
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
-    continuous_settings = continuous_proposal_config(experiment)
+    saved_direction = load_saved_direction_component(experiment)
+    continuous_settings = experiment['proposal'].get('continuous_proposal_config')
     if continuous_settings is not None:
         import gegi_atom_aware_continuous_proposal as atom_continuous
     numerical_shape = load_numerical_shape(config, fit)
@@ -259,6 +292,14 @@ def build_histories(experiment, fit, context):
     for branch in experiment['branches']:
         base_models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
                                                 permutation_masses=config['permutation_masses'], numerical_shape=numerical_shape)
+    saved_model = None; saved_applications = 0
+    if saved_direction is not None:
+        saved_model = atom_continuous.build_model(base_models['escape'], context['kernel'],
+            saved_direction['incident_keV'], experiment['source_mm'],
+            base_mass_fraction=continuous_settings['base_mass_fraction'])
+        # The pure helper checks the complete pre-add model hash and one order
+        # before any sampling. q_atom keeps the untouched base_models below.
+        saved_model = atom_continuous.add_saved_direction_component(saved_model, saved_direction)
     if continuous_settings is None:
         models.update(base_models)
     for line_index, (line, line_mass) in enumerate(zip(experiment['incident_lines_keV'], experiment['line_masses'], strict=True)):
@@ -268,8 +309,11 @@ def build_histories(experiment, fit, context):
             model = base_models[branch]
             if continuous_settings is not None:
                 if branch == 'escape':
-                    model = atom_continuous.build_model(model, context['kernel'], line, experiment['source_mm'],
-                        base_mass_fraction=continuous_settings['base_mass_fraction'])
+                    if saved_direction is not None and stratum_id == saved_direction['stratum_id']:
+                        model = saved_model; saved_applications += 1
+                    else:
+                        model = atom_continuous.build_model(model, context['kernel'], line, experiment['source_mm'],
+                            base_mass_fraction=continuous_settings['base_mass_fraction'])
                 models[stratum_id] = model
             draws = proposal.sample_stratum(model, count, seed, incident_keV=line,
                                             line_mass=line_mass, source_mm=experiment['source_mm'], **allocation)
@@ -325,6 +369,8 @@ def build_histories(experiment, fit, context):
                     histories[-1]['weight_rule'] += (' Fixed mixture-component allocation additionally multiplies N*alpha_j/n_j exactly once, for known weight and unknown upper bound alike. Each component spans the full ordered latent space; it is not a separate physical-order integral.')
                 if continuous_settings is not None and branch == 'escape':
                     histories[-1]['weight_rule'] += (' Continuous q is the complete line/source-specific atom-aware Cartesian8 mixture, including its original-q floor. Atom-energy guidance uses the separately bound original two-order full9 proposal, not the continuous mixture responsibilities. No affine Gaussian or Jacobian multiplies the physical target.')
+    W.require(saved_direction is None or saved_applications == 1,
+              'The declared saved-direction component must be applied to exactly one escape stratum.')
     W.require(len(histories) == count*len(strata) and len({h['history_id'] for h in histories}) == len(histories),
               'Latent physical-zero/unknown rows or their original IDs disappeared.')
     return histories, strata, models
@@ -369,6 +415,9 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     histories, strata, models = build_histories(experiment, fit, context)
     sources = source_hashes(context)
     inputs = flat_bindings(experiment_binding, experiment, fit['bindings'], fit['source_adc_identity'], observation, proposal.binding(ready_path))
+    saved_components = [model['saved_direction_component'] for model in models.values() if 'saved_direction_component' in model]
+    if saved_components:
+        inputs = flat_bindings(inputs, saved_components)
     for item in inputs: proposal._bound(item)
     W.require(W.sha(experiment_path) == experiment_binding['sha256'], 'Experiment changed during latent preparation.')
     plan = {'kind': KIND, 'experiment': experiment_binding, 'input_bindings': inputs, 'source_sha256': sources,

@@ -692,6 +692,18 @@ new mixture. Absorption uses the existing proposal. Plans key these models by
 line/branch stratum. This is a numerical proposal option, not evidence of improved
 integration precision or source accuracy; declare and check new streams separately.
 
+The same configuration accepts one optional `saved_direction_component` binding
+`{"ref":".../component.json","sha256":"..."}`. Its
+`gegi_saved_direction_student_t_component_v1` declaration binds the original
+candidate, source, line/escape stratum, order, latent coordinates, df and complete
+base-proposal hash, plus nonempty saved-input bindings. Supply the new mean,
+positive-definite Student-t scale and `0 < rho < 1`. Within that one order, the
+original children retain `1-rho` of their mass and one new normalized child gets
+rho. Outer order masses/counts and the original atomic guidance remain unchanged;
+all draws divide by the complete mixture q. The preparer checks the matching
+model before drawing. Old samples cannot be divided by this new q to claim a
+new integral: use a separately declared independent check, preserving old outputs.
+
 An optional `proposal.component_counts` (for example `[4,4]`) allocates a fixed
 positive number of draws to each continuous Student-t component; its sum is the
 original stratum count N. Omit it to preserve the original IID draw path. The
