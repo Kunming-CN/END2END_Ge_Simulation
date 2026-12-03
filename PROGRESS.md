@@ -39,13 +39,19 @@ for the maintained guide and its manifest, avoiding a full-site rebuild or
 validation for a guide edit. The old full-site job was stopped before installation;
 the guide was generated directly through the new mode.
 
+The framework source is `cb148c7bbf6d` in PR58. The shared software release
+`student-runtime-cb148c7bbf6d` is published as GitHub latest. Its package and one
+delivery record remain under `.local/student-runtime-p1/`; no public-download
+recheck was performed. The guide manifest build is
+7739c647bce3cbf764db8752263ef5a563706032b2f9eb4b148511a2127c8796.
+
 The owner requested a one-time review of progress and the future development
 plan, specifically to avoid narrow research loops and defensive development.
 That review is complete. The active delivery order is
 [tools/NEXT_DEVELOPMENT_PLAN.md](tools/NEXT_DEVELOPMENT_PLAN.md); the review is
 not a recurring task or another approval gate.
 
-Latest delivered milestone: PR56 connects corrected selected-direction maps
+Previous delivered milestone: PR56 connects corrected selected-direction maps
 directly to sealed M1 inputs, including original26/30/31 and retained unknown30.
 Source7bc1e9ffe443a8b4916c5fe4bb3ea24eb856f724 is merged at
 28e70ec6557d0e822b39a51b4c1d7db77d747b73. The shared student runtime
@@ -545,12 +551,12 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-7bc1e9ffe443` (December3),
+The preceding student runtime was `student-runtime-7bc1e9ffe443` (December3),
 built from7bc1e9ffe443a8b4916c5fe4bb3ea24eb856f724. It includes274 source files,
 275 ZIP members and256 explicit dependency checks. Actual public ZIP bytes
 (1,527,553) match SHA-256
 fcb3bc02a17aba23db0a3d6d33212198dbe4acb0933f6d1b34e8a7b18f5f5638.
-GitHub latest points to this software release. The separate
+GitHub latest now points to the source-study release recorded above. The separate
 `gegi-corrected-direct-m3-six-cells-v1` calibration is published; its211,098,153
 public bytes match SHA43f8fe51490007b704af16fd597a46dc8267be4a3e3143874cca5d239f18e70f.
 Both public assets and the software receipt were verified by HTTP streaming
