@@ -45,6 +45,10 @@ remain retained. The existing registered result reopened through the new compari
 interface with its original MCSE1.9022267564249373 and numerically_unresolved status.
 No native/noise/score was rerun. No routine test suite or browser acceptance was run.
 The guide-only build is e115bb0abf8df6b77fe85642ebb178b8bcb7b7e081ea94d9071ea28ac8938bae.
+The source is `94648fe5358f` in PR62; shared runtime
+`student-runtime-94648fe5358f` is published (1844148 bytes, SHA256
+`562098913369dbb3841ac68414f2ca2dc0f11784269f474b335be240a847c86c`).
+No public-download recheck was performed. Control was restarted as PID28868.
 
 The portable corrected Co-60 physical-input bank is now built and installed:
 `co60-3a23c7dda0a43f4f3475`, 369285 bytes, archive SHA256
