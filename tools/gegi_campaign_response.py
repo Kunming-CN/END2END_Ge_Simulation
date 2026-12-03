@@ -29,14 +29,23 @@ LEGACY_RESPONSE_MODE = 'isolated_readout_v1'
 require = S.require
 
 
-def read(path):
+def _io_path(path):
+    """Use Windows long-path I/O without changing the protocol's owned paths."""
     path = Path(path)
+    if os.name == 'nt' and len(str(path)) >= 260 and not str(path).startswith('\\\\?\\'):
+        absolute = str(path.absolute())
+        return Path('\\\\?\\UNC\\'+absolute[2:] if absolute.startswith('\\\\') else '\\\\?\\'+absolute)
+    return path
+
+
+def read(path):
+    path = _io_path(path)
     require(path.is_file() and path.stat().st_size <= MAX_JSON_BYTES, 'Missing or oversized JSON')
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
 def file_sha(path):
-    with Path(path).open('rb') as stream:
+    with _io_path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
@@ -245,7 +254,8 @@ class ResidentWorker:
         for key, target in expected.items():
             if receipt.get(key) is None and key == 'signals_path':
                 continue
-            require(Path(receipt[key]).resolve() == target and target.is_file() and not target.is_symlink(),
+            io_target = _io_path(target)
+            require(Path(receipt[key]).resolve() == target and io_target.is_file() and not io_target.is_symlink(),
                     'Unowned or linked native spool path')
         return expected
 
@@ -289,7 +299,7 @@ class ResidentWorker:
             require(event['input_group'] == group and event['input_event_sha256'] == digest, 'Original group provenance changed')
             if receipt['signals_path'] is not None:
                 require(file_sha(paths['signals_path']) == receipt['signals_sha256'], 'Native signal spool changed')
-                native = S.native_csv(paths['signals_path'], event['channels'])
+                native = S.native_csv(_io_path(paths['signals_path']), event['channels'])
         require((event['status'] == 'native_failed') == (native is None), 'Unknown native signals must remain null')
         event['readout_summary'] = None if native_only else readout_summary(event)
         if calibration is not None:
@@ -302,9 +312,10 @@ class ResidentWorker:
         if event['status'] != 'native_failed':
             # Exact, owned regular files only; no directory deletion or recursion.
             for path in paths.values():
-                require(path.parent == self.spool and path.is_file() and not path.is_symlink(), 'Spool changed before deletion')
+                io_path = _io_path(path)
+                require(path.parent == self.spool and io_path.is_file() and not io_path.is_symlink(), 'Spool changed before deletion')
             for path in paths.values():
-                path.unlink()
+                _io_path(path).unlink()
         return saved
 
     def recipe(self):

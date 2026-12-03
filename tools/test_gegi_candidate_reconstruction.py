@@ -27,7 +27,8 @@ class ReconstructionTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(dir=W.ROOT/'.local'); self.addCleanup(temp.cleanup)
         self.root = Path(temp.name); (self.root/'tools').mkdir()
         for name in ('gegi_candidate_reconstruction.py', 'gegi_candidate_blind_fit.py',
-                     'gegi_native_local_fit.py', 'gegi_direct_position_calibration.py'):
+                     'gegi_native_local_fit.py', 'gegi_direct_position_calibration.py',
+                     'gegi_campaign_response.py'):
             (self.root/'tools'/name).write_text('# synthetic producer identity\n')
         self.run = self.root/'.local/input-acquisition'; self.run.mkdir(parents=True)
         identity = {'kind': 'synthetic_rejected_rise_only'}
@@ -144,6 +145,20 @@ class ReconstructionTests(unittest.TestCase):
             center = self.root/'.local/gegi-corrected-center-calibration.npz'
             self.assertEqual(counts.count(center), 1)
             self.assertEqual(counts.count(self.root/self.direct_ref), 1)
+
+    def test_native_adapter_change_creates_new_derivative_without_rewriting_old_request(self):
+        recipe, old_ref = self.control._reconstruction_request(**self.request_data)
+        adapter = self.root/'tools/gegi_campaign_response.py'
+        self.assertEqual(recipe['source_sha256']['gegi_campaign_response.py'], W.sha(adapter))
+        old_request = self.root/old_ref/'request.json';W.write(old_request, recipe)
+        original = (old_request.read_bytes(), old_request.stat().st_mtime_ns)
+        adapter.write_text('# corrected Windows spool access producer\n')
+        updated, new_ref = self.control._reconstruction_request(**self.request_data)
+        self.assertNotEqual(new_ref, old_ref)
+        self.assertNotEqual(updated['source_sha256']['gegi_campaign_response.py'],
+                            recipe['source_sha256']['gegi_campaign_response.py'])
+        self.assertEqual(updated['input_sha256'], recipe['input_sha256'])
+        self.assertEqual((old_request.read_bytes(), old_request.stat().st_mtime_ns), original)
 
     def test_platform_stage_commands_reuse_existing_python_and_transport(self):
         output = '.local/gegi-candidate-reconstruction/imported/recipe'

@@ -78,7 +78,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–46 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–47 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -249,14 +249,50 @@ field solve, old acquisition rerun or seed/selection change was used. The fixed
 count is finished; do not expand it. This supplies actual candidate inputs, not
 multi-candidate source accuracy or a calibrated efficiency measurement.
 
-Original1/2/3 of the first corrected100 run have no saved candidate ADC; obs16 and
-the28 frozen eight-position controls have null original IDs. Old five-second
-candidates use another response identity. Next, reuse the new actual ADC through
-M1, starting with the declared supported shared-strip subset in original-ID order;
-keep all25 original outcomes. Direct calibration currently covers only15/29 and
-15/30: extend only the measured subset's needed cells, not the full216-cell catalog.
-Independent direction/radius profiles and multi-candidate quantitative accuracy
-remain M3 acceptance work. No same-event numerical refinement is a prerequisite.
+The fixed measured subset is now reconstructed through the normal Control route.
+The predeclared rule retained all25 observations (18 measured,7 unqualified-energy
+unknowns), then selected the first3 eligible original IDs26,30,31 in ascending
+order using shared-strip shape and available center cells. No truth, source fit
+or successful-outcome replacement was used. Its plan is
+`source-weight-dec03/candidate-dataset-reconstruction-plan.json` (SHA
+aa375d9c74eeb00b5b29fa3aa1bc678864d64b8ab7b3b1b92d655f74d4b54aa9).
+
+Only the six required cells2/25,3/25,7/21,10/21,14/23,15/23 received new direct
+calibration:1584/1584 new nodes qualified in161.14s, plus66 byte-identical reused
+centers, with no field solve. The distinct `gegi-direct-m3-six-cells.npz` asset
+keeps the old two-cell bank intact. Calibration remains a separate release;
+details and hashes are in tools/MAINTENANCE.md and
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/`.
+
+Fresh native fitting exposed an actual Windows263–271-character spool-path I/O
+failure. Extended-length I/O now preserves the existing ownership, identity,
+hash and durable-transaction checks. The wrapper is pinned in each new Control
+recipe. The original failed26 derivative remains unchanged; its completed first
+native group and initial blind fit were verified and reused in the new derivative.
+The recovered group was not recalculated. The normal serial Control jobs finished:
+26 and31 are `fitted`/`numerical_converged`;30 is `unknown_model_incompatible`,
+`stopped_no_decrease`, with unresolved position mass1. Every initial mode and both
+photon orders remain, including30's incompatible alternative. These interaction
+results do not establish source accuracy or calibrated position uncertainty.
+
+`m3-candidates-dec03/control-acceptance.json` (SHA
+76a8e8b6b627d696f82b23ca56fc1a7589bb906f69bd2dd6c5e85efd3256ba3b)
+records protected HTTP completion/reopening of all3, original IDs/34 signed ADC
+channels/units/census and15 unchanged input bindings. Real Windows Chrome opened
+26,30,31, displayed electrode34 and the correct fit/unknown states, then refreshed
+and reopened31 through My runs. No Download or Save As was clicked. Windows
+response/Control/reconstruction tests passed33; WSL response tests passed11.
+The portable package suite passed8/8 in the existing locked WSL environment;
+Windows passed6/8 with its original loopback-permission and missing-SciPy failures
+retained in student-package-check.json. No fresh macOS execution is claimed.
+
+Next M3 work uses these sealed original26/31 inputs with30 explicitly unresolved:
+declare the common source model and its supported event class, then prepare
+independent direction/radius comparisons with numerical-error accounting. Do not
+replace30, expand the finished5000-parent acquisition, regenerate this calibration,
+or rerun old S0/S1/native/noise/score controls. Original1/2/3 of corrected100 lack
+saved ADC; old five-second candidates have another response identity. Independent
+multi-candidate quantitative accuracy remains unvalidated.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are

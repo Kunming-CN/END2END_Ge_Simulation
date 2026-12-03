@@ -1,7 +1,9 @@
 """Sparse grouping, lossless ingestion, recovery and replay checks without physics."""
 import copy
 import json
+import os
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -81,7 +83,7 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(rows=len(invalid)),self.assertRaises(ValueError):
                 list(C.pulse_groups({**event,'steps':invalid},'gamma',{}))
 
-    def spool_receipt(self, group, failed=False):
+    def spool_receipt(self, group, failed=False, *, long_paths=False):
         digest = S.sha(S.encoded(group));stem = 'g-'+digest
         event = {'event_id': group['event_id'], 'group_id': group['group_id'],
             'status': 'native_failed' if failed else 'completed', 'input_group': group,
@@ -91,14 +93,16 @@ class AdapterTests(unittest.TestCase):
                  'input_path': self.worker.spool/(stem+'-input.json'),
                  'receipt_path': self.worker.spool/(stem+'-receipt.json'),
                  'signals_path': self.worker.spool/(stem+'-signals.csv')}
-        C.write(paths['event_path'], event);C.write(paths['input_path'], group)
-        paths['signals_path'].write_text('contact_id,time_ns,signed_induced_keV,wired_induced_keV\n1,0,-0,-0\n1,1,1,1\n')
+        # The fixture writes actual long Windows paths independently of adapter I/O.
+        io = lambda p: Path('\\\\?\\'+str(p)) if long_paths and os.name == 'nt' else p
+        C.write(io(paths['event_path']), event);C.write(io(paths['input_path']), group)
+        io(paths['signals_path']).write_text('contact_id,time_ns,signed_induced_keV,wired_induced_keV\n1,0,-0,-0\n1,1,1,1\n')
         receipt = {k: str(v) for k, v in paths.items()}
         receipt.update(input_sha256=digest, event_id=group['event_id'], group_id=group['group_id'],
-            event_sha256=C.file_sha(paths['event_path']), signals_sha256=C.file_sha(paths['signals_path']))
+            event_sha256=C.file_sha(io(paths['event_path'])), signals_sha256=C.file_sha(io(paths['signals_path'])))
         if failed:
             receipt.update(signals_path=None, signals_sha256=None)
-        C.write(paths['receipt_path'], receipt)
+        C.write(io(paths['receipt_path']), receipt)
         self.worker.command = lambda *a, **kw: receipt
         return paths
 
@@ -133,6 +137,33 @@ class AdapterTests(unittest.TestCase):
         receipt = C.read(paths['receipt_path']);receipt['input_path'] = str(self.root/'elsewhere.json')
         with self.assertRaisesRegex(ValueError, 'Unowned'):
             self.worker._spool_paths(receipt, receipt['input_sha256'])
+
+    def test_long_native_spool_keeps_identity_and_durable_transaction_checks(self):
+        shortest_name = 'g-'+'0'*64+'.json'
+        component_length = max(8, 260-len(str(self.root))-len(shortest_name)-2)
+        self.assertLessEqual(component_length, 255)
+        self.worker.spool = self.root/('native-'+'x'*(component_length-len('native-')))
+        self.worker.spool.mkdir()
+        spool_io = Path('\\\\?\\'+str(self.worker.spool)) if os.name == 'nt' else self.worker.spool
+        self.addCleanup(shutil.rmtree, spool_io, ignore_errors=True)
+        group = self.group();paths = self.spool_receipt(group, long_paths=True)
+        self.assertTrue(all(len(str(path)) >= 260 for path in paths.values()))
+        receipt = C.read(paths['receipt_path'])
+        self.assertEqual(self.worker._spool_paths(receipt, receipt['input_sha256']), paths)
+        hashes = {key: C.file_sha(path) for key, path in paths.items()}
+        store = S.Store(self.root/'events.sqlite', {}, create=True);self.addCleanup(store.close)
+        with patch.object(store, 'append', side_effect=ValueError('transaction failed')):
+            with self.assertRaisesRegex(ValueError, 'transaction failed'):
+                self.worker.process_group(group, store)
+        self.assertEqual(list(store.keys()), [])
+        self.assertEqual({key: C.file_sha(path) for key, path in paths.items()}, hashes)
+        escaped = {**receipt, 'input_path': str(self.root/'elsewhere.json')}
+        with self.assertRaisesRegex(ValueError, 'Unowned'):
+            self.worker._spool_paths(escaped, receipt['input_sha256'])
+        result = self.worker.process_group(group, store)
+        self.assertEqual(result['event_id'], group['event_id'])
+        self.assertEqual(store.read(2, 0, with_signals=True)[1][1]['signed_induced_keV'], [-0., 1.])
+        self.assertFalse(any(spool_io.iterdir()))
 
     def test_live_unknown_and_unresolved_launch_block_resume(self):
         owner = self.worker.spool/'worker-process.json'

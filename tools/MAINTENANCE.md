@@ -86,6 +86,23 @@ Keep both calibration downloads outside the software ZIP. Their manifests retain
 relative numerical provenance; native SQLite records and source acquisitions
 remain local.
 
+The separate `gegi-corrected-direct-m3-six-cells-v1` release packages
+`gegi-direct-m3-six-cells.npz` for cells 2/25, 3/25, 7/21, 10/21, 14/23 and
+15/23. The asset is 211,098,153 bytes with SHA-256
+`43f8fe51490007b704af16fd597a46dc8267be4a3e3143874cca5d239f18e70f`.
+It uses the same corrected 1,000-ns response and unchanged center asset above.
+All 1,584 new native nodes qualified; 66 center nodes were reused byte for byte,
+giving 1,650 nodes. Collection took 161.14 s without a field solve.
+
+Place this distinctly named asset in
+`.local/gegi-saved-inputs/direct-calibrations/`, refresh Control and select
+`gegi-direct-m3-six-cells.npz`. Retain the old two-cell bank and use only banks
+with matching center and native response identities. This calibration stays
+outside the shared Windows/macOS software ZIP. These
+simulated response templates cover the six listed cells without establishing
+experimental calibration, full-detector coverage or calibrated statistical
+intervals.
+
 `gegi_native_center_calibration.py` prepares fixed independent 500-keV center
 injections and runs them through the normal resident native worker. Its three
 stages share one owned output directory:
