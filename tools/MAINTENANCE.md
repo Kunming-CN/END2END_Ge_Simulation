@@ -928,6 +928,10 @@ target. The log ratio estimates conditional observed-code mass at one fixed sour
 Its MCSE uses the independent-lane first-order delta approximation. Saved data
 remain read-only, unknown contributions remain explicit, and the diagnostic
 provides neither a confidence interval nor a two-source likelihood ratio.
+Candidate observation adapters generated in separate batch directories compare
+by their verified content hash. Each batch retains its original adapter path and
+hash; changed adapter content, observed codes, original IDs or measurement clocks
+still define different targets.
 
 `gegi_source_distance.py declare --reference-prefix ORIGINAL_GUIDED --output
 SOURCE_DECLARATION.json` derives S1=r1_fit+2*(S0-r1_fit) from the sealed measured

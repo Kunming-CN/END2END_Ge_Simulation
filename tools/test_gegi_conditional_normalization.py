@@ -63,6 +63,62 @@ class ConditionalNormalizationTests(unittest.TestCase):
                 patch.object(normalization, 'load_selection', return_value=selection):
             return normalization.analyze(['numerator'], ['selection'])
 
+    def adapted_batch(self, name, seed, document):
+        batch = self.batch(name, [[1., 2.], [3., 4.]], seed)
+        directory = self.fixture.root/name
+        path = directory/'observation-plan.json'
+        stability.integral.write_new(path, document)
+        batch['plan']['observation']['bindings']['plan'] = stability.binding(path)
+        experiment_path = directory/'experiment.json'
+        experiment = {**batch['experiment'], 'seeds': [seed]}
+        stability.W.write(experiment_path, experiment)
+        batch['plan']['experiment'] = stability.binding(experiment_path)
+        batch['bindings']['experiment'] = batch['plan']['experiment']
+        np.savez(directory/'observed-context.npz', codes=self.codes, times_ns=self.times)
+        return normalization._batch(directory, self.prepared, directory, batch['plan'],
+                                    batch['score'], batch['bindings'])
+
+    def test_identical_adapter_copies_share_target_and_pool_without_losing_original_refs(self):
+        document = {'kind': 'gegi_candidate_latent_observation_binding_v1', 'original_trigger_id': 4}
+        left = self.adapted_batch('adapter-a', 301, document)
+        right = self.adapted_batch('adapter-b', 302, document)
+        original = deepcopy([batch['plan']['observation'] for batch in (left, right)])
+        bindings = [value['bindings']['plan'] for value in original]
+        self.assertEqual(bindings[0]['sha256'], bindings[1]['sha256'])
+        self.assertNotEqual(bindings[0]['ref'], bindings[1]['ref'])
+        self.assertEqual(left['common'], right['common'])
+        self.assertEqual(left['signature'], right['signature'])
+        pooled = normalization.pool_lane([left, right])
+        self.assertEqual(pooled['physical_histories'], 8)
+        self.assertEqual([batch['bindings']['observation_plan'] for batch in pooled['batches']], bindings)
+        self.assertEqual([batch['plan']['observation'] for batch in (left, right)], original)
+
+    def test_different_adapter_content_cannot_share_the_common_target(self):
+        document = {'kind': 'gegi_candidate_latent_observation_binding_v1', 'original_trigger_id': 4}
+        left = self.adapted_batch('adapter-original', 303, document)
+        right = self.adapted_batch('adapter-changed', 304, {**document, 'scope': 'different metadata bytes'})
+        self.assertNotEqual(left['common'], right['common'])
+        self.assertNotEqual(left['signature'], right['signature'])
+        with self.assertRaises(Exception):
+            self.analyze(left, right)
+
+    def test_adapter_copy_still_requires_its_exact_bound_hash(self):
+        batch = self.adapted_batch('adapter-tampered', 305,
+            {'kind': 'gegi_candidate_latent_observation_binding_v1', 'original_trigger_id': 4})
+        binding = batch['plan']['observation']['bindings']['plan']
+        (stability.W.ROOT/binding['ref']).write_bytes(b'{}')
+        with self.assertRaises(Exception):
+            normalization.lane_signature(batch['plan'], stability.W.read(self.fixture.root/'adapter-tampered/experiment.json'))
+
+    def test_non_adapter_plan_copies_retain_their_original_reference_identity(self):
+        document = {'kind': 'real_numerical_plan', 'original_trigger_id': 4}
+        left = self.adapted_batch('real-plan-a', 306, document)
+        right = self.adapted_batch('real-plan-b', 307, document)
+        self.assertNotEqual(left['common'], right['common'])
+        self.assertNotEqual(left['signature'], right['signature'])
+        with self.assertRaises(Exception):
+            self.analyze(left, right)
+
     def test_distinct_proposals_share_common_measure_but_cannot_pool_together(self):
         numerator = self.batch('guided', [[1., 2.], [3., 4.]], 101, family='guided_student_t')
         selected = self.batch('kn', [[2., 3.], [4., 5.]], 201, family='conditional_kn')
@@ -81,7 +137,7 @@ class ConditionalNormalizationTests(unittest.TestCase):
     def test_semantic_model_conditioning_native_and_clock_mismatches_are_rejected(self):
         numerator = self.batch('n', [[1., 2.], [3., 4.]], 102)
         selected = self.batch('z', [[2., 3.], [4., 5.]], 202)
-        for field in ('physical_model', 'conditioning', 'native', 'clock'):
+        for field in ('physical_model', 'conditioning', 'native', 'clock', 'adc', 'original_id'):
             with self.subTest(field=field):
                 changed = deepcopy(selected); codes = self.codes.copy(); times = self.times.copy()
                 conditioning = deepcopy(self.conditioning)
@@ -91,8 +147,12 @@ class ConditionalNormalizationTests(unittest.TestCase):
                     conditioning['noise_sigma_V'] *= 2.
                 elif field == 'native':
                     changed['plan']['native_response_identity']['model'] = 'different_native_model'
-                else:
+                elif field == 'clock':
                     times[-1] += 1.
+                elif field == 'adc':
+                    codes[0, -1] += 1
+                else:
+                    changed['plan']['original_trigger_id'] = 26
                 with self.assertRaises(Exception):
                     changed['common'] = normalization.common_signature(changed['plan'], changed['experiment'],
                         self.prepared, codes, times, conditioning)
