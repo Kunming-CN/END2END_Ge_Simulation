@@ -78,7 +78,10 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–47 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–48 are merged. The actual-candidate Windows fix source is
+2d16d7d9a0bc989d944d8b9be134d3581e533694, merged at
+f1a37be73c1f03e2e81b9858462015d0eabe201f. M1's original source is
+6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -280,7 +283,8 @@ results do not establish source accuracy or calibrated position uncertainty.
 records protected HTTP completion/reopening of all3, original IDs/34 signed ADC
 channels/units/census and15 unchanged input bindings. Real Windows Chrome opened
 26,30,31, displayed electrode34 and the correct fit/unknown states, then refreshed
-and reopened31 through My runs. No Download or Save As was clicked. Windows
+and reopened31 through My runs; desktop-acceptance.json records this later check
+without rewriting the sealed HTTP receipt. No Download or Save As was clicked. Windows
 response/Control/reconstruction tests passed33; WSL response tests passed11.
 The portable package suite passed8/8 in the existing locked WSL environment;
 Windows passed6/8 with its original loopback-permission and missing-SciPy failures
@@ -310,15 +314,21 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-c3b8eb2d98e1` (December2),
-built fromc3b8eb2d98e18aab5fec0607d1aac18a5fadb463. It includes274 source files,
-275 ZIP members and256 explicit dependency checks. Actual public download bytes
-match SHA-256 f1688c4595dfdede2fcf2219b81635bfdec79f2c9166a6fba5394d768a650a8c.
-M2's combined delivery receipt is
-`.local/gegi-reconstruction-v1/selected-direction-dec03/delivery.json`.
+The published student runtime is `student-runtime-2d16d7d9a0bc` (December3),
+built from2d16d7d9a0bc989d944d8b9be134d3581e533694. It includes274 source files,
+275 ZIP members and256 explicit dependency checks. Actual public ZIP bytes
+(1,525,507) match SHA-256
+51b0d0856db23e846839f1e31a99ec37c60dc3692a2a554eaea379b28d82d9a9.
+GitHub latest points to this software release. The separate
+`gegi-corrected-direct-m3-six-cells-v1` calibration is published; its211,098,153
+public bytes match SHA43f8fe51490007b704af16fd597a46dc8267be4a3e3143874cca5d239f18e70f.
+Both public assets and the software receipt were verified by HTTP streaming
+without browser downloads. Current delivery is
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/delivery.json`.
+Pages files did not change; the existing M2 website verification remains valid.
 Pages deployment47010101306 passed; all1018 live checked files match build
 2caaa001166f802168e664518828afbb15e52c386a693e475248b4d880a8e19d.
-The matching direct lattice is separately published as
+The original two-cell direct lattice remains separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh
 macOS installation or physical native run is claimed for this interface release.
