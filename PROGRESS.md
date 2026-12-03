@@ -36,6 +36,10 @@ IDs26/30/31 intact; it references the same unresolved comparison and independent
 evidence. No scientific stage was started, and no test suite or browser acceptance
 was run for this configuration change. The guide-only build is
 0884a852724bf70031e1f93d41d029fd63cc20945345202507f83c6cd0901bc1.
+Configuration source `ed10d7788a84` is delivered in PR59, with the shared
+`student-runtime-ed10d7788a84` software release published as GitHub latest.
+The current package receipt and delivery record remain in
+`.local/student-runtime-p1/`; no public-download recheck was performed.
 
 `corrected-source-study` is registered from
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/control-study.json`.
@@ -52,10 +56,9 @@ for the maintained guide and its manifest, avoiding a full-site rebuild or
 validation for a guide edit. The old full-site job was stopped before installation;
 the guide was generated directly through the new mode.
 
-The framework source is `cb148c7bbf6d` in PR58. The shared software release
-`student-runtime-cb148c7bbf6d` is published as GitHub latest. Its package and one
-delivery record remain under `.local/student-runtime-p1/`; no public-download
-recheck was performed. The guide manifest build is
+The initial framework source was `cb148c7bbf6d` in PR58, published in the preceding
+`student-runtime-cb148c7bbf6d` release. No public-download recheck was performed.
+Its guide manifest build was
 7739c647bce3cbf764db8752263ef5a563706032b2f9eb4b148511a2127c8796.
 
 The owner requested a one-time review of progress and the future development
