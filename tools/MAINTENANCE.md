@@ -63,9 +63,13 @@ the unchanged pure joint-position measure; the research
 adapter. Only the pure module belongs in the student dependency closure.
 
 Selected directional maps use Control's existing `/gegi-candidates/analyze`
-route with `selected_original_trigger_ids`, `source_analysis_id` and
-`source_analysis_sha256`. Choose an original acquisition map as the source;
-selected-map outputs can be reopened but are not new source maps.
+route with `selected_original_trigger_ids`. With both `source_analysis_id` and
+`source_analysis_sha256` absent, every selected ID must have a sealed interaction
+result from that acquisition and center calibration. This path needs no prior
+map or new waveform fit; it reads the original archive census and binds each
+selected result and ADC identity. To reuse older waveform fits, provide both
+source fields for an original acquisition map. Selected-map outputs can be
+reopened but are not new source maps.
 `gegi_candidate_records.selected_map` reuses the sealed source fits and replaces
 an event's older contribution with its completed, same-acquisition/calibration
 interaction result when available. Each original ID contributes once, retaining

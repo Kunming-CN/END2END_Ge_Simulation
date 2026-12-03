@@ -277,10 +277,22 @@ class CandidateControl:
         import gegi_candidate_reconstruction as reconstruction
         recipe, output_ref = self._reconstruction_request(name, report_sha256, trigger_id, calibration_id)
         result = reconstruction.completed(safe_path(self.root, output_ref), recipe)
+        saved_request = None
+        if result is None:
+            report = W.read(safe_path(self.root, recipe['run_ref'])/REPORT_NAME)
+            matches = self._selected_interactions(report, recipe['report_sha256'],
+                recipe['input_sha256']['center_calibration'], [trigger_id], input_sha256=recipe['input_sha256'])
+            if matches:
+                output = safe_path(self.root, matches[0]['ref']).parent
+                result = reconstruction.completed(output, recipe)
+                output_ref = output.relative_to(self.root).as_posix()
+                saved_request = W.read(output/'request.json')
         response = {'name': name, 'report_sha256': recipe['report_sha256'], 'original_trigger_id': trigger_id,
                     'calibration_id': calibration_id, 'status': 'completed' if result else 'not_started'}
         if result:
             response.update(result=result, output=output_ref)
+            if saved_request is not None:
+                response.update(reused_saved_result=True, saved_source_sha256=saved_request['source_sha256'])
             return response
         with self.workflow._lock:
             job = self.jobs.get(name, {}).get('reconstruction')
@@ -484,7 +496,8 @@ class CandidateControl:
         view['original_trigger_ids'] = [row['original_trigger_id'] for row in saved['triggers']]
         if selected_scope:
             view['event_contributions'] = [{key: row[key] for key in ('original_trigger_id', 'energy_keV',
-                'reconstruction_method', 'projected_mass', 'unresolved_mass', 'hypotheses')} for row in saved['triggers']]
+                'reconstruction_method', 'projected_mass', 'unresolved_mass', 'hypotheses')} |
+                ({'fit_status':row['fit_status']} if 'fit_status' in row else {}) for row in saved['triggers']]
         shared_view = _shared_plane_view(saved, nx, ny, view['original_trigger_ids'])
         if shared_view is not None:
             view['shared_strip_plane'] = shared_view
@@ -649,7 +662,7 @@ class CandidateControl:
                     layer=layer, peak=result['peak'], offset=offset, total=len(contributors), page_size=CONTRIBUTOR_PAGE_SIZE,
                     items=contributors[offset:offset+CONTRIBUTOR_PAGE_SIZE])
 
-    def _selected_interactions(self, report, digest, calibration_sha256, ids):
+    def _selected_interactions(self, report, digest, calibration_sha256, ids, *, input_sha256=None):
         """Find the latest sealed M1 result for each selected original acquisition ID."""
         import gegi_candidate_reconstruction as reconstruction
         parent = safe_path(self.root, reconstruction.OUTPUTS)
@@ -668,7 +681,8 @@ class CandidateControl:
                 tid = request['trigger_id']; hashes = request['input_sha256']
                 if (tid not in selected or hashes['acquisition'] != digest or
                         hashes['candidate_archive'] != report['artifacts'][storage.ARCHIVE_NAME]['sha256'] or
-                        hashes['center_calibration'] != calibration_sha256):
+                        hashes['center_calibration'] != calibration_sha256 or
+                        input_sha256 is not None and hashes != input_sha256):
                     continue
                 result = reconstruction.completed(output, request)
                 W.require(result['original_trigger_id'] == tid and result['input_sha256'] == hashes,
@@ -704,24 +718,32 @@ class CandidateControl:
             ids = selected_original_trigger_ids
             W.require(type(ids) is list and ids and all(type(tid) is int and tid > 0 for tid in ids) and
                       len(ids) == len(set(ids)), 'Choose distinct positive original candidate IDs.')
-            W.require(type(source_analysis_id) is str and MAP_NAME.fullmatch(source_analysis_id) and
-                      type(source_analysis_sha256) is str, 'Open a saved source map before selecting candidates.')
-            view = self._analysis_view(safe_path(directory, source_analysis_id), report, digest)
-            W.require(view['candidate_analysis']['scope'] != selected.SCOPE,
-                      'Choose the original saved acquisition map as the subset source.')
-            W.require(view['analysis_sha256'] == source_analysis_sha256,
-                      'The source map changed. Reopen its saved result.')
-            W.require(view['input_sha256']['calibration'] == recipe['calibration_sha256'],
-                      'Choose the center calibration used by the saved source map.')
+            W.require((source_analysis_id is None) == (source_analysis_sha256 is None),
+                      'Supply both saved source-map fields, or leave both empty to use sealed interactions.')
+            view = None
+            if source_analysis_id is not None:
+                W.require(type(source_analysis_id) is str and MAP_NAME.fullmatch(source_analysis_id) and
+                          type(source_analysis_sha256) is str, 'Open a saved source map before selecting candidates.')
+                view = self._analysis_view(safe_path(directory, source_analysis_id), report, digest)
+                W.require(view['candidate_analysis']['scope'] != selected.SCOPE,
+                          'Choose the original saved acquisition map as the subset source.')
+                W.require(view['analysis_sha256'] == source_analysis_sha256,
+                          'The source map changed. Reopen its saved result.')
+                W.require(view['input_sha256']['calibration'] == recipe['calibration_sha256'],
+                          'Choose the center calibration used by the saved source map.')
             W.require(not compatibility and not include_shared_strip and lateral_calibration_id is None,
-                      'Selected-candidate maps reuse their source fits; use the saved source map to choose the position model.')
+                      'Selected-candidate maps reuse saved fits; choose their matching center calibration without new fit options.')
             recipe.update(source_analysis_id=source_analysis_id, source_analysis_sha256=source_analysis_sha256,
                 selected_original_trigger_ids=sorted(ids),
                 interaction_results=self._selected_interactions(report, digest, recipe['calibration_sha256'], ids),
                 source_sha256={ref: self._reconstruction_sha(safe_path(self.root, 'tools/'+ref)) for ref in selected.SOURCE_FILES})
-            available = set(view['original_trigger_ids']) | {row['original_trigger_id'] for row in recipe['interaction_results']}
+            available = {row['original_trigger_id'] for row in recipe['interaction_results']}
+            if view is not None:
+                available.update(view['original_trigger_ids'])
             W.require(set(ids) <= available,
-                      'Selected IDs need a saved source waveform fit or a completed matching interaction reconstruction.')
+                      ('Selected IDs need a saved source waveform fit or a completed matching interaction reconstruction.' if view else
+                       'Missing sealed matching interaction results for original IDs: '+', '.join(map(str,sorted(set(ids)-available)))+
+                       '. Reconstruct interactions for those original IDs, then build the map again.'))
         if compatibility:
             recipe['compatibility'] = True
         if include_shared_strip:

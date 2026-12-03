@@ -1276,7 +1276,7 @@ function candidateControls(){
   const running=['running','stop_requested'].includes(candidateJob?.status);
   const analyzing=candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running';
   const reconstructing=['running','stop_requested'].includes(candidateReconstruction?.status)||['running','stop_requested'].includes(candidateJob?.reconstruction?.status);
-  const selectedSource=(candidateJob?.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
+  const selectedSource=candidateBaseMap(),reuseSelectedMap=$('gegi-candidate-selected-source').value==='map';
   $('gegi-candidate-start').disabled=candidateBusy||busy||trashBusy||active||running||reconstructing;
   $('gegi-candidate-stop').disabled=candidateBusy||candidateJob?.status!=='running';
   $('gegi-candidate-resume').disabled=candidateBusy||busy||trashBusy||active||reconstructing||!candidateJob?.resumable;
@@ -1285,7 +1285,7 @@ function candidateControls(){
   $('gegi-candidate-next').disabled=candidateBusy||!candidatePage||candidateOffset+candidatePage.items.length>=candidatePage.total;
   $('gegi-candidate-analyze').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value;
   $('gegi-candidate-open-map').disabled=candidateBusy||!$('gegi-candidate-map').value;
-  $('gegi-candidate-analyze-selected').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value||!selectedSource||selectedSource.scope==='explicit_selected_candidates'||!$('gegi-candidate-selected-ids').value.trim();
+  $('gegi-candidate-analyze-selected').disabled=candidateBusy||busy||trashBusy||active||analyzing||reconstructing||candidateJob?.status!=='completed'||!$('gegi-candidate-calibration').value||(reuseSelectedMap&&!selectedSource)||!$('gegi-candidate-selected-ids').value.trim();
   $('gegi-candidate-delete').disabled=!canDeleteRun(candidateJob);
   $('gegi-candidate-delete').title=candidateJob?.delete_reason||'Move this acquisition to the recycle bin. It can be restored.';
   $('gegi-candidate-register').disabled=candidateBusy||candidateReconstructionBusy||busy||trashBusy||active||running||analyzing||reconstructing;
@@ -1323,7 +1323,8 @@ function clearCandidateSelection(){
   ++candidateGeneration;++candidateEventGeneration;++candidatePlaneGeneration;
   candidateJob=null;candidatePage=null;candidateOffset=0;candidateRangeRefresh=null;
   candidateSelectedAnalysis=null;
-  $('gegi-candidate-selected-ids').value='';$('gegi-candidate-selected-status').textContent='Select a saved source map and original trigger IDs.';
+  $('gegi-candidate-selected-source').value='interactions';
+  $('gegi-candidate-selected-ids').value='';$('gegi-candidate-selected-status').textContent='Enter original trigger IDs to combine their saved interaction results.';
   resetCandidateReconstruction();$('gegi-candidate-reconstruction-trigger').value='';
   $('gegi-candidate-view').hidden=true;$('gegi-candidate-imaging').hidden=true;
   for(const id of ['gegi-candidate-map-view','gegi-candidate-summary','gegi-candidate-features','gegi-candidate-plots'])$(id).replaceChildren();
@@ -1335,10 +1336,10 @@ function showCandidateJob(job){
   const changed=candidateJob?.name!==job.name||candidateJob?.report_sha256!==job.report_sha256;
   candidateJob=job;const report=job.result,summary=$('gegi-candidate-summary');summary.replaceChildren();
   $('gegi-candidate-imaging').hidden=!report;
-  if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();resetCandidateReconstruction();}
+  if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();resetCandidateReconstruction();$('gegi-candidate-selected-source').value='interactions';}
   const priorMap=$('gegi-candidate-map').value,maps=job.analysis_maps||[];
   options('gegi-candidate-map',[{id:'',label:'Choose a saved map'},...maps.map(row=>({id:row.analysis_id,
-    label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':row.scope==='explicit_selected_candidates'?'Selected original candidates':'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
+    label:(row.scope==='all_two_strip_candidates'?'All 2×2 candidates':row.scope==='explicit_selected_candidates'?'Selected original candidates · IDs '+row.selected_original_trigger_ids.join(', '):'Selected 2×2 candidates')+' · z = '+row.z_mm+' mm · '+row.plane_prior+
       (row.include_shared_strip?' · shared-strip map'+(Number.isInteger(row.shared_analyzed)?' · '+row.shared_analyzed+'/'+row.shared_total+' analyzed':''):'')+
       (row.position_model==='lateral'?' · Lateral where calibrated':'')+
       (row.compatibility?' · All-electrode fit residuals':'')}))]);
@@ -1430,15 +1431,20 @@ async function manageCandidateRun(action){
 }
 function selectedCandidateIds(){
   const text=$('gegi-candidate-selected-ids').value.trim();
-  if(!text)throw Error('Enter original trigger IDs from the chosen saved map.');
+  if(!text)throw Error('Enter original trigger IDs from this acquisition.');
   const ids=text.split(/[\s,]+/).map(value=>exactInteger(value,'Original trigger ID'));
   if(new Set(ids).size!==ids.length)throw Error('Enter each original trigger ID once.');
   return ids.sort((a,b)=>a-b);
 }
+function candidateBaseMap(){
+  return (candidateJob?.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value&&
+    ['all_two_strip_candidates','explicit_analysis_subset'].includes(row.scope));
+}
 function selectedCandidateStatus(){
-  try{const ids=selectedCandidateIds(),source=(candidateJob?.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
-    if(source?.scope==='explicit_selected_candidates')throw Error('Choose an original acquisition map above to build another selection.');
-    $('gegi-candidate-selected-status').textContent=ids.length+' original candidates selected. The chosen saved map supplies their existing fits.';}
+  try{const ids=selectedCandidateIds(),reuseMap=$('gegi-candidate-selected-source').value==='map';
+    if(reuseMap&&!candidateBaseMap())throw Error('Choose an original acquisition map above to reuse its fits, or choose Saved interaction results.');
+    $('gegi-candidate-selected-status').textContent=ids.length+' original candidates selected. '+
+      (reuseMap?'The chosen saved map supplies their existing fits.':'Using saved interaction results; unknown results remain unresolved.');}
   catch(error){$('gegi-candidate-selected-status').textContent=error.message;}
   candidateControls();
 }
@@ -1450,11 +1456,10 @@ async function analyzeCandidateRun(selectedOnly=false){
     const request={name:job.name,report_sha256:job.report_sha256,calibration_id:$('gegi-candidate-calibration').value,
       plane_prior:$('gegi-candidate-plane-prior').value};
     if(selectedOnly){
-      const source=(job.analysis_maps||[]).find(row=>row.analysis_id===$('gegi-candidate-map').value);
-      if(!source)throw Error('Choose the saved source map for these original trigger IDs.');
-      if(source.scope==='explicit_selected_candidates')throw Error('Choose an original acquisition map above to build another selection.');
+      const reuseMap=$('gegi-candidate-selected-source').value==='map',source=reuseMap?candidateBaseMap():null;
+      if(reuseMap&&!source)throw Error('Choose an original acquisition map above to reuse its fits, or choose Saved interaction results.');
       request.selected_original_trigger_ids=selectedCandidateIds();
-      request.source_analysis_id=source.analysis_id;request.source_analysis_sha256=source.analysis_sha256;
+      request.source_analysis_id=source?.analysis_id||null;request.source_analysis_sha256=source?.analysis_sha256||null;
       $('gegi-candidate-selected-status').textContent='Building a directional compatibility map from '+request.selected_original_trigger_ids.length+' original candidates…';
     }
     if(!selectedOnly&&$('gegi-candidate-compatibility').checked)request.compatibility=true;
@@ -1487,11 +1492,12 @@ async function openCandidatePlane(){
     if(reply.name!==job.name||reply.report_sha256!==job.report_sha256||reply.analysis_id!==selected.analysis_id||
       reply.analysis_sha256!==selected.analysis_sha256||reply.kind!=='gegi_continuous_measured_plane_backprojection_v1')throw Error('Saved imaging and selected acquisition identities differ.');
     const {grid,layers,model,selection,candidate_analysis:analysis,shared_strip_plane:shared}=reply,selectedOnly=analysis.scope==='explicit_selected_candidates',partial=analysis.scope!=='all_two_strip_candidates';
-    status.textContent=selectedOnly?'Selected analysis · '+analysis.selected_candidates+' original candidates · source map has '+analysis.source_two_strip_candidates+' two-strip candidates.':
+    status.textContent=selectedOnly?'Selected analysis · '+analysis.selected_candidates+' original candidates · '+
+      (analysis.source_mode==='sealed_interactions_only'?'saved interaction results.':'source map has '+analysis.source_two_strip_candidates+' two-strip candidates.'):
       (partial?'Partial analysis':'Full analysis')+' · '+analysis.selected_original_trigger_ids.length+' of '+analysis.two_strip_candidates+' two-strip candidates selected.';
     if(selectedOnly)$('gegi-candidate-selected-status').textContent='Opened saved directional map for original triggers '+analysis.selected_original_trigger_ids.join(', ')+'.';
     const population=selectedOnly?selection.source_population:selection;
-    const source=analysis.source_census,layerChoice=node('select'),plot=node('div'),summary=node('p','','notice');
+    const source=analysis.source_census,nativeUnavailable=source.unavailable_native_groups??source.native_unavailable_groups??'not recorded in this saved result',layerChoice=node('select'),plot=node('div'),summary=node('p','','notice');
     const inspect=node('button','Inspect peak contributors'),contributors=node('div');
     const geometryNote=node('p',model.geometry+' '+model.ambiguity+' '+model.limits,'muted');
     const mapChoice=shared?node('select'):null, mapLabel=shared?node('label','Candidate groups'):null;
@@ -1503,7 +1509,7 @@ async function openCandidatePlane(){
       ...(selectedOnly?[node('p',selection.selected_triggers+' selected original candidates. Each event contributes at most one nominal trigger unit; photon orders and integration nodes remain alternatives.')]:[]),
       node('p',(selectedOnly?'Source population: ':'')+population.qualified_triggers+' qualified triggers · '+population.qualified_energies+' measured energies · '+population.two_strip_triggers+' two-strip candidates. '+
         population.qualified_adc_live_time_ns/1e9+' of '+population.clock_live_time_ns/1e9+' s qualified after unknown-history exclusion.'),
-      node('p','Original source census: '+source.initial_parents+' new parents · '+source.initial_daughter_decays+' initial-daughter decays. Native groups unavailable: '+source.unavailable_native_groups+'.'),
+      node('p','Original source census: '+source.initial_parents+' new parents · '+source.initial_daughter_decays+' initial-daughter decays. Native groups unavailable: '+nativeUnavailable+'.'),
       node('p','Assumed plane z = '+grid.assumed_z_mm+' mm; saved prior '+model.plane_prior+'. '+model.normalization),
       node('p','Directional compatibility is shown on the declared plane. Source probability and position uncertainty are uncalibrated.','muted'),
       ...(mapLabel?[mapLabel]:[]),label,summary,plot,inspect,contributors,
@@ -1603,7 +1609,8 @@ function candidateEventContributionTable(rows,current){
   for(const text of ['Original trigger','Measured energy · keV','Interaction method','Projected units','Unresolved units','']){const cell=node('th',text);cell.scope='col';labels.append(cell);}
   head.append(labels);table.append(head,body);
   for(const event of rows){
-    const row=node('tr'),method={saved_waveform_fit:'Saved waveform fit',native_refined:'Native refinement',blind_adc:'Measured ADC fit',unavailable:'Unavailable'}[event.reconstruction_method]||event.reconstruction_method.replaceAll('_',' ');
+    const row=node('tr'),method=({saved_waveform_fit:'Saved waveform fit',native_refined:'Native refinement',blind_adc:'Measured ADC fit',unavailable:'Unavailable'}[event.reconstruction_method]||event.reconstruction_method.replaceAll('_',' '))+
+      (event.fit_status&&event.fit_status!=='fitted'?' · '+event.fit_status.replaceAll('_',' '):'');
     for(const value of [event.original_trigger_id,event.energy_keV,method,event.projected_mass,event.unresolved_mass])row.append(node('td',interactionValue(value)));
     const cell=node('td'),open=node('button','Open trigger '+event.original_trigger_id+' waveforms');
     open.onclick=()=>current()?openCandidateWaveforms(event):undefined;cell.append(open);row.append(cell);body.append(row);
@@ -1957,6 +1964,7 @@ $('gegi-candidate-estimate').onclick=estimateCandidateStorage;
 $('gegi-candidate-analyze').onclick=()=>analyzeCandidateRun();
 $('gegi-candidate-analyze-selected').onclick=()=>analyzeCandidateRun(true);
 $('gegi-candidate-selected-ids').oninput=selectedCandidateStatus;
+$('gegi-candidate-selected-source').onchange=selectedCandidateStatus;
 $('gegi-candidate-open-map').onclick=openCandidatePlane;
 $('gegi-candidate-calibration').onchange=candidateControls;
 $('gegi-candidate-map').onchange=()=>{++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();if($('gegi-candidate-selected-ids').value.trim())selectedCandidateStatus();else candidateControls();};

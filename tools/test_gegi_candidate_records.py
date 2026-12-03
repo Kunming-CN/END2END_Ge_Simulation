@@ -107,6 +107,43 @@ class SelectedRecordTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'different acquisition'):
                 self.selected([9], {9: result})
 
+    def sealed_selected(self,ids,fits):
+        report=fixtures.A.W.read(self.fixture.report)
+        return R.selected_map(None,self.archive,ids,fits,source_report=report,
+            source_input_sha256=self.saved['input_sha256'],z_mm=40.,extent_mm=40.,step_mm=4.)
+
+    def test_sealed_only_map_adds_real_events_without_a_source_map_and_keeps_unknown(self):
+        fits={9:self.interaction(9),12:self.interaction(12,unknown=True),20:self.interaction(20)}
+        result=self.sealed_selected([20,12,9],fits)
+        self.assertEqual(result['candidate_analysis']['source_mode'],'sealed_interactions_only')
+        self.assertEqual(result['candidate_analysis']['selected_original_trigger_ids'],[9,12,20])
+        self.assertEqual(result['candidate_analysis']['source_census'],self.saved['candidate_analysis']['source_census'])
+        self.assertEqual(result['candidate_analysis']['storage_counts'],self.saved['candidate_analysis']['storage_counts'])
+        self.assertEqual(result['candidate_analysis']['source_two_strip_candidates'],2)
+        self.assertEqual(result['selection']['qualified_triggers'],5)
+        self.assertEqual(result['selection']['source_population']['two_strip_triggers'],2)
+        self.assertEqual((result['layers']['all']['triggers'],result['layers']['all']['projected_mass'],
+                          result['layers']['all']['unresolved_mass']),(3,2.,1.))
+        separate=[self.sealed_selected([tid],{tid:fits[tid]}) for tid in (9,12,20)]
+        np.testing.assert_allclose(result['layers']['all']['mass'],
+                                   sum(np.asarray(row['layers']['all']['mass']) for row in separate),atol=1e-15)
+        for row in (result['triggers'][0],result['triggers'][2]):
+            self.assertTrue(all([order['order'] for order in pair['orders']]==[(0,1),(1,0)] for pair in row['pairings']))
+        self.assertEqual(result['triggers'][1]['unresolved_mass'],1.)
+        events,_=R.events_from_saved(result,self.archive,require_full_scope=False)
+        self.assertEqual([event.identity for event in events],[(9,0),(12,0),(20,0)])
+        R.peak_cell_contributors(result,self.archive,'all')
+
+    def test_sealed_only_requires_every_id_and_exact_acquisition_adc_and_center(self):
+        with self.assertRaisesRegex(ValueError,'original IDs: 12'):
+            self.sealed_selected([9,12],{9:self.interaction(9)})
+        for section,key in [('input_sha256','acquisition'),('input_sha256','candidate_archive'),
+                            ('input_sha256','center_calibration'),('observation','archive_adc_sha256'),
+                            ('observation','archive_record_sha256'),('observation','original_trigger_id')]:
+            bad=self.interaction();bad[section][key]='wrong'
+            with self.subTest(section=section,key=key),self.assertRaisesRegex(ValueError,'different acquisition'):
+                self.sealed_selected([9],{9:bad})
+
 
 if __name__ == '__main__':
     unittest.main()

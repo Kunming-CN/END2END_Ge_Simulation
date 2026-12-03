@@ -160,6 +160,34 @@ class ReconstructionTests(unittest.TestCase):
         self.assertEqual(updated['input_sha256'], recipe['input_sha256'])
         self.assertEqual((old_request.read_bytes(), old_request.stat().st_mtime_ns), original)
 
+    def test_reader_reopens_old_producer_seal_with_exact_four_inputs_and_keeps_unknown(self):
+        recipe,output_ref=self.control._reconstruction_request(**self.request_data)
+        output=self.root/output_ref;W.write(output/'request.json',recipe)
+        with patch.object(W,'ROOT',self.root):R.prepare(output)
+        originals={path:(path.read_bytes(),path.stat().st_mtime_ns) for path in output.iterdir()}
+        (self.root/'tools/gegi_native_local_fit.py').write_text('# new adapter; old sealed result remains valid\n')
+        updated,new_ref=self.control._reconstruction_request(**self.request_data)
+        self.assertNotEqual(new_ref,output_ref)
+        status,opened=self.request('reconstruction?'+urlencode(self.request_data))
+        self.assertEqual((status,opened['status'],opened['output']),(200,'completed',output_ref))
+        self.assertTrue(opened['reused_saved_result'])
+        self.assertEqual(opened['saved_source_sha256'],recipe['source_sha256'])
+        self.assertNotEqual(opened['saved_source_sha256'],updated['source_sha256'])
+        self.assertEqual(opened['result']['status'],'not_retained_rejected_rise')
+        self.assertEqual(opened['result']['position_interface']['cases'][0]['conditional_unknown_mass'],1.)
+        self.assertEqual(J.WorkflowController(self.root).gegi_candidates().reconstruction(**self.request_data)['result'],opened['result'])
+        self.assertFalse((self.root/new_ref).exists())
+        self.assertEqual(originals,{path:(path.read_bytes(),path.stat().st_mtime_ns) for path in originals})
+
+    def test_reader_does_not_reuse_old_seal_when_any_scientific_input_changes(self):
+        recipe,output_ref=self.control._reconstruction_request(**self.request_data)
+        output=self.root/output_ref;W.write(output/'request.json',recipe)
+        with patch.object(W,'ROOT',self.root):R.prepare(output)
+        for key in ('acquisition','candidate_archive','center_calibration','direct_grid'):
+            updated=copy.deepcopy(recipe);updated['input_sha256'][key]='changed'
+            with self.subTest(key=key),patch.object(self.control,'_reconstruction_request',return_value=(updated,output_ref+'-new')):
+                self.assertEqual(self.control.reconstruction(**self.request_data)['status'],'not_started')
+
     def test_platform_stage_commands_reuse_existing_python_and_transport(self):
         output = '.local/gegi-candidate-reconstruction/imported/recipe'
         with patch.object(C.sys, 'platform', 'darwin'), patch.object(C.sys, 'executable', '/usr/bin/python3'):

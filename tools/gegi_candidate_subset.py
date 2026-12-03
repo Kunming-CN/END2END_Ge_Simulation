@@ -28,7 +28,7 @@ def read_interactions(root, bindings):
     result = {}
     for binding in bindings:
         path = W.safe_path(root, binding['ref'])
-        W.require(W.sha(path) == binding['sha256'], 'A selected saved interaction result changed. Reopen the source map.')
+        W.require(W.sha(path) == binding['sha256'], 'A selected saved interaction result changed. Reopen the saved results.')
         request = W.read(path.parent/'request.json')
         row = reconstruction.completed(path.parent, request)
         tid = binding['original_trigger_id']
@@ -45,22 +45,30 @@ def run(request_path, output):
     W.require(type(ids) is list and ids and ids == sorted(set(ids)) and all(type(tid) is int and tid > 0 for tid in ids),
               'Choose distinct positive original candidate IDs.')
     run = W.safe_path(W.ROOT, request['run_ref'])
-    source = W.safe_path(run, request['source_analysis_id'])
-    W.require(W.sha(source) == request['source_analysis_sha256'], 'The selected source map changed. Reopen it.')
+    W.require((request['source_analysis_id'] is None) == (request['source_analysis_sha256'] is None),
+              'Supply both saved source-map fields, or leave both empty to use sealed interactions.')
     report_path = run/'candidate-acquisition.json'; report = W.read(report_path)
     archive = run/storage.ARCHIVE_NAME
     W.require(W.sha(report_path) == request['report_sha256'] and
               W.sha(archive) == report['artifacts'][storage.ARCHIVE_NAME]['sha256'] and
               W.sha(W.safe_path(W.ROOT, request['calibration_ref'])) == request['calibration_sha256'],
               'The selected acquisition, archive or center calibration changed.')
-    with gzip.open(source, 'rt', encoding='utf-8') as stream:
-        saved = json.load(stream)
-    W.require(saved['input_sha256']['acquisition'] == request['report_sha256'] and
-              saved['input_sha256']['candidate_store'] == report['artifacts'][storage.ARCHIVE_NAME]['sha256'] and
-              saved['input_sha256']['calibration'] == request['calibration_sha256'],
-              'Reuse a source map bound to this acquisition and matching center calibration.')
+    saved = None
+    if request['source_analysis_id'] is not None:
+        source = W.safe_path(run, request['source_analysis_id'])
+        W.require(W.sha(source) == request['source_analysis_sha256'], 'The selected source map changed. Reopen it.')
+        with gzip.open(source, 'rt', encoding='utf-8') as stream:
+            saved = json.load(stream)
+        W.require(saved['input_sha256']['acquisition'] == request['report_sha256'] and
+                  saved['input_sha256']['candidate_store'] == report['artifacts'][storage.ARCHIVE_NAME]['sha256'] and
+                  saved['input_sha256']['calibration'] == request['calibration_sha256'],
+                  'Reuse a source map bound to this acquisition and matching center calibration.')
     interactions = read_interactions(W.ROOT, request['interaction_results'])
     result = records.selected_map(saved, archive, ids, interactions,
+                                  source_report=report, source_input_sha256={
+                                      'acquisition':request['report_sha256'],
+                                      'candidate_store':report['artifacts'][storage.ARCHIVE_NAME]['sha256'],
+                                      'calibration':request['calibration_sha256']},
                                   **{key: request[key] for key in SETTINGS})
     result['candidate_analysis']['subset_recipe'] = identity(request)
     result['candidate_analysis']['source_analysis_id'] = request['source_analysis_id']

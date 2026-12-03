@@ -1589,15 +1589,23 @@
                 </select>
               </label>
               <button id="gegi-candidate-open-map" disabled>Open saved map</button>
-              <details>
+              <details open>
                 <summary>Combine selected original candidates</summary>
-                <p class="muted">Choose a saved map above, then enter original trigger IDs from that map. The selected map reuses its saved fits and any compatible completed interaction refinements. Position and residual options above apply to analyzing all candidates.</p>
+                <p class="muted">Enter original trigger IDs from this acquisition to use their completed saved interaction results. For a missing result, use Reconstruct interactions below for that ID, then build the map again. Unknown saved results remain unresolved.</p>
+                <label for="gegi-candidate-selected-source">
+                  Fit source
+                  <select id="gegi-candidate-selected-source">
+                    <option value="interactions">Saved interaction results</option>
+                    <option value="map">Reuse selected saved map above</option>
+                  </select>
+                </label>
+                <p class="muted">To reuse map fits, choose an original acquisition map above and select map reuse. Plane settings above apply to both routes; position and residual options apply to analyzing all candidates.</p>
                 <label for="gegi-candidate-selected-ids">
                   Original trigger IDs · separated by spaces or commas
                   <input id="gegi-candidate-selected-ids" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter original trigger IDs">
                 </label>
                 <button id="gegi-candidate-analyze-selected" type="button" disabled>Build selected directional map</button>
-                <p id="gegi-candidate-selected-status" class="notice" role="status" aria-live="polite">Select a saved source map and original trigger IDs.</p>
+                <p id="gegi-candidate-selected-status" class="notice" role="status" aria-live="polite">Enter original trigger IDs to combine their saved interaction results.</p>
               </details>
               <div id="gegi-candidate-map-view"></div>
             </section>
