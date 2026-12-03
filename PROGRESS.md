@@ -8,6 +8,14 @@ That review is complete. The active delivery order is
 [tools/NEXT_DEVELOPMENT_PLAN.md](tools/NEXT_DEVELOPMENT_PLAN.md); the review is
 not a recurring task or another approval gate.
 
+Latest delivered milestone: PR56 connects corrected selected-direction maps
+directly to sealed M1 inputs, including original26/30/31 and retained unknown30.
+Source7bc1e9ffe443a8b4916c5fe4bb3ea24eb856f724 is merged at
+28e70ec6557d0e822b39a51b4c1d7db77d747b73. The shared student runtime
+`student-runtime-7bc1e9ffe443` is public and byte-verified. Reuse the completed
+HTTP/desktop evidence below. Next measure the delivered path's cold/warm costs
+from saved data; no scientific rerun or production launch is pending.
+
 **M1 is delivered through the normal Control route (PR39).** Its source and
 maintained guide are merged at b3a88e669898699a0dd5d33e38deef868720830e;
 the public student runtime is `student-runtime-6074170dedb0`.
@@ -498,24 +506,30 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-3e736b75b991` (December3),
-built from3e736b75b9911edea641a6acd35a3defa31676eb. It includes274 source files,
+The published student runtime is `student-runtime-7bc1e9ffe443` (December3),
+built from7bc1e9ffe443a8b4916c5fe4bb3ea24eb856f724. It includes274 source files,
 275 ZIP members and256 explicit dependency checks. Actual public ZIP bytes
-(1,525,592) match SHA-256
-1d8e6823e185290d2307492ebb9439f671070adcdc0d5ca03c00694bdfc4c238.
+(1,527,553) match SHA-256
+fcb3bc02a17aba23db0a3d6d33212198dbe4acb0933f6d1b34e8a7b18f5f5638.
 GitHub latest points to this software release. The separate
 `gegi-corrected-direct-m3-six-cells-v1` calibration is published; its211,098,153
 public bytes match SHA43f8fe51490007b704af16fd597a46dc8267be4a3e3143874cca5d239f18e70f.
 Both public assets and the software receipt were verified by HTTP streaming
 without browser downloads. The new software release/tag target is the exact
 source commit above; its969-byte receipt SHA is
-971ec33d144970e998614c1a873d18cb41f2018034521e65d5cda2dee8d470aa.
+dec2d75c2e49751ff14a9eb94d93aa43583b812683fee8eb42a27b43c6537842.
 Current software delivery is `.local/student-runtime-p1/delivery.json`;
 the unchanged calibration evidence remains in
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/delivery.json`.
-Pages files did not change; the existing M2 website verification remains valid.
-Pages deployment47010101306 passed; all1018 live checked files match build
-2caaa001166f802168e664518828afbb15e52c386a693e475248b4d880a8e19d.
+Pages deployment47173500680 passed. The updated guide was generated through
+tools/build_site.py;42 site tests and local validation passed. The final
+tools/check_site.py --url check confirms all1018 live checked files match build
+a07a96177345cff1c419370e71a1db52ee64167d2d70b22ca0c7ee9664876398.
+The full saved snapshot remains1914 files/538,404,357 bytes; only the guide and
+manifest changed. The compact current delivery receipt is
+`.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/delivery.json`.
+Idle Control PID24028 remains open on port1278 with the verified combined map;
+inspect its actual job state and process before any restart.
 The original two-cell direct lattice remains separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh
