@@ -1235,6 +1235,9 @@ $('gegi-dual-job').onchange=()=>{
 function sourceStudyStatus(text,error=false){$('gegi-study-status').textContent=text;$('gegi-study-status').className='notice '+(error?'error':'');}
 function sourceStudyControls(){
   const blocked=sourceStudyBusy||busy||active||trashBusy;
+  const pointRows=sourceStudyPointRows(),pointsFilled=pointRows.length>0&&pointRows.every(row=>Array.from(row.querySelectorAll('input')).every(input=>input.value.trim()));
+  $('gegi-study-add-source-point').disabled=sourceStudyBusy;
+  for(const row of pointRows){for(const input of row.querySelectorAll('input'))input.disabled=sourceStudyBusy;row.querySelector('button').disabled=sourceStudyBusy||pointRows.length===1;}
   $('gegi-study-name').disabled=sourceStudyBusy;
   $('gegi-study-refresh').disabled=sourceStudyBusy;
   $('gegi-study-register').disabled=sourceStudyBusy||!$('gegi-study-register-name').value.trim()||!$('gegi-study-manifest').value.trim();
@@ -1247,7 +1250,7 @@ function sourceStudyControls(){
   $('gegi-study-import-model').disabled=blocked||!$('gegi-study-model-bundle').value.trim();
   $('gegi-study-use-original-ids').disabled=sourceStudyBusy||!selectedSourceStudyPreparationAcquisition();
   $('gegi-study-prepare').disabled=blocked||!$('gegi-study-preparation-name').value.trim()||!selectedSourceStudyPreparationAcquisition()||!selectedSourceStudyProfile()||!selectedSourceStudyPreparationCalibration()||
-    !['gegi-study-preparation-ids','gegi-study-source-x','gegi-study-source-y','gegi-study-source-z','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'].every(id=>$(id).value.trim());
+    !pointsFilled||!['gegi-study-preparation-ids','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'].every(id=>$(id).value.trim());
   $('gegi-study-start').disabled=blocked||sourceStudy?.status!=='ready';
   $('gegi-study-stop').disabled=sourceStudyBusy||sourceStudy?.status!=='running';
   $('gegi-study-resume').disabled=blocked||!['stopped','interrupted','failed'].includes(sourceStudy?.status);
@@ -1293,6 +1296,29 @@ function sourceStudyPreparationIds(){
   const ids=text.split(/[\s,]+/).map(value=>exactInteger(value,'Original trigger ID'));
   if(new Set(ids).size!==ids.length)throw Error('Enter each original trigger ID once.');
   return ids.sort((a,b)=>a-b);
+}
+function sourceStudyPointRows(){return Array.from($('gegi-study-source-points').children);}
+function addSourceStudyPoint(){
+  const row=node('div',undefined,'horizontal');
+  for(const [key,title]of [['id','Source ID'],['x','Source x · mm'],['y','Source y · mm'],['z','Source z · mm']]){
+    const label=node('label',title),input=node('input');input.type=key==='id'?'text':'number';input.autocomplete='off';input.dataset.sourceCoordinate=key;
+    if(key!=='id')input.step='any';input.oninput=sourceStudyControls;label.append(input);row.append(label);
+  }
+  const remove=node('button','Remove position');remove.type='button';
+  remove.onclick=()=>{if(sourceStudyPointRows().length>1){row.remove();sourceStudyControls();}};
+  row.append(remove);$('gegi-study-source-points').append(row);sourceStudyControls();
+}
+function sourceStudySourcePoints(){
+  const points=sourceStudyPointRows().map(row=>{
+    const id=row.querySelector('[data-source-coordinate="id"]').value.trim();if(!id)throw Error('Give every source position an ID.');
+    const source_mm=['x','y','z'].map(axis=>{
+      const text=row.querySelector('[data-source-coordinate="'+axis+'"]').value.trim();
+      if(!text||!Number.isFinite(Number(text)))throw Error('Enter all three coordinates for source position '+id+' explicitly in mm.');return Number(text);
+    });return {id,source_mm};
+  });
+  if(!points.length)throw Error('Keep at least one source position.');
+  if(new Set(points.map(point=>point.id)).size!==points.length)throw Error('Give each source position a unique ID.');
+  return points;
 }
 function showSourceStudyPreparation(preparation){
   sourceStudyPreparation=preparation;
@@ -1350,13 +1376,11 @@ function sourceStudyPreparationRequest(){
   const acquisition=selectedSourceStudyPreparationAcquisition(),profile=selectedSourceStudyProfile(),calibration=selectedSourceStudyPreparationCalibration();
   if(!acquisition||!profile||!calibration)throw Error('Choose a completed acquisition, source model profile and matching interaction calibration.');
   const ids=sourceStudyPreparationIds();if(!ids.length)throw Error('Enter original trigger IDs.');
-  const source_mm=['x','y','z'].map(axis=>{
-    const text=$('gegi-study-source-'+axis).value.trim();if(!text||!Number.isFinite(Number(text)))throw Error('Enter all three source coordinates explicitly in mm.');return Number(text);
-  });
+  const source_points=sourceStudySourcePoints();
   const seedText=$('gegi-study-seed-base').value.trim(),seed_base=Number(seedText);
   if(!/^\d+$/.test(seedText)||!Number.isSafeInteger(seed_base))throw Error('Enter a nonnegative seed base that can be represented exactly.');
   return {name:$('gegi-study-preparation-name').value.trim(),acquisition_name:acquisition.name,report_sha256:acquisition.report_sha256,
-    calibration_id:calibration.id,model_profile_id:profile.id,original_trigger_ids:ids,source_mm,
+    calibration_id:calibration.id,model_profile_id:profile.id,original_trigger_ids:ids,source_points,
     samples_per_stratum:exactInteger($('gegi-study-samples-per-stratum').value.trim(),'Samples per stratum'),seed_base,
     noise_draws:exactInteger($('gegi-study-noise-draws').value.trim(),'Noise draws')};
 }
@@ -1368,6 +1392,7 @@ async function prepareSourceStudy(){
     ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();
     await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
     $('gegi-study-preparation-status').textContent='Saved preparation plan '+state.name+' · '+state.status.replaceAll('_',' ')+'. No calculation was started.';
+    $('gegi-study-preparation-summary').append(sourceStudySection('Saved source positions',{source_points:state.config.source_points}));
   }catch(error){$('gegi-study-preparation-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
@@ -1485,8 +1510,9 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
-      sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids}),
+      sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...(reply.source_comparison?[sourceStudySection('Source hypotheses comparison',reply.source_comparison)]:[]),
       sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
     if(reply.artifacts.length){
       const saved=node('section');saved.append(node('h4','Saved evidence files'));
@@ -2229,7 +2255,9 @@ $('gegi-study-preparation-acquisition').onchange=()=>{$('gegi-study-preparation-
 $('gegi-study-model-profile').onchange=$('gegi-study-preparation-calibration').onchange=showSourceStudyPreparationSelection;
 $('gegi-study-preparation-ids').oninput=showSourceStudyPreparationSelection;
 $('gegi-study-use-original-ids').onclick=()=>{const acquisition=selectedSourceStudyPreparationAcquisition();if(acquisition){$('gegi-study-preparation-ids').value=acquisition.original_trigger_ids.join(', ');showSourceStudyPreparationSelection();}};
-for(const id of ['gegi-study-preparation-name','gegi-study-source-x','gegi-study-source-y','gegi-study-source-z','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'])$(id).oninput=sourceStudyControls;
+for(const id of ['gegi-study-preparation-name','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'])$(id).oninput=sourceStudyControls;
+$('gegi-study-add-source-point').onclick=addSourceStudyPoint;
+addSourceStudyPoint();
 $('gegi-study-prepare').onclick=prepareSourceStudy;
 $('gegi-study-model-bundle').oninput=sourceStudyControls;
 $('gegi-study-import-model').onclick=importSourceStudyModel;

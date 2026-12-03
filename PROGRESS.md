@@ -25,6 +25,31 @@ lease, platform environment and scientific implementations. Independent interact
 evidence and Co-60 / joint Cs-137–Co-60 support limits are visible in the same view.
 Task completion remains separate from scientific status.
 
+The preparation form now accepts multiple explicitly labeled source hypotheses in
+one study. Each point retains its own coordinates and the existing original-ID,
+stage and seed allocation. A final comparison stage reads saved conditional
+diagnostics; absent diagnostics remain missing without triggering scientific work.
+The result view retains every selected original ID alongside the common modeled
+subset and per-source diagnostic values. Unknowns and insufficient numerical
+precision remain unresolved, without a fabricated source ranking or distance.
+
+`corrected-source-hypotheses` is now saved and ready: original26/30/31,
+source0[-120,0,0]mm and source6[-240,0,0]mm,43 stages including the final comparison.
+It uses the imported portable physical profile and the existing explicit center
+calibration. Counts16/noise16/seed52026120300 are metadata only; do not start it
+automatically. The generic comparison was actually derived from the four existing
+conditional diagnostics at
+`.local/gegi-source-studies/corrected-source-config/hypothesis-comparison.json`.
+Its common modeled subset is26/31; partial unknown contributions and original30
+remain retained. The existing registered result reopened through the new comparison
+interface with its original MCSE1.9022267564249373 and numerically_unresolved status.
+No native/noise/score was rerun. No routine test suite or browser acceptance was run.
+The guide-only build is e115bb0abf8df6b77fe85642ebb178b8bcb7b7e081ea94d9071ea28ac8938bae.
+The source is `94648fe5358f` in PR62; shared runtime
+`student-runtime-94648fe5358f` is published (1844148 bytes, SHA256
+`562098913369dbb3841ac68414f2ca2dc0f11784269f474b335be240a847c86c`).
+No public-download recheck was performed. Control was restarted as PID28868.
+
 The portable corrected Co-60 physical-input bank is now built and installed:
 `co60-3a23c7dda0a43f4f3475`, 369285 bytes, archive SHA256
 `f2089a82c4b31374852f0307ba6cd0f9419851f6ddec7e7184b5780297632e01`.

@@ -134,7 +134,8 @@ def plan(root, candidate_controller, request):
               and len(ids) == len(set(ids)), 'Declare distinct original candidate IDs, including any unknowns to retain.')
     ids = sorted(ids)
     points = copy.deepcopy(request['source_points'])
-    W.require(type(points) is list and points and len({str(row['id']) for row in points}) == len(points)
+    W.require(type(points) is list and points and all(type(row['id']) is str and row['id'].strip() for row in points)
+              and len({row['id'] for row in points}) == len(points)
               and all(type(row['source_mm']) is list and len(row['source_mm']) == 3
                       and all(type(x) in (int, float) and math.isfinite(x) for x in row['source_mm']) for row in points),
               'Declare distinct source point IDs and finite source coordinates in mm.')
@@ -218,7 +219,8 @@ def plan(root, candidate_controller, request):
                 experiments[lane] = dict(ref=ref, sha256=sha256(W.encoded(experiment)).hexdigest())
             guided, kn = pair + '/guided', pair + '/kn'
             guided_full, kn_full, selection = pair + '/guided-full', pair + '/kn-full', pair + '/selection'
-            case.update(guided_prefix_ref=guided, kn_prefix_ref=kn, numerator_ref=guided_full, selection_ref=selection)
+            case.update(guided_prefix_ref=guided, kn_prefix_ref=kn, numerator_ref=guided_full, selection_ref=selection,
+                        diagnostic_ref=pair + '/diagnostic.json')
             inputs = dict(acquisition=report_binding, candidate_archive=archive,
                           physical_input_profile=manifest['physical_input_profile'], sealed_m1=results[tid])
             for lane, prefix, full in (('guided', guided, guided_full), ('kn', kn, kn_full)):
@@ -235,4 +237,12 @@ def plan(root, candidate_controller, request):
                   archive_ref=archive['ref'], draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch, inputs=inputs)
             stage(key + '-normalization', 'normalization', pair + '/diagnostic.json',
                   numerator_refs=[guided_full], selection_refs=[selection], inputs=inputs)
+    comparison_cases=[{key:copy.deepcopy(row[key]) for key in
+        ('original_trigger_id','source_id','status','diagnostic_ref','unsupported_reason') if key in row}
+        for row in manifest['candidate_sources']]
+    comparison_fields=dict(candidate_sources=comparison_cases,
+        inputs=dict(acquisition=report_binding,candidate_archive=archive,physical_input_profile=manifest['physical_input_profile']))
+    if all(row['status']=='unsupported' for row in comparison_cases):
+        comparison_fields.update(status='unsupported',unsupported_reason='No selected original candidate has a supported diagnostic source model.')
+    stage('source-comparison','comparison',base + '/comparison.json',**comparison_fields)
     return dict(manifest_ref=base + '/study.json', manifest=manifest, documents=documents)

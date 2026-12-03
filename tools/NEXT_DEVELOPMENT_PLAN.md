@@ -98,11 +98,14 @@ Control now creates study configurations from a completed acquisition and matchi
 prepared input, preserving its complete original-ID group, source points and model.
 It saves references and uses the existing source-study job and result interface.
 The new preparation form also binds explicit current sealed M1 inputs, a physical
-model profile, source coordinates and numerical settings to the existing latent,
+model profile, multiple explicitly labeled source hypotheses and numerical settings to the existing latent,
 native and full-context stages. Saving is metadata only; Run starts missing stages.
 The separate portable physical-input bank can now be imported through Control;
 its registered profile supplies the preparation form without development-machine
 paths. Software, physical model inputs and interaction calibration stay separate.
+The same result path compares saved conditional diagnostics for declared source
+hypotheses while retaining the full selected-ID group, missing/unknown cases and
+unresolved numerical status; it does not execute a new scientific campaign.
 
 Expose the existing common-model/source-inference operations through the current
 configuration, job and saved-result path. Let the user choose a supported

@@ -40,6 +40,7 @@
     "source_study_runtime": [
       "tools/gegi_study_control.py",
       "tools/gegi_study_artifacts.py",
+      "tools/gegi_source_comparison.py",
       "tools/gegi_adc_measurement_kernel.py",
       "tools/gegi_adc_selection_response.py",
       "tools/gegi_affine_energy_proposal.py",

@@ -1349,12 +1349,10 @@
               <button id="gegi-study-use-original-ids" type="button" disabled>Use all listed original IDs</button>
               <div id="gegi-study-preparation-candidates"></div>
             </details>
-            <div class="horizontal">
-              <label for="gegi-study-source-x">Source x · mm<input id="gegi-study-source-x" type="number" step="any"></label>
-              <label for="gegi-study-source-y">Source y · mm<input id="gegi-study-source-y" type="number" step="any"></label>
-              <label for="gegi-study-source-z">Source z · mm<input id="gegi-study-source-z" type="number" step="any"></label>
-            </div>
-            <p class="muted">Enter your source hypothesis explicitly in detector coordinates. Source coordinates are not filled from saved studies or truth.</p>
+            <h4>User-declared source positions</h4>
+            <div id="gegi-study-source-points"></div>
+            <button id="gegi-study-add-source-point" type="button">Add source hypothesis</button>
+            <p class="muted">Give each position a unique ID and enter x, y, z explicitly in detector coordinates, in mm. Keep at least one position. Coordinates are not filled from saved studies or truth.</p>
             <div class="horizontal">
               <label for="gegi-study-samples-per-stratum">Samples per stratum<input id="gegi-study-samples-per-stratum" type="text" inputmode="numeric" value="16" autocomplete="off"></label>
               <label for="gegi-study-seed-base">Seed base<input id="gegi-study-seed-base" type="text" inputmode="numeric" autocomplete="off"></label>

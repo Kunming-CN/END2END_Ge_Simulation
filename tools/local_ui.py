@@ -669,7 +669,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().configure(**data))
             if self.path == '/api/workflow/gegi-studies/prepare':
                 fields={'name','acquisition_name','report_sha256','calibration_id','model_profile_id',
-                        'original_trigger_ids','source_mm','samples_per_stratum','seed_base','noise_draws'}
+                        'original_trigger_ids','source_points','samples_per_stratum','seed_base','noise_draws'}
                 if type(data) is not dict or set(data)!=fields or self.server.workflow_controller is None:
                     raise ValueError('Choose the acquisition, matching calibration, original IDs, source model/point and declared sampling settings')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().prepare(**data))
