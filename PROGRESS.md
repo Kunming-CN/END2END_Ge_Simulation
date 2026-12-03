@@ -43,6 +43,11 @@ The explicit physical profile is
 physical inputs and proposal settings, no old source, candidate or numerical shape.
 No routine tests, browser acceptance or platform installation were run. The guide
 was generated with build409131689c900f527e9fdd6792ca83fcd1102db968ff83988e2dddcdf842b00b.
+Preparation source `8f3fa50df8ba` is delivered in PR60. The shared software release
+`student-runtime-8f3fa50df8ba` is published as GitHub latest; its current receipt
+and delivery record remain in `.local/student-runtime-p1/`. No public-download
+recheck was performed. Physical model inputs still need separate portable
+distribution for students; they are not in the software ZIP or a new calculation.
 
 The form's backend saved the actual `corrected-source-config` study at
 `.local/gegi-source-studies/corrected-source-config/study.json`, using the existing
@@ -52,9 +57,8 @@ evidence. No scientific stage was started, and no test suite or browser acceptan
 was run for this configuration change. The guide-only build is
 0884a852724bf70031e1f93d41d029fd63cc20945345202507f83c6cd0901bc1.
 Configuration source `ed10d7788a84` is delivered in PR59, with the shared
-`student-runtime-ed10d7788a84` software release published as GitHub latest.
-The current package receipt and delivery record remain in
-`.local/student-runtime-p1/`; no public-download recheck was performed.
+`student-runtime-ed10d7788a84` preceding software release. No public-download
+recheck was performed.
 
 `corrected-source-study` is registered from
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/control-study.json`.
