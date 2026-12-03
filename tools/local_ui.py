@@ -335,6 +335,10 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Choose the source-study configuration inventory route')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().configuration_options())
+            if parts.path == '/api/workflow/gegi-studies/preparation-options':
+                if parts.query or parts.fragment or self.server.workflow_controller is None:
+                    raise ValueError('Choose the source-study preparation inventory route')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().preparation_options())
             if parts.path in ('/api/workflow/gegi-studies/state','/api/workflow/gegi-studies/results'):
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
                 if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
@@ -659,6 +663,12 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','acquisition_name','report_sha256','prepared_id'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a study name, completed acquisition and its prepared source configuration')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().configure(**data))
+            if self.path == '/api/workflow/gegi-studies/prepare':
+                fields={'name','acquisition_name','report_sha256','calibration_id','model_profile_id',
+                        'original_trigger_ids','source_mm','samples_per_stratum','seed_base','noise_draws'}
+                if type(data) is not dict or set(data)!=fields or self.server.workflow_controller is None:
+                    raise ValueError('Choose the acquisition, matching calibration, original IDs, source model/point and declared sampling settings')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().prepare(**data))
             if self.path in ('/api/workflow/gegi-studies/start','/api/workflow/gegi-studies/stop','/api/workflow/gegi-studies/resume'):
                 if type(data) is not dict or set(data)!={'name'} or type(data['name']) is not str or self.server.workflow_controller is None:
                     raise ValueError('Choose one registered source study')

@@ -1,0 +1,238 @@
+"""Plan a source study from current sealed candidate fits; never draw histories."""
+from __future__ import annotations
+
+import copy
+from contextlib import closing
+from hashlib import sha256
+import math
+from pathlib import Path
+import re
+import sqlite3
+
+import scenario_workflow as W
+
+PROFILE_KIND = 'gegi_source_model_input_profile_v1'
+PROFILE_ROOT = '.local/gegi-saved-inputs/source-models'
+OUTPUTS = '.local/gegi-source-studies'
+EXPERIMENT_KIND = 'gegi_candidate_latent_integral_experiment_v1'
+PHYSICAL_FIELDS = ('physical_inputs', 'incident_lines_keV', 'line_masses', 'branches',
+                   'first_interaction_onset_prior', 'azimuth_samples')
+PROPOSAL_FIELDS = ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config')
+
+
+def _binding(root, path):
+    return dict(ref=path.relative_to(root).as_posix(), sha256=W.sha(path))
+
+
+def profiles(root):
+    root = Path(root)
+    directory = W.safe_path(root, PROFILE_ROOT)
+    if not directory.is_dir():
+        return []
+    rows = []
+    for entry in sorted(directory.glob('*.json')):
+        path = W.safe_path(root, entry.relative_to(root).as_posix())
+        value = W.read(path)
+        W.require(value.get('kind') == PROFILE_KIND, 'Choose a pure physical source-model profile: ' + path.name)
+        binding = _binding(root, path)
+        rows.append(dict(id=binding['sha256'], **binding, title=value.get('title', path.stem),
+            source_model=value['source_model'], scope=value.get('scope'),
+            incident_lines_keV=value['physical_model']['incident_lines_keV'],
+            status='available' if value['source_model'] == 'co60_single_photon' else 'unsupported',
+            defaults=dict(batch_size=32)))
+    return rows
+
+
+def _physical_profile(root, profile_id):
+    row = next((row for row in profiles(root) if row['id'] == profile_id), None)
+    W.require(row is not None, 'Choose an explicitly registered physical model profile.')
+    value = W.read(W.safe_path(root, row['ref']))
+    W.require(value['source_model'] == 'co60_single_photon', 'This preparation route supports the declared Co-60 single-photon model only.')
+    physical = {key: copy.deepcopy(value['physical_model'][key]) for key in PHYSICAL_FIELDS}
+    W.require(physical['incident_lines_keV'] == [1173.228, 1332.492]
+              and physical['branches'] == ['absorption', 'escape']
+              and physical['first_interaction_onset_prior'] == {'bounds_ns': [-40., 20.], 'density_per_ns': 1./60.}
+              and len(physical['line_masses']) == 2
+              and all(type(mass) in (int, float) and math.isfinite(mass) and mass > 0 for mass in physical['line_masses'])
+              and math.isclose(math.fsum(physical['line_masses']), 1., rel_tol=0., abs_tol=1e-14)
+              and type(physical['azimuth_samples']) is int and physical['azimuth_samples'] > 0,
+              'The profile must declare the existing complete line/branch physical target and onset prior.')
+    bindings = physical['physical_inputs']
+    for key in ('geometry', 'grid', 'kernel', 'normalization', 'passive_rates'):
+        item = bindings[key]
+        W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered physical input changed: ' + item['ref'])
+    for item in bindings['rate_tables']:
+        W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered rate table changed: ' + item['ref'])
+    proposal = {key: copy.deepcopy(value.get('proposal', {})[key]) for key in PROPOSAL_FIELDS if key in value.get('proposal', {})}
+    proposal.setdefault('df', 5)
+    proposal.setdefault('scale_multiplier', 1.)
+    proposal.setdefault('permutation_masses', [.5, .5])
+    continuous = value.get('proposal', {}).get('continuous_proposal_config')
+    if continuous is not None:
+        proposal['continuous_proposal_config'] = {key: copy.deepcopy(continuous[key])
+            for key in ('kind', 'base_mass_fraction')}
+    return row, physical, proposal
+
+
+def _native_case(root, binding):
+    """Locate the same sealed native result through its existing M1 provenance."""
+    result_path = W.safe_path(root, binding['ref'])
+    result = W.read(result_path)
+    fit = result['fit']
+    row = dict(original_trigger_id=binding['original_trigger_id'], fit_status=result['status'],
+               result=binding, initial_mode_count=fit.get('initial_mode_count'),
+               mode_outcomes=copy.deepcopy(fit.get('mode_outcomes', [])))
+    alternatives = fit.get('alternatives', [])
+    if (result['method'] != 'native_refined' or result['status'] != 'fitted' or len(alternatives) != 1
+            or len(alternatives[0].get('positions_mm', [])) != 2
+            or fit.get('missing_hypotheses') or fit.get('initial_fit_state', {}).get('missing_hypotheses')
+            or fit.get('unavailable_initial_mode_indices')):
+        return row, None, 'Current sealed M1 result is unknown, ambiguous, single-site or lacks complete two-site support.'
+    roots = [result_path.parent / 'native']
+    index = W.safe_path(root, '.local/gegi-saved-inputs/reconstruction-sources.json')
+    if index.is_file():
+        roots.extend(W.safe_path(root, item['native_root_ref']) for item in W.read(index)['sources'] if item.get('native_root_ref'))
+    expected = result.get('bindings', {}).get('native_complete_sha256')
+    for native in dict.fromkeys(roots):
+        complete_path = native / 'COMPLETE.json'
+        if not complete_path.is_file() or expected is None or W.sha(complete_path) != expected:
+            continue
+        complete, native_plan = W.read(complete_path), W.read(native / 'plan.json')
+        W.require(complete['plan_sha256'] == W.sha(native / 'plan.json')
+                  and complete['fits_sha256'] == result['bindings']['native_fit_sha256'],
+                  'The current sealed native fit metadata changed.')
+        identity = native_plan['native_response_identity']
+        if (identity.get('max_steps') != 1001 or identity.get('drift_dt_ns') != 1.
+                or identity.get('analytic_semiconductor_boundary') is not True
+                or identity.get('diffusion') is not False or identity.get('self_repulsion') is not False):
+            return row, None, 'This native response is not supported by the existing corrected 1000-ns collector.'
+        if (native_plan.get('candidate_source') is not True
+                or native_plan.get('original_trigger_id') != row['original_trigger_id']
+                or complete.get('fit_status') != 'fitted' or complete.get('unavailable_mode_count') != 0
+                or fit.get('mode_coverage_status') != 'all_initial_modes_evaluated'):
+            return row, None, 'The sealed native candidate does not retain complete supported initial-mode coverage.'
+        retained = [cluster for cluster in fit.get('mode_clusters', []) if cluster.get('retained') is True]
+        if len(retained) != 1:
+            return row, None, 'The sealed candidate has no unique retained mode representative.'
+        representative = retained[0]['representative_initial_mode_index']
+        cases = [case for case in native_plan['cases'] if case['initial_mode_index'] == representative]
+        if len(cases) != 1:
+            return row, None, 'The retained mode has no unique declared native case.'
+        measured = dict(complete=_binding(root, complete_path), case_id=cases[0]['case_id'])
+        row.update(native_fit=measured, native_response_identity=identity)
+        return row, measured, None
+    return row, None, 'The M1 result has no available matching sealed native preparation metadata.'
+
+
+def plan(root, candidate_controller, request):
+    """Return manifest/configuration documents only; the controller owns their write."""
+    root = Path(root)
+    name = request['name']
+    W.require(type(name) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', name), 'Choose a simple source-study name.')
+    ids = request['selected_original_trigger_ids']
+    W.require(type(ids) is list and ids and all(type(tid) is int and tid > 0 for tid in ids)
+              and len(ids) == len(set(ids)), 'Declare distinct original candidate IDs, including any unknowns to retain.')
+    ids = sorted(ids)
+    points = copy.deepcopy(request['source_points'])
+    W.require(type(points) is list and points and len({str(row['id']) for row in points}) == len(points)
+              and all(type(row['source_mm']) is list and len(row['source_mm']) == 3
+                      and all(type(x) in (int, float) and math.isfinite(x) for x in row['source_mm']) for row in points),
+              'Declare distinct source point IDs and finite source coordinates in mm.')
+    count, seed, draws, batch = (request[key] for key in ('samples_per_stratum', 'seed_base', 'draws_per_history', 'batch_size'))
+    W.require(all(type(value) is int and value > 0 for value in (count, draws, batch))
+              and type(seed) is int and 0 <= seed < 2**64, 'Declare positive sample/noise/batch counts and a uint64 seed base.')
+    profile, physical, proposal = _physical_profile(root, request['profile_id'])
+    run, report, report_sha = candidate_controller._report(request['candidate_name'], request['report_sha256'])
+    bank = next((row for row in candidate_controller._calibrations() if row['id'] == request['calibration_id']), None)
+    W.require(bank is not None, 'Choose the explicit center calibration used by the sealed M1 fits.')
+    center_sha = candidate_controller._reconstruction_sha(W.safe_path(root, bank['ref']))
+    results = {row['original_trigger_id']: row for row in candidate_controller._selected_interactions(report, report_sha, center_sha, ids)}
+    report_binding = dict(ref=(run / 'candidate-acquisition.json').relative_to(root).as_posix(), sha256=report_sha)
+    archive = dict(ref=(run / 'compton-candidates.sqlite').relative_to(root).as_posix(),
+                   sha256=report['artifacts']['compton-candidates.sqlite']['sha256'])
+    with closing(sqlite3.connect(W.safe_path(root, archive['ref']).as_uri() + '?mode=ro', uri=True)) as db:
+        actual_ids = {row[0] for row in db.execute('SELECT trigger_id FROM triggers')}
+    W.require(set(ids) <= actual_ids, 'Select original trigger IDs present in this acquisition.')
+    base = OUTPUTS + '/' + name
+    manifest = dict(kind='gegi_source_study_v1', title=request.get('title', name),
+        acquisition=dict(run_ref=run.relative_to(root).as_posix(), run_name=request['candidate_name'],
+                         report=report_binding, candidate_archive=archive, selected_original_trigger_ids=ids),
+        source_model='co60_single_photon', source_points=points, candidate_sources=[], stages=[], artifacts=[],
+        physical_input_profile={key: profile[key] for key in ('ref', 'sha256')},
+        calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
+        preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
+                         draws_per_history=draws, batch_size=batch, proposal_metric='Current sealed M1 metric; no old numerical shape or source location copied.'),
+        candidate_statuses=[], seed_allocation=[])
+    documents = []
+    strata = len(physical['incident_lines_keV']) * len(physical['branches'])
+    histories = strata * count
+    W.require(seed + len(ids) * len(points) * (3 * strata + histories) <= 2**64,
+              'The declared role and noise seed ranges exceed uint64.')
+
+    def stage(key, kind, output_ref, **fields):
+        manifest['stages'].append(dict(key=key, kind=kind, output_ref=output_ref, **fields))
+
+    for tid in ids:
+        if tid in results:
+            current, measured, reason = _native_case(root, results[tid])
+        else:
+            current, measured, reason = dict(original_trigger_id=tid, fit_status='unknown_no_matching_sealed_fit'), None, 'No completed M1 fit matches this acquisition, archive and explicit center calibration.'
+        current['source_study_status'] = 'prepared' if measured else 'unsupported'
+        if reason:
+            current['unsupported_reason'] = reason
+        manifest['candidate_statuses'].append(current)
+        for source_index, point in enumerate(points):
+            guided_seeds = list(range(seed, seed + strata))
+            kn_seeds = list(range(seed + strata, seed + 2 * strata))
+            energy_seeds = list(range(seed + 2 * strata, seed + 3 * strata))
+            noise_base = seed + 3 * strata
+            allocation = dict(original_trigger_id=tid, source_id=point['id'], guided_seeds=guided_seeds,
+                kn_seeds=kn_seeds, kn_energy_seeds=energy_seeds,
+                future_noise=dict(seed_base=noise_base, seed_count=histories, draws_per_history=draws))
+            manifest['seed_allocation'].append(allocation)
+            seed += 3 * strata + histories
+            pair = base + f'/candidate-{tid}/source-{source_index}'
+            key = f'candidate-{tid}-source-{source_index}'
+            case = dict(original_trigger_id=tid, source_id=point['id'], source_mm=point['source_mm'],
+                        status='prepared' if measured else 'unsupported')
+            manifest['candidate_sources'].append(case)
+            if measured is None:
+                case['unsupported_reason'] = reason
+                stage(key + '-unsupported', 'unsupported', pair + '/unsupported.json',
+                      status='unsupported', unsupported_reason=reason, original_trigger_id=tid, source_id=point['id'])
+                continue
+            experiments = {}
+            for lane, seeds in (('guided', guided_seeds), ('kn', kn_seeds)):
+                experiment = dict(kind=EXPERIMENT_KIND, **copy.deepcopy(physical), original_trigger_id=tid,
+                    measured_fit=copy.deepcopy(measured), source_mm=copy.deepcopy(point['source_mm']),
+                    source_choice='Explicit user-declared source point; no truth or saved source selection.',
+                    samples_per_stratum=count, seeds=seeds,
+                    physical_input_profile=copy.deepcopy(manifest['physical_input_profile']),
+                    scope='Declared single-photon conditional ADC target. All line/branch draws, both orders, zeros and unknowns retain their original denominators. Source accuracy and uncertainty remain unresolved.')
+                experiment['proposal'] = (copy.deepcopy(proposal) if lane == 'guided' else
+                    dict(kind='gegi_kn_box_history_proposal_v1', component_counts=[count], energy_seeds=energy_seeds))
+                if lane == 'kn':
+                    experiment['future_selection'] = dict(draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch)
+                ref = pair + '/' + lane + '-experiment.json'
+                documents.append(dict(ref=ref, document=experiment))
+                experiments[lane] = dict(ref=ref, sha256=sha256(W.encoded(experiment)).hexdigest())
+            guided, kn = pair + '/guided', pair + '/kn'
+            guided_full, kn_full, selection = pair + '/guided-full', pair + '/kn-full', pair + '/selection'
+            case.update(guided_prefix_ref=guided, kn_prefix_ref=kn, numerator_ref=guided_full, selection_ref=selection)
+            inputs = dict(acquisition=report_binding, candidate_archive=archive,
+                          physical_input_profile=manifest['physical_input_profile'], sealed_m1=results[tid])
+            for lane, prefix, full in (('guided', guided, guided_full), ('kn', kn, kn_full)):
+                fields = dict(proposal=lane, experiment_ref=experiments[lane]['ref'],
+                              inputs=dict(inputs, experiment=experiments[lane]))
+                if lane == 'kn':
+                    fields['reference_prefix_ref'] = guided
+                stage(key + '-' + lane + '-prepare', 'latent_prepare', prefix + '/plan.json', **fields)
+                stage(key + '-' + lane + '-native', 'native', prefix + '/native-complete.json', inputs=inputs)
+                stage(key + '-' + lane + '-full', 'full_prepare', full + '/prepared.json',
+                      prefix_ref=prefix, archive_ref=archive['ref'], original_trigger_id=tid, inputs=inputs)
+                stage(key + '-' + lane + '-numerator', 'numerator', full + '/score.json', inputs=inputs)
+            stage(key + '-selection', 'selection', selection + '/selection-mass.json', full_output_ref=kn_full,
+                  archive_ref=archive['ref'], draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch, inputs=inputs)
+            stage(key + '-normalization', 'normalization', pair + '/diagnostic.json',
+                  numerator_refs=[guided_full], selection_refs=[selection], inputs=inputs)
+    return dict(manifest_ref=base + '/study.json', manifest=manifest, documents=documents)

@@ -19,7 +19,8 @@ saved artifacts and no executable stages. Registration preserves the declared
 configuration. Numerator, selection and normalization stages reuse the existing
 full-context ADC implementations and completed outputs. Stop takes effect at a
 stage boundary, and Resume keeps the original recipe. This adapter consumes
-prepared physical histories; it does not launch transport or native drift.
+prepared physical histories and also dispatches explicitly configured history
+preparation and native-response stages. Saving a plan never starts those stages.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
 The supported Co-60 two-line single-photon study model is distinct from the
@@ -32,6 +33,17 @@ study manifest under `.local/gegi-source-studies/NAME/` and registers it through
 the same adapter. It preserves the prepared original-ID group (including unknown
 cases), source points, model and stage bindings. It references existing output
 files in place; it neither copies scientific data nor starts a calculation.
+
+`gegi_study_preparation.py` creates source-study metadata from an explicit physical
+model profile, the selected acquisition and center calibration, sealed M1 inputs,
+original trigger IDs, source coordinates and declared numerical settings. Profiles
+in `.local/gegi-saved-inputs/source-models/` contain shared physical inputs, line
+masses and proposal settings; they supply no old source position, candidate or
+fit-dependent numerical shape. The adapter uses existing latent preparation,
+Klein-Nishina selection proposals, native collection and full-context operations.
+Unknown candidates remain in the manifest. Native and full-context preparation
+use the existing host environment on Windows; SciPy stages use the existing
+transport environment. Stage-boundary stop and persisted outputs provide resume.
 
 The fresh mixed-source candidate route is owned by `gegi_candidate_control.py`;
 `gegi_streaming_acquisition.py` coordinates `transport/gegi_streaming_source.py`,
@@ -89,7 +101,8 @@ or calibration generation. All original alternatives, unavailable measurements
 and optimizer stopping states remain separate. `gegi_position_measure.py` contains
 the unchanged pure joint-position measure; the research
 `gegi_joint_position_measure.py` re-exports it and retains the source-branch
-adapter. Only the pure module belongs in the student dependency closure.
+adapter. The source-study runtime also includes the physical model adapters used
+by its declared preparation stages.
 
 Selected directional maps use Control's existing `/gegi-candidates/analyze`
 route with `selected_original_trigger_ids`. With both `source_analysis_id` and
