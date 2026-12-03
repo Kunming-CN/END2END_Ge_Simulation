@@ -1526,6 +1526,38 @@ function sourceStudySection(title,fields){
   }
   table.append(body);section.append(table);return section;
 }
+function sourceStudyComparison(comparison){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  const ids=value=>Array.isArray(value)?value.length?value.join(', '):'None':'Unavailable';
+  section.append(node('h4','Source hypotheses comparison'),
+    node('p','Status: '+sourceStudyText(comparison.status)+' · Full joint status: '+sourceStudyText(comparison.full_joint_status)+'.'),
+    node('p','Common modeled original IDs: '+ids(comparison.common_modeled_original_trigger_ids)+'.'),
+    node('p','MCSE means Monte Carlo standard error of the saved numerical estimate. Scores use the common modeled-ID subset; numerical stream independence does not establish physical-event independence or calibrated source probabilities.','muted'));
+  const sourceTable=node('table'),sourceHead=node('thead'),sourceLabels=node('tr'),sourceBody=node('tbody');
+  for(const text of ['Source ID','x, y, z · mm','Common modeled IDs','Log score','Log-score MCSE','IDs with unknown contributions','Missing IDs','Status']){const cell=node('th',text);cell.scope='col';sourceLabels.append(cell);}
+  sourceHead.append(sourceLabels);sourceTable.append(sourceHead,sourceBody);
+  for(const source of comparison.sources){
+    const row=node('tr');
+    for(const value of [source.source_id,Array.isArray(source.source_mm)?source.source_mm.join(', '):'Unavailable',ids(source.score_original_trigger_ids),
+      number(source.log_score),number(source.first_order_log_score_mcse),ids(source.unknown_original_trigger_ids),ids(source.missing_original_trigger_ids),sourceStudyText(source.status)])row.append(node('td',String(value)));
+    sourceBody.append(row);
+  }
+  section.append(sourceTable);
+  if(comparison.contrasts.length){
+    const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    for(const text of ['Left source','Right source','Log right − left','Contrast MCSE','Status']){const cell=node('th',text);cell.scope='col';labels.append(cell);}
+    head.append(labels);table.append(head,body);
+    for(const contrast of comparison.contrasts){
+      const row=node('tr');
+      for(const value of [contrast.left_source_id,contrast.right_source_id,number(contrast.log_right_minus_left),
+        number(contrast.first_order_log_contrast_mcse),sourceStudyText(contrast.status)])row.append(node('td',String(value)));
+      body.append(row);
+    }
+    section.append(table);
+  }
+  const details=node('details');details.append(node('summary','Comparison scope and saved error provenance'),sourceStudySection('Saved comparison metadata',comparison));
+  section.append(details);return section;
+}
 async function openSourceStudyResults(){
   if(!sourceStudy||sourceStudyBusy)return;
   const name=sourceStudy.name,generation=sourceStudyGeneration;sourceStudyBusy=true;sourceStudyControls();
@@ -1537,7 +1569,7 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
-      ...(reply.source_comparison?[sourceStudySection('Source hypotheses comparison',reply.source_comparison)]:[]),
+      ...(reply.source_comparison?[sourceStudyComparison(reply.source_comparison)]:[]),
       sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
     if(reply.artifacts.length){
       const saved=node('section');saved.append(node('h4','Saved evidence files'));
