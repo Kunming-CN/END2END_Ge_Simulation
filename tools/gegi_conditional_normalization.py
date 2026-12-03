@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -256,38 +257,96 @@ def ratio_diagnostic(numerator_summary, selection_summary):
         'scope': SCOPE}
 
 
-def analyze(numerator_outputs, selection_outputs):
+def _selection_from_diagnostic(path):
+    """Authenticate completed selection records without executing old producers."""
+    path=Path(path).resolve();raw=path.read_bytes()
+    binding={'ref':path.relative_to(W.ROOT).as_posix(),'sha256':sha256(raw).hexdigest()}
+    saved=json.loads(raw);common=saved['common_target'];lane=saved['lanes']['selection']
+    W.require(saved['kind']==KIND and saved['common_target_sha256']==W.digest(common) and lane['batches'],
+              'Reuse a completed finite-context diagnostic with its full selection lane and target.')
+    documents={};verified={}
+    def read(item):
+        ref=item['ref'];prior=verified.get(ref)
+        W.require(prior is None or prior==item['sha256'],'One reused selection record has conflicting hashes.')
+        if ref not in documents:
+            body=W.safe_path(W.ROOT,ref).read_bytes()
+            W.require(sha256(body).hexdigest()==item['sha256'],'A sealed selection record changed: '+ref)
+            documents[ref]=json.loads(body);verified[ref]=item['sha256']
+        return documents[ref]
+    streams=[];histories=0;plans=set()
+    observed=saved['observed_selection']
+    W.require(observed['observed_passes_actual_selector'] is True,'The sealed diagnostic must retain the actual observed fixed-anchor pass.')
+    for batch in lane['batches']:
+        bindings=batch['bindings'];records={role:read(item) for role,item in bindings.items()}
+        plan,prepared,score,experiment,selection_plan=(records[key] for key in ('plan','prepared','score','experiment','selection_plan'))
+        W.require(bindings['plan']['sha256'] not in plans and plan['experiment']==bindings['experiment'] and
+                  score['kind']==selection.KIND and score['bindings']=={'selection_plan_sha256':bindings['selection_plan']['sha256']} and
+                  score['selection_event']==selection_plan['selection_event']==observed['selection_event'] and
+                  selection_plan['original_trigger_id']==prepared['original_trigger_id']==common['original_trigger_id'],
+                  'Reuse distinct completed original selection batches and the same fixed-anchor event.')
+        plans.add(bindings['plan']['sha256'])
+        W.require(plan['original_trigger_id']==common['original_trigger_id'] and plan['source_mm']==common['source_mm'] and
+                  plan['physical_inputs']==common['physical_inputs'],
+                  'The reused selection records differ from their sealed original candidate or physical source target.')
+        W.require(batch['summary']==stability.compact_summary(score['summary']) and
+                  batch['physical_histories']==len(plan['histories'])==len(score['rows']) and
+                  all(row['history_id']==history['history_id'] and row['ordinal']==ordinal
+                      for ordinal,(row,history) in enumerate(zip(score['rows'],plan['histories'],strict=True))),
+                  'The sealed selection summary or original history census differs from its bound records.')
+        histories+=batch['physical_histories'];streams.extend(_streams(plan,experiment,score['rows']))
+    W.require(histories==lane['physical_histories'] and len(streams)==lane['declared_seed_streams'],
+              'Keep the original pooled selection denominator and declared stream count.')
+    return saved,binding,streams
+
+
+def analyze(numerator_outputs, selection_outputs, *, selection_diagnostic=None):
     numerators = [load_numerator(path) for path in numerator_outputs]
-    selections = [load_selection(path) for path in selection_outputs]
-    W.require(bool(numerators) and bool(selections), 'Supply saved numerator and selection estimators.')
+    W.require(selection_diagnostic is None or not selection_outputs,'Choose saved selection outputs or one sealed selection diagnostic, not both.')
+    selections = [] if selection_diagnostic is not None else [load_selection(path) for path in selection_outputs]
+    W.require(bool(numerators) and (bool(selections) or selection_diagnostic is not None), 'Supply saved numerator and selection estimators.')
     batches = numerators+selections; common = numerators[0]['common']
     W.require(all(batch['common'] == common for batch in batches),
               'Numerator and selection must share the exact physical, observed-code, conditioning and finite-window target.')
-    observed = selections[0]['observed_selection']
-    W.require(all(batch['observed_selection'] == observed for batch in selections), 'Selection batches must use the same actual fixed-anchor event.')
     seeds = [stream['seed'] for batch in batches for stream in batch['seed_streams']]
+    reuse=None
+    if selection_diagnostic is None:
+        observed = selections[0]['observed_selection']
+        W.require(all(batch['observed_selection'] == observed for batch in selections), 'Selection batches must use the same actual fixed-anchor event.')
+        selection_lane=None
+    else:
+        original,reuse,streams=_selection_from_diagnostic(selection_diagnostic)
+        W.require(original['common_target']==common,
+                  'The reused selection and new numerators must share the exact physical/ADC target and observed codes.')
+        observed=deepcopy(original['observed_selection']);selection_lane=deepcopy(original['lanes']['selection'])
+        seeds.extend(stream['seed'] for stream in streams)
     W.require(len(set(seeds)) == len(seeds), 'Independent numerator/selection MC requires distinct declared seeds across lanes and roles.')
-    lanes = {'numerator': pool_lane(numerators), 'selection': pool_lane(selections)}
+    lanes = {'numerator': pool_lane(numerators), 'selection': pool_lane(selections) if reuse is None else selection_lane}
     sources = {Path(__file__).resolve().relative_to(W.ROOT).as_posix(): W.sha(__file__)}
     for batch in batches:
         sources.update(batch.get('source_sha256', {}))
     for module in (finite_integral, finite_selection, stability, full, selection):
         path = Path(module.__file__).resolve(); sources[path.relative_to(W.ROOT).as_posix()] = W.sha(path)
-    return {'kind': KIND, 'common_target': common, 'common_target_sha256': W.digest(common),
+    result={'kind': KIND, 'common_target': common, 'common_target_sha256': W.digest(common),
         'lanes': lanes, 'observed_selection': observed,
         'conditional_diagnostic': ratio_diagnostic(lanes['numerator']['summary'], lanes['selection']['summary']),
         'independence': {'declared_seed_streams_checked': len(seeds), 'status': 'all_seeds_unique_across_lanes_batches_and_roles',
             'scope': 'Conditional MC sampling independence; not independent physical-model calibration or experimental events.'},
         'source_sha256': sources, 'native_started': False, 'noise_drawn': False, 'likelihood_recomputed': False, 'scope': SCOPE}
+    if reuse is not None:
+        result['selection_diagnostic_binding']=reuse
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--numerator', type=Path, action='append', required=True)
-    parser.add_argument('--selection', type=Path, action='append', required=True); parser.add_argument('--output', type=Path, required=True)
+    lane=parser.add_mutually_exclusive_group(required=True)
+    lane.add_argument('--selection', type=Path, action='append')
+    lane.add_argument('--selection-diagnostic',type=Path)
+    parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(); output = args.output.resolve()
     W.require(output.is_relative_to(W.ROOT/'.local'), 'Keep the diagnostic project-local.')
-    result = analyze(args.numerator, args.selection)
+    result = analyze(args.numerator, args.selection or [],selection_diagnostic=args.selection_diagnostic)
     if output.exists():
         W.require(W.read(output) == result, 'Existing normalization diagnostic changed its saved inputs or contracts.')
     else:
