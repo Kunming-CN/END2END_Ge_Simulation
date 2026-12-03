@@ -42,9 +42,21 @@ SCOPE = ('Saved finite-context conditional-code diagnostic under the common decl
          'calibration or evidence of convergence. Unknown contributions remain explicit.')
 
 
+def observation_signature(observation):
+    """Compare only authenticated M1 adapter copies by their complete bytes."""
+    signature = deepcopy(observation)
+    binding = signature.get('bindings', {}).get('plan')
+    if binding is not None:
+        document = W.read(bridge.selection._bound(binding))
+        if document.get('kind') == 'gegi_candidate_latent_observation_binding_v1':
+            signature['bindings']['plan'] = {'kind': document['kind'], 'sha256': binding['sha256']}
+    return signature
+
+
 def lane_signature(plan, experiment):
-    """Keep the frozen complete proposal; remove only declared energy RNG seeds."""
+    """Keep the complete proposal/observation content; remove energy RNG seeds."""
     signature = deepcopy(stability.target_signature(plan, experiment))
+    signature['observation'] = observation_signature(plan['observation'])
     signature['proposal_configuration'].pop('energy_seeds', None)
     return signature
 
@@ -63,9 +75,10 @@ def common_signature(plan, experiment, prepared, codes, times, conditional_contr
     fit_identity = {name: plan['fit'][name] for name in
                     ('kind', 'original_trigger_id', 'bindings', 'source_adc_identity', 'position_frame')}
     return {**{name: plan[name] for name in ('source_mm', 'original_trigger_id', 'physical_inputs', 'physical_context',
-        'native_response_identity', 'native_channels', 'sample_time_from_trigger_ns', 'observation', 'onset_support_ns')},
+        'native_response_identity', 'native_channels', 'sample_time_from_trigger_ns', 'onset_support_ns')},
         **{name: experiment[name] for name in ('incident_lines_keV', 'line_masses', 'branches', 'azimuth_samples',
                                               'first_interaction_onset_prior')},
+        'observation': observation_signature(plan['observation']),
         'fit_observation_identity': fit_identity, 'measurement_contract': prepared['measurement_contract'],
         'conditional_state_measure': conditional_contract,
         'full_sample_time_from_trigger_ns': times.tolist(),
@@ -117,6 +130,10 @@ def _batch(full_output, prepared, prefix, plan, result, bindings, *, rows_with_n
     for row in result['rows']:
         if row['response'] is not None and row['response'].get('kind') == 'gegi_conditional_two_pole_adc_context_v1':
             W.require(row['response']['conditioning'] == context.contract, 'Saved likelihood changed its all-pre state measure.')
+    bindings = dict(bindings)
+    observation_plan = plan['observation'].get('bindings', {}).get('plan')
+    if observation_plan is not None:
+        bindings['observation_plan'] = deepcopy(observation_plan)
     return {'plan': plan, 'score': result, 'signature': lane_signature(plan, experiment),
         'common': common_signature(plan, experiment, prepared, codes, times, context.contract), 'bindings': bindings,
         'source_sha256': {**plan['source_sha256'], **prepared['source_sha256']},

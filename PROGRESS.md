@@ -21,7 +21,9 @@ PR42 connected explicit M1 candidate inputs to the research preparer and identif
 the geometry/energy proposal correction from saved data. The atom-aware continuous
 proposal is now implemented and deterministically checked as described below;
 its first independent known-numerator precision check now meets its declared
-target. Multi-candidate quantitative source inference remains unvalidated.
+target. The first actual26/31 modeled-pair comparison is now complete below;
+its declared precision checks fail, so quantitative source inference remains
+unresolved and no source preference or distance is reported.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -86,10 +88,8 @@ its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
 Inspect actual Git state and `.local/autonomy/state.json` before continuing.
-No scientific worker was running at M1 acceptance. The first supervisor released
-`.local/autonomy/gegi-student-m1.lock`; the current activation uses
-`.local/autonomy/gegi-source-proposal.lock`. Control remains open on port1278.
-Inspect actual state and ownership before continuing; old lock notes are not live authority.
+Control remains open on port1278. Inspect actual state, worker processes and
+ownership before continuing; historical lock notes are not live authority.
 All previous source-distance sessions remain complete and were not rerun.
 M1/M2 used no new scientific samples; M3's separate check is recorded below.
 
@@ -314,20 +314,65 @@ source-model.json (SHA
 ff57c13d3ede8c94a43aaa863ad0f3da2b8c37db03861cac553820e6aa6e7c7f)
 binds the common Co-60 single-photon hypothesis, actual conditional ADC/anchor
 selection and the separate26/31 proposal shapes. All12 predeclared Cartesian-axis
-targets at120/240mm pass the canonical source domain. This is preparation only:
-no source scores, full direction/radius profile or far-field result exists. The
-full fixed-three-candidate joint result remains unresolved because30 is retained;
-any later26/31-only calculation must stay an explicit modeled-pair diagnostic.
+targets at120/240mm pass the canonical source domain. The declaration remains
+unchanged; its first two-point numerical comparison is complete below. No full
+direction/radius profile or far-field result exists. The full fixed-three-candidate
+joint result remains unresolved because original30 is retained.
 
-Next, declare independent physical/atom/noise streams and an explicit precision
-target for the first bounded common-source numerator/selection comparison. The
-old trigger4 selector normalizer cannot be reused for different observed codes.
-Do not replace30, expand the completed5000-parent acquisition, regenerate its
-calibration, or rerun old S0/S1/native/noise/score controls. Original1/2/3 of
-corrected100 lack saved ADC; old five-second candidates have another response
-identity. Multi-candidate quantitative accuracy remains unvalidated. The changed
-research tools are outside the student package and Pages; their prior public
-release bytes remain applicable.
+## M3 first modeled-pair comparison — complete, precision failed
+
+Evidence is `m3-candidates-dec03/source-comparison/`. Before drawing histories,
+declaration.json fixed original26/31 at source0=[-120,0,0]mm and source6=[-240,0,0]mm:
+four candidate/source pairs, each with guided2x64 and KN2x128 histories, all34
+channels and full81 ADC samples. The1120 distinct physical/energy/noise streams
+are disjoint from348 previous declared streams; guided atom draws share their
+declared physical PCG64 stream. No source or photon order was selected by truth.
+
+All1536 histories remain:1257 native/ADC-qualified,272 physical zeros and7 native
+unknowns. Guided N=512; KN N=1024. Actual selection drew16 noises for each of804
+supported KN histories:12,864 trials=2270 selected+10,594 rejected. The7 unknowns'
+112 noise slots were not drawn; all16,384 declared slots remain accounted for.
+Original candidate accounting stays25 retained/3 fixed/2 modeled/1 unknown(30).
+All93 declared original input hashes, sizes and modification times are unchanged.
+Native collection took872.43s with peak native RSS3,781,689,344 bytes; Windows
+full-context preparation39.32s, WSL scoring442.15s and selection138.93s. Cached
+fields were reused; no transport, field solve or old scientific result was rerun.
+
+comparison.json (SHA4e6b5218d65a0285838d0a3e45007c7a54b4a9d7ae91997a925f27dc31ad6fc5)
+reports modeled-pair source6-minus-source0 log conditional contrast11886.269666,
+but first-order independent MCSE1.902227 exceeds the predeclared1.0 target.
+Three of four numerator A/B comparisons fail the declared2-MCSE consistency
+check; all four selector A/B checks pass. The finite-MC unknown contrast envelope
+[11885.975288,11886.293252] is not a confidence interval and cannot repair the
+failed precision gates. Status is `numerically_unresolved`, with no source
+preference. This is neither a validated distance nor a complete three-candidate
+joint likelihood; independent numerical seeds do not prove event independence.
+acceptance.json (SHA2215e944b49a108a22351676cb3c5275e88880777f3784d602bfbe92584625e8)
+retains the exact identity/census checks and all unknowns.
+
+Actual aggregation exposed identical M1 observation adapters in different batch
+directories being mistaken for different targets. Only authenticated adapter
+copies now compare by content hash in common-target and proposal signatures;
+per-batch original references and all ADC/ID/clock/model checks remain. The12
+targeted tests and all four actual saved-data aggregations pass. The original
+refusal remains in stage-errors.log; no native/score/noise stage was repeated.
+The changed files are absent from all275 student ZIP members; runtime, calibration,
+Pages and their previous acceptance remain unchanged.
+
+One saved-factor check of the failed26/source0 pair is complete in
+`c26-s0/saved-factor.json`. B50 versus A54 gains7.67633 log contribution mainly
+through inverse continuous q(+8.53791); its actual ADC likelihood is0.99950 worse
+and physical target changes only+0.00395. The full81 local Gaussian predicts
+an11.64444 ADC penalty along that direction. This supports undercoverage by the
+local numerical proposal, not a demonstrated physical-model or derivative bug.
+All13 checked inputs remain unchanged; this check drew or recomputed nothing.
+
+Next, retain the original q with positive mass and implement one normalized
+Student-t component covering this saved ADC-supported direction. Check complete
+mixture densities at sealed points before a separately declared independent
+precision check. Do not repeat the factor audit, add a sample-count ladder,
+replace30, change the completed acquisition/calibration, or rerun old controls.
+The source estimator and full direction/radius profile remain unfinished.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
