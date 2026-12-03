@@ -8,10 +8,13 @@ That review is complete. The active delivery order is
 [tools/NEXT_DEVELOPMENT_PLAN.md](tools/NEXT_DEVELOPMENT_PLAN.md); the review is
 not a recurring task or another approval gate.
 
-**M1 is implemented and accepted through the normal Control route.** Its source,
-student package and maintained guide are being published as one milestone.
-Next deliver M2: supported multi-candidate directional results using the existing
-candidate records/imaging routes and the M1 interaction results.
+**M1 is delivered through the normal Control route (PR39).** Its source and
+maintained guide are merged at b3a88e669898699a0dd5d33e38deef868720830e;
+the public student runtime is `student-runtime-6074170dedb0`.
+**M2 is implemented and accepted, awaiting this milestone's publication.** On
+`codex/gegi-selected-candidate-maps`, explicit original-ID subsets reuse saved maps
+and replace matching events with completed M1 results. Next is M3's declared
+quantitative source model and numerical accuracy, without rerunning completed S1.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -23,6 +26,31 @@ tools/gegi_position_measure.py contains the unchanged pure position measure.
 Every initial native mode, unavailable result and original ID is retained.
 Registered originals cannot be moved through the managed-run recycle action.
 The existing analyze/range routes remain intact; do not rebuild them for M2.
+
+M2 acceptance is `.local/gegi-reconstruction-v1/selected-direction-dec03/`.
+The normal protected analyze/plane/contributors routes and real Windows Chrome
+both passed. Old-calibration IDs6,9,43 (selected by measured Cs energy) contribute
+1,1,0 nominal units, retaining0,0,1 unresolved; their sum equals the combined map
+exactly. The original42,275 qualified/14,909 saved/3,822 two-strip counts stay
+separate from the selected3. Separately, corrected4 replaces its shared-strip
+fit with the existing M1 result and12 correlated position nodes:0.5 projected,
+0.5 unresolved, both photon-order weights retained. It is one event, not12 events.
+No old/corrected calibration mixing or truth-selected order was used.
+Views show the selected per-event contributions, source census and original
+waveform links. Reopening and identical requests reuse saved maps. The subset
+does not claim calibrated source probability or use the full-map range route.
+The corrected archive has only one retained candidate; the multi-event workflow
+acceptance is on the older compatible archive, not corrected multi-event accuracy.
+
+Checks passed: new record accounting6, selected worker/Control/path5, existing
+Control16, existing contributor diagnostics4, frontend regression, package8 and
+website42. Windows request publication failed at a276-character temporary path;
+the original traceback is retained. Shortening only the new subset basename
+fixed actual Windows metadata write/reopen; complete input hashes remain inside
+the recipe. A final description-only correction distinguished joint position
+samples from separate pairings and removed inherited strip-uncertainty wording;
+real HTTP and desktop reopened those final outputs. No native/transport/noise
+calculation or fresh macOS execution was performed.
 
 Acceptance is saved in `.local/gegi-reconstruction-v1/student-interface-dec03/`.
 The real protected HTTP path registered `corrected100`, exactly reused the sealed
@@ -43,9 +71,8 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–38 are merged; the M1 base is synchronized main
-d4021be5b83a1d03bb3ea7f39f3ed2d9cb089dfa. M1 uses branch
-`codex/gegi-student-reconstruction`; its publication receipt belongs in the same
+PR9–39 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
 Inspect actual Git state and `.local/autonomy/state.json` before continuing.
@@ -70,13 +97,14 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-ede1bef4b601` (December2),
-built from ede1bef4b601fa7752361b24271581718aa898c0. Its release record includes
-the primary-clock correction,264 source files, exact-byte/dependency verification,
-desktop Control with11 prerequisites ready and enabled Start controls. This
-one-time review checked the release metadata; it did not repeat those tests or
-claim a fresh macOS installation. Later source-inference research is not all
-part of that student package, which is why M1 includes runtime publication.
+The published student runtime is `student-runtime-6074170dedb0` (December2),
+built from6074170dedb00839dc6ee3987f612cfbe2b24dd1. It includes273 source files,
+274 ZIP members and245 explicit dependency checks. Actual public download bytes
+match SHA-256 37e5d8a0761cac371b55efff6b1cfea688288771bff86ceaf4f641976c30f8d4.
+The matching direct lattice is separately published as
+`gegi-corrected-direct-calibration-v1`; center calibration remains separate.
+Existing primary-clock, setup and prerequisite behavior is retained. No fresh
+macOS installation or physical native run is claimed for this interface release.
 
 The original five-second joint acquisition remains untouched: 1,109,875 new
 parents, 867,305 initial daughters, 14,909 candidates, 1,971 native-unavailable

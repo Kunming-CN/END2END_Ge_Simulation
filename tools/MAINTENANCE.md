@@ -62,6 +62,20 @@ the unchanged pure joint-position measure; the research
 `gegi_joint_position_measure.py` re-exports it and retains the source-branch
 adapter. Only the pure module belongs in the student dependency closure.
 
+Selected directional maps use Control's existing `/gegi-candidates/analyze`
+route with `selected_original_trigger_ids`, `source_analysis_id` and
+`source_analysis_sha256`. Choose an original acquisition map as the source;
+selected-map outputs can be reopened but are not new source maps.
+`gegi_candidate_records.selected_map` reuses the sealed source fits and replaces
+an event's older contribution with its completed, same-acquisition/calibration
+interaction result when available. Each original ID contributes once, retaining
+all supported orders, position alternatives and unresolved mass. The
+`explicit_selected_candidates` result keeps per-event contributions and selected
+counts alongside the unchanged full source census. Control reuses its existing
+plane and peak-contributor views; full-map range analysis remains unavailable
+for this subset. Plane compatibility weights and local position sensitivity are
+uncalibrated, not source probabilities or validated source-position intervals.
+
 The separate `gegi-corrected-direct-calibration-v1` release supplies
 `gegi-direct-lattice.npz` for corrected 1,000-ns response at contact pairs
 15/29 and 15/30. It binds the unchanged corrected center asset

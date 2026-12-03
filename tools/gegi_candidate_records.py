@@ -1,6 +1,7 @@
 """Original measured triggers, fitted interactions and projected order support."""
 
 from contextlib import closing
+import copy
 import json
 import zlib
 
@@ -11,10 +12,15 @@ import gegi_continuous_plane as PLANE
 import gegi_joint_imaging as J
 
 ANALYSIS_KIND = 'gegi_candidate_measured_imaging_v1'
+SELECTED_SCOPE = 'explicit_selected_candidates'
 
 
 def saved_events(saved, archive, *, require_full_scope=True):
     """Join saved fits to immutable trigger IDs and the archive's measured strip data."""
+    if saved['candidate_analysis']['scope'] == SELECTED_SCOPE:
+        if require_full_scope:
+            raise ValueError('Selected directional maps are not the full acquisition fit scope')
+        return _selected_saved_events(saved, archive)
     old_rows = saved['triggers']
     receipt = saved['fit_receipt']
     analysis = saved['candidate_analysis']
@@ -84,6 +90,160 @@ def saved_events(saved, archive, *, require_full_scope=True):
                 pair['lateral_fit_diagnostics'] = {kind: value for kind, value in fitted.get('fits', {}).get('waveform', {}).items()
                                                    if kind != 'center'}
     return records, rows
+
+
+def _archive_record(db, trigger_id):
+    stored = db.execute('SELECT record, adc_sha256, record_sha256 FROM triggers WHERE trigger_id=?',
+                        (trigger_id,)).fetchone()
+    if stored is None:
+        raise ValueError(f'Original trigger {trigger_id} is absent from this archive')
+    body, adc_sha, record_sha = stored
+    record = json.loads(zlib.decompress(body))
+    if (record['trigger_id'] != trigger_id or record['decision'] != 'candidate'
+            or storage._record_digest(record, adc_sha) != record_sha):
+        raise ValueError(f'Original trigger {trigger_id} is not an intact retained candidate')
+    return record, adc_sha, record_sha
+
+
+def _selected_saved_events(saved, archive):
+    records, rows = copy.deepcopy((saved['selected_event_records'], saved['triggers']))
+    ids = saved['candidate_analysis']['selected_original_trigger_ids']
+    if (ids != sorted(set(ids)) or len(records) != len(ids) or len(rows) != len(ids)
+            or saved['selection']['selected_triggers'] != len(ids)):
+        raise ValueError('Selected map identities or event count differ')
+    with closing(storage._open_readonly(archive)) as db:
+        for tid, raw, row in zip(ids, records, rows, strict=True):
+            original, adc_sha, record_sha = _archive_record(db, tid)
+            if (raw['event_id'] != tid or row['original_trigger_id'] != tid
+                    or raw['energy_keV'] != original['card']['energy_keV']
+                    or row['energy_keV'] != raw['energy_keV']
+                    or row['trigger_time_ns'] != original['trigger_time_ns']
+                    or row['archive_adc_sha256'] != adc_sha or row['archive_record_sha256'] != record_sha):
+                raise ValueError('Selected map differs from its original measured archive')
+            orders = [o for p in row['pairings'] for o in p['orders']
+                      if o['status'] in ('projected', 'no_plane_response')]
+            for cone, order in zip(raw['candidates'], orders, strict=True):
+                if (cone['prior_weight'] != order['nominal_mass'] or any(
+                        cone[key] != order[key] for key in PLANE.GEOMETRY_KEYS)):
+                    raise ValueError('Selected cone differs from its saved contribution')
+                order['status'] = 'available'
+    return records, rows
+
+
+def _interaction_event(result, original, adc_sha, record_sha, saved):
+    """Replace one event using its bound joint position measure, retaining both orders."""
+    import gegi_position_measure as measure
+
+    tid = original['trigger_id']; observed = result['observation']; bindings = result['input_sha256']
+    expected = saved['input_sha256']
+    if (result['original_trigger_id'] != tid or observed['original_trigger_id'] != tid
+            or bindings['acquisition'] != expected['acquisition']
+            or bindings['candidate_archive'] != expected['candidate_store']
+            or bindings['center_calibration'] != expected['calibration']
+            or observed['archive_adc_sha256'] != adc_sha or observed['archive_record_sha256'] != record_sha
+            or observed['trigger_time_ns'] != original['trigger_time_ns']
+            or observed['measured_energy_keV'] != original['card']['energy_keV']):
+        raise ValueError('Interaction result belongs to a different acquisition, calibration or original ADC')
+    distribution = measure.joint_measure(result['fit']['alternatives'], result['fit']['status'])
+    record = dict(event_id=tid, energy_keV=original['card']['energy_keV'], candidates=[])
+    row = dict(original_trigger_id=tid, trigger_time_ns=original['trigger_time_ns'],
+               energy_keV=record['energy_keV'], archive_adc_sha256=adc_sha, archive_record_sha256=record_sha,
+               input_group_ordinals=original['identities'], pairings=[],
+               reconstruction_method=result['method'], fit_status=result['status'],
+               position_measure=distribution, adc_window_status=observed['adc_window_status'])
+    for node in distribution['nodes']:
+        pair = dict(index=len(row['pairings']), alternative_index=node['alternative_index'],
+                    node_index=node['node_index'], nominal_mass=node['weight'], cells=node['cells'],
+                    site_energies_keV=node['energies_keV'], waveform_fit_status=result['status'], orders=[])
+        row['pairings'].append(pair)
+        if len(node['positions_mm']) != 2:
+            pair['status'] = 'single_site_without_directional_cone'
+            continue
+        sites = [dict(position_mm=xyz, energy_keV=energy) for xyz, energy in
+                 zip(node['positions_mm'], node['energies_keV'], strict=True)]
+        for order in ((0, 1), (1, 0)):
+            geometry = PLANE.cone(*(sites[i] for i in order))
+            item = dict(order=order, nominal_mass=node['weight']/2., status='no_usable_cone')
+            if geometry is not None:
+                item.update(status='available', **{key: geometry[key] for key in PLANE.GEOMETRY_KEYS})
+                # Joint covariance is already integrated by correlated positive nodes.
+                # A zero conditional covariance prevents adding strip quantization again.
+                record['candidates'].append(dict(geometry, prior_weight=item['nominal_mass'],
+                                                  position_covariance_mm2=np.zeros((2, 3, 3)).tolist()))
+            pair['orders'].append(item)
+    return record, row
+
+
+def selected_map(saved, archive, original_ids, interaction_results=None, *, z_mm, extent_mm=120.,
+                 step_mm=4., sigma_deg=5., plane_prior=PLANE.DEFAULT_PLANE_PRIOR):
+    """Project an explicit readout-selected subset, reusing saved fits exactly once per ID."""
+    ids = list(original_ids); interactions = interaction_results or {}
+    if (not ids or any(type(tid) is not int or tid <= 0 for tid in ids) or len(ids) != len(set(ids))
+            or not set(interactions) <= set(ids)):
+        raise ValueError('Select distinct positive original trigger IDs from this acquisition')
+    ids.sort()
+    if saved['candidate_analysis']['scope'] == SELECTED_SCOPE:
+        raise ValueError('Choose the original saved acquisition map as the subset source')
+    legacy_ids = [tid for tid in ids if tid not in interactions]
+    positions = {row['original_trigger_id']: i for i, row in enumerate(saved['triggers'])}
+    if not set(legacy_ids) <= positions.keys():
+        raise ValueError('Selected ID needs a saved two-strip fit or a completed matching interaction reconstruction')
+    legacy = {}
+    if legacy_ids:
+        subset = copy.deepcopy(saved)
+        subset['triggers'] = [subset['triggers'][positions[tid]] for tid in legacy_ids]
+        subset['fit_receipt']['candidates'] = [subset['fit_receipt']['candidates'][positions[tid]] for tid in legacy_ids]
+        for ordinal, fit in enumerate(subset['fit_receipt']['candidates'], 1):
+            fit['ordinal'] = ordinal
+        subset['fit_receipt']['two_strip_triggers'] = len(legacy_ids)
+        subset['selection']['two_strip_triggers'] = len(legacy_ids)
+        subset['candidate_analysis'].update(scope='explicit_analysis_subset', selected_original_trigger_ids=legacy_ids)
+        records, rows = saved_events(subset, archive, require_full_scope=False)
+        for raw, row in zip(records, rows, strict=True):
+            row['reconstruction_method'] = 'saved_waveform_fit'
+            legacy[row['original_trigger_id']] = (raw, row)
+    records, rows = [], []
+    with closing(storage._open_readonly(archive)) as db:
+        for tid in ids:
+            if tid in interactions:
+                original, adc_sha, record_sha = _archive_record(db, tid)
+                raw, row = _interaction_event(interactions[tid], original, adc_sha, record_sha, saved)
+            else:
+                raw, row = legacy[tid]
+            records.append(raw); rows.append(row)
+    # Reuse the established projection engine with the actual selected event list.
+    acquisition = dict(triggers=[dict(energy_keV=raw['energy_keV']) for raw in records],
+        counts=dict(qualified_triggers=len(ids), qualified_energies=sum(raw['energy_keV'] is not None for raw in records)),
+        exposure={key: saved['selection'][key] for key in ('clock_live_time_ns', 'qualified_adc_live_time_ns')})
+    result = PLANE._project(acquisition, records, rows, len(ids), z_mm=z_mm, extent_mm=extent_mm,
+                            step_mm=step_mm, sigma_deg=sigma_deg, plane_prior=plane_prior)
+    source_selection = copy.deepcopy(saved['selection'])
+    result['selection'] = dict(source_selection, selected_triggers=len(ids), source_population=source_selection)
+    analysis = copy.deepcopy(saved['candidate_analysis'])
+    analysis.update(scope=SELECTED_SCOPE, selected_original_trigger_ids=ids, requested_original_trigger_ids=ids,
+                    selected_candidates=len(ids), source_two_strip_candidates=analysis['two_strip_candidates'],
+                    interaction_original_trigger_ids=sorted(interactions), include_shared_strip=False)
+    result.update(candidate_analysis=analysis, input_sha256=copy.deepcopy(saved['input_sha256']),
+                  calibration_bundle=copy.deepcopy(saved['calibration_bundle']), selected_event_records=records,
+                  fit_receipt=dict(kind='gegi_selected_candidate_fits_v1', selected_triggers=len(ids),
+                    candidates=[dict(original_trigger_id=row['original_trigger_id'],
+                                     method=row['reconstruction_method'], status=row.get('fit_status', 'saved')) for row in rows]))
+    for key in ('position_model', 'lateral_calibration_bundle'):
+        if key in saved['fit_receipt']:
+            result['fit_receipt'][key] = copy.deepcopy(saved['fit_receipt'][key])
+    result['model'].update(geometry='Selected measured candidates: saved waveform geometry or bound all-electrode interaction results.',
+        normalization='Each finite-vertex angular contribution is normalized over the declared grid and plane prior, '
+                      'then multiplied by its retained event weight. Values are nominal trigger units per cell. '
+                      'Refined interactions integrate joint position covariance without adding strip uncertainty again; '
+                      'saved waveform fits retain their original position response.',
+        ambiguity='One nominal unit per original trigger. Saved waveform orders retain their original weights. '
+                  'Interaction results retain their joint position alternatives and split each two-site node equally between both photon orders. '
+                  'Unavailable, single-site and unusable-order mass remains unresolved.',
+        position_uncertainty='Interaction position covariance uses joint positive cubature, including cross-site terms. '
+                             'Its local covariance is uncalibrated; energy and onset are held fixed. '
+                             'Legacy waveform fits keep their original strip uncertainty.',
+        interpretation='Directional compatibility on a declared plane, not calibrated source probability or a distance estimate.')
+    return result
 
 
 def events_from_saved(saved, archive, settings=None, *, require_full_scope=True):
