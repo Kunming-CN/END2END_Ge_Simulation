@@ -642,9 +642,24 @@ bypass their status. The historical trigger4 declaration retains its default.
 M1 observation metadata is normalized into a new `observation-plan.json` beside
 the latent plan; original signed ADC files and candidate observation files are
 referenced in place. This uses the existing window reader and full-context route,
-without changing their ADC probability model. Current real acceptance reuses
-corrected trigger4; distinct-ID completed M1 contracts have synthetic software
-coverage, not a claim of additional physical candidates or source accuracy.
+without changing their ADC probability model. Real acceptance now also reads
+the sealed corrected5000 original26/31 fits and retains original30 as
+`unknown_model_incompatible`. Both34-channel81-sample contexts reproduce the
+original29-point fit windows exactly and pass their actual fixed-anchor selector.
+This establishes input compatibility, not multi-event source accuracy.
+
+For these completed M1 candidates, `gegi_full_context_proposal.py --fit-root
+NATIVE_ROOT --case-id CASE --archive ORIGINAL_CANDIDATE_SQLITE --output
+NEW_SHAPE_JSON` builds the full-context numerical proposal from saved native
+nodes. It needs no previous source score or trigger4 comparison. The original
+`--full-context`/`--run-complete` route remains available for its sealed historical
+inputs. Both routes share the same spatial stencil and nuisance projection.
+Missing saved nodes stay unavailable; the command never launches a native worker.
+Declare the new shape through `proposal.numerical_shape` as below. The original
+fit and all initial modes stay bound; an unknown case cannot be admitted by
+choosing a different case ID. Actual26/31 each reused14 nodes with exact original
+prediction/Jacobian/residual parity. These Gaussian shapes guide sampling only;
+they neither replace the exact ADC target nor calibrate position uncertainty.
 
 `gegi_measured_conditional_atom_proposal` provides an optional proposal for the
 same complete empirical atom table. Declare

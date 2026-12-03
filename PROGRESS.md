@@ -290,13 +290,44 @@ The portable package suite passed8/8 in the existing locked WSL environment;
 Windows passed6/8 with its original loopback-permission and missing-SciPy failures
 retained in student-package-check.json. No fresh macOS execution is claimed.
 
-Next M3 work uses these sealed original26/31 inputs with30 explicitly unresolved:
-declare the common source model and its supported event class, then prepare
-independent direction/radius comparisons with numerical-error accounting. Do not
-replace30, expand the finished5000-parent acquisition, regenerate this calibration,
-or rerun old S0/S1/native/noise/score controls. Original1/2/3 of corrected100 lack
-saved ADC; old five-second candidates have another response identity. Independent
-multi-candidate quantitative accuracy remains unvalidated.
+M3's actual-candidate numerical preparation is now connected. The new
+`gegi_full_context_proposal.py --archive` route reads a sealed M1 fit directly,
+without requiring a historical source score or ordinal123/124 comparison. It
+shares the existing stencil/projection with the legacy route. Windows18 targeted
+tests passed. Original26/31 each reused14 saved native nodes; their full34x81
+proposal shapes exactly reproduce the original29-point prediction, residual and
+Jacobian (all maximum differences0), and the unchanged latent loader accepts both.
+Original30 is correctly refused by that quantitative subset. All21 shape inputs
+and38 observation-admission inputs retained hashes/mtimes. No new native response,
+history draw, noise, likelihood score or truth access occurred.
+
+Evidence is `m3-candidates-dec03/common-model/`: input-readiness.json retains
+25/3/2/1 accounting, both actual fixed-anchor DSP passes and29 nonrail pre-signal
+frames per candidate. Shared diagnostic group114 initially looked like duplicate
+input, but the existing producer defines these IDs over a2ms history interval.
+The two nonoverlapping ADC windows have distinct new-onset groups114 and134;
+114 is1.519ms before31's window. readiness-identity-clarification.json preserves
+the original observation and corrects that interpretation without claiming full
+statistical independence or opening source truth.
+
+source-model.json (SHA
+ff57c13d3ede8c94a43aaa863ad0f3da2b8c37db03861cac553820e6aa6e7c7f)
+binds the common Co-60 single-photon hypothesis, actual conditional ADC/anchor
+selection and the separate26/31 proposal shapes. All12 predeclared Cartesian-axis
+targets at120/240mm pass the canonical source domain. This is preparation only:
+no source scores, full direction/radius profile or far-field result exists. The
+full fixed-three-candidate joint result remains unresolved because30 is retained;
+any later26/31-only calculation must stay an explicit modeled-pair diagnostic.
+
+Next, declare independent physical/atom/noise streams and an explicit precision
+target for the first bounded common-source numerator/selection comparison. The
+old trigger4 selector normalizer cannot be reused for different observed codes.
+Do not replace30, expand the completed5000-parent acquisition, regenerate its
+calibration, or rerun old S0/S1/native/noise/score controls. Original1/2/3 of
+corrected100 lack saved ADC; old five-second candidates have another response
+identity. Multi-candidate quantitative accuracy remains unvalidated. The changed
+research tools are outside the student package and Pages; their prior public
+release bytes remain applicable.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are

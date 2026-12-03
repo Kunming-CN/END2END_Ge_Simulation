@@ -6,6 +6,7 @@ The original fit remains the physical/observation identity of the proposal.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import gzip
 from hashlib import sha256
 import math
@@ -180,6 +181,73 @@ def comparison(prefix_plan, score, full_means, observed, times, prediction, jaco
         'scope': 'Read-only comparison of two retained histories. Gaussian residuals are proposal diagnostics, not recomputed exact-bin ADC scores. The local common-onset model omits the history-specific photon-flight offsets; the saved full means retain them.'}
 
 
+def _catalog(inputs, responses, source, expected, *, qualified_only=False):
+    ready = inputs.read(source/'native-ready.json', expected['native-ready.json'])
+    groups = inputs.read(source/'forward-progress.json', expected['forward-progress.json'])['groups']
+    inputs.add(source/'native.sqlite', expected['native.sqlite'])
+    responses.catalog_source(source, [row for row in groups if row['qualified'] is True] if qualified_only else groups,
+                             ready['channels'])
+    return ready
+
+
+def _numerical_shape(inputs, base, plan, case, responses, observed, times, old_arrays, old_covariance, pre_samples):
+    """One saved-node stencil and metric calculation for both input routes."""
+    mean = np.asarray(base['original_fit_mean']); needed = required_nodes(mean, case['cells'])
+    missing = responses.missing(needed)
+    if missing:
+        return {**base, 'status': 'unavailable_missing_saved_nodes', 'missing_nodes': missing}, None
+    responses.load(needed)
+    prediction, raw_j = linearize(mean, case['cells'], responses)
+    old_times = np.arange(-80., 481., 20.); crop = []
+    for value in old_times:
+        matches = np.flatnonzero(times == value)
+        W.require(len(matches) == 1, 'Every original29 time must occur exactly once in the full context.')
+        crop.append(int(matches[0]))
+    crop = np.asarray(crop)
+    adc = inputs.add(inputs.root/case['source_adc']['ref'], case['source_adc']['sha256'])
+    with np.load(adc, allow_pickle=False) as windows:
+        observed_old = windows[str(case['observation_id'])]*digital._LSB_V
+    W.require(np.array_equal(observed[:, crop], observed_old), 'The full-context ADC crop differs from the sealed original29 observation.')
+    old_prediction, old_r, old_j = old_arrays
+    sigma = plan['noise_model']['sigma_V']; crop_prediction = prediction[:, crop]
+    crop_j = raw_j.reshape(34, len(times), 9)[:, crop, :]
+    reconstructed_r = (project_one(crop_prediction-observed_old, old_times)/sigma).ravel()
+    reconstructed_j = np.column_stack([(project_one(crop_j[:, :, i], old_times)/sigma).ravel() for i in range(9)])
+    parity = {'samples': len(crop), 'prediction_exact': bool(np.array_equal(crop_prediction, old_prediction)),
+        'prediction_max_abs_error_V': float(np.max(np.abs(crop_prediction-old_prediction))),
+        'residual_max_abs_error': float(np.max(np.abs(reconstructed_r-old_r))),
+        'jacobian_max_abs_error': float(np.max(np.abs(reconstructed_j-old_j))),
+        'position_step_mm': POSITION_STEP_MM, 'onset_step_ns': ONSET_STEP_NS, 'sigma_V': sigma}
+    W.require(np.allclose(crop_prediction, old_prediction, rtol=1e-12, atol=1e-14) and
+              np.allclose(reconstructed_r, old_r, rtol=1e-11, atol=1e-9) and np.allclose(reconstructed_j, old_j, rtol=1e-11, atol=1e-8),
+              'Reconstructed original29 prediction/J/residual do not reproduce the sealed arrays.')
+    raw_r = (prediction-observed)/sigma; whitened_j = raw_j/sigma
+    one_r = project_one(prediction-observed, times).ravel()/sigma
+    one_j = np.column_stack([(project_one(raw_j.reshape(34, len(times), 9)[:, :, i], times)/sigma).ravel() for i in range(9)])
+    prepared_metric = metric.proposal_metric(one_j, one_r, times)
+    status = prepared_metric['status']
+    if status != 'available':
+        return {**base, 'status': status, 'metric_diagnostics': prepared_metric, 'crop_validation': parity}, None
+    covariance = np.asarray(prepared_metric['metric']); shift = np.asarray(prepared_metric['shift']); proposal_mean = mean+shift
+    direct_r = project_two(raw_r, times).ravel(); direct_j = project_two(whitened_j, times)
+    W.require(math.isclose(float(direct_r@direct_r), prepared_metric['diagnostics']['two_pole_residual_chi2'], abs_tol=1e-6),
+              'Direct raw and nested two-pole residual projections differ.')
+    old_covariance = np.asarray(old_covariance)
+    shape = {**base, 'status': status, 'proposal_mean': proposal_mean.tolist(), 'proposal_metric_matrix': covariance.tolist(),
+        'linear_gauss_newton_shift': shift.tolist(), 'crop_validation': parity,
+        'full_context_diagnostics': {'shape': list(observed.shape), 'sample_times_ns': times.tolist(),
+            'pre_signal_samples': pre_samples,
+            'metric': prepared_metric, 'direct_two_pole_chi2': float(direct_r@direct_r),
+            'linear_shift_predicted_chi2': float(np.linalg.norm(direct_r+direct_j@shift)**2),
+            'original_metric_standard_deviation': np.sqrt(np.diag(old_covariance)).tolist(),
+            'proposal_metric_standard_deviation': np.sqrt(np.diag(covariance)).tolist(),
+            'standard_deviation_ratio_to_old': np.sqrt(np.diag(covariance)/np.diag(old_covariance)).tolist()},
+        'saved_nodes': responses.receipts, 'noise_drawn': False, 'likelihood_recomputed': False,
+        'producer_sha256': {Path(module.__file__).name: W.sha(module.__file__) for module in (pulse, digital, storage, metric)} |
+                           {Path(__file__).name: W.sha(__file__)}}
+    return shape, (prediction, whitened_j, mean, proposal_mean, covariance, sigma)
+
+
 def build(root, fit_root, full_root, run_complete, case_id):
     root, fit_root, full_root, run_complete = map(lambda path: Path(path).resolve(), (root, fit_root, full_root, run_complete))
     inputs = Inputs(root); seal = inputs.read(fit_root/'COMPLETE.json')
@@ -221,84 +289,123 @@ def build(root, fit_root, full_root, run_complete, case_id):
               codes.shape[0] == 34, 'Keep the exact all34 full-context observation and time grid.')
     observed = codes*digital._LSB_V
     responses = SavedResponses(times)
-    def catalog(source, expected):
-        ready = inputs.read(source/'native-ready.json', expected['native-ready.json'])
-        groups = inputs.read(source/'forward-progress.json', expected['forward-progress.json'])['groups']
-        inputs.add(source/'native.sqlite', expected['native.sqlite'])
-        responses.catalog_source(source, groups, ready['channels'])
-    catalog(fit_root, run['artifacts'])
+    _catalog(inputs, responses, fit_root, run['artifacts'])
     needed = required_nodes(mean, case['cells'])
     if responses.missing(needed):
         source = root/case['source_prefix_ref']; old_seal = inputs.read(source/'COMPLETE.json', case['source_prefix_sha256'])
-        catalog(source, old_seal['artifacts'])
+        _catalog(inputs, responses, source, old_seal['artifacts'])
     base = {'kind': KIND, 'case_id': case_id, 'original_trigger_id': fit['original_trigger_id'],
         'parameter_order': fit['parameter_order'], 'original_fit_binding': fit_binding,
         'original_fit_mean': mean.tolist(), 'source_adc_identity': fit['source_adc_identity'],
         'position_frame': 'canonical_native_detector_local_mm',
         'observation_binding': {'ref': observation.relative_to(root).as_posix(), 'sha256': W.sha(observation)},
         'scope': 'Numerical local proposal center/covariance only. The original physical fit, target and sealed scores are unchanged. No new native point, noise, exact-bin score, transport, source location or calibrated confidence is supplied.'}
-    missing = responses.missing(needed)
-    if missing:
-        return {**base, 'status': 'unavailable_missing_saved_nodes', 'missing_nodes': missing,
-                'input_bindings': inputs.unchanged(), 'native_started': False}
-    responses.load(needed)
-    prediction, raw_j = linearize(mean, case['cells'], responses)
-    old_times = np.arange(-80., 481., 20.); crop = np.asarray([np.flatnonzero(times == value)[0] for value in old_times])
-    adc = inputs.add(root/case['source_adc']['ref'], case['source_adc']['sha256'])
-    with np.load(adc, allow_pickle=False) as windows:
-        observed_old = windows[str(case['observation_id'])]*digital._LSB_V
-    W.require(np.array_equal(observed[:, crop], observed_old), 'The full-context ADC crop differs from the sealed original29 observation.')
-    sigma = plan['noise_model']['sigma_V']; crop_prediction = prediction[:, crop]
-    crop_j = raw_j.reshape(34, len(times), 9)[:, crop, :]
-    reconstructed_r = (project_one(crop_prediction-observed_old, old_times)/sigma).ravel()
-    reconstructed_j = np.column_stack([(project_one(crop_j[:, :, i], old_times)/sigma).ravel() for i in range(9)])
-    parity = {'samples': len(crop), 'prediction_exact': bool(np.array_equal(crop_prediction, old_prediction)),
-        'prediction_max_abs_error_V': float(np.max(np.abs(crop_prediction-old_prediction))),
-        'residual_max_abs_error': float(np.max(np.abs(reconstructed_r-old_r))),
-        'jacobian_max_abs_error': float(np.max(np.abs(reconstructed_j-old_j))),
-        'position_step_mm': POSITION_STEP_MM, 'onset_step_ns': ONSET_STEP_NS, 'sigma_V': sigma}
-    W.require(np.allclose(crop_prediction, old_prediction, rtol=1e-12, atol=1e-14) and
-              np.allclose(reconstructed_r, old_r, rtol=1e-11, atol=1e-9) and np.allclose(reconstructed_j, old_j, rtol=1e-11, atol=1e-8),
-              'Reconstructed original29 prediction/J/residual do not reproduce the sealed arrays.')
-    raw_r = (prediction-observed)/sigma; whitened_j = raw_j/sigma
-    one_r = project_one(prediction-observed, times).ravel()/sigma
-    one_j = np.column_stack([(project_one(raw_j.reshape(34, len(times), 9)[:, :, i], times)/sigma).ravel() for i in range(9)])
-    prepared_metric = metric.proposal_metric(one_j, one_r, times)
-    status = prepared_metric['status']
-    if status != 'available':
-        return {**base, 'status': status, 'metric_diagnostics': prepared_metric, 'crop_validation': parity,
-                'input_bindings': inputs.unchanged(), 'native_started': False}
-    covariance = np.asarray(prepared_metric['metric']); shift = np.asarray(prepared_metric['shift']); proposal_mean = mean+shift
-    direct_r = project_two(raw_r, times).ravel(); direct_j = project_two(whitened_j, times)
-    W.require(math.isclose(float(direct_r@direct_r), prepared_metric['diagnostics']['two_pole_residual_chi2'], abs_tol=1e-6),
-              'Direct raw and nested two-pole residual projections differ.')
-    full_means_path = inputs.add(full_root/'signal-means.npz', prepared['artifacts']['signal-means.npz'])
-    with np.load(full_means_path, allow_pickle=False) as full_means:
-        retained = comparison(prefix_plan, score, full_means, observed, times, prediction, whitened_j, mean, proposal_mean, covariance, sigma)
-    old_covariance = np.asarray(fit['alternatives'][0]['joint_covariance'])
-    return {**base, 'status': status, 'proposal_mean': proposal_mean.tolist(), 'proposal_metric_matrix': covariance.tolist(),
-        'linear_gauss_newton_shift': shift.tolist(), 'crop_validation': parity,
-        'full_context_diagnostics': {'shape': list(observed.shape), 'sample_times_ns': times.tolist(),
-            'pre_signal_samples': len(prepared['measurement_contract']['pre_signal_indices']),
-            'metric': prepared_metric, 'direct_two_pole_chi2': float(direct_r@direct_r),
-            'linear_shift_predicted_chi2': float(np.linalg.norm(direct_r+direct_j@shift)**2),
-            'original_metric_standard_deviation': np.sqrt(np.diag(old_covariance)).tolist(),
-            'proposal_metric_standard_deviation': np.sqrt(np.diag(covariance)).tolist(),
-            'standard_deviation_ratio_to_old': np.sqrt(np.diag(covariance)/np.diag(old_covariance)).tolist()},
-        'retained_history_comparison': retained, 'saved_nodes': responses.receipts,
-        'input_bindings': inputs.unchanged(), 'native_started': False, 'noise_drawn': False, 'likelihood_recomputed': False,
-        'producer_sha256': {Path(module.__file__).name: W.sha(module.__file__) for module in (pulse, digital, storage, metric)} |
-                           {Path(__file__).name: W.sha(__file__)}}
+    shape, numerical = _numerical_shape(inputs, base, plan, case, responses, observed, times,
+        (old_prediction, old_r, old_j), fit['alternatives'][0]['joint_covariance'],
+        len(prepared['measurement_contract']['pre_signal_indices']))
+    if numerical is not None:
+        full_means_path = inputs.add(full_root/'signal-means.npz', prepared['artifacts']['signal-means.npz'])
+        with np.load(full_means_path, allow_pickle=False) as full_means:
+            shape['retained_history_comparison'] = comparison(prefix_plan, score, full_means, observed, times, *numerical)
+    return {**shape, 'input_bindings': inputs.unchanged(), 'native_started': False}
+
+
+def _candidate_context(inputs, fit, archive):
+    import gegi_candidate_storage as candidates
+
+    identity = fit['source_adc_identity']; binding = identity['input_binding']['candidate_archive']
+    archive = inputs.add(archive, binding['sha256'])
+    W.require(archive.relative_to(inputs.root).as_posix() == binding['ref'],
+              'Use the candidate archive bound to the declared native fit.')
+    document_binding = identity['input_binding']['candidate_observation']
+    observation = inputs.read(inputs.root/document_binding['ref'], document_binding['sha256'])
+    tid = fit['original_trigger_id']
+    with closing(candidates._open_readonly(archive)) as db:
+        row = db.execute('SELECT adc_sha256,record_sha256 FROM triggers WHERE trigger_id=?', (tid,)).fetchone()
+    W.require(row is not None and tuple(row) == (identity['archive_adc_sha256'], observation['archive_record_sha256']) and
+              observation['original_trigger_id'] == tid and observation['archive_adc_sha256'] == identity['archive_adc_sha256'] and
+              observation['adc_window_volts_sha256'] == identity['voltage_window_sha256'],
+              'The original candidate ID, archive ADC or scalar/context record differs from the sealed fit.')
+    record = candidates.load_candidate(archive, tid)
+    W.require(record['trigger_id'] == tid and record['decision'] == 'candidate' and
+              record['trigger_time_ns'] == observation['trigger_time_ns'],
+              'Use the original retained candidate and its exact trigger clock.')
+    context = record['context']; codes = np.asarray(context['adc_codes'])
+    times = (np.arange(context['first_sample_index'], context['stop_sample_index'])*context['sample_period_ns']+
+             context['adc_phase_ns']-record['trigger_time_ns'])
+    metric.window._validate_window(codes, times)
+    pre = np.flatnonzero(times < -40.)
+    W.require(len(pre) >= 2 and not np.any((codes[:, pre] == digital._ADC_MIN) | (codes[:, pre] == digital._ADC_MAX)),
+              'Keep at least two original nonrail pre-signal frames in the full context.')
+    return codes*digital._LSB_V, times, len(pre), {'ref': binding['ref'], 'sha256': binding['sha256']}
+
+
+def build_candidate(root, fit_root, archive, case_id):
+    """Build the same numerical shape directly from one declared sealed M1 fit."""
+    import gegi_candidate_latent_prepare as declared
+    import gegi_candidate_storage as candidates
+
+    root, fit_root, archive = map(lambda path: Path(path).resolve(), (root, fit_root, archive))
+    inputs = Inputs(root); seal = inputs.read(fit_root/'COMPLETE.json')
+    plan = inputs.read(fit_root/'plan.json', seal['plan_sha256'])
+    W.require(plan.get('candidate_source') is True, 'The candidate route requires a sealed M1 candidate fit.')
+    fit = declared.load_declared_fit({'original_trigger_id': plan['original_trigger_id'],
+        'measured_fit': {'complete': {'ref': (fit_root/'COMPLETE.json').relative_to(root).as_posix(),
+                                    'sha256': W.sha(fit_root/'COMPLETE.json')}, 'case_id': case_id}})
+    for item in declared.flat_bindings(fit['bindings']):
+        inputs.add(root/item['ref'], item['sha256'])
+    run = inputs.read(fit_root/'RUN_COMPLETE.json', seal['native_run_sha256'])
+    case = next(row for row in plan['cases'] if row['case_id'] == case_id)
+    saved_case = next(row for row in run['cases'] if row['case_id'] == case_id)
+    W.require(np.array_equal(fit['mean'], saved_case['parameters']) and
+              plan['native_response_identity']['diffusion'] is False and
+              plan['native_response_identity']['self_repulsion'] is False,
+              'Keep the sealed final two-site parameters and declared linear native model.')
+    for module in (pulse, digital):
+        W.require(W.sha(module.__file__) == plan['source_sha256'][Path(module.__file__).name],
+                  'The saved pulse/electronics response implementation changed.')
+    observed, times, pre_samples, observation_binding = _candidate_context(inputs, fit, archive)
+    base = {'kind': KIND, 'case_id': case_id, 'original_trigger_id': fit['original_trigger_id'],
+        'parameter_order': fit['full_parameter_order'], 'original_fit_binding': fit['bindings']['final_fit'],
+        'original_fit_mean': fit['mean'], 'source_adc_identity': fit['source_adc_identity'],
+        'position_frame': fit['position_frame'], 'observation_binding': observation_binding,
+        'candidate_mode_ledger': fit['candidate_mode_ledger'],
+        'scope': 'Numerical local proposal center/covariance from the original full ADC context and sealed native nodes only. The physical fit, all initial modes and ADC are unchanged. No native point, sample, score, noise, truth, source location or calibrated confidence is supplied.'}
+    if not fit['covariance_eligibility']['eligible']:
+        return {**base, 'status': 'unavailable_original_fit_metric', 'input_bindings': inputs.unchanged(), 'native_started': False}
+    arrays_path = inputs.add(fit_root/'final-direct-arrays.npz', run['artifacts']['final-direct-arrays.npz'])
+    with np.load(arrays_path, allow_pickle=False) as arrays:
+        old_arrays = tuple(arrays[case_id+suffix].copy() for suffix in ('_prediction_V', '_residual', '_jacobian'))
+    responses = SavedResponses(times)
+    ready = _catalog(inputs, responses, fit_root, run['artifacts'], qualified_only=True)
+    physics = plan['native_response_identity']
+    W.require(ready['new_field_solve'] is False and [row['id'] for row in ready['channels']] == list(digital.CONTACT_IDS) and
+              ready['field_cache_sha256'] == physics['field_cache_sha256'] and
+              ready['fields']['drift_precision_bits'] == physics['drift_precision_bits'] and
+              all(ready['source_code_sha256'].get(name) == digest for name, digest in physics['source_sha256'].items()),
+              'The sealed native store differs from the original fit response identity.')
+    shape, _ = _numerical_shape(inputs, base, plan, case, responses, observed, times, old_arrays, fit['joint_metric'], pre_samples)
+    shape['retained_history_comparison'] = None
+    shape['producer_sha256'] = shape.get('producer_sha256', {}) | {
+        Path(module.__file__).name: W.sha(module.__file__) for module in
+        (declared, declared.proposal, declared.proposal.local, candidates, candidates.stream, metric.window, W)}
+    return {**shape, 'input_bindings': inputs.unchanged(), 'native_started': False, 'noise_drawn': False,
+            'likelihood_recomputed': False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--fit-root', type=Path, required=True); parser.add_argument('--full-context', type=Path, required=True)
-    parser.add_argument('--run-complete', type=Path, required=True); parser.add_argument('--case-id', required=True)
+    parser.add_argument('--fit-root', type=Path, required=True); parser.add_argument('--full-context', type=Path)
+    parser.add_argument('--run-complete', type=Path); parser.add_argument('--case-id', required=True)
+    parser.add_argument('--archive', type=Path, help='Original candidate archive for a declared sealed M1 fit; no old score is required.')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(); output = args.output.resolve()
     W.require(output.is_relative_to(W.ROOT/'.local') and not output.exists(), 'Preserve original results; choose a new project-local proposal-shape file.')
-    result = build(W.ROOT, args.fit_root, args.full_context, args.run_complete, args.case_id)
+    W.require((args.archive is not None and args.full_context is None and args.run_complete is None) or
+              (args.archive is None and args.full_context is not None and args.run_complete is not None),
+              'Use --archive for a sealed candidate, or retain both --full-context and --run-complete for the original route.')
+    result = (build_candidate(W.ROOT, args.fit_root, args.archive, args.case_id) if args.archive is not None else
+              build(W.ROOT, args.fit_root, args.full_context, args.run_complete, args.case_id))
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('xb') as stream:
         stream.write(W.encoded(result)+b'\n')
