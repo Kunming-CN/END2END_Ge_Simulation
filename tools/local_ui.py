@@ -340,6 +340,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(200, self.server.workflow_controller.gegi_candidates().estimate(
                     int(query['total_parents'][0]), [float(query['activity_'+source+'_bq'][0]) for source in ('a', 'b')],
                     [[float(query[source+'_'+axis][0]) for axis in ('x', 'y', 'z')] for source in ('a', 'b')]))
+            if parts.path == '/api/workflow/gegi-candidates/reconstruction':
+                query = parse_qs(parts.query, strict_parsing=True, keep_blank_values=True)
+                fields = {'name', 'report_sha256', 'trigger_id', 'calibration_id'}
+                if (parts.fragment or set(query) != fields or any(len(v) != 1 for v in query.values())
+                        or self.server.workflow_controller is None):
+                    raise ValueError('Choose a saved acquisition, original trigger ID and matching calibration')
+                data = {key: values[0] for key, values in query.items()}
+                data['trigger_id'] = int(data['trigger_id'])
+                return self.send_data(200, self.server.workflow_controller.gegi_candidates().reconstruction(**data))
             if parts.path in ('/api/workflow/gegi-candidates/plane', '/api/workflow/gegi-candidates/contributors',
                               '/api/workflow/gegi-candidates/range'):
                 query = parse_qs(parts.query, strict_parsing=True, keep_blank_values=True)
@@ -633,6 +642,19 @@ class Handler(BaseHTTPRequestHandler):
                         or self.server.workflow_controller is None):
                     raise ValueError('Choose a completed candidate acquisition, calibration and source-plane settings')
                 return self.send_data(200, self.server.workflow_controller.gegi_candidates().analyze(**data))
+            if self.path == '/api/workflow/gegi-candidates/register':
+                if type(data) is not dict or set(data) != {'name', 'run_ref'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose a saved name and completed project-relative acquisition folder')
+                return self.send_data(200, self.server.workflow_controller.gegi_candidates().register(**data))
+            if self.path == '/api/workflow/gegi-candidates/reconstruct':
+                if (type(data) is not dict or set(data) != {'name', 'report_sha256', 'trigger_id', 'calibration_id'}
+                        or self.server.workflow_controller is None):
+                    raise ValueError('Choose a saved acquisition, original trigger ID and matching calibration')
+                return self.send_data(200, self.server.workflow_controller.gegi_candidates().reconstruct(**data))
+            if self.path == '/api/workflow/gegi-candidates/reconstruction-stop':
+                if type(data) is not dict or set(data) != {'name'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose a running interaction reconstruction')
+                return self.send_data(200, self.server.workflow_controller.gegi_candidates().reconstruction_stop(**data))
             if self.path == '/api/workflow/gegi-candidates/range':
                 fields = {'name', 'report_sha256', 'analysis_id', 'analysis_sha256',
                           'radius_min_mm', 'radius_max_mm', 'profile_background'}

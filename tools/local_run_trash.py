@@ -72,6 +72,8 @@ class RunTrash:
                 W.require(not dependents, 'Saved analyses or continued runs still use this run: ' + ', '.join(dependents))
             else:
                 control = self.workflow.gegi_candidates()
+                W.require(not any(job.get('run_ref') for job in selected),
+                          'Registered acquisitions stay at their original location. Manage the original files separately.')
                 W.require(selected or W.safe_path(control._directory(name), 'candidate-acquisition.json').is_file(),
                           'Unknown GeGI acquisition.')
                 for job in selected:

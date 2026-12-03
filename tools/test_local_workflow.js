@@ -1985,6 +1985,109 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   assert.match(run('candidateFixtureCalls.at(-1)[0]'),/trigger_id=683&contact_id=5$/);
   assert.match(get('gegi-candidate-record').textContent,/"trigger_id": 683/);
   console.log('Fresh mixed-source Control preserves both source settings, configurable counts/durations, original trigger/electrode selection, signed/null fast/slow values and stale-response guards.');
+  // Interaction results reopen by original trigger and the paired calibration.
+  run(`candidateJob={name:'student-candidate',status:'completed',report_sha256:'a'.repeat(64)};
+    showCandidateOptions({jobs:[candidateJob],reconstruction_calibrations:[{id:'paired-native-bank',label:'Matching center and direct bank'}]});
+    const interactionJob=candidateJob;
+    const interactionFit={status:'fitted',current_response_status:'nominal_noise_consistent',point_estimate_status:'available_local_estimate',
+      optimization_status:'stopped_no_decrease',stop_reason:'backtracking_did_not_reduce_native_chi2',
+      alternatives:[{positions_mm:[[1.25,-2.5,3.75],[-4,5,6]],energies_keV:[201.25,460.407],onset_relative_to_trigger_ns:-7.5,
+        optimization_status:'stopped_no_decrease',weight:1}]};
+    const interactionReply={name:interactionJob.name,report_sha256:interactionJob.report_sha256,original_trigger_id:683,
+      calibration_id:'paired-native-bank',status:'completed',reused:true,result:{kind:'candidate_interaction_result',status:'fitted',method:'native_refined',
+        observation:{original_trigger_id:683,measured_energy_keV:661.657,all_contact_ids:Array.from({length:34},(_,i)=>i+1)},fit:interactionFit,
+        position_interface:{kind:'gegi_native_local_position_interface_v1',cases:[{original_trigger_id:683,status:'fitted',position_fit_state:interactionFit,
+          orders:[{site_index_order:[0,1]},{site_index_order:[1,0]}],conditional_represented_mass:0.9,conditional_unknown_mass:0.1}]}}};
+    let interactionCalls=[];
+    api=async(path,data)=>{interactionCalls.push([path,data]);return interactionReply;};`);
+  get('gegi-candidate-reconstruction-trigger').value='683';
+  await run('loadCandidateReconstruction(true)');
+  assert.equal(get('gegi-candidate-reconstruction-calibration').value,'paired-native-bank');
+  assert.match(run('interactionCalls.at(-1)[0]'),/reconstruction\?name=student-candidate&report_sha256=a{64}&trigger_id=683&calibration_id=paired-native-bank$/);
+  const interactionText=()=>descendants(get('gegi-candidate-reconstruction-result')).map(item=>item.textContent).join(' ');
+  assert.match(get('gegi-candidate-reconstruction-status').textContent,/Original trigger 683 · Available local fit · opened saved result/);
+  assert.match(interactionText(),/Measured energy · keV 661\.657.*Retained fit alternatives 1.*Electrode identities 34/);
+  assert.match(interactionText(),/Optimizer: stopped no decrease · backtracking did not reduce native chi2/);
+  assert.match(interactionText(),/Site X · mm Y · mm Z · mm Energy · keV.*1 1\.25 -2\.5 3\.75 201\.25.*2 -4 5 6 460\.407/);
+  assert.match(interactionText(),/Common onset relative to trigger: -7\.5 ns/);
+  assert.match(interactionText(),/Retained photon orders: 1 → 2 and 2 → 1/);
+  assert.match(interactionText(),/represented mass 0\.9 · unresolved mass 0\.1/);
+  assert.equal(JSON.parse(get('gegi-candidate-reconstruction-record').textContent).result.observation.original_trigger_id,683);
+  run(`showCandidateReconstruction({...interactionReply,result:{...interactionReply.result,status:'ambiguous',
+      fit:{...interactionFit,status:'ambiguous',alternatives:[interactionFit.alternatives[0],{...interactionFit.alternatives[0],
+        positions_mm:[[3,2,1],[6,5,4]],energies_keV:[300,361.657],weight:0.4}]}}},candidateReconstructionRequest());`);
+  assert.match(get('gegi-candidate-reconstruction-status').textContent,/Ambiguous interaction fit/);
+  assert.match(interactionText(),/Retained fit alternatives 2/);
+  assert.match(interactionText(),/Alternative 2 · relative fit weight 0\.4/);
+  assert.match(interactionText(),/300/);
+  run('resetCandidateReconstruction()');await run('loadCandidateReconstruction()');
+  assert.equal(run('interactionCalls.filter(([,data])=>data).length'),0);
+  assert.match(interactionText(),/661\.657/);
+  run(`let interactionResolve;api=(path,data)=>{interactionCalls.push([path,data]);return new Promise(resolve=>interactionResolve=resolve);};`);
+  const staleInteraction=run('loadCandidateReconstruction(true)');
+  get('gegi-candidate-reconstruction-trigger').value='684';get('gegi-candidate-reconstruction-trigger').oninput();
+  run('interactionResolve(interactionReply)');await staleInteraction;
+  assert.equal(get('gegi-candidate-reconstruction-result').children.length,0);
+  assert.equal(get('gegi-candidate-reconstruction-record').textContent,'');
+  run(`const rejectedInteraction={...interactionReply,original_trigger_id:684,reused:false,result:{status:'not_retained_rejected_rise',method:'unavailable',
+      observation:{original_trigger_id:684,measured_energy_keV:null,all_contact_ids:[]},fit:{status:'not_retained_rejected_rise',alternatives:[]},
+      reason:'Original rise was rejected; no candidate ADC was retained.'}};
+    api=async(path,data)=>{interactionCalls.push([path,data]);
+      if(path.includes('/event?'))throw Error('Original trigger has no retained candidate waveform.');
+      if(path.includes('/state?'))return interactionJob;
+      if(path.endsWith('/reconstruct'))return {...rejectedInteraction,result:undefined};
+      if(path.includes('/reconstruction?'))return rejectedInteraction;
+      return {...rejectedInteraction,status:'not_started',result:undefined};};`);
+  get('gegi-candidate-job').value='student-candidate';
+  await get('gegi-candidate-reconstruct').onclick();await run('Promise.resolve()');
+  assert.deepEqual(JSON.parse(run("JSON.stringify(interactionCalls.find(([path])=>path.endsWith('/reconstruct')))")),
+    ['/api/workflow/gegi-candidates/reconstruct',{name:'student-candidate',report_sha256:'a'.repeat(64),trigger_id:684,calibration_id:'paired-native-bank'}]);
+  assert.equal(get('gegi-candidate-trigger').value,'684');
+  assert.equal(get('gegi-candidate-plots').children.length,0);
+  assert.match(get('gegi-candidate-event-status').textContent,/no retained candidate waveform/);
+  assert.match(get('gegi-candidate-reconstruction-status').textContent,/Original trigger 684 · Rejected rise · no retained candidate ADC/);
+  assert.match(interactionText(),/Measured energy · keV Unavailable.*Retained fit alternatives 0/);
+  assert.doesNotMatch(interactionText(),/1\.25|Common onset/);
+  const beforeInvalidTrigger=run('interactionCalls.length');
+  get('gegi-candidate-reconstruction-trigger').value='1.5';await get('gegi-candidate-reconstruct').onclick();
+  assert.equal(run('interactionCalls.length'),beforeInvalidTrigger);
+  assert.match(get('gegi-candidate-reconstruction-status').textContent,/decimal integer/);
+  get('gegi-candidate-reconstruction-trigger').value='683';get('gegi-candidate-reconstruction-trigger').oninput();
+  run(`api=async()=>({...interactionReply,calibration_id:'wrong-bank'});`);
+  await run('loadCandidateReconstruction()');
+  assert.match(get('gegi-candidate-reconstruction-status').textContent,/identities differ/);
+  assert.equal(get('gegi-candidate-reconstruction-result').children.length,0);
+  run(`const runningInteraction={...interactionReply,status:'running',result:undefined};
+    api=async(path,data)=>{interactionCalls.push([path,data]);
+      if(path.endsWith('/reconstruction-stop'))return {status:'stop_requested'};
+      if(path.includes('/state?'))return interactionJob;
+      return {...runningInteraction,status:'stopped'};};
+    showCandidateReconstruction(runningInteraction,candidateReconstructionRequest());`);
+  assert.equal(get('gegi-candidate-reconstruct').disabled,true);
+  assert.equal(get('gegi-candidate-reconstruction-stop').hidden,false);
+  await get('gegi-candidate-reconstruction-stop').onclick();
+  assert.deepEqual(JSON.parse(run("JSON.stringify(interactionCalls.find(([path])=>path.endsWith('/reconstruction-stop')))")),
+    ['/api/workflow/gegi-candidates/reconstruction-stop',{name:'student-candidate'}]);
+  assert.equal(get('gegi-candidate-reconstruct').textContent,'Resume reconstruction');
+  assert.equal(get('gegi-candidate-reconstruction-stop').hidden,true);
+  run(`const importedCandidate={name:'student-import',status:'completed',report_sha256:'b'.repeat(64),
+      result:{counts:{qualified_triggers:2},storage_counts:{saved_candidates:0,rejected_rises:2},
+        artifacts:{'compton-candidates.sqlite':{bytes:16384}},live_time_ns:1e6}};
+    api=async(path,data)=>{interactionCalls.push([path,data]);
+      if(path.endsWith('/register'))return importedCandidate;
+      if(path.endsWith('/options'))return {jobs:[importedCandidate],reconstruction_calibrations:[{id:'paired-native-bank',label:'Matching calibration'}]};
+      if(path.includes('/list?'))return {total:0,items:[]};throw Error('Unexpected import call: '+path);};`);
+  get('gegi-candidate-import-name').value='student-import';get('gegi-candidate-import-ref').value='.local/my-own-acquisition';
+  await get('gegi-candidate-register').onclick();await run('Promise.resolve()');
+  assert.deepEqual(JSON.parse(run("JSON.stringify(interactionCalls.find(([path])=>path.endsWith('/register')))")),
+    ['/api/workflow/gegi-candidates/register',{name:'student-import',run_ref:'.local/my-own-acquisition'}]);
+  assert.equal(get('gegi-candidate-job').value,'student-import');
+  assert.equal(run('candidateJob.name'),'student-import');
+  assert.equal(run('runDetailKind'),'gegi');
+  assert.equal(get('gegi-candidate-view').hidden,false);
+  run(`resetCandidateReconstruction();candidateJob=null;`);
+  get('gegi-candidate-reconstruction-calibration').value='';get('gegi-candidate-reconstruction-trigger').value='';
+  console.log('Student interaction Control: existing-run registration, paired calibration, exact original-ID request, saved reopen, all34 count, measured/fitted units, multiple alternatives/orders/unknown, separate optimizer status, rejected-rise nulls, stale identity clearing and stage Stop/Resume passed; mocked API only.');
   get('gegi-candidate-estimate-count').value='20000000';
   run(`let storageEstimateCalls=[],resolveStorageEstimate;api=path=>{storageEstimateCalls.push(path);return new Promise(resolve=>resolveStorageEstimate=resolve);};`);
   const pendingEstimate=run('estimateCandidateStorage()');

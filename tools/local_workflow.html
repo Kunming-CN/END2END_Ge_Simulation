@@ -826,6 +826,19 @@
     #candidate-runs-panel .actions {
       margin-bottom: 14px;
     }
+    .interaction-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .interaction-table th,.interaction-table td {
+      padding: 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    .interaction-table th:first-child,.interaction-table td:first-child {
+      text-align: left;
+    }
     #research-tools > section {
       margin-top: 14px;
     }
@@ -1268,6 +1281,22 @@
               <button id="gegi-candidate-refresh">Refresh saved acquisitions</button>
             </div>
           </div>
+          <details>
+            <summary>Open an existing acquisition</summary>
+            <p class="muted">Use a completed candidate acquisition already inside this project. Its original files stay in place.</p>
+            <div class="horizontal">
+              <label for="gegi-candidate-import-name">
+                Name in My runs
+                <input id="gegi-candidate-import-name" type="text" autocomplete="off" placeholder="my-acquisition">
+              </label>
+              <label for="gegi-candidate-import-ref">
+                Acquisition directory · relative to this project
+                <input id="gegi-candidate-import-ref" type="text" autocomplete="off" placeholder=".local/my-acquisition">
+              </label>
+            </div>
+            <button id="gegi-candidate-register" type="button">Open acquisition</button>
+            <p id="gegi-candidate-import-status" class="notice" role="status" aria-live="polite"></p>
+          </details>
         </section>
         <section id="saved-analysis-entry">
           <h2>Saved analyses</h2>
@@ -1563,7 +1592,7 @@
               <div id="gegi-candidate-map-view"></div>
             </section>
             <div id="gegi-candidate-view" tabindex="-1" hidden>
-              <h3>Candidate waveforms</h3>
+              <h3>Candidate signals and interactions</h3>
               <div class="horizontal">
                 <label>
                   Original candidate trigger
@@ -1581,6 +1610,32 @@
               <p id="gegi-candidate-page" class="muted"></p>
               <p id="gegi-candidate-event-status" class="notice" role="status" aria-live="polite"></p>
               <div id="gegi-candidate-features"></div>
+              <section id="gegi-candidate-reconstruction">
+                <h4>Reconstruct interactions</h4>
+                <div class="horizontal">
+                  <label for="gegi-candidate-reconstruction-trigger">
+                    Original trigger ID
+                    <input id="gegi-candidate-reconstruction-trigger" type="text" inputmode="numeric" autocomplete="off">
+                  </label>
+                  <label for="gegi-candidate-reconstruction-calibration">
+                    Matching interaction calibration
+                    <select id="gegi-candidate-reconstruction-calibration">
+                      <option value="">Choose an imported interaction calibration</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="actions">
+                  <button id="gegi-candidate-reconstruct" type="button" disabled>Reconstruct interactions</button>
+                  <button id="gegi-candidate-reconstruction-stop" type="button" hidden disabled>Stop after current stage</button>
+                </div>
+                <p id="gegi-candidate-reconstruction-status" class="notice" role="status" aria-live="polite">Choose an original trigger and matching interaction calibration.</p>
+                <div id="gegi-candidate-reconstruction-result"></div>
+                <details>
+                  <summary>Interaction method, identity and saved result</summary>
+                  <pre id="gegi-candidate-reconstruction-record"></pre>
+                </details>
+              </section>
+              <h4>Measured waveforms · all 34 electrodes available</h4>
               <div id="gegi-candidate-plots" class="plot-grid"></div>
               <details>
                 <summary>Selected candidate identities and alternatives</summary>

@@ -8,34 +8,51 @@ That review is complete. The active delivery order is
 [tools/NEXT_DEVELOPMENT_PLAN.md](tools/NEXT_DEVELOPMENT_PLAN.md); the review is
 not a recurring task or another approval gate.
 
-Start the new chat in this same project with **M1: connect the accepted corrected
-34-channel ADC interaction fitter to the student's own candidate run and existing
-Control result view**. Then deliver supported multi-candidate directional results.
+**M1 is implemented and accepted through the normal Control route.** Its source,
+student package and maintained guide are being published as one milestone.
+Next deliver M2: supported multi-candidate directional results using the existing
+candidate records/imaging routes and the M1 interaction results.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
-The existing candidate analyze/range routes and image tools already work within
-their documented scope. Reuse them. The missing connection is the latest measured
-candidate fitting/native refinement and position-interface result in the normal
-student route. Reuse tools/gegi_candidate_blind_fit.py,
-tools/gegi_native_local_fit.py, tools/gegi_candidate_control.py,
-tools/gegi_saved_control.py and the existing local UI. Do not substitute the
-static tools/gegi_reconstruction_display.py exhibit for a runtime feature.
+Control can register an existing completed project-local acquisition in place,
+select an original trigger and matching center/direct bank, reconstruct its all34
+ADC interactions, stop after a stage and reopen the saved derivative. The new
+tools/gegi_candidate_reconstruction.py reuses the accepted blind/native fitters;
+tools/gegi_position_measure.py contains the unchanged pure position measure.
+Every initial native mode, unavailable result and original ID is retained.
+Registered originals cannot be moved through the managed-run recycle action.
+The existing analyze/range routes remain intact; do not rebuild them for M2.
 
-The first acceptance uses the existing supported corrected trigger4 and a
-distinct original candidate ID, preserving unsupported/ambiguous outcomes where
-appropriate. It must not hard-code trigger4 or launch a full-archive refit. Reopen
-the saved result in the actual desktop browser, verify its original IDs, units,
-34 channels and compatible calibration, then publish the usable runtime change.
-The plan gives the full implementation and acceptance sequence.
+Acceptance is saved in `.local/gegi-reconstruction-v1/student-interface-dec03/`.
+The real protected HTTP path registered `corrected100`, exactly reused the sealed
+trigger4 native fit and both photon orders, and retained original trigger1 as
+`not_retained_rejected_rise` with no fabricated ADC. Both results reopen exactly.
+The 34-channel layout, original signed electrode15/34 traces, units and full
+100-parent/92-zero/8-nonzero/1-native-unavailable census were checked. All nine
+bound original files retained their hashes and modification times. No transport,
+native response, noise or field solve was rerun. A generic native preparation was
+also exercised without execution. Fresh native fitting through the new controller
+has software coverage, not a new physical acceptance run.
 
-PR9–37 are merged; the pre-review synchronized main is
-8bf3b17be444abc56fe140b80bdaf1c7d501e734. The planning update's publication is
-recorded in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
+Actual Windows Chrome acceptance followed My runs -> Open existing acquisition ->
+trigger4 result, changed to original1, reloaded and reopened4, and selected
+electrode34. No Download or Save As was clicked. Focused checks passed: native
+local/mode13, reconstruction5, existing candidate Control16, position measure11,
+frontend regression and frozen student package8. The WSL recycle suite passed11
+with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
+Windows/Mac command construction is covered; no fresh macOS execution is claimed.
+
+PR9–38 are merged; the M1 base is synchronized main
+d4021be5b83a1d03bb3ea7f39f3ed2d9cb089dfa. M1 uses branch
+`codex/gegi-student-reconstruction`; its publication receipt belongs in the same
+student-interface evidence directory. The planning update's publication remains
+in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
 Inspect actual Git state and `.local/autonomy/state.json` before continuing.
-No scientific worker was running when this handoff was prepared. All previous
-source-distance sessions have exited; no new tail-proposal samples were launched.
-The old chat releases only its own lock before the new chat starts.
+No scientific worker was running at M1 acceptance. The current supervisor owns
+`.local/autonomy/gegi-student-m1.lock`; Control was restarted from its idle old
+session and remains open on port1278. Inspect actual ownership before continuing.
+All previous source-distance sessions remain complete; no new tail samples ran.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
@@ -49,7 +66,7 @@ Use the recorded model assignments, no silent substitutions and no resets.
 |---|---|
 | Student route | Windows/macOS launchers, prerequisite checks, setup/package guide, configurable runs, stop/resume, data/waveform browsing and run recycling exist. Preserve these while changing the reconstruction path. |
 | Acquisition/readout | Joint chronological sources, delayed daughters, all34 signed electrode channels, shared electronics, candidate storage and resume are implemented. |
-| Corrected interaction reconstruction | Corrected normal-entry100 acceptance, saved trigger4 blind/native fits and eight fresh physical positions/28 ADC controls are complete. Compatible fits reach28/28; same40-site RMS improves0.159591→0.125035 mm. Covariance coverage is not calibrated and optimizer stopping status remains separate. |
+| Corrected interaction reconstruction | Now connected to Control for user acquisitions and original IDs. Corrected100 trigger4 reuse/trigger1 unavailable acceptance passed. Existing independent evidence remains28/28 compatible ADC controls from eight physical positions; same40-site RMS0.159591→0.125035 mm. Covariance remains uncalibrated. |
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 

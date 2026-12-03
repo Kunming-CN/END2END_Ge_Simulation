@@ -40,6 +40,38 @@ binds all 34 electrode channels and digital settings. A legacy 32-bit bank canno
 be relabeled for corrected response or different support. Missing calibrated
 cells and unavailable native responses remain explicit.
 
+`gegi_candidate_reconstruction.py` connects one completed candidate acquisition
+and its original trigger ID to the accepted all-34 ADC blind fit, native local
+refinement and position interface. `gegi_candidate_control.py` owns registration,
+the existing shared job lease, stage stop/resume and reopening completed results;
+the normal candidate map and range routes remain separate. A registered acquisition
+is read in place from its project-relative `.local/` folder. New derivatives live
+under `.local/gegi-candidate-reconstruction/`, without changing acquisition data.
+Preparation/finalization use the existing locked SciPy environment; the native
+stage uses the existing platform Python/NumPy and Julia worker. No additional
+installation, transport or field solve is required by this analysis path.
+
+Center/direct calibration pairs are matched by exact center archive identity.
+Control discovers direct banks in
+`.local/gegi-saved-inputs/direct-calibrations/`; the optional local
+`reconstruction-sources.json` index can register direct-bank references and sealed
+fit sources for reuse. It never authorizes mixing another ADC, original trigger
+or calibration generation. All original alternatives, unavailable measurements
+and optimizer stopping states remain separate. `gegi_position_measure.py` contains
+the unchanged pure joint-position measure; the research
+`gegi_joint_position_measure.py` re-exports it and retains the source-branch
+adapter. Only the pure module belongs in the student dependency closure.
+
+The separate `gegi-corrected-direct-calibration-v1` release supplies
+`gegi-direct-lattice.npz` for corrected 1,000-ns response at contact pairs
+15/29 and 15/30. It binds the unchanged corrected center asset
+`fbf12f58c45f7937735e9abd88a75863b33f0daeb6e015b46f12788fd7c065f0`.
+The direct asset is 70,284,169 bytes with SHA-256
+`70e4b93195e9a52224b65f108678003e91bacd838a71c0a8dc985b392d472a55`.
+Keep both calibration downloads outside the software ZIP. Their manifests retain
+relative numerical provenance; native SQLite records and source acquisitions
+remain local.
+
 `gegi_native_center_calibration.py` prepares fixed independent 500-keV center
 injections and runs them through the normal resident native worker. Its three
 stages share one owned output directory:
@@ -961,6 +993,18 @@ package does not install dependencies, start science or require private autonomy
 state. A full developer clone retains website/source/history. The GitHub source
 ZIP still excludes `docs` through export-ignore; `tools/test_software_archive.py`
 keeps checking that distinct development-source archive contract.
+
+For an integrated committed runtime milestone, build and verify the same named
+archive with `python -B tools/build_student_runtime.py build
+.local/student-runtime-p1/END2END-Ge-Student.zip --ref COMMIT --receipt
+.local/student-runtime-p1/receipt.json` and the corresponding `verify` action.
+Use the existing Python environment, replace `COMMIT` with the exact accepted
+commit, and publish that ZIP as the `END2END-Ge-Student.zip` asset on
+`student-runtime-COMMIT_PREFIX`. Never publish a `--worktree` candidate. Verify the
+latest release target, downloaded public byte count and SHA-256 against the
+receipt; retain one current ZIP and the compact delivery record. Existing
+compatible calibration assets stay immutable. A new calibration has its own
+versioned release and public-byte check; do not append it to the student ZIP.
 
 New student result storage uses `nonzero_events.py` and the matching native
 `nonzero_deposit_v1` descriptor. Normalized batch chunks and response truth/scalars
