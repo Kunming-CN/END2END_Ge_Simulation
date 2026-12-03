@@ -30,6 +30,13 @@ fitted and30 remains unknown_model_incompatible. No science worker was launched.
 This exercised saved-result reuse and reopening; fresh multi-ID execution and
 stop/resume were implemented without a new scientific campaign. No routine test
 suite, browser acceptance or download recheck was run.
+Source `e64867ea6846` is delivered through PR68. Shared Windows/macOS software
+`student-runtime-e64867ea6846` is published:1866541 bytes, SHA256
+`d9ca54779a2a684c41441566659a94ddaee7a003a1f76cbe673827d03561c5a0`.
+Guide-only build:38922399dc9a0c0cfefacafce2083ba2df24bc29b56f6109757b1240a9f73939.
+Control was restarted as PID17940. Continue complete-workflow gaps before the
+deferred single-candidate precision research; do not invent new publication or
+validation work merely to keep an activation busy.
 
 The corrected-proposal multi-candidate result is complete in
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/flight-result/`.
