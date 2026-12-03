@@ -156,11 +156,12 @@ Expose the declared Co-60 two-line single-photon mixture and the available joint
 Cs-137/Co-60 configuration through the same model/run/result path. Reuse joint
 chronological generation and shared readout; preserve661.657keV Cs support
 separately from historical662keV studies.
-The current portable physical kernel contains662.0,1173.228,1332.492keV and
-explicitly marks661.657keV unrepresented. The next Cs source-model extension must
-supply exact-energy kernel and attenuation inputs through the same profile path;
-do not relabel the historical662keV table as supported661.657keV physics. Keep
-the delivered Co-60 bank and existing scientific results immutable.
+The exact Cs-137661.657keV source-model profile now reuses the already completed
+native kernel and Ge/Al/air coefficient inputs in a separate portable bank. The
+old Co-60 bank remains immutable; historical662keV remains a distinct input.
+The current physical-context loader and preparation route support both explicitly
+declared profiles. This is single-photon conditional-model support, not joint
+isotope/cascade/overlap source inference or established source accuracy.
 
 Represent cascade, overlap, background and passive-scattering support accurately.
 A two-line single-photon mixture is not a complete Co decay. Separate waveform

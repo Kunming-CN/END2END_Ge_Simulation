@@ -28,8 +28,10 @@ from all selected original IDs. Missing and unsupported cases remain visible.
 No transport, native-response, ADC or score stage runs to refresh a summary.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
-The supported Co-60 two-line single-photon study model is distinct from the
-existing joint Cs-137/Co-60 acquisition configuration.
+The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
+study models are distinct from the existing joint Cs-137/Co-60 acquisition
+configuration. The current profile selects exact represented incident energies;
+historical662keV input cannot be used as661.657keV by changing its label.
 
 Source-study archiving is registration metadata in the existing study registry.
 `archived` is separate from execution and scientific status; old entries default
@@ -67,6 +69,12 @@ coefficient recipe. Installation writes an immutable bundle directory beneath
 `.local/gegi-saved-inputs/source-models/`. Existing different files are retained.
 The public data asset is released separately from software and interaction
 calibration. No physical calculation runs during export or import.
+`gegi_cs137_model_inputs.py` is a maintenance assembler for the completed exact
+661.657keV archive. It reuses the archived kernel, initialized Ge/Al/air rates and
+coefficient recipe, writing a new owned physical profile without sampling. The Cs
+bundle retains the archived recovery status, original failure hash, counts, seeds
+and version provenance. This maintenance producer is separate from student runtime
+imports; the original Co bundle and historical662keV inputs remain unchanged.
 
 The fresh mixed-source candidate route is owned by `gegi_candidate_control.py`;
 `gegi_streaming_acquisition.py` coordinates `transport/gegi_streaming_source.py`,

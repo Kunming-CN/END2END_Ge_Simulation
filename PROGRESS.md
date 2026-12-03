@@ -15,10 +15,25 @@ delivery, not completion of quantitative source accuracy or unsupported physical
 models. Continue substantive remaining scientific capability through the existing
 plan; do not reopen broad reviews, source-tail ladders or peripheral publication.
 
-The next concrete source-model gap is exact Cs-137661.657keV support. The portable
-kernel currently contains662.0,1173.228,1332.492keV and explicitly marks661.657
-unrepresented. Reuse the existing model/proposal and input-release path; do not
-relabel662keV or repeat completed Co/source-comparison calculations.
+Exact Cs-137661.657keV source-model support now reuses completed inputs from
+`.local/gegi-reconstruction-v1/photon-continuation-v1/exact-cs-native-kernel/`.
+The former gap was portable distribution and profile integration, not missing
+native computation. The archive has10000 Livermore+1000 Klein–Nishina samples;
+its legacy terminal-count-assertion recovery and original failure are retained.
+New sampling, coefficient queries, native waveforms, noise and score runs:0.
+
+The separate Cs bank `cs137-f9d1ba08624265f1fbda` was built and installed:
+144469 bytes, ZIP SHA256
+`97e5d10fe028eada10b9242c8a8178e433c74020bf853e55f85fcef5873340c1`.
+The existing `load_physical_context` loaded the installed exact661.657keV angular
+kernel and coefficient support[44.98947062660872,1332.4980931528798]keV.
+`corrected-cs-source-plan` is saved/ready with original26/30/31,22 stages,
+source[-120,0,0]mm,16 samples/noise16/seed53026120300; these are metadata only.
+Do not automatically execute it or the existing Co plans. Unknown30 is retained.
+Co bank contents and all original scientific results are unchanged. Source
+precision and complete mixed-source/cascade inference remain unresolved/unsupported.
+The guide-only build isea77a7b841e57127ed579da77b955437c3beaa7335aac290bded819c97a76722;
+Control was restarted as PID7120. No routine tests or browser acceptance were run.
 
 The source-study Control framework now covers configuration, physical-input import,
 execution, stage-boundary stop/resume and reopening saved results. A new study can

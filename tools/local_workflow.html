@@ -1332,7 +1332,12 @@
             <details>
               <summary>Import physical model inputs</summary>
               <p>The physical model package is separate from the student software and the center/direct detector calibrations.</p>
-              <p><a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/releases/download/gegi-source-model-corrected-co60-v1/gegi-source-model-corrected-co60.zip" target="_blank" rel="noopener noreferrer">Download corrected Co-60 physical model inputs</a>, then place the ZIP in this project's <code>.local/gegi-saved-inputs/</code> directory.</p>
+              <p>Choose the separate package for your source model:</p>
+              <ul>
+                <li><a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/releases/download/gegi-source-model-corrected-co60-v1/gegi-source-model-corrected-co60.zip" target="_blank" rel="noopener noreferrer">Co-60 1173.228 / 1332.492-keV physical model inputs</a></li>
+                <li><a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/releases/download/gegi-source-model-cs137-661657-v1/gegi-source-model-cs137-661657.zip" target="_blank" rel="noopener noreferrer">Cs-137 661.657-keV physical model inputs</a></li>
+              </ul>
+              <p>Place the selected ZIP in this project's <code>.local/gegi-saved-inputs/</code> directory, then enter its path below.</p>
               <label for="gegi-study-model-bundle">
                 Model ZIP path · relative to this project
                 <input id="gegi-study-model-bundle" type="text" autocomplete="off" placeholder=".local/gegi-saved-inputs/gegi-source-model-corrected-co60.zip">
