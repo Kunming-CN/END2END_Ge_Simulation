@@ -33,6 +33,10 @@ The result is `.local/gegi-source-studies/corrected-source-errors/comparison.jso
 The earlier generic summary and original fixed comparison remain unchanged.
 No routine test suite or browser acceptance was run. Guide-only build:
 d9de72a5733c8c514ea19e9393304b466eacc5b610d4704cbb83fa2a7e6eb579.
+Source `84f1d66cc9b4` is delivered through PR65. Shared Windows/macOS software
+`student-runtime-84f1d66cc9b4` is published:1849421 bytes, SHA256
+`35e0e6c37f79cc634f0a79d6d69f8388c70001b37197b7eccd53a61b0adf3e1c`.
+Control is running as PID22004. No public-download recheck was performed.
 
 Exact Cs-137661.657keV source-model support now reuses completed inputs from
 `.local/gegi-reconstruction-v1/photon-continuation-v1/exact-cs-native-kernel/`.
