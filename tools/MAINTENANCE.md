@@ -26,6 +26,15 @@ the form saves all declared hypotheses in one study. Comparison summaries use
 existing saved conditional diagnostics and keep the common modeled subset distinct
 from all selected original IDs. Missing and unsupported cases remain visible.
 No transport, native-response, ADC or score stage runs to refresh a summary.
+`gegi_source_comparison.py` aggregates saved conditional MCSE only when the
+directly bound experiment/plan/selection records establish distinct numerical
+streams for the relevant sum or contrast. It reads each direct binding once per
+comparison, retains independent-stream differences, and seals compact evidence
+with the result. The results reader displays that saved summary; it does not
+re-run stream inspection on each page read. Missing evidence leaves error
+unavailable. Numerical independence does not establish physical-event independence
+or calibrated source probabilities. The existing failed precision and unknown
+cases remain unresolved.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon

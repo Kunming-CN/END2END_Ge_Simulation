@@ -250,7 +250,8 @@ def _summary(value):
     if kind == SOURCE_COMPARISON:
         result.update(_pick(value, ('selected_original_trigger_ids', 'common_modeled_original_trigger_ids',
             'source_points', 'sources', 'contrasts', 'acquisition', 'input_diagnostics', 'target_compatibility',
-            'full_joint_status', 'conditional_model_preference', 'source_distance_mm', 'scientific_stages_recomputed')))
+            'full_joint_status', 'conditional_model_preference', 'source_distance_mm', 'scientific_stages_recomputed',
+            'numerical_error_evidence')))
     elif kind == COMPARISON:
         result.update(_pick(value, ('modeled_original_trigger_ids', 'unresolved_original_trigger_ids',
             'full_fixed_three_candidate_joint_status', 'compared_source_hypotheses_mm',
@@ -350,6 +351,7 @@ def results(root, config):
         modeled_original_trigger_ids=copy.deepcopy(comparison.get('modeled_original_trigger_ids',
             comparison.get('common_modeled_original_trigger_ids', []))),
         unresolved_original_trigger_ids=copy.deepcopy(unknown),
-        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts')))
+        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts',
+                                        'numerical_error_evidence')))
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

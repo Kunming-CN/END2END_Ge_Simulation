@@ -113,6 +113,11 @@ Expose the existing common-model/source-inference operations through the current
 configuration, job and saved-result path. Let the user choose a supported
 acquisition/subset and declared source model, run or resume the available stage,
 and reopen its saved score/profile with numerical error and unresolved mass.
+The generic comparison uses directly bound saved numerical-stream records to
+aggregate source/contrast MCSE and retain independent-stream differences. It
+reports unavailable errors when those records do not support aggregation; these
+are numerical result fields, not another delivery-review procedure. All selected
+IDs and the common modeled subset remain separate.
 
 Use the actual fixed-anchor ADC selection and the same geometry, measurement
 response, thresholds, photon lines/orders and observation clock in numerator
