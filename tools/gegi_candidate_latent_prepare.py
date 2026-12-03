@@ -163,16 +163,40 @@ def evaluate_sample(sample, experiment, context, *, continuous_model=None):
     return result
 
 
+def load_numerical_shape(config, fit):
+    """Bind an explicit full-context proposal to the unchanged measured fit."""
+    binding = config.get('numerical_shape')
+    if binding is None:
+        return None
+    document = W.read(proposal._bound(binding))
+    W.require(document['kind'] == 'gegi_full_context_local_proposal_shape_v1' and
+              document['status'] == 'available' and document['case_id'] == fit['case_id'] and
+              document['original_trigger_id'] == fit['original_trigger_id'] and
+              document['parameter_order'] == fit['full_parameter_order'] and
+              document['original_fit_mean'] == fit['mean'] and
+              document['original_fit_binding'] == fit['bindings']['final_fit'] and
+              document['source_adc_identity'] == fit['source_adc_identity'] and
+              document['position_frame'] == fit['position_frame'],
+              'The declared numerical shape must retain the exact original fit, ADC identity, parameter order and frame.')
+    for item in document['input_bindings']:
+        proposal._bound(item)
+    return {'binding': binding, 'mean': document['proposal_mean'],
+            'joint_metric': document['proposal_metric_matrix'],
+            'observation_binding': document['observation_binding'],
+            'scope': document['scope']}
+
+
 def build_histories(experiment, fit, context):
     """Fixed line-outer/branch-inner strata, with every original draw retained."""
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
+    numerical_shape = load_numerical_shape(config, fit)
     allocation = ({'component_counts': proposal.checked_component_counts(config['component_counts'], count)}
                   if 'component_counts' in config else {})
     for branch in experiment['branches']:
         models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
-                                                permutation_masses=config['permutation_masses'])
+                                                permutation_masses=config['permutation_masses'], numerical_shape=numerical_shape)
     for line_index, (line, line_mass) in enumerate(zip(experiment['incident_lines_keV'], experiment['line_masses'], strict=True)):
         for branch in experiment['branches']:
             stratum_ordinal = len(strata); seed = experiment['seeds'][stratum_ordinal]

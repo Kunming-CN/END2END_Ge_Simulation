@@ -107,17 +107,19 @@ def load_fit(fit_root=DEFAULT_FIT, *, case_id='trigger4'):
             'position_frame': 'canonical_native_detector_local_mm'}
 
 
-def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masses=(.5, .5)):
+def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masses=(.5, .5), numerical_shape=None):
     W.require(branch in ('absorption', 'escape') and type(df) in (int, float) and math.isfinite(df) and df > 0. and
               type(scale_multiplier) in (int, float) and math.isfinite(scale_multiplier) and scale_multiplier > 0.,
               'Declare absorption/escape and positive finite Student-t degrees of freedom and scale.')
     W.require(len(permutation_masses) == 2 and all(type(v) in (int, float) and math.isfinite(v) and v > 0.
               for v in permutation_masses) and math.isclose(math.fsum(permutation_masses), 1., rel_tol=0., abs_tol=1e-14),
               'Declare two strictly positive permutation masses summing to one; do not infer a factor two.')
-    covariance = _positive_matrix(fit['joint_metric'], 9)
+    shape = fit if numerical_shape is None else numerical_shape
+    covariance = _positive_matrix(shape['joint_metric'], 9)
     W.require(fit['covariance_eligibility']['eligible'] and covariance is not None,
               'The measured fit has no eligible full proposal metric; do not manufacture one.')
-    mean = np.asarray(fit['mean'], dtype=float); components = []
+    mean = np.asarray(shape['mean'], dtype=float); components = []
+    W.require(mean.shape == (9,) and np.isfinite(mean).all(), 'Use a finite full9 numerical proposal center.')
     for order, mass in zip(((0, 1), (1, 0)), permutation_masses, strict=True):
         indices = [4*site+axis for site in order for axis in range(3)]
         if branch == 'escape': indices.append(4*order[1]+3)
@@ -125,13 +127,16 @@ def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masse
         components.append({'site_permutation': list(order), 'mass': float(mass), 'marginal_indices': indices,
             'mean': mean[indices].tolist(),
             'student_t_scale_matrix': (covariance[np.ix_(indices, indices)]*scale_multiplier**2).tolist()})
-    return {'kind': KIND, 'branch': branch, 'df': float(df), 'scale_multiplier': float(scale_multiplier),
+    result = {'kind': KIND, 'branch': branch, 'df': float(df), 'scale_multiplier': float(scale_multiplier),
             'latent_order': ['r1_x_mm', 'r1_y_mm', 'r1_z_mm', 'r2_x_mm', 'r2_y_mm', 'r2_z_mm']+
                 (['second_deposit_keV'] if branch == 'escape' else [])+['onset_ns'],
             'components': components, 'fit': fit,
             'onset_target_prior': {'kind': 'uniform', 'support_ns': ONSET_SUPPORT_NS, 'density_per_ns': 1./60.},
             'proposal_scope': 'Untruncated mixture on ordered latent coordinates. Matrix is a Student-t scale, not its covariance; for df>2 its covariance is df/(df-2) times that matrix. No physical support rejection, accepted-sample normalization or factor-two multiplier.',
             'first_scatter_rule': 'The existing empirical angle-energy conditional atom table supplies E1/intermediate energy after this continuous draw. No free-electron first-energy constraint is substituted.'}
+    if numerical_shape is not None:
+        result['numerical_shape'] = numerical_shape
+    return result
 
 
 def student_t_logpdf(values, mean, scale, df):

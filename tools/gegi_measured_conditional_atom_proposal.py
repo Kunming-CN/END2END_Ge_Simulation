@@ -54,8 +54,9 @@ def build_distribution(table, continuous_model, latent_values, *, physical_mass_
     branch = continuous_model['branch']; point = np.asarray(latent_values, dtype=float)
     W.require(branch in ('absorption', 'escape') and point.shape == (8 if branch == 'escape' else 7,) and
               np.isfinite(point).all(), 'Use the declared ordered continuous latent coordinates.')
-    fit = continuous_model['fit']; mean = np.asarray(fit['mean'], dtype=float)
-    covariance = proposal._positive_matrix(fit['joint_metric'], 9)
+    fit = continuous_model['fit']; shape = continuous_model.get('numerical_shape', fit)
+    mean = np.asarray(shape['mean'], dtype=float)
+    covariance = proposal._positive_matrix(shape['joint_metric'], 9)
     W.require(covariance is not None and fit['covariance_eligibility']['eligible'],
               'Condition the eligible sealed full9 metric; do not manufacture a covariance.')
     covariance = covariance*continuous_model['scale_multiplier']**2
@@ -108,7 +109,7 @@ def build_distribution(table, continuous_model, latent_values, *, physical_mass_
                  'informed_atom_mass': float(v), 'log_energy_proposal_score': float(score)}
                 for atom, q, logq, v, score in zip(atoms, probabilities, log_mixture, informed, log_scores, strict=True)]
     helper = proposal.binding(__file__)
-    return {'kind': KIND, 'atoms': weighted,
+    result = {'kind': KIND, 'atoms': weighted,
             'diagnostics': {'branch': branch, 'physical_mass_fraction': epsilon, 'atom_count': len(atoms),
                 'positive_physical_atoms': int(np.count_nonzero(masses)),
                 'positive_proposal_atoms_in_log_space': int(np.count_nonzero(np.isfinite(log_mixture))),
@@ -121,6 +122,10 @@ def build_distribution(table, continuous_model, latent_values, *, physical_mass_
                 'continuous_model_sha256': storage.sha(storage.encoded(continuous_model)),
                 'latent_values_sha256': storage.sha(np.asarray(point, dtype='<f8', order='C').tobytes()),
                 'physical_atoms_sha256': storage.sha(storage.encoded(atoms))}}
+    if 'numerical_shape' in continuous_model:
+        result['diagnostics']['metric_scope'] = ('Conditional Gaussian energy scores from the explicitly declared full-context numerical proposal shape, multiplied by scale_multiplier squared. Both ordered continuous responsibilities and conditional energies use that same shape. The sealed fit and exact ADC/physical target remain unchanged; no calibrated uncertainty is claimed.')
+        result['bindings']['numerical_shape'] = shape.get('binding')
+    return result
 
 
 def select_atom(distribution, uniform):
