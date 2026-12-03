@@ -148,6 +148,16 @@ estimator. The completed fixed tail-component check failed its declared precisio
 target: retain that result and do not continue a per-outlier component or sample
 ladder as a prerequisite for validating the already usable interaction workflow.
 
+The bounded six-cell interaction check is now complete in
+`.local/gegi-reconstruction-v1/m4-six-cell-dec03/`:6 new positions,10 cases,
+20 conditional ADCs,18 compatible fits and2 retained missing-topology unknowns.
+RMS over28 conditional site observations is0.0118861 mm; the6 independent
+single/phase0 cases do not establish calibrated95 coverage. Reuse this evidence,
+the prior eight-position controls and actual26/30/31 Control acceptance. The next
+usable-workflow check is the existing selected-direction route on that fixed
+corrected26/30/31 subset, keeping30 unknown and all source denominators, without
+new fits or a source-distance claim. This does not clear M3 or M4 source accuracy.
+
 Freeze the relevant estimator/model/selection before choosing the evaluation
 results. Use fresh physical positions and seeds within the supported region,
 covering single-site, unequal-energy two-site and shared-strip cases as applicable.
