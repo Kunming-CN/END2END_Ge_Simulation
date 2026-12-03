@@ -2,6 +2,43 @@
 
 ## Current objective and ownership
 
+The owner's latest instruction cancels layered validation of small milestones
+and all peripheral checks. The execution manuals and PR template now omit the
+routine test/review/browser/package/live-site gates. Do not revive them from
+historical records below. Preserve internal scientific units, original identity,
+input provenance, denominators, unknowns and original data.
+
+The immediate priority is the usable overall M3–M6 framework, building on the
+delivered M1/M2 routes: configuration, execution, stop/resume, saved results and
+management. Reuse existing components. Numerical accuracy refinements,
+performance tuning and edge cases follow the main framework; unresolved
+scientific outcomes must remain visibly unresolved. Do not start another broad
+review, source-tail sample ladder or peripheral publication round.
+
+The source-study Control framework is implemented: register a prepared study,
+run only missing full-context ADC numerator/selection/normalization stages,
+stop at a stage boundary, resume and reopen saved results. It reuses the existing
+workflow lease, platform environment and scientific implementations. The same
+view exposes independent interaction evidence and the current Co-60 / joint
+Cs-137–Co-60 support limits. Task completion is separate from scientific status.
+Current configuration is a project-local manifest; automatic preparation of new
+physical source histories remains outside this adapter.
+
+`corrected-source-study` is registered from
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/control-study.json`.
+It reopens the existing comparison, four conditional diagnostics and six-position
+interaction evidence without running any science. Original26/30/31 remain
+selected, with modeled26/31 and unresolved30; source inference remains
+`numerically_unresolved`. No new tests, browser acceptance, missing scientific
+stage or macOS installation were run for this framework. The initial registration
+attempt could not observe host process ownership in the restricted context;
+registration succeeded in the existing host context without changing locks or
+calculation state. The shared software package includes the source-study modules
+and their existing computation dependencies. The generator now has `--guide-only`
+for the maintained guide and its manifest, avoiding a full-site rebuild or
+validation for a guide edit. The old full-site job was stopped before installation;
+the guide was generated directly through the new mode.
+
 The owner requested a one-time review of progress and the future development
 plan, specifically to avoid narrow research loops and defensive development.
 That review is complete. The active delivery order is
@@ -13,8 +50,11 @@ directly to sealed M1 inputs, including original26/30/31 and retained unknown30.
 Source7bc1e9ffe443a8b4916c5fe4bb3ea24eb856f724 is merged at
 28e70ec6557d0e822b39a51b4c1d7db77d747b73. The shared student runtime
 `student-runtime-7bc1e9ffe443` is public and byte-verified. Reuse the completed
-HTTP/desktop evidence below. Next measure the delivered path's cold/warm costs
-from saved data; no scientific rerun or production launch is pending.
+HTTP/desktop evidence below. The read-only performance measurement is complete
+in `.local/gegi-reconstruction-v1/control-performance-dec03/`: first options0.763s,
+warm endpoint medians0.016–0.035s and peak working set127,508,480bytes. It shows no
+priority warm-read bottleneck; no optimization or performance exhibit is needed.
+No scientific rerun or production launch is pending.
 
 **M1 is delivered through the normal Control route (PR39).** Its source and
 maintained guide are merged at b3a88e669898699a0dd5d33e38deef868720830e;
@@ -485,14 +525,13 @@ Relevant record/subset checks15 and existing fixture checks33 passed; the
 producer-reopen correction passed8 reconstruction checks, frontend regression,
 package8 and website42/check_site. The initial HTTP400 came from an idle old
 Control process; its failure and safe restart evidence are retained. M3 source
-precision/profile and M4 source-estimator validation remain unresolved. Next
-measure cold/warm costs of this delivered workflow from existing data under M6;
-choose an optimization only from an actual bottleneck. No new source-tail ladder
-or production acquisition is needed for that measurement.
+precision/profile and M4 source-estimator validation remain unresolved. M6 saved
+result timing is complete and shows no priority warm-read bottleneck. The current
+work is the overall M3–M6 Control framework; accuracy details follow it.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
-committed, pushed and merged automatically after relevant checks and diff review,
+committed, pushed and merged automatically without routine review gates,
 including exact-head administrator merge when needed, without changing protection.
 Use the recorded model assignments, no silent substitutions and no resets.
 
@@ -528,8 +567,7 @@ a07a96177345cff1c419370e71a1db52ee64167d2d70b22ca0c7ee9664876398.
 The full saved snapshot remains1914 files/538,404,357 bytes; only the guide and
 manifest changed. The compact current delivery receipt is
 `.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/delivery.json`.
-Idle Control PID24028 remains open on port1278 with the verified combined map;
-inspect its actual job state and process before any restart.
+Control PID29180 serves port1278 with the source-study framework.
 The original two-cell direct lattice remains separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh
@@ -606,10 +644,10 @@ because a chat changed, or install another environment to repeat acceptance.
 Keep README as the short entry and tools/site_guide.html as the maintained setup
 and use guide, including languages, packages and platform differences. Runtime
 changes publish the software-only student package and separate compatible
-calibration; research exhibits use the existing Pages generator and its required
-checks. UI changes require actual desktop use. Do not hand-edit docs/ or click
-Download/Save As during browser acceptance. This planning-only update changes
-neither student runtime nor Pages and requires no new physics runs.
+calibration; research exhibits use the existing Pages generator. Do not hand-edit
+docs/. The owner has removed routine test, browser, package and publication
+checks from the delivery workflow. Preserve the scientific program contracts
+and report implemented work separately from actual execution.
 
 Original scientific data, failure evidence and previous complete plans remain.
 The [full pre-review progress record](https://github.com/Kunming-CN/END2END_Ge_Simulation/blob/8bf3b17be444abc56fe140b80bdaf1c7d501e734/PROGRESS.md)

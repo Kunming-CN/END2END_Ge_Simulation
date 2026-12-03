@@ -647,6 +647,50 @@ def refresh_saved_presentation(site, *, restructure=True):
     normalize_text_outputs(site)
 
 
+def build_guide():
+    """Generate the maintained guide and its manifest entry, reusing saved assets."""
+    from check_site import Links as PageLinks, resolve_reference, reference_kind
+    from site_restructure import write_public_guide
+    manifest_path = DESTINATION / MANIFEST
+    report = json.loads(manifest_path.read_text(encoding='utf-8'))
+    guide = DESTINATION / 'guide.html'
+    entry = next(row for row in report['files'] if row['path'] == 'guide.html')
+    previous = guide.read_bytes()
+    if hashlib.sha256(previous).hexdigest() != entry['sha256']:
+        raise ValueError('The generated guide has unmanaged edits; preserve them before publishing.')
+    pages = {row['path'] for row in report['files'] if row['path'].endswith('.html')}
+    fields = dict(page_navigation='page_navigation_checked', download='downloads_checked',
+                  media='media_references_checked', metadata='metadata_references_checked',
+                  other='other_references_checked')
+    def reference_counts(body):
+        counts = dict.fromkeys(['local_links_checked', 'resource_references_checked',
+                               'fragments_checked', *fields.values()], 0)
+        parser = PageLinks(); parser.feed(body.decode('utf-8-sig'))
+        for reference in parser.references:
+            resolved = resolve_reference('guide.html', reference['url'])
+            if resolved is None:
+                continue
+            url = urlsplit(reference['url'])
+            counts['local_links_checked'] += int(not url.scheme and not url.netloc and bool(url.path))
+            counts['resource_references_checked'] += 1
+            counts[fields[reference_kind(reference, resolved)]] += 1
+            counts['fragments_checked'] += int(bool(resolved['fragment'].split(':~:text=', 1)[0])
+                                               and resolved['path'] in pages)
+        return counts
+    write_public_guide(DESTINATION)
+    body = guide.read_bytes()
+    before, after = reference_counts(previous), reference_counts(body)
+    for key in before:
+        report[key] += after[key] - before[key]
+    entry.update(bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
+    report['total_bytes'] = sum(row['bytes'] for row in report['files'])
+    report['build_id'] = hashlib.sha256(json.dumps(report['files'], sort_keys=True,
+        separators=(',', ':')).encode()).hexdigest()
+    manifest_path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8', newline='\n')
+    print(json.dumps(dict(generated='guide.html', build_id=report['build_id'],
+                         scope='Guide generation and manifest census only; no full-site validation.')))
+
+
 def install_snapshot(old):
     """Fully validate the generated stage, then use the existing atomic swap."""
     local = ROOT / '.local'
@@ -755,6 +799,7 @@ if __name__ == '__main__':
     parser.add_argument('--native-response',type=Path,help='Publish completed 1M native SSD/readout analysis only')
     parser.add_argument('--ssd-geometry',type=Path,help='Publish saved interactive SSD geometry assets only')
     parser.add_argument('--restructure',action='store_true',help='Rebuild navigation/hub pages from the validated current snapshot only')
+    parser.add_argument('--guide-only',action='store_true',help='Generate only the maintained guide and update its manifest entry')
     parser.add_argument('--gegi-digital-example',type=Path,help='Install a saved strip-readout figure and event data with --restructure')
     parser.add_argument('--gegi-digital-pairing-study',type=Path,nargs='+',metavar='REPORT',help='Add saved pairing counts with --restructure. Supply the fixed-mixture report, then the optional holdout report.')
     parser.add_argument('--gegi-double-pulse',type=Path,help='Publish a completed GeGI double-pulse scan with --restructure')
@@ -798,6 +843,9 @@ if __name__ == '__main__':
     parser.add_argument('--refresh-staged-readout',action='store_true',help='With --finish-staged, refresh lossless saved-waveform delivery and its source-bound displays')
     parser.add_argument('--refresh-staged-presentation',action='store_true',help='With --finish-staged, regenerate presentation from the checked saved stage without copying or rerunning science')
     args=parser.parse_args()
+    if args.guide_only:
+        build_guide()
+        sys.exit(0)
     if args.gegi_digital_example and not args.restructure:parser.error('--gegi-digital-example requires --restructure')
     if args.gegi_digital_pairing_study and not args.restructure:parser.error('--gegi-digital-pairing-study requires --restructure')
     if args.gegi_double_pulse and not args.restructure:parser.error('--gegi-double-pulse requires --restructure')

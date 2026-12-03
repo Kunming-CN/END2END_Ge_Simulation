@@ -12,6 +12,7 @@ let candidateEstimateGeneration=0;
 let candidatePlaneGeneration=0,candidateRangeRefresh=null;
 let candidateSelectedAnalysis=null;
 let candidateReconstruction=null,candidateReconstructionGeneration=0,candidateReconstructionBusy=false,candidateReconstructionKey=null;
+let sourceStudy=null,sourceStudyBusy=false,sourceStudyGeneration=0,sourceStudyOptionsGeneration=0,sourceStudyModels=[];
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -345,7 +346,7 @@ function controls(){
   for(const axis of ['x','y','z'])$('gegi-source-'+axis).disabled=!runnable||!gegiSelection();
   $('seed').disabled=!runnable||!batchSelection()&&currentSource()?.fixed_seed!=null;
   for(const key of catalog?.electronics_keys||[])$('setting-'+key).disabled=!runnable||key.startsWith('peak_gate_')&&!$('use-peak-gate').checked;
-  savedGeGIControls();dualControls();candidateControls();
+  savedGeGIControls();dualControls();candidateControls();sourceStudyControls();
 }
 function sourceLabel(id){return id==='mono_gamma_662_axis_v1'?'Monoenergetic gamma beam':catalog?.sources.find(s=>s.id===id)?.label||id;}
 function savedSourceLabel(selection){return sourceLabel(selection.source)+(['mono_gamma_662_axis_v1','gegi_mono_gamma_v1'].includes(selection.source)?' · '+savedGammaEnergy(selection)+' keV':'');}
@@ -495,7 +496,7 @@ function renderJobs(state){
   }
   syncRunList($('runs'),cards,'No runs created in this application.');syncRunList($('run-detail-content'),detailCards);controls();renderTrash();
 }
-async function poll(){const generation=++pollGeneration;try{const [state,legacy]=await Promise.all([api('/api/workflow/state'),api('/api/state')]);if(generation!==pollGeneration)return;renderJobs(state);renderLegacy(legacy);if(savedGeGIJob)void pollSavedGeGI();if(dualJob?.status==='running')void inspectDualJob(dualJob.name);if(['running','stop_requested'].includes(candidateJob?.status)||candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running'||['running','stop_requested'].includes(candidateJob?.reconstruction?.status))void inspectCandidateJob(candidateJob.name);if(['running','stop_requested'].includes(candidateReconstruction?.status))void loadCandidateReconstruction(true);}catch(e){if(generation===pollGeneration)notice(e.message,true);}}
+async function poll(){const generation=++pollGeneration;try{const [state,legacy]=await Promise.all([api('/api/workflow/state'),api('/api/state')]);if(generation!==pollGeneration)return;renderJobs(state);renderLegacy(legacy);if(savedGeGIJob)void pollSavedGeGI();if(dualJob?.status==='running')void inspectDualJob(dualJob.name);if(['running','stop_requested'].includes(candidateJob?.status)||candidateJob?.analysis?.status==='running'||candidateJob?.range_analysis?.status==='running'||['running','stop_requested'].includes(candidateJob?.reconstruction?.status))void inspectCandidateJob(candidateJob.name);if(['running','stop_requested'].includes(candidateReconstruction?.status))void loadCandidateReconstruction(true);if(['running','stop_requested'].includes(sourceStudy?.status)&&!sourceStudyBusy)void inspectSourceStudy(sourceStudy.name);}catch(e){if(generation===pollGeneration)notice(e.message,true);}}
 
 function savedGeGIControls(){
   const hasInput=!!savedGeGIOptions?.campaigns?.some(c=>c.id===$('gegi-saved-campaign').value),status=savedGeGIJob?.status;
@@ -1229,6 +1230,121 @@ $('gegi-dual-job').onchange=()=>{
   dualStatus('Choose an acquisition to view its saved result.');
 };
 
+function sourceStudyStatus(text,error=false){$('gegi-study-status').textContent=text;$('gegi-study-status').className='notice '+(error?'error':'');}
+function sourceStudyControls(){
+  const blocked=sourceStudyBusy||busy||active||trashBusy;
+  $('gegi-study-name').disabled=sourceStudyBusy;
+  $('gegi-study-refresh').disabled=sourceStudyBusy;
+  $('gegi-study-register').disabled=sourceStudyBusy||!$('gegi-study-register-name').value.trim()||!$('gegi-study-manifest').value.trim();
+  $('gegi-study-start').disabled=blocked||sourceStudy?.status!=='ready';
+  $('gegi-study-stop').disabled=sourceStudyBusy||sourceStudy?.status!=='running';
+  $('gegi-study-resume').disabled=blocked||!['stopped','interrupted','failed'].includes(sourceStudy?.status);
+  $('gegi-study-open').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid';
+}
+function sourceStudyContext(){
+  $('gegi-study-context').textContent=candidateJob?
+    'Opened acquisition: '+candidateJob.name+'. Use its original trigger IDs and saved interaction bindings in your manifest.':
+    'Open a GeGI acquisition above to inspect its candidates and saved interactions.';
+}
+function sourceStudyModelDescription(){
+  const model=sourceStudyModels.find(row=>row.id===$('gegi-study-source-model').value);
+  $('gegi-study-model-description').textContent=model?model.title+' · '+model.status.replaceAll('_',' ')+'. Supported: '+model.supported.join(' ')+' Unsupported: '+model.unsupported.join(' ')+' The study uses the model declared in its manifest.':
+    'The study uses the source model declared in its manifest.';
+}
+async function refreshSourceStudies(){
+  const generation=++sourceStudyOptionsGeneration,prior=$('gegi-study-name').value;
+  sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const reply=await api('/api/workflow/gegi-studies/options');if(generation!==sourceStudyOptionsGeneration)return;
+    options('gegi-study-name',[{id:'',label:'Choose a study'},...reply.studies.map(row=>({id:row.name,label:row.name+' · '+row.status.replaceAll('_',' ')}))]);
+    $('gegi-study-name').value=reply.studies.some(row=>row.name===prior)?prior:'';
+    sourceStudyModels=reply.source_models;
+    const model=$('gegi-study-source-model').value;
+    options('gegi-study-source-model',[{id:'',label:'Choose a source model'},...sourceStudyModels.map(row=>({id:row.id,label:row.title+' · '+row.status.replaceAll('_',' ')}))]);
+    $('gegi-study-source-model').value=sourceStudyModels.some(row=>row.id===model)?model:sourceStudyModels[0]?.id||'';
+    sourceStudyModelDescription();sourceStudyContext();
+    if(!prior)sourceStudyStatus(reply.studies.length+' saved studies. Choose one or register your manifest.');
+    else if($('gegi-study-name').value===prior)await inspectSourceStudy(prior);
+  }catch(error){if(generation===sourceStudyOptionsGeneration)sourceStudyStatus(error.message,true);}
+  finally{if(generation===sourceStudyOptionsGeneration){sourceStudyBusy=false;sourceStudyControls();}}
+}
+function showSourceStudy(state){
+  sourceStudy=state;
+  sourceStudyStatus('Study '+state.name+' · task '+state.status.replaceAll('_',' ')+
+    (state.status==='completed'?'. Scientific status is shown separately in saved results.':'.')+(state.error?' '+state.error:''),!!state.error);
+  const target=$('gegi-study-stages');target.replaceChildren();
+  for(const stage of state.stages)target.append(node('p',stage.key+' · '+stage.kind.replaceAll('_',' ')+' · '+stage.status.replaceAll('_',' ')+
+    (stage.scientific_status?' · scientific status '+stage.scientific_status.replaceAll('_',' '):'')+(stage.error||stage.unsupported_reason?' · '+(stage.error||stage.unsupported_reason):'')));
+  const option=Array.from($('gegi-study-name').children).find(row=>row.value===state.name);
+  if(option)option.textContent=state.name+' · '+state.status.replaceAll('_',' ');
+  sourceStudyControls();
+}
+async function inspectSourceStudy(name){
+  const generation=sourceStudyGeneration;
+  try{const state=await api('/api/workflow/gegi-studies/state?'+new URLSearchParams({name}));
+    if(generation===sourceStudyGeneration&&$('gegi-study-name').value===name)showSourceStudy(state);
+  }catch(error){if(generation===sourceStudyGeneration)sourceStudyStatus(error.message,true);}
+}
+async function registerSourceStudy(){
+  sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const state=await api('/api/workflow/gegi-studies/register',{name:$('gegi-study-register-name').value.trim(),manifest_ref:$('gegi-study-manifest').value.trim()});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+  }catch(error){sourceStudyStatus(error.message,true);}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+async function manageSourceStudy(action){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const name=sourceStudy.name,generation=sourceStudyGeneration;
+  sourceStudyBusy=true;sourceStudyControls();
+  try{const state=await api('/api/workflow/gegi-studies/'+action,{name});
+    if(generation===sourceStudyGeneration&&$('gegi-study-name').value===name)showSourceStudy(state);
+  }catch(error){if(generation===sourceStudyGeneration)sourceStudyStatus(error.message,true);}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
+function sourceStudySection(title,fields){
+  const section=node('section');section.append(node('h4',title));
+  if(!fields){section.append(node('p','Unsupported · no saved evidence.'));return section;}
+  if(typeof fields!=='object'){section.append(node('p',sourceStudyText(fields)));return section;}
+  if(Array.isArray(fields)){
+    if(!fields.length)section.append(node('p','Unsupported · no saved evidence.'));
+    for(const [index,value]of fields.entries())section.append(sourceStudySection(value.title||'Saved evidence '+(index+1),value));
+    return section;
+  }
+  const table=node('table'),body=node('tbody');
+  for(const [key,value]of Object.entries(fields)){
+    const row=node('tr'),label=node('th',key.replaceAll('_',' ')),cell=node('td');label.scope='row';
+    cell.append(node(typeof value==='object'&&value!==null?'pre':'span',sourceStudyText(value)));row.append(label,cell);body.append(row);
+  }
+  table.append(body);section.append(table);return section;
+}
+async function openSourceStudyResults(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const name=sourceStudy.name,generation=sourceStudyGeneration;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const reply=await api('/api/workflow/gegi-studies/results?'+new URLSearchParams({name}));
+    if(generation!==sourceStudyGeneration||$('gegi-study-name').value!==name)return;
+    const target=$('gegi-study-results');target.replaceChildren();
+    target.append(node('h3','Saved source-study results'),
+      node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
+      sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids}),
+      sourceStudySection('Numerical source result',reply.summary),
+      sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
+    if(reply.artifacts.length){
+      const saved=node('section');saved.append(node('h4','Saved evidence files'));
+      for(const entry of reply.artifacts){
+        const item=node('details'),reference=node('p','Saved file: ');
+        reference.append(node('code',entry.ref));
+        item.append(node('summary',entry.title+' · task '+sourceStudyText(entry.execution_status)+' · scientific status '+sourceStudyText(entry.scientific_status)),
+          reference,sourceStudySection('Saved numerical summary',entry.summary));saved.append(item);
+      }
+      target.append(saved);
+    }
+  }catch(error){if(generation===sourceStudyGeneration)sourceStudyStatus(error.message,true);}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function candidateStatus(text,error=false){$('gegi-candidate-status').textContent=text;$('gegi-candidate-status').className='notice '+(error?'error':'');}
 function candidateModeFields(){
   const duration=$('gegi-candidate-mode').value!=='count';
@@ -1330,11 +1446,11 @@ function clearCandidateSelection(){
   for(const id of ['gegi-candidate-map-view','gegi-candidate-summary','gegi-candidate-features','gegi-candidate-plots'])$(id).replaceChildren();
   for(const id of ['gegi-candidate-map','gegi-candidate-trigger','gegi-candidate-contact'])options(id,[]);
   $('gegi-candidate-receipt').textContent='No acquisition selected.';
-  $('gegi-candidate-record').textContent='';candidateControls();
+  $('gegi-candidate-record').textContent='';candidateControls();sourceStudyContext();
 }
 function showCandidateJob(job){
   const changed=candidateJob?.name!==job.name||candidateJob?.report_sha256!==job.report_sha256;
-  candidateJob=job;const report=job.result,summary=$('gegi-candidate-summary');summary.replaceChildren();
+  candidateJob=job;sourceStudyContext();const report=job.result,summary=$('gegi-candidate-summary');summary.replaceChildren();
   $('gegi-candidate-imaging').hidden=!report;
   if(changed){++candidatePlaneGeneration;$('gegi-candidate-map-view').replaceChildren();resetCandidateReconstruction();$('gegi-candidate-selected-source').value='interactions';}
   const priorMap=$('gegi-candidate-map').value,maps=job.analysis_maps||[];
@@ -1944,6 +2060,23 @@ async function loadCandidateEvent(){
     $('gegi-candidate-record').textContent=JSON.stringify({trigger_id:reply.trigger_id,card:reply.card,identities:reply.identities,channel:reply.channel,event_flags:reply.event_flags},null,2);
   }catch(e){if(job===candidateJob&&generation===candidateEventGeneration)$('gegi-candidate-event-status').textContent=e.message;}
 }
+function openSourceStudies(){openRunList();$('gegi-studies').open=true;$('gegi-studies').focus();$('gegi-studies').scrollIntoView({behavior:'smooth'});}
+$('gegi-studies').ontoggle=()=>{if($('gegi-studies').open&&!sourceStudyBusy)void refreshSourceStudies();};
+$('gegi-study-from-candidates').onclick=openSourceStudies;
+$('gegi-study-refresh').onclick=refreshSourceStudies;
+$('gegi-study-register').onclick=registerSourceStudy;
+$('gegi-study-name').onchange=()=>{
+  ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
+  const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or register your manifest.');
+};
+$('gegi-study-source-model').onchange=sourceStudyModelDescription;
+$('gegi-study-register-name').oninput=$('gegi-study-manifest').oninput=sourceStudyControls;
+$('gegi-study-start').onclick=()=>manageSourceStudy('start');
+$('gegi-study-stop').onclick=()=>manageSourceStudy('stop');
+$('gegi-study-resume').onclick=()=>manageSourceStudy('resume');
+$('gegi-study-open').onclick=openSourceStudyResults;
+$('gegi-study-acquisition').onclick=()=>{showPage('new');showTask('gegi');$('gegi-candidate-panel').scrollIntoView({behavior:'smooth'});};
+sourceStudyControls();
 $('gegi-candidate-refresh').onclick=refreshCandidateRuns;
 $('gegi-candidate-register').onclick=registerCandidateRun;
 $('gegi-candidate-reconstruct').onclick=reconstructCandidate;

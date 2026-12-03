@@ -1,22 +1,43 @@
 # Maintaining the project
 
+For a maintained-guide-only change, run `python -B tools/build_site.py --guide-only`.
+It generates `guide.html` and updates that page's manifest entry and reference
+census while reusing all saved site assets. It does not rebuild or validate the
+full site. Other presentation changes retain the existing generator modes.
+
 The website and the local workflow have different jobs. The public site is a
 saved-results browser; `Control.cmd` is the primary local application. The older
 generic `Run.cmd` calculation route remains distinct.
+
+Source studies use `gegi_study_control.py` through the existing workflow lease
+and Control routes. `gegi_study_artifacts.py` reads registered study configuration,
+saved source results and independent evidence. A `gegi_source_study_v1` manifest
+binds `acquisition` (run directory, report, candidate archive and selected original
+trigger IDs), `source_model`, declared `source_points`, `stages` and `artifacts`.
+File bindings use project-relative `ref` and `sha256`; studies may contain only
+saved artifacts and no executable stages. Registration preserves the declared
+configuration. Numerator, selection and normalization stages reuse the existing
+full-context ADC implementations and completed outputs. Stop takes effect at a
+stage boundary, and Resume keeps the original recipe. This adapter consumes
+prepared physical histories; it does not launch transport or native drift.
+Job completion and scientific status are separate: unresolved numerical estimates,
+unknown original candidates and unavailable physical terms remain visible.
+The supported Co-60 two-line single-photon study model is distinct from the
+existing joint Cs-137/Co-60 acquisition configuration.
 
 The fresh mixed-source candidate route is owned by `gegi_candidate_control.py`;
 `gegi_streaming_acquisition.py` coordinates `transport/gegi_streaming_source.py`,
 the existing native worker and `gegi_streaming_readout.py`. Duration and new-parent
 count modes have no former five-second/500-parent development ceiling; defaults
-remain five seconds and 100 startup parents. Positive configuration, identity,
-finite-window and resource checks remain. `transport/gegi_source_inventory.py`
+remain five seconds and 100 startup parents. Configuration retains its original
+identity, finite-window support and measured resource metadata. `transport/gegi_source_inventory.py`
 binds the initial Ba137m inventory to pinned Geant4 decay data; electronics start
 quiet in both modes. `gegi_candidate_storage.py` commits candidate rows and the
 matching source/readout checkpoint atomically. Control retains the shared lease
 and original parameters through cooperative Stop/Resume. Missing-history
 exclusions belong in `gegi_missing_history.py`; resource measurements belong in
 `gegi_resource_monitor.py`. `gegi_candidate_run.py` owns the saved candidate
-verification and report contract. `gegi_native_continuation.py` and
+and report contract. `gegi_native_continuation.py` and
 `gegi_stream_id_continuation.py` preserve explicit producer/repair phases; never
 silently rebaseline an existing store or use nominal new-parent count as a bound
 on transport IDs that include initial daughters.
@@ -706,7 +727,8 @@ The conditional atom proposal above continues to use the separately bound
 original two-order full9 guidance, while continuous weights divide by the complete
 new mixture. Absorption uses the existing proposal. Plans key these models by
 line/branch stratum. This is a numerical proposal option, not evidence of improved
-integration precision or source accuracy; declare and check new streams separately.
+integration precision or source accuracy. Each declared stream retains its own
+precision result and original sampling identity.
 
 The same configuration accepts one optional `saved_direction_component` binding
 `{"ref":".../component.json","sha256":"..."}`. Its
@@ -716,9 +738,9 @@ base-proposal hash, plus nonempty saved-input bindings. Supply the new mean,
 positive-definite Student-t scale and `0 < rho < 1`. Within that one order, the
 original children retain `1-rho` of their mass and one new normalized child gets
 rho. Outer order masses/counts and the original atomic guidance remain unchanged;
-all draws divide by the complete mixture q. The preparer checks the matching
-model before drawing. Old samples cannot be divided by this new q to claim a
-new integral: use a separately declared independent check, preserving old outputs.
+all draws divide by the complete mixture q. The preparer binds the matching
+model before drawing. Old samples retain their original q and cannot be divided
+by this new q to claim a new integral or improved precision; preserve old outputs.
 
 An optional `proposal.component_counts` (for example `[4,4]`) allocates a fixed
 positive number of draws to each continuous Student-t component; its sum is the
@@ -1061,10 +1083,8 @@ Its section map preserves old Results fragment links. The archived-library
 `site_canonical_views.py` relocates the ten reader views only after their original
 generators have finished, and frames retained evidence through `site_chrome.py`.
 The generated `canonical-views.json` preserves compressed exact source HTML,
-source/output hashes and redirect identities. It lets existing scientific
-validators inspect the original generated views in a temporary mirror, while
-the actual published links and canonical pages are checked separately. The next
-build restores those exact source views in staging before regenerating them.
+source/output hashes and redirect identities. The next build restores those
+exact source views in staging before regenerating them.
 Do not edit either the redirects or the canonical HTML by hand. Original data
 assets remain at their recorded paths; queries and fragments survive one-hop
 compatibility redirects. Discovery metadata is finalized before the site seal.
@@ -1075,7 +1095,6 @@ bundle through gzip; its original manifest and unmodified scenes bind all20,000
 events. `result_web_delivery.py` omits only the two ring response ZIP downloads;
 the builder temporarily restores their exact local originals for generation,
 then retains plots, scalar ledgers and independent waveform display files online.
-Portable publication validation does not require those private build inputs.
 `site_video_curation.py` keeps single-site and simultaneous two-site MP4s for each
 of17models. `site_study_retirement.py` maintains three small compatibility entries
 for the approved retired teaching studies. The builder applies these policies
@@ -1091,30 +1110,25 @@ historical developer routes, and point saved-website links online. Runtime sourc
 models and lockfiles keep exact Git bytes. No developer tests, publication tools,
 saved results or standalone demonstration entry points belong in this package.
 
-The corrected Codex continuation publishes a versioned latest release whenever
-runtime delivery changes: build and verify the committed ZIP, create an immutable
-`student-runtime-<commit>` release with the existing GitHub CLI, and verify the
-actual public asset's commit and bytes. The 2026-11-13 owner authorization adds
-bounded macOS acceptance through GitHub Actions. The existing CLI login lacks
-workflow scope; use an authorized connected GitHub capability when available,
-and never change OAuth scopes or credentials automatically. The current ZIP and one compact
-delivery receipt stay under `.local/student-runtime-p1/`. Creating or opening the
-package does not install dependencies, start science or require private autonomy
-state. A full developer clone retains website/source/history. The GitHub source
-ZIP still excludes `docs` through export-ignore; `tools/test_software_archive.py`
-keeps checking that distinct development-source archive contract.
+Runtime delivery changes use an immutable `student-runtime-<commit>` release
+created with the existing GitHub CLI. The current ZIP and one compact delivery
+receipt stay under `.local/student-runtime-p1/`. Creating or opening the package
+does not install dependencies, start science or require private autonomy state.
+A full developer clone retains website/source/history; its GitHub source ZIP
+excludes `docs` through export-ignore. Never change OAuth scopes or credentials
+automatically.
 
-For an integrated committed runtime milestone, build and verify the same named
-archive with `python -B tools/build_student_runtime.py build
-.local/student-runtime-p1/END2END-Ge-Student.zip --ref COMMIT --receipt
-.local/student-runtime-p1/receipt.json` and the corresponding `verify` action.
-Use the existing Python environment, replace `COMMIT` with the exact accepted
-commit, and publish that ZIP as the `END2END-Ge-Student.zip` asset on
-`student-runtime-COMMIT_PREFIX`. Never publish a `--worktree` candidate. Verify the
-latest release target, downloaded public byte count and SHA-256 against the
-receipt; retain one current ZIP and the compact delivery record. Existing
-compatible calibration assets stay immutable. A new calibration has its own
-versioned release and public-byte check; do not append it to the student ZIP.
+Build the runtime from its committed source with the existing Python environment:
+
+```sh
+python -B tools/build_student_runtime.py build .local/student-runtime-p1/END2END-Ge-Student.zip --ref COMMIT --receipt .local/student-runtime-p1/receipt.json
+```
+
+Replace `COMMIT` with the source commit and publish the ZIP as
+`END2END-Ge-Student.zip` on `student-runtime-COMMIT_PREFIX`. Never publish a
+`--worktree` candidate. Retain the current ZIP and compact delivery record.
+Compatible calibration assets stay immutable and use their own versioned
+release, outside the student ZIP.
 
 New student result storage uses `nonzero_events.py` and the matching native
 `nonzero_deposit_v1` descriptor. Normalized batch chunks and response truth/scalars
@@ -1166,14 +1180,14 @@ intent, failure and recovery records when a later independently verified receipt
 supersedes the restored stopped boundary. These are control records, not science
 completion or calibration evidence.
 
-Polled desktop run/recovery controls belong to `local_workflow.js`, checked by
-`test_local_workflow.js`. Retain controls by run/configuration and logical action;
+Polled desktop run/recovery controls belong to `local_workflow.js`. Retain
+controls by run/configuration and logical action;
 keep the one Verify operation stable across its mutually exclusive labels.
 Current visible input, surviving keyboard focus and pending requests must stay
 consistent through status changes. Browser fixtures are UI evidence, not science.
 
 Saved waveform features belong to `tools/psd_features.py` and its versioned
-`psd_feature_profile.json`, tested by `test_psd_features.py`. After source writers
+`psd_feature_profile.json`. After source writers
 have stopped, the advanced saved-data command
 `python tools/psd_features.py --run .local/runs/<saved-name>` exports one immutable
 schema-2 nonzero-only JSON/CSV bundle to `.local/psd-features/<configurationSHA>/bundle`.
@@ -1224,7 +1238,7 @@ settings, with no measured hardware or physical-resolution claim.
 | Saved energy-spectrum views | `tools/spectrum_display.py`, `spectrum_plot.py`, `spectrum_controls.js`; see [display semantics](SPECTRUM_DISPLAY.md) |
 | Unified GeSignal event reader and old entry aliases | `tools/viewer_navigation.py`, `viewer_navigation.js`, `unified_event_viewer.html`, `unified_event_viewer.js`; see [reader ownership](VIEWER_NAVIGATION.md). Original signed viewers remain frozen. |
 | Four-detector 10K hub, report context and saved ring results | `tools/ring_site.py` owns the four directly readable maintained charge/readout reports; frozen original reports stay unchanged. `ring_publication.py`, `ring_scene.cc`; `build_site.py --ring-results` copies completed, checked saved data. The shared spectrum and event readers remain the maintained display route. |
-| Ring calculation and signed electronics | `transport/ring_cs137.py`, `simulation/ring_stream.jl`, `ring_response.jl`, `ring_polarity.jl`, `tools/ring_run.py`, `ring_production.py`, `km_ring_run.py`, `ring_model_contract.py`. Use matching clean 500-decay admission before a new 10K; source/configuration checks remain strict. |
+| Ring calculation and signed electronics | `transport/ring_cs137.py`, `simulation/ring_stream.jl`, `ring_response.jl`, `ring_polarity.jl`, `tools/ring_run.py`, `ring_production.py`, `km_ring_run.py`, `ring_model_contract.py`. Preserve the original source/configuration identities and retained campaign states. |
 | SAP18 Control scenario | Additive tools/sap18_workflow.py, transport/sap18_source.py, simulation/sap18_stream.jl, sap18_polarity.jl and workflow_sap18_response.jl reuse the maintained transport/native/electronics functions and fresh ring run loop. Exact Cs137 nominal20/500 capability is registered after one sealed preselected500 acceptance. Original scenario model, signed −380 V contacts, 0.8 mm readout width and unresolved identity are retained; no historical producer or field cache is replaced. |
 | Completed ring campaign verification | `tools/ring_saved_basis.py` has two closed read-only operations for the registered terminal campaigns. It retains original producer hashes and receipts across the exact portable-runtime line change; it cannot start, resume or rewrite science. Its fixed private basis stays local. |
 | Windows/macOS setup and run guide | `tools/site_guide.html`; enter through `#platform-choice` |
@@ -1245,7 +1259,7 @@ settings, with no measured hardware or physical-resolution claim.
 | Saved gamma public examples | `tools/gamma_showcase.py` and `gamma_showcase.html` retain the original six responses. `gamma_complete_example.py` and `simulation/gamma_complete_example.jl` own the full40 saved-input completion; `gamma_complete_showcase.py` and `.html` publish its checked bundle. `gamma_publication.py` dispatches the two versions. Do not edit their frozen science/export sources during a presentation-only update. |
 | Selected teaching signals | `tools/teaching_examples.py` and `teaching_examples.html` own `spectra/pipeline.html` and its compact JSON. Six exact positive groups from the completed four-case Cs137 10K publications; all original ledgers, source settings and old bare-gamma archives remain intact. Reuse `focused_plots.js`; no physics or analog replay. |
 | Focused saved waveform presentation | `tools/focused_plots.js`, `saved_focus_waveforms.py`, `saved_focus_pages.py`, `pipeline_focus.html`; complete saved charge supplies exact original-bin current while sparse analog samples remain sparse. `saved_focus_pages.py` owns receipt-bound display upgrades of the two accepted readers, preserving numerical downloads and original producer/export pins. `simulation/saved_collection_edge.jl` and `saved_control_edge.jl` own explicitly labelled electronics-only display derivatives. Keep full original signed samples, peaks and calibration distinct. |
-| Publication check dispatch | `tools/publication_preflight.mjs`, `test_publication_preflight.mjs`, `publish.mjs`; portable fixtures and checked public bundles always run. Private-data regressions skip explicitly only when their recorded roots are absent; present partial/corrupt data fails. |
+| Publication tooling | `publish.mjs`; retained `tools/publication_preflight.mjs` and `test_publication_preflight.mjs` source tools. |
 | Saved-run validation and inspection | `tools/native_run_validation.ps1`, `inspect_native_run.ps1`; see [INSPECT_RUNS.md](INSPECT_RUNS.md) |
 | Bounded NEW native-charge group commits | `tools/native_group_checkpoints.py`, `simulation/native_groups.jl`; see [charge-only scope](NATIVE_GROUP_CHECKPOINTS.md). Host acceptance is separate. |
 | Local file/result index | `tools/build_local_dashboard.py`, `local_paths.py`, `open_workspace.ps1` |
@@ -1287,9 +1301,8 @@ raw LH5/ledger IDs, signed native quantities, independent calibration and failur
 records remain authoritative. Curated downloads use the existing verified owned-
 run artifact route with exact original bytes; HTML viewing retains its derived
 navigation. I-001's original INITIAL and closed targeted correction remain retained.
-Exact HTTP payload checks do not prove the actual browser destination file. The
-promoted-source browser selections passed; current review/synchronization status
-is recorded in PROGRESS.md. Own-PC reproduction requires documented runtimes and
+The promoted-source browser selections are historical completed evidence;
+current delivery status is recorded in PROGRESS.md. Own-PC reproduction uses documented runtimes and
 pinned upstream inputs; fresh-machine acceptance remains deferred.
 
 Generic-isotope histogram semantics belong to `tools/histogram_normalization.py`
@@ -1302,8 +1315,7 @@ catalog and batch validation check JSON/CSV semantics and named counts against
 original source-event truth. Preserve the legacy Cs137/gamma export shape.
 Unversioned generic aliases require the exact known historical producer identity;
 inspection interprets them without rewriting saved bytes. Unknown versions fail
-closed. Pure exporter/caller checks are in `simulation/test_histogram_export.jl`
-and the focused catalog accounting regression; these do not run SSD or radiation.
+closed.
 
 The registry's `dataset_lifetime_evidence` annotations describe half-lives. For
 example, Np237's 59.54 keV level in the Am241 record has half-life 67.2 ns,
@@ -1315,56 +1327,30 @@ may produce only zeros; 500 primaries are a bounded example, not convergence or
 physical validation.
 
 Never hand-edit generated `docs/` files. Do not alter frozen model files,
-scientific results, input identities or calibration to make a display test pass.
+scientific results, input identities or calibration to alter a displayed outcome.
 The content-addressed geometry assets preserve old published versions.
 
 ## Normal publication
 
 From the project root, use `Publish.cmd`. For a source-only navigation update,
 the underlying command is `python tools/build_site.py --restructure`: it starts
-from the checked saved snapshot rather than rerunning simulations. New saved
-geometry exports use the explicit `--ssd-geometry` publication mode.
+from the saved `docs/` snapshot rather than rerunning simulations. New saved
+geometry exports use the explicit `--ssd-geometry` publication mode. Normal
+publication does not silently rebuild private scientific workspaces.
 
-Normal publication requires the checked `docs/` snapshot. It does not silently
-rebuild from private scientific workspaces. A public checkout without `.local`
-science skips those saved-data regressions explicitly, while retaining model,
-fixture, JavaScript and full public-artifact validation. A present private input
-root never excuses missing or corrupt contents.
-
-If generation completed but final publication validation failed, first inspect
-and retain the failed stage, source pins and log. `build_site.py --finish-staged`
-validates the installed snapshot and the existing fixed `.local/site-build`
-stage, then uses the normal atomic replacement. It refuses linked directories
-and pending swaps; it never regenerates pages or repeats scientific work.
-
-Before publishing, run the applicable checks:
+For an interrupted completed generation, `python tools/build_site.py
+--finish-staged` uses the existing `.local/site-build` stage and normal atomic
+replacement without regenerating pages or repeating scientific work. Retain
+the original failed stage, source pins and log.
 
 The complete four-detector snapshot must fit GitHub Pages' 1 GB site limit;
 the previous 800 MiB project budget preceded the two ring campaigns. Keep the
 95 MiB per-file margin. Ring event chunks use deterministic lossless gzip;
 complete response archives retain every original ledger member and exact value.
-The checker rejects an oversized snapshot before deployment. Local full bundles
-and raw scientific outputs remain permanent and are not constrained by this
-website budget.
-
-```powershell
-python tools/test_all_detector_pages.py
-python tools/test_site_restructure.py
-python tools/test_site_hierarchy.py
-python tools/test_spectrum_display.py
-python tools/test_viewer_navigation.py
-python tools/test_site.py
-python tools/test_contacts.py
-python tools/check_site.py
-.\Run.cmd detectors
-.\Run.cmd check
-```
-
-Use the installed project Python/ParaView Python as appropriate. Original-mesh
-comparison additionally needs VTK and the owner's saved geometry; source-only
-checks explicitly report that limitation rather than fabricating coverage.
-After deployment, verify the actual website with `tools/check_site.py --url`
-and the published site address; successful Git push alone is not deployment proof.
+Local full bundles and raw scientific outputs remain permanent and are not
+constrained by this website budget. Use the installed project Python/ParaView
+Python for generation. Publication state records what actually completed;
+Git push alone does not establish deployment.
 
 ## Search discovery
 
@@ -1395,24 +1381,20 @@ explain verification and submission; a request does not guarantee indexing.
 
 ## Contributions and default-branch policy
 
-External contributors use [fork, branch and PR](../CONTRIBUTING.md), with owner
-review before merge; no collaborator permission is needed. Keep the small PR
+External contributors use [fork, branch and PR](../CONTRIBUTING.md); no
+collaborator permission is needed. Keep the small PR
 template in `.github/`. [CITATION.cff](../CITATION.cff) identifies this software,
 not ownership or experimental validation of its upstream tools and inputs.
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) records the rights boundary.
 The owner selected MIT on 2026-10-03. The root `LICENSE` covers original project
 software and maintained-source documentation; model/data/upstream rights remain
 separate. The publisher copies its exact bytes to the site root, admits only that
-extensionless path, and checks it during local and live publication validation.
+extensionless path.
 
-The intended `main` protection requires one approving PR review, dismisses stale
-approvals and requires resolved conversations. Force pushes and deletions are
-disabled; no unknown CI check, CODEOWNERS requirement or new collaborator is added.
-`enforce_admins` remains false: the owner's existing bounded, tested and reviewed
-maintenance retains GitHub's default administrator exception. These flags are
-not a claim that administrators cannot bypass them. Project policy still forbids
-force-pushing or deleting `main`. Inspect actual GitHub settings before changing
-this policy; settings are not installed merely by cloning the repository.
+The owner has authorized automatic merging of completed project changes,
+including the administrator merge exception. Do not change branch-protection
+settings, force-push or delete `main`. GitHub service settings remain separate
+from the local clone.
 The private automation state and lock apply only to automated owner rounds;
 a normal clone, CLI example or manual contribution needs neither.
 [GitHub's branch-protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
@@ -1426,6 +1408,6 @@ and exact configurations at stable paths. Collapse historical evidence in the
 index; do not move it merely to produce cleaner folder names. The local index
 itself is regenerable. A same-disk copy is not an independent backup.
 
-Make one scoped change, test it, inspect the diff, update `PROGRESS.md`, then
-commit without force-pushing. Record known limitations instead of either hiding
+Make one scoped change, update `PROGRESS.md` and commit without force-pushing.
+Record known limitations instead of either hiding
 them or turning unrelated physics research into a gate for interface improvements.

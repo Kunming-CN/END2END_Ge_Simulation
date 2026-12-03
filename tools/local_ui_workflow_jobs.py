@@ -62,6 +62,7 @@ class WorkflowController:
         self._saved_gegi_control=None
         self._gegi_dual_control=None
         self._gegi_candidate_control=None
+        self._gegi_study_control=None
         self._gegi_readers={}
         self._run_trash=None
         path=safe_path(self.root,STATE+'/workflow-jobs.json')
@@ -659,6 +660,13 @@ class WorkflowController:
                 from gegi_candidate_control import CandidateControl
                 self._gegi_candidate_control = CandidateControl(self)
             return self._gegi_candidate_control
+
+    def gegi_studies(self):
+        with self._lock:
+            if self._gegi_study_control is None:
+                from gegi_study_control import StudyControl
+                self._gegi_study_control=StudyControl(self)
+            return self._gegi_study_control
 
     def features(self,name,primary_id,group_id=None):
         """Verify a pre-exported derivative; no simulation, export or write on GET."""

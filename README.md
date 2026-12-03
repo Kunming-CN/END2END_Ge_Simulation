@@ -17,7 +17,7 @@ The transport locks install Python, NumPy, SciPy, h5py, PyYAML, remage 1.1.0, Ge
 
 The [language, tool and complete package tables](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#languages) cover Python, Julia, the Pixi-supplied C++17 compiler/CMake/Ninja, Windows PowerShell/Command Prompt, Bash and browser HTML/CSS/JavaScript, with platform versions and full lock-file links. Student runs need no Node.js or npm; CUDA.jl 6.4.0 belongs only to the separate optional NVIDIA example environment.
 
-The complete commands and checkpoints are in the [public setup guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#requirements), also included at `tools/site_guide.html`. After setup, follow its [first SAP22/Cs-137 run](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#local-control). Research exhibits and saved study data live on the website; GeGI calibration is a separate download.
+The complete installation and run commands are in the [public setup guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#requirements), also included at `tools/site_guide.html`. After setup, follow its [first SAP22/Cs-137 run](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#local-control). Research exhibits and saved study data live on the website; GeGI calibration is a separate download.
 
 ## Explore saved results
 

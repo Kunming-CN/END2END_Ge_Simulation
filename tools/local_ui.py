@@ -327,6 +327,17 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Invalid recycle-bin inventory request')
                 return self.send_data(200, self.server.workflow_controller.run_trash().snapshot())
+            if parts.path == '/api/workflow/gegi-studies/options':
+                if parts.query or parts.fragment or self.server.workflow_controller is None:
+                    raise ValueError('Choose the source-study inventory route')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().options())
+            if parts.path in ('/api/workflow/gegi-studies/state','/api/workflow/gegi-studies/results'):
+                query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
+                if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
+                    raise ValueError('Choose one registered source study')
+                control=self.server.workflow_controller.gegi_studies()
+                method=control.results if parts.path.endswith('/results') else control.state
+                return self.send_data(200,method(query['name'][0]))
             if parts.path == '/api/workflow/gegi-candidates/options':
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Invalid mixed-source acquisition inventory request')
@@ -636,6 +647,16 @@ class Handler(BaseHTTPRequestHandler):
                 if set(data) != {'ids', 'confirmation'}:
                     raise ValueError('Confirm the explicitly selected recycle-bin entries')
                 return self.send_data(200, trash.empty(**data))
+            if self.path == '/api/workflow/gegi-studies/register':
+                if type(data) is not dict or set(data)!={'name','manifest_ref'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose a saved study name and prepared manifest reference')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().register(**data))
+            if self.path in ('/api/workflow/gegi-studies/start','/api/workflow/gegi-studies/stop','/api/workflow/gegi-studies/resume'):
+                if type(data) is not dict or set(data)!={'name'} or type(data['name']) is not str or self.server.workflow_controller is None:
+                    raise ValueError('Choose one registered source study')
+                control=self.server.workflow_controller.gegi_studies()
+                method={'start':control.start,'stop':control.stop,'resume':control.resume}[self.path.rsplit('/',1)[1]]
+                return self.send_data(200,method(data['name']))
             if self.path == '/api/workflow/gegi-candidates/analyze':
                 fields = {'name', 'report_sha256', 'calibration_id', 'z_mm', 'extent_mm', 'step_mm', 'sigma_deg', 'plane_prior'}
                 if (type(data) is not dict or not fields <= set(data) <= fields | {'compatibility', 'lateral_calibration_id', 'include_shared_strip',
