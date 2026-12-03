@@ -21,6 +21,11 @@ full-context ADC implementations and completed outputs. Stop takes effect at a
 stage boundary, and Resume keeps the original recipe. This adapter consumes
 prepared physical histories and also dispatches explicitly configured history
 preparation and native-response stages. Saving a plan never starts those stages.
+The preparation API accepts `source_points` as a list of `{id, source_mm}` records;
+the form saves all declared hypotheses in one study. Comparison summaries use
+existing saved conditional diagnostics and keep the common modeled subset distinct
+from all selected original IDs. Missing and unsupported cases remain visible.
+No transport, native-response, ADC or score stage runs to refresh a summary.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
 The supported Co-60 two-line single-photon study model is distinct from the
@@ -36,7 +41,7 @@ files in place; it neither copies scientific data nor starts a calculation.
 
 `gegi_study_preparation.py` creates source-study metadata from an explicit physical
 model profile, the selected acquisition and center calibration, sealed M1 inputs,
-original trigger IDs, source coordinates and declared numerical settings. Profiles
+original trigger IDs, multiple explicitly labeled source points and declared numerical settings. Profiles
 in `.local/gegi-saved-inputs/source-models/` contain shared physical inputs, line
 masses and proposal settings; they supply no old source position, candidate or
 fit-dependent numerical shape. The adapter uses existing latent preparation,

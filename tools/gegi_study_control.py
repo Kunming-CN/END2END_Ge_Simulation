@@ -21,7 +21,7 @@ STATE='.local/local-control-v1/gegi-study-jobs.json'
 OUTPUTS='.local/gegi-source-studies'
 PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
-EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization'}
+EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization','comparison'}
 
 
 def study_name(name):
@@ -134,7 +134,7 @@ class StudyControl:
         return dict(acquisitions=acquisitions,calibrations=available['calibrations'],model_profiles=preparation.profiles(self.root))
 
     def prepare(self,name,acquisition_name,report_sha256,calibration_id,model_profile_id,original_trigger_ids,
-                source_mm,samples_per_stratum,seed_base,noise_draws):
+                source_points,samples_per_stratum,seed_base,noise_draws):
         """Create only bound metadata; the existing Run action starts scientific stages."""
         import gegi_study_preparation as preparation
         study_name(name)
@@ -142,7 +142,7 @@ class StudyControl:
             self.workflow._idle()
             planned=preparation.plan(self.root,self.workflow.gegi_candidates(),dict(name=name,candidate_name=acquisition_name,
                 report_sha256=report_sha256,calibration_id=calibration_id,profile_id=model_profile_id,
-                selected_original_trigger_ids=original_trigger_ids,source_points=[dict(id=0,source_mm=source_mm)],
+                selected_original_trigger_ids=original_trigger_ids,source_points=source_points,
                 samples_per_stratum=samples_per_stratum,seed_base=seed_base,draws_per_history=noise_draws,batch_size=32))
             documents=[*planned['documents'],dict(ref=planned['manifest_ref'],document=planned['manifest'])]
             destination=safe_path(self.root,OUTPUTS+'/'+name)
@@ -262,7 +262,7 @@ class StudyControl:
     def _stage_arguments(self,job,stage):
         arguments=['stage','--manifest','../'+job['manifest_ref'],
                    '--manifest-sha256',job['manifest_sha256'],'--stage-key',stage['key']]
-        if os.name=='nt' and stage['kind'] in ('native','full_prepare'):
+        if os.name=='nt' and stage['kind'] in ('native','full_prepare','comparison'):
             # Retain the original Windows native/resampling arithmetic, including exact crop bytes.
             argv=[sys.executable,'-B']
             if Path(sys.executable).name.casefold() in ('pvpython','pvpython.exe'):
@@ -338,6 +338,11 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
         import gegi_full_context_selection_mass as selection
         selection.run(output.parent,safe_path(W.ROOT,stage['full_output_ref']),safe_path(W.ROOT,stage['archive_ref']),
             draws_per_history=stage['draws_per_history'],seed_base=stage['noise_seed_base'],batch_size=stage['batch_size'])
+    elif stage['kind']=='comparison':
+        from gegi_source_comparison import summarize
+        result=summarize(W.ROOT,config,stage)
+        output.parent.mkdir(parents=True,exist_ok=True)
+        with output.open('xb') as stream:stream.write(W.encoded(result))
     else:
         import gegi_conditional_normalization as normalization
         import gegi_candidate_latent_integral as integral

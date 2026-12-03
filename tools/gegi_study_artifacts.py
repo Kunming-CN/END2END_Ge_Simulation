@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import scenario_workflow as W
+from gegi_source_comparison import KIND as SOURCE_COMPARISON, legacy_summary
 
 KIND = 'gegi_source_study_v1'
 COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
@@ -18,7 +19,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
                'numerator': 'gegi_full_context_latent_integral_v1',
                'selection': 'gegi_full_context_anchor_selection_mass_v1',
-               'normalization': NORMALIZATION}
+               'normalization': NORMALIZATION,
+               'comparison': SOURCE_COMPARISON}
 
 
 def source_models():
@@ -103,6 +105,24 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == SOURCE_COMPARISON:
+        ids = value['selected_original_trigger_ids']
+        W.require(len(ids) == len(config['original_trigger_ids']) and set(ids) == set(config['original_trigger_ids'])
+                  and value['source_points'] == config['source_points'],
+                  'The source comparison changed the complete original-ID group or declared source points.')
+        acquisition = value['acquisition']
+        found = _archive_identity(config, {'acquisition': acquisition['report'],
+                                           'candidate_archive': acquisition['candidate_archive']})
+        points = {str(row['id']): row['source_mm'] for row in config['source_points']}
+        for binding in value.get('input_diagnostics', []):
+            _, diagnostic = read(binding)
+            if diagnostic.get('kind') == NORMALIZATION:
+                target = diagnostic['common_target']
+                W.require(target['original_trigger_id'] == binding['original_trigger_id']
+                          and target['source_mm'] == points[str(binding['source_id'])],
+                          'A source-comparison diagnostic changed its original ID or source point.')
+                _target_identity(config, target)
+        return 'bound' if found else 'unbound'
     if kind == COMPARISON:
         modeled = value.get('modeled_original_trigger_ids', [])
         unknown = value.get('unresolved_original_trigger_ids', [])
@@ -218,7 +238,11 @@ def _mass_summary(value):
 def _summary(value):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == COMPARISON:
+    if kind == SOURCE_COMPARISON:
+        result.update(_pick(value, ('selected_original_trigger_ids', 'common_modeled_original_trigger_ids',
+            'source_points', 'sources', 'contrasts', 'acquisition', 'input_diagnostics', 'target_compatibility',
+            'full_joint_status', 'conditional_model_preference', 'source_distance_mm', 'scientific_stages_recomputed')))
+    elif kind == COMPARISON:
         result.update(_pick(value, ('modeled_original_trigger_ids', 'unresolved_original_trigger_ids',
             'full_fixed_three_candidate_joint_status', 'compared_source_hypotheses_mm',
             'modeled_pair_log_conditional_by_source', 'first_order_independent_mcse',
@@ -296,15 +320,27 @@ def results(root, config):
             stage['status'] = 'prepared'
         stages.append(stage)
     comparison = next((row['summary'] for row in artifacts
-                       if row['kind'] == COMPARISON and row['binding_status'] == 'bound'), {})
+                       if row['kind'] == SOURCE_COMPARISON and row['binding_status'] == 'bound'), None)
+    if comparison is None:
+        comparison = next((row['summary'] for row in artifacts
+                           if row['kind'] == COMPARISON and row['binding_status'] == 'bound'), {})
+    source_comparison = (copy.deepcopy(comparison) if comparison.get('kind') == SOURCE_COMPARISON else
+                         legacy_summary(comparison, config['original_trigger_ids']) if comparison else None)
+    unknown = comparison.get('unresolved_original_trigger_ids', [])
+    if comparison.get('kind') == SOURCE_COMPARISON:
+        unknown = [tid for tid in config['original_trigger_ids'] if any(
+            tid in row['unknown_original_trigger_ids'] or tid in row['missing_original_trigger_ids']
+            for row in comparison['sources'])]
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
         binding_status='bound' if comparison else 'no_bound_source_comparison',
         scientific_status=comparison.get('status'), scope=comparison.get('scope'),
-        hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm', {})),
-        modeled_original_trigger_ids=copy.deepcopy(comparison.get('modeled_original_trigger_ids', [])),
-        unresolved_original_trigger_ids=copy.deepcopy(comparison.get('unresolved_original_trigger_ids', [])),
-        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope')))
-    return dict(summary=summary, artifacts=artifacts, stages=stages,
+        hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm',
+            {str(row['id']): row['source_mm'] for row in comparison.get('source_points', [])})),
+        modeled_original_trigger_ids=copy.deepcopy(comparison.get('modeled_original_trigger_ids',
+            comparison.get('common_modeled_original_trigger_ids', []))),
+        unresolved_original_trigger_ids=copy.deepcopy(unknown),
+        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts')))
+    return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())
