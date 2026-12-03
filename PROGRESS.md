@@ -11,10 +11,12 @@ not a recurring task or another approval gate.
 **M1 is delivered through the normal Control route (PR39).** Its source and
 maintained guide are merged at b3a88e669898699a0dd5d33e38deef868720830e;
 the public student runtime is `student-runtime-6074170dedb0`.
-**M2 is implemented and accepted, awaiting this milestone's publication.** On
-`codex/gegi-selected-candidate-maps`, explicit original-ID subsets reuse saved maps
-and replace matching events with completed M1 results. Next is M3's declared
-quantitative source model and numerical accuracy, without rerunning completed S1.
+**M2 is delivered and publicly verified (PR40).** Its source is
+c3b8eb2d98e18aab5fec0607d1aac18a5fadb463, merged at
+4029c4e385e0d225095316b099fd4c5e66ea2759. Explicit original-ID subsets reuse saved
+maps and replace matching events with completed M1 results. M3's first targeted
+proposal correction and independent numerical check are complete on
+`codex/gegi-source-accuracy`; the quantitative accuracy target remains unresolved.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -71,7 +73,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–39 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–40 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -79,7 +81,48 @@ Inspect actual Git state and `.local/autonomy/state.json` before continuing.
 No scientific worker was running at M1 acceptance. The current supervisor owns
 `.local/autonomy/gegi-student-m1.lock`; Control was restarted from its idle old
 session and remains open on port1278. Inspect actual ownership before continuing.
-All previous source-distance sessions remain complete; no new tail samples ran.
+All previous source-distance sessions remain complete and were not rerun.
+M1/M2 used no new scientific samples; M3's separate check is recorded below.
+
+## M3 targeted numerical correction — checked, accuracy unresolved
+
+Evidence is `.local/gegi-reconstruction-v1/source-weight-dec03/`.
+The saved S1 factor decomposition found124's advantage over123 comes mainly from
+inverse continuous q (+6.3617 log units), not the atom proposal or a better ADC fit.
+The operative target is the full81-point ADC context; the old proposal metric came
+from the short29-point fit. Reusing14 sealed native nodes produced full81 derivatives:
+their29-point crop exactly reproduces the saved prediction/Jacobian/residual.
+The original fit stays unchanged. A separately bound numerical center/metric now
+guides both continuous and conditional-atom proposals, preserving exact target/q,
+both orders and full stratum/component denominators. Default proposals are unchanged.
+
+One predeclared check used two independent64-history streams (16 per line/branch,
+8 per order), seeds2026125100..5103 and2026125200..5203 at the unchanged S1 point.
+All128 are retained:96 complete native/ADC responses,32 physical zeros,0 new unknowns.
+Native stages took58.85 s and53.68 s; full-context scores took11.37 s and9.75 s.
+No old native/score/noise stage, field solve or transport was rerun. Linux resampling
+first failed the exact crop-byte check; its traceback is retained in check-score.log.
+Preparation in the original Windows numerical environment passed without relaxing
+that check; scoring used the existing locked WSL environment.
+
+`comparison-check.json` seals the result: pooled logN=-3837.362523829602,
+relative MCSE61.91% versus the declared25% target; ESS2.3882, largest share60.33%.
+The independent A/B difference is1.10 estimated standard errors (the2-SE condition
+passes). This is an unresolved accuracy result, not a source-distance validation.
+Old S1 KN selection and unknown12/53 are reused intact: log(N/Z)=-3830.116492114429,
+first-order log MCSE0.754556; S1-S0=-2.892260 with MCSE0.889502. These are numerical
+diagnostics, not confidence intervals or a calibrated source probability.
+All107 comparison inputs retain their hashes, sizes and modification times.
+Relevant checks passed:36 proposal/preparation,4 full-window reconstruction,
+4 nuisance-projection and5 saved-factor tests. This change does not alter any
+student-package member or Pages file; keep M2's verified downloads and website.
+
+Do not repeat this check, run a sample-size ladder, add KN noise or choose a new
+source merely because it remains noisy. The next numerical action is to use the
+saved new dominant terms (A29/B30, line0 escape) to determine a geometry/energy
+proposal correction before declaring further samples. Several compatible corrected
+candidates and independent direction/radius profiles remain M3 acceptance work;
+the current corrected archive still contains only one retained candidate.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
@@ -97,10 +140,14 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-6074170dedb0` (December2),
-built from6074170dedb00839dc6ee3987f612cfbe2b24dd1. It includes273 source files,
-274 ZIP members and245 explicit dependency checks. Actual public download bytes
-match SHA-256 37e5d8a0761cac371b55efff6b1cfea688288771bff86ceaf4f641976c30f8d4.
+The published student runtime is `student-runtime-c3b8eb2d98e1` (December2),
+built fromc3b8eb2d98e18aab5fec0607d1aac18a5fadb463. It includes274 source files,
+275 ZIP members and256 explicit dependency checks. Actual public download bytes
+match SHA-256 f1688c4595dfdede2fcf2219b81635bfdec79f2c9166a6fba5394d768a650a8c.
+M2's combined delivery receipt is
+`.local/gegi-reconstruction-v1/selected-direction-dec03/delivery.json`.
+Pages deployment47010101306 passed; all1018 live checked files match build
+2caaa001166f802168e664518828afbb15e52c386a693e475248b4d880a8e19d.
 The matching direct lattice is separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh
