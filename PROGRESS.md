@@ -422,8 +422,11 @@ M4's bounded six-cell interaction acceptance is complete in
 the adapter now binds portable center/direct banks and retains missing topology
 hypotheses as unknown, matching the candidate interface. Relevant27 checks and
 the existing student-package8 checks passed in the locked WSL environment.
+PR54 merged the verified head6e018c939b2dd5926542e35c420c8b48bc1984e8
+at f671d42c227bf2742a43f383c9ce3185bdab3a85. Post-merge, all45 frozen producer
+hashes and13 original input hashes/sizes/mtimes still match.
 
-Position seed2026120306 and noise seeds202612038000..8019 were declared before
+Position seed2026120306 and noise seeds202612038000–202612038019 were declared before
 collection:6 new independent positions,10 physical cases (6 single,1 ordinary
 unequal-energy pair,3 shared-Y pairs),20 conditional ADC observations,28 site
 observations. All6 native injections and20 ADCs completed. All20 initial modes
@@ -451,8 +454,12 @@ binds the declared independent-case protocol and sealed scoring artifacts.
 
 Next reuse the existing selected-direction route for corrected original IDs26,
 30,31 with the same six-cell calibration and saved M1 outputs, retaining30's
-unknown contribution. This closes the remaining corrected multi-candidate
-workflow evidence without new fits or a source-distance claim. M3 source
+unknown contribution. The completed acquisition has no saved source map; the
+current subset route requires one even when all selected M1 results are sealed.
+Remove only that actual entry dependency, retaining the existing imaging engine,
+original source denominators and saved-result identity. Do not fit the full
+archive just to create a prerequisite map. This closes corrected multi-candidate
+workflow evidence without new native fits or a source-distance claim. M3 source
 precision/profile and M4 source-estimator validation remain unresolved.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
@@ -471,16 +478,20 @@ Use the recorded model assignments, no silent substitutions and no resets.
 | Existing maps | The old five-second analysis retains8,232 distinct mapped IDs including processed shared-strip candidates. Reuse its supported routes; it is not validation of the corrected numerical/calibration generation. |
 | Quantitative source inference | Point/profile and full conditional-ADC research tools run. Finite source distance and reliable multi-candidate source uncertainty remain unestablished. Supported directional analysis can be delivered independently. |
 
-The published student runtime is `student-runtime-2d16d7d9a0bc` (December3),
-built from2d16d7d9a0bc989d944d8b9be134d3581e533694. It includes274 source files,
+The published student runtime is `student-runtime-3e736b75b991` (December3),
+built from3e736b75b9911edea641a6acd35a3defa31676eb. It includes274 source files,
 275 ZIP members and256 explicit dependency checks. Actual public ZIP bytes
-(1,525,507) match SHA-256
-51b0d0856db23e846839f1e31a99ec37c60dc3692a2a554eaea379b28d82d9a9.
+(1,525,592) match SHA-256
+1d8e6823e185290d2307492ebb9439f671070adcdc0d5ca03c00694bdfc4c238.
 GitHub latest points to this software release. The separate
 `gegi-corrected-direct-m3-six-cells-v1` calibration is published; its211,098,153
 public bytes match SHA43f8fe51490007b704af16fd597a46dc8267be4a3e3143874cca5d239f18e70f.
 Both public assets and the software receipt were verified by HTTP streaming
-without browser downloads. Current delivery is
+without browser downloads. The new software release/tag target is the exact
+source commit above; its969-byte receipt SHA is
+971ec33d144970e998614c1a873d18cb41f2018034521e65d5cda2dee8d470aa.
+Current software delivery is `.local/student-runtime-p1/delivery.json`;
+the unchanged calibration evidence remains in
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/delivery.json`.
 Pages files did not change; the existing M2 website verification remains valid.
 Pages deployment47010101306 passed; all1018 live checked files match build

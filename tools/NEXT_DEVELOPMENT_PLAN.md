@@ -156,7 +156,10 @@ single/phase0 cases do not establish calibrated95 coverage. Reuse this evidence,
 the prior eight-position controls and actual26/30/31 Control acceptance. The next
 usable-workflow check is the existing selected-direction route on that fixed
 corrected26/30/31 subset, keeping30 unknown and all source denominators, without
-new fits or a source-distance claim. This does not clear M3 or M4 source accuracy.
+new fits or a source-distance claim. The current subset entry requires a saved
+source map that this acquisition lacks; permit the already sealed M1 inputs
+directly instead of fitting the full archive to create that prerequisite.
+Reuse the existing imaging engine. This does not clear M3 or M4 source accuracy.
 
 Freeze the relevant estimator/model/selection before choosing the evaluation
 results. Use fresh physical positions and seeds within the supported region,
