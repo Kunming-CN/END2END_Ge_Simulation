@@ -405,7 +405,7 @@ def score_controls(output, fit_name='blind-fits'):
             'rms_3d_error_mm':float(np.sqrt(np.mean(np.sum(error**2,axis=1)))) if len(error) else None,
             'radial_error_quantiles_mm':dict(zip(('50','90','95','100'),np.quantile(np.linalg.norm(error,axis=1),(.5,.9,.95,1.)).tolist(),strict=True)) if len(error) else None,
             'by_independent_position':by_position,'by_case_class':by_class,
-            'records':rows,'scope':'Eight independent off-grid native positions. Repeated noise/ADC phases and site combinations are conditional controls. Errors include retained best fits of unknown/incompatible cases and are not experimental resolution or calibrated interval coverage.',
+            'records':rows,'scope':f"{len(by_position)} independent off-grid native positions. Repeated noise/ADC phases and site combinations are conditional controls. Errors include retained best fits of unknown/incompatible cases and are not experimental resolution or calibrated interval coverage.",
             'fit_sha256':W.sha(output/(fit_name+'.json.gz')),'truth_sha256':W.sha(output/'truth-score-only.json')}
     W.write(output/('acceptance.json' if fit_name=='blind-fits' else fit_name+'-acceptance.json'),result);return {k:v for k,v in result.items() if k!='records'}
 

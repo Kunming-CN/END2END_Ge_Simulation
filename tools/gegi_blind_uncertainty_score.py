@@ -61,7 +61,7 @@ def score(output, fit_name='frozen-blind-fits'):
         'by_independent_native_position':[{'native_event_id':eid,'conditional_covariance_observations':len(rows),
             'inside_nominal_95':sum(r.get('inside_nominal_95',False) for r in rows)} for eid,rows in sorted(by_position.items())],
         'records':records,'fit_sha256':B.W.sha(output/(fit_name+'.json.gz')),
-        'scope':'Truth scores completed blind fits only. Gaussian containment uses the retained conditional local covariance with 3N position or (4N+1) joint dimensions. Repeated noise/phase/site combinations share eight physical positions; counts are conditional diagnostics, not independent-binomial confidence or experimental coverage. Unknown and multimodal cases remain outside a single-Gaussian claim.'}
+        'scope':f"Truth scores completed blind fits only. Gaussian containment uses the retained conditional local covariance with 3N position or (4N+1) joint dimensions. Repeated noise/phase/site combinations share {acceptance['independent_native_positions']} physical positions; counts are conditional diagnostics, not independent-binomial confidence or experimental coverage. Unknown and multimodal cases remain outside a single-Gaussian claim."}
     B.W.write(output/(fit_name+'-uncertainty-score.json'),summary)
     return {k:v for k,v in summary.items() if k not in ('records','by_independent_native_position')}
 

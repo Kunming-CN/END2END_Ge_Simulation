@@ -416,12 +416,44 @@ noise/native identity and center bank match current M1, so reuse those common-ch
 checks. Its old cells3/29,4/29,10/23,10/25 do not overlap the current six-cell bank;
 the old accuracy numbers cannot validate the new cells. Do not repeat this lookup.
 
-Next freeze the current M1 estimator and six-cell bank for M4's interaction track,
-then cover only the new cells/candidate entry with a small independent-position
-acceptance. This does not clear M3: quantitative source accuracy, its full
-direction/radius profile and source-estimator validation remain unresolved.
-Do not replace30 or change the completed acquisition/calibration; preserve all
-original source comparisons.
+M4's bounded six-cell interaction acceptance is complete in
+`.local/gegi-reconstruction-v1/m4-six-cell-dec03/`. Source
+3e736b75b9911edea641a6acd35a3defa31676eb freezes the existing M1 fit/solve core;
+the adapter now binds portable center/direct banks and retains missing topology
+hypotheses as unknown, matching the candidate interface. Relevant27 checks and
+the existing student-package8 checks passed in the locked WSL environment.
+
+Position seed2026120306 and noise seeds202612038000..8019 were declared before
+collection:6 new independent positions,10 physical cases (6 single,1 ordinary
+unequal-energy pair,3 shared-Y pairs),20 conditional ADC observations,28 site
+observations. All6 native injections and20 ADCs completed. All20 initial modes
+were processed and sealed before truth scoring:18 waveform-compatible fits and
+2 unknown_incomplete_topology_support (IDs12/13, the ordinary pair's missing
+cross-pairing calibration). Optimizer outcomes remain9 converged,2 max-steps,
+9 no-decrease. Wrong topology is0/20 retained top estimates; this does not resolve
+the missing alternatives or convert the2 unknowns into accepted observations.
+
+On those same28 conditional sites, RMS improves0.0555443 to0.0118861 mm;
+median/90th/95th/max radial error is0.00844534/0.0177269/0.0207109/0.0310019 mm.
+XYZ bias is[-0.00108068,0.000872029,-0.000413819] mm. Of18 qualified conditional
+observations,16 contain the true joint position in the nominal95 region; these
+are not18 independent samples. The predeclared single/phase0 IDs0,2,4,6,8,10
+give6/6 available and6/6 contained, each with conservative independent-stratum
+Hoeffding95 bounds[0.445557,1]. Six positions cannot establish calibrated95
+coverage; source accuracy and experimental resolution are not validated here.
+
+Injection took48.109s; local refinement718 queries took93.854s, including32.923s
+worker load, with peak native RSS3,453,120,512 bytes. No transport, field solve,
+calibration, old native/ADC/score or original30 recovery was rerun. The frozen
+original Control receipts and26/30/31 derivatives retained hashes/sizes/mtimes.
+COMPLETE.json SHAdc01ed815be02dd7fd1c50a03ab03c8f1b27aea508c30ac9f9a73cdfdf5399d0
+binds the declared independent-case protocol and sealed scoring artifacts.
+
+Next reuse the existing selected-direction route for corrected original IDs26,
+30,31 with the same six-cell calibration and saved M1 outputs, retaining30's
+unknown contribution. This closes the remaining corrected multi-candidate
+workflow evidence without new fits or a source-distance claim. M3 source
+precision/profile and M4 source-estimator validation remain unresolved.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
