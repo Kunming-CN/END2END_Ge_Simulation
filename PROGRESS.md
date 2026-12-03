@@ -78,7 +78,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–43 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–44 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -200,18 +200,47 @@ CLI invocation rejected for missing--resume are preserved. Total active75.69s,
 native RSS peak3,444,060,160B; no new field solve. This outcome is retained without
 changing this completed acquisition's count, seed, source or event selection.
 
-Only the original corrected4 remains a retained actual corrected candidate.
-Original1/2/3 of that earlier run have no saved candidate ADC; obs16 and the28
-frozen eight-position controls have null original IDs. Old five-second candidates
-use another response identity. Several compatible actual candidates and independent
-direction/radius profiles remain M3 acceptance work. Next declare one fixed-budget
-data extension using the normal corrected acquisition, preserving every outcome;
-do not repeat100-parent seeds until a favorable event appears or extend a completed
-run silently. The two100-parent checks yielded only one retained candidate in total,
-so the next budget must address that data gap rather than promise a yield. Direct
+The fixed400-parent extension is also complete at
+`.local/gegi-candidate-runs/corrected-m3-400-dec03`, seed2026125600, with the same
+source, response, initial-state and retention settings. Its acceptance is
+`source-weight-dec03/candidate-cohort-acceptance.json`, SHA
+aa18dbfef08c636e0f01169ab1c53e91c6b9820fa1a43bacc268f0459dbbe1ab.
+400=384 zero+16 nonzero;16 groups=6 native complete+10 delayed beyond acquisition,
+0 native failures. All5 rises were normally rejected: original1 X4/Y25 332.1606keV,
+2 X3/Y19 861.0815keV,3 X16/Y26 677.9575keV,4 guard-only17/34 with no energy,
+5 X13/Y26 836.5812keV. There are0 retained candidates and0 ADC waveforms. Do not
+fit these rejected records or add direct calibration from their cells.
+
+All8 blocks' original IDs, canonical checkpoints, RNG bytes, native/ADC producer
+bindings, software versions and units passed read-only verification. Saved logs
+reported no initialization warning lines. A repeat transient memory pause occurred
+after the first50 parents (1.575GB available versus3.108GB estimated startup need).
+The existing uint64 memory reader was checked; available OS memory recovered after
+transport/WSL exited. The same checkpoint resumed without modifying global memory
+settings or rerunning that prefix. Active108.08s; native RSS peak3,463,704,576B;
+owned logical bytes11,213,820. Inclusive transport CLI61.70s (8 blocks), actual
+transport14.69s, native load32.61s and6 native groups13.25s are measured separately.
+The declared400 target is finished, not extended or rerun.
+
+Only original corrected4 remains a retained actual corrected candidate across the
+three completed acquisitions (600 initial parents); this is a data gap, not a
+new numerical-estimator failure. Their sparse candidate yield is not a calibrated
+efficiency estimate. Next use the measured cost to declare one fixed5000-parent
+normal corrected dataset with an independent seed and all original outcomes.
+This is a small data-acquisition budget, not a same-event integration refinement
+or an automatic production launch. Finish that declared dataset regardless of
+candidate count; do not change its seed, source or selection to obtain a pass.
+The400-parent measured work scaled at the same event mix would imply about16min
+active time; this is only a first-order projection, with stochastic event mix,
+loading and memory-pause uncertainty, not a measured5000-parent runtime.
+
+Original1/2/3 of the first corrected100 run have no saved candidate ADC; obs16 and
+the28 frozen eight-position controls have null original IDs. Old five-second
+candidates use another response identity. Several compatible actual candidates
+and independent direction/radius profiles remain M3 acceptance work. Direct
 calibration still covers only cells15/29 and15/30; extend only measured retained
-topologies when needed, not the full216-cell catalog. No further same-event numerical
-refinement is a prerequisite for that multi-candidate delivery.
+topologies when needed, not the full216-cell catalog. No further same-event
+numerical refinement is a prerequisite for that multi-candidate delivery.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
