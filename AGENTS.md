@@ -1,5 +1,29 @@
 # Project working rules
 
+## Owner-requested one-time review and delivery plan — 2026-12-03
+
+The owner requested a one-time progress/roadmap review, a complete updated
+plan, and continued development in a new chat in this same project with a
+twenty-minute development reminder. The current delivery order is the revised
+tools/NEXT_DEVELOPMENT_PLAN.md: first connect the accepted corrected measured-ADC
+interaction fitting to the student's own candidate run and existing Control;
+then deliver supported multi-candidate directional analysis. Reuse the existing
+candidate analysis/range routes. Quantitative source-inference accuracy remains
+an explicit parallel track and follows the plan's scientific acceptance.
+
+The recent single-event importance-weight tail and a finite source-distance
+estimate are not prerequisites for those first user workflows. Resume a local
+research issue when it blocks a named deliverable, using saved evidence and one
+targeted next action. Do not create recurring review rounds from this one-time
+request. Avoid defensive development: speculative fallback/compatibility layers,
+duplicated checks in hot paths, hypothetical failure frameworks, arbitrary run
+ceilings and redundant reports. Keep the concrete scientific/data checks needed
+for the active change, original failures and all required denominators.
+
+Move the existing development reminder to the new chat rather than leaving two
+supervisors active. Preserve automatic verified merging and the existing software,
+calibration and Pages publication rules. No reset or automatic large production.
+
 ## Owner update — 2026-12-02 automatic merge after validation
 
 The owner explicitly requests immediate merging of the completed development
