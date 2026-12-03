@@ -238,6 +238,95 @@ class HistoryPreparationTests(unittest.TestCase):
         self.assertEqual([r['component_draw_index'] for r in histories[:8]], [0, 1]+list(range(6)))
 
 
+class SavedDirectionWiringTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(dir=prepare.W.ROOT/'.local')
+        self.addCleanup(temporary.cleanup); self.root = Path(temporary.name)
+        self.experiment = experiment_fixture()
+        self.experiment['proposal']['component_counts'] = [4, 4]
+        self.experiment['proposal']['continuous_proposal_config'] = {
+            'kind': 'atom_aware_cartesian8_mixture_v1', 'base_mass_fraction': .1}
+        evidence = self.root/'saved-evidence.json'; prepare.W.write(evidence, {'kind': 'fixed_test_evidence'})
+        self.evidence = evidence; self.component_path = self.root/'component.json'
+        base = prepare.proposal.proposal_model(fit_fixture(), 'escape', df=5., scale_multiplier=1., permutation_masses=[.5, .5])
+        model = self.atom_model(base, {}, 1332.492, self.experiment['source_mm'], base_mass_fraction=.1)
+        self.component = {'kind': 'gegi_saved_direction_student_t_component_v1', 'original_trigger_id': 4,
+            'source_mm': self.experiment['source_mm'], 'incident_keV': 1332.492, 'branch': 'escape',
+            'stratum_id': 'line-1:escape', 'site_permutation': [0, 1], 'df': 5., 'rho': .5,
+            'latent_order': model['latent_order'], 'mean': model['components'][0]['mean'],
+            'student_t_scale_matrix': model['components'][0]['student_t_scale_matrix'],
+            'base_proposal_sha256': prepare.proposal.storage.sha(prepare.proposal.storage.encoded(model)),
+            'input_bindings': [prepare.proposal.binding(evidence)]}
+
+    @staticmethod
+    def atom_model(base, kernel, line, source, *, base_mass_fraction):
+        model = copy.deepcopy(base)
+        model['atom_aware_continuous'] = {'incident_keV': line, 'source_mm': list(source)}
+        return model
+
+    def install(self, **changes):
+        declaration = {**self.component, **changes}
+        prepare.W.write(self.component_path, declaration)
+        self.experiment['proposal']['continuous_proposal_config']['saved_direction_component'] = prepare.proposal.binding(self.component_path)
+        return declaration
+
+    def test_readonly_loader_accepts_bound_evidence_and_leaves_absent_option_unchanged(self):
+        self.assertIsNone(prepare.load_saved_direction_component(self.experiment))
+        expected = self.install(); before = copy.deepcopy(self.experiment)
+        self.assertEqual(prepare.load_saved_direction_component(self.experiment), expected)
+        self.assertEqual(self.experiment, before)
+
+    def test_wrong_identity_source_line_branch_stratum_order_and_missing_evidence_are_rejected(self):
+        cases = [{'original_trigger_id': 30}, {'source_mm': [-120., 0., 0.]}, {'incident_keV': 661.657},
+                 {'branch': 'absorption'}, {'stratum_id': 'line-0:escape'}, {'site_permutation': [0, 0]},
+                 {'input_bindings': []}]
+        for changes in cases:
+            with self.subTest(changes=changes):
+                self.install(**changes)
+                with self.assertRaises(prepare.W.ControlError):
+                    prepare.load_saved_direction_component(self.experiment)
+
+    def test_component_and_evidence_hash_changes_are_rejected(self):
+        self.install()
+        self.experiment['proposal']['continuous_proposal_config']['saved_direction_component']['sha256'] = '0'*64
+        with self.assertRaises(prepare.W.ControlError):
+            prepare.load_saved_direction_component(self.experiment)
+        self.install(); self.evidence.write_bytes(b'changed')
+        with self.assertRaises(prepare.W.ControlError):
+            prepare.load_saved_direction_component(self.experiment)
+
+    def test_one_matching_stratum_uses_component_and_atom_guidance_keeps_original_base_models(self):
+        import gegi_atom_aware_continuous_proposal as atom_continuous
+        declaration = self.install()
+        self.experiment['proposal']['atom_proposal_config'] = {'kind': prepare.measured_atoms.KIND, 'physical_mass_fraction': .1}
+        def add(model, declared):
+            self.assertEqual(prepare.proposal.storage.sha(prepare.proposal.storage.encoded(model)), declared['base_proposal_sha256'])
+            result = copy.deepcopy(model); result['saved_direction_component'] = copy.deepcopy(declared)
+            return result
+        with patch.object(atom_continuous, 'build_model', side_effect=self.atom_model), \
+                patch.object(atom_continuous, 'add_saved_direction_component', side_effect=add) as applied, \
+                patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples), \
+                patch.object(prepare, 'evaluate_sample', wraps=prepare.evaluate_sample) as evaluated:
+            histories, strata, models = prepare.build_histories(self.experiment, fit_fixture(), context_fixture())
+        applied.assert_called_once()
+        self.assertEqual([key for key, model in models.items() if 'saved_direction_component' in model], ['line-1:escape'])
+        self.assertEqual(models['line-1:escape']['saved_direction_component'], declaration)
+        self.assertEqual(len(histories), 32)
+        self.assertTrue(all(row['proposal_count'] == 8 and row['component_counts'] == [4, 4] for row in strata))
+        self.assertTrue(all('saved_direction_component' not in call.kwargs['continuous_model']
+                            and 'atom_aware_continuous' not in call.kwargs['continuous_model'] for call in evaluated.call_args_list))
+
+    def test_base_model_rejection_happens_before_any_sampling(self):
+        import gegi_atom_aware_continuous_proposal as atom_continuous
+        self.install(base_proposal_sha256='0'*64)
+        with patch.object(atom_continuous, 'build_model', side_effect=self.atom_model), \
+                patch.object(atom_continuous, 'add_saved_direction_component', side_effect=ValueError('base-model hash mismatch')), \
+                patch.object(prepare.proposal, 'sample_stratum') as sampler:
+            with self.assertRaisesRegex(ValueError, 'base-model hash mismatch'):
+                prepare.build_histories(self.experiment, fit_fixture(), context_fixture())
+        sampler.assert_not_called()
+
+
 class PlanPreparationTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(dir=prepare.W.ROOT/'.local')
@@ -286,6 +375,26 @@ class PlanPreparationTests(unittest.TestCase):
         prepare.W.write(self.experiment_path, self.experiment)
         with self.assertRaisesRegex(prepare.W.ControlError, 'predeclared line/branch strata'):
             prepare.checked_experiment(self.experiment_path)
+
+    def test_saved_component_evidence_bindings_are_recorded_in_the_new_plan(self):
+        evidence = self.root/'direction-evidence.json'; prepare.W.write(evidence, {'kind': 'fixed_test_evidence'})
+        component = {'kind': 'gegi_saved_direction_student_t_component_v1', 'input_bindings': [prepare.proposal.binding(evidence)]}
+        component_path = self.root/'component.json'; prepare.W.write(component_path, component)
+        self.experiment['proposal']['continuous_proposal_config'] = {'kind': 'atom_aware_cartesian8_mixture_v1',
+            'base_mass_fraction': .1, 'saved_direction_component': prepare.proposal.binding(component_path)}
+        prepare.W.write(self.experiment_path, self.experiment)
+        with patch.object(prepare.proposal, 'sample_stratum', side_effect=fixed_samples):
+            histories, strata, models = prepare.build_histories(experiment_fixture(), fit_fixture(), context_fixture())
+        models['escape']['saved_direction_component'] = component
+        with patch.object(prepare.proposal, 'load_fit', return_value=self.fit), \
+                patch.object(prepare, 'load_measured_observation', return_value=(self.observation, np.arange(-80., 481., 20.))), \
+                patch.object(prepare, 'load_physical_context', return_value=context_fixture()), \
+                patch.object(prepare, 'source_hashes', return_value={}), \
+                patch.object(prepare, 'build_histories', return_value=(histories, strata, models)):
+            prepare.prepare(self.output, self.experiment_path)
+        inputs = prepare.W.read(self.output/'plan.json')['input_bindings']
+        self.assertIn(prepare.proposal.binding(component_path), inputs)
+        self.assertIn(prepare.proposal.binding(evidence), inputs)
 
     def test_declared_component_allocation_is_checked_before_preparation(self):
         self.experiment['proposal']['component_counts'] = [2, 6]

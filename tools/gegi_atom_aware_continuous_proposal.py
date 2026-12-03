@@ -15,6 +15,7 @@ from gegi_affine_energy_proposal import affine_gaussian_shape, energy_embedding
 import gegi_event_store as storage
 
 KIND = 'atom_aware_cartesian8_mixture_v1'
+SAVED_DIRECTION_KIND = 'gegi_saved_direction_student_t_component_v1'
 
 
 def _logsum(values):
@@ -95,6 +96,57 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
         scope='Numerical continuous proposal only: normalized Student-t atom shapes plus the original full-support floor. '
               'The unchanged original two-order base model supplies atom guidance, separately from this actual continuous q. '
               'Physical target, q_atom, Jacobians and calibrated uncertainty are not changed or supplied by this mixture.')
+    return result
+
+
+def add_saved_direction_component(model, declaration):
+    """Add one declared normalized within-order tail; keep the original q mass."""
+    metadata = model.get('atom_aware_continuous', {})
+    if (metadata.get('kind') != KIND or model.get('branch') != 'escape' or
+            len(model.get('latent_order', [])) != 8 or
+            [row['site_permutation'] for row in model['components']] != [[0, 1], [1, 0]]):
+        raise ValueError('Use an existing complete two-order atom-aware Cartesian8 escape model.')
+    if ('saved_direction_component' in model or any(child['kind'] == 'saved_direction_student_t_v1'
+            for component in model['components'] for child in component['subcomponents'])):
+        raise ValueError('A saved-direction component cannot be added repeatedly or nested.')
+    if (declaration.get('kind') != SAVED_DIRECTION_KIND or
+            declaration.get('base_proposal_sha256') != storage.sha(storage.encoded(model)) or
+            type(declaration.get('original_trigger_id')) is not int or
+            declaration['original_trigger_id'] != model['fit']['original_trigger_id'] or
+            declaration.get('source_mm') != metadata['source_mm'] or
+            declaration.get('incident_keV') != metadata['incident_keV'] or
+            declaration.get('branch') != model['branch'] or
+            declaration.get('df') != model['df'] or
+            declaration.get('latent_order') != model['latent_order']):
+        raise ValueError('Saved-direction declaration differs from the complete base proposal or its candidate/source/line/coordinates/df.')
+    order = declaration.get('site_permutation')
+    matches = [index for index, component in enumerate(model['components']) if component['site_permutation'] == order]
+    if len(matches) != 1:
+        raise ValueError('Declare exactly one existing site permutation for the saved-direction component.')
+    rho = declaration.get('rho')
+    if type(rho) not in (int, float) or not math.isfinite(rho) or not 0. < rho < 1.:
+        raise ValueError('Saved-direction rho must be strictly between zero and one.')
+    mean = np.asarray(declaration['mean'], dtype=float)
+    scale = np.asarray(declaration['student_t_scale_matrix'], dtype=float)
+    if (mean.shape != (8,) or not np.isfinite(mean).all() or scale.shape != (8, 8) or
+            not np.isfinite(scale).all() or not np.allclose(scale, scale.T, rtol=1e-12, atol=1e-15)):
+        raise ValueError('Declare a finite mean8 and finite symmetric8x8 Student-t scale.')
+    try:
+        np.linalg.cholesky(scale)
+    except np.linalg.LinAlgError as error:
+        raise ValueError('The saved-direction Student-t scale must be positive definite.') from error
+    result = deepcopy(model);children = result['components'][matches[0]]['subcomponents']
+    log_original_mass = math.log1p(-rho)
+    for child in children:
+        child['mass'] *= 1.-rho
+        if child['log_mass'] is not None:
+            child['log_mass'] += log_original_mass
+    children.append(dict(kind='saved_direction_student_t_v1', mean=deepcopy(declaration['mean']),
+        student_t_scale_matrix=deepcopy(declaration['student_t_scale_matrix']), mass=rho, log_mass=math.log(rho),
+        declaration_sha256=storage.sha(storage.encoded(declaration)),
+        scope='Normalized numerical continuous-proposal component with the unchanged model df. '
+              'Original child ratios and positive original-q mass remain; outer orders, atom guidance and physical target are unchanged.'))
+    result['saved_direction_component'] = deepcopy(declaration)
     return result
 
 

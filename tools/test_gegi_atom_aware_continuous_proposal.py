@@ -45,6 +45,18 @@ def manual_t(point, mean, scale, df):
             -.5*logdet-.5*(df+dimension)*math.log1p(quadratic/df))
 
 
+def tail_declaration(model, *, rho=.5):
+    component = model['components'][0];mean = np.asarray(component['mean'])
+    direction = np.arange(1., 9.)/10.
+    return dict(kind=atom.SAVED_DIRECTION_KIND, original_trigger_id=model['fit']['original_trigger_id'],
+        source_mm=deepcopy(model['atom_aware_continuous']['source_mm']),
+        incident_keV=model['atom_aware_continuous']['incident_keV'], branch=model['branch'],
+        stratum_id='line-0:escape', site_permutation=[0, 1], latent_order=deepcopy(model['latent_order']),
+        df=model['df'], rho=rho, mean=(mean+direction).tolist(),
+        student_t_scale_matrix=(np.asarray(component['student_t_scale_matrix'])+np.outer(direction, direction)).tolist(),
+        base_proposal_sha256=original.storage.sha(original.storage.encoded(model)), input_bindings=[])
+
+
 class AtomAwareContinuousProposalTests(unittest.TestCase):
     def test_normalized_nested_masses_keep_both_orders_duplicates_and_physical_zeros(self):
         base = base_model(); before = original.storage.encoded(base)
@@ -187,6 +199,117 @@ class AtomAwareContinuousProposalTests(unittest.TestCase):
             return dict(status='zero_empirical_angular_density', anchors=[])
         with self.assertRaisesRegex(ValueError, 'no empirical angular atom support'):
             build(base, anchors=unsupported)
+
+    def test_saved_direction_preserves_original_child_ratios_orders_and_guidance(self):
+        model = build();declaration = tail_declaration(model)
+        before = original.storage.encoded(model);declared_before = original.storage.encoded(declaration)
+        result = atom.add_saved_direction_component(model, declaration)
+        self.assertEqual(original.storage.encoded(model), before)
+        self.assertEqual(original.storage.encoded(declaration), declared_before)
+        self.assertEqual(result['saved_direction_component'], declaration)
+        self.assertEqual(result['components'][1], model['components'][1])
+        self.assertEqual({key: value for key, value in result.items() if key not in ('components', 'saved_direction_component')},
+                         {key: value for key, value in model.items() if key != 'components'})
+        self.assertEqual({key: value for key, value in result['components'][0].items() if key != 'subcomponents'},
+                         {key: value for key, value in model['components'][0].items() if key != 'subcomponents'})
+        old = model['components'][0]['subcomponents'];new = result['components'][0]['subcomponents']
+        for previous, current in zip(old, new[:-1], strict=True):
+            self.assertEqual(current['mass'], previous['mass']*.5)
+            self.assertEqual(current['log_mass'], None if previous['log_mass'] is None else previous['log_mass']+math.log(.5))
+            self.assertEqual({k: v for k, v in current.items() if k not in ('mass', 'log_mass')},
+                             {k: v for k, v in previous.items() if k not in ('mass', 'log_mass')})
+        self.assertAlmostEqual(math.fsum(child['mass'] for child in new), 1., places=14)
+        self.assertAlmostEqual(math.fsum(math.exp(child['log_mass']) for child in new if child['log_mass'] is not None), 1., places=14)
+        self.assertEqual(new[-1]['kind'], 'saved_direction_student_t_v1')
+        self.assertEqual(new[-1]['declaration_sha256'], original.storage.sha(declared_before))
+        self.assertEqual(new[-1]['mean'], declaration['mean'])
+        self.assertEqual(new[-1]['student_t_scale_matrix'], declaration['student_t_scale_matrix'])
+        self.assertEqual(new[-1]['mass'], .5)
+        self.assertEqual(new[-1]['log_mass'], math.log(.5))
+
+    def test_saved_direction_full_mixture_density_keeps_original_q_lower_bound(self):
+        model = build();declaration = tail_declaration(model, rho=.3)
+        result = atom.add_saved_direction_component(model, declaration)
+        for point in (np.asarray(declaration['mean']), np.asarray(model['components'][0]['mean']),
+                      np.asarray(model['components'][1]['mean']), np.full(8, -1000.)):
+            old_selected = atom.log_component_density(model['components'][0], point, model['df'])
+            old_other = atom.log_component_density(model['components'][1], point, model['df'])
+            added = manual_t(point, np.asarray(declaration['mean']), np.asarray(declaration['student_t_scale_matrix']), model['df'])
+            terms = [math.log(model['components'][0]['mass'])+math.log1p(-.3)+old_selected,
+                     math.log(model['components'][0]['mass'])+math.log(.3)+added,
+                     math.log(model['components'][1]['mass'])+old_other]
+            expected = atom._logsum(terms)
+            actual = original.logq(result, point)
+            self.assertAlmostEqual(actual, expected, places=11)
+            self.assertGreaterEqual(actual+1e-12, math.log1p(-.3)+original.logq(model, point))
+        reversed_declaration = tail_declaration(model);reversed_declaration['site_permutation'] = [1, 0]
+        reversed_result = atom.add_saved_direction_component(model, reversed_declaration)
+        self.assertEqual(reversed_result['components'][0], model['components'][0])
+        self.assertEqual(reversed_result['components'][1]['subcomponents'][-1]['kind'], 'saved_direction_student_t_v1')
+
+    def test_saved_direction_draws_retain_fixed_order_counts_and_complete_q(self):
+        base = build();model = atom.add_saved_direction_component(base, tail_declaration(base))
+        result = original.sample_stratum(model, 16, 2026131200, incident_keV=1173.228, line_mass=.5,
+            source_mm=[70., 10., -30.], component_counts=[8, 8])
+        repeated = original.sample_stratum(model, 16, 2026131200, incident_keV=1173.228, line_mass=.5,
+            source_mm=[70., 10., -30.], component_counts=[8, 8])
+        self.assertEqual(result, repeated)
+        self.assertEqual(result['stratum']['component_counts'], [8, 8])
+        self.assertEqual([row['sampled_component_index'] for row in result['samples']], [0]*8+[1]*8)
+        tail_draws = 0
+        for row in result['samples']:
+            component = model['components'][row['sampled_component_index']]
+            child = component['subcomponents'][row['sampled_subcomponent_index']]
+            point = np.asarray(row['latent_parameters'])
+            terms = [math.log(parent['mass'])+item['log_mass']+
+                manual_t(point, np.asarray(item['mean']), np.asarray(item['student_t_scale_matrix']), model['df'])
+                for parent in model['components'] for item in parent['subcomponents'] if item['log_mass'] is not None]
+            self.assertAlmostEqual(row['logq_continuous'], atom._logsum(terms), places=11)
+            chosen = math.log(component['mass'])+child['log_mass']+manual_t(point,
+                np.asarray(child['mean']), np.asarray(child['student_t_scale_matrix']), model['df'])
+            self.assertGreater(row['logq_continuous'], chosen+1e-10)
+            self.assertEqual(row['allocation_importance_factor'], 1.)
+            tail_draws += child['kind'] == 'saved_direction_student_t_v1'
+        self.assertGreater(tail_draws, 0)
+
+    def test_saved_direction_rejects_identity_mass_shape_and_repeat_changes(self):
+        model = build();declaration = tail_declaration(model)
+        invalid = {'kind': 'wrong', 'base_proposal_sha256': '0'*64, 'original_trigger_id': 8,
+            'source_mm': [0., 0., 0.], 'incident_keV': 1332.492, 'branch': 'absorption',
+            'site_permutation': [0, 0], 'latent_order': list(reversed(model['latent_order'])), 'df': model['df']+1.,
+            'rho': 1., 'mean': [0.]*7, 'student_t_scale_matrix': np.eye(7).tolist()}
+        for key, value in invalid.items():
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                atom.add_saved_direction_component(model, declaration | {key: value})
+        for rho in (0., -.1, float('nan'), float('inf')):
+            with self.subTest(rho=rho), self.assertRaises(ValueError):
+                atom.add_saved_direction_component(model, declaration | {'rho': rho})
+        bad_mean = deepcopy(declaration['mean']);bad_mean[0] = float('nan')
+        nonsymmetric = np.eye(8);nonsymmetric[0, 1] = .1
+        nonfinite = np.eye(8);nonfinite[0, 0] = float('inf')
+        for update in ({'mean': bad_mean}, {'student_t_scale_matrix': nonsymmetric.tolist()},
+                       {'student_t_scale_matrix': np.zeros((8, 8)).tolist()}, {'student_t_scale_matrix': nonfinite.tolist()}):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                atom.add_saved_direction_component(model, declaration | update)
+        result = atom.add_saved_direction_component(model, declaration)
+        repeated = declaration | {'base_proposal_sha256': original.storage.sha(original.storage.encoded(result))}
+        with self.assertRaisesRegex(ValueError, 'repeatedly or nested'):
+            atom.add_saved_direction_component(result, repeated)
+
+    def test_saved_direction_keeps_finite_log_underflow_and_absent_zero_mass(self):
+        def separated(*args):
+            table = anchors_fixture(*args);table['anchors'][1]['first_energy_keV'] = 1e6
+            return table
+        model = build(anchors=separated);children = model['components'][0]['subcomponents']
+        old_log_mass = children[2]['log_mass']
+        self.assertEqual(children[2]['mass'], 0.)
+        self.assertTrue(math.isfinite(old_log_mass))
+        declaration = tail_declaration(model);result = atom.add_saved_direction_component(model, declaration)
+        updated = result['components'][0]['subcomponents']
+        self.assertEqual(updated[2]['mass'], 0.)
+        self.assertEqual(updated[2]['log_mass'], old_log_mass+math.log(.5))
+        self.assertEqual(updated[3]['mass'], 0.)
+        self.assertIsNone(updated[3]['log_mass'])
 
 
 if __name__ == '__main__':
