@@ -21,8 +21,21 @@ stop at a stage boundary, resume and reopen saved results. It reuses the existin
 workflow lease, platform environment and scientific implementations. The same
 view exposes independent interaction evidence and the current Co-60 / joint
 Cs-137–Co-60 support limits. Task completion is separate from scientific status.
-Current configuration is a project-local manifest; automatic preparation of new
-physical source histories remains outside this adapter.
+Control now provides a configuration form: choose a completed acquisition and
+matching prepared input, inspect its complete original-ID group, model and source
+points, and save a study without writing a manifest. Prepared inputs come from
+registered studies or immediate manifests in
+`.local/gegi-saved-inputs/source-studies/`. Saving writes only a reference-based
+study configuration; unknown cases and completed results remain intact. Automatic
+preparation of new physical source histories remains outside this adapter.
+
+The form's backend saved the actual `corrected-source-config` study at
+`.local/gegi-source-studies/corrected-source-config/study.json`, using the existing
+corrected acquisition and prepared study. Its state is completed with original
+IDs26/30/31 intact; it references the same unresolved comparison and independent
+evidence. No scientific stage was started, and no test suite or browser acceptance
+was run for this configuration change. The guide-only build is
+0884a852724bf70031e1f93d41d029fd63cc20945345202507f83c6cd0901bc1.
 
 `corrected-source-study` is registered from
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/control-study.json`.
@@ -573,7 +586,7 @@ a07a96177345cff1c419370e71a1db52ee64167d2d70b22ca0c7ee9664876398.
 The full saved snapshot remains1914 files/538,404,357 bytes; only the guide and
 manifest changed. The compact current delivery receipt is
 `.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/delivery.json`.
-Control PID29180 serves port1278 with the source-study framework.
+Control PID22484 serves port1278 with the source-study configuration form.
 The original two-cell direct lattice remains separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh

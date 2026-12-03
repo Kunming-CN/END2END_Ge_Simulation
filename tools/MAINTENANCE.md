@@ -25,6 +25,14 @@ unknown original candidates and unavailable physical terms remain visible.
 The supported Co-60 two-line single-photon study model is distinct from the
 existing joint Cs-137/Co-60 acquisition configuration.
 
+The Control study form lists completed candidate acquisitions and matching
+prepared inputs from registered studies or immediate JSON manifests in
+`.local/gegi-saved-inputs/source-studies/`. Saving a configuration writes a new
+study manifest under `.local/gegi-source-studies/NAME/` and registers it through
+the same adapter. It preserves the prepared original-ID group (including unknown
+cases), source points, model and stage bindings. It references existing output
+files in place; it neither copies scientific data nor starts a calculation.
+
 The fresh mixed-source candidate route is owned by `gegi_candidate_control.py`;
 `gegi_streaming_acquisition.py` coordinates `transport/gegi_streaming_source.py`,
 the existing native worker and `gegi_streaming_readout.py`. Duration and new-parent

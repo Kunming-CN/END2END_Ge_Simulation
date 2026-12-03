@@ -1306,8 +1306,29 @@
           </div>
           <details id="gegi-studies" tabindex="-1">
           <summary id="gegi-studies-title">Source studies</summary>
-          <p>Register your study manifest to run its declared stages or reopen saved results. The manifest supplies the acquisition, original trigger IDs, source hypotheses and model.</p>
+          <p>Choose a completed acquisition and a prepared source input to save a study configuration, or reopen an existing study.</p>
           <p id="gegi-study-context" class="muted">Open a GeGI acquisition above to inspect its candidates and saved interactions.</p>
+          <details>
+            <summary>Create a study</summary>
+            <label for="gegi-study-configuration-name">
+              Study name
+              <input id="gegi-study-configuration-name" type="text" autocomplete="off" placeholder="my-source-study">
+            </label>
+            <div class="horizontal">
+              <label for="gegi-study-configuration-acquisition">
+                Completed acquisition
+                <select id="gegi-study-configuration-acquisition"><option value="">Choose an acquisition</option></select>
+              </label>
+              <label for="gegi-study-prepared-input">
+                Matching prepared inputs
+                <select id="gegi-study-prepared-input"><option value="">Choose a prepared input</option></select>
+              </label>
+            </div>
+            <p id="gegi-study-configuration-status" class="muted">Refresh studies to see the available acquisitions and prepared inputs.</p>
+            <div id="gegi-study-prepared-summary"></div>
+            <p class="muted">The selected input supplies its complete original ID group, including unknowns. Its model, source points and prepared physics remain unchanged.</p>
+            <button id="gegi-study-configure" type="button" disabled>Save study configuration</button>
+          </details>
           <div class="horizontal">
             <label for="gegi-study-name">
               Saved study
@@ -1316,7 +1337,7 @@
             <div class="actions"><button id="gegi-study-refresh" type="button">Refresh studies</button></div>
           </div>
           <details>
-            <summary>Register a study manifest</summary>
+            <summary>Advanced: register a study manifest</summary>
             <div class="horizontal">
               <label for="gegi-study-register-name">
                 Study name
@@ -1335,7 +1356,7 @@
               Model support
               <select id="gegi-study-source-model"><option value="">Choose a source model</option></select>
             </label>
-            <p id="gegi-study-model-description" class="muted">The study uses the source model declared in its manifest.</p>
+            <p id="gegi-study-model-description" class="muted">A saved study keeps its declared source model.</p>
             <button id="gegi-study-acquisition" type="button">Configure joint Cs-137 / Co-60 acquisition</button>
           </details>
           <div class="actions">
@@ -1344,7 +1365,7 @@
             <button id="gegi-study-resume" type="button" disabled>Resume</button>
             <button id="gegi-study-open" type="button" disabled>Open saved results</button>
           </div>
-          <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or register your manifest.</p>
+          <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>
           </details>
