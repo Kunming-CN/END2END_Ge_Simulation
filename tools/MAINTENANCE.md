@@ -1055,6 +1055,12 @@ target. The log ratio estimates conditional observed-code mass at one fixed sour
 Its MCSE uses the independent-lane first-order delta approximation. Saved data
 remain read-only, unknown contributions remain explicit, and the diagnostic
 provides neither a confidence interval nor a two-source likelihood ratio.
+For a new numerator proposal under the unchanged physical/ADC target, use
+`--selection-diagnostic ORIGINAL_DIAGNOSTIC.json` instead of `--selection`.
+This reuses the completed selection lane, including its error, unknowns and
+denominators, from directly bound saved records. New and reused numerical
+streams must remain distinct. The original selection, noise and scores are not
+executed again, and old draws are never reweighted with the new proposal.
 Candidate observation adapters generated in separate batch directories compare
 by their verified content hash. Each batch retains its original adapter path and
 hash; changed adapter content, observed codes, original IDs or measurement clocks

@@ -15,6 +15,27 @@ delivery, not completion of quantitative source accuracy or unsupported physical
 models. Continue substantive remaining scientific capability through the existing
 plan; do not reopen broad reviews, source-tail ladders or peripheral publication.
 
+The corrected-proposal multi-candidate result is complete in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/flight-result/`.
+Its separate declaration fixes26/31 at sources0/6 with guided A/B64 each:
+512 new histories=455 native/ADC-qualified+57 physical zeros,0 new unknowns.
+New seeds2026190100..2026190131 are distinct from1476 retained prior streams.
+All completed KN selection denominators, errors and unknowns were reused; no
+new selection/noise stage ran. Original30 remains in the selected group.
+`corrected-flight-source-result` was registered and reopened through Control.
+Its contrast is11635.085664461654 with first-order MCSE1.5192298649993947,
+versus the previous1.9022267564249373; this remains above the existing1.0 criterion.
+The two numerator A/B conditions for26 now pass; both31 conditions still fail
+(log B-minus-A253.748175725486 and-33.072650234539). All four reused selector
+conditions remain unchanged. Overall status remains numerically_unresolved,
+with no source preference or distance; the finite-MC unknown envelope
+[11634.79128688261,11635.109250957197] is not a confidence interval.
+The new explicit `selection_diagnostic` normalizer path reads directly bound
+saved records under the same physical/ADC target, without executing old producers
+or reweighting old draws. All1120 current numerical streams are distinct. This
+completed new-method calculation must not be restarted or extended into an
+N/seed/component ladder. Preserve its failed precision and the original results.
+
 The source-proposal timing mismatch is now corrected. Physical histories already
 included photon flight between sites; the former numerical shape used simultaneous
 sites. On the saved26/source0 B50-minus-A54 comparison, the actual ADC log change
