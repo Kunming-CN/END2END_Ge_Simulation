@@ -37,6 +37,7 @@ class StudyControl:
             saved=W.read(self.path)
             W.require(saved.get('kind')==KIND and type(saved.get('studies')) is list,'Preserve the unsupported study registry for inspection.')
             for job in saved['studies']:
+                job.setdefault('archived',False)
                 self.jobs[study_name(job['name'])]=job
                 if job['status'] in ('running','stop_requested'):
                     if W.identity_ended(job.get('driver')):
@@ -57,7 +58,8 @@ class StudyControl:
 
     def options(self):
         with self.workflow._lock:
-            return dict(studies=[{key:job[key] for key in ('name','status','manifest_ref')} for job in self.jobs.values()],
+            return dict(studies=[{key:job[key] for key in ('name','status','manifest_ref')} |
+                                dict(archived=job.get('archived',False)) for job in self.jobs.values()],
                         source_models=artifacts.source_models())
 
     def import_model(self,bundle_ref):
@@ -196,14 +198,14 @@ class StudyControl:
             W.require(previous is None or (previous['manifest_ref']==manifest_ref and previous['manifest_sha256']==digest),
                       'This study name already belongs to another saved configuration.')
             if previous is None:
-                self.jobs[name]=dict(name=name,status='ready',manifest_ref=manifest_ref,manifest_sha256=digest,
+                self.jobs[name]=dict(name=name,status='ready',archived=False,manifest_ref=manifest_ref,manifest_sha256=digest,
                                      config=config,error=None,registered_utc=W.utc())
             view=self.state(name);self.jobs[name]['status']=view['status'];self._persist()
             return view
 
     def state(self,name):
         with self.workflow._lock:
-            job=self._job(name);view=copy.deepcopy(job)
+            job=self._job(name);view=copy.deepcopy(job);view['archived']=job.get('archived',False)
             try:
                 config=self._configuration(job);result=artifacts.results(self.root,config)
                 stages=result['stages'];view['stages']=stages
@@ -228,13 +230,15 @@ class StudyControl:
         state=self.state(name)
         if state['status']=='invalid':return dict(state,summary={'status':'invalid'},artifacts=[])
         result=artifacts.results(self.root,state['config'])
-        return dict(result,name=name,status=state['status'],config=state['config'],error=state.get('error'),
+        return dict(result,name=name,status=state['status'],archived=state['archived'],config=state['config'],error=state.get('error'),
                     m6=dict(status=state['status'],stages=state['stages'],stop_at_stage_boundary=True,
                             configuration_unchanged=True))
 
     def start(self,name):
         with self.workflow._lock:
-            job=self._job(name);view=self.state(name)
+            job=self._job(name)
+            W.require(not job.get('archived',False),'Restore this archived source study before running or resuming it.')
+            view=self.state(name)
             if view['status'] in ('completed','running','stop_requested'):
                 return dict(view,reused=view['status']=='completed')
             W.require(view['status'] not in ('invalid','unsupported'),view.get('error') or 'This study has no supported prepared stage to run.')
@@ -251,6 +255,19 @@ class StudyControl:
 
     def resume(self,name):
         return self.start(name)
+
+    def archive(self,name):
+        with self.workflow._lock:
+            job=self._job(name)
+            W.require(job['status'] not in ('running','stop_requested') and name not in self._running,
+                      'Stop the running study at a stage boundary before archiving it.')
+            job['archived']=True;self._persist()
+            return self.state(name)
+
+    def restore(self,name):
+        with self.workflow._lock:
+            job=self._job(name);job['archived']=False;self._persist()
+            return self.state(name)
 
     def stop(self,name):
         with self.workflow._lock:

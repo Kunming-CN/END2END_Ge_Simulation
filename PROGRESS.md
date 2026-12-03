@@ -8,12 +8,17 @@ routine test/review/browser/package/live-site gates. Do not revive them from
 historical records below. Preserve internal scientific units, original identity,
 input provenance, denominators, unknowns and original data.
 
-The immediate priority is the usable overall M3–M6 framework, building on the
-delivered M1/M2 routes: configuration, execution, stop/resume, saved results and
-management. Reuse existing components. Numerical accuracy refinements,
-performance tuning and edge cases follow the main framework; unresolved
-scientific outcomes must remain visibly unresolved. Do not start another broad
-review, source-tail sample ladder or peripheral publication round.
+The supported overall M3–M6 Control framework now spans configuration, physical
+input import, multiple declared hypotheses, execution, stop/resume, saved results
+and registration archive/restore, building on delivered M1/M2. This is workflow
+delivery, not completion of quantitative source accuracy or unsupported physical
+models. Continue substantive remaining scientific capability through the existing
+plan; do not reopen broad reviews, source-tail ladders or peripheral publication.
+
+The next concrete source-model gap is exact Cs-137661.657keV support. The portable
+kernel currently contains662.0,1173.228,1332.492keV and explicitly marks661.657
+unrepresented. Reuse the existing model/proposal and input-release path; do not
+relabel662keV or repeat completed Co/source-comparison calculations.
 
 The source-study Control framework now covers configuration, physical-input import,
 execution, stage-boundary stop/resume and reopening saved results. A new study can
@@ -24,6 +29,17 @@ data installation only; Run starts missing stages through the existing workflow
 lease, platform environment and scientific implementations. Independent interaction
 evidence and Co-60 / joint Cs-137–Co-60 support limits are visible in the same view.
 Task completion remains separate from scientific status.
+
+Study registrations now carry a separate archived flag. Active/Archived lists,
+Archive study and Restore study preserve all files, references and execution/science
+statuses. Archived results stay readable; restore precedes Run/Resume. The actual
+`corrected-source-config` registration was archived, reloaded from the registry,
+opened and restored. It remains active/completed with original26/30/31 and
+numerically_unresolved; its original contrast MCSE1.9022267564249373 is unchanged.
+This operation ran no scientific stage. The UI has not been exercised in a browser,
+and no routine test suite or public-download recheck was run.
+The guide-only build is30520b62810b0b4d4d2e058b7b9b98539f05970f8a9ec287da27a07939a73a78;
+Control was started in the existing host environment as PID31920.
 
 The preparation form now accepts multiple explicitly labeled source hypotheses in
 one study. Each point retains its own coordinates and the existing original-ID,

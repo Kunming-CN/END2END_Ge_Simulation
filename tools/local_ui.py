@@ -673,11 +673,13 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!=fields or self.server.workflow_controller is None:
                     raise ValueError('Choose the acquisition, matching calibration, original IDs, source model/point and declared sampling settings')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().prepare(**data))
-            if self.path in ('/api/workflow/gegi-studies/start','/api/workflow/gegi-studies/stop','/api/workflow/gegi-studies/resume'):
+            if self.path in ('/api/workflow/gegi-studies/start','/api/workflow/gegi-studies/stop','/api/workflow/gegi-studies/resume',
+                             '/api/workflow/gegi-studies/archive','/api/workflow/gegi-studies/restore'):
                 if type(data) is not dict or set(data)!={'name'} or type(data['name']) is not str or self.server.workflow_controller is None:
                     raise ValueError('Choose one registered source study')
                 control=self.server.workflow_controller.gegi_studies()
-                method={'start':control.start,'stop':control.stop,'resume':control.resume}[self.path.rsplit('/',1)[1]]
+                method={'start':control.start,'stop':control.stop,'resume':control.resume,
+                        'archive':control.archive,'restore':control.restore}[self.path.rsplit('/',1)[1]]
                 return self.send_data(200,method(data['name']))
             if self.path == '/api/workflow/gegi-candidates/analyze':
                 fields = {'name', 'report_sha256', 'calibration_id', 'z_mm', 'extent_mm', 'step_mm', 'sigma_deg', 'plane_prior'}

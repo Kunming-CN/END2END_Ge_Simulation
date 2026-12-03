@@ -1384,6 +1384,13 @@
             <button id="gegi-study-configure" type="button" disabled>Save study configuration</button>
           </details>
           <div class="horizontal">
+            <label for="gegi-study-list">
+              Study list
+              <select id="gegi-study-list">
+                <option value="active">Active studies</option>
+                <option value="archived">Archived studies</option>
+              </select>
+            </label>
             <label for="gegi-study-name">
               Saved study
               <select id="gegi-study-name"><option value="">Choose a study</option></select>
@@ -1418,7 +1425,10 @@
             <button id="gegi-study-stop" type="button" disabled>Stop after current stage</button>
             <button id="gegi-study-resume" type="button" disabled>Resume</button>
             <button id="gegi-study-open" type="button" disabled>Open saved results</button>
+            <button id="gegi-study-archive" type="button" disabled>Archive study</button>
+            <button id="gegi-study-restore" type="button" hidden disabled>Restore study</button>
           </div>
+          <p class="muted">Archiving manages this list. Study files and saved results are kept; archived results can still be opened.</p>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>
