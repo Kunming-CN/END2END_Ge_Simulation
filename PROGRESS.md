@@ -416,12 +416,20 @@ noise/native identity and center bank match current M1, so reuse those common-ch
 checks. Its old cells3/29,4/29,10/23,10/25 do not overlap the current six-cell bank;
 the old accuracy numbers cannot validate the new cells. Do not repeat this lookup.
 
-Next freeze the current M1 estimator and six-cell bank for M4's interaction track,
-then cover only the new cells/candidate entry with a small independent-position
-acceptance. This does not clear M3: quantitative source accuracy, its full
-direction/radius profile and source-estimator validation remain unresolved.
-Do not replace30 or change the completed acquisition/calibration; preserve all
-original source comparisons.
+M4's new-cell adapter is implemented; physical acceptance is pending. The
+existing holdout tool now binds the portable center/direct bank and explicit
+points/cases. Saved native refinement accepts that center binding and preserves
+missing topology hypotheses as unknown, matching the candidate interface.
+The fit/solve/candidate-interface core is unchanged. Relevant27 checks and the
+existing student-package8 checks passed in the locked WSL environment.
+
+The declared next acceptance uses one fresh position in each of the six cells,
+six single-site cases, one ordinary unequal-energy pair and three shared-Y pairs,
+with two conditional ADC phases:6 independent positions,10 cases,20 observations.
+Freeze before collection; score only sealed fits, retaining every unknown and
+the original30. Reuse actual26/30/31 Control evidence; injected controls are not
+a new production acquisition. M3 source precision, direction/radius profiling
+and source-estimator validation remain unresolved; preserve all prior comparisons.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are

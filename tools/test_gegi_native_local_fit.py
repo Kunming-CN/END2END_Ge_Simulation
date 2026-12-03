@@ -1,5 +1,6 @@
 """Numerical stopping, final-Jacobian covariance and native-ID reuse checks."""
 from collections import Counter
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -59,8 +60,72 @@ class NativeLocalFitTests(unittest.TestCase):
     def test_compute_setting_has_no_artificial_upper_step_ceiling(self):
         self.assertEqual(local.checked_config(dict(local.DEFAULT_CONFIG,max_steps=100000))['max_steps'],100000)
 
+    def test_saved_holdout_accepts_both_exact_center_bindings_and_rejects_mismatch(self):
+        for portable in (False, True):
+            with self.subTest(portable=portable), tempfile.TemporaryDirectory(dir=local.W.ROOT/'.local') as directory:
+                root=Path(directory);source=root/'source';source.mkdir();center=root/'center.npz';grid=root/'direct.npz'
+                manifest={'native_response_identity':{'test':'fixed'},'channels':[
+                    {'id':1,'strip_center_mm':0.},{'id':2,'strip_center_mm':2.},
+                    {'id':25,'strip_center_mm':4.}]}
+                def save_manifest(path,value):
+                    with path.open('wb') as stream:
+                        np.savez(stream,manifest_utf8=np.frombuffer(json.dumps(value).encode(),dtype=np.uint8))
+                save_manifest(center,manifest)
+                bank={'kind':'gegi_direct_position_calibration_v1' if portable else 'legacy_direct',
+                      'native_response_identity':manifest['native_response_identity']}
+                if portable:bank['center_calibration']={'archive_sha256':local.W.sha(center)}
+                else:bank['center_sha256']=local.W.sha(center)
+                save_manifest(grid,bank)
+                observed={'native_response_identity':manifest['native_response_identity'],'observations':[
+                    {'observation_id':0,'status':'measured','measured_collectors':[{'slow_energy_keV':200.}]}]}
+                local._write_new_gzip(source/'observations.json.gz',observed)
+                with (source/'adc-windows.npz').open('xb') as stream:np.savez(stream,**{'0':np.zeros((34,29),dtype='<i4')})
+                artifacts={name:local.W.sha(source/name) for name in ('observations.json.gz','adc-windows.npz')}
+                local.W.write(source/'adc-complete.json',{'requested':1,'artifacts':artifacts})
+                initial={'input_sha256':artifacts,'direct_grid':{'ref':grid.relative_to(local.W.ROOT).as_posix(),
+                    'sha256':local.W.sha(grid)},'fits':[{'observation_id':0,'status':'fitted','alternatives':[
+                        {'cells':[[2,25]],'positions_mm':[[2.,4.,0.]],'energies_keV':[200.],
+                         'onset_relative_to_trigger_ns':-5.}]}]}
+                local._write_new_gzip(source/'frozen-blind-fits.json.gz',initial)
+                def request(output,*args,**kwargs):
+                    path=output/'native-request.json';local.W.write(path,{'test':'no worker'});return path
+                with patch.object(local.F.native.mixed,'native_request',side_effect=request):
+                    result=local.prepare_saved(root/'fit',source,center,dict(local.DEFAULT_CONFIG))
+                self.assertEqual((result['observations'],result['initial_modes'],result['native_started']),(1,1,False))
+                # Rebind the test input so the admission check, not a stale file hash, rejects it.
+                if portable:bank['center_calibration']['archive_sha256']='0'*64
+                else:bank['center_sha256']='0'*64
+                save_manifest(grid,bank);initial['direct_grid']['sha256']=local.W.sha(grid)
+                with patch.object(local.F,'read_gzip',side_effect=[observed,initial]):
+                    with self.assertRaisesRegex(local.W.ControlError,'calibration native identity differ'):
+                        local.prepare_saved(root/'wrong',source,center,dict(local.DEFAULT_CONFIG))
+
 
 class CandidateNativeSealTests(unittest.TestCase):
+    def test_saved_holdout_keeps_missing_pairing_like_candidate_interface(self):
+        from scipy.stats import chi2
+        from test_gegi_native_manifest import mode
+        with tempfile.TemporaryDirectory(dir=local.W.ROOT/'.local') as directory:
+            root=Path(directory);source=root/'source';source.mkdir();output=root/'native';output.mkdir()
+            for name in ('observations.json.gz','adc-windows.npz','frozen-blind-fits.json.gz'):
+                (source/name).write_bytes(b'bound test input')
+            row=mode(0);row['parameters']=[0.,0.,0.,200.,0.]
+            missing=[[[2,21],[7,25]]]
+            plan={'cases':[{'observation_id':27,'initial_mode_index':0}], 'source_initial_mode_count':1,
+                'config':dict(local.DEFAULT_CONFIG),'source_sha256':{},
+                'initial_mode_census':[{'observation_id':27,'initial_mode_count':1,'missing_hypotheses':missing}],
+                'manifest_source':source.relative_to(local.W.ROOT).as_posix(),
+                'canonical_fits_ref':(source/'direct-native-fits.json.gz').relative_to(local.W.ROOT).as_posix(),
+                'canonical_seal_ref':(source/'direct-native-fits-COMPLETE.json').relative_to(local.W.ROOT).as_posix()}
+            completed={'new_native_groups':0,'elapsed_seconds':0.,'worker_load_seconds':0.}
+            local.W.write(output/'plan.json',plan);local.W.write(output/'RUN_COMPLETE.json',completed)
+            receipt=local.seal_saved_modes(output,plan,completed,[row],chi2)
+            fit=local.F.read_gzip(source/'direct-native-fits.json.gz')['fits'][0]
+            self.assertEqual(fit['status'],'unknown_incomplete_topology_support')
+            self.assertEqual(fit['missing_hypotheses'],missing)
+            self.assertEqual((receipt['observations'],receipt['initial_modes']),(1,1))
+            self.assertEqual(len(fit['alternatives']),1)
+
     def seal(self, *, unavailable=(1,), missing=None, omit=False):
         from scipy.stats import chi2
         from test_gegi_native_manifest import mode

@@ -145,7 +145,9 @@ def prepare_saved(output,source,center,config):
     direct=W.ROOT/initial['direct_grid']['ref']
     W.require(W.sha(direct)==initial['direct_grid']['sha256'],'Frozen initial direct calibration changed.')
     with np.load(direct,allow_pickle=False) as archive:bank=json.loads(archive['manifest_utf8'].tobytes())
-    W.require(bank['center_sha256']==W.sha(center) and observations['native_response_identity']==manifest['native_response_identity']==bank['native_response_identity'],
+    center_sha=(bank['center_calibration']['archive_sha256'] if bank['kind']=='gegi_direct_position_calibration_v1'
+                else bank['center_sha256'])
+    W.require(center_sha==W.sha(center) and observations['native_response_identity']==manifest['native_response_identity']==bank['native_response_identity'],
               'Validation ADCs and calibration native identity differ.')
     geometry={row['id']:row for row in manifest['channels']};pitch=geometry[2]['strip_center_mm']-geometry[1]['strip_center_mm']
     observed={r['observation_id']:r for r in observations['observations']};rows=initial['fits'];ids=[r['observation_id'] for r in rows]
@@ -174,7 +176,8 @@ def prepare_saved(output,source,center,config):
                 'source_input_binding':{},'source_adc_window_volts_sha256':None,'source_archive_adc_sha256':None,
                 'mode_cluster_scales':[v for _ in cells for v in (.4*pitch,.4*pitch,5.,max(20.,emax/3.))]+[20.]}
             cases.append(case)
-        initial_census.append({'observation_id':oid,'original_status':row['status'],'initial_mode_count':len(row['alternatives'])})
+        initial_census.append({'observation_id':oid,'original_status':row['status'],'initial_mode_count':len(row['alternatives']),
+            'missing_hypotheses':row.get('missing_hypotheses',[])})
     canonical=source/'direct-native-fits.json.gz';seal=source/'direct-native-fits-COMPLETE.json'
     W.require(not canonical.exists() and not seal.exists(),'Preserve any previously sealed canonical native validation.')
     bindings={}
@@ -567,7 +570,11 @@ def seal_saved_modes(output,plan,run_result,modes,chi2):
     for source in plan['initial_mode_census']:
         rows=[r for r in modes if r['observation_id']==source['observation_id']]
         W.require(len(rows)==source['initial_mode_count'],'An original observation lost an initial alternative.')
-        dimensions=len(rows[0]['parameters']);aggregated.append(merge_observation_modes(rows,float(chi2.ppf(.95,dimensions))))
+        dimensions=len(rows[0]['parameters']);fit=merge_observation_modes(rows,float(chi2.ppf(.95,dimensions)))
+        if source.get('missing_hypotheses'):
+            fit['status']='unknown_incomplete_topology_support'
+            fit['missing_hypotheses']=source['missing_hypotheses']
+        aggregated.append(fit)
     source=W.ROOT/plan['manifest_source'];canonical=W.ROOT/plan['canonical_fits_ref'];seal_path=W.ROOT/plan['canonical_seal_ref']
     payload={'kind':'gegi_direct_native_saved_validation_v1','fits':aggregated,'config':plan['config'],
         'status_counts':dict(Counter(r['status'] for r in aggregated)),

@@ -428,6 +428,18 @@ and z in millimetres. Run `fit --output NEW_ROOT --calibration-root
 CALIBRATION_ROOT` to fit only the sealed ADC metadata and bank bindings without
 opening the injection plan. Numeric fitting and native refinement are unchanged.
 
+For a portable direct bank used by student candidates, replace `--parent` with
+`--center-calibration CENTER_BANK --direct-grid DIRECT_BANK`. The position
+declaration explicitly supplies `cells`, off-grid `points`, `physical_cases`,
+`ADC_noise_seed_base`, `ADC_phases_ns` and `ADC_onset_ns`, plus frozen source and
+bank hashes. Declare the cases and seeds before collection; repeated phases
+are conditional controls. The blinded fit reads the center/direct bindings from
+the ADC metadata using `--calibration-root CENTER_BANK_DIRECTORY`. This reuses
+the same template loader and fitting core as the candidate route; it does not
+turn injected controls into a transport acquisition. `prepare-saved` native
+refinement accepts the exact portable center binding and retains missing
+topology hypotheses as unknown, matching candidate reconstruction.
+
 For an actual saved candidate, `gegi_direct_position_calibration.py prepare
 --output ROOT --center CENTER_BANK --cell X:Y` accepts repeated measured strip
 pairs. `collect` and `export` reuse the corresponding native worker and exact
