@@ -17,8 +17,10 @@ c3b8eb2d98e18aab5fec0607d1aac18a5fadb463, merged at
 maps and replace matching events with completed M1 results. M3's full-context
 proposal correction and independent check are merged through PR41 at
 eef9077ed42e29d5d6bc93c6718dcdbae001261f; quantitative accuracy remains unresolved.
-The next bounded change connects explicit M1 candidate inputs to that research
-preparer and identifies the geometry/energy proposal correction from saved data.
+PR42 connected explicit M1 candidate inputs to the research preparer and identified
+the geometry/energy proposal correction from saved data. The atom-aware continuous
+proposal is now implemented and deterministically checked as described below;
+its integration accuracy has not yet been measured.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -75,7 +77,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–41 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–42 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -125,13 +127,35 @@ do not repeat it. A29 wins mainly through ADC likelihood, while B30 also benefit
 from inverse-q tail weight. Across the16 same-line/order draws, selecting the best
 empirical atom can still leave E1 more than10 local metric sigmas from the ADC
 energy support: the continuous proposal misses angle/atom-energy structure.
-The chosen next mathematical implementation is an atom-aware Cartesian8 mixture:
-linearize the original atom E1(cosine) relation in each declared line/order component,
-use D^T C9^-1 D for its local precision, retain positive original-q support, and
-evaluate the complete mixture q without altering the physical atom measure.
-This is a pending proposal correction, not an implemented or validated estimator.
-No more factor reports, sample-size ladder, extra KN noise or new source points
-are justified by the unchanged accuracy failure alone.
+The atom-aware Cartesian8 proposal is implemented as an explicit experiment option.
+It linearizes each original atom E1(cosine) relation, uses D^T C9^-1 D for local
+precision, and retains0.1 original-q mass in each photon order. Source/line-specific
+models keep all parent-bin/residual identities and evaluate the complete normalized
+mixture q. The original full9 conditional-energy guidance supplies its separate
+q_atom; neither Gaussian proposal factors nor surface Jacobians enter the physical
+target. Absorption, original fixed order counts and all zero/unknown rows remain.
+
+`atom-components-acceptance.json` records real trigger4/S1/full81 preparation:
+1173.228keV has496/1354 atom shapes by order,1332.492keV has492/1258.
+All finite-log masses, including floating underflow, stay recorded; each order
+retains its original-q floor. Four mass sums, positive-definite shapes, fixed-center
+densities and all8 input hashes/mtimes passed in1.60s. No histories were drawn and
+no response, score, noise or transport was run. Initial real preparation exposed
+large-log subtraction loss in mixture normalization; centering the logs fixed it
+without relaxing the check. The original failure is retained. Windows default
+sample bytes differ from the locked WSL baseline, but compare exactly with previous
+main in that same Windows environment; original expected hashes remain unchanged.
+Relevant checks passed:37 proposal/candidate integration,7 conditional-atom,
+6 affine-math,6 empirical-anchor and8 nested-mixture tests (64 distinct tests).
+The Windows native-collection import/density/sample path remains SciPy-free.
+No student package member or Pages file changed; their M2 acceptance is reused.
+
+The next bounded action is one predeclared independent numerical check of this
+new proposal at the same S1 point, with a stated precision target and distinct
+seeds. Reuse sealed S0/S1/PR41 results and selection/noise; do not pool different
+proposals or repeat old stages. This mathematical delivery is not improved source
+accuracy. No sample-size ladder, further factor reports, extra KN noise or new
+source points are justified by the previous accuracy failure alone.
 
 The M1-to-M3 research input gap is implemented: experiment.measured_fit explicitly
 binds native COMPLETE.json and a case ID; positive original IDs are no longer

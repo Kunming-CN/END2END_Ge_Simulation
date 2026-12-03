@@ -1,0 +1,123 @@
+"""Opt-in Cartesian8 Student-t mixtures guided by empirical escape atoms.
+
+This changes only the numerical continuous proposal. The original two-order
+base model remains the atom-guidance model; neither a physical target density
+nor an atom-selection probability or Jacobian is supplied here.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+import math
+
+import numpy as np
+
+from gegi_affine_energy_proposal import affine_gaussian_shape, energy_embedding
+import gegi_event_store as storage
+
+KIND = 'atom_aware_cartesian8_mixture_v1'
+
+
+def _logsum(values):
+    maximum = max(values)
+    return maximum+math.log(math.fsum(math.exp(value-maximum) for value in values))
+
+
+def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction):
+    """Retain each original order and add a full-support floor plus atom shapes."""
+    from gegi_empirical_atom_anchors import atom_anchors
+    epsilon = float(base_mass_fraction)
+    source = np.asarray(source_mm, dtype=float)
+    if (base_model['branch'] != 'escape' or len(base_model['latent_order']) != 8 or
+            [row['site_permutation'] for row in base_model['components']] != [[0, 1], [1, 0]]):
+        raise ValueError('Use the complete original two-order Cartesian8 escape proposal.')
+    if (not math.isfinite(epsilon) or not 0. < epsilon < 1. or
+            not math.isfinite(float(incident_keV)) or incident_keV <= 0. or
+            source.shape != (3,) or not np.isfinite(source).all()):
+        raise ValueError('Declare a finite line/source and a base mass fraction strictly between zero and one.')
+    if 'atom_aware_continuous' in base_model:
+        raise ValueError('Build atom-aware shapes from the original base model, not another nested mixture.')
+    shape = base_model['numerical_shape'] if 'numerical_shape' in base_model else base_model['fit']
+    mean = np.asarray(shape['mean'], dtype=float)
+    covariance = np.asarray(shape['joint_metric'], dtype=float)
+    scale = float(base_model['scale_multiplier'])
+    if (mean.shape != (9,) or covariance.shape != (9, 9) or not np.isfinite(mean).all() or
+            not np.isfinite(covariance).all() or not math.isfinite(scale) or scale <= 0.):
+        raise ValueError('Use the existing finite full9 numerical mean/metric and positive proposal scale.')
+    covariance = covariance*scale**2
+    result = deepcopy(base_model)
+    anchor_details = []
+    for component in result['components']:
+        anchor = np.asarray(component['mean'], dtype=float)
+        if anchor.shape != (8,) or not np.isfinite(anchor).all():
+            raise ValueError('Retain the finite ordered Cartesian8 base-component anchor.')
+        table = atom_anchors(kernel, incident_keV, source.tolist(), anchor[:3].tolist(), anchor[3:6].tolist())
+        if not table['anchors']:
+            raise ValueError('The anchor has no empirical angular atom support; retain this unsupported proposal explicitly.')
+        children = [dict(kind='base_student_t_floor_v1', mean=deepcopy(component['mean']),
+            student_t_scale_matrix=deepcopy(component['student_t_scale_matrix']),
+            mass=epsilon, log_mass=math.log(epsilon))]
+        log_weights = []
+        for atom in table['anchors']:
+            mass = float(atom['conditional_atom_mass'])
+            if not math.isfinite(mass) or mass < 0.:
+                raise ValueError('Keep finite nonnegative original empirical atom masses.')
+            mapping, offset = energy_embedding(component['site_permutation'], anchor,
+                atom['first_energy_keV'], atom['first_energy_gradient6_per_mm'])
+            fitted = affine_gaussian_shape(mean, covariance, mapping, offset)
+            log_normalizer = float(fitted['log_normalizer'])
+            if not math.isfinite(log_normalizer):
+                raise ValueError('The atom affine numerical proposal has no finite log normalizer.')
+            raw = (math.log(mass), log_normalizer) if mass > 0. else None
+            children.append(dict(kind='empirical_atom_affine_student_t_v1', mean=fitted['mean'],
+                student_t_scale_matrix=fitted['covariance'], mass=0., log_mass=None,
+                log_normalizer=log_normalizer, atom_anchor=deepcopy(atom)))
+            log_weights.append(raw)
+        positive = [value for value in log_weights if value is not None]
+        if not positive:
+            raise ValueError('The anchor has no positive empirical atom mass; no base-only fallback is declared.')
+        # Remove the shared large log normalizer before adding the small
+        # physical log masses, then center their complete mixture weights.
+        reference = max(value[1] for value in positive)
+        centered = [None if value is None else value[0]+(value[1]-reference) for value in log_weights]
+        high = max(value for value in centered if value is not None)
+        logsum_centered = _logsum([value-high for value in centered if value is not None])
+        for child, value in zip(children[1:], centered, strict=True):
+            if value is not None:
+                child['log_mass'] = math.log1p(-epsilon)+(value-high)-logsum_centered
+                child['mass'] = math.exp(child['log_mass'])
+        component['subcomponents'] = children
+        anchor_details.append(dict(site_permutation=component['site_permutation'], latent_anchor=anchor.tolist(),
+            cosine=table['cosine'], angular_density_per_sr=table['angular_density_per_sr'],
+            atom_count=len(table['anchors']), positive_physical_atom_count=len(positive)))
+    result['atom_aware_continuous'] = dict(kind=KIND, incident_keV=float(incident_keV),
+        source_mm=source.tolist(), base_mass_fraction=epsilon,
+        atom_guidance_model_sha256=storage.sha(storage.encoded(base_model)), order_anchors=anchor_details,
+        scope='Numerical continuous proposal only: normalized Student-t atom shapes plus the original full-support floor. '
+              'The unchanged original two-order base model supplies atom guidance, separately from this actual continuous q. '
+              'Physical target, q_atom, Jacobians and calibrated uncertainty are not changed or supplied by this mixture.')
+    return result
+
+
+def log_component_density(component, values, df):
+    """Normalized within-order log density; exclude the outer order mass."""
+    from gegi_latent_history_proposal import student_t_logpdf
+    terms = [row['log_mass']+student_t_logpdf(values, row['mean'], row['student_t_scale_matrix'], df)
+             for row in component['subcomponents'] if row['log_mass'] is not None]
+    if not terms:
+        raise ValueError('A component must retain positive subcomponent mass.')
+    return _logsum(terms)
+
+
+def sample_component(component, rng, df):
+    """Draw a subcomponent and its unchanged-df Student-t without rejection."""
+    children = component['subcomponents']
+    masses = np.asarray([0. if row['log_mass'] is None else math.exp(row['log_mass']) for row in children])
+    total = float(masses.sum())
+    if not math.isfinite(total) or total <= 0.:
+        raise ValueError('A component must retain finite positive subcomponent mass.')
+    index = int(rng.choice(len(children), p=masses/total))
+    child = children[index]
+    mean = np.asarray(child['mean'], dtype=float)
+    lower = np.linalg.cholesky(np.asarray(child['student_t_scale_matrix'], dtype=float))
+    value = mean+lower@rng.standard_normal(len(mean))/math.sqrt(rng.chisquare(df)/df)
+    return value, index

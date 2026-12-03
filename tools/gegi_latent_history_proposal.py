@@ -206,8 +206,13 @@ def student_t_logpdf(values, mean, scale, df):
 
 
 def logq(model, values):
-    terms = [math.log(component['mass'])+student_t_logpdf(values, component['mean'],
-             component['student_t_scale_matrix'], model['df']) for component in model['components']]
+    if 'atom_aware_continuous' in model:
+        from gegi_atom_aware_continuous_proposal import log_component_density
+        terms = [math.log(component['mass'])+log_component_density(component, values, model['df'])
+                 for component in model['components']]
+    else:
+        terms = [math.log(component['mass'])+student_t_logpdf(values, component['mean'],
+                 component['student_t_scale_matrix'], model['df']) for component in model['components']]
     largest = max(terms)
     return largest+math.log(math.fsum(math.exp(term-largest) for term in terms))
 
@@ -227,6 +232,11 @@ def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm, co
               len(source_mm) == 3 and all(type(v) in (int, float) and math.isfinite(v) for v in source_mm),
               'Declare the original fixed-N stratum, uint64 seed, physical line mass and finite source point.')
     counts = None if component_counts is None else checked_component_counts(component_counts, count, len(model['components']))
+    atom_aware = model.get('atom_aware_continuous')
+    if atom_aware is not None:
+        W.require(atom_aware['incident_keV'] == incident_keV and atom_aware['source_mm'] == list(source_mm),
+                  'Use the atom-aware proposal for its exact declared incident line and source.')
+        from gegi_atom_aware_continuous_proposal import sample_component
     fixed_indices = None if counts is None else [index for index, draws in enumerate(counts) for _ in range(draws)]
     component_draws = [0]*len(model['components'])
     rng = np.random.Generator(np.random.PCG64(seed)); rows = []; dimension = len(model['latent_order'])
@@ -234,8 +244,12 @@ def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm, co
     for ordinal in range(count):
         index = (min(int(np.searchsorted(cumulative, rng.random(), side='right')), len(cumulative)-1)
                  if fixed_indices is None else fixed_indices[ordinal])
-        component = model['components'][index]; lower = np.linalg.cholesky(component['student_t_scale_matrix'])
-        value = np.asarray(component['mean'])+lower@rng.standard_normal(dimension)/math.sqrt(rng.chisquare(model['df'])/model['df'])
+        component = model['components'][index]
+        if atom_aware is not None:
+            value, subindex = sample_component(component, rng, model['df'])
+        else:
+            lower = np.linalg.cholesky(component['student_t_scale_matrix'])
+            value = np.asarray(component['mean'])+lower@rng.standard_normal(dimension)/math.sqrt(rng.chisquare(model['df'])/model['df'])
         onset = float(value[-1]); inside = ONSET_SUPPORT_NS[0] <= onset <= ONSET_SUPPORT_NS[1]
         rows.append({'sample_id': f'{model["branch"]}:{incident_keV:.12g}:{ordinal}', 'sample_index': ordinal,
             'branch': model['branch'], 'incident_keV': incident_keV, 'line_mass': line_mass,
@@ -247,6 +261,8 @@ def sample_stratum(model, count, seed, *, incident_keV, line_mass, source_mm, co
             'onset_target_prior_density_per_ns': 1./60. if inside else 0.,
             'target_support_status': 'onset_inside_geometry_not_evaluated' if inside else 'zero_target_outside_onset_prior',
             'physical_geometry_status': 'not_evaluated', 'native_status': 'not_requested'})
+        if atom_aware is not None:
+            rows[-1]['sampled_subcomponent_index'] = subindex
         if counts is not None:
             factor = count*component['mass']/counts[index]
             rows[-1].update(component_draw_index=component_draws[index], allocation_importance_factor=factor,

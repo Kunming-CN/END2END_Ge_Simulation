@@ -61,6 +61,7 @@ def checked_experiment(path):
               'Use the complete predeclared line/branch strata and original uniform onset prior.')
     if 'component_counts' in experiment['proposal']:
         proposal.checked_component_counts(experiment['proposal']['component_counts'], experiment['samples_per_stratum'])
+    continuous_proposal_config(experiment)
     for item in flat_bindings(experiment): proposal._bound(item)
     return experiment
 
@@ -232,29 +233,54 @@ def load_numerical_shape(config, fit):
             'scope': document['scope']}
 
 
+def continuous_proposal_config(experiment):
+    """An explicit opt-in keeps the original continuous and atomic paths intact."""
+    config = experiment['proposal'].get('continuous_proposal_config')
+    if config is not None:
+        fraction = config.get('base_mass_fraction')
+        W.require(config.get('kind') == 'atom_aware_cartesian8_mixture_v1' and
+                  type(fraction) in (int, float) and math.isfinite(fraction) and 0. < fraction < 1.,
+                  'Declare the atom-aware Cartesian8 proposal with a positive original-q fraction below one.')
+    return config
+
+
 def build_histories(experiment, fit, context):
     """Fixed line-outer/branch-inner strata, with every original draw retained."""
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
+    continuous_settings = continuous_proposal_config(experiment)
+    if continuous_settings is not None:
+        import gegi_atom_aware_continuous_proposal as atom_continuous
     numerical_shape = load_numerical_shape(config, fit)
     allocation = ({'component_counts': proposal.checked_component_counts(config['component_counts'], count)}
                   if 'component_counts' in config else {})
+    base_models = {}
     for branch in experiment['branches']:
-        models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
+        base_models[branch] = proposal.proposal_model(fit, branch, df=config['df'], scale_multiplier=config['scale_multiplier'],
                                                 permutation_masses=config['permutation_masses'], numerical_shape=numerical_shape)
+    if continuous_settings is None:
+        models.update(base_models)
     for line_index, (line, line_mass) in enumerate(zip(experiment['incident_lines_keV'], experiment['line_masses'], strict=True)):
         for branch in experiment['branches']:
             stratum_ordinal = len(strata); seed = experiment['seeds'][stratum_ordinal]
             stratum_id = f'line-{line_index}:{branch}'
-            draws = proposal.sample_stratum(models[branch], count, seed, incident_keV=line,
+            model = base_models[branch]
+            if continuous_settings is not None:
+                if branch == 'escape':
+                    model = atom_continuous.build_model(model, context['kernel'], line, experiment['source_mm'],
+                        base_mass_fraction=continuous_settings['base_mass_fraction'])
+                models[stratum_id] = model
+            draws = proposal.sample_stratum(model, count, seed, incident_keV=line,
                                             line_mass=line_mass, source_mm=experiment['source_mm'], **allocation)
             W.require(len(draws['samples']) == count and [r['sample_index'] for r in draws['samples']] == list(range(count)),
                       'Keep every original draw in each fixed-N stratum.')
             strata.append({**draws['stratum'], 'stratum_id': stratum_id, 'stratum_ordinal': stratum_ordinal,
                            'proposal_count': count, 'proposal_sha256': draws['proposal_sha256']})
             for sample in draws['samples']:
-                evaluated = evaluate_sample(sample, experiment, context, continuous_model=models[branch])
+                # The full9 conditional-energy guidance remains a normalized q_atom
+                # of its own. Actual continuous weights use the new complete q above.
+                evaluated = evaluate_sample(sample, experiment, context, continuous_model=base_models[branch])
                 physical = evaluated['physical_branch_density']
                 log_known = physical['log_density_per_emitted_photon']
                 log_unknown = physical['log_unknown_density_upper_bound']
@@ -294,9 +320,11 @@ def build_histories(experiment, fit, context):
                     'log_unknown_importance_upper_bound_before_draw_average': upper,
                     'weight_rule': 'Physical branch density includes the sampled empirical atom mass. Divide by continuous mixture q and that exact atom mass, then multiply line mass and uniform onset density. Original stratum /N is applied only during scoring.'})
                 if atom_settings is not None:
-                    histories[-1]['weight_rule'] = ('The physical branch retains its original empirical atom mass. Divide by the unchanged continuous mixture q and the declared measured-conditional atom mixture q_atom; physical mass and q_atom do not cancel. Line mass and uniform onset prior multiply target/q; original stratum /N is applied only during scoring.')
+                    histories[-1]['weight_rule'] = ('The physical branch retains its original empirical atom mass. Divide by the declared complete continuous mixture q and the declared measured-conditional atom mixture q_atom; physical mass and q_atom do not cancel. Line mass and uniform onset prior multiply target/q; original stratum /N is applied only during scoring.')
                 if allocation:
                     histories[-1]['weight_rule'] += (' Fixed mixture-component allocation additionally multiplies N*alpha_j/n_j exactly once, for known weight and unknown upper bound alike. Each component spans the full ordered latent space; it is not a separate physical-order integral.')
+                if continuous_settings is not None and branch == 'escape':
+                    histories[-1]['weight_rule'] += (' Continuous q is the complete line/source-specific atom-aware Cartesian8 mixture, including its original-q floor. Atom-energy guidance uses the separately bound original two-order full9 proposal, not the continuous mixture responsibilities. No affine Gaussian or Jacobian multiplies the physical target.')
     W.require(len(histories) == count*len(strata) and len({h['history_id'] for h in histories}) == len(histories),
               'Latent physical-zero/unknown rows or their original IDs disappeared.')
     return histories, strata, models
@@ -312,7 +340,8 @@ def source_hashes(context):
     paths.extend(Path(path) for path in context['producer_paths'])
     paths.extend(W.ROOT/'tools'/name for name in ('gegi_candidate_latent_prepare.py', 'gegi_candidate_latent_integral.py',
         'gegi_latent_history_proposal.py', 'gegi_photon_vertex_density.py', 'gegi_candidate_adc_window.py',
-        'gegi_measured_conditional_atom_proposal.py'))
+        'gegi_measured_conditional_atom_proposal.py', 'gegi_atom_aware_continuous_proposal.py',
+        'gegi_affine_energy_proposal.py', 'gegi_empirical_atom_anchors.py'))
     return {path.resolve().relative_to(W.ROOT).as_posix(): W.sha(path) for path in paths}
 
 
