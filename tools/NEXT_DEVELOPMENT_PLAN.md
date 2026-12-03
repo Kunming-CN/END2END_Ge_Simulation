@@ -15,7 +15,7 @@ The student workflow runs from detector and source selection through transport, 
 **Active reconstruction development, December 2:** the owner has resumed work
 with GPT-6.1 Sol Ultra implementation agents, continuing from synchronized main.
 The `gegi` heartbeat is active every 20 minutes in the current chat at the
-owner's request. The current supervisor is `gegi-source-distance-dec02-root`;
+owner's request. The current supervisor is `gegi-source-distance-run-dec02-root`;
 scheduled activations inspect ownership and reuse any running work.
 The resumed December 2 latent integral now completes its unchanged 32-row
 experiment: 25 native groups qualify and seven physical-zero rows retain their
@@ -294,17 +294,35 @@ pass. The swapped order exhibits parallax and changed conditional atom energies
 and masses, so all source-dependent target/q terms are recomputed by the existing
 guided and KN preparers. No global inverse-square weight scaling is used.
 
-Next complete the independent guided128 and KN128 comparison. Use the retained
-declarations under `source-distance-dec02/`, accepted detector fields and original measured
-ADC/clock/selection contract. Collect native responses serially; retain original
-zeros/unknowns and use authentic finite support without automatic extensions.
-Run the guided numerator and KN M16 selection, then compare the two source targets
-with their MC errors and concentration. The full S1 native/noise comparison has
-not run. Reuse S0's704/160 estimates without recomputing them or pooling across
-source targets. Preserve the[-40,20] ns onset and[0,L12/c] offsets. This control
-provides no independent emission clock or proof of single-event range identification.
+The actual S1 guided128/KN128 comparison now completes under the frozen60 sources.
+Guided128 has96 qualified responses and32 physical zeros; KN128 has97 qualified,
+29 zeros and two step-limit unknowns. Original ordinals12/53 remain unknown after
+the saved-window checks; no extension was made. All1552 actual M16 noise trials
+remain, with360 anchor selections and1192 nonselections. The active declaration
+is `experiment.future_selection`, seed2026124300+ordinal; copied older selection
+settings are inactive. Native times are54.613/57.561 s with peaks3.447/3.453 GB.
+
+Independent arithmetic gives S1 logN=-3837.4080325302275/RSE97.4807% and
+logZ=-7.246031715173535/RSE43.1385%. Its log conditional estimate is
+-3830.162000815054 with first-order MCSE1.06599. Relative to saved S0's704/160
+result, the log difference is-2.93776831554 with independent first-order MCSE1.16542.
+Only source coordinates differ in the common contract; all332 declared streams
+are distinct. The finite-MC unknown-response log envelope has width0.118785,
+not a confidence interval or global bound. Both photon orders, original counts,
+[-40,20] ns onset and[0,L12/c] offsets remain. This does not identify source range.
+
+Next address the observed numerator concentration: ordinal124, line1 escape,
+component1 contributes97.5209%, ESS1.05123; numerator uncertainty supplies83.6235%
+of first-order log variance. Decompose its saved physical target/q and conditional
+ADC likelihood against saved ordinals120/123 and other positive histories in that component before choosing
+one separately predeclared small guided-proposal check. Reuse completed native,
+noise and S0/S1 results. Additional KN noise or automatic native extensions would
+not address this dominant numerical limitation. Preserve12/53 for a separate
+justified support repair. Evidence is `source-distance-dec02/run-COMPLETE.json`
+and `comparison.json`; the preceding preparation delivery remains unchanged.
 No extra review round, planning document or large production is added.
-Runtime and Pages stay unchanged. PR9–35 are merged into base main9f948df;
+Runtime and Pages stay unchanged. PR9–36 are merged into base main2db0774;
+`source-distance-dec02/run-delivery.json` records this actual comparison.
 `source-distance-dec02/delivery.json` records the preparation-tool publication.
 `kn-repeat-dec02/delivery.json`, `kn-proposal-dec02/delivery.json` and
 `finite-followup-dec02/delivery.json` retain the preceding publication records.
