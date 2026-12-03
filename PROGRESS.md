@@ -40,6 +40,9 @@ This operation ran no scientific stage. The UI has not been exercised in a brows
 and no routine test suite or public-download recheck was run.
 The guide-only build is30520b62810b0b4d4d2e058b7b9b98539f05970f8a9ec287da27a07939a73a78;
 Control was started in the existing host environment as PID31920.
+Source`e54cdbec9d84` is delivered through PR63; shared software
+`student-runtime-e54cdbec9d84` is published (1844997 bytes, SHA256
+`a34a9d0bd8f1cabb3aba84f66a409947fb2f9af06bc5a959a495744fefb6bccb`).
 
 The preparation form now accepts multiple explicitly labeled source hypotheses in
 one study. Each point retains its own coordinates and the existing original-ID,
