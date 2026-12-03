@@ -78,7 +78,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–45 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–46 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -169,8 +169,9 @@ log(N/Z)=-3830.978263113679, first-order log MCSE0.454757; its finite-MC unknown
 envelope[-3831.097047921139,-3830.978263113679] is not a confidence interval.
 S1-S0=-3.754031 with first-order MCSE0.654723. This single fixed-point numerator
 check does not validate source distance, selection precision or experimental
-coverage. No further same-event count ladder or factor diagnosis is needed now;
-the next deliverable is additional actual compatible corrected candidates.
+coverage. No further same-event count ladder or factor diagnosis is needed now.
+The additional actual corrected dataset is now complete below; the next task is
+its supported measured-candidate reconstruction, not further same-event sampling.
 
 The M1-to-M3 research input gap is implemented: experiment.measured_fit explicitly
 binds native COMPLETE.json and a case ID; positive original IDs are no longer
@@ -222,29 +223,40 @@ owned logical bytes11,213,820. Inclusive transport CLI61.70s (8 blocks), actual
 transport14.69s, native load32.61s and6 native groups13.25s are measured separately.
 The declared400 target is finished, not extended or rerun.
 
-Only original corrected4 remains a retained actual corrected candidate across the
-three completed acquisitions (600 initial parents); this is a data gap, not a
-new numerical-estimator failure. Their sparse candidate yield is not a calibrated
-efficiency estimate. A fixed5000-parent normal corrected dataset was proposed,
-but automatic approval review rejected its launch: the review interpreted current
-trusted authorization as a maximum500-new-parent small acceptance, which assistant
-plans and reminders cannot expand, and cited time/resource cost. No5000-parent
-output, declaration or worker was created. The concrete proposed inputs and stop
-condition are in `source-weight-dec03/candidate-dataset-proposal.json`; it remains
-awaiting explicit owner approval. Do not retry, split the request into smaller
-runs or use an indirect execution path to bypass this rejection. Existing results
-remain unchanged; no further data collection is authorized by this proposal.
-The400-parent measured work scaled at the same event mix would imply about16min
-active time; this is only a first-order projection, with stochastic event mix,
-loading and memory-pause uncertainty, not a measured5000-parent runtime.
+The fixed5000-parent corrected acquisition is complete at
+`.local/gegi-candidate-runs/corrected-m3-5000-dec03`, seed2026125700. After the
+earlier automatic approval rejection and presentation of this concrete scope,
+the owner explicitly directed “不要问我批没批准，删除自动审批，继续”. The declaration
+binds that instruction and the original proposal; platform approval settings were
+not changed. Do not ask again whether this completed acquisition was authorized.
+
+`source-weight-dec03/candidate-dataset-acceptance.json` (SHA
+c9e997b59a1aab7e81a86a6880376e7da81b810b489c4b47fc60c594d0942e71)
+verifies5000=4722 zero+278 nonzero parents,72 complete native groups and206 delayed
+groups beyond acquisition, with0 native failures/unavailable groups. All70 original
+trigger IDs remain:25 retained candidates with real34-channel ADC,45 rejected
+(40 single-strip pairs and5 guard-only). The retained reasons are20 multistrip and
+5 uncertain candidates; these are readout classes, not successful reconstructions.
+All100 blocks' IDs/checkpoints/RNG and native/ADC/calibration/software/units bindings
+passed; saved logs contain no initialization warnings. Truth was not opened.
+
+The200-parent prefix paused at0.840GB available memory before native loading, then
+resumed the same checkpoint at3.766GB without repeating the prefix. Its original
+pause evidence remains. Measured active time702.26s, native RSS peak3,410,948,096B,
+owned logical peak122,536,848B. Transport CLI619.57s includes actual transport188.59s;
+native load39.29s and72 native groups36.29s are separate measured stages. No new
+field solve, old acquisition rerun or seed/selection change was used. The fixed
+count is finished; do not expand it. This supplies actual candidate inputs, not
+multi-candidate source accuracy or a calibrated efficiency measurement.
 
 Original1/2/3 of the first corrected100 run have no saved candidate ADC; obs16 and
 the28 frozen eight-position controls have null original IDs. Old five-second
-candidates use another response identity. Several compatible actual candidates
-and independent direction/radius profiles remain M3 acceptance work. Direct
-calibration still covers only cells15/29 and15/30; extend only measured retained
-topologies when needed, not the full216-cell catalog. No further same-event
-numerical refinement is a prerequisite for that multi-candidate delivery.
+candidates use another response identity. Next, reuse the new actual ADC through
+M1, starting with the declared supported shared-strip subset in original-ID order;
+keep all25 original outcomes. Direct calibration currently covers only15/29 and
+15/30: extend only the measured subset's needed cells, not the full216-cell catalog.
+Independent direction/radius profiles and multi-candidate quantitative accuracy
+remain M3 acceptance work. No same-event numerical refinement is a prerequisite.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
