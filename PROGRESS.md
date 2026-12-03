@@ -15,70 +15,44 @@ performance tuning and edge cases follow the main framework; unresolved
 scientific outcomes must remain visibly unresolved. Do not start another broad
 review, source-tail sample ladder or peripheral publication round.
 
-The source-study Control framework is implemented: configure new physical-source
-preparation or register an existing prepared study, run only missing latent-history,
-native-response, full-context ADC preparation/numerator/selection/normalization stages,
-stop at a stage boundary, resume and reopen saved results. It reuses the existing
-workflow lease, platform environment and scientific implementations. The same
-view exposes independent interaction evidence and the current Co-60 / joint
-Cs-137–Co-60 support limits. Task completion is separate from scientific status.
-Control now provides a configuration form: choose a completed acquisition and
-matching prepared input, inspect its complete original-ID group, model and source
-points, and save a study without writing a manifest. Prepared inputs come from
-registered studies or immediate manifests in
-`.local/gegi-saved-inputs/source-studies/`. Saving writes only a reference-based
-study configuration; unknown cases and completed results remain intact. The new
-preparation form requires explicit acquisition, calibration, physical model profile,
-original IDs, source coordinates, sample counts and seed. Saving does not start a
-calculation. The existing native collector and stage-boundary stop/resume are reused.
+The source-study Control framework now covers configuration, physical-input import,
+execution, stage-boundary stop/resume and reopening saved results. A new study can
+use a completed acquisition plus matching prepared inputs, or explicit sealed M1
+inputs, center/direct calibration, a physical model profile, original trigger IDs,
+source coordinates, numerical settings and seed. Saving/importing is metadata and
+data installation only; Run starts missing stages through the existing workflow
+lease, platform environment and scientific implementations. Independent interaction
+evidence and Co-60 / joint Cs-137–Co-60 support limits are visible in the same view.
+Task completion remains separate from scientific status.
 
-`corrected-source-plan` is saved and ready at
+The portable corrected Co-60 physical-input bank is now built and installed:
+`co60-3a23c7dda0a43f4f3475`, 369285 bytes, archive SHA256
+`f2089a82c4b31374852f0307ba6cd0f9419851f6ddec7e7184b5780297632e01`.
+It carries 11 declared physical inputs plus the adjacent passive-rate CSV; the
+coefficient context retains its recipe without old normalization cases. Numerical
+values and original-to-portable bindings are preserved. The Control import action
+installs immutable data in `.local/gegi-source-model-inputs/` and registers its
+profile in `.local/gegi-saved-inputs/source-models/`. The physical bank, software
+and interaction calibration remain separate downloads. Source-model publication
+and the refreshed software release are being completed in this delivery.
+
+`corrected-source-plan` remains ready at
 `.local/gegi-source-studies/corrected-source-plan/study.json`: original26/31 have
-supported prepared stage chains, original30 retains unknown_model_incompatible
-and an unsupported stage (21 stages total). It declares source[-120,0,0]mm,
-16 samples per line/branch,16 noise draws and seed base52026120300. These are
-metadata only: no histories, native responses, noise or scores were generated.
-The explicit physical profile is
-`.local/gegi-saved-inputs/source-models/corrected-co60.json`; it carries shared
-physical inputs and proposal settings, no old source, candidate or numerical shape.
-No routine tests, browser acceptance or platform installation were run. The guide
-was generated with build409131689c900f527e9fdd6792ca83fcd1102db968ff83988e2dddcdf842b00b.
-Preparation source `8f3fa50df8ba` is delivered in PR60. The shared software release
-`student-runtime-8f3fa50df8ba` is published as GitHub latest; its current receipt
-and delivery record remain in `.local/student-runtime-p1/`. No public-download
-recheck was performed. Physical model inputs still need separate portable
-distribution for students; they are not in the software ZIP or a new calculation.
+supported stage chains; original30 remains unknown_model_incompatible (21 stages
+total). Source[-120,0,0]mm,16 samples per line/branch,16 noise draws and seed base
+52026120300 are declared metadata only. Do not automatically execute this plan.
+No histories, native responses, noise or scores were generated for these workflow
+changes. The registered `corrected-source-study` and `corrected-source-config`
+reopen the existing unresolved comparison and independent evidence with original
+IDs26/30/31 intact. No routine test suite, browser acceptance or platform install
+experiment was run. The actual model export/import completed; UI use has not been
+exercised. The guide-only generator preserves the rest of the public site.
 
-The form's backend saved the actual `corrected-source-config` study at
-`.local/gegi-source-studies/corrected-source-config/study.json`, using the existing
-corrected acquisition and prepared study. Its state is completed with original
-IDs26/30/31 intact; it references the same unresolved comparison and independent
-evidence. No scientific stage was started, and no test suite or browser acceptance
-was run for this configuration change. The guide-only build is
-0884a852724bf70031e1f93d41d029fd63cc20945345202507f83c6cd0901bc1.
-Configuration source `ed10d7788a84` is delivered in PR59, with the shared
-`student-runtime-ed10d7788a84` preceding software release. No public-download
-recheck was performed.
-
-`corrected-source-study` is registered from
-`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/control-study.json`.
-It reopens the existing comparison, four conditional diagnostics and six-position
-interaction evidence without running any science. Original26/30/31 remain
-selected, with modeled26/31 and unresolved30; source inference remains
-`numerically_unresolved`. No new tests, browser acceptance, missing scientific
-stage or macOS installation were run for this framework. The initial registration
-attempt could not observe host process ownership in the restricted context;
-registration succeeded in the existing host context without changing locks or
-calculation state. The shared software package includes the source-study modules
-and their existing computation dependencies. The generator now has `--guide-only`
-for the maintained guide and its manifest, avoiding a full-site rebuild or
-validation for a guide edit. The old full-site job was stopped before installation;
-the guide was generated directly through the new mode.
-
-The initial framework source was `cb148c7bbf6d` in PR58, published in the preceding
-`student-runtime-cb148c7bbf6d` release. No public-download recheck was performed.
-Its guide manifest build was
-7739c647bce3cbf764db8752263ef5a563706032b2f9eb4b148511a2127c8796.
+The preceding source-preparation implementation was delivered in PR60, source
+`8f3fa50df8ba`, main`80ad2f536375dcb125beb706e63a87a9fed9738f`, with shared
+`student-runtime-8f3fa50df8ba`. PR58/59 supplied the study framework and configuration
+form. Their detailed delivery identities remain in Git history and existing local
+receipts. Do not repeat their calculations or acceptance work.
 
 The owner requested a one-time review of progress and the future development
 plan, specifically to avoid narrow research loops and defensive development.

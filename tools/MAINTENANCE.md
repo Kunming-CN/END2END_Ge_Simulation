@@ -45,6 +45,17 @@ Unknown candidates remain in the manifest. Native and full-context preparation
 use the existing host environment on Windows; SciPy stages use the existing
 transport environment. Stage-boundary stop and persisted outputs provide resume.
 
+`gegi_source_model_bundle.py` owns the separate physical-model bundle and its
+Control import. It exports only declared model inputs, retains numerical values
+and records original/portable bindings. The compact coefficient context contains
+the normalizer recipe consumed by source preparation, excluding old source-grid
+results and observations. Portable hashes are propagated into the profile and
+coefficient recipe. Installation writes an immutable bundle directory beneath
+`.local/gegi-source-model-inputs/` and a discoverable profile beneath
+`.local/gegi-saved-inputs/source-models/`. Existing different files are retained.
+The public data asset is released separately from software and interaction
+calibration. No physical calculation runs during export or import.
+
 The fresh mixed-source candidate route is owned by `gegi_candidate_control.py`;
 `gegi_streaming_acquisition.py` coordinates `transport/gegi_streaming_source.py`,
 the existing native worker and `gegi_streaming_readout.py`. Duration and new-parent

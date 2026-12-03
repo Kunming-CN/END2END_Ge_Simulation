@@ -659,6 +659,10 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','manifest_ref'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a saved study name and prepared manifest reference')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().register(**data))
+            if self.path == '/api/workflow/gegi-studies/import-model':
+                if type(data) is not dict or set(data)!={'bundle_ref'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose the project-relative downloaded source-model ZIP path')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().import_model(**data))
             if self.path == '/api/workflow/gegi-studies/configure':
                 if type(data) is not dict or set(data)!={'name','acquisition_name','report_sha256','prepared_id'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a study name, completed acquisition and its prepared source configuration')
