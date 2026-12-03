@@ -141,6 +141,13 @@ tools/gegi_conditional_normalization.py and the retained source-distance evidenc
 **Outcome:** measured performance for the supported interaction and source
 workflow, including ordinary, ambiguous and unavailable results.
 
+The interaction-estimator track can proceed from delivered M1 while M3 source
+precision remains unresolved. Reuse its applicable independent-position evidence;
+source-estimator validation still requires a frozen, numerically supported M3
+estimator. The completed fixed tail-component check failed its declared precision
+target: retain that result and do not continue a per-outlier component or sample
+ladder as a prerequisite for validating the already usable interaction workflow.
+
 Freeze the relevant estimator/model/selection before choosing the evaluation
 results. Use fresh physical positions and seeds within the supported region,
 covering single-site, unequal-energy two-site and shared-strip cases as applicable.
