@@ -100,6 +100,9 @@ It saves references and uses the existing source-study job and result interface.
 The new preparation form also binds explicit current sealed M1 inputs, a physical
 model profile, source coordinates and numerical settings to the existing latent,
 native and full-context stages. Saving is metadata only; Run starts missing stages.
+The separate portable physical-input bank can now be imported through Control;
+its registered profile supplies the preparation form without development-machine
+paths. Software, physical model inputs and interaction calibration stay separate.
 
 Expose the existing common-model/source-inference operations through the current
 configuration, job and saved-result path. Let the user choose a supported

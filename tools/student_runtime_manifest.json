@@ -12,6 +12,7 @@
   "groups": {
     "source_preparation_runtime": [
       "tools/gegi_study_preparation.py",
+      "tools/gegi_source_model_bundle.py",
       "tools/gegi_batched_escape_quadrature.py",
       "tools/gegi_cached_empirical_normalization.py",
       "tools/gegi_candidate_empirical_prepare.py",

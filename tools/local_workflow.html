@@ -1329,6 +1329,17 @@
               </label>
             </div>
             <p id="gegi-study-profile-description" class="muted">Choose a model profile to see its supported scope.</p>
+            <details>
+              <summary>Import physical model inputs</summary>
+              <p>The physical model package is separate from the student software and the center/direct detector calibrations.</p>
+              <p><a href="https://github.com/Kunming-CN/END2END_Ge_Simulation/releases/download/gegi-source-model-corrected-co60-v1/gegi-source-model-corrected-co60.zip" target="_blank" rel="noopener noreferrer">Download corrected Co-60 physical model inputs</a>, then place the ZIP in this project's <code>.local/gegi-saved-inputs/</code> directory.</p>
+              <label for="gegi-study-model-bundle">
+                Model ZIP path · relative to this project
+                <input id="gegi-study-model-bundle" type="text" autocomplete="off" placeholder=".local/gegi-saved-inputs/gegi-source-model-corrected-co60.zip">
+              </label>
+              <button id="gegi-study-import-model" type="button" disabled>Import model inputs</button>
+              <p id="gegi-study-import-model-status" class="muted" role="status" aria-live="polite">Importing adds the model inputs and selects their profile. It does not start calculation.</p>
+            </details>
             <label for="gegi-study-preparation-ids">
               Original trigger IDs · separated by spaces or commas
               <input id="gegi-study-preparation-ids" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter original trigger IDs">

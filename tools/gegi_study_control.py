@@ -60,6 +60,13 @@ class StudyControl:
             return dict(studies=[{key:job[key] for key in ('name','status','manifest_ref')} for job in self.jobs.values()],
                         source_models=artifacts.source_models())
 
+    def import_model(self,bundle_ref):
+        """Install independent source-model data without starting a study."""
+        from gegi_source_model_bundle import install
+        with self.workflow._lock:
+            self.workflow._idle()
+            return install(self.root,bundle_ref)
+
     def configuration_options(self):
         """List existing acquisition identities and explicit prepared configurations."""
         candidates=self.workflow.gegi_candidates();acquisitions=[]
