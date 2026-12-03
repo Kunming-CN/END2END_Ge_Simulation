@@ -34,6 +34,11 @@ Co bank contents and all original scientific results are unchanged. Source
 precision and complete mixed-source/cascade inference remain unresolved/unsupported.
 The guide-only build isea77a7b841e57127ed579da77b955437c3beaa7335aac290bded819c97a76722;
 Control was restarted as PID7120. No routine tests or browser acceptance were run.
+Source`a89f192c7f82` is delivered in PR64. Separate physical inputs
+`gegi-source-model-cs137-661657-v1` and shared software
+`student-runtime-a89f192c7f82` are published. Software ZIP:1846285 bytes, SHA256
+`15522fe53f77601cd54350dcaa0a5a8bae2fab2e3a9d6db8cfb7b3fd3ab76f6c`.
+No public-download recheck was performed.
 
 The source-study Control framework now covers configuration, physical-input import,
 execution, stage-boundary stop/resume and reopening saved results. A new study can
