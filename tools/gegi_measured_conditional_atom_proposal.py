@@ -55,17 +55,18 @@ def build_distribution(table, continuous_model, latent_values, *, physical_mass_
     W.require(branch in ('absorption', 'escape') and point.shape == (8 if branch == 'escape' else 7,) and
               np.isfinite(point).all(), 'Use the declared ordered continuous latent coordinates.')
     fit = continuous_model['fit']; shape = continuous_model.get('numerical_shape', fit)
-    mean = np.asarray(shape['mean'], dtype=float)
-    covariance = proposal._positive_matrix(shape['joint_metric'], 9)
-    W.require(covariance is not None and fit['covariance_eligibility']['eligible'],
-              'Condition the eligible sealed full9 metric; do not manufacture a covariance.')
-    covariance = covariance*continuous_model['scale_multiplier']**2
     energies = np.asarray([[atom['first_deposit_keV']] if branch == 'escape' else
                            [atom['first_deposit_keV'], atom['intermediate_keV']] for atom in atoms], dtype=float)
     W.require(np.isfinite(energies).all(), 'Every original atom must retain finite physical energy coordinates.')
     log_components = []; energy_logs = []; conditions = []
     for component in continuous_model['components']:
         order = component['site_permutation']; indices = component['marginal_indices']
+        ordered_shape = proposal.numerical_shape_for_order(shape, order)
+        mean = np.asarray(ordered_shape['mean'], dtype=float)
+        covariance = proposal._positive_matrix(ordered_shape['joint_metric'], 9)
+        W.require(covariance is not None and fit['covariance_eligibility']['eligible'],
+                  'Condition the eligible sealed full9 metric; do not manufacture a covariance.')
+        covariance = covariance*continuous_model['scale_multiplier']**2
         expected = [4*site+axis for site in order for axis in range(3)]
         if branch == 'escape': expected.append(4*order[1]+3)
         expected.append(8)

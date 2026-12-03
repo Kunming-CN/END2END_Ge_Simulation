@@ -183,7 +183,8 @@ def plan(root, candidate_controller, request):
         physical_input_profile={key: profile[key] for key in ('ref', 'sha256')},
         calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
-                         draws_per_history=draws, batch_size=batch, proposal_metric='Current sealed M1 metric; no old numerical shape or source location copied.'),
+                         draws_per_history=draws, batch_size=batch,
+                         proposal_metric='Both photon orders use full-context finite-flight shapes from current sealed M1 nodes when Run starts; no source or old numerical shape is copied.'),
         candidate_statuses=[], seed_allocation=[])
     documents = []
     strata = len(physical['incident_lines_keV']) * len(physical['branches'])
@@ -234,6 +235,10 @@ def plan(root, candidate_controller, request):
                     scope='Declared single-photon conditional ADC target. All line/branch draws, both orders, zeros and unknowns retain their original denominators. Source accuracy and uncertainty remain unresolved.')
                 experiment['proposal'] = (copy.deepcopy(proposal) if lane == 'guided' else
                     dict(kind='gegi_kn_box_history_proposal_v1', component_counts=[count], energy_seeds=energy_seeds))
+                if lane == 'guided':
+                    experiment['proposal']['numerical_shape_request'] = dict(
+                        kind='finite_flight_full_context_saved_nodes_v1', archive=copy.deepcopy(archive),
+                        output_ref=base + f'/candidate-{tid}/proposal-shape.json')
                 if lane == 'kn':
                     experiment['future_selection'] = dict(draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch)
                 ref = pair + '/' + lane + '-experiment.json'
