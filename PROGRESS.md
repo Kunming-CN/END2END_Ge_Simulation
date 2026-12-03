@@ -15,8 +15,9 @@ performance tuning and edge cases follow the main framework; unresolved
 scientific outcomes must remain visibly unresolved. Do not start another broad
 review, source-tail sample ladder or peripheral publication round.
 
-The source-study Control framework is implemented: register a prepared study,
-run only missing full-context ADC numerator/selection/normalization stages,
+The source-study Control framework is implemented: configure new physical-source
+preparation or register an existing prepared study, run only missing latent-history,
+native-response, full-context ADC preparation/numerator/selection/normalization stages,
 stop at a stage boundary, resume and reopen saved results. It reuses the existing
 workflow lease, platform environment and scientific implementations. The same
 view exposes independent interaction evidence and the current Co-60 / joint
@@ -26,8 +27,22 @@ matching prepared input, inspect its complete original-ID group, model and sourc
 points, and save a study without writing a manifest. Prepared inputs come from
 registered studies or immediate manifests in
 `.local/gegi-saved-inputs/source-studies/`. Saving writes only a reference-based
-study configuration; unknown cases and completed results remain intact. Automatic
-preparation of new physical source histories remains outside this adapter.
+study configuration; unknown cases and completed results remain intact. The new
+preparation form requires explicit acquisition, calibration, physical model profile,
+original IDs, source coordinates, sample counts and seed. Saving does not start a
+calculation. The existing native collector and stage-boundary stop/resume are reused.
+
+`corrected-source-plan` is saved and ready at
+`.local/gegi-source-studies/corrected-source-plan/study.json`: original26/31 have
+supported prepared stage chains, original30 retains unknown_model_incompatible
+and an unsupported stage (21 stages total). It declares source[-120,0,0]mm,
+16 samples per line/branch,16 noise draws and seed base52026120300. These are
+metadata only: no histories, native responses, noise or scores were generated.
+The explicit physical profile is
+`.local/gegi-saved-inputs/source-models/corrected-co60.json`; it carries shared
+physical inputs and proposal settings, no old source, candidate or numerical shape.
+No routine tests, browser acceptance or platform installation were run. The guide
+was generated with build409131689c900f527e9fdd6792ca83fcd1102db968ff83988e2dddcdf842b00b.
 
 The form's backend saved the actual `corrected-source-config` study at
 `.local/gegi-source-studies/corrected-source-config/study.json`, using the existing
@@ -589,7 +604,7 @@ a07a96177345cff1c419370e71a1db52ee64167d2d70b22ca0c7ee9664876398.
 The full saved snapshot remains1914 files/538,404,357 bytes; only the guide and
 manifest changed. The compact current delivery receipt is
 `.local/gegi-reconstruction-v1/corrected-selected-direction-dec03/delivery.json`.
-Control PID22484 serves port1278 with the source-study configuration form.
+Control PID10852 serves port1278 with source-study preparation and configuration.
 The original two-cell direct lattice remains separately published as
 `gegi-corrected-direct-calibration-v1`; center calibration remains separate.
 Existing primary-clock, setup and prerequisite behavior is retained. No fresh

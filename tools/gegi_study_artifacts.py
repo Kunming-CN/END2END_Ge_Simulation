@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from collections import Counter
 import gzip
 import json
 from pathlib import Path
@@ -12,7 +13,10 @@ KIND = 'gegi_source_study_v1'
 COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
 HOLDOUT = 'gegi_six_cell_interaction_holdout_completion_v1'
 NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
-STAGE_KINDS = {'numerator': 'gegi_full_context_latent_integral_v1',
+STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
+               'native': 'gegi_candidate_latent_integral_v1',
+               'full_prepare': 'gegi_full_context_latent_integral_v1',
+               'numerator': 'gegi_full_context_latent_integral_v1',
                'selection': 'gegi_full_context_anchor_selection_mass_v1',
                'normalization': NORMALIZATION}
 
@@ -117,6 +121,30 @@ def _identity(root, config, value, path, read):
         return 'bound' if found else 'unbound'
     if kind == NORMALIZATION:
         return 'bound' if _target_identity(config, value.get('common_target', {})) else 'unbound'
+    if kind == STAGE_KINDS['latent_prepare']:
+        if value.get('plan_sha256'):
+            _, plan = read(dict(ref=(path.parent/'plan.json').relative_to(root).as_posix(),sha256=value['plan_sha256']))
+            return _identity(root, config, plan, path.parent/'plan.json', read)
+        W.require(value.get('original_trigger_id') in config['original_trigger_ids']
+                  and value.get('source_mm') in [row['source_mm'] for row in config['source_points']],
+                  'Prepared histories belong to another original ID or source point.')
+        archive = config.get('acquisition', {}).get('candidate_archive')
+        found = any(archive and binding['ref'] == archive['ref'] and
+                    _archive_identity(config, {'candidate_archive':binding})
+                    for binding in value.get('input_bindings', []))
+        return 'bound' if found else 'unbound'
+    if kind == STAGE_KINDS['full_prepare'] and value.get('prefix_ref'):
+        W.require(value.get('original_trigger_id') in config['original_trigger_ids'],
+                  'Prepared full ADC context belongs to another original ID.')
+        plan_ref=value['prefix_ref']+'/plan.json'
+        binding=next(row for row in value['input_bindings'] if row['ref']==plan_ref)
+        plan_path,plan=read(binding)
+        W.require(plan['original_trigger_id']==value['original_trigger_id'],
+                  'Full ADC preparation and physical histories use different original IDs.')
+        archive=config.get('acquisition',{}).get('candidate_archive')
+        found=any(archive and row['ref']==archive['ref'] and _archive_identity(config,{'candidate_archive':row})
+                  for row in value['input_bindings'])
+        return 'bound' if found and _identity(root,config,plan,plan_path,read)=='bound' else 'unbound'
     if kind == STAGE_KINDS['numerator'] and value.get('bindings', {}).get('prepared_sha256'):
         prepared_ref = (path.parent / 'prepared.json').relative_to(root).as_posix()
         _, prepared = read(dict(ref=prepared_ref, sha256=value['bindings']['prepared_sha256']))
@@ -216,8 +244,12 @@ def _summary(value):
         result['lanes'] = {name: dict(_pick(lane, ('physical_histories', 'concentration')),
             summary=_mass_summary(lane.get('summary', {}))) for name, lane in value.get('lanes', {}).items()}
     elif kind in STAGE_KINDS.values():
-        result.update(_pick(value, ('measurement_contract', 'selection_event', 'source_choice')))
+        result.update(_pick(value, ('measurement_contract', 'selection_event', 'source_choice','census',
+                                   'new_field_solve','worker_load_seconds','elapsed_seconds','preparation_elapsed_seconds')))
         result['summary'] = _mass_summary(value.get('summary', {}))
+        if value.get('records'):
+            result['original_histories']=len(value['records'])
+            result['record_status_counts']=dict(Counter(row['status'] for row in value['records']))
     else:
         # An unfamiliar/legacy diagnostic retains its own name and is never relabelled full ADC.
         result.update(_pick(value, ('measurement_contract', 'source_census', 'counts', 'storage_counts')))

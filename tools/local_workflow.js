@@ -14,6 +14,7 @@ let candidateSelectedAnalysis=null;
 let candidateReconstruction=null,candidateReconstructionGeneration=0,candidateReconstructionBusy=false,candidateReconstructionKey=null;
 let sourceStudy=null,sourceStudyBusy=false,sourceStudyGeneration=0,sourceStudyOptionsGeneration=0,sourceStudyModels=[];
 let sourceStudyConfiguration={acquisitions:[],prepared_inputs:[]};
+let sourceStudyPreparation={acquisitions:[],calibrations:[],model_profiles:[]};
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -1240,6 +1241,12 @@ function sourceStudyControls(){
   $('gegi-study-configuration-acquisition').disabled=sourceStudyBusy;
   $('gegi-study-prepared-input').disabled=sourceStudyBusy;
   $('gegi-study-configure').disabled=blocked||!$('gegi-study-configuration-name').value.trim()||!selectedSourceStudyAcquisition()||selectedSourceStudyPrepared()?.status!=='available';
+  $('gegi-study-preparation-acquisition').disabled=sourceStudyBusy;
+  $('gegi-study-model-profile').disabled=sourceStudyBusy;
+  $('gegi-study-preparation-calibration').disabled=sourceStudyBusy;
+  $('gegi-study-use-original-ids').disabled=sourceStudyBusy||!selectedSourceStudyPreparationAcquisition();
+  $('gegi-study-prepare').disabled=blocked||!$('gegi-study-preparation-name').value.trim()||!selectedSourceStudyPreparationAcquisition()||!selectedSourceStudyProfile()||!selectedSourceStudyPreparationCalibration()||
+    !['gegi-study-preparation-ids','gegi-study-source-x','gegi-study-source-y','gegi-study-source-z','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'].every(id=>$(id).value.trim());
   $('gegi-study-start').disabled=blocked||sourceStudy?.status!=='ready';
   $('gegi-study-stop').disabled=sourceStudyBusy||sourceStudy?.status!=='running';
   $('gegi-study-resume').disabled=blocked||!['stopped','interrupted','failed'].includes(sourceStudy?.status);
@@ -1259,7 +1266,7 @@ async function refreshSourceStudies(){
   const generation=++sourceStudyOptionsGeneration,prior=$('gegi-study-name').value;
   sourceStudyBusy=true;sourceStudyControls();
   try{
-    const [reply,configuration]=await Promise.all([api('/api/workflow/gegi-studies/options'),api('/api/workflow/gegi-studies/configuration-options')]);
+    const [reply,configuration,preparation]=await Promise.all([api('/api/workflow/gegi-studies/options'),api('/api/workflow/gegi-studies/configuration-options'),api('/api/workflow/gegi-studies/preparation-options')]);
     if(generation!==sourceStudyOptionsGeneration)return;
     options('gegi-study-name',[{id:'',label:'Choose a study'},...reply.studies.map(row=>({id:row.name,label:row.name+' · '+row.status.replaceAll('_',' ')}))]);
     $('gegi-study-name').value=reply.studies.some(row=>row.name===prior)?prior:'';
@@ -1268,6 +1275,7 @@ async function refreshSourceStudies(){
     options('gegi-study-source-model',[{id:'',label:'Choose a source model'},...sourceStudyModels.map(row=>({id:row.id,label:row.title+' · '+row.status.replaceAll('_',' ')}))]);
     $('gegi-study-source-model').value=sourceStudyModels.some(row=>row.id===model)?model:sourceStudyModels[0]?.id||'';
     showSourceStudyConfiguration(configuration);
+    showSourceStudyPreparation(preparation);
     sourceStudyModelDescription();sourceStudyContext();
     if(!prior)sourceStudyStatus(reply.studies.length+' saved studies. Choose one or create a study above.');
     else if($('gegi-study-name').value===prior)await inspectSourceStudy(prior);
@@ -1276,6 +1284,92 @@ async function refreshSourceStudies(){
 }
 function selectedSourceStudyAcquisition(){return sourceStudyConfiguration.acquisitions.find(row=>row.name===$('gegi-study-configuration-acquisition').value);}
 function selectedSourceStudyPrepared(){return sourceStudyConfiguration.prepared_inputs.find(row=>row.id===$('gegi-study-prepared-input').value);}
+function selectedSourceStudyPreparationAcquisition(){return sourceStudyPreparation.acquisitions.find(row=>row.name===$('gegi-study-preparation-acquisition').value);}
+function selectedSourceStudyProfile(){return sourceStudyPreparation.model_profiles.find(row=>row.id===$('gegi-study-model-profile').value);}
+function selectedSourceStudyPreparationCalibration(){return sourceStudyPreparation.calibrations.find(row=>row.id===$('gegi-study-preparation-calibration').value);}
+function sourceStudyPreparationIds(){
+  const text=$('gegi-study-preparation-ids').value.trim();if(!text)return [];
+  const ids=text.split(/[\s,]+/).map(value=>exactInteger(value,'Original trigger ID'));
+  if(new Set(ids).size!==ids.length)throw Error('Enter each original trigger ID once.');
+  return ids.sort((a,b)=>a-b);
+}
+function showSourceStudyPreparation(preparation){
+  sourceStudyPreparation=preparation;
+  const prior=$('gegi-study-preparation-acquisition').value,profile=$('gegi-study-model-profile').value,calibration=$('gegi-study-preparation-calibration').value;
+  options('gegi-study-preparation-acquisition',[{id:'',label:'Choose an acquisition'},...preparation.acquisitions.map(row=>({id:row.name,label:row.label}))]);
+  const current=preparation.acquisitions.find(row=>row.name===candidateJob?.name&&row.report_sha256===candidateJob?.report_sha256);
+  $('gegi-study-preparation-acquisition').value=preparation.acquisitions.some(row=>row.name===prior)?prior:current?.name||'';
+  options('gegi-study-model-profile',[{id:'',label:'Choose a model profile'},...preparation.model_profiles.map(row=>({id:row.id,label:row.title}))]);
+  $('gegi-study-model-profile').value=preparation.model_profiles.some(row=>row.id===profile)?profile:'';
+  options('gegi-study-preparation-calibration',[{id:'',label:'Choose an interaction calibration'},...preparation.calibrations.map(row=>({id:row.id,label:row.label}))]);
+  $('gegi-study-preparation-calibration').value=preparation.calibrations.some(row=>row.id===calibration)?calibration:preparation.calibrations.length===1?preparation.calibrations[0].id:'';
+  showSourceStudyPreparationSelection();
+}
+function sourceStudyPreparationCandidate(acquisition,id){
+  return acquisition.candidates.find(row=>row.original_trigger_id===id&&row.calibration_id===$('gegi-study-preparation-calibration').value);
+}
+function sourceStudyPreparationFitRecord(acquisition,id){
+  const saved=sourceStudyPreparationCandidate(acquisition,id);
+  return saved?{original_trigger_id:id,status:saved.status,fit_status:saved.fit_status,unsupported_reason:saved.unsupported_reason}:
+    {original_trigger_id:id,availability:'No sealed matching interaction fit is listed for this calibration.'};
+}
+function showSourceStudyPreparationSelection(){
+  const acquisition=selectedSourceStudyPreparationAcquisition(),profile=selectedSourceStudyProfile(),calibration=selectedSourceStudyPreparationCalibration();
+  $('gegi-study-profile-description').textContent=profile?profile.title+' · '+sourceStudyText(profile.scope)+' Incident lines: '+profile.incident_lines_keV.join(', ')+' keV.':
+    sourceStudyPreparation.model_profiles.length?'Choose a source model profile explicitly.':'Unavailable · no source model profile is available.';
+  const candidates=$('gegi-study-preparation-candidates'),summary=$('gegi-study-preparation-summary'),status=$('gegi-study-preparation-status');
+  candidates.replaceChildren();summary.replaceChildren();
+  if(acquisition){
+    candidates.append(node('p','Original candidate IDs: '+acquisition.original_trigger_ids.join(', ')+'.'));
+    if(calibration){
+      const table=node('table'),body=node('tbody');
+      for(const id of acquisition.original_trigger_ids){
+        const record=sourceStudyPreparationFitRecord(acquisition,id),row=node('tr'),label=node('th',String(id));label.scope='row';
+        row.append(label,node('td',[record.status,record.fit_status,record.unsupported_reason,record.availability].filter(Boolean).map(sourceStudyText).join(' · ')));body.append(row);
+      }
+      table.append(body);candidates.append(table);
+    }else candidates.append(node('p','Choose an interaction calibration to see its matching saved fit states.'));
+  }
+  try{
+    const ids=sourceStudyPreparationIds();
+    if(!acquisition)status.textContent=sourceStudyPreparation.acquisitions.length?'Choose a completed acquisition.':'Unavailable · no completed acquisition is available.';
+    else if(!profile)status.textContent='Unavailable until a source model profile is selected.';
+    else if(!calibration)status.textContent='Unavailable until a matching interaction calibration is selected.';
+    else if(!ids.length)status.textContent='Enter original trigger IDs, or select all listed IDs. Unknown and unsupported IDs remain in the plan.';
+    else{
+      summary.append(sourceStudySection('Selected original IDs and saved states',{original_trigger_ids:ids,saved_fit_states:ids.map(id=>sourceStudyPreparationFitRecord(acquisition,id))}));
+      const hasFitted=ids.some(id=>sourceStudyPreparationCandidate(acquisition,id)?.status==='fitted');
+      status.textContent=(hasFitted?'':'Unavailable · no sealed fitted result is listed for these IDs; their unknown and unsupported states remain in the plan. ')+
+        'Save preparation plan records this selection and configuration without starting calculation.';
+    }
+  }catch(error){status.textContent=error.message;}
+  sourceStudyControls();
+}
+function sourceStudyPreparationRequest(){
+  const acquisition=selectedSourceStudyPreparationAcquisition(),profile=selectedSourceStudyProfile(),calibration=selectedSourceStudyPreparationCalibration();
+  if(!acquisition||!profile||!calibration)throw Error('Choose a completed acquisition, source model profile and matching interaction calibration.');
+  const ids=sourceStudyPreparationIds();if(!ids.length)throw Error('Enter original trigger IDs.');
+  const source_mm=['x','y','z'].map(axis=>{
+    const text=$('gegi-study-source-'+axis).value.trim();if(!text||!Number.isFinite(Number(text)))throw Error('Enter all three source coordinates explicitly in mm.');return Number(text);
+  });
+  const seedText=$('gegi-study-seed-base').value.trim(),seed_base=Number(seedText);
+  if(!/^\d+$/.test(seedText)||!Number.isSafeInteger(seed_base))throw Error('Enter a nonnegative seed base that can be represented exactly.');
+  return {name:$('gegi-study-preparation-name').value.trim(),acquisition_name:acquisition.name,report_sha256:acquisition.report_sha256,
+    calibration_id:calibration.id,model_profile_id:profile.id,original_trigger_ids:ids,source_mm,
+    samples_per_stratum:exactInteger($('gegi-study-samples-per-stratum').value.trim(),'Samples per stratum'),seed_base,
+    noise_draws:exactInteger($('gegi-study-noise-draws').value.trim(),'Noise draws')};
+}
+async function prepareSourceStudy(){
+  if(sourceStudyBusy)return;
+  sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const state=await api('/api/workflow/gegi-studies/prepare',sourceStudyPreparationRequest());
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-preparation-status').textContent='Saved preparation plan '+state.name+' · '+state.status.replaceAll('_',' ')+'. No calculation was started.';
+  }catch(error){$('gegi-study-preparation-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function showSourceStudyConfiguration(configuration){
   sourceStudyConfiguration=configuration;
   const prior=$('gegi-study-configuration-acquisition').value;
@@ -2119,6 +2213,12 @@ $('gegi-study-configuration-name').oninput=sourceStudyControls;
 $('gegi-study-configuration-acquisition').onchange=sourceStudyPreparedInputs;
 $('gegi-study-prepared-input').onchange=showSourceStudyPreparedInput;
 $('gegi-study-configure').onclick=configureSourceStudy;
+$('gegi-study-preparation-acquisition').onchange=()=>{$('gegi-study-preparation-ids').value='';showSourceStudyPreparationSelection();};
+$('gegi-study-model-profile').onchange=$('gegi-study-preparation-calibration').onchange=showSourceStudyPreparationSelection;
+$('gegi-study-preparation-ids').oninput=showSourceStudyPreparationSelection;
+$('gegi-study-use-original-ids').onclick=()=>{const acquisition=selectedSourceStudyPreparationAcquisition();if(acquisition){$('gegi-study-preparation-ids').value=acquisition.original_trigger_ids.join(', ');showSourceStudyPreparationSelection();}};
+for(const id of ['gegi-study-preparation-name','gegi-study-source-x','gegi-study-source-y','gegi-study-source-z','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws'])$(id).oninput=sourceStudyControls;
+$('gegi-study-prepare').onclick=prepareSourceStudy;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');

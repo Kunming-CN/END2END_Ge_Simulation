@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import argparse
 import copy
+from contextlib import closing
 import json
 import os
 from pathlib import Path
 import re
+import sys
 import threading
 
 import gegi_study_artifacts as artifacts
+import gegi_candidate_storage as storage
 from local_ui_jobs import run_command, safe_path
 import scenario_workflow as W
 
@@ -18,7 +21,7 @@ STATE='.local/local-control-v1/gegi-study-jobs.json'
 OUTPUTS='.local/gegi-source-studies'
 PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
-EXECUTABLE={'numerator','selection','normalization'}
+EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization'}
 
 
 def study_name(name):
@@ -97,6 +100,53 @@ class StudyControl:
             prepared.append(row)
         return dict(acquisitions=acquisitions,prepared_inputs=prepared,
                     prepared_input_directory=PREPARED_INPUTS,source_models=artifacts.source_models())
+
+    def preparation_options(self):
+        import gegi_study_preparation as preparation
+        candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]
+        for job in available['jobs']:
+            if job['status']!='completed':continue
+            directory,report,digest=candidates._report(job['name'])
+            with closing(storage._open_readonly(directory/storage.ARCHIVE_NAME)) as db:
+                ids=[row[0] for row in db.execute("SELECT trigger_id FROM triggers WHERE decision='candidate' ORDER BY trigger_id")]
+            rows=[]
+            for calibration in available['calibrations']:
+                matches=candidates._selected_interactions(report,digest,W.sha(safe_path(self.root,calibration['ref'])),ids)
+                sealed={row['original_trigger_id']:row for row in matches}
+                for tid in ids:
+                    row=dict(original_trigger_id=tid,calibration_id=calibration['id'],status='unsupported',
+                             unsupported_reason='No sealed interaction result for this original ID and calibration.')
+                    if tid in sealed:
+                        result=W.read(safe_path(self.root,sealed[tid]['ref']))
+                        row.update(status=result['status'],fit_status=result['fit']['status'],sealed_fit_ref=sealed[tid]['ref'])
+                        row.pop('unsupported_reason')
+                    rows.append(row)
+            acquisitions.append(dict(name=job['name'],label=job['name'],run_ref=directory.relative_to(self.root).as_posix(),
+                report_sha256=digest,candidate_archive_sha256=report['artifacts'][storage.ARCHIVE_NAME]['sha256'],
+                original_trigger_ids=ids,candidates=rows))
+        return dict(acquisitions=acquisitions,calibrations=available['calibrations'],model_profiles=preparation.profiles(self.root))
+
+    def prepare(self,name,acquisition_name,report_sha256,calibration_id,model_profile_id,original_trigger_ids,
+                source_mm,samples_per_stratum,seed_base,noise_draws):
+        """Create only bound metadata; the existing Run action starts scientific stages."""
+        import gegi_study_preparation as preparation
+        study_name(name)
+        with self.workflow._lock:
+            self.workflow._idle()
+            planned=preparation.plan(self.root,self.workflow.gegi_candidates(),dict(name=name,candidate_name=acquisition_name,
+                report_sha256=report_sha256,calibration_id=calibration_id,profile_id=model_profile_id,
+                selected_original_trigger_ids=original_trigger_ids,source_points=[dict(id=0,source_mm=source_mm)],
+                samples_per_stratum=samples_per_stratum,seed_base=seed_base,draws_per_history=noise_draws,batch_size=32))
+            documents=[*planned['documents'],dict(ref=planned['manifest_ref'],document=planned['manifest'])]
+            destination=safe_path(self.root,OUTPUTS+'/'+name)
+            for row in documents:
+                path=safe_path(self.root,row['ref'])
+                W.require(path.is_relative_to(destination),'Keep new study metadata inside its own named output directory.')
+                if path.exists():W.require(W.read(path)==row['document'],'Preserve the existing study metadata; choose another study name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(W.encoded(row['document']))
+            return self.register(name,planned['manifest_ref'])
 
     def configure(self,name,acquisition_name,report_sha256,prepared_id):
         """Save references to the chosen full prepared group; never copy scientific outputs."""
@@ -202,6 +252,19 @@ class StudyControl:
             self._stops[name].set();job['status']='stop_requested';self._persist()
             return self.state(name)
 
+    def _stage_arguments(self,job,stage):
+        arguments=['stage','--manifest','../'+job['manifest_ref'],
+                   '--manifest-sha256',job['manifest_sha256'],'--stage-key',stage['key']]
+        if os.name=='nt' and stage['kind'] in ('native','full_prepare'):
+            # Retain the original Windows native/resampling arithmetic, including exact crop bytes.
+            argv=[sys.executable,'-B']
+            if Path(sys.executable).name.casefold() in ('pvpython','pvpython.exe'):
+                argv[1:1]=['--no-mpi','--disable-registry']
+            arguments[arguments.index('--manifest')+1]=str(safe_path(self.root,job['manifest_ref']))
+            return argv+[str(self.root/'tools/gegi_study_control.py'),*arguments]
+        return W.transport_prefix(self.root)+['env','OPENBLAS_NUM_THREADS=1','OMP_NUM_THREADS=1',
+                    'python','-B','../tools/gegi_study_control.py',*arguments]
+
     def _work(self,job,stop,reservation):
         name=job['name'];directory=safe_path(self.root,OUTPUTS+'/'+name);directory.mkdir(parents=True,exist_ok=True)
         try:
@@ -215,9 +278,7 @@ class StudyControl:
                     if stop.is_set():job['status']='stopped';return
                     with self.workflow._lock:
                         job['current_stage']=stage['key'];self._persist()
-                    argv=W.transport_prefix(self.root)+['env','OPENBLAS_NUM_THREADS=1','OMP_NUM_THREADS=1',
-                        'python','-B','../tools/gegi_study_control.py','stage','--manifest','../'+job['manifest_ref'],
-                        '--manifest-sha256',job['manifest_sha256'],'--stage-key',stage['key']]
+                    argv=self._stage_arguments(job,stage)
                     def spawned(pid,identity):
                         with self.workflow._lock:
                             job['driver']=dict(pid=pid,identity=identity);self._persist()
@@ -247,7 +308,23 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
     if saved['status']=='completed':return dict(status='completed',reused=True)
     W.require(saved['status']!='unsupported' and stage['kind'] in EXECUTABLE,'This source-study stage is not supported.')
     output=safe_path(W.ROOT,stage['output_ref'])
-    if stage['kind']=='numerator':
+    if stage['kind']=='latent_prepare':
+        if stage['proposal']=='guided':
+            import gegi_candidate_latent_prepare as preparation
+            preparation.prepare(output.parent,safe_path(W.ROOT,stage['experiment_ref']))
+        elif stage['proposal']=='kn':
+            import gegi_kn_history_proposal as preparation
+            preparation.prepare(output.parent,safe_path(W.ROOT,stage['experiment_ref']),
+                                safe_path(W.ROOT,stage['reference_prefix_ref']))
+        else:raise W.ControlError('The declared latent proposal is not supported.')
+    elif stage['kind']=='native':
+        import gegi_candidate_latent_integral as integral
+        integral.collect(output.parent)
+    elif stage['kind']=='full_prepare':
+        import gegi_full_context_integral as full
+        full.prepare(output.parent,safe_path(W.ROOT,stage['prefix_ref']),
+                     safe_path(W.ROOT,stage['archive_ref']),stage['original_trigger_id'])
+    elif stage['kind']=='numerator':
         import gegi_full_context_integral as full
         full.score(output.parent)
     elif stage['kind']=='selection':

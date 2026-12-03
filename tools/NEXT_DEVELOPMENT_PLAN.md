@@ -97,7 +97,9 @@ routes without building another analysis interface.
 Control now creates study configurations from a completed acquisition and matching
 prepared input, preserving its complete original-ID group, source points and model.
 It saves references and uses the existing source-study job and result interface.
-Preparing new physical source histories remains a separate operation.
+The new preparation form also binds explicit current sealed M1 inputs, a physical
+model profile, source coordinates and numerical settings to the existing latent,
+native and full-context stages. Saving is metadata only; Run starts missing stages.
 
 Expose the existing common-model/source-inference operations through the current
 configuration, job and saved-result path. Let the user choose a supported
