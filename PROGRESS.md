@@ -12,8 +12,24 @@ The supported overall M3–M6 Control framework now spans configuration, physica
 input import, multiple declared hypotheses, execution, stop/resume, saved results
 and registration archive/restore, building on delivered M1/M2. This is workflow
 delivery, not completion of quantitative source accuracy or unsupported physical
-models. Continue substantive remaining scientific capability through the existing
-plan; do not reopen broad reviews, source-tail ladders or peripheral publication.
+models. Prioritize concrete gaps in the complete student workflow before accuracy
+details; do not reopen broad reviews, source-tail ladders or peripheral publication.
+
+Selected candidates now share one persistent reconstruction job, connecting the
+single-ID M1 operation to the existing group workflows. Missing items run
+sequentially through the existing prepare/native/finalize stages. Sealed results
+are reused, including unknowns and alternatives. Stop/resume retains the group
+and completed stages; reopening the acquisition restores its original-ID rows.
+The same group can fill the directional-analysis or source-study preparation
+form with its matching center calibration, without starting another calculation
+or choosing source coordinates.
+
+The actual existing26/30/31 group was saved and reopened through Control's
+controller. All three reused their original sealed derivative paths;26/31 remain
+fitted and30 remains unknown_model_incompatible. No science worker was launched.
+This exercised saved-result reuse and reopening; fresh multi-ID execution and
+stop/resume were implemented without a new scientific campaign. No routine test
+suite, browser acceptance or download recheck was run.
 
 The corrected-proposal multi-candidate result is complete in
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/flight-result/`.
@@ -39,9 +55,9 @@ Source `521485de97c5` is delivered through PR67. Shared Windows/macOS software
 `student-runtime-521485de97c5` is published:1863732 bytes, SHA256
 `708f22d96fe02485eaad53c4b0183b97c58807da8b16dc2f7aabd9bdfbd0aebf`.
 Control was restarted as PID5396. No routine tests, browser acceptance or
-public-download recheck were run. Next use the completed31 records to distinguish
-physical-model support from numerical-proposal mismatch before implementing a
-cause-supported general correction; no new tail campaign or per-outlier patch.
+public-download recheck were run. The remaining31 model/proposal precision issue
+is deferred behind actual complete-workflow gaps. Preserve these completed
+records for later cause-specific research; no new tail campaign or per-outlier patch.
 
 The source-proposal timing mismatch is now corrected. Physical histories already
 included photon flight between sites; the former numerical shape used simultaneous

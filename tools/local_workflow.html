@@ -1725,8 +1725,8 @@
               </label>
               <button id="gegi-candidate-open-map" disabled>Open saved map</button>
               <details open>
-                <summary>Combine selected original candidates</summary>
-                <p class="muted">Enter original trigger IDs from this acquisition to use their completed saved interaction results. For a missing result, use Reconstruct interactions below for that ID, then build the map again. Unknown saved results remain unresolved.</p>
+                <summary>Reconstruct and combine selected original candidates</summary>
+                <p class="muted">Enter original trigger IDs and choose the matching interaction calibration in Reconstruct interactions below. Reconstruct the group, then use its saved results for a directional map or source study. Unknown results remain in the group.</p>
                 <label for="gegi-candidate-selected-source">
                   Fit source
                   <select id="gegi-candidate-selected-source">
@@ -1739,8 +1739,22 @@
                   Original trigger IDs · separated by spaces or commas
                   <input id="gegi-candidate-selected-ids" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter original trigger IDs">
                 </label>
-                <button id="gegi-candidate-analyze-selected" type="button" disabled>Build selected directional map</button>
+                <div class="actions">
+                  <button id="gegi-candidate-reconstruct-selected" type="button" disabled>Reconstruct selected interactions</button>
+                  <button id="gegi-candidate-analyze-selected" type="button" disabled>Build selected directional map</button>
+                </div>
                 <p id="gegi-candidate-selected-status" class="notice" role="status" aria-live="polite">Enter original trigger IDs to combine their saved interaction results.</p>
+                <section id="gegi-candidate-group" hidden>
+                  <h4>Saved reconstruction group</h4>
+                  <p id="gegi-candidate-group-status" class="notice" role="status" aria-live="polite"></p>
+                  <div id="gegi-candidate-group-candidates"></div>
+                  <div class="actions">
+                    <button id="gegi-candidate-group-resume" type="button" hidden>Resume selected reconstruction</button>
+                    <button id="gegi-candidate-group-stop" type="button" hidden>Stop after current stage</button>
+                    <button id="gegi-candidate-group-direction" type="button" disabled>Use group for directional analysis</button>
+                    <button id="gegi-candidate-group-study" type="button" disabled>Use group for source study</button>
+                  </div>
+                </section>
               </details>
               <div id="gegi-candidate-map-view"></div>
             </section>

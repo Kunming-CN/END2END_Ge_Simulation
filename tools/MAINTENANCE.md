@@ -132,6 +132,20 @@ Preparation/finalization use the existing locked SciPy environment; the native
 stage uses the existing platform Python/NumPy and Julia worker. No additional
 installation, transport or field solve is required by this analysis path.
 
+Control also keeps a persistent reconstruction group for selected original IDs.
+`Reconstruct selected interactions` runs the existing single-candidate job and
+stages one ID at a time, reusing matching sealed results unchanged. The progress
+table separates each original ID's task and scientific status, including unknown
+and unsupported outcomes; `Open saved result` opens its single-event result.
+`Stop after current stage` preserves current work.
+`Resume selected reconstruction` continues unfinished entries for the same
+acquisition, calibration and group. Reopening the acquisition restores this group
+state. `Use group for directional analysis` and `Use group for source study`
+fill the existing forms
+with that acquisition, matching center calibration and complete ID group. They
+do not start analysis or choose a source model or hypothesis. A completed group
+is an operational state, not a claim that every interaction was resolved.
+
 Center/direct calibration pairs are matched by exact center archive identity.
 Control discovers direct banks in
 `.local/gegi-saved-inputs/direct-calibrations/`; the optional local

@@ -17,9 +17,11 @@ scientific accuracy: independent evidence remains a research objective for claim
 that need it, never a routine release checklist. No resets, new environments or
 automatic production acquisition are authorized.
 
-M1/M2 and the corrected sealed-result workflow are delivered. Finish the overall
-M3–M6 student framework next: configuration, run/stop/resume, saved-result reopening
-and management. Reuse existing components and show numerically_unresolved,
+M1/M2 and the supported M3–M6 student framework are connected: configuration,
+run/stop/resume, saved-result reopening and management. Prioritize remaining
+end-to-end usage gaps, including carrying one selected original-ID group through
+interaction reconstruction, direction and source-study preparation. Reuse
+existing components and show numerically_unresolved,
 unknown and unsupported states accurately. Numerical tails, optimization and edge
 cases are not prerequisites. Address accuracy details after the overall workflow
 is usable, following actual obstacles. M6 performance reporting or additional

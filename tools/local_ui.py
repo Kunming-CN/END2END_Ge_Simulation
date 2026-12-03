@@ -692,6 +692,11 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data) != {'name', 'run_ref'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a saved name and completed project-relative acquisition folder')
                 return self.send_data(200, self.server.workflow_controller.gegi_candidates().register(**data))
+            if self.path == '/api/workflow/gegi-candidates/reconstruct-selected':
+                if (type(data) is not dict or set(data) != {'name', 'report_sha256', 'trigger_ids', 'calibration_id'}
+                        or self.server.workflow_controller is None):
+                    raise ValueError('Choose a saved acquisition, original trigger IDs and matching interaction calibration')
+                return self.send_data(200, self.server.workflow_controller.gegi_candidates().reconstruct_selected(**data))
             if self.path == '/api/workflow/gegi-candidates/reconstruct':
                 if (type(data) is not dict or set(data) != {'name', 'report_sha256', 'trigger_id', 'calibration_id'}
                         or self.server.workflow_controller is None):

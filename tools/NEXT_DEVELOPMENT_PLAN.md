@@ -67,6 +67,13 @@ the measured waveforms, positions, energies and remaining alternatives. The
 operation reuses existing fit/native refinement jobs and writes a derivative;
 the acquisition remains unchanged.
 
+One selected original-ID group can also run sequentially through the same
+reconstruction job. Reuse sealed results, keep each scientific unknown as a
+completed result, and save group progress for reopening and stop/resume. Carry
+that same group into existing directional analysis or source-study preparation;
+the transition fills the form without choosing source coordinates or launching
+another calculation.
+
 Keep this route generic. Saved trigger4 and actual26/30/31 results remain
 available; do not return to a trigger4-only demonstration. All216 lateral cells,
 unsupported topology recovery and a source fit are not prerequisites for using
@@ -126,9 +133,12 @@ candidate preparations use a separate full9 mean/metric for each interaction
 order, with onset defined at the first interaction relative to the trigger.
 Sampling, continuous q and conditional-atom guidance use that same order's
 shape. Original fits, ADC and old results remain unchanged. Saved-point evidence
-supports this local correction, but no independent new precision result exists;
-source comparisons remain `numerically_unresolved`, without an established MCSE
-or source accuracy improvement.
+supports this local correction. The separate completed512-history result retains
+all previous selection evidence and original30 unknown. Candidate26's numerator
+A/B differences improved; both31 conditions still fail. The reported contrast
+MCSE is1.5192298649993947, and the result remains `numerically_unresolved`.
+Preserve this completed calculation without rerunning or extending it. Its
+remaining accuracy problem is a later research task, not a framework prerequisite.
 
 Use the actual fixed-anchor ADC selection and the same geometry, measurement
 response, thresholds, photon lines/orders and observation clock in numerator
