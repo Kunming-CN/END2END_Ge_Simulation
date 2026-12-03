@@ -53,7 +53,7 @@ def _positive_matrix(value, dimension):
 
 
 def load_fit(fit_root=DEFAULT_FIT, *, case_id='trigger4'):
-    """Load one sealed two-site measured mode; no truth or transport is opened."""
+    """Load a sealed unique two-site fit, retaining a candidate's full mode ledger."""
     root = Path(fit_root).resolve(); complete = W.read(root/'COMPLETE.json')
     fit_path = root/'native-local-fits.json.gz'; plan_path = root/'plan.json'; run_path = root/'RUN_COMPLETE.json'
     W.require(complete['fits_sha256'] == W.sha(fit_path) and complete['plan_sha256'] == W.sha(plan_path) and
@@ -62,10 +62,68 @@ def load_fit(fit_root=DEFAULT_FIT, *, case_id='trigger4'):
         fits = json.load(stream)
     W.require(fits['plan_sha256'] == complete['plan_sha256'] and fits['native_run_sha256'] == complete['native_run_sha256'],
               'Fitted parameters differ from the sealed native plan/run.')
-    selected = [row for row in fits['fits'] if row['case_id'] == case_id]
-    cases = [row for row in W.read(plan_path)['cases'] if row['case_id'] == case_id]
-    W.require(len(selected) == len(cases) == 1, 'Select one explicit final measured case.')
-    row = selected[0]; case = cases[0]
+    plan = W.read(plan_path); candidate_ledger = {}
+    if plan.get('candidate_source') is True:
+        W.require(len(fits['fits']) == 1, 'A candidate result must retain one aggregated original observation.')
+        aggregated = fits['fits'][0]; modes = fits['mode_fits']; planned = plan['cases']
+        tid = plan['original_trigger_id']; count = plan['source_initial_mode_count']
+        W.require(type(tid) is int and tid > 0 and complete['status'] == 'all_candidate_initial_modes_processed' and
+                  complete['original_trigger_id'] == aggregated['original_trigger_id'] == tid and
+                  complete['fit_status'] == aggregated['status'] == 'fitted' and
+                  complete['unavailable_mode_count'] == 0 and not aggregated['unavailable_initial_mode_indices'] and
+                  aggregated['mode_coverage_status'] == 'all_initial_modes_evaluated' and
+                  not aggregated.get('missing_hypotheses') and not aggregated['initial_fit_state'].get('missing_hypotheses') and
+                  len(aggregated['alternatives']) == 1,
+                  'Candidate proposals require a fully processed fitted observation with one retained alternative; ambiguity and unknown support cannot be bypassed by case ID.')
+        W.require(type(count) is int and count > 0 and
+                  count == complete['initial_modes'] == aggregated['initial_mode_count'] == len(planned) == len(modes) == len(aggregated['mode_outcomes']) and
+                  aggregated['initial_alternatives'] == [mode['initial_alternative'] for mode in modes] and
+                  [item['initial_mode_index'] for item in planned] == list(range(count)),
+                  'Every initial candidate mode must remain in the sealed plan, results and outcome ledger.')
+        identity = aggregated['source_adc_identity']
+        for case, mode, outcome in zip(planned, modes, aggregated['mode_outcomes'], strict=True):
+            index = case['initial_mode_index']
+            W.require(mode['initial_mode_index'] == outcome['initial_mode_index'] == index and
+                      case['case_id'] == mode['case_id'] and
+                      case['original_trigger_id'] == mode['original_trigger_id'] == tid and
+                      case['observation_id'] == mode['observation_id'] == aggregated['observation_id'] == tid and
+                      mode['source_adc_identity'] == identity and case['source_adc'] == identity['file_binding'] and
+                      case['source_input_binding'] == identity['input_binding'] and
+                      case['source_archive_adc_sha256'] == identity['archive_adc_sha256'] and
+                      case['source_adc_window_volts_sha256'] == identity['voltage_window_sha256'] and
+                      len(mode['alternatives']) == 1 and
+                      all(outcome[key] == mode[key] for key in ('status', 'optimization_status', 'stop_reason')) and
+                      outcome['objective_chi2'] == mode['alternatives'][0]['objective_chi2'] and
+                      outcome['completion_sha256'] == storage.sha(storage.encoded(mode)),
+                      'Candidate mode, plan, original ADC identity or sealed outcome ledger differs.')
+        clusters = aggregated['mode_clusters']
+        members = [index for cluster in clusters for index in cluster['initial_mode_indices']]
+        retained = [cluster for cluster in clusters if cluster['retained'] is True]
+        W.require(sorted(members) == list(range(count)) and
+                  all(cluster['representative_initial_mode_index'] in cluster['initial_mode_indices'] for cluster in clusters) and
+                  len(retained) == 1,
+                  'Candidate proposals require exactly one retained representative and the complete initial-mode cluster ledger.')
+        cluster = retained[0]; representative = modes[cluster['representative_initial_mode_index']]
+        case = planned[representative['initial_mode_index']]; alternative = aggregated['alternatives'][0]
+        W.require(case['case_id'] == representative['case_id'] == case_id and
+                  alternative['merged_initial_mode_indices'] == cluster['initial_mode_indices'] and
+                  representative['status'] == 'fitted' and
+                  all(alternative.get(key) == value for key, value in representative['alternatives'][0].items() if key != 'weight') and
+                  aggregated['parameters'] == representative['parameters'] and
+                  representative['parameter_order'] == case['parameter_order'] == PARAMETERS and
+                  representative['cells'] == case['cells'] == alternative['cells'],
+                  'Select the unique retained candidate representative with its exact parameters, cells and declared case ID.')
+        candidate_ledger = {'candidate_mode_ledger': {key: aggregated[key] for key in
+            ('initial_mode_count', 'initial_alternatives', 'mode_outcomes', 'mode_clusters',
+             'mode_coverage_status', 'unavailable_initial_mode_indices', 'initial_fit_state', 'mode_weight_scope', 'mode_scope')}}
+        candidate_ledger['candidate_mode_ledger'].update(mode_fits=modes, plan_cases=planned)
+        row = {**aggregated, 'case_id': case_id, 'cells': representative['cells'],
+               'parameter_order': representative['parameter_order']}
+    else:
+        selected = [row for row in fits['fits'] if row['case_id'] == case_id]
+        cases = [row for row in plan['cases'] if row['case_id'] == case_id]
+        W.require(len(selected) == len(cases) == 1, 'Select one explicit final measured case.')
+        row = selected[0]; case = cases[0]
     W.require(row['original_trigger_id'] is not None and len(row['alternatives']) == 1 and
               row['parameter_order'] == PARAMETERS and len(row['cells']) == 2,
               'This entry requires one retained measured two-site mode with the declared full parameter order.')
@@ -104,7 +162,7 @@ def load_fit(fit_root=DEFAULT_FIT, *, case_id='trigger4'):
                 ('original_status', 'status', 'current_response_status', 'optimization_status', 'stop_reason')},
             'bindings': {'final_fit': binding(fit_path), 'fit_complete': binding(root/'COMPLETE.json'),
                 'native_plan': binding(plan_path), 'native_run': binding(run_path), 'adc': identity['file_binding'], **extra_bindings},
-            'position_frame': 'canonical_native_detector_local_mm'}
+            'position_frame': 'canonical_native_detector_local_mm', **candidate_ledger}
 
 
 def proposal_model(fit, branch, *, df=5., scale_multiplier=1., permutation_masses=(.5, .5), numerical_shape=None):

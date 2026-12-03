@@ -14,9 +14,11 @@ the public student runtime is `student-runtime-6074170dedb0`.
 **M2 is delivered and publicly verified (PR40).** Its source is
 c3b8eb2d98e18aab5fec0607d1aac18a5fadb463, merged at
 4029c4e385e0d225095316b099fd4c5e66ea2759. Explicit original-ID subsets reuse saved
-maps and replace matching events with completed M1 results. M3's first targeted
-proposal correction and independent numerical check are complete on
-`codex/gegi-source-accuracy`; the quantitative accuracy target remains unresolved.
+maps and replace matching events with completed M1 results. M3's full-context
+proposal correction and independent check are merged through PR41 at
+eef9077ed42e29d5d6bc93c6718dcdbae001261f; quantitative accuracy remains unresolved.
+The next bounded change connects explicit M1 candidate inputs to that research
+preparer and identifies the geometry/energy proposal correction from saved data.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -73,14 +75,15 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–40 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–41 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
 Inspect actual Git state and `.local/autonomy/state.json` before continuing.
-No scientific worker was running at M1 acceptance. The current supervisor owns
-`.local/autonomy/gegi-student-m1.lock`; Control was restarted from its idle old
-session and remains open on port1278. Inspect actual ownership before continuing.
+No scientific worker was running at M1 acceptance. The first supervisor released
+`.local/autonomy/gegi-student-m1.lock`; the current activation uses
+`.local/autonomy/gegi-source-proposal.lock`. Control remains open on port1278.
+Inspect actual state and ownership before continuing; old lock notes are not live authority.
 All previous source-distance sessions remain complete and were not rerun.
 M1/M2 used no new scientific samples; M3's separate check is recorded below.
 
@@ -117,12 +120,39 @@ Relevant checks passed:36 proposal/preparation,4 full-window reconstruction,
 4 nuisance-projection and5 saved-factor tests. This change does not alter any
 student-package member or Pages file; keep M2's verified downloads and website.
 
-Do not repeat this check, run a sample-size ladder, add KN noise or choose a new
-source merely because it remains noisy. The next numerical action is to use the
-saved new dominant terms (A29/B30, line0 escape) to determine a geometry/energy
-proposal correction before declaring further samples. Several compatible corrected
-candidates and independent direction/radius profiles remain M3 acceptance work;
-the current corrected archive still contains only one retained candidate.
+The next saved-factor check is now complete in `check-factor-attachment.json`;
+do not repeat it. A29 wins mainly through ADC likelihood, while B30 also benefits
+from inverse-q tail weight. Across the16 same-line/order draws, selecting the best
+empirical atom can still leave E1 more than10 local metric sigmas from the ADC
+energy support: the continuous proposal misses angle/atom-energy structure.
+The chosen next mathematical implementation is an atom-aware Cartesian8 mixture:
+linearize the original atom E1(cosine) relation in each declared line/order component,
+use D^T C9^-1 D for its local precision, retain positive original-q support, and
+evaluate the complete mixture q without altering the physical atom measure.
+This is a pending proposal correction, not an implemented or validated estimator.
+No more factor reports, sample-size ladder, extra KN noise or new source points
+are justified by the unchanged accuracy failure alone.
+
+The M1-to-M3 research input gap is implemented: experiment.measured_fit explicitly
+binds native COMPLETE.json and a case ID; positive original IDs are no longer
+restricted to4. A completed M1 candidate must have one fully supported retained
+two-site representative. All initial modes, merged/excluded clusters and outcomes
+remain in the returned ledger; case selection cannot bypass ambiguous/unknown
+status. A new observation-plan.json adapts metadata to the unchanged ADC reader
+without copying or modifying original arrays. Usage is in tools/MAINTENANCE.md.
+Input-path tests34 and targeted diagnostic tests7 pass. Real saved trigger4 and
+actual unexecuted M1 preparation metadata passed read-only identity acceptance;
+7 input files stayed unchanged. Other-ID completed M1 contract coverage is synthetic
+(IDs137/19), not a fresh physical candidate acceptance. No samples, native calls,
+scores, transport or noise were generated in this activation.
+
+The inventory confirms only corrected4 is a retained actual corrected candidate.
+Original1/2/3 have no saved candidate ADC; obs16 and the28 frozen eight-position
+controls have null original IDs. Old five-second candidates use another response
+identity. Several compatible corrected candidates and independent direction/radius
+profiles remain M3 acceptance work. A future required data extension should use
+the existing corrected normal-run path, declared fresh seed and preserved census;
+the initial100-parent configuration does not guarantee a second compatible candidate.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are

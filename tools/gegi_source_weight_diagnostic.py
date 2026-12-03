@@ -102,8 +102,9 @@ def physical_factors(history):
 def fit_reference(model, history):
     """Compare actual deposited energies with the saved fit in the sampled order."""
     component = model['components'][history['sampled_component_index']]
-    order = component['site_permutation']; mean = np.asarray(model['fit']['mean'])
-    metric = np.asarray(model['fit']['joint_metric'])*model['scale_multiplier']**2
+    order = component['site_permutation']; original = np.asarray(model['fit']['mean'])
+    shape = model.get('numerical_shape', model['fit'])
+    mean = np.asarray(shape['mean']); metric = np.asarray(shape['joint_metric'])*model['scale_multiplier']**2
     indices = component['marginal_indices']; point = np.asarray(history['latent_parameters'])
     energy_indices = [4*order[0]+3]+([4*order[1]+3] if history['branch'] == 'absorption' else [])
     xx = metric[np.ix_(indices, indices)]; yx = metric[np.ix_(energy_indices, indices)]
@@ -113,16 +114,27 @@ def fit_reference(model, history):
     actual = np.asarray(history['deposited_energies_keV'])
     conditional_actual = actual if history['branch'] == 'absorption' else actual[:1]
     residual = conditional_actual-conditional_mean
+    full_point = mean.copy()
+    for site, xyz, energy in zip(order, (history['r1_mm'], history['r2_mm']), actual, strict=True):
+        full_point[4*site:4*site+3] = xyz; full_point[4*site+3] = energy
+    full_point[8] = history['onset_ns']; delta = full_point-mean
+    full_radius = float(delta@np.linalg.solve(metric, delta))
     return {'site_permutation': order,
-        'ordered_fit_positions_mm': [mean[4*site:4*site+3].tolist() for site in order],
-        'ordered_fit_deposit_means_keV': [float(mean[4*site+3]) for site in order],
-        'actual_minus_fit_deposits_keV': (actual-np.asarray([mean[4*site+3] for site in order])).tolist(),
-        'fit_onset_relative_to_trigger_ns': float(mean[8]),
+        'ordered_fit_positions_mm': [original[4*site:4*site+3].tolist() for site in order],
+        'ordered_fit_deposit_means_keV': [float(original[4*site+3]) for site in order],
+        'actual_minus_fit_deposits_keV': (actual-np.asarray([original[4*site+3] for site in order])).tolist(),
+        'fit_onset_relative_to_trigger_ns': float(original[8]),
+        'proposal_shape_origin': 'explicit_numerical_shape' if 'numerical_shape' in model else 'original_fit_metric',
+        'proposal_shape_binding': shape.get('binding'),
+        'ordered_proposal_deposit_means_keV': [float(mean[4*site+3]) for site in order],
+        'actual_minus_proposal_deposits_keV': (actual-np.asarray([mean[4*site+3] for site in order])).tolist(),
         'excluded_energy_conditional_mean_keV': conditional_mean.tolist(),
         'excluded_energy_conditional_residual_keV': residual.tolist(),
         'excluded_energy_conditional_metric_sigma_keV': np.sqrt(np.diag(conditional_metric)).tolist(),
         'excluded_energy_conditional_metric_mahalanobis_squared': float(residual@np.linalg.solve(conditional_metric, residual)),
-        'scope': 'The saved local-fit Gaussian metric used only to guide atom proposals. These energy residuals are not a recomputed ADC score or a calibrated uncertainty.'}
+        'full9_proposal_metric_mahalanobis_squared': full_radius,
+        'local_gaussian_log_relative_score': -.5*full_radius,
+        'scope': 'The explicitly declared numerical proposal metric is used for conditioning when present; the original physical fit mean remains separate. These energy residuals and local quadratic scores are not recomputed ADC scores or calibrated uncertainty.'}
 
 
 def row_factors(history, row, stratum):
@@ -150,6 +162,30 @@ def row_factors(history, row, stratum):
     close(importance+response['log_probability'], row[KNOWN], 'saved numerator before original stratum average')
     factors.update(saved_adc_likelihood=response['log_probability'], original_stratum_average=-math.log(stratum['proposal_count']))
     return factors
+
+
+def atom_energy_factors(history, row, stratum):
+    """Expose the continuous geometry's unrepresented atom-energy normalizer.
+
+    This is an algebraic regrouping of saved factors, including the complete
+    physical/informed atomic mixture. It never substitutes a Gaussian energy
+    score for the ADC likelihood or cancels away the physical atom mass.
+    """
+    atom = history['atom']; diagnostic = atom['atom_proposal_diagnostics']
+    logp = math.log(atom['conditional_atom_mass']); energy = atom['log_energy_proposal_score']
+    normalizer = diagnostic['log_weighted_energy_normalizer']; epsilon = diagnostic['physical_mass_fraction']
+    log_informed = logp+energy-normalizer
+    expected_q = math.log(epsilon)+logp if epsilon == 1. else logsum(
+        [math.log(epsilon)+logp, math.log1p(-epsilon)+log_informed])
+    close(expected_q, history['logq_atom'], 'complete physical/informed atomic proposal', 1e-8)
+    original = row_factors(history, row, stratum)
+    result = {key: original[key] for key in ('line_mass', 'onset_prior', 'component_allocation',
+                                            'original_stratum_average', 'inverse_continuous_q')}
+    result.update(physical_target_without_atom=original['physical_target']-logp,
+        atom_energy_normalizer=normalizer, adc_minus_atom_energy_score=original['saved_adc_likelihood']-energy,
+        complete_atomic_mixture_correction=logp-history['logq_atom']+energy-normalizer)
+    close(math.fsum(result.values()), row[KNOWN]-math.log(stratum['proposal_count']), 'atom-energy regrouping', 1e-8)
+    return result
 
 
 def verify_rows(plan, score, prepared, native):

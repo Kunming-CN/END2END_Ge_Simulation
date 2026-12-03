@@ -614,6 +614,21 @@ source, not a selected-source likelihood or localization result. The declared
 and no unknown contributions. Its near-one effective sample sizes identify
 proposal improvement as the next step; they do not establish convergence.
 
+For a student's own completed native candidate, set the positive original
+`original_trigger_id` and declare `measured_fit` in that same experiment:
+`{"complete":{"ref":".local/my-native-fit/COMPLETE.json","sha256":"<actual SHA-256>"},"case_id":"trigger-19-mode-0"}`.
+Use the actual completion path/hash and the case ID of its unique retained
+two-site representative. The reader preserves all initial mode outcomes and
+clusters, including merged or excluded modes. Ambiguous, incomplete and unknown
+fits remain unsupported by this quantitative subset; selecting a case ID cannot
+bypass their status. The historical trigger4 declaration retains its default.
+M1 observation metadata is normalized into a new `observation-plan.json` beside
+the latent plan; original signed ADC files and candidate observation files are
+referenced in place. This uses the existing window reader and full-context route,
+without changing their ADC probability model. Current real acceptance reuses
+corrected trigger4; distinct-ID completed M1 contracts have synthetic software
+coverage, not a claim of additional physical candidates or source accuracy.
+
 `gegi_measured_conditional_atom_proposal` provides an optional proposal for the
 same complete empirical atom table. Declare
 `proposal.atom_proposal_config = {"kind":"measured_conditional_atom_mixture_v1",
