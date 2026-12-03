@@ -48,7 +48,8 @@ def checked_experiment(path):
     path = Path(path).resolve(); experiment = W.read(path)
     W.require(path != DEFAULT_EXPERIMENT or W.sha(path) == DECLARED_EXPERIMENT_SHA256,
               'The original predeclared 32-row experiment changed.')
-    W.require(experiment.get('kind') == EXPERIMENT_KIND and experiment['original_trigger_id'] == 4 and
+    W.require(experiment.get('kind') == EXPERIMENT_KIND and
+              type(experiment['original_trigger_id']) is int and experiment['original_trigger_id'] > 0 and
               len(experiment['incident_lines_keV']) == len(experiment['line_masses']) and
               len(experiment['seeds']) == len(experiment['incident_lines_keV'])*len(experiment['branches']) and
               experiment['branches'] == ['absorption', 'escape'] and
@@ -89,11 +90,56 @@ def load_physical_context(experiment):
                 importlib.import_module(density.first_compton_state.__module__))]}
 
 
-def load_measured_observation(fit):
+def load_declared_fit(experiment):
+    """Resolve a declared sealed native fit; historical trigger4 keeps its default."""
+    declaration = experiment.get('measured_fit')
+    if declaration is None:
+        W.require(experiment['original_trigger_id'] == 4,
+                  'Declare measured_fit.complete and case_id for this original candidate.')
+        fit = proposal.load_fit()
+    else:
+        complete = proposal._bound(declaration['complete'])
+        W.require(complete.name == 'COMPLETE.json' and isinstance(declaration['case_id'], str) and declaration['case_id'],
+                  'Declare the existing native COMPLETE.json and one explicit supported case ID.')
+        fit = proposal.load_fit(complete.parent, case_id=declaration['case_id'])
+        W.require(fit['bindings']['fit_complete'] == declaration['complete'],
+                  'The declared fit completion differs from the loaded native fit.')
+    W.require(fit['original_trigger_id'] == experiment['original_trigger_id'],
+              'Measured trigger and declaration differ.')
+    return fit
+
+
+def candidate_observation_plan(fit):
+    """Normalize M1's bound observation metadata for the existing window reader."""
+    native = W.read(proposal._bound(fit['bindings']['native_plan']))
+    if native.get('candidate_source') is not True:
+        return None
+    identity = fit['source_adc_identity']; bindings = identity['input_binding']
+    named = {key: bindings[key] for key in ('candidate_observation', 'adc-windows.npz')}
+    W.require(named['adc-windows.npz'] == identity['file_binding'] and all(
+        native['input_binding'][item['ref']] == item['sha256'] for item in named.values()),
+        'M1 native plan and candidate observation/window bindings differ.')
+    observed = W.read(proposal._bound(named['candidate_observation']))
+    W.require(observed['original_trigger_id'] == native['original_trigger_id'] == fit['original_trigger_id'] and
+        observed['archive_adc_sha256'] == identity['archive_adc_sha256'] and
+        observed['adc_window_volts_sha256'] == identity['voltage_window_sha256'] and
+        observed['sample_time_from_trigger_ns'] == proposal.local.F.SAMPLE_NS.tolist(),
+        'M1 candidate identity or the native fitter\'s sampled window changed.')
+    return {'kind': 'gegi_candidate_latent_observation_binding_v1', 'native_plan': fit['bindings']['native_plan'],
+        'input_binding': named, 'original_trigger_id': observed['original_trigger_id'],
+        'sample_time_from_trigger_ns': observed['sample_time_from_trigger_ns'],
+        'source_sha256': {'gegi_digital_readout.py': native['source_sha256']['gegi_digital_readout.py']},
+        'original_archive_adc_sha256': observed['archive_adc_sha256'],
+        'original_archive_record_sha256': observed['archive_record_sha256'],
+        'original_adc_window_volts_sha256': observed['adc_window_volts_sha256'],
+        'scope': 'Observation metadata adapter only; original M1 observation and ADC files are not copied or changed.'}
+
+
+def load_measured_observation(fit, observation_plan=None):
     window = importlib.import_module('gegi_candidate_adc_window')
     identity = fit['source_adc_identity']
     document = proposal._bound(identity['input_binding']['candidate_observation'])
-    codes = proposal._bound(identity['file_binding']); prefix_plan = document.parent/'plan.json'
+    codes = proposal._bound(identity['file_binding']); prefix_plan = observation_plan or document.parent/'plan.json'
     observed = window.load_observation(document, adc_windows=codes, plan=prefix_plan)
     observation = {'document': proposal.binding(document), 'codes_file': identity['file_binding'],
         'original_trigger_id': fit['original_trigger_id'], 'observation_index': str(fit['original_trigger_id']),
@@ -273,11 +319,18 @@ def source_hashes(context):
 def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     output = Path(output).resolve(); experiment_path = Path(experiment_path).resolve()
     W.require(output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
-              all(not (output/name).exists() for name in ('plan.json', 'native-request.json', 'native-complete.json')),
+              all(not (output/name).exists() for name in ('plan.json', 'native-request.json', 'native-complete.json', 'observation-plan.json')),
               'Keep existing latent evidence; preparation requires a new plan and no native request.')
     experiment_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
-    fit = proposal.load_fit(); W.require(fit['original_trigger_id'] == experiment['original_trigger_id'], 'Measured trigger and declaration differ.')
-    observation, times = load_measured_observation(fit)
+    fit = load_declared_fit(experiment)
+    observation_plan = candidate_observation_plan(fit)
+    if observation_plan is not None:
+        output.mkdir(parents=True, exist_ok=True)
+        observation_path = output/'observation-plan.json'
+        with observation_path.open('xb') as stream: stream.write(bridge.storage.encoded(observation_plan)+b'\n')
+        observation, times = load_measured_observation(fit, observation_path)
+    else:
+        observation, times = load_measured_observation(fit)
     fit_plan = W.read(proposal._bound(fit['bindings']['native_plan']))
     run = W.read(proposal._bound(fit['bindings']['native_run']))
     ready_path = proposal._bound({'ref': (proposal._bound(fit['bindings']['native_run']).parent/'native-ready.json').relative_to(W.ROOT).as_posix(),

@@ -14,6 +14,43 @@ import gegi_source_weight_diagnostic as D
 
 
 class WeightDiagnosticTests(unittest.TestCase):
+    def test_atomic_energy_regrouping_keeps_informed_and_floor_terms_exact(self):
+        for energy, normalizer in ((-2., -2.+math.log(.02/.8)), (-10000., -2.)):
+            with self.subTest(energy=energy):
+                history, row, stratum = self.weighted_row()
+                expected_q = D.logsum([math.log(.1*.02), math.log(.9*.02)+energy-normalizer])
+                previous = history['logq_atom']; history['logq_atom'] = expected_q
+                delta = previous-expected_q
+                history['log_importance_weight_before_draw_average'] += delta
+                row['log_importance_weight_before_draw_average'] += delta; row[D.KNOWN] += delta
+                history['atom'] = {'conditional_atom_mass': .02, 'log_energy_proposal_score': energy,
+                    'atom_proposal_diagnostics': {'physical_mass_fraction': .1, 'log_weighted_energy_normalizer': normalizer}}
+                result = D.atom_energy_factors(history, row, stratum)
+                self.assertAlmostEqual(math.fsum(result.values()), row[D.KNOWN]-math.log(12.), places=10)
+                self.assertEqual(result['atom_energy_normalizer'], normalizer)
+
+    def test_explicit_numerical_shape_controls_conditioning_without_replacing_original_fit(self):
+        original = np.asarray([0., 1., 2., 100., 4., 5., 6., 500., -3.])
+        center = original.copy(); center[3] += 1.; center[7] -= 2.
+        covariance = np.diag([1., 1., 1., .04, 1., 1., 1., .09, .01])
+        indices = [4, 5, 6, 0, 1, 2, 3, 8]
+        model = {'fit': {'mean': original.tolist(), 'joint_metric': np.eye(9).tolist()},
+            'numerical_shape': {'mean': center.tolist(), 'joint_metric': covariance.tolist(),
+                                'binding': {'ref': 'declared-shape', 'sha256': 'a'*64}},
+            'scale_multiplier': 1., 'components': [{'site_permutation': [1, 0], 'marginal_indices': indices}]}
+        history = {'branch': 'escape', 'sampled_component_index': 0, 'r1_mm': center[4:7].tolist(),
+            'r2_mm': center[:3].tolist(), 'deposited_energies_keV': [498.3, 101.2], 'onset_ns': -3.}
+        physical = center.copy(); physical[7] = 498.3; physical[3] = 101.2
+        history['latent_parameters'] = physical[indices].tolist()
+        result = D.fit_reference(model, history)
+        self.assertEqual(result['ordered_fit_deposit_means_keV'], [500., 100.])
+        self.assertEqual(result['ordered_proposal_deposit_means_keV'], [498., 101.])
+        self.assertEqual(result['excluded_energy_conditional_mean_keV'], [498.])
+        self.assertAlmostEqual(result['excluded_energy_conditional_metric_sigma_keV'][0], .3)
+        self.assertAlmostEqual(result['full9_proposal_metric_mahalanobis_squared'], 2., places=11)
+        self.assertEqual(result['proposal_shape_origin'], 'explicit_numerical_shape')
+        np.testing.assert_array_equal(model['fit']['mean'], original)
+
     def weighted_row(self):
         stratum = {'stratum_id': 'line-0:escape', 'proposal_count': 12, 'line_mass': .4,
             'sampling_design': 'fixed_component_counts', 'component_counts': [3, 9], 'component_masses': [.4, .6]}
