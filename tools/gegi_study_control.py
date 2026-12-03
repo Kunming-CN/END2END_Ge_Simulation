@@ -16,6 +16,7 @@ import scenario_workflow as W
 KIND='local_gegi_study_control_v1'
 STATE='.local/local-control-v1/gegi-study-jobs.json'
 OUTPUTS='.local/gegi-source-studies'
+PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
 EXECUTABLE={'numerator','selection','normalization'}
 
@@ -55,6 +56,78 @@ class StudyControl:
         with self.workflow._lock:
             return dict(studies=[{key:job[key] for key in ('name','status','manifest_ref')} for job in self.jobs.values()],
                         source_models=artifacts.source_models())
+
+    def configuration_options(self):
+        """List existing acquisition identities and explicit prepared configurations."""
+        candidates=self.workflow.gegi_candidates();acquisitions=[]
+        for row in candidates.options()['jobs']:
+            if row['status']!='completed':continue
+            directory,report,digest=candidates._report(row['name'])
+            acquisitions.append(dict(name=row['name'],label=row['name'],
+                run_ref=directory.relative_to(self.root).as_posix(),report_sha256=digest,
+                candidate_archive_sha256=report['artifacts']['compton-candidates.sqlite']['sha256']))
+        with self.workflow._lock:
+            refs={job['manifest_ref']:job['name'] for job in self.jobs.values()}
+        directory=safe_path(self.root,PREPARED_INPUTS)
+        if directory.is_dir():
+            for path in sorted(directory.glob('*.json')):
+                refs.setdefault(path.relative_to(self.root).as_posix(),path.stem)
+        prepared=[]
+        for ref,label in refs.items():
+            row=dict(manifest_ref=ref,label=label,status='unavailable',acquisition_names=[])
+            try:
+                path=safe_path(self.root,ref);digest=W.sha(path);config=W.read(path)
+                row.update(id=W.digest(dict(manifest_ref=ref,manifest_sha256=digest)),manifest_sha256=digest)
+                W.require(config.get('kind')==artifacts.KIND,'This file is not a prepared GeGI source study.')
+                acquisition=config.get('acquisition',{});report_sha=acquisition.get('report',{}).get('sha256')
+                archive_sha=acquisition.get('candidate_archive',{}).get('sha256')
+                ids=acquisition.get('selected_original_trigger_ids',[])
+                row.update(report_sha256=report_sha,candidate_archive_sha256=archive_sha,
+                    original_trigger_ids=copy.deepcopy(ids),source_model=copy.deepcopy(config.get('source_model',acquisition.get('source_model'))),
+                    source_points=copy.deepcopy(config.get('source_points',[])),stages=copy.deepcopy(config.get('stages',[])))
+                row['acquisition_names']=[item['name'] for item in acquisitions
+                    if item['report_sha256']==report_sha and item['candidate_archive_sha256']==archive_sha]
+                W.require(ids and row['source_model'] is not None and row['source_points'] and
+                          (row['stages'] or config.get('artifacts')),
+                          'Prepared input needs the full original-ID group, source model, source points and saved artifacts or declared stages.')
+                W.require(row['acquisition_names'],'No completed acquisition matches this prepared report and archive identity.')
+                row['status']='available'
+            except (OSError,ValueError,W.ControlError) as error:
+                row['reason']=str(error)
+            prepared.append(row)
+        return dict(acquisitions=acquisitions,prepared_inputs=prepared,
+                    prepared_input_directory=PREPARED_INPUTS,source_models=artifacts.source_models())
+
+    def configure(self,name,acquisition_name,report_sha256,prepared_id):
+        """Save references to the chosen full prepared group; never copy scientific outputs."""
+        study_name(name)
+        W.require(type(prepared_id) is str,'Choose one available prepared source input.')
+        options=self.configuration_options()
+        prepared=next((row for row in options['prepared_inputs'] if row.get('id')==prepared_id),None)
+        W.require(prepared is not None and prepared['status']=='available','The prepared input is unavailable. Refresh the source-study configuration list.')
+        W.require(acquisition_name in prepared['acquisition_names'] and report_sha256==prepared['report_sha256'],
+                  'Choose the completed acquisition bound to this full prepared original-ID group.')
+        candidates=self.workflow.gegi_candidates()
+        archive,report,digest=candidates._database(acquisition_name,report_sha256)
+        W.require(report['artifacts']['compton-candidates.sqlite']['sha256']==prepared['candidate_archive_sha256'],
+                  'The selected acquisition archive differs from the prepared input.')
+        source=safe_path(self.root,prepared['manifest_ref'])
+        W.require(W.sha(source)==prepared['manifest_sha256'],'The prepared source configuration changed. Refresh the input list.')
+        config=W.read(source)
+        # Only the saved-study label and acquisition alias change; IDs/models/points/stages remain declared.
+        config['title']=name;config['acquisition']['run_name']=acquisition_name
+        config['prepared_from']=dict(ref=prepared['manifest_ref'],sha256=prepared['manifest_sha256'])
+        manifest_ref=OUTPUTS+'/'+name+'/study.json';path=safe_path(self.root,manifest_ref)
+        with self.workflow._lock:
+            self.workflow._idle()
+            previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,'This study name already belongs to another saved configuration.')
+            if path.exists():
+                W.require(W.read(path)==config,'Preserve the existing study configuration; choose another study name.')
+            else:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                with path.open('xb') as stream:stream.write(W.encoded(config))
+            return self.register(name,manifest_ref)
 
     def register(self,name,manifest_ref):
         study_name(name)

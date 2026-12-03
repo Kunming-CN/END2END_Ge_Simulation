@@ -94,6 +94,11 @@ routes without building another analysis interface.
 
 ### M3 — Connect the quantitative-source workflow and its real states
 
+Control now creates study configurations from a completed acquisition and matching
+prepared input, preserving its complete original-ID group, source points and model.
+It saves references and uses the existing source-study job and result interface.
+Preparing new physical source histories remains a separate operation.
+
 Expose the existing common-model/source-inference operations through the current
 configuration, job and saved-result path. Let the user choose a supported
 acquisition/subset and declared source model, run or resume the available stage,

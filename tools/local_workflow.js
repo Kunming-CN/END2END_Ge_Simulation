@@ -13,6 +13,7 @@ let candidatePlaneGeneration=0,candidateRangeRefresh=null;
 let candidateSelectedAnalysis=null;
 let candidateReconstruction=null,candidateReconstructionGeneration=0,candidateReconstructionBusy=false,candidateReconstructionKey=null;
 let sourceStudy=null,sourceStudyBusy=false,sourceStudyGeneration=0,sourceStudyOptionsGeneration=0,sourceStudyModels=[];
+let sourceStudyConfiguration={acquisitions:[],prepared_inputs:[]};
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -1236,6 +1237,9 @@ function sourceStudyControls(){
   $('gegi-study-name').disabled=sourceStudyBusy;
   $('gegi-study-refresh').disabled=sourceStudyBusy;
   $('gegi-study-register').disabled=sourceStudyBusy||!$('gegi-study-register-name').value.trim()||!$('gegi-study-manifest').value.trim();
+  $('gegi-study-configuration-acquisition').disabled=sourceStudyBusy;
+  $('gegi-study-prepared-input').disabled=sourceStudyBusy;
+  $('gegi-study-configure').disabled=blocked||!$('gegi-study-configuration-name').value.trim()||!selectedSourceStudyAcquisition()||selectedSourceStudyPrepared()?.status!=='available';
   $('gegi-study-start').disabled=blocked||sourceStudy?.status!=='ready';
   $('gegi-study-stop').disabled=sourceStudyBusy||sourceStudy?.status!=='running';
   $('gegi-study-resume').disabled=blocked||!['stopped','interrupted','failed'].includes(sourceStudy?.status);
@@ -1243,30 +1247,76 @@ function sourceStudyControls(){
 }
 function sourceStudyContext(){
   $('gegi-study-context').textContent=candidateJob?
-    'Opened acquisition: '+candidateJob.name+'. Use its original trigger IDs and saved interaction bindings in your manifest.':
+    'Opened acquisition: '+candidateJob.name+'. Create a study with a matching prepared input below.':
     'Open a GeGI acquisition above to inspect its candidates and saved interactions.';
 }
 function sourceStudyModelDescription(){
   const model=sourceStudyModels.find(row=>row.id===$('gegi-study-source-model').value);
-  $('gegi-study-model-description').textContent=model?model.title+' · '+model.status.replaceAll('_',' ')+'. Supported: '+model.supported.join(' ')+' Unsupported: '+model.unsupported.join(' ')+' The study uses the model declared in its manifest.':
-    'The study uses the source model declared in its manifest.';
+  $('gegi-study-model-description').textContent=model?model.title+' · '+model.status.replaceAll('_',' ')+'. Supported: '+model.supported.join(' ')+' Unsupported: '+model.unsupported.join(' ')+' A saved study keeps its declared source model.':
+    'A saved study keeps its declared source model.';
 }
 async function refreshSourceStudies(){
   const generation=++sourceStudyOptionsGeneration,prior=$('gegi-study-name').value;
   sourceStudyBusy=true;sourceStudyControls();
   try{
-    const reply=await api('/api/workflow/gegi-studies/options');if(generation!==sourceStudyOptionsGeneration)return;
+    const [reply,configuration]=await Promise.all([api('/api/workflow/gegi-studies/options'),api('/api/workflow/gegi-studies/configuration-options')]);
+    if(generation!==sourceStudyOptionsGeneration)return;
     options('gegi-study-name',[{id:'',label:'Choose a study'},...reply.studies.map(row=>({id:row.name,label:row.name+' · '+row.status.replaceAll('_',' ')}))]);
     $('gegi-study-name').value=reply.studies.some(row=>row.name===prior)?prior:'';
     sourceStudyModels=reply.source_models;
     const model=$('gegi-study-source-model').value;
     options('gegi-study-source-model',[{id:'',label:'Choose a source model'},...sourceStudyModels.map(row=>({id:row.id,label:row.title+' · '+row.status.replaceAll('_',' ')}))]);
     $('gegi-study-source-model').value=sourceStudyModels.some(row=>row.id===model)?model:sourceStudyModels[0]?.id||'';
+    showSourceStudyConfiguration(configuration);
     sourceStudyModelDescription();sourceStudyContext();
-    if(!prior)sourceStudyStatus(reply.studies.length+' saved studies. Choose one or register your manifest.');
+    if(!prior)sourceStudyStatus(reply.studies.length+' saved studies. Choose one or create a study above.');
     else if($('gegi-study-name').value===prior)await inspectSourceStudy(prior);
   }catch(error){if(generation===sourceStudyOptionsGeneration)sourceStudyStatus(error.message,true);}
   finally{if(generation===sourceStudyOptionsGeneration){sourceStudyBusy=false;sourceStudyControls();}}
+}
+function selectedSourceStudyAcquisition(){return sourceStudyConfiguration.acquisitions.find(row=>row.name===$('gegi-study-configuration-acquisition').value);}
+function selectedSourceStudyPrepared(){return sourceStudyConfiguration.prepared_inputs.find(row=>row.id===$('gegi-study-prepared-input').value);}
+function showSourceStudyConfiguration(configuration){
+  sourceStudyConfiguration=configuration;
+  const prior=$('gegi-study-configuration-acquisition').value;
+  options('gegi-study-configuration-acquisition',[{id:'',label:'Choose an acquisition'},...configuration.acquisitions.map(row=>({id:row.name,label:row.label}))]);
+  const current=configuration.acquisitions.find(row=>row.name===candidateJob?.name&&row.report_sha256===candidateJob?.report_sha256);
+  $('gegi-study-configuration-acquisition').value=configuration.acquisitions.some(row=>row.name===prior)?prior:current?.name||configuration.acquisitions[0]?.name||'';
+  sourceStudyPreparedInputs();
+}
+function sourceStudyPreparedInputs(){
+  const acquisition=selectedSourceStudyAcquisition(),prior=$('gegi-study-prepared-input').value;
+  const matched=sourceStudyConfiguration.prepared_inputs.filter(row=>acquisition&&row.acquisition_names.includes(acquisition.name)&&row.report_sha256===acquisition.report_sha256);
+  options('gegi-study-prepared-input',[{id:'',label:'Choose a prepared input'},...matched.map(row=>({id:row.id,label:row.label,available:row.status==='available',reason:row.reason||'Unavailable'}))]);
+  $('gegi-study-prepared-input').value=matched.some(row=>row.id===prior&&row.status==='available')?prior:matched.find(row=>row.status==='available')?.id||'';
+  showSourceStudyPreparedInput();
+}
+function showSourceStudyPreparedInput(){
+  const acquisition=selectedSourceStudyAcquisition(),prepared=selectedSourceStudyPrepared(),target=$('gegi-study-prepared-summary');target.replaceChildren();
+  if(!acquisition)$('gegi-study-configuration-status').textContent=sourceStudyConfiguration.acquisitions.length?'Choose a completed acquisition.':'No completed acquisition is available.';
+  else if(!prepared){
+    const reasons=sourceStudyConfiguration.prepared_inputs.filter(row=>row.acquisition_names.includes(acquisition.name)&&row.report_sha256===acquisition.report_sha256&&row.reason).map(row=>row.reason);
+    $('gegi-study-configuration-status').textContent='No available prepared input matches this acquisition. Study configuration is unavailable.'+(reasons.length?' '+reasons.join(' '):'');
+  }else{
+    $('gegi-study-configuration-status').textContent='This input selects its entire original ID group. Saving creates a study configuration without starting calculation.';
+    target.append(sourceStudySection('Prepared input · read only',{original_trigger_ids:prepared.original_trigger_ids,
+      source_model:prepared.source_model,source_points:prepared.source_points,stages:prepared.stages}));
+  }
+  sourceStudyControls();
+}
+async function configureSourceStudy(){
+  const acquisition=selectedSourceStudyAcquisition(),prepared=selectedSourceStudyPrepared();
+  if(sourceStudyBusy||!acquisition||prepared?.status!=='available')return;
+  sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const state=await api('/api/workflow/gegi-studies/configure',{name:$('gegi-study-configuration-name').value.trim(),
+      acquisition_name:acquisition.name,report_sha256:acquisition.report_sha256,prepared_id:prepared.id});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-configuration-status').textContent='Saved study '+state.name+'. No calculation was started.';
+    if(state.status==='completed'){sourceStudyBusy=false;await openSourceStudyResults();}
+  }catch(error){$('gegi-study-configuration-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
 }
 function showSourceStudy(state){
   sourceStudy=state;
@@ -2060,14 +2110,18 @@ async function loadCandidateEvent(){
     $('gegi-candidate-record').textContent=JSON.stringify({trigger_id:reply.trigger_id,card:reply.card,identities:reply.identities,channel:reply.channel,event_flags:reply.event_flags},null,2);
   }catch(e){if(job===candidateJob&&generation===candidateEventGeneration)$('gegi-candidate-event-status').textContent=e.message;}
 }
-function openSourceStudies(){openRunList();$('gegi-studies').open=true;$('gegi-studies').focus();$('gegi-studies').scrollIntoView({behavior:'smooth'});}
+function openSourceStudies(){openRunList();if($('gegi-studies').open)void refreshSourceStudies();else $('gegi-studies').open=true;$('gegi-studies').focus();$('gegi-studies').scrollIntoView({behavior:'smooth'});}
 $('gegi-studies').ontoggle=()=>{if($('gegi-studies').open&&!sourceStudyBusy)void refreshSourceStudies();};
 $('gegi-study-from-candidates').onclick=openSourceStudies;
 $('gegi-study-refresh').onclick=refreshSourceStudies;
 $('gegi-study-register').onclick=registerSourceStudy;
+$('gegi-study-configuration-name').oninput=sourceStudyControls;
+$('gegi-study-configuration-acquisition').onchange=sourceStudyPreparedInputs;
+$('gegi-study-prepared-input').onchange=showSourceStudyPreparedInput;
+$('gegi-study-configure').onclick=configureSourceStudy;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
-  const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or register your manifest.');
+  const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');
 };
 $('gegi-study-source-model').onchange=sourceStudyModelDescription;
 $('gegi-study-register-name').oninput=$('gegi-study-manifest').oninput=sourceStudyControls;
