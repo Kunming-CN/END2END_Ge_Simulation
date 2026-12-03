@@ -20,7 +20,8 @@ eef9077ed42e29d5d6bc93c6718dcdbae001261f; quantitative accuracy remains unresolv
 PR42 connected explicit M1 candidate inputs to the research preparer and identified
 the geometry/energy proposal correction from saved data. The atom-aware continuous
 proposal is now implemented and deterministically checked as described below;
-its integration accuracy has not yet been measured.
+its first independent known-numerator precision check now meets its declared
+target. Multi-candidate quantitative source inference remains unvalidated.
 The saved ordinal124 importance-weight analysis belongs to the quantitative
 source-inference accuracy track; it is not a prerequisite for M1/M2.
 
@@ -77,7 +78,7 @@ frontend regression and frozen student package8. The WSL recycle suite passed11
 with3 platform skips; Windows hard-link/junction fixtures were permission-limited.
 Windows/Mac command construction is covered; no fresh macOS execution is claimed.
 
-PR9–42 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
+PR9–43 are merged. M1's source is6074170dedb00839dc6ee3987f612cfbe2b24dd1;
 its actual public ZIP and calibration verification receipts are in the same
 student-interface evidence directory. The planning update's publication remains
 in `.local/gegi-reconstruction-v1/development-plan-dec03/delivery.json`.
@@ -150,12 +151,26 @@ Relevant checks passed:37 proposal/candidate integration,7 conditional-atom,
 The Windows native-collection import/density/sample path remains SciPy-free.
 No student package member or Pages file changed; their M2 acceptance is reused.
 
-The next bounded action is one predeclared independent numerical check of this
-new proposal at the same S1 point, with a stated precision target and distinct
-seeds. Reuse sealed S0/S1/PR41 results and selection/noise; do not pool different
-proposals or repeat old stages. This mathematical delivery is not improved source
-accuracy. No sample-size ladder, further factor reports, extra KN noise or new
-source points are justified by the previous accuracy failure alone.
+The new independent check is complete in `comparison-atom-check.json` (SHA
+3110b9a903fcc22aee6665186729f4c0b7095afab8d93891ee896ee3417f1054).
+The original2x64 declaration used seeds2026125300..5303 and2026125400..5403,
+disjoint from340 previous declared streams. All128 histories remain:96 complete
+native/ADC responses,32 physical zeros,0 new unknowns. Native stages took50.12s
+and47.69s; Windows full-context preparation passed both exact crop-byte checks,
+and WSL scores took9.53s and9.54s. No old stage, field solve, transport or noise
+was run. All118 comparison inputs kept their hashes, sizes and modification times.
+
+Pooled logN=-3838.224294828852; estimated relative MCSE14.39% meets the declared
+25% numerator target (previous proposal61.91%). A/B differ by0.468 estimated
+standard errors, below the declared2; ESS17.509 and largest share9.675% are
+concentration diagnostics. Only these identical new-q streams are pooled.
+Old S1 selection still has43.14% relative MCSE and unknown12/53: combined
+log(N/Z)=-3830.978263113679, first-order log MCSE0.454757; its finite-MC unknown
+envelope[-3831.097047921139,-3830.978263113679] is not a confidence interval.
+S1-S0=-3.754031 with first-order MCSE0.654723. This single fixed-point numerator
+check does not validate source distance, selection precision or experimental
+coverage. No further same-event count ladder or factor diagnosis is needed now;
+the next deliverable is additional actual compatible corrected candidates.
 
 The M1-to-M3 research input gap is implemented: experiment.measured_fit explicitly
 binds native COMPLETE.json and a case ID; positive original IDs are no longer
@@ -170,13 +185,33 @@ actual unexecuted M1 preparation metadata passed read-only identity acceptance;
 (IDs137/19), not a fresh physical candidate acceptance. No samples, native calls,
 scores, transport or noise were generated in this activation.
 
-The inventory confirms only corrected4 is a retained actual corrected candidate.
-Original1/2/3 have no saved candidate ADC; obs16 and the28 frozen eight-position
-controls have null original IDs. Old five-second candidates use another response
-identity. Several compatible corrected candidates and independent direction/radius
-profiles remain M3 acceptance work. A future required data extension should use
-the existing corrected normal-run path, declared fresh seed and preserved census;
-the initial100-parent configuration does not guarantee a second compatible candidate.
+The additional predeclared normal acquisition is complete at
+`.local/gegi-candidate-runs/corrected-m3-100-dec03`:100 parents, seed2026125500,
+same source positions/activities, empty initial daughter inventory, quiet readout,
+corrected cached response and50-parent blocks. It retained100=95 zero+5 nonzero;
+5 groups=1 native complete+4 delayed beyond acquisition. Its only rise, original1,
+has measured741.4081keV and stripsX10/Y28. The unchanged single-strip-pair rejection
+left0 saved candidates and0 ADC blobs; no waveform or usable new M1 case is invented.
+Native/ADC identities, source/record bindings and both blocks' checkpoint/RNG
+continuity passed. The first50-parent prefix paused before native loading when
+only1.081GB was available versus the3.108GB startup estimate. At5.048GB it resumed
+the same checkpoint and finished without repeating that prefix. The pause and a
+CLI invocation rejected for missing--resume are preserved. Total active75.69s,
+native RSS peak3,444,060,160B; no new field solve. This outcome is retained without
+changing this completed acquisition's count, seed, source or event selection.
+
+Only the original corrected4 remains a retained actual corrected candidate.
+Original1/2/3 of that earlier run have no saved candidate ADC; obs16 and the28
+frozen eight-position controls have null original IDs. Old five-second candidates
+use another response identity. Several compatible actual candidates and independent
+direction/radius profiles remain M3 acceptance work. Next declare one fixed-budget
+data extension using the normal corrected acquisition, preserving every outcome;
+do not repeat100-parent seeds until a favorable event appears or extend a completed
+run silently. The two100-parent checks yielded only one retained candidate in total,
+so the next budget must address that data gap rather than promise a yield. Direct
+calibration still covers only cells15/29 and15/30; extend only measured retained
+topologies when needed, not the full216-cell catalog. No further same-event numerical
+refinement is a prerequisite for that multi-candidate delivery.
 
 The existing `gegi` development reminder is moved to the new chat at a twenty-minute
 cadence; do not create a second active supervisor timer. Completed changes are
