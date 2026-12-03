@@ -3,21 +3,60 @@
 ## Active work and ownership
 
 Continue `tools/NEXT_DEVELOPMENT_PLAN.md` from synchronized main. PR #9 through
-#35 are merged into base main `9f948df`. The source-distance preparation
-milestone is recorded in `source-distance-dec02/delivery.json` after publication.
-Supervisor `gegi-source-distance-dec02-root` used GPT-6.1 Sol Ultra
+#36 are merged into base main `2db0774`. The actual source-distance comparison
+is recorded in `source-distance-dec02/run-delivery.json` after publication;
+its earlier preparation delivery and all original evidence remain unchanged.
+Supervisor `gegi-source-distance-run-dec02-root` used GPT-6.1 Sol Ultra
 implementation and numerical agents. Inspect `.local/autonomy/state.json`,
 ownership, processes and Git before resuming. The `gegi` heartbeat remains ACTIVE
 every20 minutes. Verified milestones commit/push/merge automatically, including
 exact-head administrator merge when required; keep protection unchanged. No reset
 or new environment was used. Student runtime and Pages are unchanged.
 
-`tools/gegi_source_distance.py` now declares the new source from the sealed
-measured fit and reuses the existing guided and KN preparation paths. Six targeted
-tests pass in11.675 s. The first test run's two fixture-assumption failures are
-preserved; corrected fixtures pass without a producer change. The original58
-bound sources remain unchanged. Declaration and preparation are delivered;
-the full S1 native-response/noise comparison has not run.
+The declared S1 guided128 and KN128 plans have now completed native responses,
+full-context scoring and KN selection. All60 source bindings remain frozen;
+the six preparation tests from PR36 are reused without rerunning unchanged code.
+Guided128 retains96 qualified responses and32 physical zeros. KN128 retains97
+qualified responses,29 physical zeros and two global step-limit unknowns, ordinals
+12 and53. Native times are54.6134473/57.5613931 s, with measured native RSS peaks
+3,447,488,512/3,453,190,144 bytes. Cached fields are reused; no transport, field
+solve, physical resampling or extended-native control was performed.
+
+KN selection uses the sealed experiment's `future_selection`: M16 and
+seed2026124300+original ordinal. The copied `full_context_selection` settings
+belong to the old experiment and are inactive. All1552 actual trials remain:
+360 anchor-selected and1192 nonselected. Ordinal12 has three unfinished carriers;
+its required right knot is971 ns, but the multiple-carrier support is not
+authenticated. Ordinal53 needs1004.0287412228856 ns/right1005, beyond its saved
+1000 ns grid and authentic997 ns support. Both remain unknown, without new noise draws.
+
+At S1, logN=-3837.408032530228 with relative MC standard error97.4807%; known
+logZ=-7.246031715173534 with relative MC standard error43.1385%. Using the known
+contributions, log(N/Z)=-3830.1620008150544 and first-order log MCSE=1.0659928032103747.
+The two unknown selection terms give the finite-MC log envelope
+[-3830.280785622515,-3830.1620008150544]. This envelope is not a global bound or
+confidence interval. Raw probabilities underflow; retained logarithms are
+authoritative. The source comparison and independent numerical checks are bound
+in `source-distance-dec02/run-COMPLETE.json`; S0's saved704/160 result is reused.
+
+Independent row/component arithmetic reproduces the estimates. S1 minus S0 is
+-2.9377683155407794 in log conditional score, with first-order MCSE
+1.16541802949353. The common contract differs only in the three source coordinates;
+all332 declared S0/S1 streams are distinct. S1 numerator concentration ESS is
+1.05122515: ordinal124, line1 escape, proposal component1 supplies97.5209358%
+of the estimate; the top two supply98.9588896%. Numerator variation accounts for
+83.6235% of the first-order log variance. The unknown-response envelope width
+0.11878480746 is about11.14% of S1's log MCSE. This concentrated finite sample
+does not establish source-range identification or calibrated significance.
+`comparison.json` SHA-256
+56103affd8420762948cb055113865f3ce0cdd2b36126b8d308e9e4983c1946c
+retains the independent arithmetic, concentration, contract and seed checks.
+Actual read-only acceptance verifies both128-row censuses, native/mean identities,
+target/q factors and all1552 saved ADC/group/readout/card outcomes in47.402 s.
+All260 checked files retain their bytes and modification times. No native,
+noise or likelihood calculation is repeated. `run-acceptance.json` SHA-256
+b78a3201768a1c357ea0c5fe13bcf92f4ddfdbe50ab3cacbebb37e26344bfd7e
+records these checks separately from the preparation software's six unit tests.
 
 The reference is saved fit slot1, not an assumed physical first scatter. Both
 photon orders remain. The deterministic actual-geometry check accepts S0/S1 in
@@ -31,7 +70,7 @@ trigger and[0,L12/c] deposit offsets, without inventing an emission-time observa
 Evidence is `source-distance-dec02/source-check.json` SHA-256
 ea95df3cadd301fbe780073d6b0c16533221685524ead230b9971d9d4940ee67.
 
-`tools/gegi_conditional_normalization.py` now reads saved full-context numerators
+The preceding `tools/gegi_conditional_normalization.py` milestone reads saved full-context numerators
 and original/finite selection aggregates. It verifies the same physical target,
 source, all34-channel34x81 observation, all29-pre-code state measure, native response
 and fixed original anchor18598. The observed codes actually pass that selector.
@@ -62,10 +101,10 @@ KN160 selection log estimate remains-6.726351996611814, mass0.001198898576473565
 relative MC standard error37.3627%, ESS6.78881385, largest28.12173489%,
 top-two46.78330466% and top-ten90.78851674%. Its independent128 batch supplies
 93.05765856%. All2048 actual saved noise trials remain:334 anchor-selected,
-1714 nonselected, with1485 nonanchor DSP unknowns retained. No new native response,
-noise draw, likelihood integral or physics input is generated this milestone.
+1714 nonselected, with1485 nonanchor DSP unknowns retained. That normalization
+milestone generated no new native response, noise draw, likelihood integral or physics input.
 
-At the current measured-only source, log(N/Z)=-3827.224232499513. Independent-lane
+At reference source S0, log(N/Z)=-3827.224232499513. Independent-lane
 first-order delta propagation gives log-ratio MC standard error0.4710186057606971,
 also the first-order relative error of the ratio. Independent reconstruction
 agrees within5.75e-14. The ordinary numeric probability underflows to0; the finite
@@ -76,7 +115,7 @@ confidence statement, convergence result or independent source-position test.
 
 Actual reuse is verified with native construction, noise draw, likelihood scoring
 and all write paths disabled: the diagnostic reproduces exactly, while109 input,
-source and result files retain their bytes and modification times. Current evidence
+source and result files retain their bytes and modification times. S0 baseline evidence
 is `.local/gegi-reconstruction-v1/normalization-dec02/`:
 `diagnostic.json` SHA-256 b857d9723d81d840fb55b3913b22724d19d314f975ce1b3fc7339ddcc7261ff7,
 `independent-statistics.json` SHA-256 7b4d9a3d94244452a2e8c6b3eb3dc376652171b750da4cf2497dc61eb9268b3a,
@@ -85,22 +124,22 @@ and `COMPLETE.json` SHA-256 650d426e5efda89b9c6f319aa994ff26d9947ccf112e3bb01c95
 The common-target digest is2943e3acc6cfaa29bc69207370e4fdbbef5009f89dcca8cc0b1bda9638fcda0f.
 All original result files and previous failure evidence remain unchanged.
 
-Next complete one same-event source-distance comparison from measured inputs.
-Use the reference fitted vertex r1=[33.29220840815355,19.148707197048395,
-3.7985600927126626] mm and current source S0=[59.43806966287984,
-14.29710980684942,-23.60502468373513] mm. The planned control
+The completed same-event source-distance control uses reference fitted vertex
+r1=[33.29220840815355,19.148707197048395,
+3.7985600927126626] mm and reference source S0=[59.43806966287984,
+14.29710980684942,-23.60502468373513] mm. The control
 S1=r1+2*(S0-r1)=[85.58393091760612,9.445512416650445,-51.008609460182925] mm
 preserves the incident ray at r1 while changing source-to-r1 distance from
 38.18508238288801 to76.37016476577601 mm. These are canonical native coordinates.
-The declaration and source-domain checks are implemented; full comparison remains
-pending. Use independent guided128/KN128 plans with the declared seeds under
-`source-distance-dec02/`, cached fields and current-source704/160 results. Collect native responses
-serially, then score the guided numerator and run KN selection with M16 and the
-declared ordinal noise seeds. Keep original zeros/unknowns and only use authenticated
-finite support without automatic native extension. Compare separate source targets
-with MC errors and concentration; never reuse old source-dependent weights or pool
-across sources. A source-distance contrast does not establish single-event range
-identifiability. No90.09-second/20-million-parent production.
+Next decompose saved dominant ordinal124's physical target, proposal density and
+conditional ADC likelihood against saved ordinals120/123 and other positive
+histories in the same line1 escape component.
+Use that measured cause to choose one separately declared small guided-proposal
+check. Reuse all existing responses, noise and S0/S1 results; do not automatically
+add samples or KN noise to address the smaller unknown-response envelope. The
+original12/53 failures remain available for a justified separate support repair.
+Do not pool across sources or infer range identification from this control.
+No90.09-second/20-million-parent production.
 
 The preceding KN128 repeat and finite-numerator tool are merged in PR34. Its
 100 global-complete responses,27 physical zeros and one step-limit ordinal18 all
