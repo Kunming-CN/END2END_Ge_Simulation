@@ -1377,6 +1377,110 @@
       "sources": [
         "Authoritative dissertation model_manifest.json"
       ]
+    },
+    {
+      "assumptions": [
+        "Nominal full-perimeter wing/groove interpretation of the owner dimensions: base/groove floor z=2.0 mm, wing top z=2.5 mm, center top z=8.1 mm.",
+        "Liquid-nitrogen operation is represented at nominal 77 K; strips and guard ring at 0 V, bottom Li contact at +1300 V.",
+        "Uniform p-type net acceptor density inferred from reported 1100 V depletion voltage with the 1D planar formula across 8.1 mm, native HPGe relative permittivity 16; not an independently measured profile.",
+        "Native SSD PtypePNjunction Li profile uses the supplied 280 C, 30 min process at full bottom contact 5; Li/dead-layer thickness is not measured or assigned.",
+        "No charge trapping/lifetime loss model is assigned; native no-charge-trapping behavior is a nominal assumption, not measured charge-collection efficiency.",
+        "a-Ge top and side passivation is recorded but finite coating thickness, fixed surface charge and surface trapping are not modeled.",
+        "Bulk drift uses the exact native SSD 0.11.8 default ADL2016/Bruyneel2016 parameters with Omar1987 reference 77 K; semiconductor 77 K is passed to its constructor, so reference-to-runtime scaling is unity.",
+        "Nominal crystal axes use the native default phi110=-45 degrees, equivalent to global x/y/z aligned with crystal <100>/<010>/<001>; crystal orientation is not measured.",
+        "Native PtypePNjunction Li electrostatics are retained. Applying the bulk ADL drift model in the Li neutral/transition region is an approximation; Li mobility, trapping, diffusion-driven collection and charge-collection efficiency are not calibrated or established."
+      ],
+      "bounds_mm": [
+        -9.65,
+        9.65,
+        -10.7,
+        10.7,
+        0.0,
+        8.1
+      ],
+      "contacts": [
+        {
+          "bounds_mm": [
+            -3.0,
+            -2.0,
+            -4.5,
+            4.5,
+            8.1,
+            8.1
+          ],
+          "id": 1,
+          "name": "Strip_L",
+          "potential_V": 0.0
+        },
+        {
+          "bounds_mm": [
+            -0.5,
+            0.5,
+            -4.5,
+            4.5,
+            8.1,
+            8.1
+          ],
+          "id": 2,
+          "name": "Strip_C",
+          "potential_V": 0.0
+        },
+        {
+          "bounds_mm": [
+            2.0,
+            3.0,
+            -4.5,
+            4.5,
+            8.1,
+            8.1
+          ],
+          "id": 3,
+          "name": "Strip_R",
+          "potential_V": 0.0
+        },
+        {
+          "bounds_mm": [
+            -6.15,
+            6.15,
+            -7.199999999999999,
+            7.199999999999999,
+            8.1,
+            8.1
+          ],
+          "id": 4,
+          "name": "GR",
+          "potential_V": 0.0
+        },
+        {
+          "bounds_mm": [
+            -9.65,
+            9.65,
+            -10.7,
+            10.7,
+            0.0,
+            0.0
+          ],
+          "id": 5,
+          "name": "Li_bottom",
+          "potential_V": 1300.0
+        }
+      ],
+      "coordinate_system": "cartesian",
+      "dependencies": [],
+      "display_spacing_mm": 0.25,
+      "group": "owner_defined",
+      "id": "PLANAR3",
+      "model": "PLANAR3.yaml",
+      "model_sha256": "34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0",
+      "readout_contact_id": 2,
+      "source": "simulation/planar_three_strip_geometry.json",
+      "sources": [
+        "Owner-supplied dimensions and fabrication description, 2026-12-04",
+        "SolidStateDetectors.jl@0.11.8/examples/example_config_files/ADLChargeDriftModel/drift_velocity_config_2016.yaml",
+        "https://doi.org/10.1140/epja/i2016-16070-9",
+        "https://doi.org/10.1016/0038-1101(87)90063-3"
+      ],
+      "status": "owner-defined nominal planar scenario; physical validation unresolved"
     }
   ],
   "dependencies": [

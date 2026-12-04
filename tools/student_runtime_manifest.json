@@ -186,7 +186,7 @@
       "transport/gegi_photon_steps.py", "transport/gegi_photon_step_observer.cc"
     ],
     "canonical_models_and_includes": [
-      "models/catalog.json", "models/AK01.yaml", "models/AK02.yaml", "models/SAP22.yaml",
+      "models/catalog.json", "models/PLANAR3.yaml", "models/AK01.yaml", "models/AK02.yaml", "models/SAP22.yaml",
       "models/SAP16.yaml", "models/SAP17.yaml", "models/SAP18_ring08_scenario.yaml",
       "models/KL01_3D.yaml", "models/GeGI_3D.yaml", "models/GeRC02.yaml",
       "models/KMRC01_candidate.yaml", "models/BEGe_reference.yaml",
