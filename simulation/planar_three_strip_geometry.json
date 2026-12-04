@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "model_id": "PLANAR3",
+  "source": "Owner-supplied dimensions and fabrication description, 2026-12-04",
+  "units": "mm",
+  "coordinate_convention": "x across strips; y along strips; z upward from the crystal bottom, with top face at z=8.1 mm",
+  "top_width_x_mm": 14.3,
+  "top_length_y_mm": 16.4,
+  "height_mm": 8.1,
+  "outer_unmetalized_margin_mm": 1.0,
+  "guard_ring_width_mm": 1.0,
+  "guard_to_outer_strip_gap_mm": 2.15,
+  "strip_count": 3,
+  "strip_width_mm": 1.0,
+  "strip_gap_mm": 1.5,
+  "strip_length_mm": 9.0,
+  "bottom": {
+    "layout": "full_perimeter_wing_and_groove",
+    "wing_width_mm": 2.0,
+    "wing_height_mm": 2.5,
+    "groove_width_mm": 0.5,
+    "groove_floor_height_mm": 2.0,
+    "interpretation": "Bottom at z=0; full base to groove-floor z=2.0; 2 mm perimeter wings top at z=2.5; 0.5 mm ring gap between central tower and wings; center top at z=8.1. The height description is interpreted as a 0.5 mm cut below the wing top.",
+    "lithium_coverage": "Full external bottom face at z=0 only"
+  },
+  "fabrication": {
+    "bottom_contact": "Li diffused",
+    "lithium_process_temperature_C": 280.0,
+    "lithium_process_duration_min": 30.0,
+    "lithium_thickness_mm": null,
+    "top_and_side_passivation": "a-Ge",
+    "surface_charge_C_m2": null
+  },
+  "contact_ids": {
+    "left_strip": 1,
+    "center_strip": 2,
+    "right_strip": 3,
+    "guard_ring": 4,
+    "bottom": 5
+  },
+  "physical_inputs": {
+    "temperature_K": 77.0,
+    "net_impurity_cm3": -2.9649062263300537e10,
+    "contact_potentials_V": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 1300.0
+    },
+    "charge_drift_model": {
+      "drift": {
+        "velocity": {
+          "model": "Bruyneel2016",
+          "parameters": {
+            "e100": {
+              "E0": "507.7V/cm",
+              "beta": 0.804,
+              "mu0": "37165cm^2/(V*s)",
+              "mun": "-145cm^2/(V*s)"
+            },
+            "escattering": {
+              "Eref": "1200V/cm",
+              "b": 0.0296,
+              "eta0": 0.496
+            },
+            "h100": {
+              "E0": "181.9V/cm",
+              "beta": 0.735,
+              "mu0": "62934cm^2/(V*s)"
+            },
+            "h111": {
+              "E0": "143.9V/cm",
+              "beta": 0.749,
+              "mu0": "62383cm^2/(V*s)"
+            }
+          }
+        }
+      },
+      "material": "HPGe",
+      "model": "ADL2016ChargeDriftModel",
+      "phi110": "-45°",
+      "temperature_dependence": {
+        "model": "Omar1987",
+        "parameters": {
+          "e": {
+            "p": 1.68,
+            "theta": "200K"
+          },
+          "h": {
+            "p": 2.4,
+            "theta": "200K"
+          }
+        },
+        "reference_temperature": "77K"
+      }
+    }
+  },
+  "reported_depletion_voltage_V": 1100.0,
+  "bulk_impurity_inference": "Uniform p-type net acceptor magnitude N=2*epsilon_0*epsilon_r*Vdepletion/(q*d^2), d=8.1 mm, using native SSD HPGe epsilon_r=16; one-dimensional planar approximation, not a measured impurity profile or a numerical depletion-voltage fit.",
+  "model_assumptions": [
+    "Nominal full-perimeter wing/groove interpretation of the owner dimensions: base/groove floor z=2.0 mm, wing top z=2.5 mm, center top z=8.1 mm.",
+    "Liquid-nitrogen operation is represented at nominal 77 K; strips and guard ring at 0 V, bottom Li contact at +1300 V.",
+    "Uniform p-type net acceptor density inferred from reported 1100 V depletion voltage with the 1D planar formula across 8.1 mm, native HPGe relative permittivity 16; not an independently measured profile.",
+    "Native SSD PtypePNjunction Li profile uses the supplied 280 C, 30 min process at full bottom contact 5; Li/dead-layer thickness is not measured or assigned.",
+    "No charge trapping/lifetime loss model is assigned; native no-charge-trapping behavior is a nominal assumption, not measured charge-collection efficiency.",
+    "a-Ge top and side passivation is recorded but finite coating thickness, fixed surface charge and surface trapping are not modeled.",
+    "Bulk drift uses the exact native SSD 0.11.8 default ADL2016/Bruyneel2016 parameters with Omar1987 reference 77 K; semiconductor 77 K is passed to its constructor, so reference-to-runtime scaling is unity.",
+    "Nominal crystal axes use the native default phi110=-45 degrees, equivalent to global x/y/z aligned with crystal <100>/<010>/<001>; crystal orientation is not measured.",
+    "Native PtypePNjunction Li electrostatics are retained. Applying the bulk ADL drift model in the Li neutral/transition region is an approximation; Li mobility, trapping, diffusion-driven collection and charge-collection efficiency are not calibrated or established."
+  ],
+  "drift_model_provenance": {
+    "bulk_model_reference": "https://doi.org/10.1140/epja/i2016-16070-9",
+    "crystal_axes": "phi110=-45deg; nominal global x/y/z parallel crystal <100>/<010>/<001>; orientation is not measured",
+    "reference_temperature_K": 77.0,
+    "runtime_temperature_K": 77.0,
+    "source_ref": "SolidStateDetectors.jl@0.11.8/examples/example_config_files/ADLChargeDriftModel/drift_velocity_config_2016.yaml",
+    "source_sha256": "c7d02be03b32ade697586bbd62bf9718bd3504b309f15991755f402530c63a82",
+    "temperature_model_reference": "https://doi.org/10.1016/0038-1101(87)90063-3"
+  }
+}

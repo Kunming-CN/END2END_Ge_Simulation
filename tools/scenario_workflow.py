@@ -200,7 +200,7 @@ def source_pins(detector, root=ROOT, *, portable=False):
         from importlib import import_module
         sys.path.insert(0,str(ROOT/'transport')) if str(ROOT/'transport') not in sys.path else None
         adapter=import_module('scenario_source_portable')
-        adapter.recheck_map(adapter.source_inventory(),root)
+        adapter.canonical_sources(root)
         names.discard(EXPORTER)
         names.update((PORTABLE_ADAPTER,PORTABLE_BUILD+'/exporter-build.json',PORTABLE_BUILD+'/cryostat_export',PORTABLE_BUILD+'/build-attempt.json'))
         receipt_path=safe_path(root,PORTABLE_BUILD+'/exporter-build.json')

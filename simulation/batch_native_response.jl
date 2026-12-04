@@ -6,7 +6,7 @@ using ..CatalogResponse, ..BatchDecayStream, ..BatchNativeContract, JSON, Unitfu
 const CR=CatalogResponse;const W=CR.W;const C=CR.C;const S=BatchDecayStream;const B=BatchNativeContract
 const NR=W.NR;const R=W.R;const Q=W.Q;const E=W.E;const P=W.P;const N=W.N;const D=S.D
 const SOURCES=Tuple(unique([CR.SOURCES...,"batch_native_contract.jl","batch_decay_stream.jl","batch_native_response.jl"]))
-const ADDED_MODELS=("AK01","SAP16","SAP17","Bipolar_reference_3D","KL01_3D")
+const ADDED_MODELS=("AK01","SAP16","SAP17","Bipolar_reference_3D","KL01_3D","PLANAR3")
 const COMMON=Set(("kind","parent_configuration_sha256","selection","operating_model","numerics","source_sha256","shared_prepared_ref","shared_prepared_sha256","profile_ref","profile_sha256"))
 const RESPONSE=Set(("batch","stream_ref","stream_sha256","native_preparation_ref","native_preparation_sha256"))
 hash(x)=x isa String && occursin(r"^[0-9a-f]{64}$",x)

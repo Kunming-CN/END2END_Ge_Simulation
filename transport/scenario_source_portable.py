@@ -171,11 +171,22 @@ def source_inventory():
             "tools/nonzero_events.py": NONZERO_STORAGE_SHA256}
 
 
-def canonical_sources():
+def build_source_inventory():
+    # The catalog is extensible run metadata, not an input to the C++ exporter.
+    # Keep source_inventory() intact for receipts from the original builds.
     sources = source_inventory()
+    sources.pop("models/catalog.json")
     if platform.system() == "Darwin":
         sources.update(MACOS_PINS)
-    recheck_map(sources)
+    return sources
+
+
+def canonical_sources(root=ROOT):
+    sources = build_source_inventory()
+    recheck_map(sources, root)
+    # Every selected model and include is separately hash-bound by its model
+    # contract; each execution records the exact catalog bytes it consumed.
+    sources["models/catalog.json"] = digest(safe_path(root, "models/catalog.json", True))
     return sources
 
 
@@ -563,7 +574,8 @@ def check_build_environment(runtime):
 def build_exporter(windows_root):
     """Only the actual fixed successful build action emits exporter-build.json."""
     producer = digest(adapter_path())
-    sources = canonical_sources()
+    canonical_sources()
+    sources = build_source_inventory()
     identity = project_identity(windows_root)
     runtime = runtime_snapshot()
     check_build_environment(runtime)
@@ -609,7 +621,9 @@ def build_exporter(windows_root):
 
 
 def validate_build_binding(value, producer):
-    if value.get("project_identity", {}).get("macos_root") is not None:
+    if value.get("producer_sha256") == producer and "models/catalog.json" not in value.get("source_sha256", {}):
+        exact(value["source_sha256"], build_source_inventory(), "compiled exporter source inputs changed")
+    elif value.get("project_identity", {}).get("macos_root") is not None:
         exact(value["source_sha256"], {**source_inventory(), **MACOS_PINS}, "macOS canonical build sources changed")
         require(value["producer_sha256"] in (producer, PRE_GEOMETRY_METADATA_BUILD_PRODUCER), "macOS build producer changed")
     elif value.get("producer_sha256") == HISTORICAL_BUILD_PRODUCER:
@@ -666,7 +680,7 @@ def read_build_receipt(windows_root):
 def file_readiness(root=ROOT):
     """Control file check only; the transport Check independently proves runtime/build."""
     root = Path(root).resolve()
-    recheck_map(source_inventory(), root)
+    canonical_sources(root)
     value = load(safe_path(root, BUILD_RECEIPT_REF, True))
     require(set(value) == BUILD_KEYS and value["kind"] == "portable_source_exporter_build_v1" and
             value["schema_version"] == 1 and value["status"] == "complete" and value["adapter_version"] == VERSION, "incomplete portable build receipt")

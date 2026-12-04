@@ -1,5 +1,52 @@
 # GeSignal current handoff
 
+## Active owner request — PLANAR3, 2026-12-04
+
+The owner explicitly authorized a new three-strip planar detector, SSD figures
+and animations, and separate Am-241 / Cs-137 campaigns of 1,000,000 initial
+parent decays each in the existing LBNL cryostat (one source per run). This is
+specific campaign authorization; do not restart GeGI or other production.
+GPT-6.1 Sol Ultra implements the model, study outputs and batch integration.
+Results and the five supplied photos remain private pending the owner's exhibit
+selection; do not publish this research through Pages automatically.
+
+Top dimensions are14.3×16.4mm, crystal height8.1mm, three1×9mm strips with1.5mm
+gaps,1mm guard and1mm external margin. Owner confirms a full perimeter wing;
+wing height2.5mm and groove height2mm mean respective surfaces at z=2.5/2mm,
+not a2mm-deep cut. The implementation treats the0.5mm groove and2mm wing as
+successive widths outside the top mesa. Bottom Li receives+1300V; top electrodes
+are0V, p-type at nominal77K. Estimate uniform bulk acceptors from measured1100V
+full depletion using the planar8.1mm approximation; do not claim that this
+establishes the machined detector's exact impurity profile or depletion behavior.
+Li fabrication is280°C/30min, passed to the native SSD Li diffusion model.
+
+Current local authority: `.local/planar-three-strip-v1/study.json`; private
+references: `inputs/images.json` beneath that root. PLANAR3 is registered with
+model SHA34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0.
+Uniform net acceptors are2.9649062263300537e10cm^-3. Existing GeGI results are
+untouched. Student runtime manifest includes the model, not research outputs.
+
+An actual first SSD study exposed unsuitable bulk use of the native inactive-
+layer linear mobility: at1787.33V/cm it produced carrier speeds~1.6e6m/s.
+`drift-model-diagnosis.json`, `ssd/`, the initial model snapshot in `inputs/`,
+and `.local/runs/planar3-am241-1m/` retain that evidence. The old parent stopped
+after its first10,000 transport/ledger events, before any native campaign group.
+The existing stage contract binds transport to the complete original model;
+no new reuse/import protocol or fabricated execution receipt was added. This
+diagnostic prefix is excluded from the corrected million-event denominator.
+
+The corrected model uses exact native SSD0.11.8 default ADL2016/Bruyneel2016
+bulk drift, Omar1987 reference77K, nominal phi110=-45deg. Li impurity is unchanged;
+Li-region mobility/trapping/CCE and a-Ge surface effects remain unvalidated.
+Corrected five-electrode fields, eight isolated59.54keV deposits, signed signals
+and endpoints completed in `.local/planar-three-strip-v1/ssd-adl/`; its renderer
+is running. Fields reuse the corrected Am parent preparation. Corrected Am
+campaign `.local/runs/planar3-am241-adl-1m/` is running from its saved preparation;
+Cs `.local/runs/planar3-cs137-adl-1m/` has not started. Check actual run.json,
+process ownership and logs before continuing. Task helper `run_campaign.py`
+under the local study root uses the existing exact-count100×10,000 batch driver.
+Do not restart completed stages or original GeGI calculations.
+
 ## Current objective and ownership
 
 The owner's latest instruction cancels layered validation of small milestones

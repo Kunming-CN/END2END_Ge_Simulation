@@ -1,0 +1,235 @@
+# Owner-defined PLANAR3 nominal model; generated from simulation/planar_three_strip_geometry.json.
+# Native ADL2016 config SHA256: c7d02be03b32ade697586bbd62bf9718bd3504b309f15991755f402530c63a82
+# Nominal full-perimeter wing/groove interpretation of the owner dimensions: base/groove floor z=2.0 mm, wing top z=2.5 mm, center top z=8.1 mm.
+# Liquid-nitrogen operation is represented at nominal 77 K; strips and guard ring at 0 V, bottom Li contact at +1300 V.
+# Uniform p-type net acceptor density inferred from reported 1100 V depletion voltage with the 1D planar formula across 8.1 mm, native HPGe relative permittivity 16; not an independently measured profile.
+# Native SSD PtypePNjunction Li profile uses the supplied 280 C, 30 min process at full bottom contact 5; Li/dead-layer thickness is not measured or assigned.
+# No charge trapping/lifetime loss model is assigned; native no-charge-trapping behavior is a nominal assumption, not measured charge-collection efficiency.
+# a-Ge top and side passivation is recorded but finite coating thickness, fixed surface charge and surface trapping are not modeled.
+# Bulk drift uses the exact native SSD 0.11.8 default ADL2016/Bruyneel2016 parameters with Omar1987 reference 77 K; semiconductor 77 K is passed to its constructor, so reference-to-runtime scaling is unity.
+# Nominal crystal axes use the native default phi110=-45 degrees, equivalent to global x/y/z aligned with crystal <100>/<010>/<001>; crystal orientation is not measured.
+# Native PtypePNjunction Li electrostatics are retained. Applying the bulk ADL drift model in the Li neutral/transition region is an approximation; Li mobility, trapping, diffusion-driven collection and charge-collection efficiency are not calibrated or established.
+name: "PLANAR3"
+detectors:
+  - semiconductor:
+      temperature: 77.0
+      material: "HPGe"
+      impurity_density:
+        doped_contact_id: 5
+        name: "PtypePNjunction"
+        lithium_annealing_temperature: "553.15K"
+        bulk_impurity_density:
+          name: "constant"
+          value: "-2.9649062263300537e10cm^-3"
+        lithium_annealing_time: "30.0minute"
+      charge_drift_model:
+        phi110: "-45°"
+        model: "ADL2016ChargeDriftModel"
+        drift:
+          velocity:
+            model: "Bruyneel2016"
+            parameters:
+              h100:
+                mu0: "62934cm^2/(V*s)"
+                E0: "181.9V/cm"
+                beta: 0.735
+              h111:
+                mu0: "62383cm^2/(V*s)"
+                E0: "143.9V/cm"
+                beta: 0.749
+              e100:
+                mu0: "37165cm^2/(V*s)"
+                E0: "507.7V/cm"
+                mun: "-145cm^2/(V*s)"
+                beta: 0.804
+              escattering:
+                Eref: "1200V/cm"
+                eta0: 0.496
+                b: 0.0296
+        temperature_dependence:
+          model: "Omar1987"
+          parameters:
+            e:
+              p: 1.68
+              theta: "200K"
+            h:
+              p: 2.4
+              theta: "200K"
+          reference_temperature: "77K"
+        material: "HPGe"
+      geometry:
+        union:
+          - box:
+              widths:
+                - 19.3
+                - 21.4
+                - 2.0
+              origin:
+                - 0.0
+                - 0.0
+                - 1.0
+          - box:
+              widths:
+                - 14.3
+                - 16.4
+                - 6.1
+              origin:
+                - 0.0
+                - 0.0
+                - 5.05
+          - box:
+              widths:
+                - 2.0
+                - 21.4
+                - 0.5
+              origin:
+                - -8.65
+                - 0.0
+                - 2.25
+          - box:
+              widths:
+                - 2.0
+                - 21.4
+                - 0.5
+              origin:
+                - 8.65
+                - 0.0
+                - 2.25
+          - box:
+              widths:
+                - 15.3
+                - 2.0
+                - 0.5
+              origin:
+                - 0.0
+                - -9.7
+                - 2.25
+          - box:
+              widths:
+                - 15.3
+                - 2.0
+                - 0.5
+              origin:
+                - 0.0
+                - 9.7
+                - 2.25
+    contacts:
+      - name: "Strip_L"
+        id: 1
+        geometry:
+          box:
+            widths:
+              - 1.0
+              - 9.0
+              - 0.0
+            origin:
+              - -2.5
+              - 0.0
+              - 8.1
+        material: "HPGe"
+        potential: 0.0
+      - name: "Strip_C"
+        id: 2
+        geometry:
+          box:
+            widths:
+              - 1.0
+              - 9.0
+              - 0.0
+            origin:
+              - 0.0
+              - 0.0
+              - 8.1
+        material: "HPGe"
+        potential: 0.0
+      - name: "Strip_R"
+        id: 3
+        geometry:
+          box:
+            widths:
+              - 1.0
+              - 9.0
+              - 0.0
+            origin:
+              - 2.5
+              - 0.0
+              - 8.1
+        material: "HPGe"
+        potential: 0.0
+      - name: "GR"
+        id: 4
+        geometry:
+          union:
+            - box:
+                widths:
+                  - 1.0
+                  - 14.399999999999999
+                  - 0.0
+                origin:
+                  - -5.65
+                  - 0.0
+                  - 8.1
+            - box:
+                widths:
+                  - 1.0
+                  - 14.399999999999999
+                  - 0.0
+                origin:
+                  - 5.65
+                  - 0.0
+                  - 8.1
+            - box:
+                widths:
+                  - 10.3
+                  - 1.0
+                  - 0.0
+                origin:
+                  - 0.0
+                  - -6.699999999999999
+                  - 8.1
+            - box:
+                widths:
+                  - 10.3
+                  - 1.0
+                  - 0.0
+                origin:
+                  - 0.0
+                  - 6.699999999999999
+                  - 8.1
+        material: "HPGe"
+        potential: 0.0
+      - name: "Li_bottom"
+        id: 5
+        geometry:
+          box:
+            widths:
+              - 19.3
+              - 21.4
+              - 0.0
+            origin:
+              - 0.0
+              - 0.0
+              - 0.0
+        material: "HPGe"
+        potential: 1300.0
+units:
+  temperature: "K"
+  angle: "deg"
+  length: "mm"
+  potential: "V"
+grid:
+  coordinates: "cartesian"
+  axes:
+    y:
+      from: -12.7
+      boundaries: "inf"
+      to: 12.7
+    z:
+      from: -2.0
+      boundaries: "inf"
+      to: 10.1
+    x:
+      from: -11.65
+      boundaries: "inf"
+      to: 11.65
+medium: "vacuum"
