@@ -70,12 +70,18 @@ implemented. Reuse their saved results, including the new background case's
 416 noise draws, zero sampled fixed-anchor selections and retained native
 unknown; its ratio remains unavailable. The finite declared background-history
 mixture is implemented and saved through Control, including pre-code evidence
-and paired original-history covariance. Reuse its completed arithmetic. Next
-retain complete correlated source-parent histories through the existing forward
-input and native response, with positive prior mass for zero-deposit parents.
-Candidate-only archives cannot supply this full parent measure. Failed native
-groups remain unknown; finite empirical libraries do not establish continuous
-source inference or experimentally validated cascade/angular physics.
+and paired original-history covariance. Reuse its completed arithmetic. Complete
+source-parent input, positive-mass zero parents, native response and conditional
+ADC/selection are now implemented. The independent500-parent Co60 library kept
+459zero/41nonzero parents; all41 new native groups completed without a field
+solve. Original26/30/31 each used its own ADC directly, including30 without a
+successful M1 fit. The504 declared new noise draws had zero fixed-anchor
+selections; ratios/MCSE remain unavailable. Do not rerun this completed work or
+extend its counts/seeds/onset to manufacture a pass. Next combine explicitly
+declared complete-parent source components with initial-parent priors before
+pre evidence. Candidate-only archives cannot supply the complete measure.
+Failed native groups stay unknown; finite fixed-onset libraries do not establish
+continuous source inference or experimentally validated cascade/angular physics.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed

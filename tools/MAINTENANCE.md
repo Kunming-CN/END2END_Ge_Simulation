@@ -181,6 +181,126 @@ and missing cases, unknown bounds, pre evidence and paired numerical error.
 This is a finite background library for one event, not a full stochastic
 background rate, cascade model, source posterior or calibrated interval.
 
+`gegi_parent_history_input.py` owns complete source-parent input export. It binds
+an explicitly independent, completed single-isotope GeGI Co-60 raw transport
+root; it never discovers inputs from an observed candidate or chooses parents
+using deposits or a fitted source. Use the existing locked transport Python
+(WSL on Windows, the existing transport environment on macOS), from the project
+root:
+
+```text
+python -B tools/gegi_parent_history_input.py declare --transport .local/my-independent-transport --library-id my-co60-parents --output .local/my-parent-model/declaration.json
+python -B tools/gegi_parent_history_input.py export --declaration .local/my-parent-model/declaration.json --output .local/my-parent-model/library
+python -B tools/gegi_empirical_parent_history.py --library-ref .local/my-parent-model/library/library.json --library-sha256 LIBRARY_SHA256 --output .local/my-parent-model/measure.json
+```
+
+`declare` binds existing `prepared.json`, `run.json`, `truth.lh5`, geometry,
+macro, runtime/data and original receipts. It does not run transport. `export`
+uses the established `transport/gegi_source.py events()` iterator once to write
+every original parent in0..N−1 order, including the actual tracks and emissions
+of zero-Ge-deposit parents. The ordinary sparse event stream is not a complete
+parent library. Output `library.json` binds `parents.jsonl`; each record retains
+the parent clock, original event and every drift partition. Unprovided native
+associations are explicit `native_binding:null`, not zero waveforms. The
+independent physical library and raw outputs stay local and are not bundled
+with the shared Windows/macOS software.
+
+The first actual import used the preserved Co-60 pilot at[40,0,40]mm,
+seed261017304, with all500 initial parents. Export and `load_measure()` both
+completed:459 zero-deposit parents and41 nonzero parents/41 drift groups;
+the positive zero-input aggregate has mass459/500=0.918, while all41 nonzero
+responses remain native-unknown. This was raw-data export and measure loading,
+not new transport or native calculation. The original diagnostic labels
+`Ni60_1173.239` and `Ni60_1332.514` remain unchanged; they are not relabelled as
+the separate exact-line single-photon kernels. The local library receipt is
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/parent-history-model-dec05/library/library.json`.
+
+`gegi_empirical_parent_history.load_measure(root, library_binding)` gives each
+original parent positive mass1/N, with no accepted-subset renormalization.
+`iter_atoms()` may combine only identical zero-input response calls while
+retaining their original parent IDs and mass. Initial daughter inventories are
+not silently counted as new parents; the declared daughter-lifetime policy
+must support the complete source family. Source/model/frame/seed and raw units
+remain bound, and a finite library is a model at that original source position.
+It is not a continuous source law, an activity/arrival model or source accuracy.
+
+The advanced response API is `gegi_parent_history_response.ParentResponseReader`
+and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
+parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
+groups with matching fields, physics, all34 channels and original deposit
+inputs. Every delayed group of a parent is summed on one absolute clock before
+noise/ADC. A missing or incompatible group makes the complete parent response
+unknown. `ParentHistoryContext` provides likelihood and draws under that same
+whole-parent offset, including its contribution on conditioning frames;
+`evaluate_selection` uses the original fixed trigger anchor. True zero-input
+parents retain positive prior and are evaluated, rather than dropped. No worker
+starts merely by importing or reading this interface. Full acquisition rates,
+cross-parent arrivals, experimental cascade accuracy and uncertainty coverage
+remain outside this fixed-source, explicitly placed finite-history model.
+
+`gegi_parent_history_native.py` provides the explicit native-association route
+when a parent library lacks compatible responses. `prepare(output,
+library_binding, reference_full_binding)` writes metadata using the matching
+full-context native identity and existing reuse-only field cache; it starts no
+worker. `collect(output)` explicitly starts the existing single resident native
+worker and commits each original complete drift group with its input hash and
+progress. Original zero-deposit parents cause no native request. Run these
+commands with the existing native-host environment used by the matching saved
+GeGI response:
+
+```text
+python -B tools/gegi_parent_history_native.py prepare --output .local/my-parent-native --library .local/my-parent-model/library/library.json --reference-full FULL_PREPARED_JSON
+python -B tools/gegi_parent_history_native.py collect --output .local/my-parent-native
+python -B tools/gegi_parent_history_native.py export --output .local/my-parent-native --library-output .local/my-parent-model/library-with-native/library.json
+```
+
+The final export writes a new library/record binding with explicit native
+associations; it preserves the original transport library, all parent priors,
+failed groups and original IDs. Never attach old responses merely because their
+event IDs match: the request, fields, channels, original deposit inputs and
+native physics must match. This is a generic complete-group adapter, not a
+two-site injection shortcut. Metadata preparation for the original500-parent
+library retained all41 groups and1072 positive Ge rows; collection is a separate
+explicit native calculation, with no new transport or field solve implied.
+
+`gegi_parent_history_evaluation.py` is the advanced paired consumer of that
+finite measure. Its original full-context `prepared.json` supplies only the
+matching native identity, channels and conditioning definition. The explicit
+original trigger ID selects its own ADC codes, absolute clock and trigger anchor
+from the bound candidate archive; another ID's ADC or source law is never borrowed.
+Old single-photon scores and selection/noise results are not reused.
+The preparation API is `prepare(output, full_context_prepared_binding,
+archive_binding, library_binding, selected_original_trigger_ids=...,
+parent_onset_from_trigger_ns=..., draws_per_atom=..., noise_seed_base=...,
+batch_size=32, original_trigger_id=...)`. It binds one explicit parent onset relative to the trigger and
+retains the full selected original-ID group, including uncovered candidates.
+The command-line stages are:
+
+```text
+python -B tools/gegi_parent_history_evaluation.py prepare .local/my-parent-evaluation --full-context-ref FULL_PREPARED_REF --full-context-sha256 FULL_PREPARED_SHA256 --archive-ref CANDIDATE_ARCHIVE_REF --archive-sha256 CANDIDATE_ARCHIVE_SHA256 --library-ref .local/my-parent-model/library/library.json --library-sha256 LIBRARY_SHA256 --original-trigger-id ORIGINAL_ID_1 --ids ORIGINAL_ID_1 ORIGINAL_ID_2 --parent-onset-from-trigger-ns FIXED_ONSET_NS --draws-per-atom DRAW_COUNT --noise-seed-base NEW_SEED --batch-size 32
+python -B tools/gegi_parent_history_evaluation.py run .local/my-parent-evaluation
+```
+
+`numerator`, `selection` and `combine` may also run separately. Run is an
+explicit new likelihood/noise operation, not part of export or reopening.
+Use a separate output for each actual original trigger ID. Omitting
+`original_trigger_id` retains the reference input's original ID; supplying it
+reads that selected ID's complete archive window, even without an old M1 or
+single-photon fit. Separate `parent_history_diagnostic` artifacts retain the
+full selected group and each ID's coverage/unknown status; they are not
+automatically multiplied into an independent-event likelihood.
+Per-atom checkpoints retain response, quadrature and new draw evidence. Each
+complete parent, including the positive-prior zero aggregate, contributes to
+the same target `sum(pi D I) / sum(pi D S)`. Unknown native groups or pre evidence
+remain unknown mass; no successful-parent renormalization or average of
+conditioned ratios is permitted. The saved result is
+`gegi_finite_parent_history_evaluation_v1_result`. Noise Monte Carlo error is
+separate from deterministic quadrature and finite-library model uncertainty.
+The input export and measure loading above actually ran; response/evaluation
+availability and any new run must be reported separately. These advanced tools
+share Windows/macOS source and existing environments; raw parent libraries,
+native fields and saved science are excluded from the student software package.
+
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,
 giving241 qualified responses and15 physical zeros, with0 new unknowns.

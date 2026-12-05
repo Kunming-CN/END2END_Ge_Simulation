@@ -39,6 +39,65 @@ source distance/uncertainty or cascades. No old science stage was rerun.
 Next retain complete independent forward source-parent histories and their
 native response; zero-deposit parents keep positive prior mass and failed groups
 remain unknown. Do not infer that measure from a candidate-only archive.
+PR80 is merged (sourcea3a60e7bc7c5dfe5fdbdb3df9d9b750c05eb9cac). Shared
+Windows/macOS18-model software-only student-runtime-a3a60e7bc7c5 is published:
+1,982,190bytes, SHA256
+b4938763330bbfb817efe9d9fa147ab57051e46ad31e4967979d0bb00d1fe501.
+Guide build287e7098ead509ef1781cbf7655c475e363ee1035e8b8dc2bc72a02ec6fb9471.
+
+## Complete parent-history model — active, 2026-12-05
+
+The new full-parent input and finite measure are implemented. Actual read-only
+export/load reused the independent Co60 pilot raw transport at[40,0,40]mm,
+seed261017304, all500 original initial parents:459 zero deposits and41 nonzero
+parents/41 drift groups. Zero parents retain original emissions/tracks, and
+the identically zero detector-response aggregate has prior mass459/500=0.918.
+The41 initially unbound native responses were unknown. No transport, native,
+likelihood or noise calculation was launched for that export. Original1021 photon records,
+raw nuclear data, diagnostic labels and ground-daughter policy are retained;
+this is not the exact-line independent-photon model or angular validation.
+
+Evidence is `parent-history-model-dec05/library/`, with complete parents.jsonl
+and library.json SHA256
+f96f546cc0dbc84b6e32630e782ffd27d9ffe03a020768cf4dfa3f32a4d606cb.
+The model keeps the original source position, detector geometry and1/N measure;
+it cannot move these histories or train the library from observation truth.
+Whole-parent conditional response and a resumable finite-library numerator/
+selection evaluator are implemented, including pre-code evidence for every
+parent and a declared fixed parent onset. Explicit original IDs can read their
+own complete ADC/clock from the archive without a successful prior M1 fit;
+the old full-context reference supplies only native/channels/conditioning-frame
+identity. Each result remains separate; no event-independence product is assumed.
+
+The explicitly declared new complete-parent native calculation has finished:
+41/41 groups, all1072 original positive Ge rows, complete native responses in
+54.63891030000377s and no new field solve. Actual free memory before its single
+worker was5,673,091,072bytes. Original500 parents and all existing calculations
+are retained. `native/COMPLETE.json` seals those outputs; never rerun this work.
+The declared new calculation is also complete for original26/30/31: fixed
+onset−120ns,42 finite response atoms (one459-parent zero aggregate plus41
+nonzero parents),4 fresh noise draws per atom/ID and explicit seeds in
+execution.json. All126 response/score atoms and504 new noise draws completed in
+114.251174405s. Each ID has0 sampled fixed-anchor selections,0 unknown noise
+draws and0 unknown native prior mass. The conditional ratios and noise MCSEs
+remain unavailable; sampled zero does not establish physical zero probability.
+No count, seed, source point or onset was changed to seek a pass. These targets
+do not resolve the old M1 unknown or establish full-population/continuous source
+inference. Reuse COMPLETE.json and all per-atom response/score/noise checkpoints.
+
+Actual Control registration/reopening completed as corrected-complete-parent-model.
+It retains selected/covered26/30/31, no missing IDs and all three numerically
+unresolved ratios, with distinct per-event results and no joint likelihood.
+One actual export defect was repaired: a newly native-bound library must not
+retain its predecessor's0-bound/41-unknown header. The original executed
+collector source is saved exactly under native/producer-snapshots; its old
+plan/COMPLETE remain unchanged. Read-only export authenticates sealed outputs
+and retains both collector and export provenance without demanding a rerun.
+The native-bound library SHA256 is
+1d0f783aadf1e56713885b169796f2e7fe577605a8560b1237f2a059c7c5f7cb.
+Next combine explicitly declared complete-parent source components using their
+initial-parent priors before pre evidence; retain fixed-onset and finite-library
+limitations and never average conditional ratios or infer event independence.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
