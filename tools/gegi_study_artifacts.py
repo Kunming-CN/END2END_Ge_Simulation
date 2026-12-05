@@ -20,6 +20,10 @@ SPATIAL_MIXTURE = 'gegi_saved_spatial_single_photon_mixture_v1'
 INDEPENDENT_EVENTS = 'gegi_independent_isolated_event_likelihood_v1'
 INDEPENDENT_MODEL = 'conditionally_independent_isolated_single_photon_events_v1'
 OBSERVATION_PARTITION = 'gegi_event_observation_partition_v1'
+FRACTION_PROFILE = 'gegi_two_source_photon_fraction_profile_v1'
+KNOWN_HISTORY_PAIR = 'gegi_paired_known_history_evaluation_v1_result'
+KNOWN_HISTORY_EVALUATION = 'gegi_paired_known_history_evaluation_v1'
+KNOWN_HISTORY_MEASUREMENT = 'gegi_all_pre_codes_known_native_history_adc_target_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -31,7 +35,9 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'source_native_fit': SOURCE_NATIVE,
                'source_native_shapes': SOURCE_NATIVE_SHAPES,
                'spatial_photon_mixture': SPATIAL_MIXTURE,
-               'independent_event_likelihood': INDEPENDENT_EVENTS}
+               'independent_event_likelihood': INDEPENDENT_EVENTS,
+               'photon_fraction_profile': FRACTION_PROFILE,
+               'known_history_diagnostic': KNOWN_HISTORY_PAIR}
 
 
 def source_models():
@@ -137,6 +143,102 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == KNOWN_HISTORY_PAIR:
+        _, plan = read(value['plan'])
+        target = value['common_target']; contract = value['same_declared_background_contract']
+        W.require(plan.get('kind') == KNOWN_HISTORY_EVALUATION and
+                  plan['measurement_kind'] == value['measurement_kind'] == KNOWN_HISTORY_MEASUREMENT and
+                  plan['common_target'] == target and W.digest(target) ==
+                      plan['common_target_sha256'] == value['common_target_sha256'] and
+                  plan['original_trigger_id'] == value['original_trigger_id'] == target['original_trigger_id'] and
+                  plan['selection_event'] == value['selection_event'] and
+                  plan['same_declared_background_contract'] == contract ==
+                      target['conditional_state_measure']['same_declared_background_contract'] and
+                  plan['conditional_state_measure'] == target['conditional_state_measure'],
+                  'The new known-history numerator and selector must retain the exact same physical/ADC/background target.')
+        W.require(_archive_identity(config, {'candidate_archive':plan['archive']}) and
+                  _target_identity(config, target),
+                  'The known-history single-case diagnostic changed its original archive, selected ID or source point.')
+        identity = plan['known_history_identity']
+        W.require(contract['kind'] == 'gegi_same_declared_known_background_contract_v1' and
+                  contract['measurement_kind'] == KNOWN_HISTORY_MEASUREMENT and
+                  contract['known_history'] == identity and identity['declaration'] == plan['known_history_declaration'] and
+                  identity['clock'] == 'acquisition_absolute_ns' and identity['role'] == 'fixed_external_history_excludes_trial' and
+                  identity['trigger_time_ns'] == plan['trigger_time_ns'] == target['observation']['bindings']['trigger_time_ns'] and
+                  identity['sample_times_from_trigger_ns_sha256'] == plan['conditional_state_measure']['sample_times_ns_sha256'] and
+                  identity['full_shape'] == target['measurement_contract']['full_shape'] and
+                  identity['native_response_identity'] == target['native_response_identity'] and
+                  identity['channels'] == target['native_channels'] and
+                  plan['known_history_status'] == value['known_history_status'] == identity['status'],
+                  'The fixed known history changed its original native identity, absolute clock or observation window.')
+        _, history = read(plan['known_history_declaration'])
+        W.require(history.get('kind') == 'gegi_declared_known_native_history_v1' and
+                  history['clock'] == identity['clock'] and history['role'] == identity['role'] and
+                  len(history['components']) == len(identity['components']) and all(
+                  all(saved.get(key) == field for key,field in original.items())
+                  for original,saved in zip(history['components'],identity['components'],strict=True)),
+                  'Preserve each explicitly declared original native group and absolute onset of the fixed history.')
+        W.require(plan['old_scores_reused'] is False and plan['old_selection_or_noise_reused'] is False and
+                  value['old_scores_or_normalization_reused'] is False and
+                  value['numerical_independence'] == plan['numerical_independence'],
+                  'The changed known-history target must retain its new numerator/selection evidence and stream declaration.')
+        for lane in ('numerator','selection'):
+            _, result = read(value[lane])
+            W.require(result.get('kind') == KNOWN_HISTORY_EVALUATION+'_'+lane and
+                      result['measurement_kind'] == KNOWN_HISTORY_MEASUREMENT and
+                      result['bindings'] == {'plan':value['plan'],'lane':lane,'measurement_kind':KNOWN_HISTORY_MEASUREMENT} and
+                      result['same_declared_background_contract'] == contract and
+                      len(result['rows']) == plan['lanes'][lane]['physical_histories'] and
+                      all(row['ordinal'] == ordinal for ordinal,row in enumerate(result['rows'])) and
+                      sum(result['summary']['status_counts'].values()) == len(result['rows']),
+                      'The known-history diagnostic must bind both new lanes with all original row denominators.')
+            if lane == 'selection':
+                W.require(result['selection_event'] == value['selection_event'] and result['old_noise_reused'] is False,
+                          'The new selector must retain its original fixed anchor and newly drawn noise.')
+            for row in result['rows']:
+                if row.get('response') is not None:
+                    W.require(row['response']['same_declared_background_contract'] == contract,
+                              'A new lane response changed the common known-history conditioning contract.')
+        return 'bound'
+    if kind == FRACTION_PROFILE:
+        _, declaration = read(value['declaration']);ids = config['original_trigger_ids']
+        W.require(declaration.get('kind')=='gegi_two_source_photon_fraction_profile_declaration_v1' and
+                  declaration.get('model_kind')==value.get('model_kind')==INDEPENDENT_MODEL and
+                  ('acquisition' not in declaration or declaration['acquisition']==config['acquisition']) and
+                  ('source_points' not in declaration or declaration['source_points']==config['source_points']) and
+                  ('selected_original_trigger_ids' not in declaration or declaration['selected_original_trigger_ids']==ids) and
+                  value.get('selected_original_trigger_ids')==ids and
+                  all(declaration.get(key)==value.get(key) for key in
+                      ('component_ids','photon_fraction_grid','independent_event_likelihood')),
+                  'The fraction grid must retain its declared model, ordered components and full original-ID group.')
+        joint_path,joint=read(declaration['independent_event_likelihood'])
+        if declaration.get('source_study'):
+            _,original=read(declaration['source_study'])
+            W.require(original.get('acquisition')==config['acquisition'] and original.get('source_points')==config['source_points'] and
+                      any(all(row.get(key)==declaration['independent_event_likelihood'][key] for key in ('ref','sha256'))
+                          for row in original.get('artifacts',[])),
+                      'The fraction profile changed its explicitly bound source-study input.')
+        W.require(joint.get('kind')==INDEPENDENT_EVENTS and
+                  _identity(root,config,joint,joint_path,read)=='bound' and
+                  all(value.get(key)==joint.get(key) for key in ('selected_original_trigger_ids','per_event_mixture','observation_partition')),
+                  'The fraction profile must retain its authenticated original independent-event model and ADC observations.')
+        _,mixture=read(value['per_event_mixture']);components={row['id']:row for row in mixture['components']}
+        order=value['component_ids'];grid=value['photon_fraction_grid']
+        W.require(len(order)==2 and len(set(order))==2 and set(order)==set(components) and
+                  value['components']==[components[key] for key in order] and
+                  grid and grid[0]==0 and grid[-1]==1 and all(a<b for a,b in zip(grid,grid[1:])) and
+                  value['fraction_definition']['first_component']==order[0] and value['fraction_definition']['second_component']==order[1],
+                  'The profile changed an original component, exact endpoint or explicit grid order.')
+        W.require(value['full_profile']['original_trigger_ids']==ids and
+                  value['modeled_subset_profile']['original_trigger_ids']==joint['modeled_subset']['original_trigger_ids'] and
+                  value['modeled_subset_profile']['excluded_original_trigger_ids']==
+                      [tid for tid in ids if tid not in joint['modeled_subset']['original_trigger_ids']],
+                  'The modeled subset must remain separate from the complete selected group, including unavailable factors.')
+        for profile in (value['full_profile'],value['modeled_subset_profile']):
+            W.require([row['fraction_first_component'] for row in profile['curve']]==grid and
+                      all(row['original_trigger_ids']==profile['original_trigger_ids'] for row in profile['curve']),
+                      'Every grid point must retain the same declared original-ID group.')
+        return 'bound'
     if kind == INDEPENDENT_EVENTS:
         _, declaration = read(value['declaration'])
         W.require(declaration.get('kind') == 'gegi_independent_isolated_event_likelihood_declaration_v1' and
@@ -387,10 +489,53 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == INDEPENDENT_EVENTS:
+    if kind == KNOWN_HISTORY_PAIR:
+        plan,numerator,selection = known_history_inputs
+        diagnostic = value['conditional_diagnostic']
+        reasons=[]
+        if selection['summary']['log_known_mc_numerator'] is None:
+            reasons.append('No positive known selection estimate. Zero selected finite noise draws do not establish a true zero selection probability.')
+        if numerator['summary']['log_known_mc_numerator'] is None:
+            reasons.append('No positive known numerator estimate is available.')
+        if diagnostic['first_order_log_ratio_mcse'] is None:
+            reasons.append('The saved positive-estimate/numerical-stream evidence does not provide a ratio MCSE.')
+        result.update(_pick(value, ('measurement_kind','plan','common_target_sha256','known_history_status',
+            'conditional_diagnostic','numerical_independence','numerator','selection',
+            'old_scores_or_normalization_reused','new_native')))
+        result.update(status='unavailable_conditional_ratio' if diagnostic['log_conditional_estimate'] is None else 'single_case_conditional_diagnostic',
+            analysis_scope='single_case_fixed_known_history_diagnostic',unavailability_reasons=reasons,
+            source_mm=copy.deepcopy(value['common_target']['source_mm']),
+            conditional_ratio_scope='New fixed-history target for this original ID/source only; not the full selected-population background or source likelihood.')
+        identity=plan['known_history_identity']
+        result['fixed_known_history']=dict(_pick(identity, ('declaration','role','clock','trigger_time_ns',
+            'sample_times_from_trigger_ns_sha256','absolute_sample_times_ns_sha256','full_shape','mean_V_sha256',
+            'status','unavailable_components','composition','partial_sum_policy')),
+            onset_support_ns=copy.deepcopy(value['common_target']['onset_support_ns']),
+            components=[_pick(row, ('id','native_store','native_request','native_ready','event_id','group_id',
+                'input_sha256','onset_absolute_ns','native_status','status','terminal_contacts_complete',
+                'signed_native_waveforms_sha256','last_native_knot_absolute_ns')) for row in identity['components']])
+        result['new_lanes']={lane:dict(status=document['status'],physical_histories=len(document['rows']),
+            summary=_mass_summary(document['summary']),row_status_counts=dict(Counter(row['status'] for row in document['rows'])))
+            for lane,document in (('numerator',numerator),('selection',selection))}
+        responses=[row['response'] for row in selection['rows']]
+        result['new_selection_noise']=dict(settings=copy.deepcopy(plan['noise']),old_noise_reused=selection['old_noise_reused'],
+            evaluated_draws=sum(row['evaluated_draws'] for row in responses),
+            selected_draws=sum(row['selected_count'] for row in responses),
+            unknown_draws=sum(row['unknown_count'] for row in responses),
+            not_sampled_draws=sum(row['not_sampled_count'] for row in responses))
+    elif kind == FRACTION_PROFILE:
+        result.update(_pick(value, ('model_kind','model_definition','selected_original_trigger_ids',
+            'component_ids','photon_fraction_grid','fraction_definition','unavailable_factor_evidence',
+            'full_profile','modeled_subset_profile','independent_event_likelihood','per_event_mixture',
+            'observation_partition','declaration','new_physical_histories','new_native','new_noise',
+            'new_scores','new_normalizations')))
+        result['components']=[dict(_pick(row,('id',)),
+            **_pick(row.get('physical_model') or {},('source_mm','incident_lines_keV','line_masses')))
+            for row in value['components']]
+    elif kind == INDEPENDENT_EVENTS:
         result.update(_pick(value, ('model_kind','model_definition','selected_original_trigger_ids',
             'unavailable_factor_original_ids','event_factor_statuses','full_joint','modeled_subset',
             'per_event_mixture','observation_partition','declaration')))
@@ -500,16 +645,19 @@ def _artifact(root, binding, config):
         identities[key] = _identity(root, config, value, path, _reader(root))
     identity = identities[key]
     declaration = (_document(_bound(root, value['declaration']))
-                   if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS) else None)
+                   if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS,FRACTION_PROFILE) else None)
     partition = (_document(_bound(root, value['observation_partition']))
                  if value.get('kind') == INDEPENDENT_EVENTS else None)
     mixture = (_document(_bound(root, value['per_event_mixture']))
                if value.get('kind') == INDEPENDENT_EVENTS else None)
+    known_inputs = (tuple(_document(_bound(root, value[key])) for key in ('plan','numerator','selection'))
+                    if value.get('kind') == KNOWN_HISTORY_PAIR else None)
+    summary = _summary(value, declaration, partition, mixture, known_inputs)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
         execution_status='unsupported' if identity == 'unbound' else 'completed',
-        scientific_status=value.get('status'), summary=_summary(value, declaration, partition, mixture))
+        scientific_status=summary.get('status'), summary=summary)
 
 
 def results(root, config):
@@ -544,6 +692,10 @@ def results(root, config):
         if row['kind'] == SPATIAL_MIXTURE and row['binding_status'] == 'bound'), None)
     independent_events = next((row['summary'] for row in artifacts
         if row['kind'] == INDEPENDENT_EVENTS and row['binding_status'] == 'bound'), None)
+    fraction_profile = next((row['summary'] for row in artifacts
+        if row['kind'] == FRACTION_PROFILE and row['binding_status'] == 'bound'), None)
+    known_history = next((row['summary'] for row in artifacts
+        if row['kind'] == KNOWN_HISTORY_PAIR and row['binding_status'] == 'bound'), None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
@@ -553,24 +705,47 @@ def results(root, config):
         unknown = spatial_mixture['retained_unresolved_original_ids']
     if independent_events is not None:
         unknown = independent_events['unavailable_factor_original_ids']
-    current = independent_events or spatial_mixture or comparison
+    if fraction_profile is not None:
+        missing={tid for row in fraction_profile['full_profile']['curve'] for tid in row['missing_factor_original_ids']}
+        unknown=[tid for tid in config['original_trigger_ids'] if tid in missing]
+    if known_history is not None:
+        unknown=[tid for tid in config['original_trigger_ids'] if tid != known_history['original_trigger_id'] or
+                 known_history['conditional_diagnostic']['log_conditional_estimate'] is None or
+                 known_history['conditional_diagnostic']['unknown_contributions_present']]
+    current = known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
         binding_status='bound' if current else 'no_bound_source_comparison',
-        scientific_status=(independent_events['full_joint']['status'] if independent_events else current.get('status')),
+        scientific_status=(known_history['status'] if known_history else fraction_profile['status'] if fraction_profile else
+            independent_events['full_joint']['status'] if independent_events else current.get('status')),
         scope=current.get('scope'),
         hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm',
             {str(row['id']): row['source_mm'] for row in comparison.get('source_points', [])})),
-        modeled_original_trigger_ids=(independent_events['modeled_subset']['original_trigger_ids'] if independent_events else
+        modeled_original_trigger_ids=([known_history['original_trigger_id']] if known_history and
+            known_history['conditional_diagnostic']['log_conditional_estimate'] is not None else [] if known_history else
+            fraction_profile['modeled_subset_profile']['original_trigger_ids'] if fraction_profile else
+            independent_events['modeled_subset']['original_trigger_ids'] if independent_events else
             [row['original_trigger_id'] for row in spatial_mixture['events']
             if row['log_mixture_known_part'] is not None] if spatial_mixture else
             copy.deepcopy(comparison.get('modeled_original_trigger_ids', comparison.get('common_modeled_original_trigger_ids', [])))),
         unresolved_original_trigger_ids=copy.deepcopy(unknown),
-        numeric_error=(independent_events['full_joint']['numerical_error'] if independent_events else
+        numeric_error=(_pick(known_history['conditional_diagnostic'], ('first_order_log_ratio_mcse','first_order_relative_mcse',
+            'unknown_contributions_present','error_method')) if known_history else
+            fraction_profile['full_profile']['numerical_error'] if fraction_profile else
+            independent_events['full_joint']['numerical_error'] if independent_events else
             _pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts',
                                         'numerical_error_evidence'))))
+    if known_history is not None:
+        summary.update(covered_original_trigger_ids=[known_history['original_trigger_id']],
+            missing_original_trigger_ids=[tid for tid in config['original_trigger_ids'] if tid!=known_history['original_trigger_id']],
+            analysis_scope=known_history['analysis_scope'],
+            full_selected_population_status=('unavailable_missing_original_cases' if
+                any(tid!=known_history['original_trigger_id'] for tid in config['original_trigger_ids']) else
+                'single_case_diagnostic_not_population_inference'))
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
+                photon_fraction_profile=fraction_profile,
+                known_history_diagnostic=known_history,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

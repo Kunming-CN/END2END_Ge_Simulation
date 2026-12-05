@@ -1468,6 +1468,19 @@
             <button id="gegi-study-independent-save" type="button" disabled>Save conditional event analysis</button>
             <p id="gegi-study-independent-status" class="muted" role="status" aria-live="polite">Select a saved spatial single-photon mixture to use its complete original-ID group.</p>
           </details>
+          <details>
+            <summary>Profile two-source emitted-photon fractions</summary>
+            <p>Use a saved isolated independent single-photon model and choose the component order explicitly. At each supplied f, the first component has emitted-photon weight f and the second 1 − f. Enter a finite grid including exact 0 and 1. All selected original IDs remain fixed; an available modeled subset does not replace an unavailable full group.</p>
+            <label for="gegi-study-fraction-name">New fraction-profile analysis name<input id="gegi-study-fraction-name" type="text" autocomplete="off" placeholder="my-photon-fraction-profile"></label>
+            <div class="horizontal">
+              <label for="gegi-study-fraction-first">First component · weight f<select id="gegi-study-fraction-first"><option value="">Choose the first component</option></select></label>
+              <label for="gegi-study-fraction-second">Second component · weight 1 − f<select id="gegi-study-fraction-second"><option value="">Choose the second component</option></select></label>
+            </div>
+            <label for="gegi-study-fraction-grid">Photon fraction f · strictly increasing, separated by spaces or commas<input id="gegi-study-fraction-grid" type="text" autocomplete="off" placeholder="Enter your grid including 0 and 1"></label>
+            <p class="muted">The same saved estimators are shared across f, so numerical covariance enters contrasts. Grid maxima, endpoint maxima and flatness describe only this finite grid; they are not continuous maximum-likelihood estimates, confidence intervals or source activities.</p>
+            <button id="gegi-study-fraction-save" type="button" disabled>Save photon-fraction profile</button>
+            <p id="gegi-study-fraction-status" class="muted" role="status" aria-live="polite">Choose a saved isolated independent single-photon analysis.</p>
+          </details>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>

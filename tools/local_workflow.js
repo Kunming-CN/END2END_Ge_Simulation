@@ -1279,6 +1279,11 @@ function sourceStudyControls(){
   const hasSpatialMixture=(sourceStudy?.config?.artifacts||[]).some(row=>row.kind==='gegi_saved_spatial_single_photon_mixture_v1');
   $('gegi-study-independent-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||!hasSpatialMixture||
     !$('gegi-study-independent-name').value.trim()||!$('gegi-study-independent-model').value;
+  for(const id of ['gegi-study-fraction-name','gegi-study-fraction-first','gegi-study-fraction-second','gegi-study-fraction-grid'])$(id).disabled=sourceStudyBusy;
+  const hasIndependentModel=(sourceStudy?.config?.artifacts||[]).some(row=>row.kind==='gegi_independent_isolated_event_likelihood_v1');
+  $('gegi-study-fraction-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||!hasIndependentModel||
+    !$('gegi-study-fraction-name').value.trim()||!$('gegi-study-fraction-first').value||!$('gegi-study-fraction-second').value||
+    $('gegi-study-fraction-first').value===$('gegi-study-fraction-second').value||!$('gegi-study-fraction-grid').value.trim();
 }
 function renderSourceStudyList(){
   const prior=$('gegi-study-name').value,archived=$('gegi-study-list').value==='archived';
@@ -1512,6 +1517,14 @@ async function configureSourceStudy(){
 }
 function showSourceStudy(state){
   sourceStudy=state;
+  const fractionFirst=$('gegi-study-fraction-first');
+  if(fractionFirst.dataset.study!==state.name){
+    fractionFirst.dataset.study=state.name;
+    const components=(state.config.source_points||[]).map(point=>({id:String(point.id),label:String(point.id)+' · ['+point.source_mm.join(', ')+'] mm'}));
+    options('gegi-study-fraction-first',[{id:'',label:'Choose the first component'},...components]);
+    options('gegi-study-fraction-second',[{id:'',label:'Choose the second component'},...components]);
+    $('gegi-study-fraction-status').textContent='Use this saved analysis\'s full original-ID group. Choose two distinct components in a fixed order and enter the f grid explicitly.';
+  }
   const independentModel=$('gegi-study-independent-model');
   if(independentModel.dataset.study!==state.name){
     independentModel.dataset.study=state.name;independentModel.value='';
@@ -1598,6 +1611,30 @@ async function independentSavedSourceStudy(){
   }catch(error){$('gegi-study-independent-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
+function sourceStudyFractionGrid(){
+  const text=$('gegi-study-fraction-grid').value.trim();
+  if(!text)throw Error('Enter the photon-fraction grid explicitly, including exact 0 and 1.');
+  const tokens=text.split(/[\s,]+/);
+  if(tokens.some(value=>!value))throw Error('Enter every grid value explicitly, without an empty value.');
+  const grid=tokens.map(value=>Number(value));
+  if(grid.some(value=>!Number.isFinite(value)||value<0||value>1)||grid.some((value,index)=>index>0&&value<=grid[index-1])||grid[0]!==0||grid[grid.length-1]!==1)
+    throw Error('Use strictly increasing finite f values in [0,1], starting with exact 0 and ending with exact 1.');
+  return grid;
+}
+async function profileSourceStudyFractions(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const state=await api('/api/workflow/gegi-studies/fraction-profile',{
+      name:$('gegi-study-fraction-name').value.trim(),source_study:original,
+      component_ids:[$('gegi-study-fraction-first').value,$('gegi-study-fraction-second').value],fractions:sourceStudyFractionGrid()});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-fraction-status').textContent='Saved finite photon-fraction grid '+state.name+' from '+original+'. The full selected group and modeled subset remain separate; no scientific worker was started.';
+    sourceStudyBusy=false;await openSourceStudyResults();
+  }catch(error){$('gegi-study-fraction-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
 function sourceStudySection(title,fields){
   const section=node('section');section.append(node('h4',title));
@@ -1614,6 +1651,39 @@ function sourceStudySection(title,fields){
     cell.append(node(typeof value==='object'&&value!==null?'pre':'span',sourceStudyText(value)));row.append(label,cell);body.append(row);
   }
   table.append(body);section.append(table);return section;
+}
+function sourceStudyFractionProfile(profile){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  const estimate=(value,zero)=>zero?'−∞ · zero estimate':number(value);
+  const table=(headings,rows)=>{
+    const element=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    for(const title of headings){const cell=node('th',title);cell.scope='col';labels.append(cell);}
+    head.append(labels);element.append(head,body);
+    for(const values of rows){const row=node('tr');for(const value of values)row.append(node('td',String(value)));body.append(row);}
+    return element;
+  };
+  section.append(node('h4','Two-source emitted-photon fraction profile'),
+    node('p','Component '+profile.component_ids[0]+' has weight f; component '+profile.component_ids[1]+' has weight 1 − f. '+
+      'The same saved estimators are reused across grid points; their covariance enters the pair contrasts. '+
+      'These are finite-grid conditional known estimates, not continuous source fits, confidence intervals or source activities.','muted'));
+  for(const [title,saved]of [['Full selected group',profile.full_profile],['Modeled subset',profile.modeled_subset_profile]]){
+    const panel=node('section');panel.append(node('h4',title+' · original IDs '+saved.original_trigger_ids.join(', ')));
+    if(saved.excluded_original_trigger_ids?.length)panel.append(node('p','Excluded from this subset, retained in the full group: '+saved.excluded_original_trigger_ids.join(', ')+'.'));
+    panel.append(table(['f','Status','Known log value','Finite-MC unknown log lower','Finite-MC unknown log upper','Numerical log-value MCSE','Unknown contributions'],
+      saved.curve.map(row=>[row.fraction_first_component,sourceStudyText(row.status),estimate(row.log_known_part,row.known_part_is_zero),
+        estimate(row.log_finite_mc_unknown_envelope_lower,row.finite_mc_lower_is_zero),estimate(row.log_finite_mc_unknown_envelope_upper,row.finite_mc_upper_is_zero),
+        number(row.numerical_error.first_order_log_profile_mcse),sourceStudyText(row.unknown_contributions_present)])),
+      sourceStudySection(title+' · finite-grid maximum, endpoints and flatness',saved.finite_grid_maximum));
+    const covariance=saved.numerical_error.covariance_matrix;
+    if(covariance)panel.append(node('h4','Shared-estimator numerical log-value covariance'),table(['f \\ f',...profile.photon_fraction_grid],
+      covariance.map((row,index)=>[profile.photon_fraction_grid[index],...row.map(number)])));
+    else panel.append(sourceStudySection('Numerical covariance availability',saved.numerical_error));
+    panel.append(node('h4','Pair contrasts on this declared grid'),table(['Left f','Right f','Log right − left','Numerical contrast MCSE','Finite-MC unknown log lower','Finite-MC unknown log upper','Numerical status'],
+      saved.grid_pair_contrasts.map(row=>[row.left_fraction,row.right_fraction,number(row.log_right_minus_left),number(row.first_order_log_contrast_mcse),
+        number(row.log_finite_mc_unknown_envelope_lower),number(row.log_finite_mc_unknown_envelope_upper),sourceStudyText(row.numerical_error_status)])));
+    section.append(panel);
+  }
+  section.append(node('p',profile.scope,'muted'));return section;
 }
 function sourceStudyComparison(comparison){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
@@ -1658,6 +1728,8 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...(reply.photon_fraction_profile?[sourceStudyFractionProfile(reply.photon_fraction_profile)]:[]),
+      ...(reply.known_history_diagnostic?[sourceStudySection('Known native-history conditional result',reply.known_history_diagnostic)]:[]),
       ...(reply.spatial_photon_mixture?[sourceStudySection('Spatial single-photon mixture',reply.spatial_photon_mixture)]:[]),
       ...(reply.independent_event_likelihood?[
         sourceStudySection('Declared isolated-photon conditional model',{
@@ -2514,6 +2586,9 @@ $('gegi-study-mix-saved').onclick=mixSavedSourceStudy;
 $('gegi-study-independent-name').oninput=sourceStudyControls;
 $('gegi-study-independent-model').onchange=sourceStudyControls;
 $('gegi-study-independent-save').onclick=independentSavedSourceStudy;
+for(const id of ['gegi-study-fraction-name','gegi-study-fraction-grid'])$(id).oninput=sourceStudyControls;
+$('gegi-study-fraction-first').onchange=$('gegi-study-fraction-second').onchange=sourceStudyControls;
+$('gegi-study-fraction-save').onclick=profileSourceStudyFractions;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');

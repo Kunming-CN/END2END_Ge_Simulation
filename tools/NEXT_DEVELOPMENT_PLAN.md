@@ -148,10 +148,17 @@ samples and known isolation conflicts prevent the product; disjoint samples
 do not establish physical independence. Full selected IDs and the modeled
 subset remain separate. Actual26/30/31 stays full-group unavailable because30
 has no factor; conditional26/31 arithmetic is saved with direct numerical-stream
-covariance accounting. The next concrete capabilities are photon-fraction
-profiles for declared spatial components, and known continuing native-history
-current in both full prediction and pre-code conditioning/conditional draws.
-The latter is a new target and cannot reuse old selection/noise normalization.
+covariance accounting. Finite photon-fraction profiles for declared spatial
+components are now implemented and saved through Control. Known continuing
+native-history current now enters both full prediction and pre-code conditioning/
+conditional draws, with a paired new-target evaluator and saved-result reader.
+Its declared fixed64/128-history calculation is complete:416 new conditional
+noise draws, zero sampled fixed-anchor selections and1 original native unknown;
+the ratio remains unavailable. Reuse that evidence without extendingN/seeds.
+Next marginalize a finite declared background-history library, including each
+component's pre-code evidence in its prior weight. A changed target cannot reuse
+old selection/noise normalization, and a reused no-external-history component
+requires the exact same flat-state measure, original observations and source law.
 
 The current numerical proposal correction addresses an observed timing mismatch:
 physical histories already include the second site's `L/c` flight time, while

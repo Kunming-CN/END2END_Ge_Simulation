@@ -276,6 +276,52 @@ class StudyControl:
             save(manifest_ref,manifest)
             return self.register(name,manifest_ref)
 
+    def fraction_profile(self,name,source_study,component_ids,fractions):
+        """Save a declared finite f grid using only bound independent-event evidence."""
+        import gegi_source_fraction_profile as profile
+        study_name(name)
+        W.require(type(component_ids) is list and len(component_ids)==2 and
+                  all(type(value) is str and value for value in component_ids) and len(set(component_ids))==2 and
+                  type(fractions) is list and len(fractions)>=2 and
+                  all(type(value) in (int,float) and math.isfinite(value) and 0<=value<=1 for value in fractions) and
+                  all(a<b for a,b in zip(fractions,fractions[1:])) and fractions[0]==0 and fractions[-1]==1,
+                  'Choose two distinct ordered components and a strictly increasing explicit f grid including exact 0 and 1.')
+        with self.workflow._lock:
+            original=self._job(source_study)
+            W.require(name!=source_study,'Give the finite-grid profile a new analysis name.')
+            config=self._configuration(original);view=artifacts.results(self.root,config)
+            saved=[row for row in view['artifacts'] if row['kind']==artifacts.INDEPENDENT_EVENTS and row['binding_status']=='bound']
+            W.require(len(saved)==1,'Choose a saved study with one bound isolated independent single-photon model.')
+            joint_binding={key:saved[0][key] for key in ('ref','sha256')}
+            declaration={'kind':profile.DECLARATION_KIND,'model_kind':profile.MODEL_KIND,
+                'independent_event_likelihood':joint_binding,'component_ids':copy.deepcopy(component_ids),
+                'photon_fraction_grid':copy.deepcopy(fractions),
+                'selected_original_trigger_ids':copy.deepcopy(config['original_trigger_ids']),
+                'source_study':dict(ref=original['manifest_ref'],sha256=original['manifest_sha256']),
+                'acquisition':copy.deepcopy(config['acquisition']),'source_points':copy.deepcopy(config['source_points'])}
+            result=profile.summarize(self.root,declaration)
+            W.require(result['selected_original_trigger_ids']==config['original_trigger_ids'],
+                      'The full fraction profile must retain the complete original selected-ID group.')
+            base=OUTPUTS+'/'+name;manifest_ref=base+'/study.json';previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,
+                      'This analysis name already belongs to another saved configuration.')
+            def save(ref,value):
+                path=safe_path(self.root,ref);body=W.encoded(value)
+                if path.exists():W.require(path.read_bytes()==body,'Preserve the existing fraction profile; choose another name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(body)
+                return dict(ref=ref,sha256=W.sha(path))
+            result['declaration']=save(base+'/declaration.json',declaration)
+            result_binding=save(base+'/result.json',result)
+            manifest={'kind':artifacts.KIND,'title':name,'acquisition':copy.deepcopy(config['acquisition']),
+                'source_model':copy.deepcopy(config.get('source_model')),'source_points':copy.deepcopy(config['source_points']),
+                'derived_from':declaration['source_study'],'stages':[],
+                'artifacts':[dict(key='two-source-fraction-profile',role='photon_fraction_profile',
+                    title='Two-source emitted-photon fraction grid',kind=profile.KIND,**result_binding)]}
+            save(manifest_ref,manifest)
+            return self.register(name,manifest_ref)
+
     def preparation_options(self):
         import gegi_study_preparation as preparation
         candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]
