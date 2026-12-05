@@ -78,6 +78,29 @@ The new API is `POST /api/workflow/gegi-studies/compose-model` with `name`,
 software and calibrations; portable provenance keeps original hashes and native
 records without requiring the producer's private source paths.
 
+Control also exposes Mix this study's saved source components on an existing
+study. `POST /api/workflow/gegi-studies/mix-saved` accepts a new `name`, the
+registered `source_study` and `photon_weights` containing one
+`{source_id, photon_weight}` record for every declared source point. Every weight
+is explicitly positive and measures relative emitted photons, not activity.
+`gegi_mixed_source_likelihood.py` combines each original event's saved numerator
+and selection estimates as `sum(w_j I_j) / sum(w_j S_j)` before conditioning;
+it does not average the already conditioned component ratios. The action saves
+an independent declaration/result/study under a new name, references original
+diagnostics and keeps the original study unchanged. Reopening reads the saved
+artifact, source positions/weights, per-ID numerical error and finite unknown
+envelopes. Missing original30 remains unknown. This operation neither multiplies
+physical events nor supplies a source posterior, full decay, cascade or overlap
+likelihood. Its reader follows explicit declaration and diagnostic bindings,
+without traversing native stores or re-running scientific producers.
+
+The completed fixed native-proposal integral retained256 histories:
+143 exact old responses were reused and98 changed inputs were computed,
+giving241 qualified responses and15 physical zeros, with0 new unknowns.
+All A/B differences were within2 numerical MCSE; contrast MCSE1.0269942 still
+exceeded the declared1 threshold, so quantitative inference remains unresolved.
+Original26 and KN/selection/noise evidence were reused; do not repeat this run.
+
 Source-study archiving is registration metadata in the existing study registry.
 `archived` is separate from execution and scientific status; old entries default
 to active. Archive/restore leaves all manifests, outputs and shared references in

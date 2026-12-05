@@ -28,6 +28,7 @@ import gegi_full_context_selection_mass as selection
 import gegi_latent_integral_stability as stability
 import gegi_physical_history_native as bridge
 import scenario_workflow as W
+from gegi_source_comparison import physical_target_signature, EXECUTION_PRODUCER
 
 KIND = 'gegi_finite_conditional_normalization_diagnostic_v1'
 COMMON_PRODUCERS = {f'tools/{name}.py' for name in (
@@ -305,7 +306,7 @@ def analyze(numerator_outputs, selection_outputs, *, selection_diagnostic=None):
     selections = [] if selection_diagnostic is not None else [load_selection(path) for path in selection_outputs]
     W.require(bool(numerators) and (bool(selections) or selection_diagnostic is not None), 'Supply saved numerator and selection estimators.')
     batches = numerators+selections; common = numerators[0]['common']
-    W.require(all(batch['common'] == common for batch in batches),
+    W.require(all(physical_target_signature(batch['common']) == physical_target_signature(common) for batch in batches),
               'Numerator and selection must share the exact physical, observed-code, conditioning and finite-window target.')
     seeds = [stream['seed'] for batch in batches for stream in batch['seed_streams']]
     reuse=None
@@ -315,7 +316,7 @@ def analyze(numerator_outputs, selection_outputs, *, selection_diagnostic=None):
         selection_lane=None
     else:
         original,reuse,streams=_selection_from_diagnostic(selection_diagnostic)
-        W.require(original['common_target']==common,
+        W.require(physical_target_signature(original['common_target'])==physical_target_signature(common),
                   'The reused selection and new numerators must share the exact physical/ADC target and observed codes.')
         observed=deepcopy(original['observed_selection']);selection_lane=deepcopy(original['lanes']['selection'])
         seeds.extend(stream['seed'] for stream in streams)
@@ -334,6 +335,13 @@ def analyze(numerator_outputs, selection_outputs, *, selection_diagnostic=None):
         'source_sha256': sources, 'native_started': False, 'noise_drawn': False, 'likelihood_recomputed': False, 'scope': SCOPE}
     if reuse is not None:
         result['selection_diagnostic_binding']=reuse
+        result['selection_target_equivalence'] = dict(
+            physical_target_signature_sha256=W.digest(physical_target_signature(common)),
+            original_common_target_sha256=W.digest(original['common_target']),
+            new_common_target_sha256=W.digest(common),
+            execution_provenance_outside_target_identity=[EXECUTION_PRODUCER],
+            scope='Physical/ADC operators, models, observed codes, clocks and conditioning match exactly. '
+                  'Execution wrapper hashes remain in both original targets and bound artifacts.')
     return result
 
 

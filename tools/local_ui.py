@@ -667,6 +667,10 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','cs_profile_id','co_profile_id','photon_weights'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the two registered source profiles and enter the three emitted-photon weights')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().compose_model(**data))
+            if self.path == '/api/workflow/gegi-studies/mix-saved':
+                if type(data) is not dict or set(data)!={'name','source_study','photon_weights'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose the saved source study and enter every component photon weight')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().mix_saved(**data))
             if self.path == '/api/workflow/gegi-studies/configure':
                 if type(data) is not dict or set(data)!={'name','acquisition_name','report_sha256','prepared_id'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a study name, completed acquisition and its prepared source configuration')

@@ -50,6 +50,7 @@
       "tools/gegi_source_native_proposal.py",
       "tools/gegi_source_native_shapes.py",
       "tools/gegi_photon_input_mixture.py",
+      "tools/gegi_mixed_source_likelihood.py",
       "tools/gegi_saved_native_reuse.py",
       "tools/gegi_saved_conditional_response.py",
       "tools/gegi_atom_aware_continuous_proposal.py",

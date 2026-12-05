@@ -9,9 +9,12 @@ next-step work, reuses existing ownership/checkpoints and continues after useful
 deliveries; a GitHub sync alone does not pause it. Older paused reminders remain
 unchanged. Source-constrained native relinearization and the exact-line mixed
 single-photon input capability are implemented below. Quantitative source
-inference remains unresolved. The next scientific calculation evaluates the
-new native proposal at the unchanged fixedN/seeds, reusing original26 scores
-and all saved selection/noise evidence; never repeat the old tail ladder.
+inference remains unresolved. The fixed new native-proposal calculation below
+is complete; never repeat it or the old tail ladder. Spatial single-photon
+mixtures now have a Control entry and saved-result reader. Development continues
+on multi-event conditional likelihood under an explicit isolated-photon model,
+using actual bound ADC sample times without claiming physical independence from
+different event IDs, time gaps or Monte Carlo streams.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
@@ -43,7 +46,7 @@ is published:1,908,462bytes, SHA256
 ffb0a480f8c5e880772570354a0881bb2ffe3ca190514f57cc3eb5fb63e4f350.
 Guide build48caa572ffba4b09e8bf025bd1a24cae26dcbb58121ee869a877351769b1b004.
 
-## Active fixed new-proposal integral — 2026-12-05
+## Completed fixed new-proposal integral — 2026-12-05
 
 `source-comparison/native-proposal-integral-dec05/` declares four new31 batches
 at the original two sources, A/B seeds andN16 per line/branch:256 histories,
@@ -54,10 +57,63 @@ The new algorithm deliberately shares random numbers with its old counterpart;
 old/new estimates must not be presented as independent replications.
 
 Exact injection-group comparisons found143 unchanged requests (128 absorption,
-15 escape) and98 changed requests. Native and conditional ADC response reuse is
-being implemented before running these stages: preserve old response/likelihood
-bytes and unknowns, recompute each contribution from its current proposal weight.
-No new integral native response or score has started at this preparation boundary.
+15 escape) and98 changed requests. Exact native/conditional ADC reuse is
+implemented and merged inPR76: preserve old response/likelihood bytes and
+unknowns, recompute contributions using each current proposal weight. Actual
+seeding retained all143 old qualified responses; the98 changed requests then
+completed with no native unknown. All241 qualified and15 physical-zero rows
+remain. New native batches took47.4885,45.4104,45.3615,48.4476s sequentially.
+The full-context preparation accepted all four saved ADC targets for reuse.
+Scoring and the new comparison are complete:143 exact ADC responses reused,
+98 evaluated anew,0 new unknown. AllA/B checks now pass within2MCSE; contrast
+MCSE improved1.5192298649993947→1.0269942023870775 but still exceeds the
+unchanged1 threshold. The result remains `numerically_unresolved`, with26/31
+modeled and30 unknown. Do not extendN/change seeds or rerun this calculation.
+`COMPLETE.json` and `comparison.json` (SHA256
+0369b9bafb6d2ffde15f7fad1f6b275b26c64046911b7d8f9588031817c6d13c)
+retain the new result with all old26/selection/noise bindings.
+
+An actual finish failure identified only two target-field differences: the
+full-context execution wrapper hash had changed for reuse/receipts/CLI. Its
+physical sampling, observed codes/clock and likelihood law were unchanged.
+`physical_target_signature` now separates that wrapper provenance from physical
+target equality; every actual physical/ADC operator and complete raw target
+remain bound. The resumed derived summary reused all finished scientific stages.
+
+PR76 sourcebb51aad02cc7b8a3ac10589847acb638a2069bf0 is published as the shared
+18-model software-only runtime `student-runtime-bb51aad02cc7`:1,916,385bytes,
+SHA25649af828f3a774441910a338167ecb244a1932ad5b1c49b00ed222d196d8984a8.
+
+## Spatial single-photon mixture — 2026-12-05, current implementation
+
+Implemented saved per-original-ID mixtures as sum(w I)/sum(w S), combining
+numerators and selection masses before conditioning. Explicit positive emitted-
+photon weights and component-specific source locations/line kernels are retained;
+complete common geometry/native/ADC/clock/selection identities must match.
+Exactly reused numerical estimators combine their coefficients before variance;
+partial stream overlap without saved covariance leaves numerical error unavailable.
+No product across physical events, source posterior or calibrated interval follows.
+
+The explicit functional1:1 spatial mixture is saved in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/spatial-photon-mixture-dec05/`.
+It reused old26 and the new31 diagnostics at source0/6. Per-ID known-part log
+values are−3797.360669375619 (26) and−5638.43921522992 (31); first-order log
+MCSEs are0.39316539830982833 and0.3753918239080817. Their original selection
+unknown upper terms remain;30 has missing component evidence and stays unknown.
+No old physical/native/score/normalization stage was rerun. The existing Control
+study now accepts explicit positive weights for each declared source point,
+saves a separate mixture analysis and opens its bound per-ID results. The source
+study and full selected group remain unchanged. The actually executed arithmetic
+source is retained under producer-snapshots with its exact recorded hash.
+The completed native-proposal study and its declared1:1 mixture were actually
+registered through Control as corrected-native-source-result and
+corrected-spatial-photon-mixture. The existing results path returned bound,
+modeled26/31 and unknown30; control-receipt.json retains this outcome. A real
+metadata-registration failure came from an old completed job's Windows process
+identity being unavailable. Pure saved registration/mixture no longer requires
+the unrelated scientific execution-idle gate; run/start exclusion is unchanged.
+Full cascades, overlap, background and calibrated source position/distance/coverage
+remain unresolved.
 
 ## M3 source-constrained native response — 2026-12-05
 

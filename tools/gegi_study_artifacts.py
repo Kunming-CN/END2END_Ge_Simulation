@@ -16,6 +16,7 @@ HOLDOUT = 'gegi_six_cell_interaction_holdout_completion_v1'
 NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
 SOURCE_NATIVE = 'gegi_source_constrained_native_proposal_v1'
 SOURCE_NATIVE_SHAPES = 'gegi_source_native_continuous_shapes_v1'
+SPATIAL_MIXTURE = 'gegi_saved_spatial_single_photon_mixture_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -25,7 +26,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'comparison': SOURCE_COMPARISON,
                'source_native_prepare': SOURCE_NATIVE,
                'source_native_fit': SOURCE_NATIVE,
-               'source_native_shapes': SOURCE_NATIVE_SHAPES}
+               'source_native_shapes': SOURCE_NATIVE_SHAPES,
+               'spatial_photon_mixture': SPATIAL_MIXTURE}
 
 
 def source_models():
@@ -131,6 +133,57 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == SPATIAL_MIXTURE:
+        _, declaration = read(value['declaration'])
+        ids = config['original_trigger_ids']
+        W.require(declaration.get('kind') == 'gegi_saved_spatial_single_photon_mixture_declaration_v1' and
+                  declaration.get('selected_original_trigger_ids') == value.get('selected_original_trigger_ids') == ids and
+                  declaration.get('weight_measure') == value.get('weight_measure') ==
+                      'explicit_relative_emitted_photon_component_weights' and
+                  declaration.get('source_points') == config['source_points'] and
+                  declaration.get('acquisition') == config['acquisition'],
+                  'The spatial photon mixture must retain its original selected group, acquisition, source points and declared photon-weight measure.')
+        _, original = read(declaration['source_study'])
+        W.require(original.get('acquisition') == declaration['acquisition'] and
+                  original.get('source_points') == declaration['source_points'],
+                  'A spatial photon mixture changed its bound original source-study inputs.')
+        acquisition = declaration['acquisition']
+        found = _archive_identity(config, {'acquisition': acquisition['report'],
+                                           'candidate_archive': acquisition['candidate_archive']})
+        components = declaration['components']
+        W.require([(row['id'], row['photon_weight']) for row in value['components']] ==
+                  [(row['id'], row['photon_weight']) for row in components],
+                  'A spatial mixture changed a component identity, order or explicit photon weight.')
+        points = {str(row['id']): row['source_mm'] for row in config['source_points']}
+        declared = {row['id']: row for row in components}
+        W.require(len(declared) == len(components) and all(points.get(str(row['source_id'])) == row['source_mm']
+                  for row in components), 'Declare each photon component at an original explicit source point.')
+        for row in value['components']:
+            if row['physical_model'] is not None:
+                W.require(row['physical_model']['source_mm'] == declared[row['id']]['source_mm'],
+                          'A photon component changed its declared source position.')
+        W.require([row['original_trigger_id'] for row in value['events']] == ids,
+                  'Retain every original ID, including missing or unavailable component evidence.')
+        for event in value['events']:
+            tid = event['original_trigger_id']
+            for component in event.get('components', []):
+                item = declared[component['id']]
+                W.require(component['photon_weight'] == item['photon_weight'] and
+                          component['diagnostic'] == item['diagnostics'].get(str(tid)),
+                          'A per-ID mixture contribution changed its declared diagnostic or photon weight.')
+                _, diagnostic = read(component['diagnostic'])
+                target = component['complete_component_target']
+                W.require(diagnostic.get('kind') == NORMALIZATION and
+                          diagnostic['common_target'] == target and
+                          W.digest(target) == diagnostic['common_target_sha256'] == component['complete_component_target_sha256'] and
+                          diagnostic['conditional_diagnostic'] == component['saved_conditional_diagnostic'] and
+                          target['original_trigger_id'] == tid and target['source_mm'] == item['source_mm'],
+                          'A spatial mixture changed its directly bound original ADC/physical component target.')
+                W.require(_target_identity(config, target),
+                          'A spatial mixture component must retain its exact original candidate archive.')
+        # Missing components deliberately carry no fabricated target. The bound
+        # declaration retains the acquisition/group while each row stays unknown.
+        return 'bound' if found else 'unbound'
     if kind in (SOURCE_NATIVE, SOURCE_NATIVE_SHAPES):
         W.require(value.get('original_trigger_id') in config['original_trigger_ids'] and
                   value.get('source_position_mm') in [row['source_mm'] for row in config['source_points']],
@@ -300,10 +353,29 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value):
+def _summary(value, declaration=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == SOURCE_COMPARISON:
+    if kind == SPATIAL_MIXTURE:
+        result.update(_pick(value, ('selected_original_trigger_ids', 'retained_unresolved_original_ids',
+            'weight_measure', 'formula', 'component_specific_target_fields', 'new_physical_histories',
+            'new_native', 'new_noise', 'new_scores', 'new_normalizations', 'declaration')))
+        declared = {row['id']: row for row in declaration['components']}
+        result['components'] = []
+        for row in value['components']:
+            component = _pick(row, ('id', 'photon_weight'))
+            component.update(_pick(declared[row['id']], ('source_id', 'source_mm')))
+            component.update(_pick(row['physical_model'] or {}, ('incident_lines_keV', 'line_masses')))
+            result['components'].append(component)
+        result['events'] = []
+        for row in value['events']:
+            event = _pick(row, ('original_trigger_id', 'status', 'log_mixture_known_part',
+                'log_finite_mc_unknown_envelope_lower', 'log_finite_mc_unknown_envelope_upper',
+                'unknown_contributions_present', 'numerical_error', 'unavailable_components', 'identity_mismatches'))
+            event['components'] = [_pick(item, ('id', 'photon_weight', 'diagnostic',
+                'complete_component_target_sha256')) for item in row.get('components', [])]
+            result['events'].append(event)
+    elif kind == SOURCE_COMPARISON:
         result.update(_pick(value, ('selected_original_trigger_ids', 'common_modeled_original_trigger_ids',
             'source_points', 'sources', 'contrasts', 'acquisition', 'input_diagnostics', 'target_compatibility',
             'full_joint_status', 'conditional_model_preference', 'source_distance_mm', 'scientific_stages_recomputed',
@@ -374,11 +446,12 @@ def _artifact(root, binding, config):
     if key not in identities:
         identities[key] = _identity(root, config, value, path, _reader(root))
     identity = identities[key]
+    declaration = (_document(_bound(root, value['declaration'])) if value.get('kind') == SPATIAL_MIXTURE else None)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
         execution_status='unsupported' if identity == 'unbound' else 'completed',
-        scientific_status=value.get('status'), summary=_summary(value))
+        scientific_status=value.get('status'), summary=_summary(value, declaration))
 
 
 def results(root, config):
@@ -409,22 +482,28 @@ def results(root, config):
                            if row['kind'] == COMPARISON and row['binding_status'] == 'bound'), {})
     source_comparison = (copy.deepcopy(comparison) if comparison.get('kind') == SOURCE_COMPARISON else
                          legacy_summary(comparison, config['original_trigger_ids']) if comparison else None)
+    spatial_mixture = next((row['summary'] for row in artifacts
+        if row['kind'] == SPATIAL_MIXTURE and row['binding_status'] == 'bound'), None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
             tid in row['unknown_original_trigger_ids'] or tid in row['missing_original_trigger_ids']
             for row in comparison['sources'])]
+    if spatial_mixture is not None:
+        unknown = spatial_mixture['retained_unresolved_original_ids']
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
-        binding_status='bound' if comparison else 'no_bound_source_comparison',
-        scientific_status=comparison.get('status'), scope=comparison.get('scope'),
+        binding_status='bound' if comparison or spatial_mixture else 'no_bound_source_comparison',
+        scientific_status=(spatial_mixture or comparison).get('status'), scope=(spatial_mixture or comparison).get('scope'),
         hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm',
             {str(row['id']): row['source_mm'] for row in comparison.get('source_points', [])})),
-        modeled_original_trigger_ids=copy.deepcopy(comparison.get('modeled_original_trigger_ids',
-            comparison.get('common_modeled_original_trigger_ids', []))),
+        modeled_original_trigger_ids=([row['original_trigger_id'] for row in spatial_mixture['events']
+            if row['log_mixture_known_part'] is not None] if spatial_mixture else
+            copy.deepcopy(comparison.get('modeled_original_trigger_ids', comparison.get('common_modeled_original_trigger_ids', [])))),
         unresolved_original_trigger_ids=copy.deepcopy(unknown),
         numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts',
                                         'numerical_error_evidence')))
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
+                spatial_photon_mixture=spatial_mixture,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

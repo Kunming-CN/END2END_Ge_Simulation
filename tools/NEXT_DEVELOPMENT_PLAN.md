@@ -133,6 +133,15 @@ reports unavailable errors when those records do not support aggregation; these
 are numerical result fields, not another delivery-review procedure. All selected
 IDs and the common modeled subset remain separate.
 
+Saved spatial single-photon mixtures are now connected to the existing study
+results. The user explicitly weights every declared source point with a positive
+relative emitted-photon weight and saves an independent analysis. Per original
+ID, combine `sum(w_j I_j) / sum(w_j S_j)` before selection conditioning; do not
+average conditioned ratios. Original diagnostics, source positions/weights and
+all selected IDs remain bound, including30 unknown. Results reopen with numerical
+MCSE or unavailable status and finite unknown envelopes. No product across
+physical events, source posterior or complete decay/cascade model is supplied.
+
 The current numerical proposal correction addresses an observed timing mismatch:
 physical histories already include the second site's `L/c` flight time, while
 the old full-context local proposal treated the sites as simultaneous. New
@@ -244,13 +253,22 @@ loader accepted the three exact lines without new physics samples. Full decay,
 cascade, different isotope positions, overlap and background remain unsupported.
 Keep31 and30 in the selected group; truth must not select sources, orders or events.
 
-Next evaluate the new native-relinearized proposal in one separately declared
-fixed calculation:31 at the two existing sources, originalA/B streams andN16
-per line/branch (256 new algorithm histories). Reuse original26 numerators and
-all saved KN selection/noise results. This changes the numerical proposal only;
-it must not rerun old histories, enlargeN, choose seeds or change the target.
-Retain all scientific stopping/unknown states and report whether the new
-estimator actually resolves the prior numerical limitation.
+The separately declared native-relinearized proposal calculation is complete:
+31 at both existing sources, originalA/B streams andN16 per line/branch,
+256 total algorithm histories. Exact reuse retained143 old native responses;
+98 changed inputs were computed, producing241 qualified responses and15 physical
+zeros, with0 new unknowns. Original26 numerators and all saved KN selection/noise
+evidence were reused. All A/B differences are within2 numerical MCSE, but the
+contrast MCSE1.0269942 exceeds the original threshold1; the comparison remains
+`numerically_unresolved`, with30 unknown. Reuse this completed evidence without
+another run, largerN, changed seed or repeated normalization.
+
+Next implement an explicit multi-event conditional likelihood under the declared
+independent-single-photon model, using actual saved ADC time segmentation to
+identify overlap/shared context and retain unsupported correlations. This is
+being implemented separately; it is not yet a delivered joint physical-event
+likelihood. Distinct Monte Carlo seeds establish numerical stream properties,
+not independence of detector events or unknown physical correlations.
 
 Reuse all completed source-tail, flight512, source0/6, S0/S1, ordinal124,
 Student-t and M4 evidence. Do not rerun their native/noise/score/normalization

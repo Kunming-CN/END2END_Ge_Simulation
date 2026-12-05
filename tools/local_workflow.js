@@ -1268,6 +1268,12 @@ function sourceStudyControls(){
   $('gegi-study-archive').hidden=archived;$('gegi-study-restore').hidden=!archived;
   $('gegi-study-archive').disabled=sourceStudyBusy||!sourceStudy||archived||['running','stop_requested'].includes(sourceStudy?.status);
   $('gegi-study-restore').disabled=sourceStudyBusy||!sourceStudy||!archived;
+  $('gegi-study-spatial-mixture-name').disabled=sourceStudyBusy;
+  const spatialInputs=Array.from($('gegi-study-spatial-mixture-weights').querySelectorAll('input'));
+  for(const input of spatialInputs)input.disabled=sourceStudyBusy;
+  $('gegi-study-mix-saved').disabled=blocked||!sourceStudy||sourceStudy.status==='invalid'||
+    !$('gegi-study-spatial-mixture-name').value.trim()||spatialInputs.length!==(sourceStudy?.config?.source_points?.length||0)||
+    !spatialInputs.length||!spatialInputs.every(input=>input.value.trim()&&Number.isFinite(Number(input.value))&&Number(input.value)>0);
 }
 function renderSourceStudyList(){
   const prior=$('gegi-study-name').value,archived=$('gegi-study-list').value==='archived';
@@ -1501,6 +1507,17 @@ async function configureSourceStudy(){
 }
 function showSourceStudy(state){
   sourceStudy=state;
+  const weights=$('gegi-study-spatial-mixture-weights');
+  if(weights.dataset.study!==state.name){
+    weights.dataset.study=state.name;weights.replaceChildren();
+    for(const point of state.config.source_points||[]){
+      const label=node('label',String(point.id)+' · ['+point.source_mm.join(', ')+'] mm · relative photon weight'),input=node('input');
+      input.type='number';input.step='any';input.inputMode='decimal';input.autocomplete='off';
+      input.placeholder='Enter a positive weight';input.dataset.sourceId=String(point.id);input.oninput=sourceStudyControls;
+      label.append(input);weights.append(label);
+    }
+    $('gegi-study-spatial-mixture-status').textContent='Using saved source study '+state.name+'. Enter every declared source weight explicitly; missing original-ID evidence remains unknown.';
+  }
   sourceStudyStatus('Study '+state.name+(state.archived===true?' · archived':'')+' · task '+state.status.replaceAll('_',' ')+
     (state.status==='completed'?'. Scientific status is shown separately in saved results.':'.')+(state.error?' '+state.error:''),!!state.error);
   const target=$('gegi-study-stages');target.replaceChildren();
@@ -1539,6 +1556,23 @@ async function manageSourceStudy(action){
       showSourceStudy(state);
     }
   }catch(error){if(generation===sourceStudyGeneration)sourceStudyStatus(error.message,true);}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+async function mixSavedSourceStudy(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const photon_weights=Array.from($('gegi-study-spatial-mixture-weights').querySelectorAll('input')).map(input=>{
+      const text=input.value.trim(),photon_weight=Number(text);
+      if(!text||!Number.isFinite(photon_weight)||photon_weight<=0)throw Error('Enter a positive relative emitted-photon weight for every declared source point.');
+      return {source_id:input.dataset.sourceId,photon_weight};
+    });
+    const state=await api('/api/workflow/gegi-studies/mix-saved',{name:$('gegi-study-spatial-mixture-name').value.trim(),source_study:original,photon_weights});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-spatial-mixture-status').textContent='Saved mixture analysis '+state.name+' from '+original+'. All selected original IDs are retained. No scientific stage was rerun.';
+    sourceStudyBusy=false;await openSourceStudyResults();
+  }catch(error){$('gegi-study-spatial-mixture-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
@@ -1601,6 +1635,7 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...(reply.spatial_photon_mixture?[sourceStudySection('Spatial single-photon mixture',reply.spatial_photon_mixture)]:[]),
       ...(reply.source_comparison?[sourceStudyComparison(reply.source_comparison)]:[]),
       sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
     if(reply.artifacts.length){
@@ -2440,6 +2475,8 @@ $('gegi-study-import-model').onclick=importSourceStudyModel;
 for(const id of ['gegi-study-mixture-name','gegi-study-mixture-weight-cs','gegi-study-mixture-weight-co1','gegi-study-mixture-weight-co2'])$(id).oninput=sourceStudyControls;
 $('gegi-study-mixture-cs').onchange=$('gegi-study-mixture-co').onchange=sourceStudyControls;
 $('gegi-study-compose-model').onclick=composeSourceStudyModel;
+$('gegi-study-spatial-mixture-name').oninput=sourceStudyControls;
+$('gegi-study-mix-saved').onclick=mixSavedSourceStudy;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');
