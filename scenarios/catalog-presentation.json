@@ -148,6 +148,7 @@
       "available": true,
       "block_code": null,
       "model_id": "PLANAR3",
+      "geometry_class": "Planar detector",
       "model_sha256": "34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0",
       "reason": null
     }

@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "build_id": "deceeebad530c384982d7658fc479ff7c405b6a66a574dcb1e808dce36d5afae",
+  "build_id": "e3acd217b2cf1c9110a235c59dcdff3350c100861941eb5c7d69aae4f0d28d2e",
   "file_count": 1948,
-  "total_bytes": 541412404,
+  "total_bytes": 541464634,
   "html_pages": 131,
-  "local_links_checked": 3913,
-  "resource_references_checked": 4144,
-  "page_navigation_checked": 2085,
-  "fragments_checked": 356,
-  "downloads_checked": 786,
+  "local_links_checked": 3916,
+  "resource_references_checked": 4159,
+  "page_navigation_checked": 2098,
+  "fragments_checked": 368,
+  "downloads_checked": 788,
   "media_references_checked": 1208,
   "metadata_references_checked": 63,
   "other_references_checked": 2,
@@ -75,13 +75,13 @@
     },
     {
       "path": "assemblies/lbnl/index.html",
-      "bytes": 18172,
-      "sha256": "9f291144674cd83987e13b15d5c59b4c678c83eb40db167b00c27d27ecac54c4"
+      "bytes": 18545,
+      "sha256": "2a6725d860b91f8e943a6466b55b62c963221e6d9f0c1b512a0a8b30bb625bc3"
     },
     {
       "path": "canonical-views.json",
-      "bytes": 6513630,
-      "sha256": "3c8e55799df49d53a9a610cf6628d3aed8d03f4286da827527046041b2cb6e98"
+      "bytes": 6513806,
+      "sha256": "f219aae0289af86e32ff3efc34d0a299b097de41f997504d2dee4034f777f44c"
     },
     {
       "path": "detectors/AK01/config/source.json",
@@ -115,8 +115,8 @@
     },
     {
       "path": "detectors/AK01/index.html",
-      "bytes": 11642,
-      "sha256": "006cc7fe8563ad77615f9bac50799154bebfd2154ccc439cc156048becc05f1b"
+      "bytes": 11669,
+      "sha256": "8518440710b60a5188d584ac43e1e6e31b20db0c2ea9a4c0dcd454a38a409bdd"
     },
     {
       "path": "detectors/AK01/runs/20260922_suite_v3/01_geometry.png",
@@ -365,8 +365,8 @@
     },
     {
       "path": "detectors/AK01/technical.html",
-      "bytes": 11207,
-      "sha256": "a83a947790f7074165419c61f39f096ba3fa0898c2c2a4afd3ca80093b940161"
+      "bytes": 11234,
+      "sha256": "225229f64c2ecff7e1dff4e5cb2a595d13092d7d0239515486fc7555eecba25e"
     },
     {
       "path": "detectors/AK02/config/source.json",
@@ -410,8 +410,8 @@
     },
     {
       "path": "detectors/AK02/index.html",
-      "bytes": 11967,
-      "sha256": "2bf9b63f0bd9ced7d4b92330e4942f6df2e912218cb88369ee13f7508531f1e7"
+      "bytes": 11994,
+      "sha256": "7de3ffe8fdc397ebeae09c660945f80c58b0d5a0c3d2753b7b1b8d07c17e8aba"
     },
     {
       "path": "detectors/AK02/runs/20260922_suite_v3/01_geometry.png",
@@ -660,8 +660,8 @@
     },
     {
       "path": "detectors/AK02/technical.html",
-      "bytes": 11336,
-      "sha256": "645397b30a25e0136a6267ace21eab81974f0dc1df92bca87fb8aa7cf34376a5"
+      "bytes": 11363,
+      "sha256": "ab967740cc230085d6265047b98bc1852e1c8495bbc14d9de017eed22343605d"
     },
     {
       "path": "detectors/BEGe_GD32B_reference/config/source.json",
@@ -1265,8 +1265,8 @@
     },
     {
       "path": "detectors/Bipolar_reference_3D/index.html",
-      "bytes": 11800,
-      "sha256": "732824788b11de4b8bfbab98c77e897594b8171b3a2803bb676717ef23bcc926"
+      "bytes": 11827,
+      "sha256": "df93a2a38ffabe52e5142ea94a976c5b3fa6921420ac2d99bceb283da2d531b2"
     },
     {
       "path": "detectors/Bipolar_reference_3D/runs/20260922_suite_v3/01_geometry.png",
@@ -1515,8 +1515,8 @@
     },
     {
       "path": "detectors/Bipolar_reference_3D/technical.html",
-      "bytes": 11691,
-      "sha256": "ac0575030fabd3f706c5501c47724ed0d59c7098f107a10749c9792431af4073"
+      "bytes": 11718,
+      "sha256": "c96d8f681f0981acd6849afbfb9e1ca1a1bb9ecbcaff5d4c5307a81fcf970ec3"
     },
     {
       "path": "detectors/COAX_ANG2_reference/config/source.json",
@@ -2335,8 +2335,8 @@
     },
     {
       "path": "detectors/GeRC02/index.html",
-      "bytes": 12139,
-      "sha256": "20675ff005342ea08e1c125357201d7b7d52d3510a6022da9bf3ba289b4a559e"
+      "bytes": 12166,
+      "sha256": "fe98cf3b86ec91127ce18d9f06ce0839dbfec84b04ec8175f136957b52acaabf"
     },
     {
       "path": "detectors/GeRC02/runs/20260922_suite_v3/01_geometry.png",
@@ -2585,8 +2585,8 @@
     },
     {
       "path": "detectors/GeRC02/technical.html",
-      "bytes": 12032,
-      "sha256": "9d6853f2ba7acd995af40ce74443c2c73be1a56d8357264024a6a12f8b944aef"
+      "bytes": 12059,
+      "sha256": "7621113f0fdcf1fe35bb0e4efc7f88d052c18677222117a3d656d6297b754c85"
     },
     {
       "path": "detectors/ICPC_48A_reference/config/source.json",
@@ -3190,8 +3190,8 @@
     },
     {
       "path": "detectors/KL01_3D/index.html",
-      "bytes": 11651,
-      "sha256": "6daf91918fd581bc8aabe5280b63501e693ea680f60675e19afdd2b0f0cef8af"
+      "bytes": 11678,
+      "sha256": "d0018df2c17cc04145cd4ac353ac0c07a589613cdfbff54c381b2cc7b86076d1"
     },
     {
       "path": "detectors/KL01_3D/runs/20260922_suite_v3/01_geometry.png",
@@ -3440,8 +3440,8 @@
     },
     {
       "path": "detectors/KL01_3D/technical.html",
-      "bytes": 11444,
-      "sha256": "590c09b9243630a043701929abcde024e9f1128abe90dabf40575ae6421c770f"
+      "bytes": 11471,
+      "sha256": "fe181f0f094366480d6bb4108276724c87d3b38d7c4dc2149ab9d258cd37afe8"
     },
     {
       "path": "detectors/KMRC01_candidate/config/source.json",
@@ -3475,8 +3475,8 @@
     },
     {
       "path": "detectors/KMRC01_candidate/index.html",
-      "bytes": 11955,
-      "sha256": "0c604c35f37ed8878ebdbcac019d07905b9846121b238242ffb23bca47976a92"
+      "bytes": 11982,
+      "sha256": "e8de706472701e8ec9c31daef9aa4c3bd3b3e0d5e89f9e262d273c6515488283"
     },
     {
       "path": "detectors/KMRC01_candidate/runs/20260922_suite_v3/01_geometry.png",
@@ -3725,8 +3725,8 @@
     },
     {
       "path": "detectors/KMRC01_candidate/technical.html",
-      "bytes": 11406,
-      "sha256": "d7c21aeb668ef6eab6a5d46da88fa5bd6ba39ee395863c28667a4f2197439955"
+      "bytes": 11433,
+      "sha256": "8748bf3389cd4f91a429d91d1bf7c43744af91588dd889c6529456f5a2ea1f43"
     },
     {
       "path": "detectors/PLANAR3/assets/case-center_bulk-drift.mp4",
@@ -3835,13 +3835,13 @@
     },
     {
       "path": "detectors/PLANAR3/assets/weighting-slice-3.png",
-      "bytes": 60046,
-      "sha256": "88c9f5091e894309ca888d05ca531d5fadfc8c9cd09cbcaa546291640d451c13"
+      "bytes": 76616,
+      "sha256": "1814d2b33a3b98412f650096a3b74d4c51b32151bc08f5a3e1c9f8d15d880c51"
     },
     {
       "path": "detectors/PLANAR3/assets/weighting-slice-4.png",
-      "bytes": 59516,
-      "sha256": "3793467b8e29d49b8892d0a13cb1cfeb9c34798a8301dd29c1a866ea59c65e7c"
+      "bytes": 75973,
+      "sha256": "775e071d794e75efbe65a2f91db981e9ed8304954889928dcd5e861279609185"
     },
     {
       "path": "detectors/PLANAR3/assets/wing-prefix.png",
@@ -3850,8 +3850,8 @@
     },
     {
       "path": "detectors/PLANAR3/gallery.html",
-      "bytes": 17070,
-      "sha256": "958caee69b2cb3db4d8dd9d8719ff2ed14b6fac9036bad9986b61c3ffbf95de9"
+      "bytes": 19430,
+      "sha256": "697ac1f148bde5801a14269960467f3d844054c04df0e82b17bb9970cbd89069"
     },
     {
       "path": "detectors/PLANAR3/geometry-active.json",
@@ -3875,18 +3875,18 @@
     },
     {
       "path": "detectors/PLANAR3/index.html",
-      "bytes": 11708,
-      "sha256": "8af1a1ea84150be2e6eb2559b87799fdb49a6782baadb7de81643e327cf95ca2"
+      "bytes": 12040,
+      "sha256": "f2098de5c50b60560d417232215c5a409189f78ec788c985c3cd5f10dceee0d4"
     },
     {
       "path": "detectors/PLANAR3/publication.json",
-      "bytes": 11324,
-      "sha256": "bc77e62cbf3810b877eed40087392b49746933e7223abeefe525656e7e05249a"
+      "bytes": 22211,
+      "sha256": "fce51a5f76e0ae867101144a3879871a5df7823e0ecbe3d16e60c3c19b79b195"
     },
     {
       "path": "detectors/PLANAR3/technical.html",
-      "bytes": 13149,
-      "sha256": "0aa9b961384807fedc1c76620f144b7d3e350c188079951fe1ef5b69d14a4a44"
+      "bytes": 14326,
+      "sha256": "a0ca0c1397128c98da1fdc5e2e8d5320024397616a14ff2f3e9232b4c91ed9b3"
     },
     {
       "path": "detectors/PPC_PONaMa1_reference/config/source.json",
@@ -4205,8 +4205,8 @@
     },
     {
       "path": "detectors/SAP16/index.html",
-      "bytes": 11651,
-      "sha256": "96665d187607081cfabc5c2920f2a3dbee54e807273161354e4f425c1609ac47"
+      "bytes": 11678,
+      "sha256": "6108be0dce5974e08b1f4e44edb5715e5d7924ee6d2576d2ede7de8ad07f5498"
     },
     {
       "path": "detectors/SAP16/runs/20260922_suite_v3/01_geometry.png",
@@ -4455,8 +4455,8 @@
     },
     {
       "path": "detectors/SAP16/technical.html",
-      "bytes": 11326,
-      "sha256": "c0aae854740bc2a8b984ed1f754ef88750748aa97ccb18b5bf4013454c26b0e4"
+      "bytes": 11353,
+      "sha256": "a72ffedde930f3e9634f04e6ec411f9dc5a0f249449fe5fb86aae36fc94bf3a3"
     },
     {
       "path": "detectors/SAP17/config/source.json",
@@ -4490,8 +4490,8 @@
     },
     {
       "path": "detectors/SAP17/index.html",
-      "bytes": 11651,
-      "sha256": "0062e3ba30e0490ef62819c2ea66e5f389c94a00928dde381b6c7c54404d5833"
+      "bytes": 11678,
+      "sha256": "9dc4276e6cdfbeb21fa55a039f7b8ceec2ce3bb4c031c88e908543aec6440578"
     },
     {
       "path": "detectors/SAP17/runs/20260922_suite_v3/01_geometry.png",
@@ -4740,8 +4740,8 @@
     },
     {
       "path": "detectors/SAP17/technical.html",
-      "bytes": 11199,
-      "sha256": "f728208b368ea0ae239577f960f5cb56450e2c3883c7abce37b2f98a673de512"
+      "bytes": 11226,
+      "sha256": "bd4e5c3a52b16f050a1584414c995c96e8b05806a36fd14a0b90dafdf624f67e"
     },
     {
       "path": "detectors/SAP18_ring08_scenario/config/source.json",
@@ -4775,8 +4775,8 @@
     },
     {
       "path": "detectors/SAP18_ring08_scenario/index.html",
-      "bytes": 11761,
-      "sha256": "5aa3f094e35d3dfa1032ab524e4d69e3448f794e2338b403d5de08652f7cbf7d"
+      "bytes": 11788,
+      "sha256": "171f81802d74d45bc62bcb8075f1ad9927bf84d84afef183691fa2dc18467c7b"
     },
     {
       "path": "detectors/SAP18_ring08_scenario/runs/20260922_suite_v3/01_geometry.png",
@@ -5025,8 +5025,8 @@
     },
     {
       "path": "detectors/SAP18_ring08_scenario/technical.html",
-      "bytes": 11581,
-      "sha256": "648dc334f93fa7d56dd3b5c5dc15da7cac225e143907558ba6d4c9d053f8b9c9"
+      "bytes": 11608,
+      "sha256": "6b2e319c7df2716985485d5fa4769aacf4e51d1457914a0f2ee90c9cc27365e5"
     },
     {
       "path": "detectors/SAP22/config/source.json",
@@ -5070,8 +5070,8 @@
     },
     {
       "path": "detectors/SAP22/index.html",
-      "bytes": 11979,
-      "sha256": "97831a71bc36053ef835eb25e387d5fac973c60f69d63094f40461bb2cc83cb5"
+      "bytes": 12006,
+      "sha256": "21a82a14ff11e9bf85f41a32872812fbbd5732f89b073e707dceafe51f0551b5"
     },
     {
       "path": "detectors/SAP22/runs/20260922_suite_v3/01_geometry.png",
@@ -5320,8 +5320,8 @@
     },
     {
       "path": "detectors/SAP22/technical.html",
-      "bytes": 11349,
-      "sha256": "a86586c07922f6541cfa0ff975a15d7f129cb4509ccfb6b9d52b9b358823d857"
+      "bytes": 11376,
+      "sha256": "4514893033e1319dfca6d7acd85feb28c74a15925b956b2ec618188cd611aa05"
     },
     {
       "path": "detectors/geometry-index.json",
@@ -5330,8 +5330,8 @@
     },
     {
       "path": "detectors/index.html",
-      "bytes": 25163,
-      "sha256": "e2673104d961ee0d36c0ec44ebe8a5c91e6aaadaa5f2a84595ce9ed29aa3a777"
+      "bytes": 25083,
+      "sha256": "dfb26aea4902e496a58fde6823f41d9d14a9a45a00bf4455748082992a89e6ce"
     },
     {
       "path": "downloads/AK01.zip",
@@ -7890,13 +7890,13 @@
     },
     {
       "path": "guide.html",
-      "bytes": 119414,
-      "sha256": "86412db70aa288523077d8e9ce63a2fc3ca1599b5930e2b069848638d0733189"
+      "bytes": 120237,
+      "sha256": "b663268f2d1e3845589416263a6116dd2805bd1533be660b63b3386c804043fb"
     },
     {
       "path": "index.html",
-      "bytes": 10622,
-      "sha256": "69f8ea9fec73e41b74d4e4bb48feceb2f5c476e6e40727c1d3a5300c93047592"
+      "bytes": 10619,
+      "sha256": "0d322b9516bce4b6a986f9620d48883898564234e8f256cc498c228eb5ffec2d"
     },
     {
       "path": "learn/index.html",
@@ -9486,7 +9486,7 @@
     {
       "path": "results/gegi-campaign/publication.json",
       "bytes": 6324,
-      "sha256": "ea28e1081a8dd7501f03e95bd6925d52dde5394c951b224ec6780bea2389594a"
+      "sha256": "3d3f841755dbb947d677492fb1f03cce4a5df874f8474fae3736eef167dee122"
     },
     {
       "path": "results/gegi-campaign/representatives.json",
@@ -9620,8 +9620,8 @@
     },
     {
       "path": "results/gegi-five-second-reconstruction/index.html",
-      "bytes": 101988,
-      "sha256": "b32e0b4b5511975180e4a45c3f42f9e7cb46f655df4dede435a2a2689fd22b4f"
+      "bytes": 104606,
+      "sha256": "347c2928abfdd8a4a10e127abf2b89cdbe7a76743f834a9cf159c28cd8f72089"
     },
     {
       "path": "results/gegi-five-second-reconstruction/peak-energy-offsets.png",
@@ -9711,7 +9711,7 @@
     {
       "path": "spectra/manifest.json",
       "bytes": 7517,
-      "sha256": "85a54fd11c986b6c59ef6de2cc60f63dae618ec7087f840ba85ed42a7f5a45d9"
+      "sha256": "95f0bd181245eaf4b89df93e98e778d9323caa84d4158372234822fd4f9e29db"
     },
     {
       "path": "spectra/million-response.html",
@@ -9751,7 +9751,7 @@
     {
       "path": "viewers/manifest.json",
       "bytes": 81906,
-      "sha256": "09de3244421ab304ac8ceb535f36988334a4980cbfbc566bc2843c9ff85e3782"
+      "sha256": "8abff3e9a8da84132dafd14e52a85c0c22ca42d1d94534536f47e73841a0fcf0"
     }
   ]
 }

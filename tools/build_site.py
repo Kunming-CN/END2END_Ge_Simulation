@@ -588,6 +588,7 @@ def build(campaign=None, geometry=None, hit_view=None, million=None, native_resp
 def refresh_saved_presentation(site, *, restructure=True):
     """Use one presentation pass for ordinary and targeted saved-data publication."""
     full_site = (site / 'models/catalog.json').is_file()
+    repair_plots = False
     if full_site:
         from site_study_retirement import apply as retire_studies
         from result_web_delivery import materialize_for_build
@@ -622,10 +623,10 @@ def refresh_saved_presentation(site, *, restructure=True):
         from ring_site import apply as apply_ring_pages
         apply_ring_pages(site)
         if (site/'detectors/GeGI_3D/runs/20260922_suite_v3/events/strip_gap_sharing/channels.csv').is_file():
-            from saved_plot_repairs import assemble as assemble_plot_repairs, patch_gallery
-            assemble_plot_repairs(site)
+            from saved_plot_repairs import patch_gallery
             gallery=site/'detectors/GeGI_3D/gallery.html'
             gallery.write_text(patch_gallery(gallery.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+            repair_plots = True
         from site_video_curation import apply as curate_videos
         video_receipt = curate_videos(site)
         if video_receipt['removed']:
@@ -654,6 +655,10 @@ def refresh_saved_presentation(site, *, restructure=True):
         from site_discovery import assemble as assemble_discovery
         assemble_discovery(site)
     normalize_text_outputs(site)
+    if repair_plots:
+        # Its input manifest must bind the final normalized catalog bytes.
+        from saved_plot_repairs import assemble as assemble_plot_repairs
+        assemble_plot_repairs(site)
 
 
 def build_guide():

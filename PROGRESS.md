@@ -1,5 +1,27 @@
 # GeSignal current handoff
 
+## Owner-requested interface corrections — 2026-12-04
+
+The owner explicitly requested browsing the public site and repairing concrete
+navigation, layout and reading-order defects. This one-time task supersedes the
+prior no-browser scope for these corrections; it does not create routine gates.
+The public PLANAR3 delivery is already merged in PR70 (main4f549190) and Pages
+deployment47472141643 succeeded; the software release below is published.
+
+Implemented corrections from browser findings: obsolete17/10 model/compatibility counts,
+PLANAR3 missing from the Planar detector filter, Windows-only setup links,
+the guide's download buried after package tables, broken words/numbers in the
+download/LBNL/GeGI tables, missing in-page study navigation, raw internal status
+labels and unitless PLANAR3 settings. Saved weighting-potential slices3/4 use
+different native z planes by contact; derived publication figures now identify
+each panel's actual plane. Original fields, signals, physics inputs and failed
+responses remain unchanged. Existing four-page detector structure is retained.
+Publication now preserves valid saved display records when only their current
+presentation templates change, and binds plot metadata after text normalization.
+Generated snapshot e3acd217b2cf has 131 HTML pages and 3,916 local links checked
+by the existing builder. Targeted browser confirmation follows deployment; no
+simulation rerun, new runtime environment or student binary change is needed.
+
 ## PLANAR3 completed calculations and final delivery — 2026-12-04
 
 The owner requested a new three-strip detector, native SSD figures/animations,

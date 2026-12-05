@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 from site_fragments import remove_sections, ids
 from model_type_labels import TYPE_LABELS
-TYPE_LABELS = {**TYPE_LABELS, 'PLANAR3': 'Three-strip planar detector'}
+TYPE_LABELS = {**TYPE_LABELS, 'PLANAR3': 'Planar detector'}
 
 MODEL_NAMES={
     'PLANAR3':'Three-strip planar detector',
@@ -346,7 +346,7 @@ def apply(site, write_page):
         run_note=(f'<p>Control supports {escape(model)} in the nominal LBNL modular cryostat. '
                   '<a href="../../assemblies/lbnl/index.html">Assembly and compatibility</a>. '
                   'Use the <a href="../../guide.html#local-control">Control instructions</a> '
-                  'after <a href="../../guide.html#setup">setup</a>.</p>' if supported else
+                  'after <a href="../../guide.html#platform-choice">Windows or macOS setup</a>.</p>' if supported else
                   '<p>This model is available for browsing and needs a future larger cryostat.</p><p>'+escape(catalog_control[model]['reason'])+'</p>')
         if model in dedicated_ids:
             run_note=('<p>Control supports the exact <code>GeGI_3D</code> model only in the dedicated '

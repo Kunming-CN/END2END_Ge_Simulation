@@ -94,6 +94,12 @@ body{background:#f7fafb}.wrap{max-width:1180px}.top{padding-bottom:16px;border-b
 
 
 def homepage(commercial=False, reconstruction=False):
+    capabilities = detector_pages.execution_capabilities()
+    control_count = len(detector_pages.control_capabilities(capabilities))
+    dedicated_ids = detector_pages.dedicated_control_capabilities(capabilities)
+    catalog_control = detector_pages.catalog_control_capabilities(capabilities)
+    blocked_count = sum(not row['available'] and model not in dedicated_ids
+                        for model, row in catalog_control.items())
     featured = ''
     if reconstruction:
         from gegi_reconstruction_display import IMAGE, IMAGE_SIZE, PAGE
@@ -116,10 +122,10 @@ def homepage(commercial=False, reconstruction=False):
 <h1>From gamma-ray deposits to detector readout</h1>
 <p class="lead">Explore radiation transport, charge induction and readout in high-purity germanium (HPGe) detectors. Follow saved studies or run and analyze your own simulation.</p>
 <div class="home-actions" id="reader-paths-title"><a class="button" href="results/index.html">Browse research results</a>
-<a href="learn/signals/index.html">Start with one signal</a><a href="guide.html">Run locally</a></div></section>''' + featured + '''
+<a href="learn/signals/index.html">Start with one signal</a><a href="guide.html">Run locally</a></div></section>''' + featured + f'''
 <section class="home-objects grid" aria-label="Models, assemblies and studies">
 <article><h2>Detector models</h2><p>Browse saved models with their geometry, fields, signals and original parameters. Reference, candidate and scenario qualifications stay with each model.</p><a href="detectors/index.html">Explore detector models →</a></article>
-<article><h2>Cryostat assemblies</h2><p>Ten configurations fit the nominal LBNL cryostat. GeGI has its own assembly; six catalog models require a larger cryostat.</p><a href="assemblies/index.html">Compare the two assemblies →</a></article>
+<article><h2>Cryostat assemblies</h2><p>{control_count} configurations fit the nominal LBNL cryostat. GeGI has its own assembly; {blocked_count} catalog models require a larger cryostat.</p><a href="assemblies/index.html">Compare the two assemblies →</a></article>
 <article><h2 id="signal-chain-title">Research and learning</h2><p>Each study keeps its own source, model variant and event identities. Learn how deposited energy differs from energy inferred by the readout.</p><a href="learn/index.html">Learn the signal chain →</a></article></section>
 <span id="pipeline-example"></span><span id="native-cs137-10k"></span><span id="current-ring-10k"></span>'''
 
@@ -472,8 +478,9 @@ fields.forEach(field=>field.addEventListener('change',filter));document.getEleme
             return 'LBNL incompatible; available only in the <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a>'
         return 'Needs larger cryostat: '+escape(catalog_control[model]['reason'])
     caprows=''.join('<tr><td><a href="../../detectors/'+escape(m['id'])+'/index.html">'+escape(m['id'])+'</a></td><td>'+str(len(m.get('contacts',[])))+'</td><td>'+('Implemented' if m['id'] in execution_ids else 'Not integrated')+'</td><td>'+assembly_support(m['id'])+'</td></tr>' for m in catalog['detectors'])
-    scenario+='<section class="panel"><h2>Physical compatibility</h2><p>Control offers '+str(control_count)+' separate detector configurations in the LBNL cryostat; its shared catalog and ring routes are distinct from the legacy <code>Run.cmd</code> adapter. The exact GeGI_3D has its own <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a> and is incompatible with LBNL. GeRC02 Li50min uses the separate operating variant, while the library retains the original 30-minute model. KM retains its candidate qualification, −370 V bias and fixed −1 electronics wiring.</p><p><a href="../../viewers/events.html?model=AK02&amp;view=positive">LBNL assembly and saved events</a> · <a href="../../assemblies/index.html">Compare cryostat assemblies</a></p><details><summary>All model capabilities and legacy commands</summary><p>The older generic adapter selects AK02, SAP22 or both; both means separate serial cases. See the <a href="../../guide.html#choose">legacy commands</a>. All catalog models can be viewed; '+str(blocked_count)+' require a future larger cryostat because of the recorded dimensions. Complete canonical inputs and original settings are retained. Runtime Check plan independently verifies actual setup, geometry, source and readout before Run.</p><table><thead><tr><th>Model</th><th>Contacts</th><th>Legacy Run.cmd</th><th>Control assembly</th></tr></thead><tbody>'+caprows+'</tbody></table></details></section>'
-    write_page(site/'scenarios/lbnl-cs137/index.html','Nominal LBNL cryostat · GeSignal',scenario,2)
+    scenario+='<section class="panel"><h2>Physical compatibility</h2><p>Control offers '+str(control_count)+' separate detector configurations in the LBNL cryostat; its shared catalog and ring routes are distinct from the legacy <code>Run.cmd</code> adapter. The exact GeGI_3D has its own <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a> and is incompatible with LBNL. GeRC02 Li50min uses the separate operating variant, while the library retains the original 30-minute model. KM retains its candidate qualification, −370 V bias and fixed −1 electronics wiring.</p><p><a href="../../viewers/events.html?model=AK02&amp;view=positive">LBNL assembly and saved events</a> · <a href="../../assemblies/index.html">Compare cryostat assemblies</a></p><details><summary>All model capabilities and legacy commands</summary><p>The older generic adapter selects AK02, SAP22 or both; both means separate serial cases. See the <a href="../../guide.html#choose">legacy commands</a>. All catalog models can be viewed; '+str(blocked_count)+' require a future larger cryostat because of the recorded dimensions. Complete canonical inputs and original settings are retained. Runtime Check plan independently verifies actual setup, geometry, source and readout before Run.</p><div class="lbnl-capability-scroll" role="region" aria-label="LBNL model compatibility" tabindex="0"><table class="lbnl-capability-table"><thead><tr><th>Model</th><th>Contacts</th><th>Legacy Run.cmd</th><th>Control assembly</th></tr></thead><tbody>'+caprows+'</tbody></table></div></details></section>'
+    write_page(site/'scenarios/lbnl-cs137/index.html','Nominal LBNL cryostat · GeSignal',scenario,2,
+               extra_style='''.lbnl-capability-scroll{max-width:100%;overflow-x:auto}.lbnl-capability-table{min-width:780px}.lbnl-capability-table th:nth-child(-n+3),.lbnl-capability-table td:nth-child(-n+3){white-space:nowrap;overflow-wrap:normal;word-break:normal}''')
 
     from ssd_geometry_publication import refresh_viewers
     refresh_viewers(site)

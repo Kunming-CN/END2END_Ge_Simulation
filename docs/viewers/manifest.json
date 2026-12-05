@@ -881,11 +881,11 @@
     "tools/hit_event_view.py": "7df235b8110fb19fbdf7c17ba18f7e7983fd3690af687fcd390cf7376649112e"
   },
   "adapter_sources": {
-    "tools/viewer_navigation.py": "debabb0a1622b14cbe097434bb4c9123a2ef8e5b03166b86c36abb52b5f7757b",
+    "tools/viewer_navigation.py": "5b53eefb14b22c7d35f06d7a476f8ff5b304c4e6a7a64e20f8c136b9b090a5a1",
     "tools/viewer_navigation.js": "5f3f4c0062b4da291669bead6451fd611e30cd15061439695130269b5454709c",
     "tools/unified_event_viewer.html": "517d015c970a7cb8012b3922ae2f5930af317abb42cd423677fac0cc33b226c1",
     "tools/unified_event_viewer.js": "6701527fc01d29c7e502582a586b4ec5df9fe24802cefecd2973259726e011d7",
-    "tools/site_restructure.py": "e92d90f1f8f53e179e5794413b01fc8ae0bc916dd9596c428bbe7958ec073e7a",
+    "tools/site_restructure.py": "d85d421fbe5b8a8a4f78fa864d6e3f28e1a874e07cbeb37ed0602ec261e383ef",
     "tools/site_routes.py": "510cb0834a8ee7d5e4b99ddeeb8d7bef060a1c11a0ef2e08f1f91157d783cef2",
     "tools/geometry_web_delivery.py": "5db8416cf15332012dc970b70422bb4b77d71176937e9cad1989603c6986cca9",
     "tools/result_web_delivery.py": "97a12c952aebeb794a6a843fa15ca412048af8f5a7a73670f6302a7ba8dc456a"
