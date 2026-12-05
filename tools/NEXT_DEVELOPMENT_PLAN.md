@@ -166,6 +166,18 @@ noise draws produced no fixed-anchor selections, so ratios remain unavailable;
 reuse the completed evidence without extendingN/seeds/onset. Next combine
 explicit complete-parent source components with initial-parent prior weights
 before pre evidence, preserving unknown terms and numerical covariance.
+The next separate time model integrates a continuous uniform parent onset in
+an explicitly declared finite interval. ADC-guided proposals retain normalized
+full support; original pre frames/flat state coordinates stay fixed. Reuse native
+responses and exact time-invariant zero factors, with paired onset/noise error.
+This adds a missing model variable, not an extension of the completed fixed-onset
+sample. The declaration and completed26/30/31 results are in
+parent-arrival-model-dec05:123 fits,246 arrival rows,984 new noise draws and12
+exact zero-factor draw reuses. Ratios are finite with10/10/9 selection-unknown
+rows and paired MCSE about1.6154/1.0787/1.4142. Reuse this work without a
+sample/seed/interval ladder. Next tighten only mathematically proven right-open
+off-anchor ownership using these saved decision dictionaries; left/cross-anchor
+unknowns and original results remain. Finite-library/source-accuracy limits persist.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
 remains distinct from a continuous physical source model. A changed target cannot reuse
 old selection/noise normalization, and a reused no-external-history component

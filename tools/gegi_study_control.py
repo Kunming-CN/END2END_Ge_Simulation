@@ -23,7 +23,8 @@ OUTPUTS='.local/gegi-source-studies'
 PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
 EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization','comparison',
-            'source_native_prepare','source_native_fit','source_native_shapes','parent_history_diagnostic'}
+            'source_native_prepare','source_native_fit','source_native_shapes','parent_history_diagnostic',
+            'parent_arrival_fit','parent_arrival_diagnostic'}
 
 
 def study_name(name):
@@ -406,6 +407,88 @@ class StudyControl:
             save(manifest_ref,manifest)
             return self.register(name,manifest_ref)
 
+    def parent_source_options(self,name):
+        """List registered full-parent source results without traversing raw/native data."""
+        with self.workflow._lock:
+            original=self._job(name);config=self._configuration(original);components={}
+            for job in self.jobs.values():
+                saved=job['config']
+                if saved['acquisition']!=config['acquisition'] or saved['original_trigger_ids']!=config['original_trigger_ids']:
+                    continue
+                saved=self._configuration(job);view=artifacts.results(self.root,saved)
+                for artifact in view['artifacts']:
+                    if artifact['kind']!=artifacts.PARENT_HISTORY or artifact['binding_status']!='bound':continue
+                    value=artifact['summary'];physical=value['common_target']['physical_source']
+                    library_binding=value['library'];library_path=safe_path(self.root,library_binding['ref'])
+                    W.require(W.sha(library_path)==library_binding['sha256'],'A registered complete-parent library changed.')
+                    library=W.read(library_path)
+                    raw=library['provenance']['transport_inputs']['truth.lh5']
+                    onset=value['common_target']['onset_measure'];study=dict(ref=job['manifest_ref'],sha256=job['manifest_sha256'])
+                    key=W.digest(dict(source_study=study,library=library_binding,onset_measure=onset))
+                    if key not in components:
+                        components[key]=dict(id=key,study_name=job['name'],source_study=study,library=library_binding,
+                            library_id=library['library_id'],physical_library_sha256=raw['sha256'],
+                            source_id=library['source_contract']['id'],source_mm=copy.deepcopy(value['source_mm']),
+                            initial_parent_count=library['initial_parent_count'],seed=library['seed'],
+                            onset_measure=copy.deepcopy(onset),results={},scientific_statuses={})
+                    item=components[key];tid=str(value['original_trigger_id']);binding={field:artifact[field] for field in ('ref','sha256')}
+                    W.require(tid not in item['results'] or item['results'][tid]==binding,
+                              'Keep one explicit saved parent result per source component and original ID; register distinct analyses separately.')
+                    item['results'][tid]=binding;item['scientific_statuses'][tid]=value['status']
+            rows=list(components.values());distinct=len({row['physical_library_sha256'] for row in rows})
+            return dict(source_study=name,source_study_binding=dict(ref=original['manifest_ref'],sha256=original['manifest_sha256']),
+                acquisition=copy.deepcopy(config['acquisition']),selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+                components=rows,distinct_physical_library_count=distinct,
+                inventory_status='available_distinct_libraries' if distinct>=2 else 'unavailable_need_two_distinct_parent_libraries',
+                scope='Saved registered fixed-onset complete-parent components only. Arrival-prior targets are separate and are not eligible for this mixture. Original raw-library identities distinguish physical libraries; re-registering or copying one library does not create another source.')
+
+    def parent_source_mixture(self,name,source_study,components):
+        """Save explicit initial-parent source priors using existing per-ID results."""
+        import gegi_parent_source_mixture as mixture
+        study_name(name)
+        W.require(type(components) is list and len(components)>=2 and all(type(row) is dict and
+                  set(row)=={'component_id','initial_parent_weight'} and type(row['component_id']) is str and
+                  type(row['initial_parent_weight']) in (int,float) and math.isfinite(row['initial_parent_weight']) and
+                  row['initial_parent_weight']>0 for row in components) and
+                  len({row['component_id'] for row in components})==len(components),
+                  'Select at least two distinct complete-parent sources and enter their positive initial-parent prior weights.')
+        with self.workflow._lock:
+            original=self._job(source_study);config=self._configuration(original)
+            W.require(name!=source_study,'Give the parent-source mixture a new analysis name.')
+            inventory=self.parent_source_options(source_study);available={row['id']:row for row in inventory['components']}
+            W.require(all(row['component_id'] in available for row in components),'Reload the registered complete-parent source inventory.')
+            selected=[available[row['component_id']] for row in components]
+            W.require(len({row['physical_library_sha256'] for row in selected})==len(selected),
+                      'Select distinct original forward libraries; copies or repeated registrations of one library cannot stand for a second source.')
+            specs=[dict(id=item['id'],initial_parent_weight=request['initial_parent_weight'],results=copy.deepcopy(item['results']),
+                        source_study=item['source_study'],library=item['library'],library_id=item['library_id'],
+                        physical_library_sha256=item['physical_library_sha256'],source_mm=copy.deepcopy(item['source_mm']),
+                        onset_measure=copy.deepcopy(item['onset_measure']))
+                   for request,item in zip(components,selected,strict=True)]
+            points=[dict(id=item['id'],source_mm=copy.deepcopy(item['source_mm'])) for item in selected]
+            declaration={'kind':mixture.DECLARATION_KIND,'weight_measure':mixture.WEIGHT_MEASURE,
+                'selected_original_trigger_ids':copy.deepcopy(config['original_trigger_ids']),'components':specs,
+                'source_study':inventory['source_study_binding'],'acquisition':copy.deepcopy(config['acquisition']),
+                'source_points':points}
+            result=mixture.summarize(self.root,declaration)
+            base=OUTPUTS+'/'+name;manifest_ref=base+'/study.json';previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,'This analysis name already belongs to another saved study.')
+            def save(ref,value):
+                path=safe_path(self.root,ref);body=W.encoded(value)
+                if path.exists():W.require(path.read_bytes()==body,'Preserve the existing complete-parent mixture; choose another name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(body)
+                return dict(ref=ref,sha256=W.sha(path))
+            result['declaration']=save(base+'/declaration.json',declaration);binding=save(base+'/result.json',result)
+            manifest={'kind':artifacts.KIND,'title':name,'acquisition':copy.deepcopy(config['acquisition']),
+                'source_model':'finite_complete_parent_source_mixture','source_points':points,
+                'derived_from':declaration['source_study'],'stages':[],
+                'artifacts':[dict(key='complete-parent-source-mixture',role='parent_source_mixture',
+                    title='Saved complete-parent source mixture',kind=mixture.KIND,**binding)]}
+            save(manifest_ref,manifest)
+            return self.register(name,manifest_ref)
+
     def preparation_options(self):
         import gegi_study_preparation as preparation
         candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]
@@ -629,7 +712,14 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
     if saved['status']=='completed':return dict(status='completed',reused=True)
     W.require(saved['status']!='unsupported' and stage['kind'] in EXECUTABLE,'This source-study stage is not supported.')
     output=safe_path(W.ROOT,stage['output_ref'])
-    if stage['kind']=='parent_history_diagnostic':
+    if stage['kind'] in ('parent_arrival_fit','parent_arrival_diagnostic'):
+        import gegi_parent_arrival_evaluation as evaluation
+        plan=stage['inputs']['plan'];plan_path=output.parent/'plan.json'
+        W.require(plan['ref']==plan_path.relative_to(W.ROOT).as_posix() and W.sha(plan_path)==plan['sha256'],
+                  'Run the explicitly prepared arrival plan in its own output directory.')
+        if stage['kind']=='parent_arrival_fit':evaluation.fit_proposals(output.parent)
+        else:evaluation.evaluate(output.parent)
+    elif stage['kind']=='parent_history_diagnostic':
         import gegi_parent_history_evaluation as evaluation
         plan=stage['inputs']['plan']
         W.require(plan['ref']==(output.parent/'plan.json').relative_to(W.ROOT).as_posix(),

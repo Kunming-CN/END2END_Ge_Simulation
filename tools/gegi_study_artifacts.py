@@ -27,6 +27,11 @@ KNOWN_HISTORY_MEASUREMENT = 'gegi_all_pre_codes_known_native_history_adc_target_
 FINITE_BACKGROUND_MIXTURE = 'gegi_finite_background_history_mixture_v1'
 PARENT_HISTORY = 'gegi_finite_parent_history_evaluation_v1_result'
 PARENT_MEASUREMENT = 'gegi_all_pre_codes_empirical_parent_history_adc_target_v1'
+PARENT_SOURCE_MIXTURE = 'gegi_saved_complete_parent_source_mixture_v1'
+PARENT_ARRIVAL = 'gegi_finite_parent_arrival_evaluation_v1'
+PARENT_ARRIVAL_RESULT = PARENT_ARRIVAL + '_result'
+PARENT_ARRIVAL_DRAWS = PARENT_ARRIVAL + '_draw_plan'
+PARENT_ARRIVAL_MEASUREMENT = 'gegi_all_pre_codes_uniform_parent_arrival_adc_target_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -42,7 +47,10 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_fraction_profile': FRACTION_PROFILE,
                'known_history_diagnostic': KNOWN_HISTORY_PAIR,
                'background_history_mixture': FINITE_BACKGROUND_MIXTURE,
-               'parent_history_diagnostic': PARENT_HISTORY}
+               'parent_history_diagnostic': PARENT_HISTORY,
+               'parent_source_mixture': PARENT_SOURCE_MIXTURE,
+               'parent_arrival_fit': PARENT_ARRIVAL_DRAWS,
+               'parent_arrival_diagnostic': PARENT_ARRIVAL_RESULT}
 
 
 def source_models():
@@ -89,6 +97,22 @@ def source_models():
              unsupported=['Moving saved histories to a different source position without new transport.',
                           'A continuous exact source law, arbitrary arrival process, inter-parent overlap or initial daughter inventory.',
                           'Independent experimental cascade/angular validation, calibrated source distance or coverage.']),
+        dict(id='finite_complete_parent_source_mixture', title='Saved complete-parent source components',
+             status='saved_arithmetic_available_requires_distinct_forward_libraries',
+             units=dict(positions='mm', time='ns', source_weight='initial-parent prior before pre codes'),
+             supported=['Explicit positive priors over registered complete-parent sources, keeping their original libraries, positions, onsets and 1/N measures.',
+                        'Per-original-ID saved numerator/selection mixtures with unknown contributions and shared-noise covariance.'],
+             unsupported=['Treating repeated registrations of one physical library as a second source.',
+                          'Photon-weight or activity conversion, new physical source generation, a joint product across observed events or calibrated source uncertainty.']),
+        dict(id='finite_complete_parent_arrival', title='Complete parent with a declared finite arrival-time prior',
+             status='finite_empirical_conditional_arrival_model_accuracy_unresolved',
+             units=dict(positions='mm', time='ns', parent_weight='initial-parent count / all initial parents'),
+             supported=['One complete parent under an explicitly declared finite uniform arrival interval, preserving all correlated internal emissions.',
+                        'Saved full-support onset guidance with exact prior/proposal weights, paired numerator/selection and authenticated zero-response reuse.',
+                        'Original ADC pre frames and residual-state measure remain unchanged; original observed IDs stay separate.'],
+             unsupported=['A Poisson arrival/activity law, multiple-parent overlap or a joint event likelihood.',
+                          'Mixing arrival-prior results through the fixed-onset source-mixture entry or interpreting guidance as a physical time prior.',
+                          'Continuous source accuracy, finite-library physics precision or calibrated uncertainty coverage.']),
         dict(id='joint_cs137_co60_acquisition', title='Joint Cs-137 / Co-60 acquisition',
              status='acquisition_supported_source_inference_unsupported',
              incident_lines_keV=[661.657, 1173.228, 1332.492],
@@ -157,6 +181,109 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PARENT_SOURCE_MIXTURE:
+        _,declaration=read(value['declaration']);ids=config['original_trigger_ids']
+        W.require(declaration.get('kind')==PARENT_SOURCE_MIXTURE+'_declaration' and
+                  declaration.get('weight_measure')==value.get('weight_measure')==
+                      'explicit_relative_initial_parent_prior_weights_before_pre_codes' and
+                  declaration['selected_original_trigger_ids']==value['selected_original_trigger_ids']==ids and
+                  ('acquisition' not in declaration or declaration['acquisition']==config['acquisition']) and
+                  ('source_points' not in declaration or declaration['source_points']==config['source_points']),
+                  'Keep the full original-ID group and initial-parent priors before pre-code evidence.')
+        specs=declaration['components'];indexed={row['id']:row for row in specs}
+        W.require(len(indexed)==len(specs)>=2 and len(value['components'])==len(specs) and all(
+                  all(component.get(key)==spec.get(key) for key in ('id','initial_parent_weight','results','status','reason'))
+                  for spec,component in zip(specs,value['components'],strict=True)) and
+                  [event['original_trigger_id'] for event in value['events']]==ids,
+                  'Preserve every explicitly declared source component, positive parent prior and original event slot.')
+        found=False
+        if declaration.get('acquisition'):
+            found=_archive_identity(config,{'acquisition':declaration['acquisition']['report'],
+                'candidate_archive':declaration['acquisition']['candidate_archive']})
+        laws={}
+        for event in value['events']:
+            tid=event['original_trigger_id']
+            W.require([row['id'] for row in event['components']]==[row['id'] for row in specs],
+                      'Every event must retain the same complete declared source-component order.')
+            for row in event['components']:
+                spec=indexed[row['id']];expected=spec.get('results',{}).get(str(tid))
+                W.require(row['initial_parent_weight']==spec['initial_parent_weight'], 'An event changed its declared parent prior.')
+                if row['status']!='bound_saved_parent_result':
+                    W.require(row['status'] in ('unsupported','missing','unsupported_or_unavailable_input') and
+                              (row['status']!='missing' or expected is None) and
+                              (row['status']!='unsupported' or spec.get('status')=='unsupported') and
+                              (row.get('result') is None or row['result']==expected),
+                              'Unsupported or missing component evidence must remain explicit, without an invented factor.')
+                    continue
+                W.require(row['result']==expected, 'A source component changed its declared per-original-ID result binding.')
+                original_path,original=read(expected)
+                W.require(original.get('kind')==PARENT_HISTORY and _identity(root,config,original,original_path,read)=='bound' and
+                          original['original_trigger_id']==tid and row['plan']==original['plan'] and
+                          row['library']==original['library'] and row['source_mm']==original['source_mm'] and
+                          row['onset_measure']==original['onset_measure'] and row['complete_component_target']==original['common_target'] and
+                          row['physical_source']==original['common_target']['physical_source'] and row['summary']==original['summary'],
+                          'The source mixture must retain its authenticated complete-parent target and saved known/unknown terms.')
+                if spec.get('source_study'):
+                    _,source_study=read(spec['source_study'])
+                    W.require(source_study['acquisition']==config['acquisition'] and
+                              source_study['acquisition']['selected_original_trigger_ids']==ids and
+                              (any(all(item.get(key)==expected[key] for key in ('ref','sha256'))
+                                   for item in source_study.get('artifacts',[])) or
+                               any(item.get('kind')=='parent_history_diagnostic' and item.get('output_ref')==expected['ref'] and
+                                   item.get('inputs',{}).get('plan')==original['plan'] for item in source_study.get('stages',[]))),
+                              'A selected source component changed its registered parent study or declared result slot.')
+                if spec.get('library'):
+                    _,library=read(row['library'])
+                    W.require(spec['library']==row['library'] and spec.get('source_mm')==row['source_mm'] and
+                              spec.get('onset_measure')==row['onset_measure'] and
+                              spec.get('physical_library_sha256')==library['provenance']['transport_inputs']['truth.lh5']['sha256'],
+                              'Keep each selected physical library, source position and fixed onset unchanged.')
+                law=(row['library'],row['source_mm'],row['onset_measure'])
+                W.require(row['id'] not in laws or laws[row['id']]==law,
+                          'One source component cannot change its library, position or fixed onset across original IDs.')
+                laws[row['id']]=law;found=True
+        return 'bound' if found else 'unbound'
+    if kind in (PARENT_ARRIVAL_DRAWS,PARENT_ARRIVAL_RESULT):
+        _,plan=read(value['plan']);_,reference=read(plan['fixed_plan']);_,library=read(plan['library'])
+        ids=config['original_trigger_ids'];target=plan['common_target'];physical=target['physical_source']
+        expected=copy.deepcopy(reference['common_target'])
+        expected['kind']=PARENT_ARRIVAL_MEASUREMENT;expected['onset_measure']=plan['arrival_prior']
+        W.require(plan.get('kind')==PARENT_ARRIVAL and plan['measurement_kind']==PARENT_ARRIVAL_MEASUREMENT and
+                  reference.get('kind')=='gegi_finite_parent_history_evaluation_v1' and
+                  plan['selected_original_trigger_ids']==reference['selected_original_trigger_ids']==ids and
+                  plan['original_trigger_id']==reference['original_trigger_id'] in ids and
+                  plan['library']==reference['library']==physical['library'] and
+                  plan['archive']==reference['archive']==target['observation']['archive'] and
+                  target==expected and W.digest(target)==plan['common_target_sha256'] and
+                  plan['conditioning_frame_definition']==reference['common_target']['conditioning_frame_definition'],
+                  'Keep the arrival prior separate from the unchanged original ADC, pre frames and complete-parent source law.')
+        W.require(library.get('kind')=='gegi_declared_forward_parent_history_library_v1' and
+                  library['source_contract']['position_global_mm']==plan['source_mm']==reference['source_mm'] and
+                  plan['source_mm'] in [row['source_mm'] for row in config['source_points']] and
+                  physical['source_contract']==library['source_contract'] and
+                  physical['initial_parent_count']==library['initial_parent_count']==plan['initial_parent_count'] and
+                  physical['model_contract']==library['model_contract'] and
+                  physical['coordinate_transform']==library['coordinate_transform'] and
+                  _archive_identity(config,{'candidate_archive':plan['archive']}),
+                  'The arrival target must retain its complete independent source library and selected observation archive.')
+        draw=value
+        if kind==PARENT_ARRIVAL_RESULT:
+            _,draw=read(value['draw_plan'])
+            W.require(value['measurement_kind']==PARENT_ARRIVAL_MEASUREMENT and
+                      value['selected_original_trigger_ids']==ids and value['original_trigger_id']==plan['original_trigger_id'] and
+                      value['uncovered_original_trigger_ids']==[tid for tid in ids if tid!=value['original_trigger_id']] and
+                      all(value[key]==plan[key] for key in ('fixed_plan','library','archive','source_mm','common_target',
+                          'common_target_sha256','arrival_prior','conditioning_frame_definition','initial_parent_count','zero_reuse')) and
+                      [row['row_id'] for row in value['rows']]==[row['row_id'] for row in draw['rows']],
+                      'Keep every saved parent-arrival row, explicit zero reuse and uncovered original ID in the result.')
+        W.require(draw.get('kind')==PARENT_ARRIVAL_DRAWS and draw['plan']==value['plan'] and
+                  draw['arrival_prior']==plan['arrival_prior'] and
+                  len(draw['proposal_models'])==len(draw['onset_draw_bindings'])==len(plan['nonzero_parent_ids']) and
+                  [(row['parent_id'],row['onset_draw_ordinal']) for row in draw['rows'] if not row['zero_time_integral']]==
+                      [(pid,ordinal) for pid in plan['nonzero_parent_ids'] for ordinal in range(plan['onset_samples_per_parent'])] and
+                  sum(row['zero_time_integral'] for row in draw['rows'])==int(plan['zero_aggregate']['count']>0),
+                  'Retain all original nonzero parents and their declared fixed-count onset draws, plus the positive-mass zero aggregate.')
+        return 'bound'
     if kind == PARENT_HISTORY:
         _, plan = read(value['plan'])
         _, library = read(value['library'])
@@ -621,10 +748,45 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == PARENT_HISTORY:
+    if kind in (PARENT_ARRIVAL_DRAWS,PARENT_ARRIVAL_RESULT):
+        plan,draw,models=arrival_inputs
+        result.update(_pick(plan,('measurement_kind','original_trigger_id','selected_original_trigger_ids','source_mm',
+            'library','archive','arrival_prior','conditioning_frame_definition','initial_parent_count','onset_samples_per_parent',
+            'onset_seed')))
+        result['noise']=_pick(plan['noise'],('draws_per_arrival','noise_seed_base','batch_size'))
+        result.update(_pick(value,('status','plan','draw_plan','fixed_plan','uncovered_original_trigger_ids','common_target',
+            'common_target_sha256','summary','numerical_error','new_transport','new_native','new_noise','reused_zero_noise_draws',
+            'new_scores','new_onset_draws','scope')))
+        result['analysis_scope']='per_original_id_finite_complete_parent_arrival_no_joint_product'
+        result['proposal_count']=len(models)
+        result['proposal_status_counts']=dict(Counter(model['status'] for model in models))
+        result['proposal_kind_counts']=dict(Counter(model['proposal']['kind'] for model in models))
+        result['nonzero_parent_count']=len(plan['nonzero_parent_ids'])
+        result['arrival_row_count']=len(draw['rows'])
+        result['nonzero_arrival_row_count']=sum(not row['zero_time_integral'] for row in draw['rows'])
+        result['zero_aggregate']=_pick(plan['zero_aggregate'],('count','prior_mass','log_prior_mass'))
+        result['zero_reuse']=(_pick(plan['zero_reuse'],('result','selection_noise_seed','selection_noise_draws','proof'))
+                              if plan['zero_reuse'] else None)
+        if kind==PARENT_ARRIVAL_DRAWS:result['status']='saved_onset_proposals_and_draws_not_evaluated'
+    elif kind == PARENT_SOURCE_MIXTURE:
+        result.update(_pick(value,('weight_measure','selected_original_trigger_ids','covered_original_trigger_ids',
+            'missing_original_trigger_ids','unknown_original_trigger_ids','log_initial_parent_weight_total',
+            'declaration','new_transport','new_native','new_noise','new_scores')))
+        result['components']=[_pick(row,('id','initial_parent_weight','normalized_initial_parent_share',
+            'source_study','library','library_id','physical_library_sha256','source_mm','onset_measure','results','status','reason'))
+            for row in value['components']]
+        result['events']=[]
+        for event in value['events']:
+            item=_pick(event,('original_trigger_id','status','unavailable_components_or_identity','numerator','selection',
+                'conditional_diagnostic','numerical_error','normalized_initial_parent_unknown_mass'))
+            item['components']=[_pick(row,('id','initial_parent_weight','normalized_initial_parent_share','status','reason',
+                'result','plan','library','source_mm','onset_measure','saved_scientific_status','summary')) for row in event['components']]
+            result['events'].append(item)
+        result['analysis_scope']='per_original_id_saved_complete_parent_source_mixture_no_joint_product'
+    elif kind == PARENT_HISTORY:
         result.update(_pick(value, ('measurement_kind','selected_original_trigger_ids',
             'uncovered_original_trigger_ids','plan','library','archive','common_target','common_target_sha256',
             'summary','noise','numerical_error','new_native','new_noise','new_scores')))
@@ -819,7 +981,13 @@ def _artifact(root, binding, config):
                if value.get('kind') == INDEPENDENT_EVENTS else None)
     known_inputs = (tuple(_document(_bound(root, value[key])) for key in ('plan','numerator','selection'))
                     if value.get('kind') == KNOWN_HISTORY_PAIR else None)
-    summary = _summary(value, declaration, partition, mixture, known_inputs)
+    arrival_inputs=None
+    if value.get('kind') in (PARENT_ARRIVAL_DRAWS,PARENT_ARRIVAL_RESULT):
+        plan=_document(_bound(root,value['plan']))
+        draw=value if value['kind']==PARENT_ARRIVAL_DRAWS else _document(_bound(root,value['draw_plan']))
+        models=[_document(_bound(root,binding))['model'] for binding in draw['proposal_models']]
+        arrival_inputs=(plan,draw,models)
+    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
@@ -868,6 +1036,10 @@ def results(root, config):
     parent_histories = [row['summary'] for row in artifacts
         if row['kind'] == PARENT_HISTORY and row['binding_status'] == 'bound']
     parent_history = parent_histories[0] if parent_histories else None
+    parent_arrivals=[row['summary'] for row in artifacts
+        if row['kind']==PARENT_ARRIVAL_RESULT and row['binding_status']=='bound']
+    parent_source_mixture=next((row['summary'] for row in artifacts
+        if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
@@ -888,7 +1060,7 @@ def results(root, config):
         diagnostic=background_mixture['conditional_diagnostic']
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
-    current = parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = (parent_arrivals[0] if parent_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -945,6 +1117,33 @@ def results(root, config):
                 **copy.deepcopy(row['numerical_error'])) for row in parent_histories],
             analysis_scope='per_event_finite_complete_parent_library_no_joint_assumption',
             full_selected_population_status='per_event_models_only_no_joint_parent_independence_declared')
+    if parent_source_mixture is not None:
+        summary.update(scientific_status=parent_source_mixture['status'],
+            covered_original_trigger_ids=copy.deepcopy(parent_source_mixture['covered_original_trigger_ids']),
+            missing_original_trigger_ids=copy.deepcopy(parent_source_mixture['missing_original_trigger_ids']),
+            modeled_original_trigger_ids=copy.deepcopy(parent_source_mixture['covered_original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(parent_source_mixture['unknown_original_trigger_ids']),
+            numeric_error=[dict(original_trigger_id=row['original_trigger_id'],**copy.deepcopy(row['numerical_error']))
+                           for row in parent_source_mixture['events']],
+            analysis_scope=parent_source_mixture['analysis_scope'],
+            full_selected_population_status='per_original_id_source_mixtures_only_no_joint_parent_product')
+    if parent_arrivals:
+        # A finite arrival prior is a different measurement target from fixed onset.
+        ids=config['original_trigger_ids'];covered={row['original_trigger_id'] for row in parent_arrivals}
+        modeled={row['original_trigger_id'] for row in parent_arrivals
+            if row['summary']['conditional_diagnostic']['log_conditional_estimate'] is not None}
+        unresolved={row['original_trigger_id'] for row in parent_arrivals
+            if row['summary']['conditional_diagnostic']['log_conditional_estimate'] is None or
+            row['summary']['conditional_diagnostic']['unknown_contributions_present']}
+        missing=[tid for tid in ids if tid not in covered]
+        summary.update(scientific_status='per_event_parent_arrival_models_no_joint_likelihood',
+            covered_original_trigger_ids=[tid for tid in ids if tid in covered],missing_original_trigger_ids=missing,
+            modeled_original_trigger_ids=[tid for tid in ids if tid in modeled],
+            unresolved_original_trigger_ids=[tid for tid in ids if tid in unresolved or tid in missing],
+            numeric_error=[dict(original_trigger_id=row['original_trigger_id'],source_mm=row['source_mm'],
+                **copy.deepcopy(row['numerical_error'])) for row in parent_arrivals],
+            analysis_scope='per_original_id_finite_complete_parent_arrival_no_joint_product',
+            full_selected_population_status='separate_arrival_models_only_no_joint_parent_independence_declared')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
@@ -952,4 +1151,6 @@ def results(root, config):
                 known_history_diagnostic=known_history,
                 finite_background_mixture=background_mixture,
                 parent_history_diagnostics=parent_histories,
+                parent_arrival_diagnostics=parent_arrivals,
+                parent_source_mixture=parent_source_mixture,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

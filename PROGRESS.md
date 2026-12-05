@@ -98,6 +98,44 @@ The native-bound library SHA256 is
 Next combine explicitly declared complete-parent source components using their
 initial-parent priors before pre evidence; retain fixed-onset and finite-library
 limitations and never average conditional ratios or infer event independence.
+PR81 is merged (sourcee7f7bbf9ebb593e7ee66f5325bae17952c82d65e). Shared
+Windows/macOS18-model software-only student-runtime-e7f7bbf9ebb5 is published:
+2,018,401bytes, SHA256
+d2bd71e656c404779404248df4c418f828a469a55b9cd065999d682d1984bdb5.
+Guide build45df0196a244345a7993a232f9d20aebc0477fc32a8a9b92bfbe8857a007da53.
+Source-component arithmetic and Control integration are implemented. Actual
+Control inventory returned one distinct real library and
+unavailable_need_two_distinct_parent_libraries; no mixture run or artificial
+second source was made. The separate continuous arrival-onset core is also
+implemented. Its predeclared calculation is complete under
+`parent-arrival-model-dec05/`:123 parent proposal fits,246 saved onset rows,
+246 new scores and984 new noise draws, plus12 exactly reused zero-response
+noise draws. No field/native/transport calculation or old target was repeated.
+The declared uniform prior is[−1620,980]ns (2600ns),2 onset samples per nonzero
+parent,4 new noise draws per sampled onset, uniform proposal floor0.1 and
+explicit seeds fixed before fitting. Original29 pre frames and−620/−600ns
+residual coordinates remain unchanged. Zero response is time invariant and
+reuses its exactly bound original factors/noise. The model conditions on one
+parent within this finite interval; it is not a Poisson/activity/pileup model.
+All parent priors and D(pre) precede integration; shared onset rows support
+paired numerical error. No native/transport or old fixed-onset stage is rerun.
+Original26/30/31 have log known ratios approximately−23656400.15538438,
+−136283264.699119 and−306103211.201955, with paired first-order logMCSE
+1.6154124423215288,1.07869013191853,1.41421356371985. Each has0 numerator
+unknown rows; selection retains10/10/9 unknown arrival rows. Zero/one noise
+frequencies make the plug-in conditional-noise variance zero here, not proof of
+no noise uncertainty; boundary rows and finite-sample scope remain explicit.
+These finite-library results do not establish source preference, continuous
+source accuracy, physical-event independence or coverage. Counts, seeds and
+the interval were not extended. Actual Control registration/reopening completed
+as corrected-parent-arrival-model with all26/30/31 covered and unresolved.
+
+Next refine only provable anchor ownership from these newly saved decisions.
+The observed c26 unknown cases contain right-open groups beginning34–47 samples
+after the anchor; a generic global-open-boundary flag currently retainsunknown.
+A separate local certificate is being implemented, retaining original decisions,
+left/cross-anchor ambiguities and all original IDs. No scientific producer or
+completed result is changed; no re-scoring/noise/normalization/native rerun.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 

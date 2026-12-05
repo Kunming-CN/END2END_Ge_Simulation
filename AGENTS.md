@@ -82,6 +82,15 @@ declared complete-parent source components with initial-parent priors before
 pre evidence. Candidate-only archives cannot supply the complete measure.
 Failed native groups stay unknown; finite fixed-onset libraries do not establish
 continuous source inference or experimentally validated cascade/angular physics.
+Complete-parent source mixture arithmetic/Control now exist; the actual inventory
+has only one distinct physical library, so no second-source demonstration was
+fabricated. The separate predeclared continuous-arrival calculation is complete:
+123 fits,246 onset rows,984 new noise draws and12 exact zero-noise reuses for
+26/30/31. All three ratios are finite but retain selection unknowns and substantial
+paired Monte Carlo error. Reuse these completed results. The next concrete
+correction is a separate proof of right-open off-anchor ownership from saved
+decisions, preserving unresolved left/cross-anchor cases and all original outputs.
+No source accuracy/coverage claim or N/seed/interval extension follows.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed
