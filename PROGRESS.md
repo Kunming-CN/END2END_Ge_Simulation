@@ -1,5 +1,15 @@
 # GeSignal current handoff
 
+## Active continuation — 2026-12-05
+
+The owner requested automatic development every20 minutes in this chat and
+explicitly said not to stop. Heartbeat a865f2b7-4c7e-4fc6-b446-d0c2e48867d1 is
+ACTIVE, targeting chat01a2475a-db07-7cb0-8837-7b3d4c0fe345. It performs actual
+next-step work, reuses existing ownership/checkpoints and continues after useful
+deliveries; a GitHub sync alone does not pause it. Older paused reminders remain
+unchanged. The next concrete task is source-constrained native waveform
+relinearization with the existing fitter and the retained PR72 evidence below.
+
 ## M3 nonlinear energy proposal — 2026-12-05
 
 The owner resumed core scientific development in this chat after the supported
