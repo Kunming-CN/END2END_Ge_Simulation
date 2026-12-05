@@ -1,5 +1,11 @@
 # GeSignal development plan
 
+The December5 owner request activates a20-minute development heartbeat in the
+current chat (a865f2b7-4c7e-4fc6-b446-d0c2e48867d1). It resumes the next concrete
+step below and continues executable authorized work after each milestone. Do not
+pause it merely after committing, merging or publishing; earlier no-recreation
+and pause-after-sync scheduling notes are superseded for this task only.
+
 ## Latest owner rule and execution order — 2026-12-05
 
 Implement the core function and deliver it directly. The owner cancelled

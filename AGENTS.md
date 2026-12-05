@@ -1,5 +1,17 @@
 # Project working rules
 
+## Latest owner update — 2026-12-05 continuous twenty-minute development
+
+The owner explicitly requests an active twenty-minute development heartbeat in
+chat01a2475a-db07-7cb0-8837-7b3d4c0fe345. This supersedes the earlier instruction
+not to recreate the deleted reminder and older pause-after-GitHub-sync rules for
+this task. Automation a865f2b7-4c7e-4fc6-b446-d0c2e48867d1 is active. Keep one
+supervisor, inspect ownership and actual work, and continue executable authorized
+steps within an activation rather than waiting after each small milestone.
+Pause only on the owner's instruction, completion of the agreed overall scope,
+or a concrete external blocker that prevents meaningful progress. Retain all
+scientific, no-reset and no-automatic-production constraints below.
+
 ## Latest owner rule — 2026-12-05 core scientific development
 
 The owner explicitly cancelled multilayer validation of small milestones and all
