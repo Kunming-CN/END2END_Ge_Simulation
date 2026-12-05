@@ -37,6 +37,28 @@ No new physical/native samples, coefficient queries, noise or normalization
 cases were calculated. Different isotope positions, full decay/cascade,
 overlap, background and passive-scattered incidence remain unsupported.
 
+PR75 is merged (sourcef58e21bacfcb7cf00e99edde4e340a792e6b45ff).
+Shared Windows/macOS18-model software-only `student-runtime-f58e21bacfcb`
+is published:1,908,462bytes, SHA256
+ffb0a480f8c5e880772570354a0881bb2ffe3ca190514f57cc3eb5fb63e4f350.
+Guide build48caa572ffba4b09e8bf025bd1a24cae26dcbb58121ee869a877351769b1b004.
+
+## Active fixed new-proposal integral — 2026-12-05
+
+`source-comparison/native-proposal-integral-dec05/` declares four new31 batches
+at the original two sources, A/B seeds andN16 per line/branch:256 histories,
+241 native-requestable,15 physical zeros and0 physical unknowns. Original26
+numerators and every old KN selection/noise result are bound for reuse;30
+remains unknown. Original inputs/seeds are not changed to improve a result.
+The new algorithm deliberately shares random numbers with its old counterpart;
+old/new estimates must not be presented as independent replications.
+
+Exact injection-group comparisons found143 unchanged requests (128 absorption,
+15 escape) and98 changed requests. Native and conditional ADC response reuse is
+being implemented before running these stages: preserve old response/likelihood
+bytes and unknowns, recompute each contribution from its current proposal weight.
+No new integral native response or score has started at this preparation boundary.
+
 ## M3 source-constrained native response — 2026-12-05
 
 Implemented exact empirical-atom constrained native refinement on the original

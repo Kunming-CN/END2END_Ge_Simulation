@@ -18,6 +18,7 @@ import numpy as np
 import gegi_candidate_latent_integral as integral
 import gegi_candidate_storage as candidates
 import gegi_physical_history_native as bridge
+import gegi_saved_conditional_response as saved_response
 import scenario_workflow as W
 
 KIND = 'gegi_full_context_latent_integral_v1'
@@ -30,6 +31,7 @@ SCOPE = ('Observed full-context numerator conditional on all strictly pre-signal
 def _source_hashes():
     paths = [Path(__file__), Path(integral.__file__), Path(candidates.__file__), Path(bridge.__file__),
         Path(bridge.storage.__file__), Path(bridge.pulse.__file__), Path(bridge.digital.__file__), Path(W.__file__),
+        Path(saved_response.__file__),
         Path(candidates.stream.__file__), W.ROOT/'tools/gegi_conditional_adc_context.py',
         W.ROOT/'tools/gegi_candidate_adc_window.py', W.ROOT/'tools/gegi_adc_measurement_kernel.py']
     return {path.resolve().relative_to(W.ROOT).as_posix(): W.sha(path) for path in paths}
@@ -42,7 +44,7 @@ def _check_bindings(bindings, sources):
         W.require(W.sha(W.safe_path(W.ROOT, ref)) == digest, 'Full-context producer changed: '+ref)
 
 
-def prepare(output, prefix, archive, trigger_id):
+def prepare(output, prefix, archive, trigger_id, reuse_scores=None):
     """Read an existing completed prefix and write only new full-window means."""
     output = Path(output).resolve(); archive = Path(archive).resolve()
     W.require(output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
@@ -139,6 +141,7 @@ def prepare(output, prefix, archive, trigger_id):
         np.savez_compressed(stream, **means)
     prepared = {'kind': KIND, 'prefix_ref': prefix.relative_to(W.ROOT).as_posix(),
         'input_bindings': inputs, 'source_sha256': sources,
+        'original_archive': bridge.binding(archive),
         'artifacts': {name: W.sha(output/name) for name in ('observed-context.npz', 'signal-means.npz')},
         'original_trigger_id': trigger_id, 'original_histories_sha256': bridge.storage.sha(bridge.storage.encoded(plan['histories'])),
         'original_strata_sha256': bridge.storage.sha(bridge.storage.encoded(plan['strata'])),
@@ -151,6 +154,16 @@ def prepare(output, prefix, archive, trigger_id):
             'separate_from_old_two_pre_code_target': True},
         'preparation_elapsed_seconds': time.perf_counter()-started,
         'native_started': False, 'scope': SCOPE}
+    if reuse_scores:
+        target = {'codes': codes, 'times_ns': times, 'archive': bridge.binding(archive),
+            **{key: prepared[key] for key in ('original_trigger_id', 'onset_support_ns',
+                'measurement_contract', 'native_response_identity', 'source_sha256')}}
+        reuse = saved_response.declare(reuse_scores, target)
+        prepared['reuse_conditional_responses'] = reuse
+        for source in reuse['sources']:
+            for role in ('score', 'prepared', 'observed', 'means'):
+                if source[role] not in prepared['input_bindings']:
+                    prepared['input_bindings'].append(source[role])
     integral.write_new(output/'prepared.json', prepared)
     return prepared
 
@@ -204,6 +217,13 @@ def score(output):
         W.require(observed['times_ns'].tolist() == prepared['sample_time_from_trigger_ns'] and
             list(observed['codes'].shape) == prepared['measurement_contract']['full_shape'], 'Prepared full-context clock or code shape changed.')
         window = ConditionalContext(observed['codes'], observed['times_ns'], onset_support_ns=prepared['onset_support_ns'])
+        reuse = prepared.get('reuse_conditional_responses',
+                             {'kind': saved_response.KIND, 'sources': [], 'scope': saved_response.SCOPE})
+        archive = prepared['original_archive'] if reuse['sources'] else None
+        target = {'codes': observed['codes'], 'times_ns': observed['times_ns'], 'archive': archive,
+            **{key: prepared[key] for key in ('original_trigger_id', 'onset_support_ns',
+                'measurement_contract', 'native_response_identity', 'source_sha256')}}
+        scorer = saved_response.SavedConditionalResponses(window, reuse, target)
     W.require(window.pre.tolist() == prepared['measurement_contract']['pre_signal_indices'], 'All original pre codes must condition the new target.')
     previous = W.read(output/'score-progress.json') if (output/'score-progress.json').exists() else {
         'bindings': basis, 'rows': [], 'rows_sha256': bridge.storage.sha(bridge.storage.encoded([]))}
@@ -216,15 +236,21 @@ def score(output):
             W.require(set(means.files) == expected, 'Every qualified full-context mean must remain available.')
             for ordinal in range(len(rows), len(plan['histories'])):
                 record = complete['records'][ordinal]
-                rows.append(integral.score_history(plan['histories'][ordinal], record,
-                    means[str(ordinal)] if record['native_qualified'] else None, window))
+                scorer.begin_row()
+                row = integral.score_history(plan['histories'][ordinal], record,
+                    means[str(ordinal)] if record['native_qualified'] else None, scorer)
+                if scorer.last_reuse is not None:
+                    row['conditional_response_reuse'] = scorer.last_reuse
+                rows.append(row)
                 W.write(output/'score-progress.json', {'bindings': basis, 'rows': rows,
-                    'rows_sha256': bridge.storage.sha(bridge.storage.encoded(rows))})
+                    'rows_sha256': bridge.storage.sha(bridge.storage.encoded(rows)),
+                    'conditional_response_reuse': scorer.receipt(rows)})
         result = {'kind': KIND, 'status': 'completed_with_unknown_contributions' if any(row['has_unknown'] for row in rows)
             else 'completed_known_conditional_numerator', 'bindings': basis,
             'measurement_contract': prepared['measurement_contract'], 'rows': rows,
             'summary': integral.summarize_rows(plan, rows), 'source_mm': plan['source_mm'],
             'source_choice': plan['source_choice'], 'current_score_elapsed_seconds': time.perf_counter()-started,
+            'conditional_response_reuse': scorer.receipt(rows),
             'native_started': False, 'scope': SCOPE}
         integral.write_new(output/'score.json', result)
         return result
@@ -240,11 +266,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--prefix', type=Path); parser.add_argument('--archive', type=Path)
     parser.add_argument('--trigger-id', type=int)
+    parser.add_argument('--reuse-score', type=Path, action='append',
+                        help='Bind a completed full-context score for exact-target/mean ADC response reuse; repeat for more sources.')
     args = parser.parse_args()
     if args.stage == 'prepare':
         W.require(args.prefix is not None and args.archive is not None and args.trigger_id is not None,
                   'Preparation needs the existing prefix, original candidate archive and trigger ID.')
-        result = prepare(args.output, args.prefix, args.archive, args.trigger_id)
+        result = prepare(args.output, args.prefix, args.archive, args.trigger_id, reuse_scores=args.reuse_score)
     else:
         result = score(args.output)
     summary = result.get('summary', {})
