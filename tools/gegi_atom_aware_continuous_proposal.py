@@ -26,7 +26,8 @@ def _logsum(values):
 
 def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction, nonlinear_energy=None):
     """Retain each original order and add a full-support floor plus atom shapes."""
-    from gegi_empirical_atom_anchors import atom_anchors, empirical_atom_first_energy_and_gradient
+    from gegi_empirical_atom_anchors import (atom_anchors, empirical_atom_first_energy_and_gradient,
+                                           empirical_atom_first_energy_hessian)
     from gegi_latent_history_proposal import numerical_shape_for_order
     epsilon = float(base_mass_fraction)
     source = np.asarray(source_mm, dtype=float)
@@ -45,8 +46,9 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
     anchor_details = []
     if nonlinear_energy is not None:
         from gegi_nonlinear_energy_proposal import nonlinear_energy_gaussian_shape
-        if (set(nonlinear_energy) != {'max_steps'} or
-                type(nonlinear_energy['max_steps']) is not int or nonlinear_energy['max_steps'] < 1):
+        if (not {'max_steps'} <= set(nonlinear_energy) <= {'max_steps', 'exact_curvature'} or
+                type(nonlinear_energy['max_steps']) is not int or nonlinear_energy['max_steps'] < 1 or
+                type(nonlinear_energy.get('exact_curvature', False)) is not bool):
             raise ValueError('Declare a positive nonlinear energy refinement step count.')
     for component in result['components']:
         ordered_shape = numerical_shape_for_order(shape, component['site_permutation'])
@@ -78,8 +80,12 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
                 def energy_at(positions, residual=atom['residual_value']):
                     return empirical_atom_first_energy_and_gradient(residual, incident_keV,
                         kernel['native_metadata']['native_electron_rest_keV'], source, positions)
+                def hessian_at(positions, residual=atom['residual_value']):
+                    return empirical_atom_first_energy_hessian(residual, incident_keV,
+                        kernel['native_metadata']['native_electron_rest_keV'], source, positions)
                 fitted = nonlinear_energy_gaussian_shape(mean, covariance,
-                    component['site_permutation'], anchor, energy_at, **nonlinear_energy)
+                    component['site_permutation'], anchor, energy_at, max_steps=nonlinear_energy['max_steps'],
+                    energy_hessian=hessian_at if nonlinear_energy.get('exact_curvature', False) else None)
             log_normalizer = float(fitted['log_normalizer'])
             if not math.isfinite(log_normalizer):
                 raise ValueError('The atom numerical proposal has no finite log normalizer.')

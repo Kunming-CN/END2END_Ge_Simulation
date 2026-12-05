@@ -14,7 +14,7 @@ import numpy as np
 import gegi_compton_energy_kernel as energy
 
 
-def _cosine_and_gradient(source, first, second):
+def _cosine_derivatives(source, first, second, *, hessian=False):
     incoming, outgoing = first-source, second-first
     radius, length = np.linalg.norm(incoming), np.linalg.norm(outgoing)
     if radius == 0. or length == 0.:
@@ -23,12 +23,45 @@ def _cosine_and_gradient(source, first, second):
     cosine = float(np.clip(incoming@outgoing, -1., 1.))
     first_term = (outgoing-cosine*incoming)/radius
     second_term = (incoming-cosine*outgoing)/length
-    return cosine, np.r_[first_term-second_term, second_term]
+    gradient = np.r_[first_term-second_term, second_term]
+    if not hessian:
+        return cosine, gradient
+
+    # Differentiate with respect to the two segment vectors, then transfer
+    # from (first-source, second-first) to the two ordered vertex positions.
+    incoming_projection = np.eye(3)-np.outer(incoming, incoming)
+    outgoing_projection = np.eye(3)-np.outer(outgoing, outgoing)
+    first_cross = np.outer(incoming, first_term)
+    second_cross = np.outer(outgoing, second_term)
+    incoming_curvature = -(first_cross+first_cross.T)/radius-cosine*incoming_projection/radius**2
+    outgoing_curvature = -(second_cross+second_cross.T)/length-cosine*outgoing_projection/length**2
+    mixed = (incoming_projection@outgoing_projection)/(radius*length)
+    vertex_mixed = mixed-outgoing_curvature
+    curvature = np.block([
+        [incoming_curvature-(mixed+mixed.T)+outgoing_curvature, vertex_mixed],
+        [vertex_mixed.T, outgoing_curvature],
+    ])
+    return cosine, gradient, curvature
 
 
-def _first_energy_gradient(residual, incident_keV, rest_keV, cosine, cosine_gradient):
+def _first_energy_cosine_derivative(residual, incident_keV, rest_keV, cosine):
     free_derivative = incident_keV**2/rest_keV/(1.+incident_keV/rest_keV*(1.-cosine))**2
-    return -(1.-abs(residual))*free_derivative*cosine_gradient
+    return -(1.-abs(residual))*free_derivative
+
+
+def _fixed_atom_cosine(
+    residual_value, incident_keV, electron_rest_keV, source_position_mm, ordered_position6,
+    *, hessian=False,
+):
+    source = np.asarray(source_position_mm, dtype=float)
+    positions = np.asarray(ordered_position6, dtype=float)
+    if (source.shape != (3,) or positions.shape != (6,) or not np.isfinite(source).all() or
+            not np.isfinite(positions).all() or not math.isfinite(incident_keV) or incident_keV <= 0. or
+            not math.isfinite(electron_rest_keV) or electron_rest_keV <= 0.):
+        raise ValueError('Use finite ordered vertices and source, and positive incident and electron rest energies in keV.')
+    if not math.isfinite(residual_value) or not -1. <= residual_value <= 1.:
+        raise ValueError('Use an original finite empirical residual fraction within its physical endpoints.')
+    return _cosine_derivatives(source, positions[:3], positions[3:], hessian=hessian)
 
 
 def empirical_atom_first_energy_and_gradient(
@@ -40,23 +73,30 @@ def empirical_atom_first_energy_and_gradient(
     The residual and the source are held fixed, independently of which angular
     bins would contribute at the supplied positions.
     """
-    source = np.asarray(source_position_mm, dtype=float)
-    positions = np.asarray(ordered_position6, dtype=float)
-    if (source.shape != (3,) or positions.shape != (6,) or not np.isfinite(source).all() or
-            not np.isfinite(positions).all() or not math.isfinite(incident_keV) or incident_keV <= 0. or
-            not math.isfinite(electron_rest_keV) or electron_rest_keV <= 0.):
-        raise ValueError('Use finite ordered vertices and source, and positive incident and electron rest energies in keV.')
-    if not math.isfinite(residual_value) or not -1. <= residual_value <= 1.:
-        raise ValueError('Use an original finite empirical residual fraction within its physical endpoints.')
-
-    cosine, cosine_gradient = _cosine_and_gradient(source, positions[:3], positions[3:])
+    cosine, cosine_gradient = _fixed_atom_cosine(
+        residual_value, incident_keV, electron_rest_keV, source_position_mm, ordered_position6,
+    )
     free_outgoing = energy.free_outgoing(incident_keV, cosine, electron_rest_keV)
     if residual_value > 0.:
         outgoing = incident_keV-(1.-residual_value)*(incident_keV-free_outgoing)
     else:
         outgoing = free_outgoing*(1.+residual_value)
-    gradient = _first_energy_gradient(residual_value, incident_keV, electron_rest_keV, cosine, cosine_gradient)
+    gradient = _first_energy_cosine_derivative(residual_value, incident_keV, electron_rest_keV, cosine)*cosine_gradient
     return float(incident_keV-outgoing), gradient
+
+
+def empirical_atom_first_energy_hessian(
+    residual_value, incident_keV, electron_rest_keV, source_position_mm, ordered_position6,
+):
+    """Return the fixed original atom's analytic vertex Hessian in keV/mm²."""
+    cosine, gradient, hessian = _fixed_atom_cosine(
+        residual_value, incident_keV, electron_rest_keV, source_position_mm, ordered_position6,
+        hessian=True,
+    )
+    derivative = _first_energy_cosine_derivative(residual_value, incident_keV, electron_rest_keV, cosine)
+    free_outgoing = energy.free_outgoing(incident_keV, cosine, electron_rest_keV)
+    second_derivative = 2.*derivative*free_outgoing/electron_rest_keV
+    return derivative*hessian+second_derivative*np.outer(gradient, gradient)
 
 
 def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
@@ -73,7 +113,7 @@ def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
     if (points.shape != (3, 3) or not np.isfinite(points).all() or
             not math.isfinite(incident_keV) or incident_keV <= 0.):
         raise ValueError('Use finite three-dimensional source/vertices and a positive incident energy in keV.')
-    cosine, cosine_gradient = _cosine_and_gradient(*points)
+    cosine, cosine_gradient = _cosine_derivatives(*points)
 
     parent = energy.conditional_nodes(kernel, incident_keV, cosine)
     if parent['weights'] is None:
@@ -101,7 +141,7 @@ def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
         for residual_index, residual in enumerate(bins[angular_index]['development_residual_atoms']):
             if not math.isfinite(residual) or not -1. <= residual <= 1.:
                 raise ValueError('Use the original finite empirical residual fractions within their physical endpoints.')
-            gradient = _first_energy_gradient(residual, incident_keV, rest_keV, cosine, cosine_gradient)
+            gradient = _first_energy_cosine_derivative(residual, incident_keV, rest_keV, cosine)*cosine_gradient
             result['anchors'].append({'incident_keV': float(incident_keV),
                 'angular_bin_index': int(angular_index), 'residual_index': residual_index,
                 'residual_value': float(residual), 'conditional_atom_mass': float(masses[index]),

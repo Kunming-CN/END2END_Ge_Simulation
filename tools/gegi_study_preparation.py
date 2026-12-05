@@ -168,7 +168,7 @@ def plan(root, candidate_controller, request):
     W.require(type(energy_steps) is int and energy_steps > 0,
               'Declare a positive energy refinement step count.')
     if 'continuous_proposal_config' in proposal:
-        proposal['continuous_proposal_config']['nonlinear_energy'] = dict(max_steps=energy_steps)
+        proposal['continuous_proposal_config']['nonlinear_energy'] = dict(max_steps=energy_steps, exact_curvature=True)
     run, report, report_sha = candidate_controller._report(request['candidate_name'], request['report_sha256'])
     bank = next((row for row in candidate_controller._calibrations() if row['id'] == request['calibration_id']), None)
     W.require(bank is not None, 'Choose the explicit center calibration used by the sealed M1 fits.')

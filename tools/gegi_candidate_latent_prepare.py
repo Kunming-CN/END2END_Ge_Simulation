@@ -289,8 +289,9 @@ def continuous_proposal_config(experiment):
                   'Declare the atom-aware Cartesian8 proposal with a positive original-q fraction below one.')
         if 'nonlinear_energy' in config:
             settings = config['nonlinear_energy']
-            W.require(isinstance(settings, dict) and set(settings) == {'max_steps'} and
-                      type(settings['max_steps']) is int and settings['max_steps'] > 0,
+            W.require(isinstance(settings, dict) and {'max_steps'} <= set(settings) <= {'max_steps', 'exact_curvature'} and
+                      type(settings['max_steps']) is int and settings['max_steps'] > 0 and
+                      type(settings.get('exact_curvature', False)) is bool,
                       'Declare a positive nonlinear energy refinement step count.')
         if 'saved_direction_component' in config:
             binding = config['saved_direction_component']
