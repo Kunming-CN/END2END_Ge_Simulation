@@ -1452,6 +1452,14 @@
             <button id="gegi-study-restore" type="button" hidden disabled>Restore study</button>
           </div>
           <p class="muted">Archiving manages this list. Study files and saved results are kept; archived results can still be opened.</p>
+          <details>
+            <summary>Mix this study's saved source components</summary>
+            <p>Give every declared source point an explicit positive relative emitted-photon weight. The analysis combines saved numerator and selection evidence before conditioning, preserving all selected original IDs and missing or unknown components. These weights are not isotope activities. No native response, noise or ADC score is recalculated; cascade and overlapping-photon models are not supplied.</p>
+            <label for="gegi-study-spatial-mixture-name">New mixture analysis name<input id="gegi-study-spatial-mixture-name" type="text" autocomplete="off" placeholder="my-spatial-mixture"></label>
+            <div id="gegi-study-spatial-mixture-weights"></div>
+            <button id="gegi-study-mix-saved" type="button" disabled>Save mixture analysis</button>
+            <p id="gegi-study-spatial-mixture-status" class="muted" role="status" aria-live="polite">Choose a saved source study to enter weights for its declared source points.</p>
+          </details>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>

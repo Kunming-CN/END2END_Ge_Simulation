@@ -13,6 +13,7 @@ import scenario_workflow as W
 
 KIND = 'gegi_source_hypothesis_comparison_v1'
 NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
+EXECUTION_PRODUCER = 'tools/gegi_full_context_integral.py'
 PHYSICAL_FIELDS = ('physical_inputs', 'physical_context', 'native_response_identity', 'native_channels',
     'incident_lines_keV', 'line_masses', 'branches', 'azimuth_samples', 'first_interaction_onset_prior',
     'physical_and_adc_producers', 'finite_response_operator')
@@ -25,6 +26,23 @@ SCOPE = ('Saved conditional-log diagnostics for declared source hypotheses. Scor
 
 def _finite(value):
     return type(value) in (int, float) and math.isfinite(value)
+
+
+def physical_target_signature(target):
+    """Separate execution bookkeeping from the declared physical/ADC measure.
+
+    Full-context preparation/scoring dispatches the separately bound native,
+    pulse and conditional-ADC operators. Its wrapper hash remains in the raw
+    target and artifact provenance, but changing reuse/receipts does not define
+    another physical measure. Every actual model/operator, observation, clock,
+    conditioning contract and numerical target setting remains in this signature.
+    """
+    result = copy.deepcopy(target)
+    if (result.get('measurement_contract', {}).get('kind') == 'gegi_all_pre_codes_conditional_adc_target_v1'
+            and result.get('finite_response_operator', {}).get('kind') == 'same_causal_two_pole_native_window_v1'):
+        result['physical_and_adc_producers'].pop(EXECUTION_PRODUCER, None)
+        result['finite_response_operator']['sources'].pop(EXECUTION_PRODUCER, None)
+    return result
 
 
 def _sum(rows, key):
@@ -195,9 +213,9 @@ def summarize(root, config, stage):
             missing_original_trigger_ids=[row['original_trigger_id'] for row in cases if row['status'] == 'missing'],
             cases=cases))
     common = [tid for tid in ids if sources and all(tid in row['modeled_original_trigger_ids'] for row in sources)]
-    same_target = all(len({W.digest({key: value for key, value in targets[tid, row['source_id']].items()
+    same_target = all(len({W.digest({key: value for key, value in physical_target_signature(targets[tid, row['source_id']]).items()
                                     if key != 'source_mm'}) for row in sources}) == 1 for tid in common)
-    physical = [{key: target.get(key) for key in PHYSICAL_FIELDS} for target in targets.values()]
+    physical = [{key: physical_target_signature(target).get(key) for key in PHYSICAL_FIELDS} for target in targets.values()]
     same_physics = not physical or all(row == physical[0] for row in physical)
     compatible = bool(common) and same_target and same_physics
     source_cases = {}
@@ -266,7 +284,8 @@ def summarize(root, config, stage):
         common_modeled_original_trigger_ids=common, source_points=copy.deepcopy(points), sources=sources, contrasts=contrasts,
         acquisition=copy.deepcopy(config['acquisition']), input_diagnostics=bindings,
         target_compatibility=dict(same_target_except_source=same_target, common_physical_model=same_physics,
-                                  log_scores_comparable=compatible),
+                                  log_scores_comparable=compatible,
+                                  execution_provenance_outside_target_identity=[EXECUTION_PRODUCER]),
         full_joint_status='unresolved_original_cases_retained' if unresolved else 'physical_event_independence_and_accuracy_not_established',
         conditional_model_preference=None, source_distance_mm=None,
         numerical_error_evidence=error_evidence, scientific_stages_recomputed=False, scope=SCOPE)

@@ -48,9 +48,22 @@ Source-constrained native response correction is implemented. Its new8-case,
 394-node calculation reduced residuals but retained all3-step stopping states;
 reuse those saved nodes/shapes, and keep quantitative source inference unresolved.
 The exact-line mixed-photon input capability is also implemented; retain its
-common-source/single-photon and cascade/overlap limitations. Next evaluate the
-new native proposal using one declared fixedN16/A-B calculation for31, reusing
-original26 numerators and all saved KN selection/noise evidence. Do not rerun the completed source-tail ladder,
+common-source/single-photon and cascade/overlap limitations. The fixedN16/A-B
+native-proposal integral for31 is now complete:256 histories comprise143 exact
+old-response reuses plus98 new native inputs, yielding241 qualified responses,
+15 physical zeros and0 new unknowns. Original26 numerators and saved KN
+selection/noise evidence were reused. All A/B differences are within2 numerical
+MCSE, but contrast MCSE1.0269942 remains above the declared1 threshold;
+quantitative inference remains unresolved and original30 stays unknown.
+Saved spatial single-photon mixture analysis now accepts explicit positive
+emitted-photon weights for every existing study source point, combines
+sum(wI)/sum(wS) before conditioning, saves a separate reopenable result and
+retains all original IDs/unknowns. It does not multiply physical events or
+establish a source posterior or full decay/cascade/overlap model.
+Next implement the declared independent-single-photon multi-event conditional
+likelihood with actual saved ADC time segmentation; distinct MC seeds cannot
+replace evidence about physical event dependence. Do not rerun this completed
+native-proposal integral, the completed source-tail ladder,
 flight512, old native/noise/score/normalization calculations or saved controls;
 do not add per-outlier components, repeat N/seed ladders, use truth to select
 sources/orders/events, or remove31/30.

@@ -153,6 +153,74 @@ class StudyControl:
         return dict(acquisitions=acquisitions,prepared_inputs=prepared,
                     prepared_input_directory=PREPARED_INPUTS,source_models=artifacts.source_models())
 
+    def mix_saved(self,name,source_study,photon_weights):
+        """Mix bound saved component laws; retain every original ID and unknown."""
+        import gegi_mixed_source_likelihood as mixture
+        study_name(name)
+        W.require(type(photon_weights) is list and all(type(row) is dict and
+                  set(row)=={'source_id','photon_weight'} and type(row['source_id']) is str and
+                  type(row['photon_weight']) in (int,float) and math.isfinite(row['photon_weight']) and
+                  row['photon_weight']>0 for row in photon_weights),
+                  'Enter an explicit positive relative emitted-photon weight for every declared source point.')
+        with self.workflow._lock:
+            original=self._job(source_study)
+            W.require(name!=source_study,'Give the derived mixture a new name to preserve its original study.')
+            config=self._configuration(original);points=config['source_points'];ids=config['original_trigger_ids']
+            weights={row['source_id']:row['photon_weight'] for row in photon_weights}
+            W.require(points and len(weights)==len(photon_weights)==len(points) and
+                      set(weights)=={str(row['id']) for row in points},
+                      'Submit one explicit positive photon weight for each source point in this study.')
+            view=artifacts.results(self.root,config)
+            comparison=view.get('source_comparison') or {}
+            references=comparison.get('input_diagnostics')
+            if references is None:
+                references=[]
+                for case in config.get('candidate_sources',[]):
+                    if case.get('status') in ('unsupported','unknown') or not case.get('diagnostic_ref'):
+                        continue
+                    path=safe_path(self.root,case['diagnostic_ref'])
+                    if path.is_file():
+                        references.append(dict(ref=case['diagnostic_ref'],sha256=W.sha(path),
+                            source_id=str(case['source_id']),original_trigger_id=case['original_trigger_id']))
+            indexed={}
+            for row in references:
+                key=(str(row['source_id']),row['original_trigger_id'])
+                W.require(key[0] in weights and key[1] in ids and key not in indexed,
+                          'Saved diagnostics must retain one binding per declared source point and original ID.')
+                indexed[key]=dict(ref=row['ref'],sha256=row['sha256'])
+            declaration={'kind':mixture.DECLARATION_KIND,'weight_measure':mixture.WEIGHT_MEASURE,
+                'selected_original_trigger_ids':copy.deepcopy(ids),
+                'source_study':dict(ref=original['manifest_ref'],sha256=original['manifest_sha256']),
+                'acquisition':copy.deepcopy(config['acquisition']),'source_points':copy.deepcopy(points),
+                'components':[dict(id=str(point['id']),source_id=str(point['id']),
+                    source_mm=copy.deepcopy(point['source_mm']),photon_weight=weights[str(point['id'])],
+                    diagnostics={str(tid):indexed[str(point['id']),tid] for tid in ids
+                                 if (str(point['id']),tid) in indexed}) for point in points]}
+            result=mixture.summarize(self.root,declaration)
+            base=OUTPUTS+'/'+name
+            documents=[(base+'/declaration.json',declaration)]
+            for ref,document in documents:
+                path=safe_path(self.root,ref);body=W.encoded(document)
+                if path.exists():W.require(path.read_bytes()==body,'Preserve the existing mixture declaration; choose another name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(body)
+            result['declaration']=dict(ref=base+'/declaration.json',sha256=W.sha(safe_path(self.root,base+'/declaration.json')))
+            result_ref=base+'/result.json';path=safe_path(self.root,result_ref);body=W.encoded(result)
+            if path.exists():W.require(path.read_bytes()==body,'Preserve the existing mixture result; choose another name.')
+            else:
+                with path.open('xb') as stream:stream.write(body)
+            manifest={'kind':artifacts.KIND,'title':name,'acquisition':copy.deepcopy(config['acquisition']),
+                'source_model':copy.deepcopy(config.get('source_model')),'source_points':copy.deepcopy(points),
+                'derived_from':declaration['source_study'],'stages':[],
+                'artifacts':[dict(key='spatial-photon-mixture',role='spatial_photon_mixture',
+                    title='Saved spatial single-photon mixture',kind=mixture.KIND,ref=result_ref,sha256=W.sha(path))]}
+            manifest_ref=base+'/study.json';path=safe_path(self.root,manifest_ref);body=W.encoded(manifest)
+            if path.exists():W.require(path.read_bytes()==body,'Preserve the existing derived study; choose another name.')
+            else:
+                with path.open('xb') as stream:stream.write(body)
+            return self.register(name,manifest_ref)
+
     def preparation_options(self):
         import gegi_study_preparation as preparation
         candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]
@@ -238,7 +306,6 @@ class StudyControl:
         W.require(type(manifest_ref) is str and manifest_ref.startswith('.local/'),'Use a prepared project-local study manifest.')
         config=artifacts.load(self.root,manifest_ref);digest=W.sha(safe_path(self.root,manifest_ref))
         with self.workflow._lock:
-            self.workflow._idle()
             previous=self.jobs.get(name)
             W.require(previous is None or (previous['manifest_ref']==manifest_ref and previous['manifest_sha256']==digest),
                       'This study name already belongs to another saved configuration.')
