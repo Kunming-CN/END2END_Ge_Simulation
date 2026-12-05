@@ -89,9 +89,37 @@ function guarded_attempt(f,policy)
         (result=nothing,error=Dict("type"=>string(typeof(err)),"message"=>err.msg,"exact_error"=>sprint(showerror,err),"stage"=>"NativeLiExample.native_event"))
     end
 end
+function replace_progress_file(pending,target)
+    if !Sys.iswindows()
+        Base.Filesystem.rename(pending,target)
+        return nothing
+    end
+    # Avoid mv(force=true)'s delete/copy fallback after a Windows rename error.
+    attributes=ccall((:GetFileAttributesW,"kernel32"),UInt32,(Cwstring,),target)
+    if attributes==typemax(UInt32)
+        code=ccall((:GetLastError,"kernel32"),UInt32,())
+        code==2 || error("Windows progress GetFileAttributesW failed (GetLastError=$(code)): $(target). Pending JSON is retained.")
+        operation="MoveFileExW(create)"
+        ok=ccall((:MoveFileExW,"kernel32"),Cint,
+            (Cwstring,Cwstring,UInt32),pending,target,UInt32(0))
+    else
+        # Same-directory ReplaceFileW, flags=0: preserve attributes/ACLs, without
+        # unsupported WRITE_THROUGH or ignored ACL errors.
+        operation="ReplaceFileW"
+        ok=ccall((:ReplaceFileW,"kernel32"),Cint,
+            (Cwstring,Cwstring,Ptr{Cvoid},UInt32,Ptr{Cvoid},Ptr{Cvoid}),
+            target,pending,C_NULL,UInt32(0),C_NULL,C_NULL)
+    end
+    if ok==0
+        code=ccall((:GetLastError,"kernel32"),UInt32,())
+        error("Windows progress publication $(operation) failed (GetLastError=$(code)): $(target). Pending JSON is retained; no retry or copy/delete fallback.")
+    end
+    nothing
+end
 function progress(out,started,stage,status,counts,total)
     value=Dict("kind"=>"workflow_decay_progress_v1","stage"=>stage,"status"=>status,"completed_primary_count"=>counts["initial_primaries"],"expected_primary_count"=>total,"elapsed_seconds"=>time()-started)
-    pending=joinpath(out,"progress.json.pending-"*string(getpid()));write(pending,JSON.json(value));mv(pending,joinpath(out,"progress.json");force=true)
+    pending=joinpath(out,"progress.json.pending-"*string(getpid()));write(pending,JSON.json(value))
+    replace_progress_file(pending,joinpath(out,"progress.json"))
 end
 function summary_html(out,report)
     R.check(report["status"] in ("completed_provisional_native_response","completed_with_native_failures"),"Export requires completed response")

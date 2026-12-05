@@ -5,6 +5,12 @@ line endings. `catalog.json` preserves original model hashes, status, assumption
 and portable provenance. Candidate, scenario and reference names are intentional;
 dimension-based reference models are not calibrated replicas.
 
+The distribution also contains `PLANAR3`, an owner-defined three-strip planar
+detector with its own recorded hash, geometry and nominal operating assumptions.
+Its native ADL2016 drift configuration is separate from the 17 preserved upstream
+snapshots. The reported depletion voltage supplies a one-dimensional impurity
+estimate; it does not validate the machined geometry, Li response or surface physics.
+
 Nine models require `ADLChargeDriftModel/drift_velocity_config.yaml`, packaged
 once here at its original relative path. Keep it alongside the model YAMLs.
 The other eight models contain their configuration inline. A per-detector ZIP

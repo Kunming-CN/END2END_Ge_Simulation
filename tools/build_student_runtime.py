@@ -153,7 +153,13 @@ def dependencies(manifest, bodies):
             checks['python_files'] += 1
             contract = manifest.get('source_hash_contracts', {}).get(path)
             if contract:
-                for ref, digest in frozen_sources(syntax, contract).items():
+                pins = frozen_sources(syntax, contract)
+                if path == 'transport/scenario_source_portable.py' and contract == 'source_inventory':
+                    # Match its build_source_inventory/canonical_sources split:
+                    # the old catalog pin belongs to historical exporter receipts.
+                    # Current catalog models/includes are all hash-checked below.
+                    pins.pop('models/catalog.json')
+                for ref, digest in pins.items():
                     require(ref in bodies and sha(bodies[ref]) == digest,
                             'Missing/changed frozen runtime source: ' + path + ' -> ' + ref)
                     checks['frozen_source_pins'] += 1

@@ -34,6 +34,10 @@ ORIGINAL_HASHES = {
     'ICPC_48A_reference': 'a3b4acf6347b03c2b39e216bfdcf825e47b5c7b6f6293e8f9fd357862815f464',
     'GeGI_3D': '4b6c71c178c81e68bc1fe093d491b59ab99f19aed5adaba5fc61bba74d445c04',
 }
+# New owner-defined models are separate from the frozen 17 upstream snapshots.
+ADDITIONAL_HASHES = {
+    'PLANAR3': '34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0',
+}
 DEPENDENCY_HASHES = {
     'ADLChargeDriftModel/drift_velocity_config.yaml':
         '642a2bd0df1dabd9da7c71d15950e8b84f491babfd4b4fb63abdb82162f97ce6',
@@ -110,10 +114,10 @@ def read_file(path):
 
 
 def includes(data):
-    """Read only the plain block YAML subset used by these exact originals.
+    """Read block YAML dependencies, including quoted scalar values.
 
     This is a dependency reader, not a scientific YAML parser. Reject quoted
-    keys/scalars, flow syntax, tags, anchors, aliases, block scalars, directives,
+    keys, flow syntax, tags, anchors, aliases, block scalars, directives,
     explicit keys and continuation lines rather than risk hiding an include.
     """
     found = []
@@ -121,7 +125,7 @@ def includes(data):
         line = raw.split('#', 1)[0].rstrip()
         if not line.strip():
             continue
-        if '\t' in line or any(char in line for char in '{}[]\\\"\''):
+        if '\t' in line or any(char in line for char in '{}[]\\'):
             raise ValueError(f'Unsupported YAML syntax on line {number}')
         stripped = line.lstrip()
         if stripped.startswith('- '):
@@ -132,6 +136,12 @@ def includes(data):
                 raise ValueError(f'Unsupported YAML syntax on line {number}')
             continue
         key, value = match[1], match[2] or ''
+        if value.startswith('"'):
+            value = json.loads(value)
+        elif value.startswith("'"):
+            if not value.endswith("'"):
+                raise ValueError(f'Unclosed YAML scalar on line {number}')
+            value = value[1:-1].replace("''", "'")
         if value.startswith(('!', '&', '*', '|', '>', '?', '%')) or ': ' in value:
             raise ValueError(f'Unsupported YAML value on line {number}')
         if key == 'include':
@@ -224,9 +234,12 @@ def validate_files(files):
         public_text(data, name)
     catalog = json.loads(files['catalog.json'])
     detectors = catalog['detectors']
-    if catalog['schema_version'] != 1 or len(detectors) != 17 or {d['id'] for d in detectors} != set(ORIGINAL_HASHES):
+    model_ids = {d['id'] for d in detectors}
+    known_hashes = {**ORIGINAL_HASHES, **ADDITIONAL_HASHES}
+    if (catalog['schema_version'] != 1 or len(detectors) != len(model_ids) or
+            model_ids not in (set(ORIGINAL_HASHES), set(known_hashes))):
         raise ValueError('Unexpected model catalog inventory')
-    expected = {key + '.yaml': value for key, value in ORIGINAL_HASHES.items()}
+    expected = {key + '.yaml': known_hashes[key] for key in model_ids}
     expected.update(DEPENDENCY_HASHES)
     if set(files) != set(expected) | {'catalog.json', 'README.md'}:
         raise ValueError('Unexpected or missing model distribution files')
@@ -250,7 +263,7 @@ def validate_files(files):
 
     for item in detectors:
         name = item['id'] + '.yaml'
-        if item['model'] != name or item['model_sha256'] != ORIGINAL_HASHES[item['id']]:
+        if item['model'] != name or item['model_sha256'] != known_hashes[item['id']]:
             raise ValueError('Model metadata differs from original hash')
         if item['dependencies'] != sorted(closure(name)):
             raise ValueError('Incomplete dependency metadata: ' + name)

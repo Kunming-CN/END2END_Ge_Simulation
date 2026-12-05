@@ -399,6 +399,11 @@ def normalize_text_outputs(folder):
             data = output.read_bytes()
             normalized = data.replace(b'\r\n', b'\n')
             if normalized != data: output.write_bytes(normalized)
+    # Model metadata is normalized above; package those same published bytes.
+    if (folder / 'models/catalog.json').is_file():
+        for name, data in download_files(read_distribution(folder / 'models')).items():
+            if name.startswith('downloads/'):
+                (folder / name).write_bytes(data)
 
 
 def build_gamma_export(source):
@@ -441,7 +446,7 @@ def install_geometry_delivery():
         destination.unlink()
 
 
-def build(campaign=None, geometry=None, hit_view=None, million=None, native_response=None, ssd_geometry=None, restructure=False, gamma_showcase=None, ring_results=None, gegi_results=None, gegi_plane_z_mm=None, gegi_campaign_bundle=None, gegi_digital_example=None, gegi_digital_pairing_study=None, gegi_double_pulse=None, gegi_source_exposure=None, gegi_event_energy=None, gegi_edge_position=None, gegi_pixel_map=None, gegi_fast_gate=None, gegi_readout_validation=None, gegi_pixel_depth=None, gegi_measured_plane=None, gegi_plane_priors=None, gegi_shared_clock=None, gegi_merged_components=None, gegi_weak_strips=None, gegi_plane_intersections=None, gegi_commercial_acquisition=None, gegi_reconstruction=None):
+def build(campaign=None, geometry=None, hit_view=None, million=None, native_response=None, ssd_geometry=None, restructure=False, gamma_showcase=None, ring_results=None, gegi_results=None, gegi_plane_z_mm=None, gegi_campaign_bundle=None, gegi_digital_example=None, gegi_digital_pairing_study=None, gegi_double_pulse=None, gegi_source_exposure=None, gegi_event_energy=None, gegi_edge_position=None, gegi_pixel_map=None, gegi_fast_gate=None, gegi_readout_validation=None, gegi_pixel_depth=None, gegi_measured_plane=None, gegi_plane_priors=None, gegi_shared_clock=None, gegi_merged_components=None, gegi_weak_strips=None, gegi_plane_intersections=None, gegi_commercial_acquisition=None, gegi_reconstruction=None, planar_three_strip=None):
     """Validate in staging, then replace only the generated publication folder."""
     local = ROOT / '.local'
     local.mkdir(exist_ok=True)
@@ -514,7 +519,11 @@ def build(campaign=None, geometry=None, hit_view=None, million=None, native_resp
                 attach_measured_plane(OUT, gegi_measured_plane)
         refresh_saved_presentation(OUT, restructure=True)
         return install_snapshot(old)
-    if gegi_campaign_bundle is not None:
+    if planar_three_strip is not None:
+        from planar_three_strip_publication import assemble as assemble_planar_three_strip
+        shutil.copytree(DESTINATION, OUT); (OUT / MANIFEST).unlink()
+        assemble_planar_three_strip(planar_three_strip, OUT)
+    elif gegi_campaign_bundle is not None:
         from gegi_campaign_publication import install_bundle
         if old is None:
             checked_predecessor()
@@ -798,6 +807,7 @@ if __name__ == '__main__':
     parser.add_argument('--million-results',type=Path,help='Publish completed 1M deposition analysis only')
     parser.add_argument('--native-response',type=Path,help='Publish completed 1M native SSD/readout analysis only')
     parser.add_argument('--ssd-geometry',type=Path,help='Publish saved interactive SSD geometry assets only')
+    parser.add_argument('--planar-three-strip',type=Path,help='Add completed PLANAR3 SSD and two million-parent source campaigns to the existing detector library')
     parser.add_argument('--restructure',action='store_true',help='Rebuild navigation/hub pages from the validated current snapshot only')
     parser.add_argument('--guide-only',action='store_true',help='Generate only the maintained guide and update its manifest entry')
     parser.add_argument('--gegi-digital-example',type=Path,help='Install a saved strip-readout figure and event data with --restructure')
@@ -861,9 +871,9 @@ if __name__ == '__main__':
     if len(args.gegi_digital_pairing_study or ()) > 2:parser.error('--gegi-digital-pairing-study accepts at most two reports')
     if args.refresh_staged_readout and not args.finish_staged:parser.error('--refresh-staged-readout requires --finish-staged')
     if args.refresh_staged_presentation and not args.finish_staged:parser.error('--refresh-staged-presentation requires --finish-staged')
-    if sum(x is not None for x in (args.native_campaign,args.geometry_events,args.hit_view,args.million_results,args.native_response,args.ssd_geometry,args.gamma_showcase,args.ring_results,args.gegi_results,args.gegi_campaign_bundle,args.gegi_source_exposure,args.gegi_event_energy,args.gegi_edge_position,args.gegi_fast_gate,args.gegi_plane_priors,args.gegi_shared_clock,args.gegi_merged_components,args.gegi_weak_strips,args.gegi_plane_intersections,args.gegi_commercial_acquisition,args.gegi_reconstruction)) + int(args.restructure) + int(args.finish_staged)>1: parser.error('Select one publication mode')
+    if sum(x is not None for x in (args.native_campaign,args.geometry_events,args.hit_view,args.million_results,args.native_response,args.ssd_geometry,args.gamma_showcase,args.ring_results,args.gegi_results,args.gegi_campaign_bundle,args.gegi_source_exposure,args.gegi_event_energy,args.gegi_edge_position,args.gegi_fast_gate,args.gegi_plane_priors,args.gegi_shared_clock,args.gegi_merged_components,args.gegi_weak_strips,args.gegi_plane_intersections,args.gegi_commercial_acquisition,args.gegi_reconstruction,args.planar_three_strip)) + int(args.restructure) + int(args.finish_staged)>1: parser.error('Select one publication mode')
     if args.finish_staged:
         finish_staged(refresh_readout=args.refresh_staged_readout,refresh_presentation=args.refresh_staged_presentation)
     else:
         if args.gegi_plane_z_mm is not None and args.gegi_results is None: parser.error('--gegi-plane-z-mm requires --gegi-results')
-        build(args.native_campaign,args.geometry_events,args.hit_view,args.million_results,args.native_response,args.ssd_geometry,args.restructure,args.gamma_showcase,args.ring_results,args.gegi_results,args.gegi_plane_z_mm,args.gegi_campaign_bundle,args.gegi_digital_example,args.gegi_digital_pairing_study,args.gegi_double_pulse,args.gegi_source_exposure,args.gegi_event_energy,args.gegi_edge_position,args.gegi_pixel_map,gegi_fast_gate=args.gegi_fast_gate,gegi_readout_validation=args.gegi_readout_validation,gegi_pixel_depth=args.gegi_pixel_depth,gegi_measured_plane=args.gegi_measured_plane,gegi_plane_priors=args.gegi_plane_priors,gegi_shared_clock=args.gegi_shared_clock,gegi_merged_components=args.gegi_merged_components,gegi_weak_strips=args.gegi_weak_strips,gegi_plane_intersections=args.gegi_plane_intersections,gegi_commercial_acquisition=args.gegi_commercial_acquisition,gegi_reconstruction=args.gegi_reconstruction)
+        build(args.native_campaign,args.geometry_events,args.hit_view,args.million_results,args.native_response,args.ssd_geometry,args.restructure,args.gamma_showcase,args.ring_results,args.gegi_results,args.gegi_plane_z_mm,args.gegi_campaign_bundle,args.gegi_digital_example,args.gegi_digital_pairing_study,args.gegi_double_pulse,args.gegi_source_exposure,args.gegi_event_energy,args.gegi_edge_position,args.gegi_pixel_map,gegi_fast_gate=args.gegi_fast_gate,gegi_readout_validation=args.gegi_readout_validation,gegi_pixel_depth=args.gegi_pixel_depth,gegi_measured_plane=args.gegi_measured_plane,gegi_plane_priors=args.gegi_plane_priors,gegi_shared_clock=args.gegi_shared_clock,gegi_merged_components=args.gegi_merged_components,gegi_weak_strips=args.gegi_weak_strips,gegi_plane_intersections=args.gegi_plane_intersections,gegi_commercial_acquisition=args.gegi_commercial_acquisition,gegi_reconstruction=args.gegi_reconstruction,planar_three_strip=args.planar_three_strip)

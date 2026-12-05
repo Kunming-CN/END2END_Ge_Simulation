@@ -48,7 +48,8 @@ def viewer_html(model,asset):
         qualification+='<p class="note">Catalog geometry uses the original 30-minute GeRC02 model. The saved Cs137 10K case uses a separate Li50min operating variant.</p>'
     rows=''.join('<tr><td>'+str(c['id'])+'</td><td>'+escape(c['name'])+'</td><td>'+str(c['potential_V'])+'</td></tr>' for c in item['contacts'])
     key='<details><summary>Static contact key and signed potentials (V)</summary><p>Saved catalog reference readout contact: '+str(item['readout_contact_id'])+'. This is geometry metadata, not proof of LBNL full-chain support.</p><table><thead><tr><th>ID</th><th>Name</th><th>V</th></tr></thead><tbody>'+rows+'</tbody></table></details>'
-    return text.replace('__MODEL_QUALIFICATION__',qualification).replace('__CONTACT_KEY__',key).replace('__READOUT__',str(item['readout_contact_id'])).replace('__MODELS__',choices).replace('__MODEL__',model).replace('__SCENE__',scene).replace('__MANIFEST__',manifest)
+    from site_detector_pages import poster_path
+    return text.replace('runs/20260922_suite_v3/01_geometry.png',poster_path(model)).replace('__MODEL_QUALIFICATION__',qualification).replace('__CONTACT_KEY__',key).replace('__READOUT__',str(item['readout_contact_id'])).replace('__MODELS__',choices).replace('__MODEL__',model).replace('__SCENE__',scene).replace('__MANIFEST__',manifest)
 def assemble(source,site):
     source=Path(source).resolve();site=Path(site); export=read(source/'export.json')
     require(export['kind']=='ssd_geometry_export','Wrong geometry export');records={}
@@ -84,7 +85,8 @@ def validate_site(site):
     models=read(coverage)['model_ids'] if coverage.is_file() else list(MODELS)
     require(set(models)<=set(GC.catalog()) and len(models)==len(set(models)),'Invalid viewer coverage')
     if coverage.is_file() and read(coverage)['all_catalog_models']:
-        require(set(models)==set(GC.catalog()),'Incomplete all-detector viewer coverage')
+        snapshot_models={m['id'] for m in read(site/'models/catalog.json')['detectors']}
+        require(set(models)==snapshot_models,'Incomplete all-detector viewer coverage')
     for model in models:
         viewer=site/'detectors'/model/'geometry.html'
         require(viewer.is_file(),'Missing geometry viewer '+model)
@@ -101,7 +103,8 @@ def validate_site(site):
         man,_=validate_asset(root/asset,model,asset); require(active.get('scene_sha256')==man['scene_sha256'],'Active scene hash mismatch')
         body=viewer.read_bytes(); require(not PRIVATE.search(body) and not PRIVATE.search(active_path.read_bytes()),'Private path in geometry publication')
         require('geometry/'+asset+'/scene.json' in viewer.read_text(encoding='utf-8'),'Viewer scene binding')
-        require((site/'detectors'/model/'runs/20260922_suite_v3/01_geometry.png').is_file(),'Viewer poster missing')
+        from site_detector_pages import poster_path
+        require((site/'detectors'/model/poster_path(model)).is_file(),'Viewer poster missing')
         records[model]=asset
     return records
 if __name__=='__main__':

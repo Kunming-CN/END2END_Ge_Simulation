@@ -157,8 +157,8 @@ def validate(site):
 def apply(stage):
     stage = checked_stage(stage)
     catalog = json.loads(checked_file(stage, 'models/catalog.json').read_text(encoding='utf-8'))
-    require({row['id'] for row in catalog['detectors']} == set(MODELS) and
-            len(catalog['detectors']) == len(MODELS), 'Unexpected movie detector inventory')
+    require(set(MODELS) <= {row['id'] for row in catalog['detectors']},
+            'Saved movie detector models are missing')
     changes = {}; removed = []; retained = []
     for model in MODELS:
         base = f'detectors/{model}/runs/{RUN}/presentation/'

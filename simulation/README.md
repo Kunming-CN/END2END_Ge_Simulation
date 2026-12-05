@@ -23,7 +23,7 @@ julia --startup-file=no --project=simulation simulation/run.jl --check-models
 julia --startup-file=no --threads=2 --project=simulation simulation/run.jl
 ```
 
-The no-argument example remains BEGe_GD32B_reference, one synthetic 662 keV deposit at Cartesian `(12,5,18)` mm, contact 1, 2 ns steps, 20000 maximum drift samples, 0.25 mm minimum refinement spacing and 2 mm initial maximum spacing. It solves both potentials, calculates the CPU electric field, drifts charge and integrates the electrode signal. `--check-models` checks hashes/includes and constructs all 17 models without solving fields or writing a report.
+The no-argument example remains BEGe_GD32B_reference, one synthetic 662 keV deposit at Cartesian `(12,5,18)` mm, contact 1, 2 ns steps, 20000 maximum drift samples, 0.25 mm minimum refinement spacing and 2 mm initial maximum spacing. It solves both potentials, calculates the CPU electric field, drifts charge and integrates the electrode signal. `--check-models` checks hashes/includes and constructs all 18 models without solving fields or writing a report.
 
 Explicit examples (use a new output directory for each run):
 
