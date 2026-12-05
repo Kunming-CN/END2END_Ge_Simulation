@@ -91,7 +91,7 @@ def _physical_profile(root, profile_id):
     continuous = value.get('proposal', {}).get('continuous_proposal_config')
     if continuous is not None:
         proposal['continuous_proposal_config'] = {key: copy.deepcopy(continuous[key])
-            for key in ('kind', 'base_mass_fraction')}
+            for key in ('kind', 'base_mass_fraction', 'nonlinear_energy') if key in continuous}
     return row, physical, proposal
 
 
@@ -164,6 +164,11 @@ def plan(root, candidate_controller, request):
     W.require(all(type(value) is int and value > 0 for value in (count, draws, batch))
               and type(seed) is int and 0 <= seed < 2**64, 'Declare positive sample/noise/batch counts and a uint64 seed base.')
     profile, physical, proposal = _physical_profile(root, request['profile_id'])
+    energy_steps = request.get('energy_refinement_steps', 12)
+    W.require(type(energy_steps) is int and energy_steps > 0,
+              'Declare a positive energy refinement step count.')
+    if 'continuous_proposal_config' in proposal:
+        proposal['continuous_proposal_config']['nonlinear_energy'] = dict(max_steps=energy_steps, exact_curvature=True)
     run, report, report_sha = candidate_controller._report(request['candidate_name'], request['report_sha256'])
     bank = next((row for row in candidate_controller._calibrations() if row['id'] == request['calibration_id']), None)
     W.require(bank is not None, 'Choose the explicit center calibration used by the sealed M1 fits.')
@@ -183,8 +188,8 @@ def plan(root, candidate_controller, request):
         physical_input_profile={key: profile[key] for key in ('ref', 'sha256')},
         calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
-                         draws_per_history=draws, batch_size=batch,
-                         proposal_metric='Both photon orders use full-context finite-flight shapes from current sealed M1 nodes when Run starts; no source or old numerical shape is copied.'),
+                         draws_per_history=draws, batch_size=batch, energy_refinement_steps=energy_steps,
+                         proposal_metric='Both photon orders use full-context finite-flight shapes from current sealed M1 nodes when Run starts. Each empirical escape atom uses its nonlinear energy constraint; native waveform linearization and source precision remain unresolved.'),
         candidate_statuses=[], seed_allocation=[])
     documents = []
     strata = len(physical['incident_lines_keV']) * len(physical['branches'])

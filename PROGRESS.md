@@ -1,5 +1,59 @@
 # GeSignal current handoff
 
+## M3 nonlinear energy proposal — 2026-12-05
+
+The owner resumed core scientific development in this chat after the supported
+M1/M2 and M3–M6 operating framework was connected. Main was fast-forwarded to
+PR71/fb55f98 before work; PLANAR3 and all original scientific outputs remain.
+No prior science process was running. The old GeGI reminder is deleted and the
+PLANAR3 reminder remains paused; no reminder was created.
+
+Read-only diagnosis of the completed flight-result retained all512 histories,
+455 positive saved ADC terms and selected26/30/31, including30 unknown.
+Candidate31's source-constrained dominant points move0.21–0.34mm from the free
+fit; the same-atom affine energy error is0.37–0.79keV versus a~0.032keV local
+energy scale. For31/source0, saved ADC B16-minus-A20 log change236.892269,
+saved-native Gaussian233.438179 and local quadratic171.006564 identify material
+local approximation error. Candidate26 stays near its original center.
+This does not prove the complete physical model supports or excludes either source.
+Evidence and the new deterministic shapes are retained in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/model-proposal-dec05/`.
+
+Implemented a generic exact empirical-atom energy constraint with analytic
+position derivatives, residual-checked nonlinear recentering and a tangent
+numerical proposal metric. Every original atom, both orders and the full-support
+floor remain; physical target and conditional ADC likelihood are unchanged.
+New Control preparations declare the configurable refinement steps. Saved
+configurations retain their old method. Stopped numerical refinements remain
+explicit and are not discarded. The old local affine route is still readable.
+The initial eight fixed candidate/source/line models retained22,500 original
+atom components, taking33.6398s. Their17,531 converged,4,674 step-limit and295
+no-progress outcomes are preserved in `NONLINEAR_COMPLETE.json`. Unconverged
+components carried45–90% of numerical mixture mass, prompting a concrete solver
+repair: use the exact energy Hessian when positive definite, otherwise retain
+the residual-checked Gauss–Newton direction. Keep the same12-step setting and
+tangent proposal covariance. The saved31/source0/1173.228-keV dominant atom
+now converges in5 steps, versus the original12-step stop; its whitened gradient
+is6.18e-8. This is numerical-mode convergence, not ADC or source accuracy.
+The same eight models were then constructed with the curvature correction in
+52.4100s:20,366 converged,2,063 step-limit and71 no-progress components.
+Two models have zero remaining unconverged numerical mixture mass; the other
+six retain0.45 each. This is proposal mass, not physical posterior probability.
+Finite-step cost increased versus the old affine center for1 atom and versus
+the previous nonlinear method for781; these outcomes were not discarded.
+The final `curvature/COMPLETE.json` preserves both comparisons and all states.
+No new histories were drawn.
+Native waveform nonlinearity remains unresolved; this is not a new source
+precision, distance, probability or coverage result. No old campaign, score,
+normalization, noise or native response was rerun and no old weights changed.
+
+Shared Windows/macOS software `student-runtime-5c8d16f4671d` is published from
+source5c8d16f4671dc7337a539e4789d748b389b5ec16:1,875,565 bytes, SHA256
+f366db45a3863d49c498aab74ceefc3c34d2f575dbe12d8bed5d7231275c13b3.
+The18-model software-only package keeps physical inputs/calibration separate.
+Guide build1ce6443e4bd6b77a95650a03493d52fc67bde14e4d21b40386fa30c720fc5c8a.
+No routine test suite, browser acceptance, package recheck or live check ran.
+
 ## Owner-requested interface corrections — 2026-12-04
 
 The owner explicitly requested browsing the public site and repairing concrete
@@ -19,8 +73,8 @@ responses remain unchanged. Existing four-page detector structure is retained.
 Publication now preserves valid saved display records when only their current
 presentation templates change, and binds plot metadata after text normalization.
 Generated snapshot e3acd217b2cf has 131 HTML pages and 3,916 local links checked
-by the existing builder. Targeted browser confirmation follows deployment; no
-simulation rerun, new runtime environment or student binary change is needed.
+by the existing builder. PR71 is merged; its historical browser task does not
+create a new acceptance gate. No simulation rerun is needed.
 
 ## PLANAR3 completed calculations and final delivery — 2026-12-04
 
@@ -117,8 +171,9 @@ The supported overall M3–M6 Control framework now spans configuration, physica
 input import, multiple declared hypotheses, execution, stop/resume, saved results
 and registration archive/restore, building on delivered M1/M2. This is workflow
 delivery, not completion of quantitative source accuracy or unsupported physical
-models. Prioritize concrete gaps in the complete student workflow before accuracy
-details; do not reopen broad reviews, source-tail ladders or peripheral publication.
+models. The current order is M3 quantitative source inference, then M4 independent
+source-position/coverage evidence and M5 missing physical-model capabilities.
+Do not reopen broad reviews, source-tail ladders or peripheral publication.
 
 Selected candidates now share one persistent reconstruction job, connecting the
 single-ID M1 operation to the existing group workflows. Missing items run

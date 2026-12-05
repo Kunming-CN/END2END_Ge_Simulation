@@ -136,7 +136,7 @@ class StudyControl:
         return dict(acquisitions=acquisitions,calibrations=available['calibrations'],model_profiles=preparation.profiles(self.root))
 
     def prepare(self,name,acquisition_name,report_sha256,calibration_id,model_profile_id,original_trigger_ids,
-                source_points,samples_per_stratum,seed_base,noise_draws):
+                source_points,samples_per_stratum,seed_base,noise_draws,energy_refinement_steps=12):
         """Create only bound metadata; the existing Run action starts scientific stages."""
         import gegi_study_preparation as preparation
         study_name(name)
@@ -145,7 +145,8 @@ class StudyControl:
             planned=preparation.plan(self.root,self.workflow.gegi_candidates(),dict(name=name,candidate_name=acquisition_name,
                 report_sha256=report_sha256,calibration_id=calibration_id,profile_id=model_profile_id,
                 selected_original_trigger_ids=original_trigger_ids,source_points=source_points,
-                samples_per_stratum=samples_per_stratum,seed_base=seed_base,draws_per_history=noise_draws,batch_size=32))
+                samples_per_stratum=samples_per_stratum,seed_base=seed_base,draws_per_history=noise_draws,batch_size=32,
+                energy_refinement_steps=energy_refinement_steps))
             documents=[*planned['documents'],dict(ref=planned['manifest_ref'],document=planned['manifest'])]
             destination=safe_path(self.root,OUTPUTS+'/'+name)
             for row in documents:

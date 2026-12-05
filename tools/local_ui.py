@@ -670,7 +670,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/workflow/gegi-studies/prepare':
                 fields={'name','acquisition_name','report_sha256','calibration_id','model_profile_id',
                         'original_trigger_ids','source_points','samples_per_stratum','seed_base','noise_draws'}
-                if type(data) is not dict or set(data)!=fields or self.server.workflow_controller is None:
+                if type(data) is not dict or not fields <= set(data) <= fields | {'energy_refinement_steps'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the acquisition, matching calibration, original IDs, source model/point and declared sampling settings')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().prepare(**data))
             if self.path in ('/api/workflow/gegi-studies/start','/api/workflow/gegi-studies/stop','/api/workflow/gegi-studies/resume',

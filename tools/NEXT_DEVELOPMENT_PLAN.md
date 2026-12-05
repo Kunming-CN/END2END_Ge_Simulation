@@ -1,6 +1,6 @@
 # GeSignal development plan
 
-## Latest owner rule and execution order — 2026-12-03
+## Latest owner rule and execution order — 2026-12-05
 
 Implement the core function and deliver it directly. The owner cancelled
 multilayer validation of small milestones and all peripheral checks. Do not
@@ -8,22 +8,23 @@ automatically run test suites, extra reviews, browser acceptance, package
 rechecks, publication/live checks or other pre/post-delivery gates. Diagnose
 and repair defects actually encountered. Do not request routine approval.
 
-The owner also requests faster development: finish the overall framework before
-refining details. M1/M2 and the corrected sealed-result directional workflow are
-delivered. The supported M3–M6 student workflow is now connected: configuration,
-physical-input import, multi-source hypotheses, run/stop/resume, saved results,
-reopening and registration archive/restore. Reuse these implementations rather
-than rebuilding components. This does not complete quantitative accuracy or
-unsupported model physics. Display
-`numerically_unresolved`, `unknown` and unsupported states accurately; numerical
-tails, optimization and edge cases are not prerequisites for this framework.
+M1/M2 and the corrected sealed-result directional workflow are delivered. The
+supported M3–M6 student workflow is connected: configuration, physical-input
+import, multi-source hypotheses, run/stop/resume, saved results, reopening and
+registration archive/restore. The selected original-ID group also reaches
+interaction reconstruction, direction and source-study preparation. Reuse these
+implementations; framework-first work must not indefinitely defer the remaining
+scientific capabilities.
 
-M3 quantitative source inference remains scientifically unresolved. Address its
-accuracy details after the overall workflow is usable, then follow actual
-obstacles. Do not restart the completed direction review or source-tail ladder.
-M6 performance measurements are complete and show no warm-read bottleneck;
-performance reporting, optimization and a performance exhibit are not the next
-delivery.
+The current order is M3 stable multi-event quantitative source inference,
+source position/distance and uncertainty; then M4 independent source-position
+evidence and interval coverage; then M5 mixed-isotope, cascade, overlap,
+background and passive-scattering model support. M3 remains scientifically
+unresolved. Display `numerically_unresolved`, `unknown` and unsupported states
+accurately. Numerical tails and a finite single-event distance are not
+prerequisites for other useful capabilities. Do not restart the completed
+direction review or source-tail ladder. M6 performance measurements are complete
+and show no warm-read bottleneck; performance work is not the next delivery.
 
 Scientific algorithms retain their built-in units, original IDs, input
 provenance, calibration/model identities, denominators and unknown accounting.
@@ -58,7 +59,7 @@ completed global uncertainty study is not a prerequisite for the framework.
 The compact PROGRESS.md contains current receipt identities. Completed work is
 reused, not rerun when a chat changes or another check is conceivable.
 
-## Overall framework first
+## Delivered framework and remaining scientific capabilities
 
 ### M1 — Delivered: candidate interaction reconstruction
 
@@ -138,7 +139,8 @@ all previous selection evidence and original30 unknown. Candidate26's numerator
 A/B differences improved; both31 conditions still fail. The reported contrast
 MCSE is1.5192298649993947, and the result remains `numerically_unresolved`.
 Preserve this completed calculation without rerunning or extending it. Its
-remaining accuracy problem is a later research task, not a framework prerequisite.
+remaining local approximation mismatch has now been identified below; the
+connected framework no longer defers core scientific work.
 
 Use the actual fixed-anchor ADC selection and the same geometry, measurement
 response, thresholds, photon lines/orders and observation clock in numerator
@@ -154,7 +156,7 @@ until implemented; it must not be replaced with a fabricated score.
 Reuse tools/gegi_candidate_empirical_prepare.py,
 tools/gegi_candidate_empirical_score.py, tools/gegi_saved_candidate_profile.py,
 tools/gegi_conditional_normalization.py and saved source-distance outputs.
-Connect the overall path before pursuing another tail detail.
+Reuse the connected overall path while addressing the named scientific limitation below.
 
 ### M4 — Independent evidence connected; retain its limitations
 
@@ -214,13 +216,35 @@ Simulation duration/count remain user configuration without artificial ceilings.
 The90.09-second/20-million-parent acquisition still requires the owner's launch
 decision; neither this plan nor a timer starts it automatically.
 
-## Accuracy details after the framework
+## Current scientific execution order
 
-Use the saved evidence to address a named scientific limitation after the overall
-workflow is usable. The ordinal124 decomposition, atom-aware proposal and fixed
-saved-direction tail-component studies are completed; their failed precision
-results remain explicit. Do not repeat them, add a per-outlier component, increase
-sample counts or change seeds merely to obtain a pass.
+The December5 saved34×81 ADC/native comparison identifies local energy and
+waveform nonlinearity for31 at the declared source-constrained points. The
+generic empirical-energy proposal now solves the exact atom constraint, retains
+all atoms/orders and records stopped refinements. Eight actual numerical models
+were constructed without drawing histories. Reuse this evidence; do not repeat
+the diagnosis or claim it establishes complete physical-model support.
+
+Next address native waveform nonlinearity with the existing fitter around the
+source-constrained, energy-consistent region, retaining both photon orders and
+the original physical target. A new native calculation must evaluate a declared
+new algorithm point, not rerun the old histories or start another tail ladder.
+If that local issue cannot produce a useful core delivery, retain its accurate
+unresolved state and advance a concrete model-capability gap. Keep31 and30 in
+the selected group; truth must not select sources, orders or events.
+
+Reuse all completed source-tail, flight512, source0/6, S0/S1, ordinal124,
+Student-t and M4 evidence. Do not rerun their native/noise/score/normalization
+calculations, extend the completed comparison, add per-outlier components or
+repeat N/seed ladders. A necessary new algorithm calculation must have a stated
+reason, small resumable derivative output and reuse unaffected saved results.
+Do not launch the saved corrected source plans merely because they exist.
+
+After the M3 core, develop M4 independent source-position evidence and interval
+coverage, then M5's unsupported mixed-isotope/cascade/overlap/background/passive-
+scattering capabilities. A single-photon two-line model does not supply full Co
+decay or joint-source inference. Numerical tails or a finite single-event source
+distance do not block unrelated model capability delivery.
 
 A quantitative comparison needs numerical error small enough for its stated
 interpretation, with unknown mass retained. Independent numerical streams can
@@ -262,9 +286,10 @@ Keep work in the existing project and environments, retain scientific originals
 and unique failures, and use derivative outputs. No automatic large production,
 global package changes, extra reviewers or resets are authorized.
 
-The existing gegi reminder remains on its twenty-minute cadence in this chat;
-do not create a second supervisor timer. Advance the overall workflow directly.
-Notify for substantive progress, an actual failure or a needed decision.
+The former twenty-minute GeGI reminder was deleted on December4. PLANAR3
+reminder automation-2 is paused according to the current handoff. Do not create a
+new reminder or competing supervisor. Continue core development directly in the
+active chat; notify for substantive progress, an actual failure or a needed decision.
 
 ## Historical plans
 

@@ -44,6 +44,7 @@
       "tools/gegi_adc_measurement_kernel.py",
       "tools/gegi_adc_selection_response.py",
       "tools/gegi_affine_energy_proposal.py",
+      "tools/gegi_nonlinear_energy_proposal.py",
       "tools/gegi_atom_aware_continuous_proposal.py",
       "tools/gegi_candidate_adc_window.py",
       "tools/gegi_candidate_grid_response.py",

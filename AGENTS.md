@@ -1,6 +1,6 @@
 # Project working rules
 
-## Latest owner rule — 2026-12-03 direct delivery
+## Latest owner rule — 2026-12-05 core scientific development
 
 The owner explicitly cancelled multilayer validation of small milestones and all
 peripheral checks, and requested their removal from the manuals. Implement the
@@ -17,27 +17,38 @@ scientific accuracy: independent evidence remains a research objective for claim
 that need it, never a routine release checklist. No resets, new environments or
 automatic production acquisition are authorized.
 
-M1/M2 and the supported M3–M6 student framework are connected: configuration,
-run/stop/resume, saved-result reopening and management. Prioritize remaining
-end-to-end usage gaps, including carrying one selected original-ID group through
-interaction reconstruction, direction and source-study preparation. Reuse
-existing components and show numerically_unresolved,
-unknown and unsupported states accurately. Numerical tails, optimization and edge
-cases are not prerequisites. Address accuracy details after the overall workflow
-is usable, following actual obstacles. M6 performance reporting or additional
-publication is not a prerequisite; the measurements are complete with no warm-read
-bottleneck. Do not reopen the direction review or rerun the completed source-tail
-ladder.
+M1/M2 and the supported M3–M6 student framework are connected, including the
+selected original-ID group through interaction reconstruction, direction and
+source-study preparation. Reuse that workflow. Now prioritize M3 stable
+multi-event quantitative source inference, source position/distance and
+uncertainty; then M4 independent source-position evidence and interval coverage,
+and M5 mixed-isotope/cascade/overlap/background/passive-scattering model support.
+Framework-first work must not defer these remaining scientific capabilities.
+Show numerically_unresolved, unknown and unsupported states accurately. Numerical
+tails and a finite single-event distance are not prerequisites for other useful
+capabilities. M6 measurements are complete with no warm-read bottleneck; do not
+reopen the direction review or repeat performance work.
+
+The December5 focused cause determination using candidate31's saved full34×81
+ADC, native means and both photon orders is complete; reuse its evidence in
+PROGRESS.md. The generic nonlinear empirical-energy proposal is implemented.
+Native waveform nonlinearity remains the next named limitation; reuse the
+existing fitter for a source-constrained local response correction. If that
+cannot produce a useful core delivery, retain the unresolved state and advance
+a concrete model-capability gap. Do not rerun the completed source-tail ladder,
+flight512, old native/noise/score/normalization calculations or saved controls;
+do not add per-outlier components, repeat N/seed ladders, use truth to select
+sources/orders/events, or remove31/30.
 
 ## Owner-requested one-time review and delivery plan — 2026-12-03
 
 The owner requested a one-time progress/roadmap review, a complete updated
-plan, and continued development in a new chat in this same project with a
-twenty-minute development reminder. The current delivery order is the revised
-tools/NEXT_DEVELOPMENT_PLAN.md. The corrected measured-ADC interaction route and
-supported multi-candidate directional workflow are delivered. Reuse the existing
-candidate analysis/range routes. Connect the overall M3–M6 framework first;
-quantitative source-inference accuracy remains explicitly unresolved.
+plan, and continued development in a new chat in this same project. The current
+delivery order is tools/NEXT_DEVELOPMENT_PLAN.md, updated by the December5
+continuation instruction above. The corrected measured-ADC interaction route,
+supported multi-candidate directional workflow and supported M3–M6 operation
+framework are delivered. Reuse the candidate analysis/range routes; quantitative
+source inference remains explicitly unresolved and is now the core priority.
 
 The recent single-event importance-weight tail and a finite source-distance
 estimate are not prerequisites for those first user workflows. Resume a local
@@ -48,9 +59,11 @@ duplicated checks in hot paths, hypothetical failure frameworks, arbitrary run
 ceilings and redundant reports. Keep built-in scientific/data constraints,
 original failures and all required denominators.
 
-Move the existing development reminder to the new chat rather than leaving two
-supervisors active. Preserve automatic merging and the existing software,
-calibration and Pages publication rules. No reset or automatic large production.
+The former twenty-minute GeGI reminder was deleted on December4; PLANAR3
+reminder automation-2 is paused according to the current handoff. Do not recreate
+either reminder or a competing supervisor. Continue directly in the active chat.
+Preserve automatic merging and the existing software, calibration and Pages
+publication rules. No reset or automatic large production.
 
 ## Owner update — 2026-12-02 automatic merge
 
