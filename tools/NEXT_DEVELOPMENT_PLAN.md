@@ -237,10 +237,20 @@ field solve; all residuals decreased but all cases stopped at3 steps. Its
 normalized numerical shapes retain every original atom/order and original
 base/atom-guidance support. Reuse the saved native points and PROGRESS evidence;
 optimizer convergence and quantitative source accuracy remain unresolved.
-Continue the concrete exact-line mixed-photon physical-input capability rather
-than another local tail/seed ladder. Keep31 and30 in the selected group; truth
-must not select sources, orders or events. A mixed single-photon input is not a
-full isotope-decay, cascade or overlapping-photon source model.
+The exact-line mixed-photon input capability is now implemented: explicit
+positive emitted-photon weights, common source position, original per-line
+atoms/denominators/native identity and portable physical inputs. Its existing
+loader accepted the three exact lines without new physics samples. Full decay,
+cascade, different isotope positions, overlap and background remain unsupported.
+Keep31 and30 in the selected group; truth must not select sources, orders or events.
+
+Next evaluate the new native-relinearized proposal in one separately declared
+fixed calculation:31 at the two existing sources, originalA/B streams andN16
+per line/branch (256 new algorithm histories). Reuse original26 numerators and
+all saved KN selection/noise results. This changes the numerical proposal only;
+it must not rerun old histories, enlargeN, choose seeds or change the target.
+Retain all scientific stopping/unknown states and report whether the new
+estimator actually resolves the prior numerical limitation.
 
 Reuse all completed source-tail, flight512, source0/6, S0/S1, ordinal124,
 Student-t and M4 evidence. Do not rerun their native/noise/score/normalization
