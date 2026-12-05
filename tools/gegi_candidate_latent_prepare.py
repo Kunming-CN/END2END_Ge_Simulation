@@ -287,6 +287,11 @@ def continuous_proposal_config(experiment):
         W.require(config.get('kind') == 'atom_aware_cartesian8_mixture_v1' and
                   type(fraction) in (int, float) and math.isfinite(fraction) and 0. < fraction < 1.,
                   'Declare the atom-aware Cartesian8 proposal with a positive original-q fraction below one.')
+        if 'nonlinear_energy' in config:
+            settings = config['nonlinear_energy']
+            W.require(isinstance(settings, dict) and set(settings) == {'max_steps'} and
+                      type(settings['max_steps']) is int and settings['max_steps'] > 0,
+                      'Declare a positive nonlinear energy refinement step count.')
         if 'saved_direction_component' in config:
             binding = config['saved_direction_component']
             W.require(isinstance(binding, dict) and set(binding) == {'ref', 'sha256'},
@@ -342,7 +347,8 @@ def build_histories(experiment, fit, context):
     if saved_direction is not None:
         saved_model = atom_continuous.build_model(base_models['escape'], context['kernel'],
             saved_direction['incident_keV'], experiment['source_mm'],
-            base_mass_fraction=continuous_settings['base_mass_fraction'])
+            base_mass_fraction=continuous_settings['base_mass_fraction'],
+            nonlinear_energy=continuous_settings.get('nonlinear_energy'))
         # The pure helper checks the complete pre-add model hash and one order
         # before any sampling. q_atom keeps the untouched base_models below.
         saved_model = atom_continuous.add_saved_direction_component(saved_model, saved_direction)
@@ -359,7 +365,8 @@ def build_histories(experiment, fit, context):
                         model = saved_model; saved_applications += 1
                     else:
                         model = atom_continuous.build_model(model, context['kernel'], line, experiment['source_mm'],
-                            base_mass_fraction=continuous_settings['base_mass_fraction'])
+                            base_mass_fraction=continuous_settings['base_mass_fraction'],
+                            nonlinear_energy=continuous_settings.get('nonlinear_energy'))
                 models[stratum_id] = model
             draws = proposal.sample_stratum(model, count, seed, incident_keV=line,
                                             line_mass=line_mass, source_mm=experiment['source_mm'], **allocation)
@@ -433,7 +440,7 @@ def source_hashes(context):
     paths.extend(W.ROOT/'tools'/name for name in ('gegi_candidate_latent_prepare.py', 'gegi_candidate_latent_integral.py',
         'gegi_latent_history_proposal.py', 'gegi_photon_vertex_density.py', 'gegi_candidate_adc_window.py',
         'gegi_measured_conditional_atom_proposal.py', 'gegi_atom_aware_continuous_proposal.py',
-        'gegi_affine_energy_proposal.py', 'gegi_empirical_atom_anchors.py'))
+        'gegi_affine_energy_proposal.py', 'gegi_empirical_atom_anchors.py', 'gegi_nonlinear_energy_proposal.py'))
     return {path.resolve().relative_to(W.ROOT).as_posix(): W.sha(path) for path in paths}
 
 

@@ -6,6 +6,7 @@ nor an atom-selection probability or Jacobian is supplied here.
 """
 from __future__ import annotations
 
+from collections import Counter
 from copy import deepcopy
 import math
 
@@ -23,9 +24,9 @@ def _logsum(values):
     return maximum+math.log(math.fsum(math.exp(value-maximum) for value in values))
 
 
-def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction):
+def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction, nonlinear_energy=None):
     """Retain each original order and add a full-support floor plus atom shapes."""
-    from gegi_empirical_atom_anchors import atom_anchors
+    from gegi_empirical_atom_anchors import atom_anchors, empirical_atom_first_energy_and_gradient
     from gegi_latent_history_proposal import numerical_shape_for_order
     epsilon = float(base_mass_fraction)
     source = np.asarray(source_mm, dtype=float)
@@ -42,6 +43,11 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
     scale = float(base_model['scale_multiplier'])
     result = deepcopy(base_model)
     anchor_details = []
+    if nonlinear_energy is not None:
+        from gegi_nonlinear_energy_proposal import nonlinear_energy_gaussian_shape
+        if (set(nonlinear_energy) != {'max_steps'} or
+                type(nonlinear_energy['max_steps']) is not int or nonlinear_energy['max_steps'] < 1):
+            raise ValueError('Declare a positive nonlinear energy refinement step count.')
     for component in result['components']:
         ordered_shape = numerical_shape_for_order(shape, component['site_permutation'])
         mean = np.asarray(ordered_shape['mean'], dtype=float)
@@ -64,16 +70,26 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
             mass = float(atom['conditional_atom_mass'])
             if not math.isfinite(mass) or mass < 0.:
                 raise ValueError('Keep finite nonnegative original empirical atom masses.')
-            mapping, offset = energy_embedding(component['site_permutation'], anchor,
-                atom['first_energy_keV'], atom['first_energy_gradient6_per_mm'])
-            fitted = affine_gaussian_shape(mean, covariance, mapping, offset)
+            if nonlinear_energy is None:
+                mapping, offset = energy_embedding(component['site_permutation'], anchor,
+                    atom['first_energy_keV'], atom['first_energy_gradient6_per_mm'])
+                fitted = affine_gaussian_shape(mean, covariance, mapping, offset)
+            else:
+                def energy_at(positions, residual=atom['residual_value']):
+                    return empirical_atom_first_energy_and_gradient(residual, incident_keV,
+                        kernel['native_metadata']['native_electron_rest_keV'], source, positions)
+                fitted = nonlinear_energy_gaussian_shape(mean, covariance,
+                    component['site_permutation'], anchor, energy_at, **nonlinear_energy)
             log_normalizer = float(fitted['log_normalizer'])
             if not math.isfinite(log_normalizer):
-                raise ValueError('The atom affine numerical proposal has no finite log normalizer.')
+                raise ValueError('The atom numerical proposal has no finite log normalizer.')
             raw = (math.log(mass), log_normalizer) if mass > 0. else None
-            children.append(dict(kind='empirical_atom_affine_student_t_v1', mean=fitted['mean'],
+            children.append(dict(kind=('empirical_atom_affine_student_t_v1' if nonlinear_energy is None else
+                                       'empirical_atom_nonlinear_student_t_v1'), mean=fitted['mean'],
                 student_t_scale_matrix=fitted['covariance'], mass=0., log_mass=None,
                 log_normalizer=log_normalizer, atom_anchor=deepcopy(atom)))
+            if nonlinear_energy is not None:
+                children[-1]['energy_refinement'] = fitted['diagnostics']
             log_weights.append(raw)
         positive = [value for value in log_weights if value is not None]
         if not positive:
@@ -98,6 +114,15 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
         scope='Numerical continuous proposal only: normalized Student-t atom shapes plus the original full-support floor. '
               'The unchanged original two-order base model supplies atom guidance, separately from this actual continuous q. '
               'Physical target, q_atom, Jacobians and calibrated uncertainty are not changed or supplied by this mixture.')
+    if nonlinear_energy is not None:
+        result['atom_aware_continuous']['nonlinear_energy'] = dict(nonlinear_energy,
+            status_counts=dict(Counter(child['energy_refinement']['status']
+                for component in result['components'] for child in component['subcomponents'][1:])),
+            scope='Every original empirical atom is centered using its exact nonlinear energy constraint under '
+                  'the unchanged local full9 waveform metric. Tangent Gaussian normalizers guide only the '
+                  'normalized Student-t mixture. All atoms and the original full-support floor remain; '
+                  'stopped refinements are recorded. Native waveform nonlinearity, exact ADC likelihood, '
+                  'physical support, source accuracy and calibrated uncertainty are not resolved by this step.')
     return result
 
 

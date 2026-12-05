@@ -1,5 +1,40 @@
 # GeSignal current handoff
 
+## M3 nonlinear energy proposal — 2026-12-05
+
+The owner resumed core scientific development in this chat after the supported
+M1/M2 and M3–M6 operating framework was connected. Main was fast-forwarded to
+PR71/fb55f98 before work; PLANAR3 and all original scientific outputs remain.
+No prior science process was running. The old GeGI reminder is deleted and the
+PLANAR3 reminder remains paused; no reminder was created.
+
+Read-only diagnosis of the completed flight-result retained all512 histories,
+455 positive saved ADC terms and selected26/30/31, including30 unknown.
+Candidate31's source-constrained dominant points move0.21–0.34mm from the free
+fit; the same-atom affine energy error is0.37–0.79keV versus a~0.032keV local
+energy scale. For31/source0, saved ADC B16-minus-A20 log change236.892269,
+saved-native Gaussian233.438179 and local quadratic171.006564 identify material
+local approximation error. Candidate26 stays near its original center.
+This does not prove the complete physical model supports or excludes either source.
+Evidence and the new deterministic shapes are retained in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/source-comparison/model-proposal-dec05/`.
+
+Implemented a generic exact empirical-atom energy constraint with analytic
+position derivatives, residual-checked nonlinear recentering and a tangent
+numerical proposal metric. Every original atom, both orders and the full-support
+floor remain; physical target and conditional ADC likelihood are unchanged.
+New Control preparations declare the configurable refinement steps. Saved
+configurations retain their old method. Stopped numerical refinements remain
+explicit and are not discarded. The old local affine route is still readable.
+The eight fixed candidate/source/line models were actually constructed using
+the existing environment:22,500 original atom components retained,33.6398s
+total measured model-building time. Per-component convergence/stopping records
+are sealed in the new models and `NONLINEAR_COMPLETE.json`; construction alone
+does not establish improved Monte Carlo precision. No new histories were drawn.
+Native waveform nonlinearity remains unresolved; this is not a new source
+precision, distance, probability or coverage result. No old campaign, score,
+normalization, noise or native response was rerun and no old weights changed.
+
 ## Owner-requested interface corrections — 2026-12-04
 
 The owner explicitly requested browsing the public site and repairing concrete
@@ -19,8 +54,8 @@ responses remain unchanged. Existing four-page detector structure is retained.
 Publication now preserves valid saved display records when only their current
 presentation templates change, and binds plot metadata after text normalization.
 Generated snapshot e3acd217b2cf has 131 HTML pages and 3,916 local links checked
-by the existing builder. Targeted browser confirmation follows deployment; no
-simulation rerun, new runtime environment or student binary change is needed.
+by the existing builder. PR71 is merged; its historical browser task does not
+create a new acceptance gate. No simulation rerun is needed.
 
 ## PLANAR3 completed calculations and final delivery — 2026-12-04
 
@@ -117,8 +152,9 @@ The supported overall M3–M6 Control framework now spans configuration, physica
 input import, multiple declared hypotheses, execution, stop/resume, saved results
 and registration archive/restore, building on delivered M1/M2. This is workflow
 delivery, not completion of quantitative source accuracy or unsupported physical
-models. Prioritize concrete gaps in the complete student workflow before accuracy
-details; do not reopen broad reviews, source-tail ladders or peripheral publication.
+models. The current order is M3 quantitative source inference, then M4 independent
+source-position/coverage evidence and M5 missing physical-model capabilities.
+Do not reopen broad reviews, source-tail ladders or peripheral publication.
 
 Selected candidates now share one persistent reconstruction job, connecting the
 single-ID M1 operation to the existing group workflows. Missing items run

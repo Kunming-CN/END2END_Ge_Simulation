@@ -12,7 +12,51 @@ import math
 import numpy as np
 
 import gegi_compton_energy_kernel as energy
-import gegi_empirical_compton_joint as joint
+
+
+def _cosine_and_gradient(source, first, second):
+    incoming, outgoing = first-source, second-first
+    radius, length = np.linalg.norm(incoming), np.linalg.norm(outgoing)
+    if radius == 0. or length == 0.:
+        raise ValueError('Empirical atom anchors require nondegenerate source-to-first and first-to-second geometry.')
+    incoming, outgoing = incoming/radius, outgoing/length
+    cosine = float(np.clip(incoming@outgoing, -1., 1.))
+    first_term = (outgoing-cosine*incoming)/radius
+    second_term = (incoming-cosine*outgoing)/length
+    return cosine, np.r_[first_term-second_term, second_term]
+
+
+def _first_energy_gradient(residual, incident_keV, rest_keV, cosine, cosine_gradient):
+    free_derivative = incident_keV**2/rest_keV/(1.+incident_keV/rest_keV*(1.-cosine))**2
+    return -(1.-abs(residual))*free_derivative*cosine_gradient
+
+
+def empirical_atom_first_energy_and_gradient(
+    residual_value, incident_keV, electron_rest_keV, source_position_mm, ordered_position6,
+):
+    """Evaluate one fixed original residual at ordered vertices in millimeters.
+
+    Return first deposited energy in keV and the analytic gradient in keV/mm.
+    The residual and the source are held fixed, independently of which angular
+    bins would contribute at the supplied positions.
+    """
+    source = np.asarray(source_position_mm, dtype=float)
+    positions = np.asarray(ordered_position6, dtype=float)
+    if (source.shape != (3,) or positions.shape != (6,) or not np.isfinite(source).all() or
+            not np.isfinite(positions).all() or not math.isfinite(incident_keV) or incident_keV <= 0. or
+            not math.isfinite(electron_rest_keV) or electron_rest_keV <= 0.):
+        raise ValueError('Use finite ordered vertices and source, and positive incident and electron rest energies in keV.')
+    if not math.isfinite(residual_value) or not -1. <= residual_value <= 1.:
+        raise ValueError('Use an original finite empirical residual fraction within its physical endpoints.')
+
+    cosine, cosine_gradient = _cosine_and_gradient(source, positions[:3], positions[3:])
+    free_outgoing = energy.free_outgoing(incident_keV, cosine, electron_rest_keV)
+    if residual_value > 0.:
+        outgoing = incident_keV-(1.-residual_value)*(incident_keV-free_outgoing)
+    else:
+        outgoing = free_outgoing*(1.+residual_value)
+    gradient = _first_energy_gradient(residual_value, incident_keV, electron_rest_keV, cosine, cosine_gradient)
+    return float(incident_keV-outgoing), gradient
 
 
 def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
@@ -23,20 +67,13 @@ def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
     zero angular density has no conditional distribution and returns no anchors.
     Positive and zero-mass atoms in a defined conditional roster are retained.
     """
+    import gegi_empirical_compton_joint as joint
+
     points = np.asarray([source_mm, r1_mm, r2_mm], dtype=float)
     if (points.shape != (3, 3) or not np.isfinite(points).all() or
             not math.isfinite(incident_keV) or incident_keV <= 0.):
         raise ValueError('Use finite three-dimensional source/vertices and a positive incident energy in keV.')
-    source, first, second = points
-    incoming, outgoing = first-source, second-first
-    radius, length = np.linalg.norm(incoming), np.linalg.norm(outgoing)
-    if radius == 0. or length == 0.:
-        raise ValueError('Empirical atom anchors require nondegenerate source-to-first and first-to-second geometry.')
-    incoming, outgoing = incoming/radius, outgoing/length
-    cosine = float(np.clip(incoming@outgoing, -1., 1.))
-    first_term = (outgoing-cosine*incoming)/radius
-    second_term = (incoming-cosine*outgoing)/length
-    cosine_gradient = np.r_[first_term-second_term, second_term]
+    cosine, cosine_gradient = _cosine_and_gradient(*points)
 
     parent = energy.conditional_nodes(kernel, incident_keV, cosine)
     if parent['weights'] is None:
@@ -59,13 +96,12 @@ def atom_anchors(kernel, incident_keV, source_mm, r1_mm, r2_mm):
     line = kernel['incident_energies_keV'].index(incident_keV)
     bins = kernel['incident_groups'][line]['livermore_bins']
     rest_keV = kernel['native_metadata']['native_electron_rest_keV']
-    free_derivative = incident_keV**2/rest_keV/(1.+incident_keV/rest_keV*(1.-cosine))**2
     index = 0
     for angular_index, _ in parent['angular_bin_weights']:
         for residual_index, residual in enumerate(bins[angular_index]['development_residual_atoms']):
             if not math.isfinite(residual) or not -1. <= residual <= 1.:
                 raise ValueError('Use the original finite empirical residual fractions within their physical endpoints.')
-            gradient = -(1.-abs(residual))*free_derivative*cosine_gradient
+            gradient = _first_energy_gradient(residual, incident_keV, rest_keV, cosine, cosine_gradient)
             result['anchors'].append({'incident_keV': float(incident_keV),
                 'angular_bin_index': int(angular_index), 'residual_index': residual_index,
                 'residual_value': float(residual), 'conditional_atom_mass': float(masses[index]),

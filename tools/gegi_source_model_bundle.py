@@ -199,7 +199,7 @@ def build(root, profile_ref, archive):
     portable_profile['proposal'] = _pick(profile.get('proposal', {}), ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config'))
     continuous = profile.get('proposal', {}).get('continuous_proposal_config')
     if continuous is not None:
-        portable_profile['proposal']['continuous_proposal_config'] = _pick(continuous, ('kind', 'base_mass_fraction'))
+        portable_profile['proposal']['continuous_proposal_config'] = _pick(continuous, ('kind', 'base_mass_fraction', 'nonlinear_energy'))
     portable_profile['provenance'] = dict(kind='gegi_source_model_bundle_provenance_v1', source_profile_sha256=_sha(original_profile))
     if profile['source_model'] == 'cs137_single_photon':
         portable_profile['provenance']['existing_exact_cs'] = copy.deepcopy(profile['provenance']['existing_exact_cs'])
