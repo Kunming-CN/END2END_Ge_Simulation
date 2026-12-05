@@ -67,7 +67,7 @@ def detector_cards(catalog):
     rows=[]
     for item in catalog['detectors']:
         ident=item['id']; require(re.fullmatch(r'[A-Za-z0-9_-]+',ident) is not None,'Unsafe detector ID')
-        kind=detector_pages.TYPE_LABELS[ident];poster=f'{ident}/runs/{detector_pages.RUN}/01_geometry.png'
+        kind=detector_pages.TYPE_LABELS[ident];poster=f'{ident}/'+detector_pages.poster_path(ident)
         capability=detector_pages.catalog_model_summary(ident)
         assembly='gegi' if ident=='GeGI_3D' else 'lbnl' if capability['assembly_href'] else 'larger'
         status=detector_pages.model_status(item)
@@ -118,7 +118,7 @@ def homepage(commercial=False, reconstruction=False):
 <div class="home-actions" id="reader-paths-title"><a class="button" href="results/index.html">Browse research results</a>
 <a href="learn/signals/index.html">Start with one signal</a><a href="guide.html">Run locally</a></div></section>''' + featured + '''
 <section class="home-objects grid" aria-label="Models, assemblies and studies">
-<article><h2>Detector models</h2><p>Browse 17 models with their geometry, fields, signals and original parameters. Reference, candidate and scenario qualifications stay with each model.</p><a href="detectors/index.html">Explore detector models →</a></article>
+<article><h2>Detector models</h2><p>Browse saved models with their geometry, fields, signals and original parameters. Reference, candidate and scenario qualifications stay with each model.</p><a href="detectors/index.html">Explore detector models →</a></article>
 <article><h2>Cryostat assemblies</h2><p>Ten configurations fit the nominal LBNL cryostat. GeGI has its own assembly; six catalog models require a larger cryostat.</p><a href="assemblies/index.html">Compare the two assemblies →</a></article>
 <article><h2 id="signal-chain-title">Research and learning</h2><p>Each study keeps its own source, model variant and event identities. Learn how deposited energy differs from energy inferred by the readout.</p><a href="learn/index.html">Learn the signal chain →</a></article></section>
 <span id="pipeline-example"></span><span id="native-cs137-10k"></span><span id="current-ring-10k"></span>'''
@@ -225,6 +225,12 @@ def write_reader_pages(site):
         'Deposition and response spectra, group records and failure counts.',
         'Two separate million-decay runs with isolated 100 µs reset windows.',
         'cs137-1m/index.html',all((site/path).is_file() for path in ('examples/cs137-1m/summary.json','examples/cs137-1m-response/summary.json')))
+    if (site/'detectors/PLANAR3/publication.json').is_file():
+        results+=study('planar-three-strip','Three-strip planar detector · Am-241 and Cs-137',
+            'How does a small three-strip detector collect charge and respond to two source spectra?',
+            'Native fields, eight charge-deposit examples, carrier motion and center-strip stage spectra.',
+            'Two separate million-parent campaigns; nominal 77 K and +1300 V bottom bias.',
+            '../detectors/PLANAR3/index.html')
     results+='</div></section><section class="panel"><details id="research-details" class="research-details"><summary>Methods, diagnostics and deeper research</summary><p><a href="../methods/index.html">Read the signal-chain methods</a>, or open the evidence for a specific question. Samples and controls remain distinct within each topic.</p><section id="historical-studies" aria-labelledby="earlier-studies-title"><h2 id="earlier-studies-title">GeGI readout and imaging questions</h2><div class="topic-grid">'
     if reconstruction and commercial:
         results+='<article id="gegi-shared-readout"><h3><a href="gegi-shared-readout/index.html">GeGI shared readout · 25 × 250 ms</a></h3><p>Archived-library replay in 25 independent windows, with spectra, image priors and sampling variation.</p></article>'
@@ -388,7 +394,7 @@ def apply(site):
     learn='''<div class="reader-page"><header class="reader-intro"><h1>Learn the detector signal chain</h1><p>Start with one saved event, then connect the signal to the detector, readout and original research.</p></header>
 <div class="grid"><article class="card"><h2>From deposits to readout</h2><p>Six saved Cs-137 events from the 10K study. Follow deposited energy, induced charge, current, preamplifier, shaper and peak ADC one stage at a time.</p><p><a href="signals/index.html">Start with one signal →</a></p></article>
 <article class="card"><h2>Methods and physical meaning</h2><p>Radiation transport, carrier drift, induction, analog and digitized readout, Compton candidates and counting rules.</p><p><a href="../methods/index.html">Read the methods →</a></p></article>
-<article class="card"><h2>Detector geometry</h2><p>Compare electrode shapes, electric fields and weighting potentials across the 17 recorded model definitions.</p><p><a href="../detectors/index.html">Explore the models →</a></p></article>
+<article class="card"><h2>Detector geometry</h2><p>Compare electrode shapes, electric fields and weighting potentials across the recorded model definitions.</p><p><a href="../detectors/index.html">Explore the models →</a></p></article>
 <article class="card"><h2>Try your own simulation</h2><p>Install the student runtime, choose a compatible setup and inspect original event identities and saved files.</p><p><a href="../guide.html">Download, run and analyze →</a></p></article></div>
 <p>The six teaching examples retain their original study, model variant, primary and group IDs. <a href="../results/cs137-10k/index.html">Return to the full 10K study</a>.</p></div>'''
     write_page(site/'learn/index.html','Learn · GeSignal',learn,1,extra_style=READER_STYLE)
@@ -398,9 +404,9 @@ def apply(site):
 <label>Geometry<select id="filter-geometry"><option value="">All geometries</option>'''+geometry_options+'''</select></label>
 <label>Assembly<select id="filter-assembly"><option value="">All compatibility</option><option value="lbnl">LBNL compatible</option><option value="gegi">GeGI only</option><option value="larger">Larger cryostat needed</option></select></label>
 <label>Model status<select id="filter-status"><option value="">All statuses</option><option value="recorded model">Recorded model</option><option value="reference">Reference</option><option value="candidate">Candidate</option><option value="scenario">Scenario</option></select></label>
-<button type="button" id="reset-filters">Show all models</button></div><span id="other-models"></span><p id="model-filter-count" role="status" aria-live="polite">17 models shown.</p></section>'''
+<button type="button" id="reset-filters">Show all models</button></div><span id="other-models"></span><p id="model-filter-count" role="status" aria-live="polite">'''+str(len(catalog['detectors']))+''' models shown.</p></section>'''
     det=('''<section class="hero"><p class="muted">Detector library</p><h1>Explore detector models</h1>
-<p>17 browsable model definitions. Each has an overview, geometry, fields and signals, and parameters with original files.</p></section><span id="current-ring-10k"></span>'''+filters+
+<p>'''+str(len(catalog['detectors']))+''' browsable model definitions. Each has an overview, geometry, fields and signals, and parameters with original files.</p></section><span id="current-ring-10k"></span>'''+filters+
         '<div class="grid" id="model-catalog">'+detector_cards(catalog)+'</div>'+
         detector_pages.catalog_introduction(capabilities,control_ids,dedicated_ids)+'''
 <script>(function(){const keys=['geometry','assembly','status'],fields=keys.map(k=>document.getElementById('filter-'+k)),cards=Array.from(document.querySelectorAll('#model-catalog [data-model]'));
@@ -408,7 +414,7 @@ function filter(){let count=0;cards.forEach(card=>{card.hidden=!keys.every((key,
 fields.forEach(field=>field.addEventListener('change',filter));document.getElementById('reset-filters').addEventListener('click',()=>{fields.forEach(field=>field.value='');filter();});filter();})();</script>''')
     write_page(site/'detectors/index.html','Detectors · GeSignal',det,1,extra_style='''.catalog-filters{display:flex;align-items:end;gap:16px;flex-wrap:wrap}.catalog-filters label{display:grid;gap:6px}.catalog-filters select,.catalog-filters button{font:inherit;padding:8px;border:1px solid #9caeb9;border-radius:6px;background:white;color:#173047}#model-catalog [hidden]{display:none}#model-catalog h2{font-size:23px}#model-catalog code{overflow-wrap:anywhere}''')
     assemblies=('''<section class="hero"><p class="muted">Cryostat assemblies</p><h1>Choose a compatible assembly</h1>
-<p>LBNL and GeGI are separate cryostats. Detector selection never changes the assembly automatically. All 17 detector models remain browsable; six oversized models currently have no supported assembly.</p></section>
+<p>LBNL and GeGI are separate cryostats. Detector selection never changes the assembly automatically. All recorded detector models remain browsable; oversized models currently have no supported assembly.</p></section>
 <div class="grid"><article class="card"><h2>LBNL modular cryostat</h2><p>'''+str(control_count)+''' compatible detector configurations with nominal source placement. Original upstream geometry provenance and model-specific limits remain explicit.</p><p><a href="lbnl/index.html">Assembly and compatibility →</a></p><p><a href="../viewers/events.html?model=AK02&amp;view=positive">Open LBNL assembly and saved events →</a></p></article>
 <article class="card"><h2>GeGI cryostat</h2><p>Exact GeGI_3D only. Measured front layers and nominal side/rear enclosure; no other detector can be inserted.</p><p><a href="gegi/index.html">Rotate the GeGI assembly and inspect dimensions →</a></p><p><a href="../detectors/GeGI_3D/index.html">GeGI detector and workflow →</a></p></article></div>
 <p><a href="../detectors/index.html">Browse detectors</a> · <a href="../guide.html#local-control">Configure and run locally</a> · <a href="../results/index.html">Read saved results</a></p>''')
@@ -466,7 +472,7 @@ fields.forEach(field=>field.addEventListener('change',filter));document.getEleme
             return 'LBNL incompatible; available only in the <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a>'
         return 'Needs larger cryostat: '+escape(catalog_control[model]['reason'])
     caprows=''.join('<tr><td><a href="../../detectors/'+escape(m['id'])+'/index.html">'+escape(m['id'])+'</a></td><td>'+str(len(m.get('contacts',[])))+'</td><td>'+('Implemented' if m['id'] in execution_ids else 'Not integrated')+'</td><td>'+assembly_support(m['id'])+'</td></tr>' for m in catalog['detectors'])
-    scenario+='<section class="panel"><h2>Physical compatibility</h2><p>Control offers '+str(control_count)+' separate detector configurations in the LBNL cryostat; its shared catalog and ring routes are distinct from the legacy <code>Run.cmd</code> adapter. The exact GeGI_3D has its own <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a> and is incompatible with LBNL. GeRC02 Li50min uses the separate operating variant, while the library retains the original 30-minute model. KM retains its candidate qualification, −370 V bias and fixed −1 electronics wiring.</p><p><a href="../../viewers/events.html?model=AK02&amp;view=positive">LBNL assembly and saved events</a> · <a href="../../assemblies/index.html">Compare cryostat assemblies</a></p><details><summary>All model capabilities and legacy commands</summary><p>The older generic adapter selects AK02, SAP22 or both; both means separate serial cases. See the <a href="../../guide.html#choose">legacy commands</a>. All 17 catalog models can be viewed; '+str(blocked_count)+' require a future larger cryostat because of the recorded dimensions. Complete canonical inputs and original settings are retained. Runtime Check plan independently verifies actual setup, geometry, source and readout before Run.</p><table><thead><tr><th>Model</th><th>Contacts</th><th>Legacy Run.cmd</th><th>Control assembly</th></tr></thead><tbody>'+caprows+'</tbody></table></details></section>'
+    scenario+='<section class="panel"><h2>Physical compatibility</h2><p>Control offers '+str(control_count)+' separate detector configurations in the LBNL cryostat; its shared catalog and ring routes are distinct from the legacy <code>Run.cmd</code> adapter. The exact GeGI_3D has its own <a href="../../assemblies/gegi/index.html">dedicated GeGI cryostat</a> and is incompatible with LBNL. GeRC02 Li50min uses the separate operating variant, while the library retains the original 30-minute model. KM retains its candidate qualification, −370 V bias and fixed −1 electronics wiring.</p><p><a href="../../viewers/events.html?model=AK02&amp;view=positive">LBNL assembly and saved events</a> · <a href="../../assemblies/index.html">Compare cryostat assemblies</a></p><details><summary>All model capabilities and legacy commands</summary><p>The older generic adapter selects AK02, SAP22 or both; both means separate serial cases. See the <a href="../../guide.html#choose">legacy commands</a>. All catalog models can be viewed; '+str(blocked_count)+' require a future larger cryostat because of the recorded dimensions. Complete canonical inputs and original settings are retained. Runtime Check plan independently verifies actual setup, geometry, source and readout before Run.</p><table><thead><tr><th>Model</th><th>Contacts</th><th>Legacy Run.cmd</th><th>Control assembly</th></tr></thead><tbody>'+caprows+'</tbody></table></details></section>'
     write_page(site/'scenarios/lbnl-cs137/index.html','Nominal LBNL cryostat · GeSignal',scenario,2)
 
     from ssd_geometry_publication import refresh_viewers

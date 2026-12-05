@@ -18,6 +18,8 @@ ROUTES={'examples/cs137-1m/report.html':'spectra/million-truth.html',
         'examples/pipeline.html':'spectra/pipeline.html'}
 GENERATORS=('tools/spectrum_display.py','tools/spectrum_plot.py','tools/spectrum_controls.js','tools/viewer_navigation.py','tools/viewer_navigation.js','tools/ring_site.py','tools/site_restructure.py','tools/site_routes.py','tools/teaching_examples.py','tools/teaching_examples.html','tools/focused_plots.js','tools/result_web_delivery.py')
 TRUSTED_PREVIOUS_MANIFESTS=frozenset({
+ # Exact Git HEAD/installed spectrum receipt before PLANAR3 library integration.
+ 'ee858dc7271c626df0d0a97e31756aac332319e37c8527647131520d978c011e',
  # Exact 8d7c76e snapshot before the five-second GeGI results route.
  'fc67b81ade832f55f2ddf847e01db91f5ec15c141e67a201c046ea7c675c19d5',
  # Exact 5135738 Git receipt before case/archive reading routes changed.

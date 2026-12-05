@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import render_contacts as RC
 import geometry_catalog as GC
 
-MODELS=tuple(RC.canonical_catalog())
+MODELS=tuple(GC.catalog())
 RUN='20260922_suite_v3'
 MESHES=('crystal.vtp','contact_01.vtp','contact_02.vtp')
 def require(ok,msg):

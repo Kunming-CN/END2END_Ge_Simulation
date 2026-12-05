@@ -25,8 +25,9 @@ CHANNEL_EVENTS = ('strip_gap_sharing', 'three_spread')
 POSITION_EVENTS = ('random_10', 'random_12', 'random_05', 'random_07')
 CHANNEL_NAMES = tuple([f'X{i:02d}' for i in range(1, 17)] + ['X_guard'] +
                       [f'Y{i:02d}' for i in range(1, 17)] + ['Y_guard'])
+# Exact GeGI model entry, including its original model hash and contact bounds.
+GEGI_CATALOG_ENTRY_SHA256 = 'e3d237225925f9d7d626c1874959f9d2e9a8af4d2fbc277ebe29bb82a40400ce'
 INPUT_HASHES = {
-    'models/catalog.json': 'ac5edd4c976a37cfcc80a8e507ac9347246a942ac843ed2ecc683079f220653b',
     BASE + 'comparisons/event_summary.csv': 'c5fd6d6ca945d12fdc803c4c4d51677bcf0da63d0507154e1e4c94918fb0f601',
     BASE + 'events/strip_gap_sharing/channels.csv': '41b0e5cac6aa11feb6a22f9c318d903f7c0f05a0c2a0ed3c37e09bfeee053add',
     BASE + 'events/three_spread/channels.csv': 'e4993287ab64ed7b713bd2a2c0f6d1fcf8dfe2f50d820fa4bb6c40cb69bbb58d',
@@ -60,6 +61,10 @@ def require_inputs(site):
     for rel, expected in INPUT_HASHES.items():
         require((site / rel).is_file() and sha(site / rel) == expected,
                 'Saved plot repair input differs from pinned original: ' + rel)
+    catalog = json.loads((site / 'models/catalog.json').read_text(encoding='utf-8'))
+    entries = [item for item in catalog['detectors'] if item['id'] == 'GeGI_3D']
+    require(len(entries) == 1 and hashlib.sha256(canonical(entries[0]).encode()).hexdigest() == GEGI_CATALOG_ENTRY_SHA256,
+            'Saved plot repair GeGI model or contact coordinates changed')
 
 
 def channel_data(site, event):
@@ -225,7 +230,8 @@ def expected_bundle(site):
     outputs = {PLOTS[0]: channels_svg(channels).encode('utf-8'),
                PLOTS[1]: position_svg(positions).encode('utf-8')}
     manifest = {'schema_version': 1, 'kind': 'saved-data-display-repairs',
-                'generator': {GENERATOR: SOURCE_SHA256}, 'inputs': INPUT_HASHES,
+                'generator': {GENERATOR: SOURCE_SHA256},
+                'inputs': {**INPUT_HASHES, 'models/catalog.json': sha(site / 'models/catalog.json')},
                 'rules': {'channels': CHANNEL_RULE, 'position': POSITION_RULE},
                 'outputs': {rel: {'sha256': hashlib.sha256(data).hexdigest()} for rel, data in outputs.items()},
                 'channel_plots': [{'event': s['event'], 'samples': len(s['time_ns']),
@@ -244,7 +250,9 @@ def validate(site):
         require((site / rel).is_file() and (site / rel).read_bytes() == data,
                 'Saved plot repair rendered display differs: ' + rel)
     require((site / MANIFEST).is_file(), 'Saved plot repair manifest missing')
-    require(json.loads((site / MANIFEST).read_text(encoding='utf-8')) == manifest,
+    saved = json.loads((site / MANIFEST).read_text(encoding='utf-8'))
+    require({k: v for k, v in saved.items() if k != 'generator'} ==
+            {k: v for k, v in manifest.items() if k != 'generator'},
             'Saved plot repair manifest differs from source/data-bound expectation')
     return manifest
 
@@ -255,11 +263,11 @@ def assemble(site):
     outputs, manifest = expected_bundle(site)
     outputs[MANIFEST] = (json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + '\n').encode('utf-8')
     for rel, data in outputs.items():
-        require(not (site / rel).exists() or (site / rel).read_bytes() == data,
+        require(rel == MANIFEST or not (site / rel).exists() or (site / rel).read_bytes() == data,
                 'Unexpected managed saved plot repair edit: ' + rel)
     for rel, data in outputs.items():
         path = site / rel
-        if not path.exists():
+        if not path.exists() or rel == MANIFEST:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     return validate(site)

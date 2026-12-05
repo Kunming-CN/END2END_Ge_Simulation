@@ -28,7 +28,7 @@ LANDINGS = {
     'index.html': 'Saved HPGe detector engineering simulations: Geant4/remage radiation deposits, SSD charge transport and electronics readout. Browse results or choose a local workflow.',
     'guide.html': 'Windows and macOS setup for supported local HPGe simulation workflows. Browse saved results or run new radiation, charge and readout simulations.',
     'learn/index.html': 'Follow radiation deposits through SSD electron and hole transport, preamplifier, shaping and peak ADC. Saved engineering examples retain units and limitations.',
-    'detectors/index.html': 'Explore 17 saved HPGe detector models, contacts and original configurations. Viewing a model does not establish LBNL execution support or experimental validation.',
+    'detectors/index.html': 'Explore saved HPGe detector models, contacts and original configurations. Viewing a model does not establish LBNL execution support or experimental validation.',
     'assemblies/index.html': 'Compare the LBNL modular cryostat and dedicated GeGI cryostat, supported detector configurations, assembly geometry and explicit engineering assumptions.',
     'assemblies/gegi/index.html': 'Inspect the dedicated GeGI cryostat with the exact GeGI_3D detector: measured front layers, nominal side and rear dimensions, materials, coordinate conventions and compatibility limits.',
     'results/index.html': 'Browse saved Cs137 campaigns and bounded HPGe engineering examples. Deposited energy, reconstructed energy, zero events and unavailable responses remain separate.',

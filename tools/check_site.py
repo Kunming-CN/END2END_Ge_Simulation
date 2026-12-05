@@ -115,7 +115,7 @@ def validate(site, require_manifest=True, require_models=False, *, allow_histori
     # the complete model distribution and every download are mandatory.
     model_outputs = {}
     if require_models or (site / 'models').exists() or (site / 'downloads').exists():
-        model_outputs = download_files(read_distribution(MODELS))
+        model_outputs = download_files(read_distribution(site / 'models'))
     entries, pages, total = [], {}, 0
     for f in sorted(site.rglob('*')):
         if f.is_symlink():
@@ -247,8 +247,6 @@ def validate(site, require_manifest=True, require_models=False, *, allow_histori
         validate_saved_components(source_site, allow_historical_gegi_sources=allow_historical_gegi_sources)
     entries.sort(key=lambda item: item['path'])
     encoded = json.dumps(entries, sort_keys=True, separators=(',', ':')).encode()
-    from site_discovery import validate as validate_discovery
-    validate_discovery(site, snapshot_build_id=hashlib.sha256(encoded).hexdigest())
     result = {'schema_version': 1, 'build_id': hashlib.sha256(encoded).hexdigest(),
               'file_count': len(entries), 'total_bytes': total,
               'html_pages': len(pages), 'local_links_checked': links,

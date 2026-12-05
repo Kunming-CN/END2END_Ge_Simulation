@@ -6,8 +6,10 @@ from html import escape
 from pathlib import Path
 from site_fragments import remove_sections, ids
 from model_type_labels import TYPE_LABELS
+TYPE_LABELS = {**TYPE_LABELS, 'PLANAR3': 'Three-strip planar detector'}
 
 MODEL_NAMES={
+    'PLANAR3':'Three-strip planar detector',
     'BEGe_GD32B_reference':'GD32B BEGe reference',
     'BEGe_reference':'BEGe reference',
     'Bipolar_reference_3D':'Bipolar planar reference',
@@ -33,6 +35,9 @@ def model_status(item):
     return 'recorded model'
 
 RUN='20260922_suite_v3'
+
+def poster_path(model):
+    return 'assets/geometry-top.png' if model == 'PLANAR3' else f'runs/{RUN}/01_geometry.png'
 MANAGED={'featured-detector-navigation','ssd-interactive-geometry','saved-gallery-intro'}
 SIGNAL_AXIS_NOTE='Horizontal signal axis: physical time (ns). Open the image or Signal CSV for original signed values.'
 CAMERA_CLOSE_MODELS={'Bipolar_reference_3D','KL01_3D','ICPC_48A_reference'}
@@ -297,6 +302,11 @@ def apply(site, write_page):
     for item in catalog['detectors']:
         model=item['id']
         folder=site/'detectors'/model
+        if model == 'PLANAR3':
+            from planar_three_strip_publication import render_pages
+            render_pages(site,item,write_page)
+            delivered.append(model)
+            continue
         poster=folder/'runs'/RUN/'01_geometry.png'
         if not poster.is_file():
             continue  # Tiny structural unit-test fixtures have no saved gallery.

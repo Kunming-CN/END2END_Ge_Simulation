@@ -35,7 +35,7 @@
     }
   ],
   "generator": {
-    "tools/saved_plot_repairs.py": "e6f520b072ff3ad0a4d2229ab17d76fc4bb5deb99a7032eeae0d4ae7cb252098"
+    "tools/saved_plot_repairs.py": "e72280d2854aea52e5296d1605343474649ec032378333ae5f936581dc5bbab0"
   },
   "inputs": {
     "detectors/GeGI_3D/runs/20260922_suite_v3/comparisons/event_summary.csv": "c5fd6d6ca945d12fdc803c4c4d51677bcf0da63d0507154e1e4c94918fb0f601",
@@ -45,7 +45,7 @@
     "detectors/GeGI_3D/runs/20260922_suite_v3/events/random_12/channels.csv": "94031ecd5c0d73e3d3e850f99e15ae631c2333696b182555f020a3f4de948b90",
     "detectors/GeGI_3D/runs/20260922_suite_v3/events/strip_gap_sharing/channels.csv": "41b0e5cac6aa11feb6a22f9c318d903f7c0f05a0c2a0ed3c37e09bfeee053add",
     "detectors/GeGI_3D/runs/20260922_suite_v3/events/three_spread/channels.csv": "e4993287ab64ed7b713bd2a2c0f6d1fcf8dfe2f50d820fa4bb6c40cb69bbb58d",
-    "models/catalog.json": "ac5edd4c976a37cfcc80a8e507ac9347246a942ac843ed2ecc683079f220653b"
+    "models/catalog.json": "0dbb553f2323147b5a15332bcbbbc8c63e975db55d464613619691c235b7068c"
   },
   "kind": "saved-data-display-repairs",
   "limitation": "Uncalibrated strip illustration: max-|signal| strip × pitch, not a calibrated position fit",

@@ -316,6 +316,8 @@ def validate(site,current=False):
     # Exact 52fd55e public/HEAD bytes authenticated before the route migration.
     # Retain its positive default and all data bindings; its navigation is old.
     architecture_predecessor=not current and manifest_hash in {
+        # Exact Git HEAD/installed positive-default reader before PLANAR3.
+        'b8f48298963e156d41d2abd1c864ba0fc40b64fa9df0dd001bc532f6abe77bf1',
         # Exact 8d7c76e viewer before the five-second GeGI results route.
         'cd93340b1ec97338c50cfef3c6db8a0f35749d1c5d9a52e780bf2047da001ea6',
         # Exact 5135738 Git receipt: positive default and all four case bindings.

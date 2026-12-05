@@ -5,8 +5,8 @@
 The owner requested a new three-strip detector, native SSD figures/animations,
 and separate Am-241 / Cs-137 campaigns of 1,000,000 initial parent decays each
 in the existing nominal LBNL cryostat, one source per run. Both campaigns are
-complete; no physics worker remains. Final website/software publication is in
-progress under the owner's explicit instruction to synchronize main directly.
+complete; no physics worker remains. The student software is published and the
+final website is generated for direct main delivery under the owner's instruction.
 Keep the existing detector library and four-page structure. Student releases
 contain software/models only; raw data, field caches and supplied photos stay local.
 No extra review/test/browser/live-site gates, new environments, resets or new
@@ -64,16 +64,24 @@ groups. Its failed response/request/logs remain in the study's
 `failures/am241-b0000000013-progress-io/`. Reuse of its sealed radiation/ledger
 plus a direct ReplaceFileW progress-publication fix completed the same response;
 prior completed batches were untouched. The fix is now integrated into the
-shared runtime source for the forthcoming student package.
+shared runtime source and the published student package.
 
 Publication source: `tools/planar_three_strip_publication.py`. Final summary
 and18-model scenario display records have been generated; the existing
 `tools/build_site.py --planar-three-strip .local/planar-three-strip-v1` performs
 site assembly. The original source PR69/439b2e4 is already on main. The final
-publication commit/release will record completed outputs and runtime repair.
-The owner's plain30-minute reminder is thread heartbeat `automation-2`; it
-only sends a reminder and does not inspect jobs or run code. Foreground polling
-was stopped while simulations ran; no automatic job-monitor workflow exists.
+publication records completed outputs and runtime repair. The generated site
+build is deceeebad530c384982d7658fc479ff7c405b6a66a574dcb1e808dce36d5afae;
+PLANAR3 uses the existing `detectors/PLANAR3/` index, geometry, gallery and
+technical pages. No separate publication/browser/live-site gate was added.
+Student release `student-runtime-3744cb70388c` is published from source
+3744cb70388ca34f72aedfae226b4ee791299492. The1,870,500-byte software-only ZIP
+contains18 models; SHA256349ba63822bd718ea32839966164de1ad2a7666d0fc5d041d8ccfc86ccd0fbd7.
+The package builder now follows the producer's historical-exporter versus
+current-catalog split while retaining model/include/dependency hashes.
+Receipt and delivery record are in `.local/student-runtime-p1/`.
+The owner's plain30-minute reminder `automation-2` was paused after both runs
+completed. No physics worker or foreground polling task remains active.
 
 ## Current objective and ownership
 
