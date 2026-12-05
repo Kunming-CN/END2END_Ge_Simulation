@@ -25,6 +25,8 @@ KNOWN_HISTORY_PAIR = 'gegi_paired_known_history_evaluation_v1_result'
 KNOWN_HISTORY_EVALUATION = 'gegi_paired_known_history_evaluation_v1'
 KNOWN_HISTORY_MEASUREMENT = 'gegi_all_pre_codes_known_native_history_adc_target_v1'
 FINITE_BACKGROUND_MIXTURE = 'gegi_finite_background_history_mixture_v1'
+PARENT_HISTORY = 'gegi_finite_parent_history_evaluation_v1_result'
+PARENT_MEASUREMENT = 'gegi_all_pre_codes_empirical_parent_history_adc_target_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -39,7 +41,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'independent_event_likelihood': INDEPENDENT_EVENTS,
                'photon_fraction_profile': FRACTION_PROFILE,
                'known_history_diagnostic': KNOWN_HISTORY_PAIR,
-               'background_history_mixture': FINITE_BACKGROUND_MIXTURE}
+               'background_history_mixture': FINITE_BACKGROUND_MIXTURE,
+               'parent_history_diagnostic': PARENT_HISTORY}
 
 
 def source_models():
@@ -77,6 +80,15 @@ def source_models():
              unsupported=['Converting isotope activity to photon weights without explicit emission yields and a declared acquisition model.',
                           'Co-60 cascade correlations, overlapping photons, background or different isotope source positions in one hypothesis.',
                           'Passive-scattered incident photons, validated source precision or calibrated uncertainty coverage.']),
+        dict(id='finite_complete_parent_history', title='Declared complete source-parent library',
+             status='finite_empirical_conditional_model_accuracy_unresolved',
+             units=dict(positions='mm', energy='keV', time='ns', parent_weight='initial-parent count / all initial parents'),
+             supported=['All original parent emissions, deposits and internal clocks retained jointly at the original library source position.',
+                        'Positive prior mass for zero-deposit parents; missing or failed native groups remain unknown.',
+                        'Whole-parent pre-code evidence, conditional ADC response and new fixed-anchor selection under an explicit fixed onset.'],
+             unsupported=['Moving saved histories to a different source position without new transport.',
+                          'A continuous exact source law, arbitrary arrival process, inter-parent overlap or initial daughter inventory.',
+                          'Independent experimental cascade/angular validation, calibrated source distance or coverage.']),
         dict(id='joint_cs137_co60_acquisition', title='Joint Cs-137 / Co-60 acquisition',
              status='acquisition_supported_source_inference_unsupported',
              incident_lines_keV=[661.657, 1173.228, 1332.492],
@@ -145,6 +157,36 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PARENT_HISTORY:
+        _, plan = read(value['plan'])
+        _, library = read(value['library'])
+        ids = config['original_trigger_ids']
+        target = value['common_target']
+        observation = target['observation']
+        physical = target['physical_source']
+        W.require(plan.get('kind') == 'gegi_finite_parent_history_evaluation_v1' and
+                  plan['measurement_kind'] == value['measurement_kind'] == PARENT_MEASUREMENT and
+                  plan['selected_original_trigger_ids'] == value['selected_original_trigger_ids'] == ids and
+                  plan['original_trigger_id'] == value['original_trigger_id'] in ids and
+                  plan['library'] == value['library'] == physical['library'] and
+                  plan['archive'] == value['archive'] == observation['archive'] and
+                  plan['common_target'] == target and
+                  W.digest(target) == value['common_target_sha256'],
+                  'Keep the complete parent-library target, original IDs, observation and fixed onset bound.')
+        W.require(library.get('kind') == 'gegi_declared_forward_parent_history_library_v1' and
+                  library['source_contract']['position_global_mm'] == plan['source_mm'] == value['source_mm'] and
+                  value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
+                  physical['source_contract'] == library['source_contract'] and
+                  physical['initial_parent_count'] == library['initial_parent_count'] and
+                  physical['model_contract'] == library['model_contract'] and
+                  physical['coordinate_transform'] == library['coordinate_transform'],
+                  'The finite parent model must retain its complete independent source library and original position.')
+        W.require(_archive_identity(config, {'candidate_archive':value['archive']}),
+                  'The complete parent result must bind the selected original observation archive.')
+        W.require(value['uncovered_original_trigger_ids'] == [tid for tid in ids if tid != value['original_trigger_id']] and
+                  [row['atom_id'] for row in value['rows']] == [row['atom_id'] for row in plan['atoms']],
+                  'Keep every declared parent atom, positive-mass zero aggregate and unmodeled original ID.')
+        return 'bound'
     if kind == FINITE_BACKGROUND_MIXTURE:
         _, declaration = read(value['declaration'])
         ids = config['original_trigger_ids']
@@ -582,7 +624,13 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == FINITE_BACKGROUND_MIXTURE:
+    if kind == PARENT_HISTORY:
+        result.update(_pick(value, ('measurement_kind','selected_original_trigger_ids',
+            'uncovered_original_trigger_ids','plan','library','archive','common_target','common_target_sha256',
+            'summary','noise','numerical_error','new_native','new_noise','new_scores')))
+        result['analysis_scope'] = 'single_case_finite_complete_parent_library'
+        result['atom_count'] = len(value['rows'])
+    elif kind == FINITE_BACKGROUND_MIXTURE:
         result.update(_pick(value, ('weight_measure','selected_original_trigger_ids','uncovered_original_trigger_ids',
             'common_measure','formula','numerator','selection','conditional_diagnostic','numerical_error',
             'unavailable_components_or_identity','declaration','new_physical_histories','new_native','new_noise',
@@ -817,6 +865,9 @@ def results(root, config):
         if row['kind'] == KNOWN_HISTORY_PAIR and row['binding_status'] == 'bound'), None)
     background_mixture = next((row['summary'] for row in artifacts
         if row['kind'] == FINITE_BACKGROUND_MIXTURE and row['binding_status'] == 'bound'), None)
+    parent_histories = [row['summary'] for row in artifacts
+        if row['kind'] == PARENT_HISTORY and row['binding_status'] == 'bound']
+    parent_history = parent_histories[0] if parent_histories else None
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
@@ -837,7 +888,7 @@ def results(root, config):
         diagnostic=background_mixture['conditional_diagnostic']
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
-    current = background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -876,10 +927,29 @@ def results(root, config):
             missing_original_trigger_ids=copy.deepcopy(background_mixture['uncovered_original_trigger_ids']),
             analysis_scope=background_mixture['analysis_scope'],
             full_selected_population_status='single_case_library_not_population_background_inference')
+    if parent_history is not None:
+        # Keep this finite whole-parent model separate from legacy photon diagnostics.
+        covered={row['original_trigger_id'] for row in parent_histories}
+        modeled={row['original_trigger_id'] for row in parent_histories
+            if row['summary']['conditional_diagnostic'].get('log_conditional_estimate') is not None}
+        unresolved={row['original_trigger_id'] for row in parent_histories
+            if row['summary']['conditional_diagnostic'].get('log_conditional_estimate') is None or
+            row['summary']['conditional_diagnostic'].get('unknown_contributions_present') or
+            row['summary']['unknown_prior_mass'] > 0}
+        ids=config['original_trigger_ids'];missing=[tid for tid in ids if tid not in covered]
+        summary.update(scientific_status='per_event_parent_models_no_joint_likelihood',
+            covered_original_trigger_ids=[tid for tid in ids if tid in covered],missing_original_trigger_ids=missing,
+            modeled_original_trigger_ids=[tid for tid in ids if tid in modeled],
+            unresolved_original_trigger_ids=[tid for tid in ids if tid in unresolved or tid in missing],
+            numeric_error=[dict(original_trigger_id=row['original_trigger_id'],source_mm=row['source_mm'],
+                **copy.deepcopy(row['numerical_error'])) for row in parent_histories],
+            analysis_scope='per_event_finite_complete_parent_library_no_joint_assumption',
+            full_selected_population_status='per_event_models_only_no_joint_parent_independence_declared')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,
                 known_history_diagnostic=known_history,
                 finite_background_mixture=background_mixture,
+                parent_history_diagnostics=parent_histories,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

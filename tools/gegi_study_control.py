@@ -23,7 +23,7 @@ OUTPUTS='.local/gegi-source-studies'
 PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
 EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization','comparison',
-            'source_native_prepare','source_native_fit','source_native_shapes'}
+            'source_native_prepare','source_native_fit','source_native_shapes','parent_history_diagnostic'}
 
 
 def study_name(name):
@@ -629,7 +629,13 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
     if saved['status']=='completed':return dict(status='completed',reused=True)
     W.require(saved['status']!='unsupported' and stage['kind'] in EXECUTABLE,'This source-study stage is not supported.')
     output=safe_path(W.ROOT,stage['output_ref'])
-    if stage['kind']=='source_native_prepare':
+    if stage['kind']=='parent_history_diagnostic':
+        import gegi_parent_history_evaluation as evaluation
+        plan=stage['inputs']['plan']
+        W.require(plan['ref']==(output.parent/'plan.json').relative_to(W.ROOT).as_posix(),
+                  'Run the explicitly bound complete-parent plan in its own output directory.')
+        evaluation.evaluate(output.parent)
+    elif stage['kind']=='source_native_prepare':
         import gegi_source_native_proposal as preparation
         preparation.prepare(output.parent,safe_path(W.ROOT,stage['experiment_ref']),
                             safe_path(W.ROOT,stage['archive_ref']))

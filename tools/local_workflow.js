@@ -1817,6 +1817,7 @@ async function openSourceStudyResults(){
       ...(reply.photon_fraction_profile?[sourceStudyFractionProfile(reply.photon_fraction_profile)]:[]),
       ...(reply.known_history_diagnostic?[sourceStudySection('Known native-history conditional result',reply.known_history_diagnostic)]:[]),
       ...(reply.finite_background_mixture?[sourceStudyBackgroundMixture(reply.finite_background_mixture)]:[]),
+      ...(reply.parent_history_diagnostics||[]).map(row=>sourceStudySection('Complete source-parent result · original ID '+row.original_trigger_id,row)),
       ...(reply.spatial_photon_mixture?[sourceStudySection('Spatial single-photon mixture',reply.spatial_photon_mixture)]:[]),
       ...(reply.independent_event_likelihood?[
         sourceStudySection('Declared isolated-photon conditional model',{

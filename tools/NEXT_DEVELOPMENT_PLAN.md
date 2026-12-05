@@ -158,12 +158,16 @@ the ratio remains unavailable. Reuse that evidence without extendingN/seeds.
 Finite declared background-history marginalization is implemented and actually
 saved/reopened through Control. It includes pre-code evidence and paired original
 history covariance; the completed 1:1 functional case retains all26/30/31 and
-covers only31. Next preserve complete correlated source-parent histories in
-an explicit independent forward library and common native/ADC response. Retain
-every initial parent, including positive-mass zero-deposit parents and all
-unknown native groups; candidate-only retained data cannot define that measure.
-Keep finite empirical-library inference distinct from a continuous physical
-source model. A changed target cannot reuse
+covers only31. Complete-parent forward input/native/ADC evaluation is now
+implemented and saved for26/30/31, reading each original ADC without requiring
+a prior M1 success. The independent500-parent Co60 library retains459zero
+parents with positive mass and41/41 newly qualified native groups. Its504 fresh
+noise draws produced no fixed-anchor selections, so ratios remain unavailable;
+reuse the completed evidence without extendingN/seeds/onset. Next combine
+explicit complete-parent source components with initial-parent prior weights
+before pre evidence, preserving unknown terms and numerical covariance.
+Candidate-only data cannot define this measure. Finite fixed-onset inference
+remains distinct from a continuous physical source model. A changed target cannot reuse
 old selection/noise normalization, and a reused no-external-history component
 requires the exact same flat-state measure, original observations and source law.
 
