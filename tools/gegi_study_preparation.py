@@ -18,7 +18,8 @@ EXPERIMENT_KIND = 'gegi_candidate_latent_integral_experiment_v1'
 PHYSICAL_FIELDS = ('physical_inputs', 'incident_lines_keV', 'line_masses', 'branches',
                    'first_interaction_onset_prior', 'azimuth_samples')
 PROPOSAL_FIELDS = ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config')
-MODEL_LINES = {'co60_single_photon': [1173.228, 1332.492], 'cs137_single_photon': [661.657]}
+MODEL_LINES = {'co60_single_photon': [1173.228, 1332.492], 'cs137_single_photon': [661.657],
+               'mixed_single_photon': [661.657, 1173.228, 1332.492]}
 
 
 def _binding(root, path):
@@ -28,7 +29,23 @@ def _binding(root, path):
 def _profile_support(root, value):
     model=value['source_model'];physical=value['physical_model']
     if model not in MODEL_LINES or physical['incident_lines_keV']!=MODEL_LINES[model]:
-        return 'unsupported','Use the explicit Co-60 two-line or exact 661.657 keV Cs-137 single-photon profile.'
+        return 'unsupported','Use an explicit supported single-photon profile with its exact declared lines.'
+    if model=='mixed_single_photon':
+        masses=physical.get('line_masses')
+        if (not isinstance(masses,list) or len(masses)!=3 or
+                any(type(mass) not in (int,float) or not math.isfinite(mass) or mass<=0 for mass in masses) or
+                not math.isclose(math.fsum(masses),1.,rel_tol=0.,abs_tol=1e-14) or
+                value.get('weight_measure')!='explicit_relative_emitted_photon_line_weights' or
+                value.get('spatial_scope')!='one_common_source_position_per_hypothesis'):
+            return 'unsupported','Declare three positive normalized emitted-photon weights and one common source point per hypothesis.'
+        path=W.safe_path(root,physical['physical_inputs']['kernel']['ref'])
+        if not path.is_file():return 'unavailable','The exact-line single-photon mixture kernel is not installed.'
+        kernel=W.read(path)
+        if (kernel.get('kind')!='gegi_exact_line_photon_mixture_kernel_v1' or
+                kernel.get('incident_energies_keV')!=MODEL_LINES[model] or
+                [group.get('incident_keV') for group in kernel.get('incident_groups',[])]!=MODEL_LINES[model] or
+                any(line in kernel.get('explicit_unrepresented_incident_energies_keV',[]) for line in MODEL_LINES[model])):
+            return 'unsupported','Use the original exact 661.657/1173.228/1332.492 keV single-photon mixture kernel.'
     if model=='cs137_single_photon':
         if physical['line_masses']!=[1.]:
             return 'unsupported','The exact Cs-137 single-photon target has one 661.657 keV line with mass 1.'
@@ -58,6 +75,8 @@ def profiles(root):
         rows.append(dict(id=binding['sha256'], **binding, title=value.get('title', path.stem),
             source_model=value['source_model'], scope=value.get('scope'),
             incident_lines_keV=value['physical_model']['incident_lines_keV'],
+            line_masses=value['physical_model']['line_masses'],
+            line_weight_basis=value.get('weight_measure'), spatial_scope=value.get('spatial_scope'),
             status=status,reason=reason,
             defaults=dict(batch_size=32)))
     return rows
@@ -79,11 +98,15 @@ def _physical_profile(root, profile_id):
               and type(physical['azimuth_samples']) is int and physical['azimuth_samples'] > 0,
               'The profile must declare the existing complete line/branch physical target and onset prior.')
     bindings = physical['physical_inputs']
-    for key in ('geometry', 'grid', 'kernel', 'normalization', 'passive_rates'):
-        item = bindings[key]
-        W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered physical input changed: ' + item['ref'])
-    for item in bindings['rate_tables']:
-        W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered rate table changed: ' + item['ref'])
+    if value['source_model']=='mixed_single_photon':
+        from gegi_photon_input_mixture import validate_profile
+        validate_profile(root,value)
+    else:
+        for key in ('geometry', 'grid', 'kernel', 'normalization', 'passive_rates'):
+            item = bindings[key]
+            W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered physical input changed: ' + item['ref'])
+        for item in bindings['rate_tables']:
+            W.require(W.sha(W.safe_path(root, item['ref'])) == item['sha256'], 'A registered rate table changed: ' + item['ref'])
     proposal = {key: copy.deepcopy(value.get('proposal', {})[key]) for key in PROPOSAL_FIELDS if key in value.get('proposal', {})}
     proposal.setdefault('df', 5)
     proposal.setdefault('scale_multiplier', 1.)
@@ -188,6 +211,9 @@ def plan(root, candidate_controller, request):
         acquisition=dict(run_ref=run.relative_to(root).as_posix(), run_name=request['candidate_name'],
                          report=report_binding, candidate_archive=archive, selected_original_trigger_ids=ids),
         source_model=profile['source_model'], source_points=points, candidate_sources=[], stages=[], artifacts=[],
+        incident_lines_keV=copy.deepcopy(physical['incident_lines_keV']),
+        line_masses=copy.deepcopy(physical['line_masses']),
+        line_weight_basis=profile['line_weight_basis'], spatial_scope=profile['spatial_scope'],
         physical_input_profile={key: profile[key] for key in ('ref', 'sha256')},
         calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,

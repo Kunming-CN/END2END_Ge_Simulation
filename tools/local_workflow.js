@@ -1252,6 +1252,12 @@ function sourceStudyControls(){
   $('gegi-study-model-profile').disabled=sourceStudyBusy;
   $('gegi-study-preparation-calibration').disabled=sourceStudyBusy;
   $('gegi-study-import-model').disabled=blocked||!$('gegi-study-model-bundle').value.trim();
+  for(const id of ['gegi-study-mixture-name','gegi-study-mixture-cs','gegi-study-mixture-co',
+                   'gegi-study-mixture-weight-cs','gegi-study-mixture-weight-co1','gegi-study-mixture-weight-co2'])$(id).disabled=sourceStudyBusy;
+  const mixtureWeights=['gegi-study-mixture-weight-cs','gegi-study-mixture-weight-co1','gegi-study-mixture-weight-co2'];
+  $('gegi-study-compose-model').disabled=blocked||!$('gegi-study-mixture-name').value.trim()||
+    !$('gegi-study-mixture-cs').value||!$('gegi-study-mixture-co').value||
+    !mixtureWeights.every(id=>$(id).value.trim()&&Number.isFinite(Number($(id).value))&&Number($(id).value)>0);
   $('gegi-study-use-original-ids').disabled=sourceStudyBusy||!selectedSourceStudyPreparationAcquisition();
   $('gegi-study-prepare').disabled=blocked||!$('gegi-study-preparation-name').value.trim()||!selectedSourceStudyPreparationAcquisition()||!selectedSourceStudyProfile()||!selectedSourceStudyPreparationCalibration()||
     !pointsFilled||!['gegi-study-preparation-ids','gegi-study-samples-per-stratum','gegi-study-seed-base','gegi-study-noise-draws','gegi-study-energy-steps'].every(id=>$(id).value.trim());
@@ -1347,6 +1353,11 @@ function showSourceStudyPreparation(preparation){
   $('gegi-study-model-profile').value=preparation.model_profiles.some(row=>row.id===profile)?profile:'';
   options('gegi-study-preparation-calibration',[{id:'',label:'Choose an interaction calibration'},...preparation.calibrations.map(row=>({id:row.id,label:row.label}))]);
   $('gegi-study-preparation-calibration').value=preparation.calibrations.some(row=>row.id===calibration)?calibration:preparation.calibrations.length===1?preparation.calibrations[0].id:'';
+  for(const [id,model,label]of [['gegi-study-mixture-cs','cs137_single_photon','Cs-137'],['gegi-study-mixture-co','co60_single_photon','Co-60']]){
+    const selected=$(id).value,profiles=preparation.model_profiles.filter(row=>row.source_model===model&&row.status==='available');
+    options(id,[{id:'',label:'Choose a registered '+label+' profile'},...profiles.map(row=>({id:row.id,label:row.title}))]);
+    $(id).value=profiles.some(row=>row.id===selected)?selected:'';
+  }
   showSourceStudyPreparationSelection();
 }
 function sourceStudyPreparationCandidate(acquisition,id){
@@ -1425,6 +1436,24 @@ async function importSourceStudyModel(){
     $('gegi-study-import-model-status').textContent=reply.title+' · '+reply.status.replaceAll('_',' ')+
       ($('gegi-study-model-profile').value===reply.profile_id?'. Its profile is selected.':'. Refresh studies to load its profile.')+' No calculation was started.';
   }catch(error){$('gegi-study-import-model-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+async function composeSourceStudyModel(){
+  if(sourceStudyBusy)return;
+  sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const photon_weights=['gegi-study-mixture-weight-cs','gegi-study-mixture-weight-co1','gegi-study-mixture-weight-co2'].map(id=>{
+      const text=$(id).value.trim(),value=Number(text);
+      if(!text||!Number.isFinite(value)||value<=0)throw Error('Enter each relative emitted-photon weight explicitly as a positive number.');
+      return value;
+    });
+    const reply=await api('/api/workflow/gegi-studies/compose-model',{name:$('gegi-study-mixture-name').value.trim(),
+      cs_profile_id:$('gegi-study-mixture-cs').value,co_profile_id:$('gegi-study-mixture-co').value,photon_weights});
+    await refreshSourceStudies();$('gegi-study-model-profile').value=reply.profile_id;showSourceStudyPreparationSelection();
+    $('gegi-study-compose-model-status').textContent='Created '+reply.title+'. Normalized emitted-photon weights: '+
+      reply.incident_lines_keV.map((energy,index)=>energy+' keV = '+reply.line_masses[index]).join('; ')+
+      '. Its profile is selected. No calculation was started.';
+  }catch(error){$('gegi-study-compose-model-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
 function showSourceStudyConfiguration(configuration){
@@ -2408,6 +2437,9 @@ addSourceStudyPoint();
 $('gegi-study-prepare').onclick=prepareSourceStudy;
 $('gegi-study-model-bundle').oninput=sourceStudyControls;
 $('gegi-study-import-model').onclick=importSourceStudyModel;
+for(const id of ['gegi-study-mixture-name','gegi-study-mixture-weight-cs','gegi-study-mixture-weight-co1','gegi-study-mixture-weight-co2'])$(id).oninput=sourceStudyControls;
+$('gegi-study-mixture-cs').onchange=$('gegi-study-mixture-co').onchange=sourceStudyControls;
+$('gegi-study-compose-model').onclick=composeSourceStudyModel;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');

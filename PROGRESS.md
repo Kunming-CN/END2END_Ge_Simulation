@@ -7,10 +7,35 @@ explicitly said not to stop. Heartbeat a865f2b7-4c7e-4fc6-b446-d0c2e48867d1 is
 ACTIVE, targeting chat01a2475a-db07-7cb0-8837-7b3d4c0fe345. It performs actual
 next-step work, reuses existing ownership/checkpoints and continues after useful
 deliveries; a GitHub sync alone does not pause it. Older paused reminders remain
-unchanged. Source-constrained native relinearization is implemented and its new
-local calculation is complete below. Quantitative source inference remains
-unresolved; continue the explicit mixed-photon physical-input capability while
-retaining this limitation, without another tail/seed ladder.
+unchanged. Source-constrained native relinearization and the exact-line mixed
+single-photon input capability are implemented below. Quantitative source
+inference remains unresolved. The next scientific calculation evaluates the
+new native proposal at the unchanged fixedN/seeds, reusing original26 scores
+and all saved selection/noise evidence; never repeat the old tail ladder.
+
+## Exact-line mixed single-photon inputs — 2026-12-05
+
+Implemented a common-source independent-photon model with exact661.657,
+1173.228 and1332.492keV lines. Users select installed Cs/Co profiles and explicitly
+enter positive relative emitted-photon weights in Control. Composition copies
+original per-line empirical groups, atom IDs, denominators and seed/producers;
+it requires common native physics, angular grid and coefficient identities.
+Raw weights/total and normalized line masses remain bound. Creating/selecting
+the profile starts no calculation. Independent software/calibration/physical
+input distribution is retained, including portable mixed-profile export/import.
+
+The declared functional composition used1:1:1 photon weights, not inferred
+activities. Actual existing-loader use accepted all three exact lines and the
+shared coefficient support44.98947062660872–1332.4980931528798keV.
+Evidence is `.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-photon-input-dec05/`.
+Profile SHA2566e66fc835f9074e82317ca2249b58d6ea6e41f0df4c39d8ae23d5ebfc2a0f746;
+kernel SHA256f049dff5083326e0667ed79f061ec2c7d03aab84149c9457ca147f74edb4ff17.
+The separate physical-input artifact was built and installed as
+photon-mixture-2e3f28b3fa336e3c8061 (376262bytes); this explicit functional
+profile does not choose the owner's source weights or source positions.
+No new physical/native samples, coefficient queries, noise or normalization
+cases were calculated. Different isotope positions, full decay/cascade,
+overlap, background and passive-scattered incidence remain unsupported.
 
 ## M3 source-constrained native response — 2026-12-05
 
@@ -41,6 +66,15 @@ The pure callback calculation exercised the exact constraint/chain derivative:
 relative error2.1513e-10. This is implementation evidence only. Native optimizer
 convergence, stable multi-event quantitative inference, source distance and
 coverage remain unresolved; do not increase a tail/seed ladder to claim success.
+
+PR74 is merged (source8d626daf8a73042ee5ef80a836bd2845ab66fe3b).
+Both saved mixtures were actually loaded by the production consumer:4 models,
+8,784 original atom components, original floor0.1 and both orders retained.
+The Windows/macOS18-model software-only release `student-runtime-8d626daf8a73`
+is published:1,898,479 bytes, SHA256
+b9eb9e7cf110435db487b766ea77b1da0fe5cd3ca71dd7559da80ff19d380e65.
+Guide build33de523820d658a960792117022386ee241f911b54eeb6b49eac998d45c52b32.
+No routine suites, browser, package recheck or live publication checks ran.
 
 ## M3 nonlinear energy proposal — 2026-12-05
 

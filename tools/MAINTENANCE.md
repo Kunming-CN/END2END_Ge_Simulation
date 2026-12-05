@@ -42,6 +42,25 @@ study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;
 historical662keV input cannot be used as661.657keV by changing its label.
 
+The additional `mixed_single_photon` profile combines exact661.657,1173.228
+and1332.492keV inputs for independent photons at one common source point.
+`gegi_photon_input_mixture.py` composes existing bound kernels and coefficient
+inputs without generating samples: each selected incident group, original atom
+index, denominator, seed and physical identity remains attributable to its input.
+The user explicitly supplies three positive relative emitted-photon weights;
+the original values/total and normalized line masses are saved. Activities and
+branching yields are not inferred. Different isotope positions, cascades,
+overlap, backgrounds and passive-scattered photons remain unsupported.
+
+Control's source preparation exposes Create a Cs-137 / Co-60 single-photon
+profile. It selects registered exact Cs and Co inputs, writes the new physical
+profile and selects it in the existing study form without launching a worker.
+The new API is `POST /api/workflow/gegi-studies/compose-model` with `name`,
+`cs_profile_id`, `co_profile_id` and `photon_weights` in exact energy order.
+`gegi_source_model_bundle.py` exports/imports this model separately from the
+software and calibrations; portable provenance keeps original hashes and native
+records without requiring the producer's private source paths.
+
 Source-study archiving is registration metadata in the existing study registry.
 `archived` is separate from execution and scientific status; old entries default
 to active. Archive/restore leaves all manifests, outputs and shared references in

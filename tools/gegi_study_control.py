@@ -5,6 +5,7 @@ import argparse
 import copy
 from contextlib import closing
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -69,6 +70,47 @@ class StudyControl:
         with self.workflow._lock:
             self.workflow._idle()
             return install(self.root,bundle_ref)
+
+    def compose_model(self,name,cs_profile_id,co_profile_id,photon_weights):
+        """Register explicit independent-photon inputs; never start a study."""
+        import gegi_study_preparation as preparation
+        from gegi_photon_input_mixture import assemble
+        study_name(name)
+        W.require(type(photon_weights) is list and len(photon_weights)==3 and
+                  all(type(value) in (int,float) and math.isfinite(value) and value>0
+                      for value in photon_weights),
+                  'Enter three explicit positive relative emitted-photon weights, in the displayed energy order.')
+        with self.workflow._lock:
+            self.workflow._idle()
+            profiles=preparation.profiles(self.root)
+            chosen=[]
+            for profile_id,model,lines in ((cs_profile_id,'cs137_single_photon',[661.657]),
+                                          (co_profile_id,'co60_single_photon',[1173.228,1332.492])):
+                row=next((item for item in profiles if item['id']==profile_id),None)
+                W.require(row is not None and row['status']=='available' and
+                          row['source_model']==model and row['incident_lines_keV']==lines,
+                          'Choose the registered exact Cs-137 and Co-60 single-photon profiles explicitly.')
+                chosen.append(dict(ref=row['ref'],sha256=row['sha256']))
+            lines=[dict(profile_id=source,incident_keV=energy,photon_weight=weight)
+                   for source,energy,weight in zip(('cs','co','co'),(661.657,1173.228,1332.492),
+                                                  photon_weights,strict=True)]
+            receipt=assemble(self.root,dict(cs=chosen[0],co=chosen[1]),lines,
+                             '.local/gegi-source-model-inputs/'+name)
+            profile=W.read(safe_path(self.root,receipt['profile']['ref']))
+            W.require(profile['source_model']=='mixed_single_photon',
+                      'The assembled profile must retain the mixed single-photon model identity.')
+            profile['title']=name
+            profile.setdefault('provenance',{})['assembled_profile']=receipt['profile']
+            profile_ref=preparation.PROFILE_ROOT+'/'+name+'.json'
+            path=safe_path(self.root,profile_ref);body=W.encoded(profile)
+            if path.exists():
+                W.require(path.read_bytes()==body,'Preserve the existing physical profile; choose another name.')
+            else:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                with path.open('xb') as stream:stream.write(body)
+            return dict(status=receipt['status'],title=name,profile_ref=profile_ref,profile_id=W.sha(path),
+                        incident_lines_keV=receipt['incident_lines_keV'],line_masses=receipt['line_masses'],
+                        photon_weights=photon_weights,assembly_profile=receipt['profile'],calculation_started=False)
 
     def configuration_options(self):
         """List existing acquisition identities and explicit prepared configurations."""

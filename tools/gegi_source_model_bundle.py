@@ -6,6 +6,7 @@ import copy
 import hashlib
 import io
 import json
+import math
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -24,6 +25,9 @@ MODELS = {
     'cs137_single_photon': dict(prefix='cs137', title='GeGI Cs-137 661.657-keV model inputs',
         description_title='GeGI Cs-137 661.657-keV physical model inputs', lines='661.657',
         unsupported='Cs-137 full-decay/cascade/overlap source inference and passive-scattered incident photons are unsupported.'),
+    'mixed_single_photon': dict(prefix='photon-mixture', title='GeGI exact-line single-photon mixture inputs',
+        description_title='GeGI exact-line single-photon mixture inputs', lines='661.657/1173.228/1332.492',
+        unsupported='Photon weights are explicitly declared, not inferred from activities. Different isotope positions, decay cascades, overlap, background and passive-scattered incident photons are unsupported.'),
 }
 PHYSICAL_FIELDS = ('azimuth_samples', 'branches', 'first_interaction_onset_prior',
                    'incident_lines_keV', 'line_masses')
@@ -35,6 +39,8 @@ KERNEL_FIELDS = ('kind', 'scope', 'cosine_bin_centers', 'cosine_bin_edges',
 CS_KERNEL_FIELDS = ('capture_sha256', 'parent_archive_sha256', 'source_sha256',
     'sample_counts', 'development_counts', 'heldout_counts', 'global_support',
     'historical_662_keV', 'invalid_source_rows', 'missing_source_rows', 'max_free_control_cosine_error')
+MIXTURE_FIELDS = ('line_weights', 'line_masses', 'declared_total_photon_weight', 'weight_measure',
+                  'spatial_scope', 'unsupported', 'line_provenance')
 NATIVE_FIELDS = ('kind', 'LivermoreDataDir', 'SampleSecondaries_tmin_keV', 'Z', 'atomic_deexcitation',
     'binding_energy_policy', 'couple_index', 'density_g_cm3', 'geant4_version',
     'geant4_version_number', 'material', 'model_names', 'native_electron_rest_keV',
@@ -105,11 +111,17 @@ def _rebind(value, hashes):
 
 def _profile_model(profile):
     _need(profile.get('kind') == PROFILE_KIND and profile.get('source_model') in MODELS,
-          'Choose a declared Co-60 or exact 661.657-keV Cs-137 physical-input profile.')
+          'Choose a supported exact-line single-photon physical-input profile.')
     if profile['source_model'] == 'cs137_single_photon':
         physical = profile['physical_model']
         _need(physical['incident_lines_keV'] == [661.657] and physical['line_masses'] == [1],
               'The Cs-137 single-photon profile requires exactly 661.657 keV with line mass 1.')
+    if profile['source_model'] == 'mixed_single_photon':
+        physical = profile['physical_model']
+        _need(physical['incident_lines_keV'] == [661.657, 1173.228, 1332.492] and
+              len(physical['line_masses']) == 3 and all(type(x) in (int, float) and math.isfinite(x) and x > 0.
+              for x in physical['line_masses']) and math.isclose(math.fsum(physical['line_masses']), 1., abs_tol=1e-14),
+              'The mixed model requires three exact lines and positive normalized emitted-photon masses.')
     return MODELS[profile['source_model']]
 
 
@@ -165,6 +177,19 @@ def build(root, profile_ref, archive):
               'Package the exact 661.657-keV native kernel; a 662-keV kernel is a different input.')
     kernel_fields = KERNEL_FIELDS + CS_KERNEL_FIELDS if profile['source_model'] == 'cs137_single_photon' else KERNEL_FIELDS
     portable_kernel = _pick(kernel, kernel_fields)
+    if profile['source_model'] == 'mixed_single_photon':
+        from gegi_photon_input_mixture import validate_profile
+        validate_profile(root, profile)
+        portable_kernel.update(_pick(kernel, MIXTURE_FIELDS))
+        for line in portable_kernel['line_provenance']:
+            for role in ('source_profile', 'source_kernel'):
+                line[role] = _pick(line[role], ('sha256',))
+        portable_kernel['source_input_sha256'] = [row['sha256'] for row in kernel['input_bindings']]
+        portable_kernel['original_kernel_headers'] = {}
+        for key, original_header in kernel['original_kernel_headers'].items():
+            header = _pick(original_header, KERNEL_FIELDS + CS_KERNEL_FIELDS)
+            header['native_metadata'] = _pick(original_header['native_metadata'], NATIVE_FIELDS)
+            portable_kernel['original_kernel_headers'][key] = header
     portable_kernel['native_metadata'] = _pick(kernel['native_metadata'], NATIVE_FIELDS)
     bindings['kernel'] = add('kernel', 'inputs/kernel.json', _encoded(portable_kernel), original['kernel'][1],
         'Physical kernel tables, semantics and native seed/model provenance; diagnostic residual reports omitted.', kernel['kind'])
@@ -195,6 +220,8 @@ def build(root, profile_ref, archive):
     bindings['passive_rates'] = add('passive_rates', 'inputs/passive-rates.json', _encoded(portable_passive), passive_body,
         'Original initialized-rate receipt fields and adjacent table; commands, local paths and runtime statistics omitted.', passive['kind'])
     portable_profile = _pick(profile, ('kind', 'title', 'source_model', 'scope'))
+    if profile['source_model'] == 'mixed_single_photon':
+        portable_profile.update(_pick(profile, ('line_weights', 'weight_measure', 'spatial_scope', 'unsupported')))
     portable_profile['physical_model'] = dict(_pick(physical, PHYSICAL_FIELDS), physical_inputs=bindings)
     portable_profile['proposal'] = _pick(profile.get('proposal', {}), ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config'))
     continuous = profile.get('proposal', {}).get('continuous_proposal_config')
@@ -255,7 +282,7 @@ def install(root, bundle_ref):
         manifest = json.loads(bundle.read(MANIFEST))
         _need(manifest.get('kind') == KIND and manifest.get('schema_version') == 1, 'Choose a supported physical model bundle.')
         identifier = manifest['bundle_id']
-        _need(re.fullmatch(r'(?:co60|cs137)-[0-9a-f]{20}', identifier) and identifier == _identifier(manifest), 'Bundle identity differs from its member manifest.')
+        _need(re.fullmatch(r'(?:co60|cs137|photon-mixture)-[0-9a-f]{20}', identifier) and identifier == _identifier(manifest), 'Bundle identity differs from its member manifest.')
         records = manifest['members']
         _need(len({row['member'] for row in records}) == len(records)
               and set(names) == {MANIFEST, *(row['member'] for row in records)}, 'Physical bundle members differ from the manifest.')

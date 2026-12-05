@@ -49,6 +49,7 @@
       "tools/gegi_source_native_response.py",
       "tools/gegi_source_native_proposal.py",
       "tools/gegi_source_native_shapes.py",
+      "tools/gegi_photon_input_mixture.py",
       "tools/gegi_atom_aware_continuous_proposal.py",
       "tools/gegi_candidate_adc_window.py",
       "tools/gegi_candidate_grid_response.py",

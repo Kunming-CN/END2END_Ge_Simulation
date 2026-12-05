@@ -47,8 +47,10 @@ PROGRESS.md. The generic nonlinear empirical-energy proposal is implemented.
 Source-constrained native response correction is implemented. Its new8-case,
 394-node calculation reduced residuals but retained all3-step stopping states;
 reuse those saved nodes/shapes, and keep quantitative source inference unresolved.
-Continue the concrete exact-line mixed-photon input capability while retaining
-cascade/overlap limitations. Do not rerun the completed source-tail ladder,
+The exact-line mixed-photon input capability is also implemented; retain its
+common-source/single-photon and cascade/overlap limitations. Next evaluate the
+new native proposal using one declared fixedN16/A-B calculation for31, reusing
+original26 numerators and all saved KN selection/noise evidence. Do not rerun the completed source-tail ladder,
 flight512, old native/noise/score/normalization calculations or saved controls;
 do not add per-outlier components, repeat N/seed ladders, use truth to select
 sources/orders/events, or remove31/30.

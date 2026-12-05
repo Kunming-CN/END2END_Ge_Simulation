@@ -1345,6 +1345,22 @@
               <button id="gegi-study-import-model" type="button" disabled>Import model inputs</button>
               <p id="gegi-study-import-model-status" class="muted" role="status" aria-live="polite">Importing adds the model inputs and selects their profile. It does not start calculation.</p>
             </details>
+            <details>
+              <summary>Create a Cs-137 / Co-60 single-photon profile</summary>
+              <p>Combine the registered exact-line inputs for independent photons from one common source point per hypothesis. Enter each emitted-photon line's positive relative weight explicitly; isotope activities are not photon weights. Weights are normalized when saved. Cascades and overlapping signals are not included.</p>
+              <label for="gegi-study-mixture-name">New profile name<input id="gegi-study-mixture-name" type="text" autocomplete="off" placeholder="my-cs-co-photons"></label>
+              <div class="horizontal">
+                <label for="gegi-study-mixture-cs">Cs-137 exact-line profile<select id="gegi-study-mixture-cs"><option value="">Choose a registered Cs-137 profile</option></select></label>
+                <label for="gegi-study-mixture-co">Co-60 exact-line profile<select id="gegi-study-mixture-co"><option value="">Choose a registered Co-60 profile</option></select></label>
+              </div>
+              <div class="horizontal">
+                <label for="gegi-study-mixture-weight-cs">661.657 keV · relative photon weight<input id="gegi-study-mixture-weight-cs" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="Enter a positive weight"></label>
+                <label for="gegi-study-mixture-weight-co1">1173.228 keV · relative photon weight<input id="gegi-study-mixture-weight-co1" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="Enter a positive weight"></label>
+                <label for="gegi-study-mixture-weight-co2">1332.492 keV · relative photon weight<input id="gegi-study-mixture-weight-co2" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="Enter a positive weight"></label>
+              </div>
+              <button id="gegi-study-compose-model" type="button" disabled>Create combined profile</button>
+              <p id="gegi-study-compose-model-status" class="muted" role="status" aria-live="polite">Choose both registered profiles and enter all three weights. Creating the profile saves inputs only.</p>
+            </details>
             <label for="gegi-study-preparation-ids">
               Original trigger IDs · separated by spaces or commas
               <input id="gegi-study-preparation-ids" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter original trigger IDs">
