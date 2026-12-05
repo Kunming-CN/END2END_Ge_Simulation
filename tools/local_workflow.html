@@ -1481,6 +1481,15 @@
             <button id="gegi-study-fraction-save" type="button" disabled>Save photon-fraction profile</button>
             <p id="gegi-study-fraction-status" class="muted" role="status" aria-live="polite">Choose a saved isolated independent single-photon analysis.</p>
           </details>
+          <details>
+            <summary>Mix saved background-history cases</summary>
+            <p>Select at least two saved cases and enter each positive prior weight before the pre-signal code evidence. A zero-external-current baseline still includes the residual two-pole state measure. The calculation updates case weights from the original pre-signal evidence and combines numerator and selection terms, rather than averaging conditional ratios. Cases must describe the same original ADC observation and photon source law; unavailable original IDs stay in the full selected group.</p>
+            <label for="gegi-study-background-name">New background-mixture analysis name<input id="gegi-study-background-name" type="text" autocomplete="off" placeholder="my-background-history-mixture"></label>
+            <button id="gegi-study-background-refresh" type="button" disabled>Load saved background cases</button>
+            <div id="gegi-study-background-cases"></div>
+            <button id="gegi-study-background-save" type="button" disabled>Save background-history mixture</button>
+            <p id="gegi-study-background-status" class="muted" role="status" aria-live="polite">Choose a saved source study, then load its registered acquisition's saved cases. No native response, noise or score is run.</p>
+          </details>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>

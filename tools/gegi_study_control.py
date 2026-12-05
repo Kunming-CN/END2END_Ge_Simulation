@@ -322,6 +322,90 @@ class StudyControl:
             save(manifest_ref,manifest)
             return self.register(name,manifest_ref)
 
+    def background_case_options(self,name):
+        """List explicit registered case bindings; never inspect raw native stores."""
+        with self.workflow._lock:
+            original=self._job(name);config=self._configuration(original);cases={}
+            def add(job,source_config,binding,input_kind,tid,source_mm,source_id=None):
+                key=W.digest(dict(input_kind=input_kind,result=binding))
+                study=dict(ref=job['manifest_ref'],sha256=job['manifest_sha256'])
+                if key in cases:
+                    if study not in cases[key]['source_studies']:cases[key]['source_studies'].append(study)
+                    if job['name'] not in cases[key]['study_names']:cases[key]['study_names'].append(job['name'])
+                    return
+                source_ids=[str(point['id']) for point in source_config['source_points'] if point['source_mm']==source_mm]
+                cases[key]=dict(id=key,input_kind=input_kind,result=copy.deepcopy(binding),
+                    original_trigger_id=tid,source_mm=copy.deepcopy(source_mm),
+                    source_ids=[str(source_id)] if source_id is not None else source_ids,
+                    source_studies=[study],study_names=[job['name']])
+            for job in self.jobs.values():
+                saved=job['config']
+                if saved['acquisition']!=config['acquisition'] or saved['original_trigger_ids']!=config['original_trigger_ids']:
+                    continue
+                saved=self._configuration(job);view=artifacts.results(self.root,saved)
+                for artifact in view['artifacts']:
+                    if artifact['kind']==artifacts.KNOWN_HISTORY_PAIR and artifact['binding_status']=='bound':
+                        summary=artifact['summary']
+                        add(job,saved,{key:artifact[key] for key in ('ref','sha256')},'known_history_pair',
+                            summary['original_trigger_id'],summary['source_mm'])
+                comparison=view.get('source_comparison') or {}
+                if comparison.get('kind')==artifacts.SOURCE_COMPARISON:
+                    points={str(point['id']):point['source_mm'] for point in saved['source_points']}
+                    for binding in comparison['input_diagnostics']:
+                        add(job,saved,{key:binding[key] for key in ('ref','sha256')},
+                            'legacy_zero_external_current_two_pole',binding['original_trigger_id'],
+                            points[str(binding['source_id'])],binding['source_id'])
+            return dict(source_study=name,source_study_binding=dict(ref=original['manifest_ref'],sha256=original['manifest_sha256']),
+                acquisition=copy.deepcopy(config['acquisition']),selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+                cases=list(cases.values()),scope='Saved bindings only. Same-observation, source-law and state-measure compatibility is decided by the mixture calculation.')
+
+    def background_mixture(self,name,source_study,cases):
+        """Marginalize explicitly weighted saved cases without running scientific producers."""
+        import gegi_background_history_mixture as mixture
+        study_name(name)
+        W.require(type(cases) is list and len(cases)>=2 and all(type(row) is dict and
+                  set(row)=={'case_id','prior_weight'} and type(row['case_id']) is str and
+                  type(row['prior_weight']) in (int,float) and math.isfinite(row['prior_weight']) and
+                  row['prior_weight']>0 for row in cases) and len({row['case_id'] for row in cases})==len(cases),
+                  'Select at least two distinct saved cases and enter each positive prior weight before pre-signal evidence.')
+        with self.workflow._lock:
+            original=self._job(source_study);config=self._configuration(original)
+            W.require(name!=source_study,'Give the background mixture a new saved analysis name.')
+            inventory=self.background_case_options(source_study);available={row['id']:row for row in inventory['cases']}
+            W.require(all(row['case_id'] in available for row in cases),'Reload the registered saved background-case bindings before selecting them.')
+            components=[];studies=[]
+            for row in cases:
+                item=available[row['case_id']]
+                components.append(dict(id=item['id'],prior_weight=row['prior_weight'],input_kind=item['input_kind'],result=item['result']))
+                for study in item['source_studies']:
+                    if study not in studies:studies.append(study)
+            declaration={'kind':mixture.DECLARATION_KIND,
+                'weight_measure':'explicit_relative_background_prior_weights_before_pre_codes',
+                'selected_original_trigger_ids':copy.deepcopy(config['original_trigger_ids']),
+                'components':components,'source_study':inventory['source_study_binding'],'source_studies':studies,
+                'acquisition':copy.deepcopy(config['acquisition']),'source_points':copy.deepcopy(config['source_points'])}
+            result=mixture.summarize(self.root,declaration)
+            W.require(result['selected_original_trigger_ids']==config['original_trigger_ids'],
+                      'The background mixture must retain every original selected ID, including uncovered cases.')
+            base=OUTPUTS+'/'+name;manifest_ref=base+'/study.json';previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,'This analysis name already belongs to another saved study.')
+            def save(ref,value):
+                path=safe_path(self.root,ref);body=W.encoded(value)
+                if path.exists():W.require(path.read_bytes()==body,'Preserve the existing background mixture; choose another name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(body)
+                return dict(ref=ref,sha256=W.sha(path))
+            result['declaration']=save(base+'/declaration.json',declaration)
+            result_binding=save(base+'/result.json',result)
+            manifest={'kind':artifacts.KIND,'title':name,'acquisition':copy.deepcopy(config['acquisition']),
+                'source_model':copy.deepcopy(config.get('source_model')),'source_points':copy.deepcopy(config['source_points']),
+                'derived_from':declaration['source_study'],'stages':[],
+                'artifacts':[dict(key='finite-background-history-mixture',role='background_history_mixture',
+                    title='Finite saved background-history mixture',kind=mixture.KIND,**result_binding)]}
+            save(manifest_ref,manifest)
+            return self.register(name,manifest_ref)
+
     def preparation_options(self):
         import gegi_study_preparation as preparation
         candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]

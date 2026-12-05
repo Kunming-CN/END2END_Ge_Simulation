@@ -17,6 +17,7 @@ let sourceStudy=null,sourceStudyBusy=false,sourceStudyGeneration=0,sourceStudyOp
 let sourceStudyEntries=[];
 let sourceStudyConfiguration={acquisitions:[],prepared_inputs:[]};
 let sourceStudyPreparation={acquisitions:[],calibrations:[],model_profiles:[]};
+let sourceStudyBackgroundCases=[];
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -1284,6 +1285,17 @@ function sourceStudyControls(){
   $('gegi-study-fraction-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||!hasIndependentModel||
     !$('gegi-study-fraction-name').value.trim()||!$('gegi-study-fraction-first').value||!$('gegi-study-fraction-second').value||
     $('gegi-study-fraction-first').value===$('gegi-study-fraction-second').value||!$('gegi-study-fraction-grid').value.trim();
+  $('gegi-study-background-name').disabled=sourceStudyBusy;
+  $('gegi-study-background-refresh').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid';
+  const backgroundRows=Array.from($('gegi-study-background-cases').querySelectorAll('[data-background-case]'));
+  for(const row of backgroundRows){
+    const checked=row.querySelector('[data-background-selected]'),weight=row.querySelector('[data-background-prior]');
+    checked.disabled=sourceStudyBusy;weight.disabled=sourceStudyBusy||!checked.checked;
+  }
+  const selectedBackground=backgroundRows.filter(row=>row.querySelector('[data-background-selected]').checked);
+  $('gegi-study-background-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||
+    !$('gegi-study-background-name').value.trim()||selectedBackground.length<2||
+    !selectedBackground.every(row=>{const value=row.querySelector('[data-background-prior]').value.trim();return value&&Number.isFinite(Number(value))&&Number(value)>0;});
 }
 function renderSourceStudyList(){
   const prior=$('gegi-study-name').value,archived=$('gegi-study-list').value==='archived';
@@ -1517,6 +1529,11 @@ async function configureSourceStudy(){
 }
 function showSourceStudy(state){
   sourceStudy=state;
+  const backgroundCases=$('gegi-study-background-cases');
+  if(backgroundCases.dataset.study!==state.name){
+    backgroundCases.dataset.study=state.name;backgroundCases.replaceChildren();sourceStudyBackgroundCases=[];
+    $('gegi-study-background-status').textContent='Load registered saved cases for '+state.name+'. Select cases and their prior weights explicitly; compatibility is checked by the saved-case calculation.';
+  }
   const fractionFirst=$('gegi-study-fraction-first');
   if(fractionFirst.dataset.study!==state.name){
     fractionFirst.dataset.study=state.name;
@@ -1635,6 +1652,50 @@ async function profileSourceStudyFractions(){
   }catch(error){$('gegi-study-fraction-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
+async function loadSourceStudyBackgroundCases(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const reply=await api('/api/workflow/gegi-studies/background-case-options?'+new URLSearchParams({name:original}));
+    sourceStudyBackgroundCases=reply.cases;const target=$('gegi-study-background-cases');target.replaceChildren();
+    const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    for(const text of ['Use','Original ID','Source ID · position mm','Saved case','Binding','Prior weight · before pre codes']){const cell=node('th',text);cell.scope='col';labels.append(cell);}
+    head.append(labels);table.append(head,body);
+    for(const item of sourceStudyBackgroundCases){
+      const row=node('tr');row.dataset.backgroundCase=item.id;
+      const select=node('td'),checkbox=node('input');checkbox.type='checkbox';checkbox.dataset.backgroundSelected='';
+      checkbox.setAttribute('aria-label','Use original '+item.original_trigger_id+' case '+item.id);checkbox.onchange=sourceStudyControls;select.append(checkbox);
+      const binding=node('td');binding.append(node('code',item.result.ref),node('p','SHA256 '+item.result.sha256,'muted'));
+      const prior=node('td'),input=node('input');input.type='number';input.step='any';input.inputMode='decimal';input.autocomplete='off';input.placeholder='Enter positive prior';input.dataset.backgroundPrior='';input.oninput=sourceStudyControls;
+      input.setAttribute('aria-label','Prior weight before pre codes for original '+item.original_trigger_id+' case '+item.id);prior.append(input);
+      row.append(select,node('td',String(item.original_trigger_id)),node('td',item.source_ids.join(', ')+' · ['+item.source_mm.join(', ')+']'),
+        node('td',(item.input_kind==='known_history_pair'?'Known native history':'Zero external current · residual two-pole state')+' · '+item.study_names.join(', ')),binding,prior);body.append(row);
+    }
+    target.append(table);$('gegi-study-background-status').textContent=reply.cases.length+
+      ' explicitly bound saved cases. Select at least two for the same original observation and source law, and enter each pre-evidence prior weight. All '+reply.selected_original_trigger_ids.join(', ')+' selected original IDs remain in the analysis.';
+  }catch(error){$('gegi-study-background-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+async function saveSourceStudyBackgroundMixture(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const cases=Array.from($('gegi-study-background-cases').querySelectorAll('[data-background-case]'))
+      .filter(row=>row.querySelector('[data-background-selected]').checked).map(row=>{
+        const text=row.querySelector('[data-background-prior]').value.trim(),prior_weight=Number(text);
+        if(!text||!Number.isFinite(prior_weight)||prior_weight<=0)throw Error('Enter each selected case\'s positive prior weight before the pre-signal evidence.');
+        return {case_id:row.dataset.backgroundCase,prior_weight};
+      });
+    if(cases.length<2)throw Error('Select at least two saved background cases explicitly.');
+    const state=await api('/api/workflow/gegi-studies/background-mixture',{
+      name:$('gegi-study-background-name').value.trim(),source_study:original,cases});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-background-status').textContent='Saved '+state.name+'. The full original-ID group is retained; this calculation used only the selected saved case evidence.';
+    sourceStudyBusy=false;await openSourceStudyResults();
+  }catch(error){$('gegi-study-background-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
 function sourceStudySection(title,fields){
   const section=node('section');section.append(node('h4',title));
@@ -1651,6 +1712,31 @@ function sourceStudySection(title,fields){
     cell.append(node(typeof value==='object'&&value!==null?'pre':'span',sourceStudyText(value)));row.append(label,cell);body.append(row);
   }
   table.append(body);section.append(table);return section;
+}
+function sourceStudyBackgroundMixture(mixture){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  section.append(node('h4','Finite saved background-history mixture'),node('p','Status: '+sourceStudyText(mixture.status)+'. '+
+    'Full selected original IDs: '+mixture.selected_original_trigger_ids.join(', ')+'. '+
+    'This single-case library covers original ID '+sourceStudyText(mixture.original_trigger_id)+
+    '; uncovered original IDs remain unavailable: '+(mixture.uncovered_original_trigger_ids.join(', ')||'None')+'.'));
+  const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+  for(const title of ['Saved case','Prior weight · before pre codes','Saved log pre evidence · scaled D','Log library weight · after pre codes','Library weight · after pre codes','Status']){
+    const cell=node('th',title);cell.scope='col';labels.append(cell);
+  }
+  head.append(labels);table.append(head,body);
+  for(const [index,component]of mixture.components.entries()){
+    const row=node('tr'),label=node('td','Case '+(index+1)+' · '+(component.input_kind==='known_history_pair'?'known native history':'zero external current / residual two-pole state'));
+    label.title=component.id;row.append(label,node('td',number(component.prior_weight)),node('td',number(component.pre_evidence?.log_scaled_evidence)),
+      node('td',number(component.conditional_library_log_weight_after_pre)),
+      node('td',component.conditional_library_weight_after_pre===0&&Number.isFinite(component.conditional_library_log_weight_after_pre)?'Below floating-point range; retained in log form':number(component.conditional_library_weight_after_pre)),
+      node('td',sourceStudyText(component.status)));body.append(row);
+  }
+  section.append(table,node('p','After-pre weights apply only inside this explicitly declared finite library. Unknown pre evidence remains unavailable and does not receive zero weight. Conditional ratios are not averaged.','muted'),
+    sourceStudySection('Saved weighted numerator, selection and finite-MC diagnostic',{
+      formula:mixture.formula,numerator:mixture.numerator,selection:mixture.selection,
+      conditional_diagnostic:mixture.conditional_diagnostic,numerical_error:mixture.numerical_error,
+      unavailable_components_or_identity:mixture.unavailable_components_or_identity}),node('p',mixture.scope,'muted'));
+  return section;
 }
 function sourceStudyFractionProfile(profile){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
@@ -1730,6 +1816,7 @@ async function openSourceStudyResults(){
       sourceStudySection('Numerical source result',reply.summary),
       ...(reply.photon_fraction_profile?[sourceStudyFractionProfile(reply.photon_fraction_profile)]:[]),
       ...(reply.known_history_diagnostic?[sourceStudySection('Known native-history conditional result',reply.known_history_diagnostic)]:[]),
+      ...(reply.finite_background_mixture?[sourceStudyBackgroundMixture(reply.finite_background_mixture)]:[]),
       ...(reply.spatial_photon_mixture?[sourceStudySection('Spatial single-photon mixture',reply.spatial_photon_mixture)]:[]),
       ...(reply.independent_event_likelihood?[
         sourceStudySection('Declared isolated-photon conditional model',{
@@ -2589,6 +2676,9 @@ $('gegi-study-independent-save').onclick=independentSavedSourceStudy;
 for(const id of ['gegi-study-fraction-name','gegi-study-fraction-grid'])$(id).oninput=sourceStudyControls;
 $('gegi-study-fraction-first').onchange=$('gegi-study-fraction-second').onchange=sourceStudyControls;
 $('gegi-study-fraction-save').onclick=profileSourceStudyFractions;
+$('gegi-study-background-name').oninput=sourceStudyControls;
+$('gegi-study-background-refresh').onclick=loadSourceStudyBackgroundCases;
+$('gegi-study-background-save').onclick=saveSourceStudyBackgroundMixture;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');

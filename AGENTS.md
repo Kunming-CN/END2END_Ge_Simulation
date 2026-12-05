@@ -68,8 +68,14 @@ ADC windows cannot replace evidence about physical event dependence. The finite
 source photon-fraction profile and known ongoing-history current model are now
 implemented. Reuse their saved results, including the new background case's
 416 noise draws, zero sampled fixed-anchor selections and retained native
-unknown; its ratio remains unavailable. Next implement a finite declared
-background-history mixture with pre-code evidence in the component weights.
+unknown; its ratio remains unavailable. The finite declared background-history
+mixture is implemented and saved through Control, including pre-code evidence
+and paired original-history covariance. Reuse its completed arithmetic. Next
+retain complete correlated source-parent histories through the existing forward
+input and native response, with positive prior mass for zero-deposit parents.
+Candidate-only archives cannot supply this full parent measure. Failed native
+groups remain unknown; finite empirical libraries do not establish continuous
+source inference or experimentally validated cascade/angular physics.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed
