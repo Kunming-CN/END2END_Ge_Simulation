@@ -165,8 +165,11 @@ def plan(root, candidate_controller, request):
               and type(seed) is int and 0 <= seed < 2**64, 'Declare positive sample/noise/batch counts and a uint64 seed base.')
     profile, physical, proposal = _physical_profile(root, request['profile_id'])
     energy_steps = request.get('energy_refinement_steps', 12)
+    native_steps = request.get('native_refinement_steps', 3)
     W.require(type(energy_steps) is int and energy_steps > 0,
               'Declare a positive energy refinement step count.')
+    W.require(type(native_steps) is int and native_steps >= 0,
+              'Declare a nonnegative native waveform refinement step count.')
     if 'continuous_proposal_config' in proposal:
         proposal['continuous_proposal_config']['nonlinear_energy'] = dict(max_steps=energy_steps, exact_curvature=True)
     run, report, report_sha = candidate_controller._report(request['candidate_name'], request['report_sha256'])
@@ -189,7 +192,8 @@ def plan(root, candidate_controller, request):
         calibration=dict(id=bank['id'], ref=bank['ref'], sha256=center_sha),
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
                          draws_per_history=draws, batch_size=batch, energy_refinement_steps=energy_steps,
-                         proposal_metric='Both photon orders use full-context finite-flight shapes from current sealed M1 nodes when Run starts. Each empirical escape atom uses its nonlinear energy constraint; native waveform linearization and source precision remain unresolved.'),
+                         native_refinement_steps=native_steps,
+                         proposal_metric='Both photon orders retain full-context finite-flight shapes. Source-constrained native response refinement supplies local numerical shapes for every original empirical escape atom; source precision remains unresolved.'),
         candidate_statuses=[], seed_allocation=[])
     documents = []
     strata = len(physical['incident_lines_keV']) * len(physical['branches'])
@@ -244,6 +248,10 @@ def plan(root, candidate_controller, request):
                     experiment['proposal']['numerical_shape_request'] = dict(
                         kind='finite_flight_full_context_saved_nodes_v1', archive=copy.deepcopy(archive),
                         output_ref=base + f'/candidate-{tid}/proposal-shape.json')
+                    if 'continuous_proposal_config' in proposal:
+                        experiment['source_native_refinement'] = dict(max_steps=native_steps)
+                        experiment['proposal']['source_native_shapes_request'] = dict(
+                            output_ref=pair + '/source-native/shapes.json')
                 if lane == 'kn':
                     experiment['future_selection'] = dict(draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch)
                 ref = pair + '/' + lane + '-experiment.json'
@@ -255,6 +263,13 @@ def plan(root, candidate_controller, request):
                         diagnostic_ref=pair + '/diagnostic.json')
             inputs = dict(acquisition=report_binding, candidate_archive=archive,
                           physical_input_profile=manifest['physical_input_profile'], sealed_m1=results[tid])
+            if 'continuous_proposal_config' in proposal:
+                native_prefix = pair + '/source-native'
+                stage(key + '-source-native-prepare', 'source_native_prepare', native_prefix + '/plan.json',
+                      experiment_ref=experiments['guided']['ref'], archive_ref=archive['ref'], inputs=inputs)
+                stage(key + '-source-native-fit', 'source_native_fit', native_prefix + '/RUN_COMPLETE.json', inputs=inputs)
+                stage(key + '-source-native-shapes', 'source_native_shapes', native_prefix + '/shapes.json',
+                      plan_ref=native_prefix + '/plan.json', result_ref=native_prefix + '/RUN_COMPLETE.json', inputs=inputs)
             for lane, prefix, full in (('guided', guided, guided_full), ('kn', kn, kn_full)):
                 fields = dict(proposal=lane, experiment_ref=experiments[lane]['ref'],
                               inputs=dict(inputs, experiment=experiments[lane]))

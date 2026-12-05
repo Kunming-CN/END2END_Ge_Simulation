@@ -279,6 +279,92 @@ def resolve_numerical_shape(output, experiment, experiment_binding, fit):
     return resolved, proposal.binding(path)
 
 
+def load_source_native_shapes(experiment, fit):
+    """Read a complete source-native proposal while retaining original q_atom."""
+    config = experiment['proposal']; binding = config.get('source_native_shapes')
+    W.require('source_native_shapes_request' not in config,
+              'Resolve the requested source-native shapes before drawing any latent histories.')
+    if binding is None:
+        return None
+    document = W.read(proposal._bound(binding))
+    expected = {'original_fit': fit, 'source_position_mm': experiment['source_mm'],
+        'incident_lines_keV': experiment['incident_lines_keV'], 'line_masses': experiment['line_masses'],
+        'physical_inputs': experiment['physical_inputs'], 'source_adc_identity': fit['source_adc_identity']}
+    W.require(document.get('kind') == 'gegi_source_native_continuous_shapes_v1' and
+              all(document.get(key) == value for key, value in expected.items()),
+              'Source-native shapes must retain this exact original candidate fit, measured ADC, source, lines and physical inputs.')
+    bindings = document.get('input_bindings')
+    W.require(isinstance(bindings, list) and bindings and all(isinstance(item, dict) and
+              {'ref', 'sha256'} <= item.keys() for item in bindings),
+              'Source-native shapes must retain their original input bindings.')
+    for item in flat_bindings(bindings):
+        proposal._bound(item)
+    W.require(document.get('status') == 'available',
+              'Source-native shapes are '+str(document.get('status'))+'; no latent histories may be sampled.')
+    settings = continuous_proposal_config(experiment)
+    W.require(settings is not None and 'saved_direction_component' not in settings,
+              'Use the complete source-native continuous mixture without a saved-direction tail.')
+    expected_ids = {f'line-{index}:escape' for index in range(len(experiment['incident_lines_keV']))}
+    W.require(isinstance(document.get('models'), dict) and set(document['models']) == expected_ids,
+              'Source-native shapes must retain every declared escape line stratum.')
+    numerical = load_numerical_shape(config, fit)
+    original_base = proposal.proposal_model(fit, 'escape', df=config['df'],
+        scale_multiplier=config['scale_multiplier'], permutation_masses=config['permutation_masses'],
+        numerical_shape=numerical)
+    for index, line in enumerate(experiment['incident_lines_keV']):
+        row = document['models'][f'line-{index}:escape']
+        base = row.get('base_model'); model = row.get('continuous_model')
+        W.require(base == original_base and isinstance(model, dict) and
+                  all(model.get(key) == value for key, value in base.items() if key != 'components') and
+                  [component.get('site_permutation') for component in model.get('components', [])] == [[0, 1], [1, 0]],
+                  'Source-native continuous shapes must retain the exact original two-order base and atom-guidance model.')
+        metadata = model.get('atom_aware_continuous', {})
+        W.require(metadata.get('kind') == 'atom_aware_cartesian8_mixture_v1' and
+                  metadata.get('incident_keV') == line and metadata.get('source_mm') == experiment['source_mm'] and
+                  metadata.get('base_mass_fraction') == settings['base_mass_fraction'] and
+                  metadata.get('atom_guidance_model_sha256') == bridge.storage.sha(bridge.storage.encoded(base)) and
+                  'saved_direction_component' not in model,
+                  'Source-native mixture line/source, original atom guidance and positive base floor must remain bound.')
+        for original, component in zip(base['components'], model['components'], strict=True):
+            children = component.get('subcomponents', [])
+            W.require(all(component.get(key) == value for key, value in original.items()) and children and
+                      children[0].get('kind') == 'base_student_t_floor_v1' and
+                      children[0].get('mass') == settings['base_mass_fraction'] and
+                      children[0].get('mean') == original['mean'] and
+                      children[0].get('student_t_scale_matrix') == original['student_t_scale_matrix'],
+                      'Keep both original orders and their unchanged positive full-support floors.')
+    return document
+
+
+def resolve_source_native_shapes(output, experiment, experiment_binding, fit):
+    """Bind a completed native artifact on Run after the saved-node resolution."""
+    request = experiment['proposal'].get('source_native_shapes_request')
+    if request is None:
+        return experiment, experiment_binding
+    W.require(isinstance(request, dict) and isinstance(request.get('output_ref'), str) and
+              'source_native_shapes' not in experiment['proposal'],
+              'Declare one completed source-native shapes output or one existing binding, not both.')
+    shape_path = W.safe_path(W.ROOT, request['output_ref'])
+    W.require(shape_path.is_relative_to(W.ROOT/'.local') and shape_path.is_file(),
+              'Complete the requested project-local source-native shapes before latent sampling.')
+    import copy
+    resolved = copy.deepcopy(experiment)
+    resolved['prepared_from'] = experiment_binding
+    resolved['proposal'].pop('source_native_shapes_request')
+    resolved['proposal']['source_native_shapes'] = proposal.binding(shape_path)
+    load_source_native_shapes(resolved, fit)
+    output = Path(output); output.mkdir(parents=True, exist_ok=True)
+    path = output/'resolved-source-native-experiment.json'
+    content = bridge.storage.encoded(resolved)+b'\n'
+    if path.exists():
+        W.require(path.read_bytes() == content,
+                  'The saved source-native resolved experiment belongs to a different declaration.')
+    else:
+        with path.open('xb') as stream:
+            stream.write(content)
+    return resolved, proposal.binding(path)
+
+
 def continuous_proposal_config(experiment):
     """An explicit opt-in keeps the original continuous and atomic paths intact."""
     config = experiment['proposal'].get('continuous_proposal_config')
@@ -328,11 +414,13 @@ def load_saved_direction_component(experiment):
     return declaration
 
 
-def build_histories(experiment, fit, context):
+def build_histories(experiment, fit, context, *, source_native_shapes=None):
     """Fixed line-outer/branch-inner strata, with every original draw retained."""
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
+    source_native_shapes = (load_source_native_shapes(experiment, fit)
+                            if source_native_shapes is None else source_native_shapes)
     saved_direction = load_saved_direction_component(experiment)
     continuous_settings = experiment['proposal'].get('continuous_proposal_config')
     if continuous_settings is not None:
@@ -359,10 +447,13 @@ def build_histories(experiment, fit, context):
         for branch in experiment['branches']:
             stratum_ordinal = len(strata); seed = experiment['seeds'][stratum_ordinal]
             stratum_id = f'line-{line_index}:{branch}'
-            model = base_models[branch]
+            model = base_models[branch]; atom_model = base_models[branch]
             if continuous_settings is not None:
                 if branch == 'escape':
-                    if saved_direction is not None and stratum_id == saved_direction['stratum_id']:
+                    if source_native_shapes is not None:
+                        source_native = source_native_shapes['models'][stratum_id]
+                        model = source_native['continuous_model']; atom_model = source_native['base_model']
+                    elif saved_direction is not None and stratum_id == saved_direction['stratum_id']:
                         model = saved_model; saved_applications += 1
                     else:
                         model = atom_continuous.build_model(model, context['kernel'], line, experiment['source_mm'],
@@ -378,7 +469,7 @@ def build_histories(experiment, fit, context):
             for sample in draws['samples']:
                 # The full9 conditional-energy guidance remains a normalized q_atom
                 # of its own. Actual continuous weights use the new complete q above.
-                evaluated = evaluate_sample(sample, experiment, context, continuous_model=base_models[branch])
+                evaluated = evaluate_sample(sample, experiment, context, continuous_model=atom_model)
                 physical = evaluated['physical_branch_density']
                 log_known = physical['log_density_per_emitted_photon']
                 log_unknown = physical['log_unknown_density_upper_bound']
@@ -453,6 +544,8 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     declaration_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
     fit = load_declared_fit(experiment)
     experiment, experiment_binding = resolve_numerical_shape(output, experiment, declaration_binding, fit)
+    experiment, experiment_binding = resolve_source_native_shapes(output, experiment, experiment_binding, fit)
+    source_native_shapes = load_source_native_shapes(experiment, fit)
     observation_plan = candidate_observation_plan(fit)
     if observation_plan is not None:
         output.mkdir(parents=True, exist_ok=True)
@@ -467,9 +560,11 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
                                  'sha256': run['artifacts']['native-ready.json']})
     ready = W.read(ready_path)
     context = load_physical_context(experiment)
-    histories, strata, models = build_histories(experiment, fit, context)
+    histories, strata, models = build_histories(experiment, fit, context, source_native_shapes=source_native_shapes)
     sources = source_hashes(context)
     inputs = flat_bindings(experiment_binding, experiment, fit['bindings'], fit['source_adc_identity'], observation, proposal.binding(ready_path))
+    if source_native_shapes is not None:
+        inputs = flat_bindings(inputs, source_native_shapes['input_bindings'])
     saved_components = [model['saved_direction_component'] for model in models.values() if 'saved_direction_component' in model]
     if saved_components:
         inputs = flat_bindings(inputs, saved_components)

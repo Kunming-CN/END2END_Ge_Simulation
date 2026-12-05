@@ -231,13 +231,16 @@ all atoms/orders and records stopped refinements. Eight actual numerical models
 were constructed without drawing histories. Reuse this evidence; do not repeat
 the diagnosis or claim it establishes complete physical-model support.
 
-Next address native waveform nonlinearity with the existing fitter around the
-source-constrained, energy-consistent region, retaining both photon orders and
-the original physical target. A new native calculation must evaluate a declared
-new algorithm point, not rerun the old histories or start another tail ladder.
-If that local issue cannot produce a useful core delivery, retain its accurate
-unresolved state and advance a concrete model-capability gap. Keep31 and30 in
-the selected group; truth must not select sources, orders or events.
+Source-constrained native relinearization is now implemented in the existing
+study job. The new declared8-case calculation used394 native nodes and no new
+field solve; all residuals decreased but all cases stopped at3 steps. Its
+normalized numerical shapes retain every original atom/order and original
+base/atom-guidance support. Reuse the saved native points and PROGRESS evidence;
+optimizer convergence and quantitative source accuracy remain unresolved.
+Continue the concrete exact-line mixed-photon physical-input capability rather
+than another local tail/seed ladder. Keep31 and30 in the selected group; truth
+must not select sources, orders or events. A mixed single-photon input is not a
+full isotope-decay, cascade or overlapping-photon source model.
 
 Reuse all completed source-tail, flight512, source0/6, S0/S1, ordinal124,
 Student-t and M4 evidence. Do not rerun their native/noise/score/normalization

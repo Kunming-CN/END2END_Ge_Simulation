@@ -21,7 +21,8 @@ STATE='.local/local-control-v1/gegi-study-jobs.json'
 OUTPUTS='.local/gegi-source-studies'
 PREPARED_INPUTS='.local/gegi-saved-inputs/source-studies'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,47}\Z')
-EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization','comparison'}
+EXECUTABLE={'latent_prepare','native','full_prepare','numerator','selection','normalization','comparison',
+            'source_native_prepare','source_native_fit','source_native_shapes'}
 
 
 def study_name(name):
@@ -136,7 +137,8 @@ class StudyControl:
         return dict(acquisitions=acquisitions,calibrations=available['calibrations'],model_profiles=preparation.profiles(self.root))
 
     def prepare(self,name,acquisition_name,report_sha256,calibration_id,model_profile_id,original_trigger_ids,
-                source_points,samples_per_stratum,seed_base,noise_draws,energy_refinement_steps=12):
+                source_points,samples_per_stratum,seed_base,noise_draws,energy_refinement_steps=12,
+                native_refinement_steps=3):
         """Create only bound metadata; the existing Run action starts scientific stages."""
         import gegi_study_preparation as preparation
         study_name(name)
@@ -146,7 +148,7 @@ class StudyControl:
                 report_sha256=report_sha256,calibration_id=calibration_id,profile_id=model_profile_id,
                 selected_original_trigger_ids=original_trigger_ids,source_points=source_points,
                 samples_per_stratum=samples_per_stratum,seed_base=seed_base,draws_per_history=noise_draws,batch_size=32,
-                energy_refinement_steps=energy_refinement_steps))
+                energy_refinement_steps=energy_refinement_steps,native_refinement_steps=native_refinement_steps))
             documents=[*planned['documents'],dict(ref=planned['manifest_ref'],document=planned['manifest'])]
             destination=safe_path(self.root,OUTPUTS+'/'+name)
             for row in documents:
@@ -280,7 +282,7 @@ class StudyControl:
     def _stage_arguments(self,job,stage):
         arguments=['stage','--manifest','../'+job['manifest_ref'],
                    '--manifest-sha256',job['manifest_sha256'],'--stage-key',stage['key']]
-        if os.name=='nt' and stage['kind'] in ('native','full_prepare','comparison'):
+        if os.name=='nt' and stage['kind'] in ('native','full_prepare','comparison','source_native_fit'):
             # Retain the original Windows native/resampling arithmetic, including exact crop bytes.
             argv=[sys.executable,'-B']
             if Path(sys.executable).name.casefold() in ('pvpython','pvpython.exe'):
@@ -333,7 +335,17 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
     if saved['status']=='completed':return dict(status='completed',reused=True)
     W.require(saved['status']!='unsupported' and stage['kind'] in EXECUTABLE,'This source-study stage is not supported.')
     output=safe_path(W.ROOT,stage['output_ref'])
-    if stage['kind']=='latent_prepare':
+    if stage['kind']=='source_native_prepare':
+        import gegi_source_native_proposal as preparation
+        preparation.prepare(output.parent,safe_path(W.ROOT,stage['experiment_ref']),
+                            safe_path(W.ROOT,stage['archive_ref']))
+    elif stage['kind']=='source_native_fit':
+        import gegi_source_native_proposal as refinement
+        refinement.run(output.parent)
+    elif stage['kind']=='source_native_shapes':
+        from gegi_source_native_shapes import build
+        build(output,safe_path(W.ROOT,stage['plan_ref']),safe_path(W.ROOT,stage['result_ref']))
+    elif stage['kind']=='latent_prepare':
         if stage['proposal']=='guided':
             import gegi_candidate_latent_prepare as preparation
             preparation.prepare(output.parent,safe_path(W.ROOT,stage['experiment_ref']))

@@ -14,13 +14,18 @@ KIND = 'gegi_source_study_v1'
 COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
 HOLDOUT = 'gegi_six_cell_interaction_holdout_completion_v1'
 NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
+SOURCE_NATIVE = 'gegi_source_constrained_native_proposal_v1'
+SOURCE_NATIVE_SHAPES = 'gegi_source_native_continuous_shapes_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
                'numerator': 'gegi_full_context_latent_integral_v1',
                'selection': 'gegi_full_context_anchor_selection_mass_v1',
                'normalization': NORMALIZATION,
-               'comparison': SOURCE_COMPARISON}
+               'comparison': SOURCE_COMPARISON,
+               'source_native_prepare': SOURCE_NATIVE,
+               'source_native_fit': SOURCE_NATIVE,
+               'source_native_shapes': SOURCE_NATIVE_SHAPES}
 
 
 def source_models():
@@ -114,6 +119,45 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind in (SOURCE_NATIVE, SOURCE_NATIVE_SHAPES):
+        W.require(value.get('original_trigger_id') in config['original_trigger_ids'] and
+                  value.get('source_position_mm') in [row['source_mm'] for row in config['source_points']],
+                  'Source-native evidence belongs to an unselected original ID or undeclared source point.')
+        for case in value.get('cases', []):
+            W.require(case.get('original_trigger_id') == value['original_trigger_id'] and
+                      case.get('source_position_mm') == value['source_position_mm'],
+                      'A source-native case changed its original ID or source point.')
+        if kind == SOURCE_NATIVE_SHAPES:
+            W.require(value.get('plan') and value.get('result'),
+                      'A source-native shape must retain its declared plan and completed native result.')
+            result_path, result = read(value['result'])
+            W.require(result.get('kind') == SOURCE_NATIVE and
+                      result.get('original_trigger_id') == value['original_trigger_id'] and
+                      result.get('source_position_mm') == value['source_position_mm'] and
+                      result.get('plan') == value['plan'],
+                      'A source-native shape changed its completed result or plan identity.')
+            W.require(_identity(root, config, result, result_path, read) == 'bound',
+                      'A source-native shape must retain its original archive binding.')
+        if value.get('plan'):
+            W.require(not value.get('plan_sha256') or value['plan']['sha256'] == value['plan_sha256'],
+                      'Source-native result plan hashes differ.')
+            plan_path, plan = read(value['plan'])
+            W.require(plan.get('kind') == SOURCE_NATIVE and
+                      plan.get('original_trigger_id') == value['original_trigger_id'] and
+                      plan.get('source_position_mm') == value['source_position_mm'],
+                      'Source-native results changed their declared original ID or source point.')
+            return _identity(root, config, plan, plan_path, read)
+        if value.get('plan_sha256'):
+            plan_path, plan = read(dict(ref=(path.parent/'plan.json').relative_to(root).as_posix(),
+                                        sha256=value['plan_sha256']))
+            W.require(plan.get('kind') == SOURCE_NATIVE and
+                      plan.get('original_trigger_id') == value['original_trigger_id'] and
+                      plan.get('source_position_mm') == value['source_position_mm'],
+                      'Source-native results changed their declared original ID or source point.')
+            return _identity(root, config, plan, plan_path, read)
+        archive = value.get('archive')
+        found = bool(archive) and _archive_identity(config, {'candidate_archive': archive})
+        return 'bound' if found else 'unbound'
     if kind == SOURCE_COMPARISON:
         ids = value['selected_original_trigger_ids']
         W.require(len(ids) == len(config['original_trigger_ids']) and set(ids) == set(config['original_trigger_ids'])
@@ -277,6 +321,23 @@ def _summary(value):
         result['conditional_diagnostic'] = copy.deepcopy(value.get('conditional_diagnostic', {}))
         result['lanes'] = {name: dict(_pick(lane, ('physical_histories', 'concentration')),
             summary=_mass_summary(lane.get('summary', {}))) for name, lane in value.get('lanes', {}).items()}
+    elif kind in (SOURCE_NATIVE, SOURCE_NATIVE_SHAPES):
+        result.update(_pick(value, ('source_position_mm', 'incident_lines_keV', 'line_masses',
+            'plan', 'plan_sha256', 'result', 'archive', 'observation_full_shape', 'config',
+            'native_groups', 'new_native_groups', 'restored_native_groups', 'worker_load_seconds',
+            'elapsed_seconds', 'case_status_counts', 'native_started', 'native_response_recomputed',
+            'physical_target_unchanged', 'sampling_eligible')))
+        result['cases'] = [_pick(row, ('case_id', 'original_trigger_id', 'source_position_mm',
+            'incident_keV', 'interaction_order', 'preparation_status', 'optimization_status',
+            'response_status', 'shape_status', 'stop_reason', 'attempted_steps', 'accepted_steps',
+            'native_objective_chi2', 'initial_native_objective_chi2', 'final_scaled_gradient_inf',
+            'native_failure', 'arrays')) for row in value.get('cases', [])]
+        result['preparation_status_counts'] = dict(Counter(row['preparation_status']
+            for row in value.get('cases', []) if row.get('preparation_status') is not None))
+        result['optimization_status_counts'] = dict(Counter(row['optimization_status']
+            for row in value.get('cases', []) if row.get('optimization_status') is not None))
+        result['shape_status_counts'] = dict(Counter(row['shape_status']
+            for row in value.get('cases', []) if row.get('shape_status') is not None))
     elif kind in STAGE_KINDS.values():
         result.update(_pick(value, ('measurement_contract', 'selection_event', 'source_choice','census',
                                    'new_field_solve','worker_load_seconds','elapsed_seconds','preparation_elapsed_seconds')))

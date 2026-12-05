@@ -68,6 +68,40 @@ Unknown candidates remain in the manifest. Native and full-context preparation
 use the existing host environment on Windows; SciPy stages use the existing
 transport environment. Stage-boundary stop and persisted outputs provide resume.
 
+New guided source preparations accept `native_refinement_steps` (default3,
+nonnegative integer) and put the source-constrained native correction before
+physical-history preparation in the same study job. The existing controller
+dispatches `source_native_prepare`, `source_native_fit` and
+`source_native_shapes`; their outputs are `plan.json`, `RUN_COMPLETE.json` and
+`shapes.json`. `gegi_source_native_proposal.py` owns preparation and the resident
+worker run; `gegi_source_constrained_fit.py` owns residual-checked local fitting,
+`gegi_source_native_response.py` owns exact-node response reuse, and
+`gegi_source_native_shapes.py` builds the sampling shapes. Preparation and shape
+construction use the existing transport NumPy/SciPy environment; native fitting
+uses the existing host environment and saved fields. Saved studies retain their
+declared stages and numerical settings.
+
+The correction uses every original sample in the complete34-by-N ADC window,
+both photon orders, the exact source/geometry-dependent empirical-atom energy
+constraint and the second interaction's distance/c flight delay. It keeps the
+original physical fit, ADC codes, atom identities/masses, support floor, source
+hypotheses and native model identity. The step setting limits accepted-point
+refinement; zero still evaluates the current point and its local shape. Shapes
+are numerical proposal guidance, including local numerical covariance, not
+source-position accuracy, calibrated probabilities or interval coverage.
+Unavailable responses and orders remain explicit; an unavailable required order
+does not silently become a usable shape or a zero waveform.
+
+The source-native stage reuses sealed original response stores read-only and
+persists new exact cell/position nodes in its own `native.sqlite` and
+`forward-progress.json`, including failed nodes. Completed nodes are recovered
+without depending on optimizer query order or repeating native work. Accepted
+parameters are checkpointed before the next linearization, so an interrupted
+native stage resumes from its saved accepted point with the same bound inputs.
+The user's Stop action still takes effect at a study-stage boundary; it does
+not interrupt an active native fit. Resume reuses completed stages, response
+nodes and accepted-point checkpoints through the existing single job.
+
 `gegi_source_model_bundle.py` owns the separate physical-model bundle and its
 Control import. It exports only declared model inputs, retains numerical values
 and records original/portable bindings. The compact coefficient context contains
