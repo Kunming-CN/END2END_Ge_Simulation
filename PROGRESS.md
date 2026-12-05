@@ -26,14 +26,33 @@ floor remain; physical target and conditional ADC likelihood are unchanged.
 New Control preparations declare the configurable refinement steps. Saved
 configurations retain their old method. Stopped numerical refinements remain
 explicit and are not discarded. The old local affine route is still readable.
-The eight fixed candidate/source/line models were actually constructed using
-the existing environment:22,500 original atom components retained,33.6398s
-total measured model-building time. Per-component convergence/stopping records
-are sealed in the new models and `NONLINEAR_COMPLETE.json`; construction alone
-does not establish improved Monte Carlo precision. No new histories were drawn.
+The initial eight fixed candidate/source/line models retained22,500 original
+atom components, taking33.6398s. Their17,531 converged,4,674 step-limit and295
+no-progress outcomes are preserved in `NONLINEAR_COMPLETE.json`. Unconverged
+components carried45–90% of numerical mixture mass, prompting a concrete solver
+repair: use the exact energy Hessian when positive definite, otherwise retain
+the residual-checked Gauss–Newton direction. Keep the same12-step setting and
+tangent proposal covariance. The saved31/source0/1173.228-keV dominant atom
+now converges in5 steps, versus the original12-step stop; its whitened gradient
+is6.18e-8. This is numerical-mode convergence, not ADC or source accuracy.
+The same eight models were then constructed with the curvature correction in
+52.4100s:20,366 converged,2,063 step-limit and71 no-progress components.
+Two models have zero remaining unconverged numerical mixture mass; the other
+six retain0.45 each. This is proposal mass, not physical posterior probability.
+Finite-step cost increased versus the old affine center for1 atom and versus
+the previous nonlinear method for781; these outcomes were not discarded.
+The final `curvature/COMPLETE.json` preserves both comparisons and all states.
+No new histories were drawn.
 Native waveform nonlinearity remains unresolved; this is not a new source
 precision, distance, probability or coverage result. No old campaign, score,
 normalization, noise or native response was rerun and no old weights changed.
+
+Shared Windows/macOS software `student-runtime-5c8d16f4671d` is published from
+source5c8d16f4671dc7337a539e4789d748b389b5ec16:1,875,565 bytes, SHA256
+f366db45a3863d49c498aab74ceefc3c34d2f575dbe12d8bed5d7231275c13b3.
+The18-model software-only package keeps physical inputs/calibration separate.
+Guide build1ce6443e4bd6b77a95650a03493d52fc67bde14e4d21b40386fa30c720fc5c8a.
+No routine test suite, browser acceptance, package recheck or live check ran.
 
 ## Owner-requested interface corrections — 2026-12-04
 
