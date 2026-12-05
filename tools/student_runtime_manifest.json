@@ -62,6 +62,9 @@
       "tools/gegi_parent_history_response.py",
       "tools/gegi_parent_history_evaluation.py",
       "tools/gegi_parent_history_native.py",
+      "tools/gegi_parent_source_mixture.py",
+      "tools/gegi_parent_arrival_evaluation.py",
+      "tools/gegi_parent_onset_proposal.py",
       "tools/gegi_saved_native_reuse.py",
       "tools/gegi_saved_conditional_response.py",
       "tools/gegi_atom_aware_continuous_proposal.py",
@@ -233,6 +236,9 @@
     ]
   },
   "entrypoint_dependencies": {
+    "tools/gegi_parent_arrival_evaluation.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_evaluation.py", "tools/gegi_parent_history_response.py", "tools/gegi_parent_onset_proposal.py", "tools/scenario_workflow.py"],
+    "tools/gegi_parent_onset_proposal.py": ["tools/gegi_digital_readout.py", "tools/gegi_full_context_proposal.py", "tools/gegi_known_history_context.py", "tools/gegi_native_forward_refinement.py", "tools/gegi_parent_history_response.py", "tools/scenario_workflow.py"],
+    "tools/gegi_parent_source_mixture.py": ["tools/scenario_workflow.py"],
     "tools/gegi_parent_history_input.py": ["tools/scenario_workflow.py", "transport/gegi_source.py"],
     "tools/gegi_empirical_parent_history.py": [],
     "tools/gegi_parent_history_response.py": ["tools/gegi_calibration_admission.py", "tools/gegi_conditional_adc_selector.py", "tools/gegi_digital_readout.py", "tools/gegi_empirical_parent_history.py", "tools/gegi_event_store.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_known_history_context.py", "tools/gegi_pulse_stream.py", "tools/scenario_workflow.py"],

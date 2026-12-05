@@ -301,6 +301,106 @@ availability and any new run must be reported separately. These advanced tools
 share Windows/macOS source and existing environments; raw parent libraries,
 native fields and saved science are excluded from the student software package.
 
+`gegi_parent_source_mixture.py` combines only saved complete-parent source
+results, separately for every original observed ID. The declared source weights
+are positive relative initial-parent priors before pre-code evidence, not
+emitted-photon weights or activities. Each component already includes its
+complete1/N parent measure and pre evidenceD. The arithmetic is
+`sum(w_j saved_parent_numerator_j) / sum(w_j saved_parent_selection_j)`;
+conditional ratios are not averaged. Actual ADC bytes/clock, conditioning
+coordinates, detector geometry, native/ADC operators and selector must agree.
+Missing, unsupported and unknown components remain, with no complete ratio
+when a required factor is unavailable. Shared saved noise estimators retain
+their covariance; numerical error does not include finite-library or physical
+uncertainty. There is no product across observed events.
+
+The declaration kind is
+`gegi_saved_complete_parent_source_mixture_v1_declaration`, with
+`weight_measure: explicit_relative_initial_parent_prior_weights_before_pre_codes`,
+the full `selected_original_trigger_ids`, and at least two named `components`.
+Each component has `id`, `initial_parent_weight` and `results` mapping original
+ID strings to exact completed parent-result bindings. The advanced CLI is
+`python -B tools/gegi_parent_source_mixture.py --declaration FILE --output NEW_RESULT`.
+It performs saved arithmetic only; it starts no transport, native response,
+quadrature, noise or scoring stage.
+
+Control's `GET /api/workflow/gegi-studies/parent-source-options?name=BASE`
+lists registered parent-study components from the same full selected group
+and acquisition. It exposes their source position, fixed onset, original
+library, parentN/seed and per-ID saved bindings, without scanning raw/native
+stores. The user explicitly selects components and positive priors in
+Mix saved complete-parent source components. `POST
+/api/workflow/gegi-studies/parent-source-mixture` accepts `name`, `source_study`
+and `components` of `{component_id, initial_parent_weight}`. It saves a separate
+declaration/result/study with `stages:[]` and artifact role
+`parent_source_mixture`; originals are not changed. Source positions come only
+from the selected declared libraries. Inventory and submit both distinguish
+physical libraries by their original bound raw hash: copying or re-registering
+one library cannot supply another source. Only one real complete-parent forward
+library currently exists here. The multi-source entry is implemented, but
+creating a real multi-source analysis requires another independent physical
+library; no second library or multi-source measurement was fabricated.
+
+`gegi_parent_arrival_evaluation.py` adds a separate complete-parent target with
+one explicitly declared finite uniform arrival-time prior relative to the
+original trigger. The interval is not the pre-frame boundary: original observed
+ADC codes, sample clock, pre-code indices and flat residual two-pole coordinates
+remain fixed. The whole parent, including its correlated internal emissions,
+enters both pre and full means at each arrival. Each original parent retains its
+original1/N mass; the true-zero aggregate retains all its positive mass. This is
+one-parent conditioning on a finite interval, not an activity, Poisson arrival,
+multi-parent overlap or whole-acquisition model.
+
+```text
+python -B tools/gegi_parent_arrival_evaluation.py prepare NEW_OUTPUT --fixed-plan-ref FIXED_PLAN_REF --fixed-plan-sha256 FIXED_PLAN_SHA256 --onset-prior-bounds-ns LOWER_NS UPPER_NS --onset-samples-per-parent ONSET_COUNT --onset-seed NEW_ONSET_SEED --draws-per-arrival NOISE_DRAW_COUNT --noise-seed-base NEW_NOISE_SEED --zero-reuse-result-ref FIXED_RESULT_REF --zero-reuse-result-sha256 FIXED_RESULT_SHA256 --batch-size 32
+python -B tools/gegi_parent_arrival_evaluation.py fit-proposals NEW_OUTPUT
+python -B tools/gegi_parent_arrival_evaluation.py evaluate NEW_OUTPUT
+```
+
+`prepare` writes a fresh target declaration only. It binds that original ID's
+fixed-plan observation/native/library definitions and the complete selected-ID
+group without changing the fixed result. The zero-reuse flags bind the exact
+saved same-target zero response and its original noise estimator; completed
+zero factors must not be silently recomputed. Nonzero fixed-onset factors are
+not reused for a different arrival. Use distinct new onset and conditional-noise
+streams and one output per original ID. The advanced API is
+`prepare(output, fixed_plan_binding, *, onset_prior_bounds_ns,
+onset_samples_per_parent, onset_seed, draws_per_arrival, noise_seed_base,
+zero_reuse_result=None, batch_size=32, proposal_config=None)`.
+
+`gegi_parent_onset_proposal.py` provides the normalized full-support numerical
+guidance used by `fit-proposals`. It fits a projected response residual, saves
+each parent model before drawing the fixed declared number of times, and keeps
+the exact physical-prior/proposal density ratio for every draw. Explicit uniform
+guidance retains an unknown native response as unknown. The observed-data-guided
+proposal is not a physical arrival prior or a likelihood. `evaluate` checkpoints
+paired numerator and selector factors, then writes `result.json`; `combine
+NEW_OUTPUT` repeats saved arithmetic only. Existing response/native groups are
+read without starting transport or native work, while evaluation can perform
+new quadrature, ADC scores and conditional-noise draws.
+
+The result kind is `gegi_finite_parent_arrival_evaluation_v1_result` and its
+measurement identity is
+`gegi_all_pre_codes_uniform_parent_arrival_adc_target_v1`. It reports the finite
+arrival prior, proposal/row counts, numerator/selection unknown contributions,
+authenticated zero reuse, and paired first-order log-ratio Monte Carlo standard
+error (MCSE). Onset sampling, conditional selection-noise error, deterministic
+quadrature and finite-library physics uncertainty are distinct. A known-part
+ratio with unknown contributions is incomplete; no independent-event product
+or uncertainty coverage follows from these per-ID diagnostics.
+
+An already prepared arrival target uses the existing Control manifest/register
+and single job. Declare `parent_arrival_fit` with output `NEW_OUTPUT/draw-plan.json`,
+then `parent_arrival_diagnostic` with output `NEW_OUTPUT/result.json`; both stages
+have `inputs: {plan: {ref: NEW_OUTPUT/plan.json, sha256: PLAN_SHA256}}`.
+The stages call `fit_proposals` and `evaluate`, respectively. Completed stages
+and per-parent/per-row checkpoints are reused on Resume; Stop remains a stage
+boundary. No prepare or computation starts merely by registering. The reader's
+`parent_arrival_diagnostics` keeps every available original-ID result separate
+and preserves missing/unknown members of the full group. The fixed-onset
+`parent_source_mixture` inventory deliberately excludes this different target;
+its covariance formula must not silently accept arrival-prior results.
+
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,
 giving241 qualified responses and15 physical zeros, with0 new unknowns.

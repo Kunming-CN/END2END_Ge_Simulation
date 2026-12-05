@@ -18,6 +18,7 @@ let sourceStudyEntries=[];
 let sourceStudyConfiguration={acquisitions:[],prepared_inputs:[]};
 let sourceStudyPreparation={acquisitions:[],calibrations:[],model_profiles:[]};
 let sourceStudyBackgroundCases=[];
+let sourceStudyParentSources=[];
 let knownRuns=[],currentPage='new',currentTask='standard',runDetailKind='standard',resultTab='overview',waveformStage='charge',eventFindGeneration=0;
 let runStatusNotice=null;
 let trashEntries=[],trashBusy=false,trashServerBusy=false,trashGeneration=0,candidateOptionsGeneration=0;
@@ -1296,6 +1297,15 @@ function sourceStudyControls(){
   $('gegi-study-background-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||
     !$('gegi-study-background-name').value.trim()||selectedBackground.length<2||
     !selectedBackground.every(row=>{const value=row.querySelector('[data-background-prior]').value.trim();return value&&Number.isFinite(Number(value))&&Number(value)>0;});
+  $('gegi-study-parent-source-name').disabled=sourceStudyBusy;
+  $('gegi-study-parent-source-refresh').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid';
+  const parentRows=Array.from($('gegi-study-parent-source-components').querySelectorAll('[data-parent-source]'));
+  for(const row of parentRows){const checked=row.querySelector('[data-parent-source-selected]'),weight=row.querySelector('[data-parent-source-weight]');checked.disabled=sourceStudyBusy;weight.disabled=sourceStudyBusy||!checked.checked;}
+  const selectedParents=parentRows.filter(row=>row.querySelector('[data-parent-source-selected]').checked);
+  $('gegi-study-parent-source-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||
+    !$('gegi-study-parent-source-name').value.trim()||selectedParents.length<2||
+    new Set(selectedParents.map(row=>row.dataset.parentLibrary)).size!==selectedParents.length||
+    !selectedParents.every(row=>{const value=row.querySelector('[data-parent-source-weight]').value.trim();return value&&Number.isFinite(Number(value))&&Number(value)>0;});
 }
 function renderSourceStudyList(){
   const prior=$('gegi-study-name').value,archived=$('gegi-study-list').value==='archived';
@@ -1529,6 +1539,11 @@ async function configureSourceStudy(){
 }
 function showSourceStudy(state){
   sourceStudy=state;
+  const parentSources=$('gegi-study-parent-source-components');
+  if(parentSources.dataset.study!==state.name){
+    parentSources.dataset.study=state.name;parentSources.replaceChildren();sourceStudyParentSources=[];
+    $('gegi-study-parent-source-status').textContent='Load registered complete-parent source inputs for '+state.name+'. Select distinct original physical libraries and enter initial-parent priors explicitly.';
+  }
   const backgroundCases=$('gegi-study-background-cases');
   if(backgroundCases.dataset.study!==state.name){
     backgroundCases.dataset.study=state.name;backgroundCases.replaceChildren();sourceStudyBackgroundCases=[];
@@ -1696,6 +1711,48 @@ async function saveSourceStudyBackgroundMixture(){
   }catch(error){$('gegi-study-background-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
+async function loadSourceStudyParentSources(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const reply=await api('/api/workflow/gegi-studies/parent-source-options?'+new URLSearchParams({name:original}));
+    sourceStudyParentSources=reply.components;const target=$('gegi-study-parent-source-components');target.replaceChildren();
+    const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    for(const text of ['Use','Registered study / library','Original source / position mm','Saved original-ID results','Initial-parent prior weight']){const cell=node('th',text);cell.scope='col';labels.append(cell);}
+    head.append(labels);table.append(head,body);
+    for(const item of reply.components){
+      const row=node('tr');row.dataset.parentSource=item.id;row.dataset.parentLibrary=item.physical_library_sha256;
+      const choose=node('td'),check=node('input');check.type='checkbox';check.dataset.parentSourceSelected='';check.onchange=sourceStudyControls;
+      check.setAttribute('aria-label','Use '+item.study_name+' source '+item.library_id);choose.append(check);
+      const study=node('td',item.study_name+' · '+item.library_id+' · '+item.initial_parent_count+' initial parents · seed '+item.seed);
+      const identity=node('details');identity.append(node('summary','Source binding and fixed onset'),node('code',item.library.ref),node('p','SHA256 '+item.library.sha256),node('pre',sourceStudyText(item.onset_measure)));study.append(identity);
+      const results=node('td');for(const tid of reply.selected_original_trigger_ids)results.append(node('p',tid+' · '+(item.results[String(tid)]?sourceStudyText(item.scientific_statuses[String(tid)]):'Missing saved component result')));
+      const prior=node('td'),input=node('input');input.type='number';input.step='any';input.inputMode='decimal';input.autocomplete='off';input.placeholder='Enter positive parent prior';input.dataset.parentSourceWeight='';input.oninput=sourceStudyControls;input.setAttribute('aria-label','Initial-parent prior for '+item.library_id);prior.append(input);
+      row.append(choose,study,node('td',item.source_id+' · ['+item.source_mm.join(', ')+']'),results,prior);body.append(row);
+    }
+    target.append(table);
+    $('gegi-study-parent-source-status').textContent=reply.distinct_physical_library_count+' distinct original forward parent '+
+      (reply.distinct_physical_library_count===1?'library':'libraries')+' available across '+reply.components.length+' registered components. '+
+      (reply.distinct_physical_library_count<2?'Saving a multi-source mixture requires a second real independent library; copies or another registration of the same library do not qualify.':'Choose at least two distinct physical libraries and enter every parent prior explicitly.')+
+      ' Full original IDs remain '+reply.selected_original_trigger_ids.join(', ')+'. No calculation was started.';
+  }catch(error){$('gegi-study-parent-source-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
+async function saveSourceStudyParentMixture(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const selected=Array.from($('gegi-study-parent-source-components').querySelectorAll('[data-parent-source]')).filter(row=>row.querySelector('[data-parent-source-selected]').checked);
+    if(selected.length<2||new Set(selected.map(row=>row.dataset.parentLibrary)).size!==selected.length)throw Error('Choose at least two distinct original physical libraries, not copies or registrations of one source.');
+    const components=selected.map(row=>{const text=row.querySelector('[data-parent-source-weight]').value.trim(),initial_parent_weight=Number(text);if(!text||!Number.isFinite(initial_parent_weight)||initial_parent_weight<=0)throw Error('Enter each selected source\'s positive initial-parent prior before pre-code evidence.');return {component_id:row.dataset.parentSource,initial_parent_weight};});
+    const state=await api('/api/workflow/gegi-studies/parent-source-mixture',{name:$('gegi-study-parent-source-name').value.trim(),source_study:original,components});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-parent-source-status').textContent='Saved '+state.name+' using only the explicitly selected complete-parent source results. No native response, noise or score was rerun.';
+    sourceStudyBusy=false;await openSourceStudyResults();
+  }catch(error){$('gegi-study-parent-source-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
 function sourceStudySection(title,fields){
   const section=node('section');section.append(node('h4',title));
@@ -1712,6 +1769,60 @@ function sourceStudySection(title,fields){
     cell.append(node(typeof value==='object'&&value!==null?'pre':'span',sourceStudyText(value)));row.append(label,cell);body.append(row);
   }
   table.append(body);section.append(table);return section;
+}
+function sourceStudyParentArrivals(results){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  section.append(node('h4','Complete-parent arrival-time models · separate original IDs'),
+    node('p','Each result conditions one complete parent on its declared finite uniform arrival-time interval relative to that original trigger. The interval does not move or redefine the original pre-code frames. These per-event targets are not multiplied into a joint likelihood.','muted'));
+  const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+  for(const title of ['Original ID','Arrival interval · ns','Proposal count','Nonzero arrival rows / all rows','Known log numerator','Known log selection','Known-part log ratio','Paired log-ratio MCSE','Unknown numerator / selection rows','Reused zero-noise draws']){
+    const cell=node('th',title);cell.scope='col';labels.append(cell);
+  }
+  head.append(labels);table.append(head,body);
+  for(const saved of results){
+    const row=node('tr'),summary=saved.summary;
+    for(const value of [saved.original_trigger_id,'['+saved.arrival_prior.bounds_ns.join(', ')+']',saved.proposal_count,
+      saved.nonzero_arrival_row_count+' / '+saved.arrival_row_count,number(summary.numerator.log_known_weighted_sum),
+      number(summary.selection.log_known_weighted_sum),number(summary.conditional_diagnostic.log_conditional_estimate),
+      number(saved.numerical_error.first_order_log_ratio_mcse),summary.numerator.unknown_arrival_row_count+' / '+summary.selection.unknown_arrival_row_count,
+      saved.reused_zero_noise_draws])row.append(node('td',String(value)));
+    body.append(row);
+  }
+  section.append(table);
+  for(const saved of results){
+    const details=node('details');details.append(node('summary','Original ID '+saved.original_trigger_id+' · '+sourceStudyText(saved.status)),
+      sourceStudySection('Declared arrival prior and unchanged conditioning frames',{
+        arrival_prior:saved.arrival_prior,conditioning_frame_definition:saved.conditioning_frame_definition,
+        selected_original_trigger_ids:saved.selected_original_trigger_ids,uncovered_original_trigger_ids:saved.uncovered_original_trigger_ids,
+        source_mm:saved.source_mm,library:saved.library,initial_parent_count:saved.initial_parent_count}),
+      sourceStudySection('Saved onset guidance and exact zero-response reuse',{
+        proposal_count:saved.proposal_count,proposal_status_counts:saved.proposal_status_counts,proposal_kind_counts:saved.proposal_kind_counts,
+        onset_samples_per_parent:saved.onset_samples_per_parent,nonzero_parent_count:saved.nonzero_parent_count,
+        zero_aggregate:saved.zero_aggregate,zero_reuse:saved.zero_reuse,new_onset_draws:saved.new_onset_draws,
+        new_scores:saved.new_scores,new_noise:saved.new_noise,reused_zero_noise_draws:saved.reused_zero_noise_draws}),
+      sourceStudySection('Paired numerical error and unknown contributions',{summary:saved.summary,numerical_error:saved.numerical_error}),
+      node('p',saved.scope,'muted'));section.append(details);
+  }
+  section.append(node('p','The numerical proposal preserves the declared physical prior through its saved prior/proposal ratio. Paired Monte Carlo standard error separates arrival-time sampling and conditional selection noise where estimable; it does not measure finite-library physical accuracy or calibrated coverage. A known-part ratio with unknown contributions remains incomplete. Fixed-onset source mixtures use a different target and do not accept these results.','muted'));
+  return section;
+}
+function sourceStudyParentSourceMixture(mixture){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  const table=(titles,rows)=>{const element=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');for(const text of titles){const cell=node('th',text);cell.scope='col';labels.append(cell);}head.append(labels);element.append(head,body);for(const values of rows){const row=node('tr');for(const value of values)row.append(node('td',String(value)));body.append(row);}return element;};
+  section.append(node('h4','Saved complete-parent source mixture'),node('p','Initial-parent priors precede pre-code evidence. Each component already retains its complete original 1/N parent measure and pre evidence. These are not photon weights or activities; original observed IDs remain separate.','muted'),
+    sourceStudySection('Full original-ID group and saved availability',{status:mixture.status,selected_original_trigger_ids:mixture.selected_original_trigger_ids,
+      covered_original_trigger_ids:mixture.covered_original_trigger_ids,missing_original_trigger_ids:mixture.missing_original_trigger_ids,unknown_original_trigger_ids:mixture.unknown_original_trigger_ids}));
+  section.append(table(['Declared source component','Position · mm','Initial-parent prior','Normalized initial-parent share','Original library'],mixture.components.map((row,index)=>[
+    'Component '+(index+1),row.source_mm?row.source_mm.join(', '):'Unavailable',number(row.initial_parent_weight),number(row.normalized_initial_parent_share),row.library_id||sourceStudyText(row.status)])));
+  section.append(table(['Original ID','Status','Known log numerator','Known log selection','Complete-mixture log ratio','Finite-MC log lower','Finite-MC log upper','Unknown parent-prior mass','Selection-noise log MCSE'],mixture.events.map(row=>[
+    row.original_trigger_id,sourceStudyText(row.status),number(row.numerator.log_known_weighted_sum),number(row.selection.log_known_weighted_sum),
+    number(row.conditional_diagnostic.log_conditional_estimate),number(row.conditional_diagnostic.log_known_unknown_envelope_lower),number(row.conditional_diagnostic.log_known_unknown_envelope_upper),
+    number(row.normalized_initial_parent_unknown_mass),number(row.numerical_error.first_order_log_ratio_mcse)])));
+  for(const event of mixture.events){const details=node('details');details.append(node('summary','Original ID '+event.original_trigger_id+' · component evidence and numerical covariance'),
+    sourceStudySection('Saved components',event.components),sourceStudySection('Missing, unsupported or incompatible inputs',event.unavailable_components_or_identity),
+    sourceStudySection('Numerical covariance and availability',event.numerical_error));section.append(details);}
+  section.append(node('p','A partial known-component ratio is not presented as a complete mixture. Numerical error concerns the directly saved fresh selection-noise estimators; finite-library model and physical uncertainty remain separate.','muted'),node('p',mixture.scope,'muted'));
+  return section;
 }
 function sourceStudyBackgroundMixture(mixture){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
@@ -1814,6 +1925,8 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...((reply.parent_arrival_diagnostics||[]).length?[sourceStudyParentArrivals(reply.parent_arrival_diagnostics)]:[]),
+      ...(reply.parent_source_mixture?[sourceStudyParentSourceMixture(reply.parent_source_mixture)]:[]),
       ...(reply.photon_fraction_profile?[sourceStudyFractionProfile(reply.photon_fraction_profile)]:[]),
       ...(reply.known_history_diagnostic?[sourceStudySection('Known native-history conditional result',reply.known_history_diagnostic)]:[]),
       ...(reply.finite_background_mixture?[sourceStudyBackgroundMixture(reply.finite_background_mixture)]:[]),
@@ -2680,6 +2793,9 @@ $('gegi-study-fraction-save').onclick=profileSourceStudyFractions;
 $('gegi-study-background-name').oninput=sourceStudyControls;
 $('gegi-study-background-refresh').onclick=loadSourceStudyBackgroundCases;
 $('gegi-study-background-save').onclick=saveSourceStudyBackgroundMixture;
+$('gegi-study-parent-source-name').oninput=sourceStudyControls;
+$('gegi-study-parent-source-refresh').onclick=loadSourceStudyParentSources;
+$('gegi-study-parent-source-save').onclick=saveSourceStudyParentMixture;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');

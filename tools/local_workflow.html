@@ -1433,6 +1433,7 @@
               </label>
             </div>
             <button id="gegi-study-register" type="button">Register study</button>
+            <p class="muted">A prepared complete-parent arrival study can use the same Run/Stop/Resume controls for saved onset proposals and then paired evaluation. Its finite arrival interval is separate from the original pre-code frames; completed fixed-onset results are retained. Registration alone does not start a calculation.</p>
           </details>
           <details>
             <summary>Source models and acquisition</summary>
@@ -1489,6 +1490,15 @@
             <div id="gegi-study-background-cases"></div>
             <button id="gegi-study-background-save" type="button" disabled>Save background-history mixture</button>
             <p id="gegi-study-background-status" class="muted" role="status" aria-live="polite">Choose a saved source study, then load its registered acquisition's saved cases. No native response, noise or score is run.</p>
+          </details>
+          <details>
+            <summary>Mix saved complete-parent source components</summary>
+            <p>Select registered source components built from distinct original forward parent libraries. Enter each positive relative <em>initial-parent prior weight before pre-code evidence</em>; these are not photon weights or activities. Every source keeps its original position, fixed onset and full parent denominator. Only compatible saved results for the same original observations are combined, with missing or unknown components retained.</p>
+            <label for="gegi-study-parent-source-name">New parent-source mixture name<input id="gegi-study-parent-source-name" type="text" autocomplete="off" placeholder="my-complete-parent-sources"></label>
+            <button id="gegi-study-parent-source-refresh" type="button" disabled>Load registered complete-parent sources</button>
+            <div id="gegi-study-parent-source-components"></div>
+            <button id="gegi-study-parent-source-save" type="button" disabled>Save complete-parent source mixture</button>
+            <p id="gegi-study-parent-source-status" class="muted" role="status" aria-live="polite">Choose a study and load its source inventory. At least two distinct real forward libraries are required; repeated registrations or copies of one library do not supply another source. Nothing is selected or run automatically.</p>
           </details>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>

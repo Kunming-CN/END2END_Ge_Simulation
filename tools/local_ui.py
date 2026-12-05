@@ -339,6 +339,11 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Choose the source-study preparation inventory route')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().preparation_options())
+            if parts.path == '/api/workflow/gegi-studies/parent-source-options':
+                query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
+                if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
+                    raise ValueError('Choose the registered study for complete-parent source inputs')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().parent_source_options(query['name'][0]))
             if parts.path == '/api/workflow/gegi-studies/background-case-options':
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
                 if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
@@ -684,6 +689,10 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','source_study','component_ids','fractions'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the saved single-photon model, ordered components and explicit fraction grid')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().fraction_profile(**data))
+            if self.path == '/api/workflow/gegi-studies/parent-source-mixture':
+                if type(data) is not dict or set(data)!={'name','source_study','components'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose registered complete-parent sources and positive initial-parent prior weights')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().parent_source_mixture(**data))
             if self.path == '/api/workflow/gegi-studies/background-mixture':
                 if type(data) is not dict or set(data)!={'name','source_study','cases'} or self.server.workflow_controller is None:
                     raise ValueError('Choose registered saved background cases and explicit positive prior weights')
