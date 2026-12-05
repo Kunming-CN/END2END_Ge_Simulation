@@ -12,9 +12,33 @@ single-photon input capability are implemented below. Quantitative source
 inference remains unresolved. The fixed new native-proposal calculation below
 is complete; never repeat it or the old tail ladder. Spatial single-photon
 mixtures now have a Control entry and saved-result reader. Development continues
-on multi-event conditional likelihood under an explicit isolated-photon model,
-using actual bound ADC sample times without claiming physical independence from
-different event IDs, time gaps or Monte Carlo streams.
+on complete source-parent histories and their correlated response. The isolated
+multi-event, fraction-profile, known-history and finite-background models below
+are implemented; their assumptions and unavailable cases remain explicit.
+
+## Finite background-history library — completed calculation, 2026-12-05
+
+The implemented mixture uses sum(pi D I)/sum(pi D S), with declared prior pi
+before observed pre codes and common-measure pre evidence D. The saved functional
+1:1 zero-external-current/known-history case reuses completed calculations only.
+Scaled log pre evidence is−1996.9500796186228 and−10161540.895716209, respectively.
+The latter after-pre log weight−10159543.945636591 remains stored although its
+linear display underflows; it is not removed or declared physically impossible.
+The log known ratio is−16679.318712045664, finite-MC unknown envelope
+[−16679.342298541207,−16679.318712045664], paired first-order logMCSE
+0.5685604583317395 from24 original batch/stratum/component groups,12 paired
+groups and408 distinct streams. Variance is centered per original batch; the
+older pooled-A/B finite-sample variance differs without changing the estimator.
+
+Evidence is `background-history-mixture-dec05/` beside the current M3 evidence.
+Actual Control composition/save/reopen completed as
+corrected-background-history-mixture. Selected26/30/31 remain; only31 is covered,
+26/30 are missing and original unknown mass remains. This finite background
+library does not resolve the full selected population, stochastic background,
+source distance/uncertainty or cascades. No old science stage was rerun.
+Next retain complete independent forward source-parent histories and their
+native response; zero-deposit parents keep positive prior mass and failed groups
+remain unknown. Do not infer that measure from a candidate-only archive.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
@@ -198,8 +222,13 @@ The new fixed-history result was actually registered/reopened through Control
 as corrected-known-history-model. Its bound summary retains selected26/30/31,
 covered31, missing26/30 and unavailable_conditional_ratio. It is one explicit
 conditional case, not a full selected-population background reconstruction.
-Next implement a finite declared background-history mixture with pre-code
-evidence in its weights; do not mix conditional component ratios directly.
+The finite declared background-history mixture is now completed above, including
+pre-code evidence in its weights rather than mixing component ratios directly.
+PR79 is merged (source726b4031185f90d6f056c914665f66a8f217d35c). The shared
+Windows/macOS18-model software-only runtime student-runtime-726b4031185f is
+published:1,968,498bytes, SHA256
+584bdab2a6b53d94e45fae994411a54167859901e05f7ddeba1c96424db9ea32.
+Guide build09c60a825346bb871a1d8d6f26939f705f2094d880aecd2272f1e8f5fe9b4a24.
 
 ## M3 source-constrained native response — 2026-12-05
 

@@ -155,8 +155,15 @@ conditional draws, with a paired new-target evaluator and saved-result reader.
 Its declared fixed64/128-history calculation is complete:416 new conditional
 noise draws, zero sampled fixed-anchor selections and1 original native unknown;
 the ratio remains unavailable. Reuse that evidence without extendingN/seeds.
-Next marginalize a finite declared background-history library, including each
-component's pre-code evidence in its prior weight. A changed target cannot reuse
+Finite declared background-history marginalization is implemented and actually
+saved/reopened through Control. It includes pre-code evidence and paired original
+history covariance; the completed 1:1 functional case retains all26/30/31 and
+covers only31. Next preserve complete correlated source-parent histories in
+an explicit independent forward library and common native/ADC response. Retain
+every initial parent, including positive-mass zero-deposit parents and all
+unknown native groups; candidate-only retained data cannot define that measure.
+Keep finite empirical-library inference distinct from a continuous physical
+source model. A changed target cannot reuse
 old selection/noise normalization, and a reused no-external-history component
 requires the exact same flat-state measure, original observations and source law.
 

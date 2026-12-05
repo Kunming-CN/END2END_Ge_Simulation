@@ -161,6 +161,26 @@ registered with artifact role `known_history_diagnostic` in the usual study
 manifest. The results reader exposes both new lanes, the fixed native history,
 unknowns and unavailable ratios while retaining all selected original IDs.
 
+`gegi_background_history_mixture.py` combines a finite explicitly declared
+library as sum(pi D I)/sum(pi D S), with prior weights specified before the
+observed pre codes. Saved per-contact pre integrals supply D in the same flat
+two-pole state measure; the common LSB^68 scale cancels. The explicit legacy
+zero-external-current adapter requires identical original observations, source
+law and state coordinates. Unknown D is unavailable, never zero prior mass.
+Log weights survive floating-point underflow. Original shared plan/history rows
+are paired before variance, with independent batch/stratum/component variances
+added; this finite-sample MCSE need not equal an older pooled-A/B estimate.
+No native, score, noise or normalization stage runs when composing the library.
+
+`GET /api/workflow/gegi-studies/background-case-options?name=BASE` lists only
+compatible registered cases. `POST /api/workflow/gegi-studies/background-mixture`
+takes `name`, `source_study` and explicit `cases` of `case_id`/`prior_weight`.
+No case or weight is preselected. The separate saved result uses artifact role
+`background_history_mixture`; it retains the complete original-ID group, covered
+and missing cases, unknown bounds, pre evidence and paired numerical error.
+This is a finite background library for one event, not a full stochastic
+background rate, cascade model, source posterior or calibrated interval.
+
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,
 giving241 qualified responses and15 physical zeros, with0 new unknowns.

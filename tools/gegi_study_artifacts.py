@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 import scenario_workflow as W
-from gegi_source_comparison import KIND as SOURCE_COMPARISON, legacy_summary
+from gegi_source_comparison import KIND as SOURCE_COMPARISON, legacy_summary, physical_target_signature
 
 KIND = 'gegi_source_study_v1'
 COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
@@ -24,6 +24,7 @@ FRACTION_PROFILE = 'gegi_two_source_photon_fraction_profile_v1'
 KNOWN_HISTORY_PAIR = 'gegi_paired_known_history_evaluation_v1_result'
 KNOWN_HISTORY_EVALUATION = 'gegi_paired_known_history_evaluation_v1'
 KNOWN_HISTORY_MEASUREMENT = 'gegi_all_pre_codes_known_native_history_adc_target_v1'
+FINITE_BACKGROUND_MIXTURE = 'gegi_finite_background_history_mixture_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -37,7 +38,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'spatial_photon_mixture': SPATIAL_MIXTURE,
                'independent_event_likelihood': INDEPENDENT_EVENTS,
                'photon_fraction_profile': FRACTION_PROFILE,
-               'known_history_diagnostic': KNOWN_HISTORY_PAIR}
+               'known_history_diagnostic': KNOWN_HISTORY_PAIR,
+               'background_history_mixture': FINITE_BACKGROUND_MIXTURE}
 
 
 def source_models():
@@ -143,6 +145,94 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == FINITE_BACKGROUND_MIXTURE:
+        _, declaration = read(value['declaration'])
+        ids = config['original_trigger_ids']
+        W.require(declaration.get('kind') == 'gegi_finite_background_history_mixture_declaration_v1' and
+                  declaration.get('weight_measure') == value.get('weight_measure') ==
+                      'explicit_relative_background_prior_weights_before_pre_codes' and
+                  declaration['selected_original_trigger_ids'] == value['selected_original_trigger_ids'] == ids and
+                  ('acquisition' not in declaration or declaration['acquisition'] == config['acquisition']) and
+                  ('source_points' not in declaration or declaration['source_points'] == config['source_points']),
+                  'The finite background library must retain its complete selected group and explicit priors before pre-code evidence.')
+        if declaration.get('source_study'):
+            _, source = read(declaration['source_study'])
+            W.require(source.get('acquisition') == config['acquisition'] and source.get('source_points') == config['source_points'],
+                      'The background library changed its explicitly bound source study.')
+        specs = declaration['components']
+        W.require(len(specs) == len(value['components']) and all(
+                  all(component.get(key) == spec[key] for key in ('id','prior_weight','input_kind','result'))
+                  for spec,component in zip(specs,value['components'],strict=True)),
+                  'Preserve every explicitly declared background case, prior and input kind.')
+        found = False
+        if declaration.get('acquisition'):
+            found = _archive_identity(config, {'acquisition':declaration['acquisition']['report'],
+                'candidate_archive':declaration['acquisition']['candidate_archive']})
+        common = value['common_measure']
+        original_id = value['original_trigger_id']
+        W.require(original_id is None or original_id in ids, 'The finite background result uses an unselected original ID.')
+        W.require(value['uncovered_original_trigger_ids'] == [tid for tid in ids if tid != original_id],
+                  'Retain all original IDs not covered by this single-case background library.')
+        if common is not None:
+            W.require(common['original_trigger_id'] == original_id and
+                      common['source_position_mm'] in [row['source_mm'] for row in config['source_points']] and
+                      _archive_identity(config, {'candidate_archive':common['archive']}),
+                      'The background library changed its original archive or declared source position.')
+        issues = {row['component_id'] for row in value['unavailable_components_or_identity']}
+        for spec,component in zip(specs,value['components'],strict=True):
+            if 'complete_component_target' not in component:
+                W.require(component['status'] == 'unavailable_component_evidence' and component['id'] in issues,
+                          'Absent background evidence must remain explicitly unavailable.')
+                continue
+            case_path,case = read(spec['result']);target = component['complete_component_target']
+            W.require(case['common_target'] == target and W.digest(target) == case['common_target_sha256'] and
+                      _target_identity(config,target), 'A background component changed its bound original ADC/source target.')
+            if spec['input_kind'] == 'known_history_pair':
+                W.require(case.get('kind') == KNOWN_HISTORY_PAIR and _identity(root,config,case,case_path,read) == 'bound' and
+                          component['background_identity']['same_declared_background_contract'] == case['same_declared_background_contract'],
+                          'Keep the known-history case on its same new numerator/selection/background target.')
+                state = target['conditional_state_measure']
+                flat = state['same_declared_background_contract']['residual_state_measure']
+                W.require(flat == 'Flat Lebesgue measure on the two residual homogeneous pole coefficients in first-two-pre-time coordinates; the known history is a fixed offset and is not included again in those coefficients.',
+                          'The finite background library needs the explicit common flat residual state measure.')
+            else:
+                W.require(spec['input_kind'] == 'legacy_zero_external_current_two_pole' and case.get('kind') == NORMALIZATION,
+                          'Use only the explicitly declared supported legacy zero-external-current adapter.')
+                state = target['conditional_state_measure']
+                W.require(state['amplitude_measure'] == 'Flat Lebesgue measure on both homogeneous pole amplitudes; the same measure in numerator and denominator.',
+                          'The legacy case must preserve its explicit flat two-pole measure.')
+            found = True
+            normalized = physical_target_signature(target)
+            normalized.pop('conditional_state_measure')
+            normalized['measurement_contract'].pop('kind');normalized['measurement_contract'].pop('rule')
+            normalized['finite_response_operator'].pop('kind')
+            normalized['finite_response_operator']['sources'].pop('tools/gegi_known_history_context.py',None)
+            normalized['physical_and_adc_producers'].pop('tools/gegi_known_history_context.py',None)
+            same = common is not None and normalized == common['source_target'] and all(
+                state[key] == common['state_coordinate_contract'][key] for key in
+                ('pre_signal_indices','pre_signal_times_ns','pre_mean_coordinate_indices','pre_mean_coordinate_times_ns',
+                 'pole_taus_ns','noise_sigma_V','lsb_V','onset_support_ns'))
+            W.require(same or component['id'] in issues,
+                      'Different ADC/source/flat-coordinate targets must remain an explicitly unavailable background mixture.')
+            evidence = component['pre_evidence']
+            if evidence['status'] == 'available_saved_pre_evidence':
+                _, score = read(evidence['source_score'])
+                row = score['rows'][evidence['source_ordinal']]
+                contacts = row['response']['per_contact']
+                W.require(any(batch['score'] == evidence['source_score'] and batch['plan'] == evidence['source_plan']
+                          for batch in component['lane_bindings']['numerator']) and
+                          row['history_id'] == evidence['source_history_id'] and
+                          row['response']['conditioning'] == target['conditional_state_measure'] and
+                          [item['contact_id'] for item in contacts] == list(range(1,35)) and
+                          [item['pre_signal_integral'] for item in contacts] == evidence['contact_integrals'] and
+                          [item['pre_signal_integral']['log_probability'] for item in contacts] == evidence['contact_log_integrals'],
+                          'Preserve the directly saved all34-contact pre-code evidence without recomputing it.')
+            else:
+                W.require(evidence['status'] == 'unknown_pre_evidence' and
+                          component['conditional_library_weight_after_pre'] is None and
+                          component['conditional_library_log_weight_after_pre'] is None,
+                          'Unknown pre evidence cannot receive a fabricated zero or finite posterior library weight.')
+        return 'bound' if found else 'unbound'
     if kind == KNOWN_HISTORY_PAIR:
         _, plan = read(value['plan'])
         target = value['common_target']; contract = value['same_declared_background_contract']
@@ -492,7 +582,36 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == KNOWN_HISTORY_PAIR:
+    if kind == FINITE_BACKGROUND_MIXTURE:
+        result.update(_pick(value, ('weight_measure','selected_original_trigger_ids','uncovered_original_trigger_ids',
+            'common_measure','formula','numerator','selection','conditional_diagnostic','numerical_error',
+            'unavailable_components_or_identity','declaration','new_physical_histories','new_native','new_noise',
+            'new_scores','new_normalizations')))
+        result['analysis_scope'] = 'single_case_finite_declared_background_library'
+        result['components'] = []
+        for row in value['components']:
+            component = _pick(row, ('id','prior_weight','input_kind','result','status','reason',
+                'log_effective_weight','conditional_library_log_weight_after_pre',
+                'conditional_library_weight_after_pre','weight_interpretation'))
+            if row.get('pre_evidence') is not None:
+                component['pre_evidence'] = _pick(row['pre_evidence'], ('status','log_scaled_evidence','reason',
+                    'source_score','source_plan','source_history_id','source_ordinal','completed_consistent_vectors',
+                    'scale','quadrature_scope'))
+            if row.get('background_identity') is not None:
+                background=row['background_identity']
+                component['background_identity'] = _pick(background, ('kind','known_history_status','external_current','compatibility_adapter'))
+                contract=background.get('same_declared_background_contract')
+                if contract is not None:
+                    identity=contract['known_history']
+                    component['background_identity'].update(_pick(identity, ('declaration','clock','role','trigger_time_ns','mean_V_sha256','status','unavailable_components')),
+                        components=[_pick(item, ('id','native_store','native_request','native_ready','event_id','group_id',
+                            'input_sha256','onset_absolute_ns','status')) for item in identity['components']],
+                        residual_state_measure=contract['residual_state_measure'])
+            if row.get('numerator_summary') is not None:
+                component['numerator_summary'] = _mass_summary(row['numerator_summary'])
+                component['selection_summary'] = _mass_summary(row['selection_summary'])
+            result['components'].append(component)
+    elif kind == KNOWN_HISTORY_PAIR:
         plan,numerator,selection = known_history_inputs
         diagnostic = value['conditional_diagnostic']
         reasons=[]
@@ -645,7 +764,7 @@ def _artifact(root, binding, config):
         identities[key] = _identity(root, config, value, path, _reader(root))
     identity = identities[key]
     declaration = (_document(_bound(root, value['declaration']))
-                   if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS,FRACTION_PROFILE) else None)
+                   if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS,FRACTION_PROFILE,FINITE_BACKGROUND_MIXTURE) else None)
     partition = (_document(_bound(root, value['observation_partition']))
                  if value.get('kind') == INDEPENDENT_EVENTS else None)
     mixture = (_document(_bound(root, value['per_event_mixture']))
@@ -696,6 +815,8 @@ def results(root, config):
         if row['kind'] == FRACTION_PROFILE and row['binding_status'] == 'bound'), None)
     known_history = next((row['summary'] for row in artifacts
         if row['kind'] == KNOWN_HISTORY_PAIR and row['binding_status'] == 'bound'), None)
+    background_mixture = next((row['summary'] for row in artifacts
+        if row['kind'] == FINITE_BACKGROUND_MIXTURE and row['binding_status'] == 'bound'), None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
@@ -712,17 +833,23 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid != known_history['original_trigger_id'] or
                  known_history['conditional_diagnostic']['log_conditional_estimate'] is None or
                  known_history['conditional_diagnostic']['unknown_contributions_present']]
-    current = known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    if background_mixture is not None:
+        diagnostic=background_mixture['conditional_diagnostic']
+        unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
+                 diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
+    current = background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
         binding_status='bound' if current else 'no_bound_source_comparison',
-        scientific_status=(known_history['status'] if known_history else fraction_profile['status'] if fraction_profile else
+        scientific_status=(background_mixture['status'] if background_mixture else known_history['status'] if known_history else fraction_profile['status'] if fraction_profile else
             independent_events['full_joint']['status'] if independent_events else current.get('status')),
         scope=current.get('scope'),
         hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm',
             {str(row['id']): row['source_mm'] for row in comparison.get('source_points', [])})),
-        modeled_original_trigger_ids=([known_history['original_trigger_id']] if known_history and
+        modeled_original_trigger_ids=([background_mixture['original_trigger_id']] if background_mixture and
+            background_mixture['conditional_diagnostic'] is not None and background_mixture['conditional_diagnostic']['log_conditional_estimate'] is not None
+            else [] if background_mixture else [known_history['original_trigger_id']] if known_history and
             known_history['conditional_diagnostic']['log_conditional_estimate'] is not None else [] if known_history else
             fraction_profile['modeled_subset_profile']['original_trigger_ids'] if fraction_profile else
             independent_events['modeled_subset']['original_trigger_ids'] if independent_events else
@@ -730,7 +857,8 @@ def results(root, config):
             if row['log_mixture_known_part'] is not None] if spatial_mixture else
             copy.deepcopy(comparison.get('modeled_original_trigger_ids', comparison.get('common_modeled_original_trigger_ids', [])))),
         unresolved_original_trigger_ids=copy.deepcopy(unknown),
-        numeric_error=(_pick(known_history['conditional_diagnostic'], ('first_order_log_ratio_mcse','first_order_relative_mcse',
+        numeric_error=(background_mixture['numerical_error'] if background_mixture else
+            _pick(known_history['conditional_diagnostic'], ('first_order_log_ratio_mcse','first_order_relative_mcse',
             'unknown_contributions_present','error_method')) if known_history else
             fraction_profile['full_profile']['numerical_error'] if fraction_profile else
             independent_events['full_joint']['numerical_error'] if independent_events else
@@ -743,9 +871,15 @@ def results(root, config):
             full_selected_population_status=('unavailable_missing_original_cases' if
                 any(tid!=known_history['original_trigger_id'] for tid in config['original_trigger_ids']) else
                 'single_case_diagnostic_not_population_inference'))
+    if background_mixture is not None:
+        summary.update(covered_original_trigger_ids=[] if background_mixture['original_trigger_id'] is None else [background_mixture['original_trigger_id']],
+            missing_original_trigger_ids=copy.deepcopy(background_mixture['uncovered_original_trigger_ids']),
+            analysis_scope=background_mixture['analysis_scope'],
+            full_selected_population_status='single_case_library_not_population_background_inference')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,
                 known_history_diagnostic=known_history,
+                finite_background_mixture=background_mixture,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())
