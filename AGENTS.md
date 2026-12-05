@@ -44,10 +44,11 @@ reopen the direction review or repeat performance work.
 The December5 focused cause determination using candidate31's saved full34×81
 ADC, native means and both photon orders is complete; reuse its evidence in
 PROGRESS.md. The generic nonlinear empirical-energy proposal is implemented.
-Native waveform nonlinearity remains the next named limitation; reuse the
-existing fitter for a source-constrained local response correction. If that
-cannot produce a useful core delivery, retain the unresolved state and advance
-a concrete model-capability gap. Do not rerun the completed source-tail ladder,
+Source-constrained native response correction is implemented. Its new8-case,
+394-node calculation reduced residuals but retained all3-step stopping states;
+reuse those saved nodes/shapes, and keep quantitative source inference unresolved.
+Continue the concrete exact-line mixed-photon input capability while retaining
+cascade/overlap limitations. Do not rerun the completed source-tail ladder,
 flight512, old native/noise/score/normalization calculations or saved controls;
 do not add per-outlier components, repeat N/seed ladders, use truth to select
 sources/orders/events, or remove31/30.

@@ -1400,7 +1400,8 @@ function sourceStudyPreparationRequest(){
     calibration_id:calibration.id,model_profile_id:profile.id,original_trigger_ids:ids,source_points,
     samples_per_stratum:exactInteger($('gegi-study-samples-per-stratum').value.trim(),'Samples per stratum'),seed_base,
     noise_draws:exactInteger($('gegi-study-noise-draws').value.trim(),'Noise draws'),
-    energy_refinement_steps:exactInteger($('gegi-study-energy-steps').value.trim(),'Energy refinement steps')};
+    energy_refinement_steps:exactInteger($('gegi-study-energy-steps').value.trim(),'Energy refinement steps'),
+    native_refinement_steps:exactInteger($('gegi-study-native-steps').value.trim(),'Native waveform refinement steps')};
 }
 async function prepareSourceStudy(){
   if(sourceStudyBusy)return;

@@ -24,7 +24,8 @@ def _logsum(values):
     return maximum+math.log(math.fsum(math.exp(value-maximum) for value in values))
 
 
-def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction, nonlinear_energy=None):
+def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fraction, nonlinear_energy=None,
+                numerical_shape=None):
     """Retain each original order and add a full-support floor plus atom shapes."""
     from gegi_empirical_atom_anchors import (atom_anchors, empirical_atom_first_energy_and_gradient,
                                            empirical_atom_first_energy_hessian)
@@ -40,7 +41,8 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
         raise ValueError('Declare a finite line/source and a base mass fraction strictly between zero and one.')
     if 'atom_aware_continuous' in base_model:
         raise ValueError('Build atom-aware shapes from the original base model, not another nested mixture.')
-    shape = base_model['numerical_shape'] if 'numerical_shape' in base_model else base_model['fit']
+    shape = numerical_shape if numerical_shape is not None else (
+        base_model['numerical_shape'] if 'numerical_shape' in base_model else base_model['fit'])
     scale = float(base_model['scale_multiplier'])
     result = deepcopy(base_model)
     anchor_details = []
@@ -129,6 +131,13 @@ def build_model(base_model, kernel, incident_keV, source_mm, *, base_mass_fracti
                   'normalized Student-t mixture. All atoms and the original full-support floor remain; '
                   'stopped refinements are recorded. Native waveform nonlinearity, exact ADC likelihood, '
                   'physical support, source accuracy and calibrated uncertainty are not resolved by this step.')
+    if numerical_shape is not None:
+        result['atom_aware_continuous']['native_numerical_shape'] = deepcopy(numerical_shape)
+        result['atom_aware_continuous']['shape_scope'] = (
+            'Source-constrained native local quadratics shape the numerical atom components only. '
+            'Original component anchors retain every original atom and its reference mass; '
+            'the original full-support floor and separately normalized atom guidance remain unchanged. '
+            'This does not replace the physical density or exact-bin ADC likelihood.')
     return result
 
 

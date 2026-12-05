@@ -7,8 +7,40 @@ explicitly said not to stop. Heartbeat a865f2b7-4c7e-4fc6-b446-d0c2e48867d1 is
 ACTIVE, targeting chat01a2475a-db07-7cb0-8837-7b3d4c0fe345. It performs actual
 next-step work, reuses existing ownership/checkpoints and continues after useful
 deliveries; a GitHub sync alone does not pause it. Older paused reminders remain
-unchanged. The next concrete task is source-constrained native waveform
-relinearization with the existing fitter and the retained PR72 evidence below.
+unchanged. Source-constrained native relinearization is implemented and its new
+local calculation is complete below. Quantitative source inference remains
+unresolved; continue the explicit mixed-photon physical-input capability while
+retaining this limitation, without another tail/seed ladder.
+
+## M3 source-constrained native response — 2026-12-05
+
+Implemented exact empirical-atom constrained native refinement on the original
+full34-channel ADC window, both photon orders and first-site onset with L/c.
+The existing response worker/field cache, two-pole residual projection and
+full9 metric supply a normalized continuous proposal. All original atom IDs,
+reference masses, both orders, original full-support floors and original q_atom
+guidance remain. Native points/failures and accepted-point checkpoints persist;
+new Control preparations use the same source-study job with three added stages.
+Native waveform refinement steps defaults to3; stopped states remain explicit.
+
+New declared evidence is `source-comparison/native-proposal-dec05/` under the
+existing `.local/gegi-reconstruction-v1/m3-candidates-dec03/` root. Candidate31,
+two original declared sources, both Co lines and both orders yielded8 cases.
+The two runs took65.4767s and63.7423s, adding196 and198 native nodes with no
+unknown responses or new field solve. Exact old-node matches were0; cached
+fields were reused and within-run repeated nodes were cached. All8 cases
+reduced their native Gaussian residual but stopped at the declared3-step limit.
+1173.228keV/order01 chi2 changed197201.7898→28247.3294 at source0 and
+59398.4520→6285.3127 at source6. These are local residuals, not source evidence
+or calibrated likelihoods. Both saved shapes retain all original atoms and
+two orders. No old native/noise/score/normalization or512-history comparison
+was rerun; selected26/30/31 and original30 unknown are unchanged.
+
+The pure callback calculation exercised the exact constraint/chain derivative:
+2 accepted updates, chi2 2428.7796→1.8877e-14 and finite-difference derivative
+relative error2.1513e-10. This is implementation evidence only. Native optimizer
+convergence, stable multi-event quantitative inference, source distance and
+coverage remain unresolved; do not increase a tail/seed ladder to claim success.
 
 ## M3 nonlinear energy proposal — 2026-12-05
 
