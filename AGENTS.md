@@ -64,11 +64,15 @@ The explicitly declared isolated-independent-photon multi-event conditional
 model and original ADC partition are now implemented. Reuse the saved actual
 result: full26/30/31 remains unavailable because30 lacks a factor; the modeled
 26/31 subset is conditional-model evidence only. Distinct MC seeds or disjoint
-ADC windows cannot replace evidence about physical event dependence. Next
-implement source photon-fraction profiles using the same saved estimators and
-the known ongoing-history current model, with that current in both pre-code
-conditioning and full prediction/draw. Old selection/noise results cannot
-normalize a changed background target. Do not rerun this completed
+ADC windows cannot replace evidence about physical event dependence. The finite
+source photon-fraction profile and known ongoing-history current model are now
+implemented. Reuse their saved results, including the new background case's
+416 noise draws, zero sampled fixed-anchor selections and retained native
+unknown; its ratio remains unavailable. Next implement a finite declared
+background-history mixture with pre-code evidence in the component weights.
+Old selection/noise results cannot normalize a changed background target;
+any reused no-external-history component needs exact common-measure evidence.
+Do not rerun this completed
 native-proposal integral, the completed source-tail ladder,
 flight512, old native/noise/score/normalization calculations or saved controls;
 do not add per-outlier components, repeat N/seed ladders, use truth to select

@@ -143,12 +143,63 @@ and observation partition. No numerical/native/scoring stage was rerun.
 Control registration/reopening completed through the actual backend operation,
 saved as corrected-independent-photon-model with a bound result and the same
 full-group unavailable status. control-receipt.json retains the outcome.
+PR78 is merged (sourceef07ffe2a9ae946ea20fb4d6735dfb79ec312642). Shared18-model
+Windows/macOS software-only student-runtime-ef07ffe2a9ae is published:
+1,941,028bytes, SHA256
+0d2122f7d345429dfd02614fe136fe094119811ebc3b569eaf9ac90956afea2a.
+Guide build2793ed6dd3b0137fe7177a251aafab1a9b1b13cdf477606272081bcf17f34045.
 The next concrete physics capability is an explicitly bound known native-history
 current on the same absolute clock. Its full prediction, pre-code conditioning
 denominator and conditional draws must all include that known contribution;
 remaining homogeneous pole states represent residual unknown initial state.
 New background targets must not reuse old selection/noise results. Existing
-scientific outputs remain unchanged; no new background calculation has started.
+scientific outputs remain unchanged; the completed new target is recorded below.
+
+## Photon fraction and known-history response — active, 2026-12-05
+
+The two-source fraction core is implemented, with exact0/1 endpoints and a
+declared finite grid, fixed original-ID subset, shared-estimator covariance and
+correlated grid contrasts. Actual saved arithmetic at f=[0,.25,.5,.75,1] for
+the original component order0/6 remains full-group unavailable because30 is
+missing. Modeled26/31 log known values are−9434.545582617688,
+−9435.23605980123,−9435.799884605538,−9436.557470157652 and−20476.2518603035.
+The middle point equals the original equal-weight result. The finite-grid known
+maximum is atf0 with unknown terms retained; this is not a continuous maximum,
+preferred true source, posterior, confidence interval or full-group inference.
+Evidence is `photon-fraction-profile-dec05/` beside the other current M3 evidence.
+Control integration and actual registration/reopening are complete as
+corrected-photon-fraction-profile; control-receipt.json retains bound full IDs,
+full_profile_unavailable and original30 unknown.
+
+The separate known-history conditional-response kernel is implemented without
+changing old producer bytes. A new declaration under `known-history-model-dec05/`
+fixes native ordinal0 of the first declared source at trigger−120ns, without
+gain, truth selection or waveform cutoff. Actual loading reused the sealed
+native response; all34×81 known means were available, ranging
+−0.002493727864514273 to0.10583963836425579V. A paired consumer is implemented
+for new numerator/selection evaluation under the same background
+contract. The declaration retains64 original guided and128 original KN histories,
+with4 new noise draws per selection history and fixed seed_base202612050000.
+No native or physical-history generation is needed. This is a fixed known input
+model, not inferred actual background, background-only event rate or full
+stochastic background/cascade support. The new numerator/noise calculation is
+complete. Numerator64 retained58 evaluated responses and6 physical zeros.
+Selection128 retained104 evaluated histories,23 physical zeros and1 original
+native unknown. The416 new conditional noise draws produced no selected
+fixed-anchor trial, so the known selection estimate is zero and the ratio/MCSE
+remain unavailable; this is not a physical zero selection probability. The
+numerator log known estimate is−480595541.0746667. No seeds/counts were extended,
+no native stage ran and no old score/noise/normalization result was reused.
+COMPLETE.json binds all completed outputs. The terminal local runner print
+requested a nonexistent top-level status only after result.json was saved;
+run.log retains that failure. Only the print was corrected, without rerunning
+any scientific stage.
+The new fixed-history result was actually registered/reopened through Control
+as corrected-known-history-model. Its bound summary retains selected26/30/31,
+covered31, missing26/30 and unavailable_conditional_ratio. It is one explicit
+conditional case, not a full selected-population background reconstruction.
+Next implement a finite declared background-history mixture with pre-code
+evidence in its weights; do not mix conditional component ratios directly.
 
 ## M3 source-constrained native response — 2026-12-05
 

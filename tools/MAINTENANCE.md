@@ -116,6 +116,51 @@ The results reader exposes `full_joint`, `modeled_subset`, individual factors
 and the original clock/flag evidence; it never presents the subset as a full
 selected-group result.
 
+`gegi_source_fraction_profile.py` evaluates an explicitly supplied finite grid
+for two fixed source components. Weights are `(f,1-f)`, including exact0/1;
+neither epsilon weights nor a new event subset are substituted. The profile
+mixes physical numerators and selection masses before conditioning. Original
+estimator fingerprints and signed sensitivities supply the complete grid
+covariance and pairwise contrast errors. Finite-grid known-estimate maxima,
+endpoints and exact grid flatness are separate from continuous optimization,
+source truth, posterior probabilities and coverage. Control's
+`POST /api/workflow/gegi-studies/fraction-profile` accepts a new `name`, bound
+independent-model `source_study`, ordered `component_ids` and explicit increasing
+`fractions` including0/1. It saves/reopens a separate analysis with full-group
+unavailability and the fixed modeled subset shown separately.
+
+`gegi_known_history_context.py` supplies a distinct fixed native-history
+conditional model, keeping the original no-external-history producers unchanged.
+Its declaration kind is `gegi_declared_known_native_history_v1`, role is
+`fixed_external_history_excludes_trial`, and clock is `acquisition_absolute_ns`.
+Every component binds its original `native_store`, `native_request`,
+`native_ready`, `event_id`, `group_id`, `input_sha256` and `onset_absolute_ns`,
+with a distinct `id`. There is no amplitude gain or tail cutoff. Original native
+energy, all34 signed channels and internal deposition/flight times are retained.
+Any unavailable component makes the whole known history unavailable.
+
+The composed analog mean is `s_trial(t)+b_known(t)+B(t)a_residual`. The fixed
+known history enters the full likelihood, pre-code normalization, posterior
+sampler and prediction once. Homogeneous pole coefficients describe residual
+unknown state. Trial inputs exclude the known contribution and remain exactly
+zero before their declared onset support. This is a conditional known-input
+model, not a background-only event-rate model or complete cascade likelihood.
+
+`gegi_known_history_evaluation.py` prepares and evaluates both numerator and
+fixed-anchor selection under that same bound target, reusing saved trial native
+means and original physical histories. The prepare declaration has bindings
+`numerator_full` and `selection_full` to original `prepared.json`, `archive`,
+`known_history`, plus `noise` containing explicit `draws_per_history`,
+`seed_base` and `batch_size`. Run `prepare --output NEW_ROOT --declaration FILE`,
+then `pair --output NEW_ROOT`; `numerator`, `selection` and `combine` also work
+separately and retain row checkpoints. Old scores/noise/normalizations are not
+inputs. Physical-zero weights remain zero; failed native responses remain
+unknown. Different target/provenance never overwrites an original result.
+The saved result kind is `gegi_paired_known_history_evaluation_v1_result`,
+registered with artifact role `known_history_diagnostic` in the usual study
+manifest. The results reader exposes both new lanes, the fixed native history,
+unknowns and unavailable ratios while retaining all selected original IDs.
+
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,
 giving241 qualified responses and15 physical zeros, with0 new unknowns.
