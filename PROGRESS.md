@@ -1,51 +1,79 @@
 # GeSignal current handoff
 
-## Active owner request — PLANAR3, 2026-12-04
+## PLANAR3 completed calculations and final delivery — 2026-12-04
 
-The owner explicitly authorized a new three-strip planar detector, SSD figures
-and animations, and separate Am-241 / Cs-137 campaigns of 1,000,000 initial
-parent decays each in the existing LBNL cryostat (one source per run). This is
-specific campaign authorization; do not restart GeGI or other production.
-GPT-6.1 Sol Ultra implements the model, study outputs and batch integration.
-Results and the five supplied photos remain private pending the owner's exhibit
-selection; do not publish this research through Pages automatically.
+The owner requested a new three-strip detector, native SSD figures/animations,
+and separate Am-241 / Cs-137 campaigns of 1,000,000 initial parent decays each
+in the existing nominal LBNL cryostat, one source per run. Both campaigns are
+complete; no physics worker remains. Final website/software publication is in
+progress under the owner's explicit instruction to synchronize main directly.
+Keep the existing detector library and four-page structure. Student releases
+contain software/models only; raw data, field caches and supplied photos stay local.
+No extra review/test/browser/live-site gates, new environments, resets or new
+physics campaigns are authorized or needed for this publication.
 
-Top dimensions are14.3×16.4mm, crystal height8.1mm, three1×9mm strips with1.5mm
-gaps,1mm guard and1mm external margin. Owner confirms a full perimeter wing;
-wing height2.5mm and groove height2mm mean respective surfaces at z=2.5/2mm,
-not a2mm-deep cut. The implementation treats the0.5mm groove and2mm wing as
-successive widths outside the top mesa. Bottom Li receives+1300V; top electrodes
-are0V, p-type at nominal77K. Estimate uniform bulk acceptors from measured1100V
-full depletion using the planar8.1mm approximation; do not claim that this
-establishes the machined detector's exact impurity profile or depletion behavior.
-Li fabrication is280°C/30min, passed to the native SSD Li diffusion model.
+| Source | Initial parents | Zero deposit | Nonzero groups | Accepted | Native failed | Readout rejected |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Am-241 | 1000000 | 990423 | 9577 | 934 | 2128 | 6515 |
+| Cs-137 | 1000000 | 992992 | 7008 | 1176 | 1333 | 4499 |
 
-Current local authority: `.local/planar-three-strip-v1/study.json`; private
-references: `inputs/images.json` beneath that root. PLANAR3 is registered with
-model SHA34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0.
-Uniform net acceptors are2.9649062263300537e10cm^-3. Existing GeGI results are
-untouched. Student runtime manifest includes the model, not research outputs.
+Both parents sealed100 batches and ended `completed_with_native_failures`.
+Am finished2026-12-04T22:58:59Z; Cs finished22:54:49Z. Native failures remain
+unknown responses, not successful readout or fabricated zero charge. All original
+IDs, denominator counts, seeds, raw transport and native/readout outputs remain.
+Results are simulation predictions with nominal electronics, not experimental
+validation or a claim that all modeled deposits have resolved charge collection.
 
-An actual first SSD study exposed unsuitable bulk use of the native inactive-
-layer linear mobility: at1787.33V/cm it produced carrier speeds~1.6e6m/s.
-`drift-model-diagnosis.json`, `ssd/`, the initial model snapshot in `inputs/`,
-and `.local/runs/planar3-am241-1m/` retain that evidence. The old parent stopped
-after its first10,000 transport/ledger events, before any native campaign group.
-The existing stage contract binds transport to the complete original model;
-no new reuse/import protocol or fabricated execution receipt was added. This
-diagnostic prefix is excluded from the corrected million-event denominator.
+Local result entry: `.local/planar-three-strip-v1/index.html`.
+Native fields/figures/animations: `ssd-adl/index.html` under that study root.
+Center-only versus four-channel comparison: `readout-comparison/comparison.json`.
+Final counts/spectra: `publication-media/campaigns/summary.json`.
+Full originals: `.local/runs/planar3-am241-adl-1m/` and
+`.local/runs/planar3-cs137-adl-1m/`; seeds2026120401 and2026120402.
+The local `study.json` is the compact study authority; private references remain
+under `inputs/`. Do not rerun these campaigns when resuming another chat.
 
-The corrected model uses exact native SSD0.11.8 default ADL2016/Bruyneel2016
-bulk drift, Omar1987 reference77K, nominal phi110=-45deg. Li impurity is unchanged;
-Li-region mobility/trapping/CCE and a-Ge surface effects remain unvalidated.
-Corrected five-electrode fields, eight isolated59.54keV deposits, signed signals
-and endpoints completed in `.local/planar-three-strip-v1/ssd-adl/`; its renderer
-is running. Fields reuse the corrected Am parent preparation. Corrected Am
-campaign `.local/runs/planar3-am241-adl-1m/` is running from its saved preparation;
-Cs `.local/runs/planar3-cs137-adl-1m/` has not started. Check actual run.json,
-process ownership and logs before continuing. Task helper `run_campaign.py`
-under the local study root uses the existing exact-count100×10,000 batch driver.
-Do not restart completed stages or original GeGI calculations.
+PLANAR3 top mesa14.3×16.4mm, total height8.1mm; full peripheral groove floor
+z=2mm and wing topz=2.5mm. Independent groove0.5mm and wing2mm widths lie
+outside the mesa. Three1×9mm strips,1.5mm interstrip gaps,1mm guard and1mm outer
+margin. Bottom Li+1300V; all top electrodes0V; nominal77K p-type bulk.
+Uniform net acceptors2.9649062263300537e10cm^-3 are estimated from the owner's
+1100V full depletion using the planar8.1mm approximation. Li anneal280C/30min
+feeds native diffusion; it is not a measured dead-layer thickness. Model SHA:
+34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0.
+Native ADL2016 drift, Omar1987 reference77K and nominal crystal axes are used;
+Li-region mobility/trapping and a-Ge surface effects remain unvalidated.
+
+The initial unsuitable linear bulk mobility study is retained in `ssd/`,
+`drift-model-diagnosis.json`, `inputs/PLANAR3-initial-linear-mobility.yaml`, and
+`.local/runs/planar3-am241-1m/` (10,000 transport/ledger primaries, no native groups).
+It is excluded from both corrected million-parent denominators.
+Seven corrected isolated probes have interpretable endpoints; the wing probe
+has an unwritten33rd native hole row after floating-boundary failure. Preserve
+its original values; show only32 written points and signals through58ns as an
+incomplete prefix. `publication-media/wing-prefix.*` records this. Neighbor
+return-to-zero transients are not evidence of finite final charge sharing.
+
+The owner requested concurrency and reduced foreground credit usage. Two
+independent local executors reused a persistent Julia process per parent and
+one runtime snapshot per transport stage, retaining producer hashes and parcel
+seeds. Warm native startup overhead fell from~27–30s to~3s/block. Helpers and
+actual invocation provenance stay local; no extra student execution framework.
+Am batch13 had one actual Windows progress-file EACCES interruption after5
+groups. Its failed response/request/logs remain in the study's
+`failures/am241-b0000000013-progress-io/`. Reuse of its sealed radiation/ledger
+plus a direct ReplaceFileW progress-publication fix completed the same response;
+prior completed batches were untouched. The fix is now integrated into the
+shared runtime source for the forthcoming student package.
+
+Publication source: `tools/planar_three_strip_publication.py`. Final summary
+and18-model scenario display records have been generated; the existing
+`tools/build_site.py --planar-three-strip .local/planar-three-strip-v1` performs
+site assembly. The original source PR69/439b2e4 is already on main. The final
+publication commit/release will record completed outputs and runtime repair.
+The owner's plain30-minute reminder is thread heartbeat `automation-2`; it
+only sends a reminder and does not inspect jobs or run code. Foreground polling
+was stopped while simulations ran; no automatic job-monitor workflow exists.
 
 ## Current objective and ownership
 

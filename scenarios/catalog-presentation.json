@@ -4,9 +4,9 @@
   "scope": "presentation_only",
   "qualification": "Reviewed fixed-cryostat engineering capability; runtime checks remain independent. No experimental or convergence claim.",
   "authority_sha256": {
-    "models/catalog.json": "ac5edd4c976a37cfcc80a8e507ac9347246a942ac843ed2ecc683079f220653b",
+    "models/catalog.json": "949f63a9e858eccf443ad0188da866cd23bebcf81681e45b54ab27be4c5b9c2c",
     "transport/cryostat_nominal.json": "9cad951c14213ac64d1e0c83c6ee44e7f4b9990d80979fd5bae35797daaf0edb",
-    "scenarios/detector-capabilities.json": "4965842fdea773efcfa85c9a5fad0be8a1200a241046162899896169a5572317"
+    "scenarios/detector-capabilities.json": "cd6da3dbd421d75298a2952d87bb7dd71f38b9982ecabf162aec6b63eb7402b1"
   },
   "catalog_adapter": {
     "counts": [
@@ -142,6 +142,13 @@
       "model_sha256": "614c72f31a5a84b82c69b0b11f6f0657e87d94f746312c151f9a08cd00ba3dc3",
       "available": true,
       "block_code": null,
+      "reason": null
+    },
+    {
+      "available": true,
+      "block_code": null,
+      "model_id": "PLANAR3",
+      "model_sha256": "34361bea8e81cd217405259a0e25022abd0fa2b9d658b3ba2d2ced4130243cf0",
       "reason": null
     }
   ]
