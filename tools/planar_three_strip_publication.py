@@ -70,6 +70,7 @@ def prepare_presentation_records(source):
         if item['id'] not in presented:
             presentation['models'].append({'model_id': item['id'], 'model_sha256': item['model_sha256'],
                 **{key: capabilities[item['id']][key] for key in ('available', 'block_code', 'reason')}})
+    next(row for row in presentation['models'] if row['model_id'] == MODEL)['geometry_class'] = 'Planar detector'
     presentation['authority_sha256']['models/catalog.json'] = sha(ROOT/'models/catalog.json')
     presentation['authority_sha256']['scenarios/detector-capabilities.json'] = sha(output/'detector-capabilities.json')
     (output/'catalog-presentation.json').write_text(json.dumps(presentation,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -235,6 +236,38 @@ def spectrum_figure(campaigns, target):
     fig.savefig(target/'source-spectra.png', dpi=155, facecolor='white'); plt.close(fig)
 
 
+def prepare_weighting_figures(source):
+    """Correct publication plane titles using only the saved native grid arrays."""
+    from planar_three_strip_report import heatmap
+    import matplotlib.pyplot as plt
+    source = Path(source).resolve(); study = source/'ssd-adl'; target = source/'publication-media'
+    target.mkdir(exist_ok=True)
+    maps = read(study/'field-maps.json')
+    records = {}
+    for section in maps['slices']:
+        if section['slice_id'] not in (3, 4):
+            continue
+        fig, axes = plt.subplots(1, 5, figsize=(20, 6), constrained_layout=True)
+        coordinates = []
+        for cid, ax in enumerate(axes, 1):
+            field = section['fields'][f'weighting_{cid}']
+            position = field['actual_position_mm']; axis = field['fixed_axis']
+            image = heatmap(ax, field, f'Contact {cid} · {axis} = {position:g} mm', clim=(0, 1))
+            fig.colorbar(image, ax=ax, shrink=.65)
+            coordinates.append({'contact_id': cid, 'fixed_axis': axis, 'actual_position_mm': position})
+        field = section['fields']['weighting_1']
+        fig.suptitle('Native weighting potentials · dimensionless\n'
+                     f'{field["horizontal_axis"]}–{field["vertical_axis"]} planes; requested '
+                     f'{field["fixed_axis"]} = {field["requested_position_mm"]:g} mm. Each panel uses its own saved native plane.')
+        name = f'weighting-slice-{section["slice_id"]}.png'
+        fig.savefig(target/name, dpi=135, facecolor='white'); plt.close(fig)
+        records[name] = {'sha256': sha(target/name), 'native_planes': coordinates}
+    write(target/'weighting-figures.json', {'source_field_maps_sha256': sha(study/'field-maps.json'),
+          'method': 'Saved native weighting arrays and masks; corrected per-contact titles only; no field solve',
+          'producer_sha256': sha(__file__), 'figures': records})
+    print(target/'weighting-figures.json')
+
+
 def prepare_wing_prefix(source):
     """Display the diagnosed written prefix; preserve the defective raw outputs."""
     import os
@@ -358,9 +391,11 @@ def assemble(source, site):
     for name in ('geometry-top.png', 'geometry-sections.png'):
         shutil.copyfile(source/name, assets/name)
     figures = read(study/'figures/render.json')['figures']
+    prepare_weighting_figures(source)
     for name in figures:
         if name.endswith('.png') and name != 'case-wing-signals.png':
-            shutil.copyfile(study/'figures'/name, assets/name)
+            origin = source/'publication-media'/name if name in ('weighting-slice-3.png', 'weighting-slice-4.png') else study/'figures'/name
+            shutil.copyfile(origin, assets/name)
     shutil.copyfile(source/'publication-media/wing-prefix.png', assets/'wing-prefix.png')
     for ident in MOVIES:
         name = f'case-{ident}-drift.mp4'
@@ -369,10 +404,16 @@ def assemble(source, site):
     comparison = read(source/'readout-comparison/comparison.json')
     shutil.copyfile(source/'readout-comparison/comparison.png', assets/'readout-comparison.png')
     interpretation = {c['id']: c['interpretation_status'] for c in comparison['cases']}
+    field_maps = read(study/'field-maps.json')
+    plane_keys = ('horizontal_axis', 'vertical_axis', 'fixed_axis', 'requested_position_mm', 'actual_position_mm')
+    field_slices = {str(section['slice_id']): {name: {key: field[key] for key in plane_keys}
+        for name, field in section['fields'].items()} for section in field_maps['slices']}
     public = {'schema_version': 1, 'model_id': MODEL, 'model_sha256': item['model_sha256'],
         'scope': 'Eight isolated SSD point-deposit examples and two independent million-parent source campaigns',
         'source_study_sha256': sha(study/'study.json'), 'producer_sha256': data['source_code_sha256'],
         'numerics': data['numerics'], 'assumptions': data['physical_model_assumptions']+data['assumptions'],
+        'physical_model_assumptions': data['physical_model_assumptions'], 'isolated_probe_assumptions': data['assumptions'],
+        'field_slices': field_slices, 'weighting_figure_provenance': read(source/'publication-media/weighting-figures.json'),
         'campaigns': campaigns, 'figures': ['wing-prefix.png' if n == 'case-wing-signals.png' else n for n in figures if n.endswith('.png')],
         'movies': list(MOVIES), 'readout_comparison_sha256': sha(source/'readout-comparison/comparison.json'),
         'readout_comparison_summary': comparison['summary'],
@@ -391,48 +432,74 @@ def assemble(source, site):
 
 def render_pages(site, item, write_page):
     folder = Path(site)/'detectors'/MODEL; data = read(folder/'publication.json')
-    prefix = '<section class="hero"><p class="muted">PLANAR3 · owner-defined nominal model</p><h1>Three-strip planar detector</h1><p>14.3 × 16.4 × 8.1 mm central mesa; three readout strips, guard ring and bottom Li contact. Nominal 77 K, +1300 V bottom bias and 0 V top electrodes.</p></section>'
-    figure = lambda name, caption: '<figure class="panel"><a href="assets/'+name+'"><img loading="lazy" style="width:100%;height:auto" src="assets/'+name+'" alt="'+escape(caption, quote=True)+'"></a><figcaption>'+escape(caption)+'</figcaption></figure>'
+    def hero(title, lead):
+        return '<section class="hero"><p class="muted">PLANAR3 · three-strip planar detector</p><h1>'+title+'</h1><p>'+lead+'</p></section>'
+    def figure(name, caption, image_style='width:100%;height:auto'):
+        return '<figure class="panel"><a href="assets/'+name+'"><img loading="lazy" style="'+image_style+'" src="assets/'+name+'" alt="'+escape(caption, quote=True)+'"></a><figcaption>'+escape(caption)+'</figcaption></figure>'
     nav = '<section id="featured-detector-navigation" class="panel"><h2>View this detector</h2><div class="grid"><article id="ssd-interactive-geometry"><h3><a href="geometry.html">Geometry</a></h3><p>Rotate the saved native SSD crystal and five electrode surfaces.</p></article><article><h3><a href="gallery.html">Fields &amp; signals</a></h3><p>Electric field, weighting potentials, eight point-deposit examples and carrier animations.</p></article><article id="contact-legend"><h3><a href="technical.html">Parameters &amp; files</a></h3><p>Nominal inputs, model assumptions, counts and source provenance.</p></article></div></section>'
-    counts = '<table><thead><tr><th>Source</th><th>Initial parents</th><th>Zero deposit</th><th>Nonzero</th><th>Accepted pulses</th><th>Native failed groups</th><th>Readout rejected</th></tr></thead><tbody>'
-    for campaign in data['campaigns']:
-        c = campaign['counts']
-        counts += '<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in (campaign['label'], c['initial_primaries'],
-            c['zero_deposit_primaries'], c['nonzero_primaries'], c['accepted'], c['native_failed_groups'], c['readout_rejected']))+'</tr>'
+    counts = '<table><thead><tr><th scope="col">Accounting</th>'+''.join('<th scope="col">'+escape(c['label'])+'</th>' for c in data['campaigns'])+'</tr></thead><tbody>'
+    for label, key in (('Initial parent decays', 'initial_primaries'), ('Zero-deposit parents', 'zero_deposit_primaries'),
+                       ('Nonzero-deposit parents', 'nonzero_primaries'), ('Accepted ADC groups', 'accepted'),
+                       ('Native-failed groups · response unknown', 'native_failed_groups'), ('Readout-rejected groups', 'readout_rejected')):
+        counts += '<tr><th scope="row">'+label+'</th>'+''.join('<td>'+format(c['counts'][key], ',')+'</td>' for c in data['campaigns'])+'</tr>'
     counts += '</tbody></table>'
-    overview = prefix+figure('geometry-top.png', 'Nominal electrode pattern and surrounding machined wing')+nav
+    overview = hero('Three-strip planar detector', '14.3 × 16.4 mm top mesa; 8.1 mm total crystal height. Three strips and a guard ring face a bottom Li contact. Nominal 77 K, +1300 V bottom bias and 0 V top electrodes.')+nav
+    overview += figure('geometry-top.png', 'Nominal electrode pattern and surrounding machined wing; open the image for full size.', 'width:100%;height:420px;object-fit:contain')
     overview += '<section class="panel"><h2>Two independent source campaigns</h2><p>Am-241 and Cs-137 were each run as 1,000,000 initial parent decays in the existing nominal LBNL cryostat. These spectra use center strip 2; the isolated examples retain all five signed electrode signals. Deposition truth and accepted peak ADC have distinct counts. Full initial counts include zero-deposit parents and failed or rejected responses.</p>'+counts+'</section>'
-    overview += figure('source-spectra.png', 'Completed stage spectra; common initial-parent denominators and original 5 keV bins')
+    overview += figure('source-spectra.png', 'Each source uses its own 1,000,000-parent denominator; original 5 keV bins are retained.')
     overview += '<p><a href="technical.html">Model assumptions, complete counts and saved histogram files</a> · <a href="../../assemblies/lbnl/index.html">LBNL assembly</a></p>'
     write_page(folder/'index.html', 'PLANAR3 · Detector overview', overview, 2)
-    gallery = prefix+'<section class="panel"><h2>Native SSD fields and signed signals</h2><p>Eight declared isolated 59.54 keV point deposits illustrate position dependence. The same electrostatics and drift support center-only or four-channel observation; all five signed native channels, including the bottom electrode, were retained. These examples are separate from the source-campaign spectra.</p></section>'
+    gallery = hero('Fields, drift and signed signals', 'Eight isolated 59.54 keV point deposits show how position affects native SSD carrier motion and electrode signals. These probes are separate from the million-parent source spectra.')
+    gallery += '<nav class="panel" aria-label="On this page" style="display:flex;gap:16px;flex-wrap:wrap"><a href="#readout-comparison">Center versus four channels</a><a href="#saved-carrier-drift">Carrier animations</a><a href="#saved-signed-signals">All eight positions</a><a href="#saved-field-weighting">Fields and weighting potentials</a></nav>'
     gallery += figure('case-center_bulk-signals.png', 'Central bulk point: actual electron/hole paths and five signed Q/I channels')
-    gallery += '<section class="panel"><h2>Center-only and four-channel observation</h2><p>Seven probes end on one top electrode each. Neighboring return-to-zero signed transients do not demonstrate collected-charge sharing. The wing probe has an anomalous native endpoint and remains <code>unknown_endpoint</code>; its near-zero final signal is not a physical charge-loss result.</p></section>'
+    gallery += '<section class="panel" id="readout-comparison"><h2>Center-only and four-channel observation</h2><p>The same fields and drift paths support either observation scheme. Four-channel readout observes strips 1–3 and guard 4 at virtual ground; bottom contact 5 is retained as a diagnostic channel. Seven probes end on one top electrode each. Returning neighbor transients do not demonstrate collected-charge sharing. The wing endpoint is incomplete, so its final charge is unknown.</p></section>'
     gallery += figure('readout-comparison.png', 'Same saved probes: center-strip observation versus all three strips and guard ring')
-    gallery += '<section class="panel"><h2>Carrier motion at physical time</h2><div class="grid">'
+    gallery += '<section class="panel" id="saved-carrier-drift"><h2>Carrier motion at physical time</h2><div class="grid">'
     for ident in MOVIES:
         gallery += '<article><h3>'+escape(ident.replace('_', ' '))+'</h3><video controls preload="metadata" style="width:100%" poster="assets/case-'+ident+'-signals.png"><source src="assets/case-'+ident+'-drift.mp4" type="video/mp4"></video></article>'
-    gallery += '</div></section><h2 id="saved-field-weighting">Field and weighting-potential sections</h2>'
-    for name in data['figures']:
-        if name.startswith(('fields-', 'weighting-')):
-            gallery += figure(name, name.replace('.png', '').replace('-', ' '))
+    gallery += '</div></section>'
     gallery += '<details class="panel" id="saved-signed-signals"><summary>All eight positions and carrier endpoints</summary>'
+    probe_names = {'center_bulk': 'Central bulk', 'right_strip_bulk': 'Below the right strip', 'interstrip_bulk': 'Between strips',
+                   'guard_bulk': 'Below the guard ring', 'outer_margin': 'Unmetalized outer margin',
+                   'near_lithium': 'Near the Li contact', 'wing': 'Peripheral wing', 'strip_end': 'Beyond a strip end'}
+    state_labels = {'interpretable_saved_probe': 'Electrode endpoints available',
+                    'unknown_native_terminal_row': 'Endpoint incomplete · final charge unknown'}
     for case in data['cases']:
-        gallery += '<h3>'+escape(case['id'].replace('_', ' '))+'</h3><p>Position '+escape(str(case['position_mm']))+' mm; interpretation: <strong>'+escape(case['interpretation_status'])+'</strong>.</p>'
+        xyz = ', '.join(format(v, 'g') for v in case['position_mm'])
+        gallery += '<h3>'+probe_names[case['id']]+'</h3><p>(x, y, z) = ('+xyz+') mm. <strong>'+state_labels[case['interpretation_status']]+'</strong>.</p>'
         if case['id'] != 'center_bulk':
-            gallery += figure(case['display_figure'], case['id']+' native signed signals and written trajectory prefix')
-        endpoint_note = ('Raw native labels below are not a completed wing endpoint: the final hole row was unwritten. '
-                         if case['id'] == 'wing' else '')
-        gallery += '<p>'+endpoint_note+escape('; '.join(e['species']+': '+e['status']+', contacts '+str(e['contact_ids']) for e in case['endpoints']))+'</p>'
-    gallery += '</details><p><a href="technical.html">Numerical settings and model limits</a></p>'
+            caption = probe_names[case['id']]+(' · written path and signal prefix; final endpoint unknown' if case['id'] == 'wing' else ' · native carrier trajectories and signed signals')
+            gallery += figure(case['display_figure'], caption)
+        if case['id'] == 'wing':
+            gallery += '<p>The final hole row was unwritten. Only the 32 written path points and signal samples through 58 ns are shown; no completed hole endpoint or final collection is inferred.</p>'
+        else:
+            gallery += '<p>'+escape('; '.join(e['species'].capitalize()+' → electrode '+', '.join(map(str,e['contact_ids'])) for e in case['endpoints']))+'</p>'
+    gallery += '</details><h2 id="saved-field-weighting">Field and weighting-potential sections</h2><p>Coordinates below are the actual saved native planes. Weighting potentials can use a different nearest plane for each contact.</p>'
+    for sid, fields in data['field_slices'].items():
+        field = fields['potential_V']
+        plane = field['horizontal_axis']+'–'+field['vertical_axis']+' section at '+field['fixed_axis']+' = '+format(field['actual_position_mm'], 'g')+' mm'
+        gallery += figure('fields-slice-'+sid+'.png', 'Electric potential, electric-field magnitude, net impurity and native depletion flag · '+plane+'.')
+        coordinates = '; '.join('contact '+str(cid)+': '+fields[f'weighting_{cid}']['fixed_axis']+' = '+format(fields[f'weighting_{cid}']['actual_position_mm'], 'g')+' mm' for cid in range(1,6))
+        gallery += figure('weighting-slice-'+sid+'.png', 'Dimensionless weighting potentials · '+field['horizontal_axis']+'–'+field['vertical_axis']+' sections. '+coordinates+'.')
+    gallery += '<p><a href="technical.html">Numerical settings and model scope</a> · <a href="publication.json">Original probe IDs, raw endpoint flags and source records</a></p>'
     write_page(folder/'gallery.html', 'PLANAR3 · Fields and signals', gallery, 2)
     contacts = '<table><tr><th>ID</th><th>Contact</th><th>Potential V</th></tr>'+''.join('<tr><td>'+str(c['id'])+'</td><td>'+escape(c['name'])+'</td><td>'+str(c['potential_V'])+'</td></tr>' for c in item['contacts'])+'</table>'
-    technical = prefix+'<section class="panel"><h2>Inputs and scientific scope</h2><ul>'+''.join('<li>'+escape(a)+'</li>' for a in dict.fromkeys(data['assumptions']))+'</ul></section>'
-    technical += '<section class="panel"><h2>Model and contact parameters</h2>'+contacts+'<p><a href="../../models/PLANAR3.yaml">Exact nominal model YAML</a> · <a href="../../downloads/PLANAR3.zip">Model ZIP</a> · <a href="../../models/catalog.json">Catalog, hashes and provenance</a></p><pre>'+escape(json.dumps(data['numerics'], indent=2))+'</pre></section>'
-    technical += '<section class="panel"><h2>Campaign counts and reproduction records</h2>'+counts+'<p><a href="publication.json">Compact study settings, endpoints, all counts, seeds and source hashes</a></p><ul>'
+    numerical = '<table><thead><tr><th>Numerical setting</th><th>Value</th><th>Unit</th></tr></thead><tbody>'
+    for label, key, unit in (('Reference readout contact', 'contact', 'electrode ID'), ('Nominal drift time step', 'dt', 'ns'),
+                            ('Minimum refinement spacing', 'min_grid', 'mm'), ('Initial maximum grid spacing', 'max_grid', 'mm'),
+                            ('Carrier path sample budget', 'max_steps', 'samples'), ('Potential iteration budget per refinement', 'max_iterations', 'iterations'),
+                            ('Solver thread limit', 'threads', 'threads')):
+        numerical += '<tr><td>'+label+'</td><td>'+format(data['numerics'][key], 'g')+'</td><td>'+unit+'</td></tr>'
+    numerical += '</tbody></table>'
+    technical = hero('Parameters and files', 'Nominal model inputs, native SSD numerical settings and the saved source-campaign accounting.')
+    technical += '<section class="panel"><h2>Model inputs and downloads</h2><p><a href="../../models/PLANAR3.yaml">Exact nominal model YAML</a> · <a href="../../downloads/PLANAR3.zip">Model ZIP</a> · <a href="../../models/catalog.json">Catalog, hashes and provenance</a></p>'+contacts+'</section>'
+    technical += '<section class="panel"><h2>Isolated SSD probe settings</h2>'+numerical+'<p><a href="publication.json">Original numerical JSON and probe records</a></p></section>'
+    technical += '<section class="panel"><h2>Million-parent campaigns: counts and readout</h2><p>These two campaigns include native charge transport and nominal electronics with peak ADC. They use center strip 2 and retain separate initial-parent denominators. Native-failed groups have unknown responses; accepted ADC counts do not include them.</p>'+counts+'<p><a href="publication.json">All counts, electronics settings, seeds and source hashes</a></p><ul>'
     for c in data['campaigns']:
         technical += '<li>'+escape(c['label'])+': <a href="assets/'+c['histogram_file']+'">Original merged stage bins and denominators</a>; seed '+str(c['seed'])+'.</li>'
     technical += '</ul><p>Raw transport data, native field caches, full per-event records and supplied photographs remain local. Unknown/failed responses retain their original accounting.</p></section>'
+    technical += '<details class="panel"><summary>Physical model assumptions</summary><ul>'+''.join('<li>'+escape(a)+'</li>' for a in dict.fromkeys(data['physical_model_assumptions']))+'</ul></details>'
+    technical += '<details class="panel"><summary>Scope of the eight isolated SSD probes</summary><p>The following statements apply to the isolated point-deposit examples, not to the two source campaigns with electronics.</p><ul>'+''.join('<li>'+escape(a)+'</li>' for a in dict.fromkeys(data['isolated_probe_assumptions']))+'</ul></details>'
     write_page(folder/'technical.html', 'PLANAR3 · Parameters and files', technical, 2)
 
 
@@ -443,10 +510,13 @@ if __name__ == '__main__':
     action.add_argument('--prepare-presentation', type=Path, help='Stage display metadata only; no simulations or public build')
     action.add_argument('--summarize', type=Path, help='Make final local spectra and result entry only after both parent runs finish')
     action.add_argument('--wing-prefix', type=Path, help='Display the diagnosed written wing prefix; retain all raw outputs')
+    action.add_argument('--redraw-weighting', type=Path, help='Correct two publication figure titles from saved native arrays only')
     parser.add_argument('--julia', type=Path)
     parser.add_argument('--ffmpeg', type=Path)
     args = parser.parse_args()
-    if args.wing_prefix:
+    if args.redraw_weighting:
+        prepare_weighting_figures(args.redraw_weighting)
+    elif args.wing_prefix:
         prepare_wing_prefix(args.wing_prefix)
     elif args.summarize:
         prepare_final_summary(args.summarize)

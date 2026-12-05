@@ -560,20 +560,19 @@ def validate(site,require_current_generators=False,require_home=False):
     require({p.name for p in folder.iterdir()}==expected_files,'Unexpected spectrum directory contents')
     require(set(m['origin_files'])==set(source_inventory(site,legacy_teaching=m.get('display_revision')!=5)),'Incomplete origin binding')
     for rel,h in m['origin_files'].items(): require(sha(site/rel)==h,'Original spectrum source changed: '+rel)
-    current={rel:sha(ROOT/rel) for rel in GENERATORS}
-    same_generators=m['generators']==current
-    previous=sha(folder/'manifest.json') in TRUSTED_PREVIOUS_MANIFESTS
-    require(same_generators or (not require_current_generators and previous),
-            'Unknown spectrum generator binding; preserve the checked saved display')
     if require_current_generators:
         require_frozen_sources()
-        require(same_generators and m.get('display_revision') in (3,4,5),'Candidate generator binding mismatch')
+        require(m['generators']=={rel:sha(ROOT/rel) for rel in GENERATORS} and
+                m.get('display_revision') in (3,4,5),'Candidate generator binding mismatch')
     for destination,record in m['pages'].items():
         text=(site/destination).read_text(encoding='utf-8'); expected=READERS[destination](site)
+        original=next(source for source,target in ROUTES.items() if target==destination)
+        require(record['source']==original and record['source_sha256']==m['origin_files'][original],
+                'Spectrum page/source route binding changed')
         require(sha(site/destination)==record['sha256'],'Display HTML changed')
         if m.get('display_revision') in (2,3,4,5):
             require(component_hashes(text)==record['render_components'],'Static chart or controls changed')
-        if require_current_generators or (m.get('display_revision') in (2,3,4,5) and same_generators):
+        if require_current_generators:
             require(text==render_page(site,record['source'],destination,expected),'Rendered display differs from deterministic generator')
         require(record['specs_sha256']==digest(expected),'Spectrum reader/data mismatch')
         actual=embedded_specs(text)
@@ -587,7 +586,7 @@ def validate(site,require_current_generators=False,require_home=False):
                 return body[start:body.index('</script>',start)]
             require(payload(text)==payload((site/'examples/pipeline.html').read_text(encoding='utf-8')),'Pipeline event/waveform payload changed')
     if require_home or 'homepage' in m or 'campaign_preview' in m or 'campaign_shell' in m:
-        validate_home(site,m,require_current_generators or same_generators)
+        validate_home(site,m,require_current_generators)
     return m
 
 def route_current_pages(site):

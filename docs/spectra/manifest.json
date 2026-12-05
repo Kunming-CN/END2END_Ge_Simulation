@@ -21,13 +21,13 @@
     "examples/cs137-10k-rings/KMRC01_candidate/response/histograms.json": "11cfbed9fd93db18528a1a73f25a298fa554fd70c9f3136203468970a5c053e3"
   },
   "generators": {
-    "tools/spectrum_display.py": "f5342fe1a60e31359c3ac4233e26b0281c8e03816d06ea6a44451828fe8247fe",
+    "tools/spectrum_display.py": "96327f8dc3b7e60d9582b29424d38b6734c0ce978f0d34e0d2ce9011d4e09380",
     "tools/spectrum_plot.py": "f00dbf5efdb393f03eebd501cb71a74bbd268fc3f0cff240de9a7eb54948a29c",
     "tools/spectrum_controls.js": "804a9ea72a1347ebffa3d0a4caba64aa136ff3ab700190ca6a0e654f81601b5a",
-    "tools/viewer_navigation.py": "debabb0a1622b14cbe097434bb4c9123a2ef8e5b03166b86c36abb52b5f7757b",
+    "tools/viewer_navigation.py": "5b53eefb14b22c7d35f06d7a476f8ff5b304c4e6a7a64e20f8c136b9b090a5a1",
     "tools/viewer_navigation.js": "5f3f4c0062b4da291669bead6451fd611e30cd15061439695130269b5454709c",
     "tools/ring_site.py": "ab023be86303ab388fa0d45dc96e16d7daed58fb93e890d298b91b801591cc6e",
-    "tools/site_restructure.py": "e92d90f1f8f53e179e5794413b01fc8ae0bc916dd9596c428bbe7958ec073e7a",
+    "tools/site_restructure.py": "d85d421fbe5b8a8a4f78fa864d6e3f28e1a874e07cbeb37ed0602ec261e383ef",
     "tools/site_routes.py": "510cb0834a8ee7d5e4b99ddeeb8d7bef060a1c11a0ef2e08f1f91157d783cef2",
     "tools/teaching_examples.py": "bb2cda83eccdf74b8acd9923089d60105118d2fdcf2d579ccad4688ba37f391b",
     "tools/teaching_examples.html": "987d27335cb190b6d8c6ccc772ed32ed31a51a92e52fcc1bff6a0b7a148069fb",

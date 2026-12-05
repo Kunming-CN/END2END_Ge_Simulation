@@ -587,9 +587,11 @@ def trigger_detail(trigger):
                          ' → '.join(number(pair['site_energies_keV'][i]) for i in sequence),
                          depths, geometry, rms))
     summary = f'Trigger {ident:,} · {number(trigger["energy_keV"])} keV'
+    pairings = table(rows, ('Pairing', 'Order', 'Site energies (keV)', 'Fit depths (mm)', 'Cone', 'Waveform residual'),
+                     f'Available measured pairings and orders for trigger {ident:,}')
+    pairings = pairings.replace('<table>', '<table class="trigger-fit-table">', 1)
     return (f'<details id="trigger-{ident}"><summary>{summary}</summary>'
-            + table(rows, ('Pairing', 'Order', 'Site energies (keV)', 'Fit depths (mm)', 'Cone', 'Waveform residual'),
-                    f'Available measured pairings and orders for trigger {ident:,}')
+            + pairings
             + '<p>The source residual is the angle from the cone axis to the programmed source minus the energy-derived opening.'
               ' The evidence JSON includes the original ADC digest and per-contact residuals.</p></details>')
 
@@ -1175,7 +1177,7 @@ def sections(data):
     primary = data['range']['model']
     references = ' · '.join(f'<a href="{escape(ref["url"])}">{escape(ref["title"])}</a>' for ref in REFERENCES)
     return f'''
-<div class="reader-page">
+<div class="reader-page gegi-reconstruction-page">
 <header class="reader-intro"><h1>{TITLE}</h1>
 <p>In the 1,173.23 keV window, one original trigger supplied <strong>{number(100*case["trigger_concentration"]["largest_peak_cell_share"])}%</strong>
 of the brightest cell on the ±120 mm uniform-area map. Removing <a href="#trigger-{ident}">trigger {ident:,}</a>
@@ -1186,6 +1188,15 @@ On the same measured events, the uniform-solid-angle peak lies at {coordinates(s
 the dominant 1,332 keV-window contributors instead contain full-energy photons with merged multiple interactions.</p>
 <p>The conditional 3D fits put the Cs-137 window close to the programmed source. The Co-60 positions vary with clock half
 and assumed background. These data leave cobalt localization unvalidated.</p></header>
+<nav class="study-section-nav" aria-label="On this page"><strong>On this page</strong>
+<ul><li><a href="#plane">Source-plane images</a></li>
+<li><a href="#photon-origins">Photon histories</a></li>
+<li><a href="#exact-photon-controls">Angular controls</a></li>
+<li><a href="#local-boundary-response">Within-strip response</a></li>
+<li><a href="#native-repair">Response repair</a></li>
+<li><a href="#range">3D position</a></li>
+<li><a href="#position">Position checks</a></li>
+<li><a href="#data">Data and methods</a></li></ul></nav>
 <section class="panel" id="plane"><h2>What drives the source-plane peaks?</h2>
 <figure class="gegi-five-second-figure"><a href="{IMAGE.name}"><img src="{IMAGE.name}" width="{IMAGE_SIZE[0]}" height="{IMAGE_SIZE[1]}"
  alt="Six source-plane heat maps compare area and solid-angle priors for the three line windows. The 1173 keV area maximum is at the far upper-right corner."></a>
@@ -1296,5 +1307,16 @@ def render(site):
 .gegi-five-second-figure{margin:14px 0 18px}.gegi-five-second-figure img{max-width:100%;height:auto}
 .gegi-five-second-figure figcaption{font-size:.94rem;color:#526575}
 .reader-page details details{margin:8px 0}.reader-page th[scope="row"]{min-width:8rem}
+.gegi-reconstruction-page .study-section-nav{margin:0 0 24px;padding:14px 18px;background:#edf3f7;border-radius:8px}
+.gegi-reconstruction-page .study-section-nav ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:8px 0 0;padding:0}
+.gegi-reconstruction-page [role="region"][tabindex="0"]{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.gegi-reconstruction-page table{min-width:48rem;table-layout:auto}
+.gegi-reconstruction-page table:has(thead th:nth-child(6)){min-width:64rem}
+.gegi-reconstruction-page th,.gegi-reconstruction-page td{min-width:7rem;overflow-wrap:normal;word-break:normal}
+.gegi-reconstruction-page .trigger-fit-table{min-width:68rem}
+.gegi-reconstruction-page .trigger-fit-table th[scope="row"]{min-width:4rem}
+.gegi-reconstruction-page .trigger-fit-table tr>:nth-child(2),.gegi-reconstruction-page .trigger-fit-table tr>:nth-child(3),.gegi-reconstruction-page .trigger-fit-table tr>:nth-child(4){white-space:nowrap}
+.gegi-reconstruction-page .trigger-fit-table tr>:nth-child(5){min-width:14rem}
+.gegi-reconstruction-page .trigger-fit-table tr>:nth-child(6){min-width:20rem}
 '''
     write_page(site / PAGE, TITLE + ' · GeSignal', sections(data), 2, extra_style=styles)

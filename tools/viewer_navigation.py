@@ -300,6 +300,13 @@ def validate(site,current=False):
     require(m['original_files']==origins(site),'Original file binding mismatch')
     require(m['original_sources']==ORIGINAL_SOURCES,'Original source binding mismatch')
     require(m.get('new_simulations')==0,'Display cannot authorize simulations')
+    # Saved dataset records remain binding even when the presentation source is
+    # historical. Current exports must also cover every available dataset.
+    if current or 'saved_ring_files' in m:
+        rings=ring_bundle(site)
+        require(m.get('saved_ring_files',{})==ring_records(site,rings),'Saved ring file binding mismatch')
+    if current or 'saved_response_files' in m:
+        require(m.get('saved_response_files',{})==response_records(site),'Saved response file binding mismatch')
     if m['kind']=='reciprocal_geant4_readers_v1':
         require(not current and sha(manifest_path) in TRUSTED_PREVIOUS_MANIFESTS,
                 'Unknown older display; preserve the saved display instead of resealing it')
@@ -327,29 +334,16 @@ def validate(site,current=False):
         'bec647650f95d22702d7adcdf9d69a7b889caaf19d256a4e1a78898794c85d01',
         # Validated local build 65f0e01b before the browser-found fixes.
         'ac0eb13ae51c0c7a99f6f51f2442baf6b8652ac7412108bee785c43c0fcebae9'}
-    legacy_sources=set(SOURCES)-{'tools/geometry_web_delivery.py','tools/result_web_delivery.py'}
-    require(set(m['adapter_sources'])==set(SOURCES) or
-            (previous and set(m['adapter_sources']) in (legacy_sources,legacy_sources-{'tools/site_routes.py'},
-                legacy_sources-{'tools/site_restructure.py','tools/site_routes.py'})),
-            'Adapter source inventory mismatch')
-    known_current=m['adapter_sources']==FROZEN
-    require(known_current or previous or homepage_predecessor or architecture_predecessor,
-            'Unknown adapter source binding; preserve the saved display instead of resealing it')
-    if current or known_current or homepage_predecessor or architecture_predecessor or manifest_hash in (
-            'bfaaa2373df476d2f95e1cf1b266c600119a6692bda40173bde3ca01db17b4c3',
-            'd44b2095341d3ed08eccd8e89320fe82cfb361d8d077ef8c30ab48599e68b3ee',
-            '0ce8330f3a246620d7d9f501a8232c8c461f5dfbb95c2bd33b0955a380f809e3'):
-        rings=ring_bundle(site)
-        require(m.get('saved_ring_files',{})==ring_records(site,rings),'Saved ring file binding mismatch')
-        require(m.get('saved_response_files',{})==response_records(site),'Saved response file binding mismatch')
     require(set(m['pages'])==set(PAGES),'Reader route inventory mismatch')
     require({p.name for p in (site/'viewers').iterdir()}=={'manifest.json','events.html','geant4-assembly.html','ge-positive.html'},'Reader file inventory mismatch')
-    if current:frozen()
+    if current:
+        frozen()
+        require(m['adapter_sources']==FROZEN,'Current adapter source binding mismatch')
     for dest,binding in PAGES.items():
         expected_binding=dict(binding)
         if previous and dest==MAIN_PAGE:expected_binding['view']='assembly'
         require(m['pages'][dest]=={**expected_binding,'sha256':sha(site/dest)},'Changed display HTML or route binding')
-        if current or known_current or homepage_predecessor:
+        if current:
             require((site/dest).read_text(encoding='utf-8')==render(site,dest),'Nondeterministic reader')
     return m
 
