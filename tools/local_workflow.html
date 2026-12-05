@@ -1460,6 +1460,14 @@
             <button id="gegi-study-mix-saved" type="button" disabled>Save mixture analysis</button>
             <p id="gegi-study-spatial-mixture-status" class="muted" role="status" aria-live="polite">Choose a saved source study to enter weights for its declared source points.</p>
           </details>
+          <details>
+            <summary>Combine saved events under an explicit single-photon model</summary>
+            <p>This conditional model assumes isolated, independent single-photon events. The original ADC partition identifies shared samples and known pileup; those conflicts make the model unavailable. Selecting the model does not establish physical independence, source posterior probabilities or uncertainty coverage. The full selected group and the modeled subset remain separate, with missing original IDs retained.</p>
+            <label for="gegi-study-independent-name">New conditional analysis name<input id="gegi-study-independent-name" type="text" autocomplete="off" placeholder="my-isolated-event-model"></label>
+            <label for="gegi-study-independent-model">Declared event model<select id="gegi-study-independent-model"><option value="">Choose the model explicitly</option><option value="conditionally_independent_isolated_single_photon_events_v1">Isolated independent single-photon events · conditional model</option></select></label>
+            <button id="gegi-study-independent-save" type="button" disabled>Save conditional event analysis</button>
+            <p id="gegi-study-independent-status" class="muted" role="status" aria-live="polite">Select a saved spatial single-photon mixture to use its complete original-ID group.</p>
+          </details>
           <p id="gegi-study-status" class="notice" role="status" aria-live="polite">Choose a saved study or create a study above.</p>
           <div id="gegi-study-stages"></div>
           <div id="gegi-study-results"></div>

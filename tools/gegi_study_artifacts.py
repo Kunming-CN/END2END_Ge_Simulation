@@ -17,6 +17,9 @@ NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
 SOURCE_NATIVE = 'gegi_source_constrained_native_proposal_v1'
 SOURCE_NATIVE_SHAPES = 'gegi_source_native_continuous_shapes_v1'
 SPATIAL_MIXTURE = 'gegi_saved_spatial_single_photon_mixture_v1'
+INDEPENDENT_EVENTS = 'gegi_independent_isolated_event_likelihood_v1'
+INDEPENDENT_MODEL = 'conditionally_independent_isolated_single_photon_events_v1'
+OBSERVATION_PARTITION = 'gegi_event_observation_partition_v1'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
                'full_prepare': 'gegi_full_context_latent_integral_v1',
@@ -27,7 +30,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'source_native_prepare': SOURCE_NATIVE,
                'source_native_fit': SOURCE_NATIVE,
                'source_native_shapes': SOURCE_NATIVE_SHAPES,
-               'spatial_photon_mixture': SPATIAL_MIXTURE}
+               'spatial_photon_mixture': SPATIAL_MIXTURE,
+               'independent_event_likelihood': INDEPENDENT_EVENTS}
 
 
 def source_models():
@@ -133,6 +137,36 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == INDEPENDENT_EVENTS:
+        _, declaration = read(value['declaration'])
+        W.require(declaration.get('kind') == 'gegi_independent_isolated_event_likelihood_declaration_v1' and
+                  declaration.get('model_kind') == value.get('model_kind') == INDEPENDENT_MODEL and
+                  declaration.get('acquisition') == config['acquisition'] and
+                  declaration.get('source_points') == config['source_points'] and
+                  all(declaration.get(key) == value.get(key) for key in ('per_event_mixture','observation_partition')),
+                  'The independent-event result must retain its explicit model and original bound study inputs.')
+        _, original = read(declaration['source_study'])
+        W.require(original.get('acquisition') == config['acquisition'] and
+                  original.get('source_points') == config['source_points'] and any(
+                  all(row.get(key) == declaration['per_event_mixture'][key] for key in ('ref','sha256'))
+                  for row in original.get('artifacts', [])),
+                  'The conditional event model must retain its original saved spatial mixture study.')
+        mixture_path, mixture = read(declaration['per_event_mixture'])
+        _, partition = read(declaration['observation_partition'])
+        ids = config['original_trigger_ids']
+        W.require(mixture.get('kind') == SPATIAL_MIXTURE and partition.get('kind') == OBSERVATION_PARTITION and
+                  value.get('selected_original_trigger_ids') == mixture.get('selected_original_trigger_ids') ==
+                  partition.get('selected_original_trigger_ids') == ids and
+                  value['full_joint']['original_trigger_ids'] == ids,
+                  'The full conditional model and ADC partition must retain every original selected ID.')
+        W.require(_archive_identity(config, {'candidate_archive':partition['archive']}) and
+                  _identity(root, config, mixture, mixture_path, read) == 'bound',
+                  'The independent-event model must retain the original archive and authenticated per-event mixture.')
+        supports = [component['complete_component_target']['onset_support_ns']
+                    for event in mixture['events'] for component in event.get('components', [])]
+        W.require(supports and all(support == partition['onset_support_ns'] for support in supports),
+                  'The ADC partition must use the original per-event onset contract.')
+        return 'bound'
     if kind == SPATIAL_MIXTURE:
         _, declaration = read(value['declaration'])
         ids = config['original_trigger_ids']
@@ -353,10 +387,29 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == SPATIAL_MIXTURE:
+    if kind == INDEPENDENT_EVENTS:
+        result.update(_pick(value, ('model_kind','model_definition','selected_original_trigger_ids',
+            'unavailable_factor_original_ids','event_factor_statuses','full_joint','modeled_subset',
+            'per_event_mixture','observation_partition','declaration')))
+        result['per_event_factors'] = [_pick(row, ('original_trigger_id','status','log_mixture_known_part',
+            'log_finite_mc_unknown_envelope_lower','log_finite_mc_unknown_envelope_upper',
+            'unknown_contributions_present','numerical_error','unavailable_components','identity_mismatches'))
+            for row in per_event_mixture['events']]
+        result['partition_evidence'] = dict(
+            _pick(observation_partition, ('kind','onset_support_ns','physical_event_independence_status')),
+            events=[_pick(row, ('original_trigger_id','observation_status','conditioning_sample_interval',
+                'predicted_sample_interval','conditioning_status','known_isolation_conflicts',
+                'physical_parent_assignment_status','background_status','unmeasured_parent_or_background_dependence'))
+                for row in observation_partition['events']],
+            pairs=[_pick(row, ('left_original_trigger_id','right_original_trigger_id','comparison_status',
+                'shared_sample_interval','shared_sample_count','shared_adc_code_count','shared_adc_bytes_equal',
+                'conditioning_with_conditioning','conditioning_with_predicted','predicted_with_conditioning',
+                'predicted_with_predicted','physical_event_independence_status'))
+                for row in observation_partition['pairs']])
+    elif kind == SPATIAL_MIXTURE:
         result.update(_pick(value, ('selected_original_trigger_ids', 'retained_unresolved_original_ids',
             'weight_measure', 'formula', 'component_specific_target_fields', 'new_physical_histories',
             'new_native', 'new_noise', 'new_scores', 'new_normalizations', 'declaration')))
@@ -446,12 +499,17 @@ def _artifact(root, binding, config):
     if key not in identities:
         identities[key] = _identity(root, config, value, path, _reader(root))
     identity = identities[key]
-    declaration = (_document(_bound(root, value['declaration'])) if value.get('kind') == SPATIAL_MIXTURE else None)
+    declaration = (_document(_bound(root, value['declaration']))
+                   if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS) else None)
+    partition = (_document(_bound(root, value['observation_partition']))
+                 if value.get('kind') == INDEPENDENT_EVENTS else None)
+    mixture = (_document(_bound(root, value['per_event_mixture']))
+               if value.get('kind') == INDEPENDENT_EVENTS else None)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
         execution_status='unsupported' if identity == 'unbound' else 'completed',
-        scientific_status=value.get('status'), summary=_summary(value, declaration))
+        scientific_status=value.get('status'), summary=_summary(value, declaration, partition, mixture))
 
 
 def results(root, config):
@@ -484,6 +542,8 @@ def results(root, config):
                          legacy_summary(comparison, config['original_trigger_ids']) if comparison else None)
     spatial_mixture = next((row['summary'] for row in artifacts
         if row['kind'] == SPATIAL_MIXTURE and row['binding_status'] == 'bound'), None)
+    independent_events = next((row['summary'] for row in artifacts
+        if row['kind'] == INDEPENDENT_EVENTS and row['binding_status'] == 'bound'), None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
     if comparison.get('kind') == SOURCE_COMPARISON:
         unknown = [tid for tid in config['original_trigger_ids'] if any(
@@ -491,19 +551,26 @@ def results(root, config):
             for row in comparison['sources'])]
     if spatial_mixture is not None:
         unknown = spatial_mixture['retained_unresolved_original_ids']
+    if independent_events is not None:
+        unknown = independent_events['unavailable_factor_original_ids']
+    current = independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
-        binding_status='bound' if comparison or spatial_mixture else 'no_bound_source_comparison',
-        scientific_status=(spatial_mixture or comparison).get('status'), scope=(spatial_mixture or comparison).get('scope'),
+        binding_status='bound' if current else 'no_bound_source_comparison',
+        scientific_status=(independent_events['full_joint']['status'] if independent_events else current.get('status')),
+        scope=current.get('scope'),
         hypotheses=copy.deepcopy(comparison.get('compared_source_hypotheses_mm',
             {str(row['id']): row['source_mm'] for row in comparison.get('source_points', [])})),
-        modeled_original_trigger_ids=([row['original_trigger_id'] for row in spatial_mixture['events']
+        modeled_original_trigger_ids=(independent_events['modeled_subset']['original_trigger_ids'] if independent_events else
+            [row['original_trigger_id'] for row in spatial_mixture['events']
             if row['log_mixture_known_part'] is not None] if spatial_mixture else
             copy.deepcopy(comparison.get('modeled_original_trigger_ids', comparison.get('common_modeled_original_trigger_ids', [])))),
         unresolved_original_trigger_ids=copy.deepcopy(unknown),
-        numeric_error=_pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts',
-                                        'numerical_error_evidence')))
+        numeric_error=(independent_events['full_joint']['numerical_error'] if independent_events else
+            _pick(comparison, ('first_order_independent_mcse', 'finite_mc_unknown_contrast_envelope', 'contrasts',
+                                        'numerical_error_evidence'))))
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 spatial_photon_mixture=spatial_mixture,
+                independent_event_likelihood=independent_events,
                 m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())

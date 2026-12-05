@@ -115,6 +115,41 @@ the unrelated scientific execution-idle gate; run/start exclusion is unchanged.
 Full cascades, overlap, background and calibrated source position/distance/coverage
 remain unresolved.
 
+PR77 is merged (sourcecc2e6b772a1119d85d10bfc8e4e38c2a9f56117d). The shared
+Windows/macOS18-model software-only runtime student-runtime-cc2e6b772a11 is
+published:1,927,530bytes, SHA256
+8fd736fa5478817af13edc68578a5af684bac852d6f38416900ee5d93f26f14b.
+Guide build17069c1d0e62107a31a87c208fbdf84a8233121782b362a11008dee70c277744.
+
+## Multi-event conditional model — active implementation, 2026-12-05
+
+The new observation partition read the original26/30/31 archive and retained
+their full34×81 windows. Absolute sample intervals are[444101,444182),
+[512849,512930) and[520077,520158); all three pairwise shared-sample counts
+are0 and no recorded readout pileup flag was present. Evidence is
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/independent-event-model-dec05/observation-partition.json`.
+This excludes duplicate ADC variables only; physical-parent independence,
+background absence and cessation of prehistory current are not established.
+The implemented model explicitly declares independent isolated photons and
+factorized conditional initial states. Its actual saved arithmetic retained
+full26/30/31 as unavailable_missing_event_factors because30 has no factor;
+the explicitly modeled26/31 subset has log known part−9435.799884605538,
+finite-MC unknown envelope[−9435.968256493607,−9435.799884605538] and first-order
+logMCSE0.5435973251269381 from8 estimator groups/1120 distinct direct streams.
+These are conditional-model quantities, not a full-population likelihood,
+source posterior or coverage. The result is saved alongside the declaration
+and observation partition. No numerical/native/scoring stage was rerun.
+
+Control registration/reopening completed through the actual backend operation,
+saved as corrected-independent-photon-model with a bound result and the same
+full-group unavailable status. control-receipt.json retains the outcome.
+The next concrete physics capability is an explicitly bound known native-history
+current on the same absolute clock. Its full prediction, pre-code conditioning
+denominator and conditional draws must all include that known contribution;
+remaining homogeneous pole states represent residual unknown initial state.
+New background targets must not reuse old selection/noise results. Existing
+scientific outputs remain unchanged; no new background calculation has started.
+
 ## M3 source-constrained native response — 2026-12-05
 
 Implemented exact empirical-atom constrained native refinement on the original

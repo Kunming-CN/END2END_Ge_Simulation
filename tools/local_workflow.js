@@ -1274,6 +1274,11 @@ function sourceStudyControls(){
   $('gegi-study-mix-saved').disabled=blocked||!sourceStudy||sourceStudy.status==='invalid'||
     !$('gegi-study-spatial-mixture-name').value.trim()||spatialInputs.length!==(sourceStudy?.config?.source_points?.length||0)||
     !spatialInputs.length||!spatialInputs.every(input=>input.value.trim()&&Number.isFinite(Number(input.value))&&Number(input.value)>0);
+  $('gegi-study-independent-name').disabled=sourceStudyBusy;
+  $('gegi-study-independent-model').disabled=sourceStudyBusy;
+  const hasSpatialMixture=(sourceStudy?.config?.artifacts||[]).some(row=>row.kind==='gegi_saved_spatial_single_photon_mixture_v1');
+  $('gegi-study-independent-save').disabled=sourceStudyBusy||!sourceStudy||sourceStudy.status==='invalid'||!hasSpatialMixture||
+    !$('gegi-study-independent-name').value.trim()||!$('gegi-study-independent-model').value;
 }
 function renderSourceStudyList(){
   const prior=$('gegi-study-name').value,archived=$('gegi-study-list').value==='archived';
@@ -1507,6 +1512,11 @@ async function configureSourceStudy(){
 }
 function showSourceStudy(state){
   sourceStudy=state;
+  const independentModel=$('gegi-study-independent-model');
+  if(independentModel.dataset.study!==state.name){
+    independentModel.dataset.study=state.name;independentModel.value='';
+    $('gegi-study-independent-status').textContent='Choose the isolated independent single-photon model explicitly for this saved spatial mixture. Shared ADC samples, pileup and missing factors remain visible.';
+  }
   const weights=$('gegi-study-spatial-mixture-weights');
   if(weights.dataset.study!==state.name){
     weights.dataset.study=state.name;weights.replaceChildren();
@@ -1575,6 +1585,19 @@ async function mixSavedSourceStudy(){
   }catch(error){$('gegi-study-spatial-mixture-status').textContent=error.message;}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
+async function independentSavedSourceStudy(){
+  if(!sourceStudy||sourceStudyBusy)return;
+  const original=sourceStudy.name;sourceStudyBusy=true;sourceStudyControls();
+  try{
+    const state=await api('/api/workflow/gegi-studies/independent-saved',{
+      name:$('gegi-study-independent-name').value.trim(),source_study:original,model_kind:$('gegi-study-independent-model').value});
+    ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+    await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    $('gegi-study-independent-status').textContent='Saved conditional event analysis '+state.name+' from '+original+'. The complete original-ID group is retained; no scientific worker was started.';
+    sourceStudyBusy=false;await openSourceStudyResults();
+  }catch(error){$('gegi-study-independent-status').textContent=error.message;}
+  finally{sourceStudyBusy=false;sourceStudyControls();}
+}
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
 function sourceStudySection(title,fields){
   const section=node('section');section.append(node('h4',title));
@@ -1636,6 +1659,17 @@ async function openSourceStudyResults(){
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
       ...(reply.spatial_photon_mixture?[sourceStudySection('Spatial single-photon mixture',reply.spatial_photon_mixture)]:[]),
+      ...(reply.independent_event_likelihood?[
+        sourceStudySection('Declared isolated-photon conditional model',{
+          model_kind:reply.independent_event_likelihood.model_kind,
+          model_definition:reply.independent_event_likelihood.model_definition,
+          selected_original_trigger_ids:reply.independent_event_likelihood.selected_original_trigger_ids,
+          unavailable_factor_original_ids:reply.independent_event_likelihood.unavailable_factor_original_ids,
+          observation_partition:reply.independent_event_likelihood.partition_evidence,
+          scope:reply.independent_event_likelihood.scope}),
+        sourceStudySection('Full selected-group conditional result',reply.independent_event_likelihood.full_joint),
+        sourceStudySection('Modeled-subset conditional result',reply.independent_event_likelihood.modeled_subset),
+        sourceStudySection('Saved per-event factors',reply.independent_event_likelihood.per_event_factors)]:[]),
       ...(reply.source_comparison?[sourceStudyComparison(reply.source_comparison)]:[]),
       sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
     if(reply.artifacts.length){
@@ -2477,6 +2511,9 @@ $('gegi-study-mixture-cs').onchange=$('gegi-study-mixture-co').onchange=sourceSt
 $('gegi-study-compose-model').onclick=composeSourceStudyModel;
 $('gegi-study-spatial-mixture-name').oninput=sourceStudyControls;
 $('gegi-study-mix-saved').onclick=mixSavedSourceStudy;
+$('gegi-study-independent-name').oninput=sourceStudyControls;
+$('gegi-study-independent-model').onchange=sourceStudyControls;
+$('gegi-study-independent-save').onclick=independentSavedSourceStudy;
 $('gegi-study-name').onchange=()=>{
   ++sourceStudyGeneration;sourceStudy=null;$('gegi-study-results').replaceChildren();$('gegi-study-stages').replaceChildren();sourceStudyControls();
   const name=$('gegi-study-name').value;if(name)void inspectSourceStudy(name);else sourceStudyStatus('Choose a saved study or create a study above.');
