@@ -60,9 +60,15 @@ emitted-photon weights for every existing study source point, combines
 sum(wI)/sum(wS) before conditioning, saves a separate reopenable result and
 retains all original IDs/unknowns. It does not multiply physical events or
 establish a source posterior or full decay/cascade/overlap model.
-Next implement the declared independent-single-photon multi-event conditional
-likelihood with actual saved ADC time segmentation; distinct MC seeds cannot
-replace evidence about physical event dependence. Do not rerun this completed
+The explicitly declared isolated-independent-photon multi-event conditional
+model and original ADC partition are now implemented. Reuse the saved actual
+result: full26/30/31 remains unavailable because30 lacks a factor; the modeled
+26/31 subset is conditional-model evidence only. Distinct MC seeds or disjoint
+ADC windows cannot replace evidence about physical event dependence. Next
+implement source photon-fraction profiles using the same saved estimators and
+the known ongoing-history current model, with that current in both pre-code
+conditioning and full prediction/draw. Old selection/noise results cannot
+normalize a changed background target. Do not rerun this completed
 native-proposal integral, the completed source-tail ladder,
 flight512, old native/noise/score/normalization calculations or saved controls;
 do not add per-outlier components, repeat N/seed ladders, use truth to select

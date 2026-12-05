@@ -142,6 +142,17 @@ all selected IDs remain bound, including30 unknown. Results reopen with numerica
 MCSE or unavailable status and finite unknown envelopes. No product across
 physical events, source posterior or complete decay/cascade model is supplied.
 
+The separate explicitly selected isolated-independent-photon model now combines
+saved event factors using their bound original ADC sample partition. Repeated
+samples and known isolation conflicts prevent the product; disjoint samples
+do not establish physical independence. Full selected IDs and the modeled
+subset remain separate. Actual26/30/31 stays full-group unavailable because30
+has no factor; conditional26/31 arithmetic is saved with direct numerical-stream
+covariance accounting. The next concrete capabilities are photon-fraction
+profiles for declared spatial components, and known continuing native-history
+current in both full prediction and pre-code conditioning/conditional draws.
+The latter is a new target and cannot reuse old selection/noise normalization.
+
 The current numerical proposal correction addresses an observed timing mismatch:
 physical histories already include the second site's `L/c` flight time, while
 the old full-context local proposal treated the sites as simultaneous. New

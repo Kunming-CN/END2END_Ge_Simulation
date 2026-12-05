@@ -94,6 +94,28 @@ physical events nor supplies a source posterior, full decay, cascade or overlap
 likelihood. Its reader follows explicit declaration and diagnostic bindings,
 without traversing native stores or re-running scientific producers.
 
+`gegi_independent_event_likelihood.py` adds one explicitly chosen conditional
+model, `conditionally_independent_isolated_single_photon_events_v1`, to a saved
+spatial mixture. It declares independent photon histories and factorized
+event-local residual electronics states; it does not infer independence from
+different IDs, time gaps or numerical streams. `gegi_event_observation_partition.py`
+reads original full ADC clocks, intervals and readout flags, without copying
+waveforms or introducing a memory cutoff. Reused ADC variables and recorded
+isolation conflicts prevent the product. The full selected-ID likelihood and
+the explicitly modeled subset remain separate; any missing event factor keeps
+the full result unavailable. Numerical covariance uses directly bound estimator
+identities and streams, including exact estimator reuse. Physical-parent and
+background metadata remain unknown where the acquisition does not establish
+them. This conditional model supplies neither a source posterior nor calibrated
+coverage, full cascades or ongoing background-current likelihood.
+`POST /api/workflow/gegi-studies/independent-saved` accepts a new `name`, a
+registered spatial-mixture `source_study` and that explicit `model_kind`.
+It saves a separate observation partition, declaration, result and study,
+using the original archive and full selected group without starting a worker.
+The results reader exposes `full_joint`, `modeled_subset`, individual factors
+and the original clock/flag evidence; it never presents the subset as a full
+selected-group result.
+
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,
 giving241 qualified responses and15 physical zeros, with0 new unknowns.

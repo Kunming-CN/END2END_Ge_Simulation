@@ -671,6 +671,10 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','source_study','photon_weights'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the saved source study and enter every component photon weight')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().mix_saved(**data))
+            if self.path == '/api/workflow/gegi-studies/independent-saved':
+                if type(data) is not dict or set(data)!={'name','source_study','model_kind'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose a saved spatial mixture, a new analysis name and the explicit isolated-photon model')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().independent_saved(**data))
             if self.path == '/api/workflow/gegi-studies/configure':
                 if type(data) is not dict or set(data)!={'name','acquisition_name','report_sha256','prepared_id'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a study name, completed acquisition and its prepared source configuration')

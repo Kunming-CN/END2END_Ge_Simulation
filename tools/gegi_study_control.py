@@ -221,6 +221,61 @@ class StudyControl:
                 with path.open('xb') as stream:stream.write(body)
             return self.register(name,manifest_ref)
 
+    def independent_saved(self,name,source_study,model_kind):
+        """Save an explicitly chosen isolated-photon conditional model, without a worker."""
+        import gegi_independent_event_likelihood as likelihood
+        import gegi_event_observation_partition as partition
+        study_name(name)
+        W.require(model_kind==likelihood.MODEL_KIND,
+                  'Explicitly choose the isolated independent single-photon event model.')
+        with self.workflow._lock:
+            original=self._job(source_study)
+            W.require(name!=source_study,'Give the derived conditional analysis a new name.')
+            config=self._configuration(original)
+            view=artifacts.results(self.root,config)
+            mixtures=[row for row in view['artifacts'] if row['kind']==artifacts.SPATIAL_MIXTURE
+                      and row['binding_status']=='bound']
+            W.require(len(mixtures)==1,'Choose a saved study with one bound spatial single-photon mixture result.')
+            mixture_binding={key:mixtures[0][key] for key in ('ref','sha256')}
+            mixture_path=safe_path(self.root,mixture_binding['ref'])
+            W.require(W.sha(mixture_path)==mixture_binding['sha256'],'The saved per-event mixture changed.')
+            mixture=W.read(mixture_path)
+            supports=[component['complete_component_target']['onset_support_ns']
+                      for event in mixture['events'] for component in event.get('components',[])]
+            W.require(supports and all(value==supports[0] for value in supports),
+                      'The saved mixture needs one available, consistent onset contract before its original ADC windows can be partitioned.')
+            ids=config['original_trigger_ids']
+            W.require(mixture['selected_original_trigger_ids']==ids,'Keep the complete original-ID group.')
+            base=OUTPUTS+'/'+name
+            manifest_ref=base+'/study.json'
+            previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,
+                      'This analysis name already belongs to another saved configuration.')
+            def save(ref,value):
+                path=safe_path(self.root,ref);body=W.encoded(value)
+                if path.exists():W.require(path.read_bytes()==body,'Preserve the existing conditional analysis; choose another name.')
+                else:
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with path.open('xb') as stream:stream.write(body)
+                return dict(ref=ref,sha256=W.sha(path))
+            observation=partition.inspect_observations(self.root,config['acquisition']['candidate_archive'],ids,
+                                                       onset_support_ns=supports[0])
+            partition_binding=save(base+'/observation-partition.json',observation)
+            declaration={'kind':likelihood.DECLARATION_KIND,'model_kind':model_kind,
+                'per_event_mixture':mixture_binding,'observation_partition':partition_binding,
+                'source_study':dict(ref=original['manifest_ref'],sha256=original['manifest_sha256']),
+                'acquisition':copy.deepcopy(config['acquisition']),'source_points':copy.deepcopy(config['source_points'])}
+            result=likelihood.summarize(self.root,declaration)
+            result['declaration']=save(base+'/declaration.json',declaration)
+            result_binding=save(base+'/result.json',result)
+            manifest={'kind':artifacts.KIND,'title':name,'acquisition':copy.deepcopy(config['acquisition']),
+                'source_model':copy.deepcopy(config.get('source_model')),'source_points':copy.deepcopy(config['source_points']),
+                'derived_from':declaration['source_study'],'stages':[],
+                'artifacts':[dict(key='independent-isolated-events',role='independent_event_likelihood',
+                    title='Isolated independent single-photon conditional model',kind=likelihood.KIND,**result_binding)]}
+            save(manifest_ref,manifest)
+            return self.register(name,manifest_ref)
+
     def preparation_options(self):
         import gegi_study_preparation as preparation
         candidates=self.workflow.gegi_candidates();available=candidates.options();acquisitions=[]
