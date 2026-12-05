@@ -26,6 +26,23 @@ the form saves all declared hypotheses in one study. Comparison summaries use
 existing saved conditional diagnostics and keep the common modeled subset distinct
 from all selected original IDs. Missing and unsupported cases remain visible.
 No transport, native-response, ADC or score stage runs to refresh a summary.
+
+When a newly declared numerical proposal retains identical scientific inputs,
+`gegi_saved_native_reuse.py` can seed its existing native store from explicitly
+bound completed prefixes. It requires identical complete injection-group bytes,
+ordinal and native/channel identity; original successful and failed responses
+are copied with an exact provenance receipt. It starts no worker. The existing
+collector computes only missing groups and preserves its ordinary resume rules.
+
+`gegi_full_context_integral.py prepare --reuse-score PATH` (repeatable) binds
+completed full-context scores for exact ADC response reuse. Observed codes,
+times, onset support, target/likelihood producer identities and full signal mean
+bytes must match. `gegi_saved_conditional_response.py` returns only the saved
+conditional response, including unknown states. The existing scoring function
+then applies the new history's proposal weight and original denominator; old
+weighted terms or summaries are never copied. Row-level source/ordinal/mean
+bindings and reuse counts remain in checkpoints and results. Existing saved
+studies are unchanged; an undeclared or nonmatching response is evaluated normally.
 `gegi_source_comparison.py` aggregates saved conditional MCSE only when the
 directly bound experiment/plan/selection records establish distinct numerical
 streams for the relevant sum or contrast. It reads each direct binding once per
