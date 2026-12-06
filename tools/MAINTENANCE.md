@@ -443,6 +443,170 @@ one fixed population and a4-draw selection estimate, not a proved zero selection
 probability, a source integral or source-accuracy evidence. The original
 responses, decisions, seed and initial failed-interface snapshot are retained.
 
+`gegi_population_onset_kernels.py` binds existing Co numerical onset kernels and
+separately declared Ba-only proposal fits. It defines no physical population
+law, activity, guide weight or population sample count. `prepare(output,
+target_population, co_arrival_plans, ba_library, reused_family_id=...,
+fitted_family_id=..., selected_original_trigger_ids=...,
+guide_local_bounds_ns=..., fit_config=None)` saves explicit bindings and fixed
+fit bounds/configuration; `fit_barium(output)` performs only the declared new
+fits with saved response means, and `assemble(output)` binds the complete
+`gegi_population_onset_kernel_index_v1` index. All source libraries, parent
+IDs/1/N masses including zeros, activities and inventory laws remain in the
+separate target declaration. Each saved kernel keeps its normalized density,
+original finite support and original trigger-to-absolute-clock translation;
+its inner uniform fit reference is not the physical population prior.
+
+```text
+python -B tools/gegi_population_onset_kernels.py prepare --output .local/my-population-guides --target-population PHYSICAL_MODEL_JSON --ba-library DAUGHTER_LIBRARY_JSON --co-arrival-plan SAVED_CO_ARRIVAL_PLAN_JSON --reused-family-id CO_FAMILY_ID --fitted-family-id BA_INVENTORY_ID --selected-original-id ORIGINAL_ID --guide-lo-ns LOCAL_LO --guide-hi-ns LOCAL_HI
+python -B tools/gegi_population_onset_kernels.py fit-barium --output .local/my-population-guides
+python -B tools/gegi_population_onset_kernels.py assemble --output .local/my-population-guides
+```
+
+Repeat `--co-arrival-plan` and `--selected-original-id` for the full declared
+group. The actual original26/30/31 preparation bound123 old Co kernels read-only
+and completed15 new Ba fits, all with available Gaussian residual guidance,
+in57.389468496s using422 saved-waveform objective queries. It assembled138
+kernels without new transport, native responses, noise, random population draws
+or exact ADC-probability scores. This is numerical proposal support, not new
+physical source evidence, activity inference or a completed source integral.
+
+`gegi_population_importance.py` proposes complete populations for the unchanged
+new-Cs/Co plus initial-Ba target. Its primary declaration kind is
+`gegi_inventory_population_palm_proposal_v1`, with exact `target_population` and
+saved union `observation` bindings, explicit `epsilon` strictly between0 and1,
+`guides` and one `anchor_groups` entry per full selected original-ID group member.
+Each guide has `id`, `family_kind` (`new_parent` or `initial_inventory`),
+`family_id`, `library_parent_id` and its normalized saved `kernel` binding.
+Each anchor group has `id`, `original_trigger_id` and normalized nonnegative
+`components: [{guide_id,mass}]`. Different groups must have disjoint marked-time
+supports; overlapping assignment cannot be replaced by a product. Palm guides
+have mixture masses, not Poisson intensities or physical source activities.
+
+```text
+python -B tools/gegi_population_importance.py admit --proposal .local/my-importance/proposal.json --output .local/my-importance/admission.json
+python -B tools/gegi_population_importance.py sample --proposal .local/my-importance/proposal.json --output .local/my-importance/draw --seed DECLARED_UINT64_SEED
+python -B tools/gegi_population_importance.py weight --proposal .local/my-importance/proposal.json --roster .local/my-importance/draw/roster.json --output .local/my-importance/saved-weight.json
+```
+
+The primary proposal is `Q=epsilon*P+(1-epsilon)*(P plus one guide per anchor
+group)`. Sampling first chooses that branch, then draws a fresh complete prior
+population; the guided branch adds exactly one complete-family guide mark per
+group. All original1/N library marks, including zeros, remain in physicalP.
+For the complete unlabelled patternX, let
+`R_k = sum_x_in_X sum_j_in_group_k mass_j*f_j(x)/lambda_p(x)`, where lambda_p
+is the original marked source/death intensity including1/N. The full weight is
+`log(dP/dQ)=-log[epsilon+(1-epsilon)*product_k R_k]`. Generated guide labels do
+not choose which physical points enter this sum. Inner onset-kernel uniform
+reference weights are not substituted for the population intensity. Physical
+activities, source positions, finite intervals and initial inventory do not
+change, and no per-history ratio or guide mass becomes a fitted source weight.
+
+The APIs are `admit(root, proposal_binding)`, `sample(root, proposal_binding,
+output_directory, seed=..., prior_roster_binding=None)` and
+`weight(root, proposal_binding, joint_roster_binding)`. Only explicit `sample`
+draws populations; `admit` and `weight` read bound metadata. The output saves
+fresh prior/guide streams, branch, complete daughter/new-parent rosters,
+`importance.json` and `COMPLETE.json`. The already-scored4052-family baseline is
+not an eligible fresh prior draw: external `prior_roster_binding` returns an
+unsupported-reuse result, while exact same-proposal/seed checkpoints can resume.
+No native, ADC probability, noise, source integral or numerical MCSE is computed
+by this module.
+
+A separate optional declaration,
+`gegi_inventory_population_importance_proposal_v1`, uses
+`expected_extra_count` per guide and the Poisson intensity
+`q=p+sum(g_j*f_j)`. Only this distinct scheme uses
+`log(dP/dQ)=G+sum_points log(p/q)`, with `G=sum(g_j)` and total unlabelled
+intensities. That compensator is never applied to the primary Palm mixture.
+Both proposals preserve the same full physical target and require fresh
+independent sampling; neither establishes source accuracy or coverage.
+
+`gegi_population_importance_integral.summarize(root, declaration)` performs
+ordinary paired-population importance arithmetic on saved factors only. Use
+kind `gegi_population_importance_integral_declaration_v1`, exact `proposal` and
+`execution` bindings, and all predeclared `rows` with `id`, `population_seed`,
+`noise_seed`, `weight`, `numerator` and `selection` bindings. The execution kind
+is `gegi_predeclared_population_importance_integral_execution_v1`; it fixes the
+full original-ID group, quiet-clock state, population count, per-population
+noise count, every path and independent seed before execution. Missing rows
+are not a smaller sample and unknown factors remain in the full denominator.
+
+```text
+python -B tools/gegi_population_importance_integral.py --declaration .local/my-importance/integral-declaration.json --output .local/my-importance/integral-result.json
+```
+
+The estimates are `Nhat=mean(w_i*L_i)` and `Shat=mean(w_i*K_i/M)`, divided by
+the declared population count, never by the sum of weights. The saved ratio
+requires positive known N/S estimates. First-order log-ratio Monte Carlo
+standard error (MCSE) uses paired independent complete-population covariance;
+M noise draws within one population are not M additional population replicates.
+Boundary0/M or M/M frequencies retain their conditional-noise limitations, and
+unknown completion envelopes are finite-estimator accounting, not confidence
+intervals. The result kind is `gegi_population_importance_integral_v1`, with
+status `numerically_unresolved_finite_importance_diagnostic`. Saved-factor
+execution does not establish convergence, source-position accuracy or coverage;
+the arithmetic command starts no sampling, native worker, ADC score or noise.
+
+Register an independent saved-study manifest with `stages: []`, artifact role
+`population_importance_integral` and
+`source_model: finite_inventory_parent_population_joint_adc_importance` to
+reopen this result in the existing Control result view. Keep its original
+acquisition/archive and full selected IDs. Source points must come from the
+target's parent declaration: the current model has Cs at[-40,0,40]mm and Co
+at[40,0,40]mm; initial Ba is inventory at the Cs point, not a third source.
+Do not copy an older Co-only study's source-point list. The reader binds the
+common observation/model/quiet-clock operator and paired input rows, and shows
+known N/S, ratio availability, MCSE, unknowns and scope separately from execution
+completion. This covers the original ADC observations, not an M1 reconstruction
+recovery of an unknown interaction fit.
+
+`gegi_population_importance_run.py` is the shared portable execution entry for
+new user-declared population studies. Supply a configuration with kind
+`gegi_population_importance_run_configuration_v1`, exact `proposal`, `archive`
+and `native_reference` bindings, `selected_original_trigger_ids`, explicit
+`electronic_initial_state`, independent `population_seeds` and `noise_seeds`
+lists, and positive `noise_count`. Both seed lists have the same length and all
+2N uint64 values are distinct. The native reference may be any matching saved
+document containing `native_response_identity` and `native_channels`; no old
+case, source point or path is hard-coded. Optional fields are
+`noise_batch_size` (default32) and a `resources_before_execution` binding.
+
+```text
+python -B tools/gegi_population_importance_run.py prepare .local/my-population-run --config .local/my-population-run-config.json
+python -B tools/gegi_population_importance_run.py run .local/my-population-run
+python -B tools/gegi_population_importance_run.py stop .local/my-population-run
+python -B tools/gegi_population_importance_run.py resume .local/my-population-run
+python -B tools/gegi_population_importance_run.py status .local/my-population-run
+```
+
+`prepare(output, configuration, configuration_binding=...)` seals the config,
+runtime/source identities and `execution-declaration.json` without sampling.
+Explicit `run(output, resume=False, stop_requested=None, on_progress=None)`
+performs the new proposal samples, shared saved-native response, joint ADC and
+noise selection, then saved integral arithmetic. It starts no transport or
+native solve. `request_stop(output)` uses the existing `stop.request` marker;
+stop is cooperative at row/scientific-stage boundaries. `resume` clears only
+that run's marker and reopens exact completed checkpoints under the same frozen
+inputs/seeds. `status(output)` reads progress; states include prepared, running,
+stopped, failed and completed. Row outputs preserve population/response/mean/N/S
+checkpoints and unique failures, with final `integral-result.json` and
+`COMPLETE.json`. Unknowns remain in the full declared denominator.
+
+This portable runner is implemented. The reported scientific evidence from the
+separately frozen local four-population execution is not a fresh execution of
+this CLI. Its final result uses the same existing saved-study registration and
+result card described above; no new UI panel or stage framework is introduced.
+
+The fixed local four-population execution completed4 joint ADC scores and16
+shared-noise draws with0 unknowns. Its known numerator log estimate was
+−1513779581.1193979; all16 draws rejected the joint anchor intersection, so no
+positive known selection estimate, ratio or paired log-ratio MCSE was available.
+The saved integral registered and reopened bound in Control for all original
+26/30/31 with `stages: []`; original M1 reconstruction states were unchanged.
+This remains numerically unresolved, and the finite zero selection estimate
+does not establish a true zero probability.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

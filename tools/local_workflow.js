@@ -1770,6 +1770,30 @@ function sourceStudySection(title,fields){
   }
   table.append(body);section.append(table);return section;
 }
+function sourceStudyPopulationIntegral(saved){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  section.append(node('h4','Finite-population importance integral · numerically unresolved'),
+    node('p','Executed saved population factors and numerical convergence are separate. This model keeps the full original-ID group '+saved.selected_original_trigger_ids.join(', ')+
+      ' on one union ADC clock, with an explicitly declared quiet electronic state. It integrates complete populations rather than multiplying old event conditional ratios.','muted'));
+  const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+  for(const title of ['Saved factor','Known log estimate','Unknown log upper estimate','Known + unknown log upper estimate']){
+    const cell=node('th',title);cell.scope='col';labels.append(cell);
+  }
+  head.append(labels);table.append(head,body);
+  for(const [label,value] of [['Numerator',saved.numerator],['Selection',saved.selection]]){
+    const row=node('tr');for(const cell of [label,number(value.log_known_estimate),number(value.log_unknown_upper_estimate),number(value.log_known_plus_unknown_upper_estimate)])row.append(node('td',cell));body.append(row);
+  }
+  section.append(table,sourceStudySection('Conditional known ratio and finite-estimator unknown envelope',saved.conditional_diagnostic),
+    sourceStudySection('Paired population Monte Carlo error',saved.numerical_error),
+    node('p','Ratio availability requires positive known numerator and selection estimates. Numerical Monte Carlo standard error (MCSE) uses independent complete-population samples and their paired covariance; noise draws within one population are not additional population replicates. Boundary selection frequencies retain their limitations. Unknown envelopes are finite-estimator accounting, not confidence intervals.','muted'));
+  const details=node('details');details.append(node('summary','Bound original observations, physical model and saved execution'),
+    sourceStudySection('Original-ID/ADC/model identity',{archive:saved.archive,observation:saved.observation,target_population:saved.target_population,
+      proposal:saved.proposal,execution:saved.execution,electronic_initial_state:saved.electronic_initial_state,
+      common_measure:saved.common_measure,source_families:saved.source_families}),
+    sourceStudySection('Saved independent population inputs',saved.rows),
+    sourceStudySection('Unknown original population IDs',{numerator:saved.numerator.unknown_population_ids,selection:saved.selection.unknown_population_ids}));
+  section.append(details,node('p',saved.scope,'muted'));return section;
+}
 function sourceStudyArrivalAnchorRefinements(results){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
   section.append(node('h4','Selection-unknown bounds refined · source accuracy unresolved'),
@@ -1960,6 +1984,7 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...(reply.population_importance_integral?[sourceStudyPopulationIntegral(reply.population_importance_integral)]:[]),
       ...((reply.parent_arrival_anchor_refinements||[]).length?[sourceStudyArrivalAnchorRefinements(reply.parent_arrival_anchor_refinements)]:[]),
       ...((reply.parent_arrival_diagnostics||[]).length?[sourceStudyParentArrivals(reply.parent_arrival_diagnostics)]:[]),
       ...(reply.parent_source_mixture?[sourceStudyParentSourceMixture(reply.parent_source_mixture)]:[]),

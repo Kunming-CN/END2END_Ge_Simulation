@@ -189,10 +189,27 @@ Reuse it. The independent230-family initial Ba input and5/5 matching native
 groups are now complete. The existing inventory law is connected separately
 from new Cs parents; a declared4052-family34x243 response and one joint raw-ADC
 factor with4 shared noise draws completed, retaining all26/30/31. It is a
-given-population factor, not a source integral. Next implement a normalized
-marked-Poisson proposal and exact density correction on this same physical
-target. Reuse123 saved Co time proposals and fit only the15 newly needed Ba
-proposal kernels; no old physics/noise/score rerun or N/seed ladder.
+given-population factor, not a source integral. All138 time kernels are now
+sealed:123 Co kernels reused unchanged and15 new Ba kernels fitted once.
+The next calculation uses the frozen prior-floor Palm proposal on the same
+complete marked-Poisson physical target: epsilon0.1 retains the full prior;
+otherwise one normalized full-family guide per original26/30/31 is added to a
+fresh independent prior draw. Disjoint marked supports permit the exact
+unlabelled density ratio; a Poisson-intensity compensator does not apply to
+this Palm mixture. Each anchor retains all41 Co and5 Ba nonzero marks, with
+all zero marks and Cs families retained in the full prior. Implement ordinary
+weighted joint numerator/selection integration and paired population-level
+numerical error. The declared four independent populations and sixteen total
+shared-noise draws are now complete:0selected/0unknown, conditional ratio and
+paired MCSE unavailable. The result has actually reopened through existing
+Control with all26/30/31 and remains numerically unresolved. Preserve it without
+a sample/seed ladder. The old4052
+population, old scores and all old noise remain sealed, never reused as fresh
+proposal draws. Finite-library shape support must remain distinct from proposal
+efficiency; do not tune physical components to individual residual outliers.
+Continue concrete model capability work: retain the actual remage/G4 cascade
+angular-correlation settings with full-parent inputs and their shared model
+identity, without changing old data or claiming that source distance is solved.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
