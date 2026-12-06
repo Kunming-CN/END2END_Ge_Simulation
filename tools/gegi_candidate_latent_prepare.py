@@ -99,6 +99,12 @@ def load_declared_fit(experiment):
                   'Declare measured_fit.complete and case_id for this original candidate.')
         fit = proposal.load_fit()
     else:
+        if declaration.get('kind') == 'gegi_multimode_native_fit_v1':
+            import gegi_multimode_latent_proposal as multimode
+            fit = multimode.load_modes(declaration)
+            W.require(fit['original_trigger_id'] == experiment['original_trigger_id'],
+                      'The multimode ledger and experiment must retain one original event identity.')
+            return fit
         complete = proposal._bound(declaration['complete'])
         W.require(complete.name == 'COMPLETE.json' and isinstance(declaration['case_id'], str) and declaration['case_id'],
                   'Declare the existing native COMPLETE.json and one explicit supported case ID.')
@@ -194,8 +200,13 @@ def evaluate_sample(sample, experiment, context, *, continuous_model=None):
         atom = proposal.select_physical_atom(table, sample['atom_uniform'])
     else:
         W.require(continuous_model is not None, 'The measured atom proposal needs its matching continuous mixture.')
-        distribution = measured_atoms.build_distribution(table, continuous_model, sample['latent_parameters'],
-            physical_mass_fraction=settings['physical_mass_fraction'])
+        if continuous_model.get('kind') == 'gegi_multimode_latent_proposal_v1':
+            import gegi_multimode_latent_proposal as multimode
+            distribution = multimode.atom_distribution(table, continuous_model, sample['latent_parameters'],
+                physical_mass_fraction=settings['physical_mass_fraction'])
+        else:
+            distribution = measured_atoms.build_distribution(table, continuous_model, sample['latent_parameters'],
+                physical_mass_fraction=settings['physical_mass_fraction'])
         atom = measured_atoms.select_atom(distribution, sample['atom_uniform'])
     result.update(atom=atom, q_atom_mass=atom['q_atom_mass'], logq_atom=atom['logq_atom'])
     second_energy = atom['intermediate_keV'] if branch == 'absorption' else sample['second_deposit_keV']
@@ -416,6 +427,9 @@ def load_saved_direction_component(experiment):
 
 def build_histories(experiment, fit, context, *, source_native_shapes=None):
     """Fixed line-outer/branch-inner strata, with every original draw retained."""
+    if fit.get('kind') == 'gegi_multimode_native_fit_packet_v1':
+        import gegi_multimode_latent_proposal as multimode
+        return multimode.build_histories(experiment, fit, context, evaluate_sample)
     histories = []; strata = []; models = {}
     config = experiment['proposal']; count = experiment['samples_per_stratum']
     atom_settings = atom_proposal_config(experiment)
@@ -543,6 +557,9 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
               'Keep existing latent evidence; preparation requires a new plan and no native request.')
     declaration_binding = proposal.binding(experiment_path); experiment = checked_experiment(experiment_path)
     fit = load_declared_fit(experiment)
+    if fit.get('kind') == 'gegi_multimode_native_fit_packet_v1':
+        import gegi_multimode_latent_proposal as multimode
+        multimode.check_config(experiment['proposal'])
     experiment, experiment_binding = resolve_numerical_shape(output, experiment, declaration_binding, fit)
     experiment, experiment_binding = resolve_source_native_shapes(output, experiment, experiment_binding, fit)
     source_native_shapes = load_source_native_shapes(experiment, fit)
@@ -562,6 +579,8 @@ def prepare(output, experiment_path=DEFAULT_EXPERIMENT):
     context = load_physical_context(experiment)
     histories, strata, models = build_histories(experiment, fit, context, source_native_shapes=source_native_shapes)
     sources = source_hashes(context)
+    if fit.get('kind') == 'gegi_multimode_native_fit_packet_v1':
+        sources['tools/gegi_multimode_latent_proposal.py'] = W.sha(multimode.__file__)
     inputs = flat_bindings(experiment_binding, experiment, fit['bindings'], fit['source_adc_identity'], observation, proposal.binding(ready_path))
     if source_native_shapes is not None:
         inputs = flat_bindings(inputs, source_native_shapes['input_bindings'])

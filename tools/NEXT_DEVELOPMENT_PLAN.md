@@ -245,6 +245,14 @@ configuration with unchanged convergence tolerances, differences and backtrackin
 The existing per-step physical scales make three steps insufficient to traverse
 the allowed lateral support from a center start. Early stopping still applies;
 exhaustion remains numerically unresolved, with no automatic step-count ladder.
+The first real native execution exposed a boundary-step defect after IDs3/18:
+the unconstrained Gauss-Newton direction makes all four trial steps infeasible.
+Use a feasible bounded linear least-squares step with the same physical bounds,
+scales and native residual backtracking; preserve projected-gradient/KKT and
+ordinary numerical stopping separately. The700 saved qualified nodes and both
+sealed unresolved results remain. Resume with explicit new derivatives for
+those two IDs and first execution for the remaining nine; never repeat center
+initialization or the old26/30/31 reconstruction.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference

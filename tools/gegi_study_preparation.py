@@ -15,6 +15,9 @@ PROFILE_KIND = 'gegi_source_model_input_profile_v1'
 PROFILE_ROOT = '.local/gegi-saved-inputs/source-models'
 OUTPUTS = '.local/gegi-source-studies'
 EXPERIMENT_KIND = 'gegi_candidate_latent_integral_experiment_v1'
+MULTIMODE_FIT_KIND = 'gegi_multimode_native_fit_v1'
+MULTIMODE_PROPOSAL_KIND = 'gegi_multimode_latent_proposal_v1'
+MULTIMODE_MASSES = 'uniform_distinct_native_clusters_v1'
 PHYSICAL_FIELDS = ('physical_inputs', 'incident_lines_keV', 'line_masses', 'branches',
                    'first_interaction_onset_prior', 'azimuth_samples')
 PROPOSAL_FIELDS = ('df', 'scale_multiplier', 'permutation_masses', 'atom_proposal_config')
@@ -127,11 +130,8 @@ def _native_case(root, binding):
                result=binding, initial_mode_count=fit.get('initial_mode_count'),
                mode_outcomes=copy.deepcopy(fit.get('mode_outcomes', [])))
     alternatives = fit.get('alternatives', [])
-    if (result['method'] != 'native_refined' or result['status'] != 'fitted' or len(alternatives) != 1
-            or len(alternatives[0].get('positions_mm', [])) != 2
-            or fit.get('missing_hypotheses') or fit.get('initial_fit_state', {}).get('missing_hypotheses')
-            or fit.get('unavailable_initial_mode_indices')):
-        return row, None, 'Current sealed M1 result is unknown, ambiguous, single-site or lacks complete two-site support.'
+    if result['method'] != 'native_refined':
+        return row, None, 'The original M1 record has no sealed native-mode result; its unknown/unsupported state is retained.'
     roots = [result_path.parent / 'native']
     index = W.safe_path(root, '.local/gegi-saved-inputs/reconstruction-sources.json')
     if index.is_file():
@@ -152,12 +152,27 @@ def _native_case(root, binding):
             return row, None, 'This native response is not supported by the existing corrected 1000-ns collector.'
         if (native_plan.get('candidate_source') is not True
                 or native_plan.get('original_trigger_id') != row['original_trigger_id']
-                or complete.get('fit_status') != 'fitted' or complete.get('unavailable_mode_count') != 0
-                or fit.get('mode_coverage_status') != 'all_initial_modes_evaluated'):
-            return row, None, 'The sealed native candidate does not retain complete supported initial-mode coverage.'
+                or complete.get('fit_status') != result['status']):
+            return row, None, 'The sealed native candidate does not retain this original M1 observation/status identity.'
+        clusters = fit.get('mode_clusters', [])
         retained = [cluster for cluster in fit.get('mode_clusters', []) if cluster.get('retained') is True]
-        if len(retained) != 1:
-            return row, None, 'The sealed candidate has no unique retained mode representative.'
+        single = (result['status'] == 'fitted' and len(alternatives) == 1
+            and len(alternatives[0].get('positions_mm', [])) == 2 and len(clusters) == len(retained) == 1
+            and not fit.get('missing_hypotheses') and not fit.get('initial_fit_state', {}).get('missing_hypotheses')
+            and not fit.get('unavailable_initial_mode_indices') and complete.get('unavailable_mode_count') == 0
+            and fit.get('mode_coverage_status') == 'all_initial_modes_evaluated')
+        if not single:
+            import gegi_multimode_latent_proposal as multimode
+            measured = dict(kind=MULTIMODE_FIT_KIND, complete=_binding(root, complete_path),
+                original_trigger_id=row['original_trigger_id'])
+            guidance = multimode.inspect_modes(root, measured)
+            row.update(native_response_identity=identity, proposal_guidance=copy.deepcopy(guidance))
+            if guidance['status'] != 'available':
+                reason = guidance.get('reason') or '; '.join(guidance.get('reasons', []))
+                return row, None, reason or 'The saved native modes lack complete valid numerical guidance; no missing component is treated as physical zero.'
+            row.update(native_fit=measured, proposal_mode_count=guidance['mode_count'],
+                proposal_scope='Every distinct native cluster has positive numerical proposal mass. Original M1 fit/unknown status is unchanged; this is not a source posterior or a fitted-position claim.')
+            return row, measured, None
         representative = retained[0]['representative_initial_mode_index']
         cases = [case for case in native_plan['cases'] if case['initial_mode_index'] == representative]
         if len(cases) != 1:
@@ -219,7 +234,7 @@ def plan(root, candidate_controller, request):
         preparation=dict(status='metadata_only', samples_per_stratum=count, seed_base=seed,
                          draws_per_history=draws, batch_size=batch, energy_refinement_steps=energy_steps,
                          native_refinement_steps=native_steps,
-                         proposal_metric='Both photon orders retain full-context finite-flight shapes. Source-constrained native response refinement supplies local numerical shapes for every original empirical escape atom; source precision remains unresolved.'),
+                         proposal_metric='Single-case proposals retain full-context finite-flight/source-native shapes. Explicit native-mode packets use every saved full9 M1 local metric (the original 34x29 fitting window), without claiming a rebuilt 34x81 shape; the physical target still uses the full observed ADC. Source precision remains unresolved.'),
         candidate_statuses=[], seed_allocation=[])
     documents = []
     strata = len(physical['incident_lines_keV']) * len(physical['branches'])
@@ -259,6 +274,11 @@ def plan(root, candidate_controller, request):
                 stage(key + '-unsupported', 'unsupported', pair + '/unsupported.json',
                       status='unsupported', unsupported_reason=reason, original_trigger_id=tid, source_id=point['id'])
                 continue
+            multimode = measured.get('kind') == MULTIMODE_FIT_KIND
+            if multimode:
+                case.update(proposal_kind=MULTIMODE_PROPOSAL_KIND,
+                    proposal_mode_masses=MULTIMODE_MASSES,
+                    proposal_scope='One total N for this original event/line/branch; all distinct native clusters enter the joint continuous/conditional-atom proposal. M1 status and physical/native unknowns are retained.')
             experiments = {}
             for lane, seeds in (('guided', guided_seeds), ('kn', kn_seeds)):
                 experiment = dict(kind=EXPERIMENT_KIND, **copy.deepcopy(physical), original_trigger_id=tid,
@@ -271,13 +291,16 @@ def plan(root, candidate_controller, request):
                 experiment['proposal'] = (copy.deepcopy(proposal) if lane == 'guided' else
                     dict(kind='gegi_kn_box_history_proposal_v1', component_counts=[count], energy_seeds=energy_seeds))
                 if lane == 'guided':
-                    experiment['proposal']['numerical_shape_request'] = dict(
-                        kind='finite_flight_full_context_saved_nodes_v1', archive=copy.deepcopy(archive),
-                        output_ref=base + f'/candidate-{tid}/proposal-shape.json')
-                    if 'continuous_proposal_config' in proposal:
-                        experiment['source_native_refinement'] = dict(max_steps=native_steps)
-                        experiment['proposal']['source_native_shapes_request'] = dict(
-                            output_ref=pair + '/source-native/shapes.json')
+                    if multimode:
+                        experiment['proposal'].update(kind=MULTIMODE_PROPOSAL_KIND, mode_masses=MULTIMODE_MASSES)
+                    else:
+                        experiment['proposal']['numerical_shape_request'] = dict(
+                            kind='finite_flight_full_context_saved_nodes_v1', archive=copy.deepcopy(archive),
+                            output_ref=base + f'/candidate-{tid}/proposal-shape.json')
+                        if 'continuous_proposal_config' in proposal:
+                            experiment['source_native_refinement'] = dict(max_steps=native_steps)
+                            experiment['proposal']['source_native_shapes_request'] = dict(
+                                output_ref=pair + '/source-native/shapes.json')
                 if lane == 'kn':
                     experiment['future_selection'] = dict(draws_per_history=draws, noise_seed_base=noise_base, batch_size=batch)
                 ref = pair + '/' + lane + '-experiment.json'
@@ -289,7 +312,7 @@ def plan(root, candidate_controller, request):
                         diagnostic_ref=pair + '/diagnostic.json')
             inputs = dict(acquisition=report_binding, candidate_archive=archive,
                           physical_input_profile=manifest['physical_input_profile'], sealed_m1=results[tid])
-            if 'continuous_proposal_config' in proposal:
+            if 'continuous_proposal_config' in proposal and not multimode:
                 native_prefix = pair + '/source-native'
                 stage(key + '-source-native-prepare', 'source_native_prepare', native_prefix + '/plan.json',
                       experiment_ref=experiments['guided']['ref'], archive_ref=archive['ref'], inputs=inputs)

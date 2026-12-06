@@ -61,9 +61,11 @@ def linearize(parameters,cells,observed,site_response,*,position_step_mm=POSITIO
     return residual,np.column_stack(columns)
 
 
-def local_prefix(parameters,cells,observed,site_response,bounds):
+def local_prefix(parameters,cells,observed,site_response,bounds,*,step_solver='unconstrained'):
     """One scaled Gauss--Newton step with measured backtracking, not convergence."""
     point=np.asarray(parameters,dtype=float);lo,hi=map(np.asarray,bounds)
+    if step_solver not in ('unconstrained','bounded_active_set'):
+        raise ValueError('Select the declared unconstrained or bounded-active-set native step.')
     if (observed.shape!=(34,len(SAMPLE_NS)) or not np.isfinite(observed).all() or
             point.shape!=(4*len(cells)+1,) or not np.isfinite(point).all() or
             np.any(point<=lo) or np.any(point>=hi)):
@@ -71,7 +73,10 @@ def local_prefix(parameters,cells,observed,site_response,bounds):
     residual,jacobian=linearize(point,cells,observed,site_response)
     scales=np.asarray([v for _ in cells for v in (.25,.25,.25,10.)]+[2.])
     scaled=jacobian*scales;singular=np.linalg.svd(scaled,compute_uv=False)
-    step,_,rank,_=np.linalg.lstsq(scaled,-residual,rcond=None)
+    if step_solver=='unconstrained':
+        step,_,rank,_=np.linalg.lstsq(scaled,-residual,rcond=None)
+    else:
+        rank=int(np.linalg.matrix_rank(scaled))
     initial_cost=float(residual@residual);initial_rms=float(np.sqrt(np.mean(residual**2)))
     result={'status':'unknown_native_local_rank' if rank<len(point) else 'no_native_decrease',
         'initial_parameters':point.tolist(),'parameters':point.tolist(),'initial_native_objective_chi2':initial_cost,
@@ -80,9 +85,21 @@ def local_prefix(parameters,cells,observed,site_response,bounds):
         'position_difference_step_mm':POSITION_STEP_MM,'onset_difference_step_ns':ONSET_STEP_NS,'trials':[],
         'scope':'One direct-forward linearization and residual-checked step. No convergence or calibrated covariance claim.'}
     if rank<len(point):return result
-    step=step/max(1.,float(np.linalg.norm(step)))*scales
+    if step_solver=='bounded_active_set':
+        import gegi_bounded_gauss_newton as bounded
+        linear=bounded.bounded_step(jacobian,residual,point,lo,hi,scales)
+        result.update(step_solver=step_solver,bounded_linear_step=linear)
+        if linear['status']!='bounded_linear_kkt_satisfied':
+            result['status']='unknown_bounded_linear_subproblem';return result
+        step=np.asarray(linear['step']);inside_lo,inside_hi=bounded.interior_bounds(lo,hi)
+    else:
+        step=step/max(1.,float(np.linalg.norm(step)))*scales
     for fraction in (1.,.5,.25,.125):
         trial=point+fraction*step
+        if step_solver=='bounded_active_set':
+            # The endpoints and segment are already feasible. Only contain
+            # final floating-point interpolation at the strict open endpoints.
+            trial=np.minimum(inside_hi,np.maximum(inside_lo,trial))
         if np.any(trial<=lo) or np.any(trial>=hi):
             result['trials'].append({'fraction':fraction,'status':'outside_declared_support'});continue
         try:

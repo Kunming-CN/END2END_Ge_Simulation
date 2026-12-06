@@ -54,6 +54,17 @@ or calibrated source probabilities. The existing failed precision and unknown
 cases remain unresolved.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
+`gegi_multimode_latent_proposal.py` admits a sealed native ledger through
+`inspect_modes(root, {kind:gegi_multimode_native_fit_v1, complete:{ref,sha256},
+original_trigger_id:ID})`. Actual preparation uses the same declaration as its
+measured fit and proposal kind `gegi_multimode_latent_proposal_v1`, with positive
+declared mode masses or `uniform_distinct_native_clusters_v1`. All distinct
+clusters, including those outside the M1 residual cutoff, enter one numerical
+mixture. Its joint continuous/atom density is the sum of each mode's complete
+weighted density; the physical photon kernel and the event's total N denominator
+are each used once. Original fit states remain separate from proposal eligibility.
+Missing positive metrics or unsupported topology remain unavailable; no covariance
+is invented. The old single-mode path and sealed scientific results remain intact.
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
 study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;
@@ -1007,6 +1018,13 @@ center-fit basin, with missing templates explicit; center residuals do not selec
 a winning matching or establish positions. Center X/Y and the fitted Z/energy/onset
 provide initial XYZ/energy/onset only, with no compatibility or covariance claim;
 the native solve subsequently frees XYZ and evaluates the exact response.
+The center route uses a feasible bounded Gauss-Newton step through
+`gegi_bounded_gauss_newton.py`; physical bounds and native residual backtracking
+remain unchanged. Raw and projected gradients are recorded separately; a linear
+subproblem's KKT result is not native convergence. Explicitly bound completed
+native prefixes can supply identical point responses through
+`prepare_candidate(..., reuse_prefix_sources=[...])`, preserving the old stores,
+fits and failure records.
 Unconverged evaluated native modes remain `unknown_numerically_unresolved` with
 their full diagnostics, rather than being sealed as fitted. Matching sealed
 results, including original26/30/31 and retained unknowns, are reused without
