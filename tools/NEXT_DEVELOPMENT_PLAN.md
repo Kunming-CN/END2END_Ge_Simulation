@@ -67,12 +67,31 @@ The fixed immediate execution sequence is:
    missing physical support or establish independence of the25 events. Do not
    automatically extend its N/seeds or expand it to all events afterward.
 
-During the existing study, make one focused cause determination from read-only
-saved full ADC, native responses and weights that directly decides the next
-algorithmic change; this need not wait for all stages to finish and must not
-interfere with its worker. Determine whether the dominant limitation is proposal
-mismatch to a narrow high-likelihood region, numerical convergence, or support missing from the
-declared physical model. An evidence-supported numerical correction must be
+The focused saved-data cause determination for original3/18 is now complete.
+It identified raw M1 metrics bypassing existing ordered full-context shapes,
+source-constrained large-shift nonlinearity, and mode/order/atom coupling; it did
+not establish physical-model invalidity or a missing target/q factor. Reuse its
+sealed PROGRESS evidence. The new complete-mode full-context producer is
+implemented and its separately declared saved-node export is complete: all17
+modes and34 ordered shapes are available, with no native/noise/score/fitter or
+sampling call. Reuse those shapes without another derivation. The next concrete
+implementation, the separate shaped-mixture consumer, is now implemented and
+its declared16-model construction for3/18 at both original sources is complete;
+reuse those outputs. Both continuous and conditional-atom guidance use the same
+ordered shape. Reading these inputs exposed32/34 means outside their original
+M1 fit bounds. A saved-matrix bounded-center derivative now reuses the existing
+constrained least-squares algorithm without changing covariance or truncating the
+physical target. All34 declared quadratic subproblems are complete. Two duplicate
+post-center KKT rejections were traced to coordinate-reconstruction roundoff and
+corrected using the saved solver solutions, with no QP rerun or inner-tolerance
+change; all34 bounded centers are available. Original3/source0's first4 complete
+bounded-mixture models are prepared, with0 samples/native/noise/score calls.
+Reuse those artifacts and the16 completed earlier unbounded models. The separate
+source-native mode adapter is implemented as the next unshipped WIP using the existing runner
+and uniform original-M1 numerical starts, without launching native cases. Current
+frozen source-study producers stay unchanged. Each new derivative/native operation
+needs a separate fixed declaration; no old shape/model/native computation reruns.
+Full native nonlinearity and mode/order/atom coverage remain distinct mechanisms. The correction must be
 generic across events and both photon orders, preserve full support and the
 exact target/proposal density ratio, and retain all original unknowns. Do not
 add per-outlier components, drop events or tune N/seeds to manufacture a pass.
