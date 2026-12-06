@@ -326,6 +326,32 @@ mixture from being supplied. The original study remains frozen. Both bounded
 modules are explicitly included in `source_study_runtime`; no original M1
 status, physical target, source accuracy or calibrated uncertainty is promoted.
 
+`gegi_saved_multimode_prepare.py` connects the complete saved bounded-native
+models to the existing history/native/full-context route. Its API is
+`prepare(output, experiment_path, shapes_binding={ref,sha256})`. This prepare
+does sample new histories: the new experiment fixes every stratum's N and seeds
+and binds the complete shape artifact before drawing. It accepts only
+`gegi_multimode_bounded_native_v1_shapes` with `status=available` and all original
+modes, photon orders and physical strata. Pending, unknown or incomplete models
+are rejected as a whole, with no fallback, model rebuild or subset normalization.
+
+```text
+python -B tools/gegi_saved_multimode_prepare.py --experiment NEW_EXPERIMENT_JSON --shapes-ref COMPLETE_BOUNDED_SHAPES_REF --shapes-sha256 DECLARED_SHA256 --output NEW_ROOT
+```
+
+The output `observation-plan.json` and `plan.json` retain the generic candidate
+latent-integral contract plus the new preparation kind, shape/algorithm and
+source provenance. Existing `gegi_candidate_latent_integral.py` native handling
+and `gegi_full_context_integral.py` prepare/score can continue from those files.
+The adapter uses the saved complete model directly instead of the old
+multimode branch's `build_model`; original histories and producers stay unchanged.
+Every draw, physical zero, unknown, complete-mixture q and declared N denominator
+remain attributable. This step performs no fit, native response, noise, ADC score
+or study registration. The interface alone supplies no shape or sampling result:
+the new native work is queued, shape generation has not completed, and no new
+sampling declaration or draw has occurred. Its runtime entry is explicit in
+`source_study_runtime`.
+
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
 study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;
