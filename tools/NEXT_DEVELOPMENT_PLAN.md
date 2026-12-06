@@ -225,6 +225,26 @@ all1000 emissions/946zero cases. Only54 missing current native responses were
 newly collected:54qualified/0unknown, no field solve. Their completed native-
 bound libraries remain optional physical inputs; no background rate is selected,
 no old M3 target is changed and no quantitative source claim follows.
+Return to the M3 observed-data mainline with the same completed acquisition's
+entire25 retained-candidate group. Reuse original26/30/31 sealed reconstruction
+including30unknown and the existing sequential group job; prepare only genuinely
+missing interaction work. Keep every original ID and unsupported calibration
+case, do not select using truth or infer physical event independence, and do not
+launch the already-saved source-study controls. This adds no transport or Monte
+Carlo histories; it uses observations already present in the archive.
+The existing direct bank covers only the three sealed results. Eleven further
+events have supported measured single/two-site topology but lack lateral-grid
+coverage; seven observations are unavailable and four topologies unsupported.
+Use the full216-cell center calibration only to initialize every legal matching,
+then the existing free-XYZ native fitter. Preserve all distinct initial basins,
+numerical stopping states and unknowns. Do not make8712 new dense-grid nodes a
+prerequisite. Complete center initialization first to determine actual native
+work, then run one existing worker with its saved checkpoints and identities.
+The first center-route native execution uses a separately declared32-step
+configuration with unchanged convergence tolerances, differences and backtracking.
+The existing per-step physical scales make three steps insufficient to traverse
+the allowed lateral support from a center start. Early stopping still applies;
+exhaustion remains numerically unresolved, with no automatic step-count ladder.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference

@@ -18,6 +18,7 @@ import gegi_native_forward_refinement as F
 W=F.W
 KIND='gegi_continuous_native_local_fit_v1'
 DEFAULT_CONFIG={'max_steps':3,'scaled_gradient_inf_tol':1e-3,'relative_chi2_tol':1e-6,'scaled_step_tol':1e-3}
+CENTER_INITIALIZATION_CONFIG={**DEFAULT_CONFIG,'max_steps':32}
 
 
 def scales_for(cells):
@@ -208,7 +209,6 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
     import gegi_candidate_blind_fit as candidate
     import gegi_direct_position_calibration as calibration
 
-    config=checked_config(dict(DEFAULT_CONFIG if config is None else config))
     output,run,initial_fit,center,direct_grid=map(lambda p:Path(p).resolve(),
         (output,run,initial_fit,center,direct_grid))
     W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
@@ -218,7 +218,24 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
         'center_calibration':center,'direct_grid':direct_grid}
     W.require(initial['kind']==candidate.KIND and initial['input_sha256']=={k:W.sha(p) for k,p in files.items()},
         'The original candidate, acquisition or calibration differs from its blind fit.')
-    manifest,_,bank=calibration.load(center,direct_grid)
+    import gegi_center_native_seed as center_seed
+    center_initialization=initial.get('initialization',{}).get('kind')==center_seed.KIND
+    default_config=CENTER_INITIALIZATION_CONFIG if center_initialization else DEFAULT_CONFIG
+    config=checked_config(dict(default_config if config is None else config))
+    if center_initialization:
+        import gegi_joint_calibration as centers
+        manifest,_,content_sha,archive_sha=centers.load(center)
+        with np.load(direct_grid,allow_pickle=False) as archive:
+            bank=json.loads(archive['manifest_utf8'].tobytes())
+        W.require(initial['initialization'].get('direct_grid_used') is False and
+            initial['fit'].get('kind')==center_seed.KIND and
+            initial['fit'].get('status')=='native_initialization_only' and
+            initial['initialization_source_sha256']==W.sha(center_seed.__file__) and
+            bank.get('kind')==calibration.KIND and bank['identity']==manifest['identity'] and
+            bank['center_calibration']=={'content_sha256':content_sha,'archive_sha256':archive_sha},
+            'Keep the explicit center-only initializer and the unchanged declared calibration bindings.')
+    else:
+        manifest,_,bank=calibration.load(center,direct_grid)
     observed,volts,provenance=candidate.observation(run,tid,manifest)
     W.require(observed['status']=='measured' and F.storage.encoded(observed)==F.storage.encoded(initial['observation']) and
         F.storage.encoded(provenance)==F.storage.encoded(initial['provenance']) and initial['fit']['alternatives'],
@@ -270,6 +287,8 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
     refs=('gegi_native_local_fit.py','gegi_native_forward_refinement.py','gegi_blind_native.py',
         'gegi_native_center_calibration.py','gegi_pulse_stream.py','gegi_digital_readout.py',
         'gegi_candidate_blind_fit.py','gegi_direct_position_calibration.py')
+    if center_initialization:
+        refs+=('gegi_center_native_seed.py','gegi_joint_calibration.py')
     plan={'kind':KIND,'candidate_source':True,'original_trigger_id':tid,'cases':cases,'config':config,
         'native_response_identity':manifest['native_response_identity'],
         'input_binding':{b['ref']:b['sha256'] for b in bindings.values()},
@@ -280,6 +299,12 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
         'noise_model':{'sigma_V':F.SIGMA_V,'pre_ADC_noise_rms_V':F.digital._PROFILE['optional_noise_rms_V'],
             'ADC_lsb_V':F.digital._LSB_V,'p_min':1e-6,'free_decay_nuisance_parameters':34},
         'scope':'One original candidate and every retained blind mode; all34 measured ADC, no truth, new transport or field solve.'}
+    if center_initialization:
+        plan['initialization']=dict(initial['initialization'],
+            center_config=initial['fit']['config'],
+            native_query_bound_per_mode='site_count * (7 + 10 * configured_max_steps)',
+            native_query_bound=sum(len(case['cells'])*(7+10*config['max_steps']) for case in cases),
+            scope='Center XY is an initial value only. Every retained center basin enters the unchanged free-XYZ exact-native local solver.')
     F.native.mixed.candidates.write_new(output/'plan.json',plan)
     return {'original_trigger_id':tid,'initial_modes':len(cases),'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
 
@@ -447,6 +472,11 @@ def finalize(output):
                 'point_estimate_status':'available_local_estimate' if compatible else 'model_limited_local_estimate',
                 'uncertainty_calibration_status':'not_independently_validated_for_direct_native_estimator',
                 'alternatives':[alternative],'mode_scope':'One retained initial local basin; no global uniqueness or alternate-topology search.'}
+            if (plan.get('initialization',{}).get('kind')=='gegi_measured_center_native_seed_v1' and
+                    result['optimization_status']!='numerical_converged'):
+                row.update(status='unknown_numerically_unresolved',
+                    point_estimate_status='unconverged_local_diagnostic',
+                    numerical_convergence_required=True)
             fits.append(row)
             if name==plan['sensitivity_case_id']:
                 half=arrays[name+'_jacobian_half'];half_cov=covariance(half,scales)
@@ -540,6 +570,13 @@ def seal_candidate_modes(output,plan,run_result,modes,chi2):
     fit=merge_observation_modes(modes,float(chi2.ppf(.95,len(modes[0]['parameters']))))
     fit['uncertainty_calibration_status']='not_independently_validated_for_direct_native_estimator'
     fit['initial_fit_state']=plan['initial_fit_state']
+    if plan.get('initialization',{}).get('kind')=='gegi_measured_center_native_seed_v1':
+        unresolved=[row['initial_mode_index'] for row in modes if row['alternatives'] and
+                    row['optimization_status']!='numerical_converged']
+        fit.update(numerical_convergence_required=True,unconverged_initial_mode_indices=unresolved)
+        if unresolved and not fit['unavailable_initial_mode_indices']:
+            fit.update(status='unknown_numerically_unresolved',
+                point_estimate_status='unconverged_local_diagnostic')
     if plan['initial_fit_state'].get('missing_hypotheses'):
         fit['status']='unknown_incomplete_topology_support'
         fit['missing_hypotheses']=plan['initial_fit_state']['missing_hypotheses']

@@ -1000,6 +1000,21 @@ Preparation/finalization use the existing locked SciPy environment; the native
 stage uses the existing platform Python/NumPy and Julia worker. No additional
 installation, transport or field solve is required by this analysis path.
 
+When no legal measured single/two-site matching is covered by the direct lateral
+lattice, `gegi_center_native_seed.py` uses the compatible center bank to generate
+starts for the same exact-native route. It retains every matching and distinct
+center-fit basin, with missing templates explicit; center residuals do not select
+a winning matching or establish positions. Center X/Y and the fitted Z/energy/onset
+provide initial XYZ/energy/onset only, with no compatibility or covariance claim;
+the native solve subsequently frees XYZ and evaluates the exact response.
+Unconverged evaluated native modes remain `unknown_numerically_unresolved` with
+their full diagnostics, rather than being sealed as fitted. Matching sealed
+results, including original26/30/31 and retained unknowns, are reused without
+refitting. The initialization route is implemented; fresh execution evidence is
+recorded separately. The student package is sourced from
+`student_runtime_manifest.json`; `build_student_runtime.py` has no second explicit
+module list to extend.
+
 Control also keeps a persistent reconstruction group for selected original IDs.
 `Reconstruct selected interactions` runs the existing single-candidate job and
 stages one ID at a time, reusing matching sealed results unchanged. The progress

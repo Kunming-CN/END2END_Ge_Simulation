@@ -11,8 +11,28 @@ unchanged. Source-constrained native relinearization and the exact-line mixed
 single-photon input capability are implemented below. Quantitative source
 inference remains unresolved. The fixed new native-proposal calculation below
 is complete; never repeat it or the old tail ladder. Spatial single-photon
-mixtures now have a Control entry and saved-result reader. Development continues
-on full-population importance integration of the shared multi-event ADC target.
+mixtures now have a Control entry and saved-result reader. PR86–88 deliver the
+complete-population importance integral, explicit cascade identity and separate
+external-photon inputs; their completed calculations below must not be rerun.
+Current work uses all25 original retained candidates from the same acquisition.
+Three sealed results are reused,11 observations/topologies remain unavailable,
+and11 candidates enter a new center-initialization then exact-native local fit.
+The full216-cell center calibration supplies initial values only; no8712-node
+direct-grid expansion is started. Center initialization is now actually complete:
+all18 legal matchings/324 deterministic starts retain80 distinct modes across
+the11 events,118.764245986s total center-stage time, with0 native calls. The
+remaining11 new records are sealed unknown (7 unqualified strip energy,
+4 unsupported measured topology). Original26/30/31 keep their exact results.
+The first native solve is declared separately at32 steps with unchanged
+convergence tolerances and early stops; its worst-case52,320 node-query bound
+is not a predicted cost. No new fitted position or source result is established
+by the center stage. Evidence: `all-retained-candidates-dec05/` beside M3 inputs.
+The single-worker native group is now running under execution-plan-v3.json
+(SHA2561cb5137918bf15f1cc277ffedbd5e20334bad4b514bc93f9a34f3f518bf1fcb4).
+One actual launch blocker was a completed October job retaining a protected
+reused PID. Recorded system-boot time proves that original driver ended; only
+its reference was retired, with original identity/evidence retained and no lock
+removed. No scientific work ran during the two refused launch attempts.
 Initial daughter inventory and the joint ADC factor are delivered in PR85.
 Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in
@@ -347,6 +367,16 @@ no field solve. Their native/library.json SHAs are
 All old native results and original1000/946zero counts remain. Reuse these
 completed54 groups; never rerun them. No background-rate population, transport,
 noise, score or source-estimation run was launched for these new inputs.
+PR88 is merged (sourceaeabe2d4a04985f72f260179f09d8e45cafe5504).
+Shared Windows/macOS18-model student-runtime-aeabe2d4a049 is published:
+2,141,587bytes, SHA256
+95180647dc96e362cc94c53ffd67679f7faeffe36c199ef49134c770b481ae41.
+Guide build44a1a71152828903261cc0f04f8fb244728575d1f26d99706003a447fb3d8cfd.
+The next mainline action uses all25 already-retained original candidates in
+corrected-m3-5000-dec03 through the existing group reconstruction. Select only
+the saved candidate decision/ID order, never truth/source labels. Reuse sealed
+26/30/31 results including30unknown; prepare only missing work, retain every
+unsupported case, and do not launch saved source-comparison/control plans.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
