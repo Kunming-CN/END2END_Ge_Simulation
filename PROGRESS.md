@@ -130,12 +130,43 @@ source accuracy, physical-event independence or coverage. Counts, seeds and
 the interval were not extended. Actual Control registration/reopening completed
 as corrected-parent-arrival-model with all26/30/31 covered and unresolved.
 
-Next refine only provable anchor ownership from these newly saved decisions.
-The observed c26 unknown cases contain right-open groups beginning34–47 samples
-after the anchor; a generic global-open-boundary flag currently retainsunknown.
-A separate local certificate is being implemented, retaining original decisions,
-left/cross-anchor ambiguities and all original IDs. No scientific producer or
-completed result is changed; no re-scoring/noise/normalization/native rerun.
+PR82 is merged (source906a3096af72707f4e08acb1c995198e0c4b53f7). Shared
+Windows/macOS18-model software-only student-runtime-906a3096af72 is published:
+2,048,985bytes, SHA256
+26e7cf2103ce2ee8effad9b87155617540b5bb077382a3f6a3f3fd5d916a7455.
+Guide build646a27d83840971450fbe06ddb58bd4d8b0c5a31c62e8e73d153bf42e79a2808.
+
+The separate anchor-ownership certificate is implemented and exported for all
+three saved targets. Each retains83 arrival rows/332 noise decisions;40/39/36
+original unknown decisions are proved false for the specified anchor, leaving0
+uncertified decisions in these cases. Only right-open groups with a closed left
+boundary strictly after the anchor qualify. Left-open, crossing, matching or
+insufficiently supported groups remain unknown under the generic algorithm.
+Original decisions/results are unchanged. Three new anchor-refined-result.json
+artifacts and actual Control registration/reopening are complete as
+corrected-parent-arrival-anchor; all26/30/31 remain covered, with0 remaining
+selection unknown decisions. Known numerator/selection/ratio/paired MCSE stay
+exactly unchanged, and source accuracy/coverage and original M1 status are still
+unresolved. No re-scoring/noise/normalization/native rerun is allowed. The quota
+interruption has ended on the owner's explicit resume; no reset was used.
+Complete-parent input now supports explicitly admitted Co60/Cs137 independent
+raw histories. The actual Cs export is cs137-forward-library-dec05/library/:
+500 original parents (seed261017303, source[−40,0,40]mm),480 zero with mass0.96,
+20 nonzero/20 groups/486 positive Ge rows. Library SHA256 is
+f24d46b71bb4347d32d6a1ede31dbea86bd1db0950702dcf4d9bef9aa9add1bd.
+The new temporal contract preserves the original unlimited Cs daughter policy,
+all ancestry and the8.385450158–1154.315588s group delays. Initial Ba inventory
+is a different source measure, and the old short parent-onset prior is not reused.
+Its newly declared20-group native response completed20/20 qualified in
+47.02137539999967s, with2,880,458,752bytes free before its single existing worker,
+unchanged cached fields and all original steps. The native-bound library at
+cs137-forward-library-dec05/native/library.json has SHA256
+ddb63540aeb7cb4755de66317e5ae5a66cd85c140ded2b9b45204b856f0bb3ec.
+Export completed before the local runner's final print used a wrong path;
+the derivative was renamed library.json and the print repaired without repeating
+export or computation. No old transport/native/score/noise is repeated. The next core implements
+shared-clock multi-parent overlap with explicit finite source-history assumptions;
+it does not infer an equilibrium inventory or source accuracy from these libraries.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 

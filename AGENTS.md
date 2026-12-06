@@ -87,10 +87,16 @@ has only one distinct physical library, so no second-source demonstration was
 fabricated. The separate predeclared continuous-arrival calculation is complete:
 123 fits,246 onset rows,984 new noise draws and12 exact zero-noise reuses for
 26/30/31. All three ratios are finite but retain selection unknowns and substantial
-paired Monte Carlo error. Reuse these completed results. The next concrete
-correction is a separate proof of right-open off-anchor ownership from saved
-decisions, preserving unresolved left/cross-anchor cases and all original outputs.
-No source accuracy/coverage claim or N/seed/interval extension follows.
+paired Monte Carlo error. Reuse these completed results. The separate proof of
+right-open off-anchor ownership is complete:40/39/36 saved unknown noise
+decisions can be excluded for26/30/31. Preserve unresolved left/cross-anchor cases
+and all original outputs. New derived bounds and Control reopening are complete
+without changing known ratios or paired MCSE. Independent Cs137 input and its
+new20/20 qualified native groups are complete; preserve480zero/20nonzero of500
+parents, all486 deposit rows and8.385–1154.316s daughter delays. Reuse both source
+libraries and proceed to shared-clock multi-parent overlap with an explicitly
+declared source-history law. No source accuracy/coverage claim or N/seed/interval
+extension follows.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed

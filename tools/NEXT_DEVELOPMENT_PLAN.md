@@ -175,9 +175,16 @@ sample. The declaration and completed26/30/31 results are in
 parent-arrival-model-dec05:123 fits,246 arrival rows,984 new noise draws and12
 exact zero-factor draw reuses. Ratios are finite with10/10/9 selection-unknown
 rows and paired MCSE about1.6154/1.0787/1.4142. Reuse this work without a
-sample/seed/interval ladder. Next tighten only mathematically proven right-open
-off-anchor ownership using these saved decision dictionaries; left/cross-anchor
-unknowns and original results remain. Finite-library/source-accuracy limits persist.
+sample/seed/interval ladder. The saved right-open off-anchor certificates now
+exclude40/39/36 original unknown noise decisions for26/30/31 while preserving
+all83 rows/332 decisions per target. Derived bounds and actual Control reopening
+are complete, with unchanged known ratios/MCSE. Left/cross-anchor unknowns and
+original results remain. Independent Cs137 complete-parent input and20/20 new
+qualified native groups are complete with8.385–1154.316s daughter delays intact.
+Reuse them without substituting an initial daughter inventory or a short onset
+law. Next implement shared-clock multi-parent overlap under explicit finite
+source-history assumptions. Finite-library/source-accuracy limits
+persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
 remains distinct from a continuous physical source model. A changed target cannot reuse
 old selection/noise normalization, and a reused no-external-history component
