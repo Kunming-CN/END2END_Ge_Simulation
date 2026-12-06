@@ -64,6 +64,10 @@
       "tools/gegi_daughter_history_input.py",
       "tools/gegi_inventory_population.py",
       "tools/gegi_population_joint_adc.py",
+      "tools/gegi_population_onset_kernels.py",
+      "tools/gegi_population_importance.py",
+      "tools/gegi_population_importance_integral.py",
+      "tools/gegi_population_importance_run.py",
       "tools/gegi_parent_history_evaluation.py",
       "tools/gegi_parent_history_native.py",
       "tools/gegi_parent_source_mixture.py",
@@ -242,6 +246,10 @@
     ]
   },
   "entrypoint_dependencies": {
+    "tools/gegi_population_importance_run.py": ["tools/gegi_inventory_population.py", "tools/gegi_population_importance.py", "tools/gegi_population_importance_integral.py", "tools/gegi_population_joint_adc.py", "tools/scenario_workflow.py"],
+    "tools/gegi_population_importance_integral.py": ["tools/scenario_workflow.py"],
+    "tools/gegi_population_importance.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_inventory_population.py", "tools/gegi_parent_population.py", "tools/gegi_parent_onset_proposal.py", "tools/scenario_workflow.py"],
+    "tools/gegi_population_onset_kernels.py": ["tools/gegi_digital_readout.py", "tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_parent_onset_proposal.py", "tools/scenario_workflow.py"],
     "tools/gegi_daughter_history_input.py": ["tools/gegi_empirical_parent_history.py", "tools/scenario_workflow.py", "transport/gegi_source.py", "transport/gegi_source_inventory.py"],
     "tools/gegi_inventory_population.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_parent_population.py", "tools/scenario_workflow.py", "transport/gegi_source_inventory.py"],
     "tools/gegi_population_joint_adc.py": ["tools/gegi_adc_measurement_kernel.py", "tools/gegi_candidate_storage.py", "tools/gegi_conditional_adc_selector.py", "tools/gegi_digital_readout.py", "tools/gegi_event_store.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_known_history_context.py", "tools/scenario_workflow.py"],

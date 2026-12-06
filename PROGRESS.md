@@ -12,7 +12,9 @@ single-photon input capability are implemented below. Quantitative source
 inference remains unresolved. The fixed new native-proposal calculation below
 is complete; never repeat it or the old tail ladder. Spatial single-photon
 mixtures now have a Control entry and saved-result reader. Development continues
-on initial daughter inventory and a shared multi-event ADC target. Complete Cs/Co
+on full-population importance integration of the shared multi-event ADC target.
+Initial daughter inventory and the joint ADC factor are delivered in PR85.
+Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in
 PR83/84; their completed20-group Cs native calculation and365-parent response must
 be reused. The isolated multi-event, fraction-profile, known-history and finite-
@@ -247,11 +249,55 @@ zero selection probability or a source-likelihood integral. Exact original
 decisions, seeds/states and factor bindings remain under
 inventory-population-dec05/joint-adc/. The factor binds the complete response by
 hash instead of copying thousands of full family records into every output.
-No old scientific stage was repeated. Next implement a generic full-support
-marked-Poisson importance proposal with exact population-density correction,
-reusing all123 old Co onset proposals and making only the15 missing Ba proposal
-fits. This changes sampling, not the physical target; no N/seed ladder or
+No old scientific stage was repeated. A generic full-support population
+importance proposal now retains the original physical target and exact
+population-density correction, reusing all123 old Co onset proposals.
+The15 new Ba fits completed in57.389468496s with422 saved-native
+objective queries and100,802,560bytes peak WSL RSS. No new native/noise/exact
+score/draw occurred. The138-kernel index at
+population-importance-dec05/onset-kernels/kernels.json has SHA256
+76a4a7fdd5093a3fd48a94e2821484746a661a0bb14330efd8493c5ec9e38bf7.
+All old kernel bytes and source priors remain unchanged. Each model's
+fit.best_chi2 is the saved all34 two-pole-projected residual over sigma_V,
+not an exact-bin likelihood or source probability.
+
+Before any new importance sample, the actual proposal is an explicit
+prior-floor Palm mixture: with epsilon0.1 draw the original full population;
+otherwise add exactly one normalized full-family guide per original anchor to
+a fresh independent prior population. Pairwise-disjoint marked-space supports
+permit the exact unlabelled density ratio; this is not the Poisson-intensity
+compensator formula. The original physical target, all zero families and complete
+priors remain. Old4052-family data are retained, never reinterpreted as a fresh
+proposal baseline. The frozen proposal is population-importance-dec05/
+palm-proposal.json, SHA256
+dd53cbab4fb80f8c423539cacf310d1a9a1971b53090b6549301f781219cf024.
+Each original26/30/31 retains all46 nonzero guide marks with normalized mass
+0.1/46+0.9*softmax(-best_chi2/2); this changes only q, not the physical prior.
+The single declared calculation is complete:4 fresh independent populations,
+4 exact joint scores and16 shared-noise draws in458.042698537s. No new transport
+or native response was run. Family counts are4114/4101/4009/4039; all responses
+are available and all16 joint selections are false, with0unknown. Ordinary IS
+log numerator is-1513779581.1193979; the sampled selection estimate is zero,
+so the conditional ratio and paired log MCSE remain unavailable. This does not
+establish a physically zero selection probability. Execution declaration SHA256
+0d3b2c7dbe665dc805728071e047bd2245b81a3d4e0d6c39c6819d04f516d036;
+integral-result.json SHA256
+30e43cd61f331de73ef865694d016d29c2632b47f20f8d30aec52c28a9809bdd.
+All stage checkpoints, original26/30/31, priors, seeds and completed old data
+remain. Actual Control registration/reopening completed as
+corrected-population-importance, with stages=[] and no missing original IDs;
+execution-completed and scientific-numerically-unresolved remain separate.
+The general shared Windows/macOS prepare/run/stop/resume/status CLI is
+implemented; its own science execution is untested, distinct from this completed
+fixed local case. Do not rerun or extend this calculation. The finite complete-
+parent response bank and global background proposal still do not establish a
+usable quantitative source result. Continue concrete model capability work,
+beginning with explicit cascade angular-physics identity; no N/seed ladder or
 source-accuracy claim follows.
+PR85 is merged (sourcebbfc40751c1a7c025943d77b44890291b76cdda1). Shared
+Windows/macOS18-model student-runtime-bbfc40751c1a is published,2,096,005bytes,
+SHA2561c7faa6378413d9694c05c1d26dd09bea85a5aec336feb115c45ae71f9d96b0a.
+Guide build71859067abab614678b43a3631f481027ca294eb8dfd5699decb999249cd82b4.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
