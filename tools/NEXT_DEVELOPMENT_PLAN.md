@@ -8,8 +8,8 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR93 is merged and the shared Windows/macOS software-only
-`student-runtime-f570a5a01ec9` is published. M1 interaction reconstruction and M2
+PR95 is merged and the shared Windows/macOS software-only
+`student-runtime-f56218d3091f` is published. M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
 is M3 stable multi-event quantitative source position/distance and uncertainty,
@@ -58,14 +58,28 @@ The fixed immediate execution sequence is:
    state the explicitly declared isolated-independent-photon assumption.
    Disjoint ADC samples or independent numerical streams do not establish
    physical event independence or a full-acquisition joint likelihood.
-3. Only after StudyControl is actually idle, prepare/run the already declared
+3. After the existing study releases its native worker, execute the separately
+   declared bounded source-native correction with its frozen original28 cases
+   and unchanged configuration, reusing all28 saved initial tangent matrices
+   and directions. Current measured native peak is3.44GB plus Python0.827GB;
+   do not overlap two native workers in the existing8GB WSL environment. This
+   sequencing is based on measured memory, not a new hard-coded execution cap.
+   The explicit new algorithm/plan binding and execution declaration are saved
+   under `multimode-source-native-dec06/bounded-native/`; metadata preparation
+   is complete. Actual
+   native decrease/unknowns must remain distinct from the completed local-step
+   feasibility evidence; this native calculation is queued and has not run.
+4. After that core correction and when StudyControl is actually idle, prepare/run
+   the already declared
    `paired-source-dec06/request.json`, SHA256
    `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`.
    Keep original ID3, source0/6 and the declared N/seeds fixed, reuse all7 sealed
    M1 modes and perform no new native fitting. This calculation asks whether
    common random numbers reduce source-contrast variance. It cannot supply
    missing physical support or establish independence of the25 events. Do not
-   automatically extend its N/seeds or expand it to all events afterward.
+   automatically extend its N/seeds or expand it to all events afterward. The
+   request remains unchanged and unstarted; its variance-only diagnostic is
+   sequenced after the concrete solver repair, not used to delay that repair.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
@@ -88,7 +102,19 @@ change; all34 bounded centers are available. Original3/source0's first4 complete
 bounded-mixture models are prepared, with0 samples/native/noise/score calls.
 Reuse those artifacts and the16 completed earlier unbounded models. The separate
 source-native mode adapter is implemented as the next unshipped WIP using the existing runner
-and uniform original-M1 numerical starts, without launching native cases. Current
+and uniform original-M1 numerical starts. Its fixed28-case metadata preparation
+is complete, with no native execution. All28 starts meet the old stencil/fit-box
+guard, so running that solver unchanged would stop immediately. Reuse qualified
+saved central-stencil nodes to form the exact source-constrained tangent and an
+existing bounded Gauss-Newton step. This declared28-case derivation is complete:
+all28 local matrices have rank8; the old directions have0 feasible cases across
+the four existing fractions, whereas all28 bounded full steps meet the exact
+original full9 box. Reuse the saved result/arrays in PROGRESS. The new independent
+bounded native acceptance loop and explicit separate runner are implemented;
+their complete28-case metadata is prepared without changing frozen producers.
+Preserve exact nonlinear first-energy bounds
+and native failures; a predicted step is not an accepted native fit. Do not add
+steps or native calls to this known-stopping path. Current
 frozen source-study producers stay unchanged. Each new derivative/native operation
 needs a separate fixed declaration; no old shape/model/native computation reruns.
 Full native nonlinearity and mode/order/atom coverage remain distinct mechanisms. The correction must be
