@@ -202,9 +202,16 @@ def _concentration(batches):
             term = row['log_known_numerator_term_before_draw_average']
             if term is None:
                 continue
-            key, j = history['stratum_id'], history['sampled_component_index']
+            key = history['stratum_id']
             strata = [next(s for s in other['plan']['strata'] if s['stratum_id'] == key) for other in batches]
-            count = sum(s['proposal_count'] for s in strata); component = sum(s['component_counts'][j] for s in strata)
+            count = sum(s['proposal_count'] for s in strata)
+            if strata[0].get('sampling_design') == 'iid_mixture':
+                # target/q already uses the complete normalized mixture. Mode
+                # and order labels are random auxiliaries, not allocations.
+                values.append(term-math.log(count))
+                continue
+            j = history['sampled_component_index']
+            component = sum(s['component_counts'][j] for s in strata)
             factor = count*strata[0]['component_masses'][j]/component
             values.append(term+math.log(factor)-history.get('log_allocation_importance_factor',
                 math.log(history['allocation_importance_factor']))-math.log(count))
