@@ -49,7 +49,13 @@ uses this one-time review to direct the next algorithmic action.
 
 The fixed immediate execution sequence is:
 
-1. Let the existing study finish under its current owner. Reuse its registry and
+1. Continue the existing study under its current owner. The owner-requested
+   acceleration removes repeated whole419-stage scans from individual dispatch
+   decisions, preserving exact per-stage hash/identity checks. The clean boundary
+   stop retained324 completed stages; session62246 resumes only the95 unfinished
+   stages with an explicit orchestration provenance record in PROGRESS. Measure
+   actual subsequent stage timing before revising the remaining-time estimate.
+   Reuse its registry and
    checkpoints, resuming only genuinely unfinished stages; do not start a
    competing study worker or repeat any completed native/noise/score stage.
 2. Apply the existing

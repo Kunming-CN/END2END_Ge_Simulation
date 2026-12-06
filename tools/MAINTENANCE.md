@@ -74,7 +74,12 @@ python -B tools/gegi_paired_source_execution.py complete .local/my-paired-study
 
 Prepare saves/registers metadata without scientific draws. Run uses the existing
 single study worker; Stop requests its stage boundary, and Resume retains
-completed work. Sources share declared complete PCG64 initial states within
+completed work. Parent and child dispatch resolve only the current stage through
+`gegi_study_artifacts.stage_result`, using the same output/hash/identity checks
+as the full results view. Full result views and final completion accounting still
+visit every stage; they are not rebuilt for each single-stage dispatch decision.
+
+Sources share declared complete PCG64 initial states within
 each physical stratum/batch; replicates and strata retain independent streams.
 Source-dependent rejection and inner noise remain inside that whole-batch unit,
 not ordinal paired histories or extra replicates. Complete authenticates the
