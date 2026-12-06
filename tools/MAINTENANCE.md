@@ -54,6 +54,47 @@ or calibrated source probabilities. The existing failed precision and unknown
 cases remain unresolved.
 Job completion and scientific status are separate: unresolved numerical estimates,
 unknown original candidates and unavailable physical terms remain visible.
+
+`gegi_paired_source_execution.py` prepares a fresh two-source study through the
+existing workflow, preserving all selected original IDs and unsupported cases.
+Its request has kind `gegi_paired_source_study_request_v1`, `study` containing the
+existing source-preparation request with exactly two distinct `source_points`
+(declared order is left/right), and optional `selection_samples_per_stratum`
+and `replicate_ids` (default `['A','B']`). The original seed base fixes the full
+sampling recipe before execution. From the project root, use:
+
+```text
+python -B tools/gegi_paired_source_execution.py prepare .local/my-paired-study --declaration .local/my-paired-request.json
+python -B tools/gegi_paired_source_execution.py run .local/my-paired-study
+python -B tools/gegi_paired_source_execution.py stop .local/my-paired-study
+python -B tools/gegi_paired_source_execution.py resume .local/my-paired-study
+python -B tools/gegi_paired_source_execution.py status .local/my-paired-study
+python -B tools/gegi_paired_source_execution.py complete .local/my-paired-study
+```
+
+Prepare saves/registers metadata without scientific draws. Run uses the existing
+single study worker; Stop requests its stage boundary, and Resume retains
+completed work. Sources share declared complete PCG64 initial states within
+each physical stratum/batch; replicates and strata retain independent streams.
+Source-dependent rejection and inner noise remain inside that whole-batch unit,
+not ordinal paired histories or extra replicates. Complete authenticates the
+actual `executed-streams` records and per-event receipts before calling
+`gegi_paired_source_contrast.py`; it does not repeat normalization. Run also
+calls Complete when its stages finish. The saved-only contrast CLI is
+`python -B tools/gegi_paired_source_contrast.py --declaration CONTRAST_DECLARATION --output NEW_RESULT`.
+Complete also saves `group-result.json`, keeping the complete original-ID order
+and separate full-group/modeled-subset numerical scores. Cross-event variance
+is added only when authenticated executed stream domains do not overlap;
+missing, unsupported and unknown factors remain explicit. A group score does
+not assert a physical joint likelihood.
+Its declaration binds both saved diagnostics, the predeclared execution and its
+actual receipt. Matching integer seeds alone cannot establish pairing or turn
+old independent runs into a paired execution. All proposal denominators, zeros,
+unknowns and complete multimode densities remain intact. These interfaces are
+implemented; no actual paired execution or error improvement has yet been
+established. Pairing supplies a numerical contrast, not physical-event
+independence, source accuracy or coverage.
+
 `gegi_multimode_latent_proposal.py` admits a sealed native ledger through
 `inspect_modes(root, {kind:gegi_multimode_native_fit_v1, complete:{ref,sha256},
 original_trigger_id:ID})`. Actual preparation uses the same declaration as its
@@ -1961,6 +2002,21 @@ that proven prefix. Uncertifiable support remains unavailable. The helper never
 changes global terminal qualification or the original failed record, and never
 uses the declared readout horizon as solved drift support. Original aggregate
 tools retain their terminal-qualified contract.
+
+`gegi_saved_finite_window_native.py --full-context-prepared ORIGINAL_PREPARED_JSON
+--ordinal ORIGINAL_ORDINAL --output NEW_LOCAL_DIRECTORY` derives separate saved
+means/proofs for one or more original unknown ordinals (repeat `--ordinal`).
+The API is `derive(output, full_context_prepared, ordinals)`; it binds the sealed
+plan/request/ready/store, original histories and full ADC clock, then uses only
+the existing causal proof. `finite-window-input.json` retains each original
+unknown/terminal flag, required latest time, per-carrier proven lower bound or
+unknown timestamp status, and original target/q/N. Only qualified rows have an
+array in the new `signal-means.npz`; insufficient support stays unavailable.
+`load_input(artifact_binding, ordinal)` returns that bound mean or None and its
+original row/target contract for a separately declared downstream calculation.
+It does not change the existing full-context score path, run noise or replace
+old scores/selection results. The adapter is implemented; no new derivation is
+implied by its availability.
 
 `gegi_finite_context_control.py prepare --output NEW_CONTROL --base-selection
 COMPLETED_SELECTION --ordinal ORIGINAL_ORDINAL --noise-seed SEED` authenticates

@@ -266,6 +266,18 @@ never retune the sealed streams or counts from the outcome. Then apply the
 existing original-ADC partition and explicit isolated-independent-event model
 to the saved factors, retaining repeated ADC variables, known isolation conflicts
 and every unknown. A source-score sum alone is not a physical joint likelihood.
+The actual first normalization failure is repaired in PR91: complete iid
+mixture batches now use the original whole-mixture denominator and variance,
+without fixed-component quota assumptions. Session7272 reused all18 completed
+stages and continues the existing source study. The first diagnostic retains
+4 selection-native unknowns; no unknown is normalized away.
+In parallel, a fresh paired-source execution uses common random numbers for
+complete stratum/batch replicates and saved cross-moment covariance. It retains
+actual PCG64 initial-state/execution evidence and full original-ID accounting;
+equal seed labels alone never retrofit covariance onto old comparisons.
+Its first small calculation will be declared separately, reuse existing M1
+guidance and leave the current study and old26/31 calculations unchanged.
+Implementation is not yet evidence of variance reduction or source accuracy.
 The complete-population model's separate zero-hit numerical issue now has a
 generic full-support translated-Gaussian noise proposal, exact full-vector
 weights, draw checkpoints and saved-population integration. Its fixed new16-draw
