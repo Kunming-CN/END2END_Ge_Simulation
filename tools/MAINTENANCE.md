@@ -331,12 +331,38 @@ mixture from being supplied. The original study remains frozen. Both bounded
 modules are explicitly included in `source_study_runtime`; no original M1
 status, physical target, source accuracy or calibrated uncertainty is promoted.
 
+`gegi_bounded_native_shape_centers.py` derives bounded numerical centers from a
+complete raw bounded-native shape artifact and its exact plan/run bindings.
+`build(output, shapes_binding, plan_binding, result_binding)` uses each actual
+accepted native full9 point as the feasible start for the existing box-LS
+center algorithm, with its updated local covariance and the unchanged original
+fit/cell box. It then reuses the complete-atom model builder to project the new
+center/covariance into numerical atom shapes and normalized numerical weights.
+The full9 covariance, physical atom anchors, mode/order masses, exact positive
+base floors, base atom guidance and absorption branches remain unchanged.
+Bounds constrain only centers, without truncating full-support Student-t
+distributions or the physical target. No new native response, fit, sample,
+noise or ADC score is evaluated.
+
+```text
+python -B tools/gegi_bounded_native_shape_centers.py --shapes-ref RAW_NATIVE_SHAPES_REF --shapes-sha256 RAW_NATIVE_SHAPES_SHA256 --plan-ref BOUNDED_PLAN_REF --plan-sha256 BOUNDED_PLAN_SHA256 --result-ref BOUNDED_RESULT_REF --result-sha256 BOUNDED_RESULT_SHA256 --output NEW_CENTERED_SHAPES_JSON
+```
+
+The result retains the complete bounded-native shape family kind for direct
+history preparation below, with separate `derivation_kind`,
+`numerical_center_algorithm`, parent-shape/source bindings and this producer's
+source hashes. Its native run/solver identity remains the original identity;
+the center calculation is not relabeled as that earlier producer. Original M1
+unknowns and native stopping states remain. Any unavailable center leaves the
+whole new model set unavailable; no mode/order subset is renormalized.
+
 `gegi_saved_multimode_prepare.py` connects the complete saved bounded-native
 models to the existing history/native/full-context route. Its API is
 `prepare(output, experiment_path, shapes_binding={ref,sha256})`. This prepare
 does sample new histories: the new experiment fixes every stratum's N and seeds
 and binds the complete shape artifact before drawing. It accepts only
-`gegi_multimode_bounded_native_v1_shapes` with `status=available` and all original
+`gegi_multimode_bounded_native_v1_shapes`, including the explicitly identified
+bounded-center derivative above, with `status=available` and all original
 modes, photon orders and physical strata. Pending, unknown or incomplete models
 are rejected as a whole, with no fallback, model rebuild or subset normalization.
 
@@ -346,15 +372,14 @@ python -B tools/gegi_saved_multimode_prepare.py --experiment NEW_EXPERIMENT_JSON
 
 The output `observation-plan.json` and `plan.json` retain the generic candidate
 latent-integral contract plus the new preparation kind, shape/algorithm and
-source provenance. Existing `gegi_candidate_latent_integral.py` native handling
-and `gegi_full_context_integral.py` prepare/score can continue from those files.
+source provenance. Existing `gegi_candidate_latent_integral.py collect --output
+NEW_ROOT` and `gegi_full_context_integral.py` prepare/score continue from those files.
 The adapter uses the saved complete model directly instead of the old
 multimode branch's `build_model`; original histories and producers stay unchanged.
 Every draw, physical zero, unknown, complete-mixture q and declared N denominator
 remain attributable. This step performs no fit, native response, noise, ADC score
-or study registration. The interface alone supplies no shape or sampling result:
-the new native work is queued, shape generation has not completed, and no new
-sampling declaration or draw has occurred. Its runtime entry is explicit in
+or study registration. Shape creation and new history sampling are separate
+operations; a completed native run supplies neither automatically. Its runtime entry is explicit in
 `source_study_runtime`.
 
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon

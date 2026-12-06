@@ -2,6 +2,58 @@
 
 ## Current delivery — 2026-12-06
 
+The original `corrected-all25-co60-source` study is complete: session56917 exited0,
+all419/419 stages and the registry are completed, and all25 original IDs remain.
+Its `comparison.json` was saved at22:49UTC with `status=numerically_unresolved`
+and `full_joint_status=unresolved_original_cases_retained`. The common modeled
+subset has13 IDs:3/18/21/24/25/26/28/31/33/43/55/58/63. Of52 independent A/B
+consistency checks,23 failed and0 were unavailable; `conditional_model_preference`
+and `source_distance_mm` are both null. Completed execution does not establish
+reliable source selection, distance or convergence. Do not rerun any of these
+completed stages or the saved comparison.
+The existing `all-retained-source-dec05/derive_event_likelihoods.py` saved-result
+arithmetic completed in session28857 with exit0. For both source0 and source6,
+`full_joint_status=unavailable_missing_event_factors` and
+`modeled_subset_status=conditional_model_only`; missing original IDs are
+1/8/9/12/20/22/30/32/37/47/62/68. The isolated-event-likelihood SHA256 values are
+source0:869b6c25d267bda4c46027e1d75bb6b0ce3d99de5ec65365c7b7ead94c05260c;
+source6:de33b007a649c7f200f4c97b8c2a8a0f671b5c61162bf4d9e48a359db9b6be1b.
+New physical/native/noise/score/normalization work was0. Reuse this completed
+arithmetic without rerunning; the isolated-independent-photon subset does not
+supply missing event factors or a full25-event joint likelihood.
+The separately declared28-case bounded-native run completed in session17773
+with exit0:28/28 available,0 unknown,1142 new native groups and no field solve.
+Elapsed time was136.7103917s including34.2773025s loading. All28 cases had actual
+native residual decreases, with81 accepted steps total;26 stopped_max_steps,
+1 stopped_no_decrease and1 stopped_small_step are all non-converged states.
+`RUN_COMPLETE` SHA256 is
+6a6171fcbf7e8ae8d34fe7a606bf0666904c28f32bc297ac31662435664d72f0.
+Cases/configuration and saved initial matrices were unchanged; reuse this result.
+Read-only consumption found all28 proposed native-metric centers
+`parameters + full9.shift` outside the original bounds. This does not relabel
+the bounded actual native points or the physical target as unsupported.
+Raw shape conversion completed in the existing WSL environment, session25804
+exit0, producing4 complete models with SHA256
+ac7290125c974a562c22f930f702a4d130100ebb0ccc60a46c74a94a8a7a5c81.
+The first PVpython attempt failed importing SciPy before output/new science;
+`raw-shapes-failures.jsonl` retains it, and no environment was installed.
+The independent `gegi_bounded_native_shape_centers.py` consumer is implemented,
+SHA256671ea3555e45251f66fcb38257466599ad8e6b668ae55da27dd04e95a4404b27.
+It retains SHAPES_KIND/algorithm_identity and adds derivation/provenance; covariance,
+whole-atom/base-floor structure and the physical target remain unchanged.
+The new `center-declaration.json`, SHA256
+eb0039f450ee5a341797ba557715331f89d5a0dfd0661a7ea87ab1d62f5a2a50,
+fixes28 new center quadratic subproblems and14 complete escape-model atom
+reprojections, reusing existing bounded-center algorithms without rerunning old
+science or old quadratic subproblems. Session63830 completed with exit0:
+all28 new centers and4 complete models are available in `centered-shapes.json`,
+SHA256c960e2d03ad85f9564ecc72fd60f2b0f70a7a522ebd5970183dee0a17aca3d90.
+No new history sampling is declared or executed yet. The next fixed-N algorithm
+comparison will retain16 draws per stratum in each of two independent batches,
+the unchanged physical target and exact existing selection evidence.
+Current branch is `codex/native-bounded-centers-dec06`; the supervisor
+owns actual execution and resource sequencing.
+
 The owner asked about duration/parallelism and authorized useful acceleration.
 A concrete dispatch bottleneck is fixed in `gegi_study_control.py` and
 `gegi_study_artifacts.py`: parent and child inspected all419 stages for each
@@ -21,10 +73,10 @@ It exited0. First resume62246 was refused by process/lease admission before any
 scientific stage. An authorized identity/lease probe found every old driver ended
 and the real lease free; no lock or job record was cleared. Fresh authorized
 session56917 resumed only the95 unfinished stages under the new dispatcher.
-At21:33UTC the registry is running55/source1 guided-a numerator, with the new
-native and full-context preparation saved. Startup/full-view and final accounting
-remain intact. Do not launch a competing resume or use the interval spanning
-the deliberate pause as a speed measurement.
+At the historical21:33UTC snapshot, the registry was running55/source1 guided-a
+numerator, with native and full-context preparation saved; that continuation has
+now completed. Startup/full-view and final accounting remain intact. Do not use
+the interval spanning the deliberate pause as a speed measurement.
 `all-retained-source-dec05/orchestration-continuation.json`, SHA256
 4fc39ab3f551588a5d3975cb60e20b08d6176fb0c29dea2baea83f607e836234,
 records the changed orchestration hashes without altering the original scientific
@@ -35,6 +87,8 @@ PR98 is merged: sourceb39d3507cb2b4506122d921c0721633730b3ea32, mainedd171f.
 The dispatch correction is published in shared Windows/macOS18-model software-only
 `student-runtime-b39d3507cb2b`:2,255,735bytes, SHA256
 f1b86febc9396288c73e66d5bc3da0609d01ec239542bab8c864c9c9ee037711.
+PR99 merged the handoff/receipt documentation only: source06e4524cb269532e4eb819fed70909e9c0f5e5e3,
+mainfa0a3d6. The shared runtime remains PR98's `student-runtime-b39d3507cb2b`.
 PR97's preceding source301ab95c8ac76c53a8869e76fdaa17cc820b6a7b delivered the
 saved complete bounded-native models' direct guided-history
 preparation entry into the existing native/full-context scoring interfaces.
@@ -53,13 +107,13 @@ The source-native adapter is delivered; its first metadata-only
 6f51cd14d1ad2a672b61fff667b977c16085682cda623473598c4a5af27f41d1,
 `multimode-source-native-dec06/declaration.json`. All28 cases are ready metadata;
 the saved plan SHA256 is d2e5ba60a8b8df00af4e814e5d8ab6db0478979148d365eef46e521c9dd38dc8.
-No native work ran. All28 original starts would hit the existing stencil-versus-
+That metadata preparation ran no native work. All28 original starts would hit the existing stencil-versus-
 fit-box guard before linearization. Do not launch that known-stopping run or
 increase its step count. The new saved-node source tangent/bounded-step derivative
 is complete: all28 cases have rank8 and solved local subproblems. The old direction
 has0/28 feasible cases across all four existing backtrack fractions; the bounded
 full step is feasible in28/28, with positive predicted chi2 decrease in each.
-No trial native residual or accepted native step exists yet. The result is
+This saved-step output establishes no trial native residual or accepted native step. The result is
 `multimode-source-native-dec06/saved-step/result.json`, SHA256
 7a7cf75e3a360038321a3cd53b736ae9e3b2336834871f8be5ac4229d66b703e;
 arrays SHA256be00182170933242e0d9ec1538991909f0ee740702b22d40414c7cd08b6d0f2b.
@@ -74,9 +128,10 @@ Source-constrained bounded native acceptance and its explicit separate runner ar
 implemented. New metadata preparation completed for all28 unchanged cases:
 `multimode-source-native-dec06/bounded-native/plan.json`, SHA256
 7d17006298765baadb8c8519d8d5f595fb764cab91c50727d25b31c8188e6eae.
-The adjacent `execution-declaration.json` queues the unchanged3-step new algorithm
-after the current all25 study and its saved likelihood arithmetic. No new native
-execution has started. Reuse all28 saved initial matrices/directions. The old
+The adjacent `execution-declaration.json` binds the unchanged3-step new algorithm.
+After the all25 study and its saved likelihood arithmetic completed, its28-case
+run completed in session17773 as recorded above. Reuse all28 saved initial
+matrices/directions and completed native outputs. The old
 worker measured3.44GB native plus0.827GB Python peak; serialize native workers
 in the existing8GB WSL environment. The unstarted paired CRN request retains its
 original bytes/configuration and follows the core correction. No local prediction
@@ -90,10 +145,11 @@ Its frozen implementation SHA256 is
 42bcbb00a48e441f8f8670ff90b8ea235b509b73e4532ea32c38bd9c1f03e2f3.
 The output retains the existing candidate-latent plan interface for native
 collection and full-context scoring, plus explicit saved-model/algorithm binding.
-No new shape result or history-sampling declaration/execution exists yet.
-Current branch is `codex/source-dispatch-continuation-dec06`. The original source study
-continues in56917, now beyond original43 and processing55; use its actual registry
-for the current stage. Continue concrete correction work without a new review.
+The4 raw shape models are saved; centered-shape and new history-sampling status
+is recorded in the current execution paragraph above.
+The original source study56917, saved arithmetic28857 and bounded-native17773
+are completed. Actual native decreases do not establish convergence or source accuracy.
+Continue concrete correction work without a new review.
 
 ## One-time owner-requested progress/value review — 2026-12-06
 
@@ -122,8 +178,10 @@ than repairing the common estimator problem. The completed two-mean finite-windo
 repair is local capability, not a source-inference milestone. Do not expand it,
 the current sample/seed counts, or the declared paired request into another ladder.
 
-Keep the current fixed study running, then derive its saved event likelihoods and
-execute the one already declared paired request only when StudyControl is idle.
+The fixed study and its saved event-likelihood arithmetic have since completed.
+The bounded-native run is complete; its separately declared center consumption
+precedes the one already declared
+paired request, which remains deferred until the correction and StudyControl idle.
 Saved-data cause determination can proceed without waiting for the worker: separate
 proposal/likelihood mismatch and numerical stopping from physical-model support,
 then implement an evidenced generic correction or the explicit missing model
