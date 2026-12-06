@@ -183,6 +183,27 @@ unavailable. Derived input hashes are2d48c412d5826e6c48837fd7acb0dd6b637e06a95aa
 (b). No native/noise/score/normalization ran and no original global status was
 promoted. Reuse these derivatives; do not repeat them. A separate consumer for
 previously unavailable factors is next. Neither delivery establishes source accuracy.
+PR92 is merged (source87e13a5236ff9b0ce208c9a36642e39bf1818fbc,
+main15e06edf2df449e447703b13d1e7d0554f06b76b). Shared Windows/macOS18-model
+software-only `student-runtime-87e13a5236ff` is published:2,205,153bytes,
+SHA2562927665a39a7c31f72f4390c1cf5d8e5dd36b96012b187be471b3cc44d10667a.
+Guide build6d00f894606ef9ffb2580152ae36ea2f0ee264689bb0270296e4b1adb855611b.
+Session7272 has completed both ID3/source diagnostics and continued to ID18.
+Keep the source worker active. The separate finite-window consumer is implemented
+on `codex/finite-window-factors`: existing prepare/run/assemble/score now admits
+saved means without repeating their derivation. Its fixed calculation is complete
+in `all25-finite-window-factors-dec06/`, declaration236179c4d87c56508aefaae27ed9adc9386028ad694fe81ee3bcbc6dab26f627,
+prepared07f19140cbc3a162a70afa839a143e6fb693cf70722b260e7fe9483d342dec6c.
+Original KN-a73/100 each completed16 new conditional-noise draws (all selected,
+0 unknown);2 previously unavailable scores are now computed. The128-row
+derivatives retain126 exact old rows and1 remaining unknown (79); KN-b63 and
+all original aggregates remain unchanged. No native, means, old factors or
+normalizations reran. Selection artifactb0df4971a5af671ec0cef3a549d0896f717d48ea2b45392ed7cb29f66bcf4b5c;
+score53fd4c180cd3f8b28c16133e5784a1fb3d5c63a578c88cd986b9160e973a8a16.
+The separate KN-score log numerator is−274986437.2030189 and selection log mass
+−8.540764840409473; these are not a new guided-lane normalization or source result.
+All32 selected draws do not establish true selection probability1. Reuse this
+completed work; no further count/seed or unknown-specific retry is queued.
 Initial daughter inventory and the joint ADC factor are delivered in PR85.
 Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in

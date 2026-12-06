@@ -278,6 +278,18 @@ equal seed labels alone never retrofit covariance onto old comparisons.
 Its first small calculation will be declared separately, reuse existing M1
 guidance and leave the current study and old26/31 calculations unchanged.
 Implementation is not yet evidence of variance reduction or source accuracy.
+PR92 delivers paired execution/group contrasts and a saved finite-window native
+input adapter. Its deterministic derivation admits2 of4 original step-limit
+records using the pinned causal proof;2 remain unavailable. Reuse those means.
+The small factor calculation is complete under
+`all25-finite-window-factors-dec06/declaration.json`: only the2 previously
+unavailable factors,32 new conditional-noise draws, unchanged128-history N and
+126 untouched rows. Both16-draw controls selected all sampled trials; the
+derivatives retain1 unknown in that128-row batch and leave the other batch and
+original normalization unchanged. Reuse the existing finite-control/run/assemble/score
+path through saved-input admission; do not repeat this calculation or extend its
+counts/seeds. This completes the local finite-window capability; continue the
+all25 source study and then its predeclared grouped likelihood arithmetic.
 The complete-population model's separate zero-hit numerical issue now has a
 generic full-support translated-Gaussian noise proposal, exact full-vector
 weights, draw checkpoints and saved-population integration. Its fixed new16-draw

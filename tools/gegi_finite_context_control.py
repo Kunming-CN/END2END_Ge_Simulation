@@ -38,6 +38,34 @@ def _save_json(path, value):
         integral.write_new(path, value)
 
 
+def _saved_binding(value):
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        W.require(set(value) == {'ref', 'sha256'}, 'Bind the saved finite-window input by exact ref/SHA256.')
+        bridge.selection._bound(value)
+        return dict(value)
+    return bridge.binding(Path(value).resolve())
+
+
+def _saved_input(value, full_output, prepared, history, raw, times):
+    """Authenticate an existing finite mean, without repeating its derivation."""
+    import gegi_saved_finite_window_native as saved_native
+    loaded = saved_native.load_input(value, history['ordinal'])
+    document = W.read(bridge.selection._bound(value)); row = loaded['row']
+    W.require(loaded['original_prepared'] == bridge.binding(full_output/'prepared.json') and
+              loaded['measurement_contract'] == prepared['measurement_contract'] and
+              np.array_equal(loaded['sample_time_from_trigger_ns'], times) and
+              row['original_physical_history'] == history and row['original_native_record'] == raw and
+              row['original_native_qualified'] is False and row['terminal_contacts_complete'] is False and
+              row['finite_window_qualified'] is True and loaded['signal_mean_V'] is not None and
+              row['native_input_sha256'] == raw['input_sha256'] and
+              row['onset_ns'] == history['onset_ns'] and
+              row['relative_sample_times_ns'] == (times-history['onset_ns']).tolist(),
+              'Use a qualified saved mean for exactly this original history and complete ADC target.')
+    return finite.FiniteContextResult(loaded['signal_mean_V'], row['window_proof']), document, saved_native
+
+
 def _original_inputs(base, full_output, prepared, prefix):
     paths = [base/name for name in ('selection-plan.json', 'selection-progress.json', 'selection-mass.json')]
     paths += [prefix/name for name in ('plan.json', 'native-complete.json', 'native-request.json',
@@ -88,9 +116,12 @@ def _prepared(output):
     return output, declared, state, observed, times
 
 
-def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, extended_native=None):
+def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, extended_native=None, saved_input=None):
     """Prove one original saved response and declare its independent noise draw."""
     output = Path(output).resolve(); base_selection = Path(base_selection).resolve()
+    saved_input = _saved_binding(saved_input)
+    W.require(saved_input is None or extended_native is None,
+              'Choose an already saved finite-window mean or a separate native extension, not both.')
     W.require(output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
               type(ordinal) is int and ordinal >= 0 and type(noise_seed) is int and 0 <= noise_seed < 2**64 and
               type(batch_size) is int and batch_size > 0, 'Use local output, an original ordinal, uint64 seed and positive batch size.')
@@ -99,7 +130,8 @@ def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, exten
         W.require(state[0] == base_selection and declared['ordinal'] == ordinal and
                   declared['noise_seed'] == noise_seed and declared['batch_size'] == batch_size and
                   declared.get('extended_native_ref') == (Path(extended_native).resolve().relative_to(W.ROOT).as_posix()
-                                                         if extended_native is not None else None),
+                                                         if extended_native is not None else None) and
+                  declared.get('saved_finite_window_input') == saved_input,
                   'Control resume changed its base selection, ordinal, noise seed, batch size or native source.')
         return declared
     base, declaration, full_output, prepared, prefix, plan, native, result = aggregate._checked_base(base_selection)
@@ -110,11 +142,18 @@ def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, exten
     W.require(history['native_requestable'] and raw['native_qualified'] is False and
               old['status'] == 'unknown_native' and old['response']['evaluated_draws'] == 0,
               'Prepare only a previously undrawn original raw-native-unqualified history.')
+    if saved_input is not None:
+        used_seeds = {row['noise_seed'] for row in result['rows']}
+        experiment = W.read(bridge.selection._bound(plan['experiment']))
+        used_seeds.update(experiment['seeds'])
+        used_seeds.update(experiment['proposal'].get('energy_seeds', []))
+        W.require(noise_seed not in used_seeds,
+                  'Declare a fresh finite-control noise stream, distinct from original physical/energy/noise streams.')
     observed, times, _ = _observation(declaration, plan, full_output)
     store = object.__new__(bridge.storage.Store); store.path = prefix/'native.sqlite'
     store.db = candidates._open_readonly(store.path)
     try:
-        saved, signals = store.read(ordinal, 0, with_signals=True)
+        saved, signals = store.read(ordinal, 0, with_signals=saved_input is None)
     finally:
         store.close()
     digest = aggregate._object_sha(bridge.injection_group(history, ordinal))
@@ -141,14 +180,24 @@ def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, exten
             W.require(count == row['samples'] and all(np.asarray(old[key][:count], dtype='<f8').tobytes() ==
                       np.asarray(new[key][:count], dtype='<f8').tobytes() for key in ('time_ns', 'signed_induced_keV')),
                       'Extended native response changed an authentic original common prefix.')
-    native_result = finite.evaluate_finite_context(saved, signals, plan['native_channels'], request, times-history['onset_ns'])
+    saved_document = None; saved_module = None
+    if saved_input is not None:
+        native_result, saved_document, saved_module = _saved_input(saved_input, full_output, prepared, history, raw, times)
+    else:
+        native_result = finite.evaluate_finite_context(saved, signals, plan['native_channels'], request, times-history['onset_ns'])
     if extension is not None:
         W.require(aggregate._support_fields(native_result.receipt) == aggregate._support_fields(extended_done['control_finite_proof']),
                   'Extended finite support proof differs from its original completed control.')
     inputs = _original_inputs(base, full_output, prepared, prefix)
     if extension is not None:
         inputs += [extension[key] for key in ('complete', 'plan', 'request', 'ready', 'store', 'input_group', 'mean')]
+    if saved_document is not None:
+        for item in [saved_input, saved_document['signal_means'], *saved_document['input_bindings']]:
+            if item not in inputs: inputs.append(item)
     sources = dict(declaration['source_sha256'])
+    if saved_document is not None:
+        sources.update(saved_document['source_sha256'])
+        sources[Path(saved_module.__file__).resolve().relative_to(W.ROOT).as_posix()] = W.sha(saved_module.__file__)
     for path in (Path(__file__), Path(aggregate.__file__), Path(finite.__file__)):
         sources[path.resolve().relative_to(W.ROOT).as_posix()] = W.sha(path)
     output.mkdir(parents=True, exist_ok=True)
@@ -172,6 +221,9 @@ def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, exten
     if extension is not None:
         receipt['extended_native'] = extension
         receipt['original_extension_signal_mean_sha256'] = extended_done['control_finite_proof']['signal_mean_sha256']
+    if saved_input is not None:
+        receipt.update(saved_finite_window_input=saved_input, native_mean_recomputed=False,
+            runtime_role='Saved-mean import and byte verification; the original mean is not evaluated again.')
     _save_json(output/'finite-proof.json', receipt)
     W.require(native_result.receipt['finite_window_qualified'], 'Original native window is unavailable: '+native_result.receipt.get('reason', 'unqualified'))
     window = ConditionalContext(observed, times, onset_support_ns=prepared['onset_support_ns'])
@@ -189,10 +241,77 @@ def prepare(output, base_selection, ordinal, *, noise_seed, batch_size=16, exten
         'original_physical_history': history, 'scope': SCOPE}
     if extension is not None:
         declared['extended_native_ref'] = Path(extended_native).resolve().relative_to(W.ROOT).as_posix()
+    if saved_input is not None:
+        declared.update(saved_finite_window_input=saved_input, native_mean_recomputed=False)
     full._check_bindings(inputs, sources)
     _save_json(output/'control-plan.json', declared)
     _prepared(output)
     return declared
+
+
+def prepare_saved(output, base_selection, saved_input, *, noise_seed_base, draws_per_history, batch_size=16):
+    """Prepare existing per-row controls for every saved qualified unknown row.
+
+    This is metadata plus unchanged mean-byte import only. Existing run,
+    selection.assemble and finite_context_integral.score consume these ordinary
+    controls; no new execution loop, likelihood or noise implementation is used.
+    """
+    output = Path(output).resolve(); saved_input = _saved_binding(saved_input)
+    W.require(saved_input is not None and output.is_relative_to(W.ROOT/'.local') and output != W.ROOT/'.local' and
+              type(noise_seed_base) is int and 0 <= noise_seed_base < 2**64 and
+              type(draws_per_history) is int and draws_per_history > 0 and
+              type(batch_size) is int and batch_size > 0, 'Declare local output, fixed noise M, uint64 seed base and batch size.')
+    base, declaration, full_output, prepared, prefix, plan, native, result = aggregate._checked_base(base_selection)
+    W.require(draws_per_history == declaration['draws_per_history'] and
+              all(output != path and not output.is_relative_to(path) and not path.is_relative_to(output)
+                  for path in (base, prefix, full_output)),
+              'Preserve the original noise denominator and use a separate saved-control output.')
+    document = W.read(bridge.selection._bound(saved_input)); original = W.read(full_output/'score.json')
+    W.require(document['kind'] == 'gegi_saved_finite_window_native_input_v1' and
+              document['original_prepared'] == bridge.binding(full_output/'prepared.json') and
+              document['measurement_contract'] == prepared['measurement_contract'] and
+              document['native_global_qualification_changed'] is False and
+              len(original['rows']) == len(plan['histories']), 'Bind this saved finite-window input to the original complete target.')
+    controls = []; retained = []
+    for row in document['rows']:
+        ordinal = row['ordinal']
+        W.require(type(ordinal) is int and 0 <= ordinal < len(plan['histories']) and
+                  row['original_physical_history'] == plan['histories'][ordinal] and
+                  row['original_native_record'] == native['records'][ordinal],
+                  'Every declared saved-input row must retain its original physical/native identity.')
+        eligible = (row['finite_window_qualified'] is True and
+                    original['rows'][ordinal]['status'] == 'unknown_native' and
+                    original['rows'][ordinal]['response'] is None and
+                    result['rows'][ordinal]['status'] == 'unknown_native' and
+                    result['rows'][ordinal]['response']['evaluated_draws'] == 0)
+        if not eligible:
+            retained.append({'ordinal': ordinal, 'finite_window_qualified': row['finite_window_qualified'],
+                'original_numerator_status': original['rows'][ordinal]['status'],
+                'original_selection_status': result['rows'][ordinal]['status']})
+            continue
+        seed = noise_seed_base+ordinal
+        W.require(seed < 2**64, 'The declared base+original-ordinal noise seed exceeds uint64.')
+        controls.append({'ordinal': ordinal, 'output_ref': (output/'controls'/f'ordinal-{ordinal}').relative_to(W.ROOT).as_posix(),
+            'noise_seed': seed, 'draws_per_history': draws_per_history, 'batch_size': batch_size})
+    W.require(bool(controls) and len({row['ordinal'] for row in controls}) == len(controls),
+              'The saved artifact must contain distinct qualified, previously uncomputed original unknown rows.')
+    sources = {Path(__file__).resolve().relative_to(W.ROOT).as_posix(): W.sha(__file__)}
+    inputs = [saved_input, bridge.binding(base/'selection-mass.json'), bridge.binding(full_output/'score.json'),
+              bridge.binding(full_output/'prepared.json'), bridge.binding(prefix/'plan.json')]
+    value = {'kind': KIND+'_saved_input_batch', 'base_selection_ref': base.relative_to(W.ROOT).as_posix(),
+        'saved_finite_window_input': saved_input, 'input_bindings': inputs, 'source_sha256': sources,
+        'original_trigger_id': prepared['original_trigger_id'], 'measurement_contract': prepared['measurement_contract'],
+        'original_history_count': len(plan['histories']), 'original_strata': plan['strata'],
+        'noise_seed_base': noise_seed_base, 'noise_seed_rule': 'base + original history ordinal',
+        'draws_per_history': draws_per_history, 'batch_size': batch_size, 'controls': controls,
+        'retained_saved_input_rows': retained, 'native_mean_recomputed': False, 'noise_drawn': False,
+        'likelihood_recomputed': False, 'scope': SCOPE}
+    output.mkdir(parents=True, exist_ok=True)
+    _save_json(output/'saved-controls-plan.json', value)
+    for row in controls:
+        prepare(W.safe_path(W.ROOT, row['output_ref']), base, row['ordinal'], noise_seed=row['noise_seed'],
+                batch_size=batch_size, saved_input=saved_input)
+    return value
 
 
 def run(output):
@@ -257,12 +376,21 @@ def main():
     prep.add_argument('--base-selection', type=Path, required=True); prep.add_argument('--ordinal', type=int, required=True)
     prep.add_argument('--noise-seed', type=int, required=True); prep.add_argument('--batch-size', type=int, default=16)
     prep.add_argument('--extended-native', type=Path)
+    prep.add_argument('--saved-input', type=Path)
+    saved = commands.add_parser('prepare-saved'); saved.add_argument('--output', type=Path, required=True)
+    saved.add_argument('--base-selection', type=Path, required=True); saved.add_argument('--saved-input', type=Path, required=True)
+    saved.add_argument('--noise-seed-base', type=int, required=True); saved.add_argument('--draws-per-history', type=int, required=True)
+    saved.add_argument('--batch-size', type=int, default=16)
     execute = commands.add_parser('run'); execute.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.command == 'prepare':
         value = prepare(args.output, args.base_selection, args.ordinal, noise_seed=args.noise_seed,
-                        batch_size=args.batch_size, extended_native=args.extended_native)
+                        batch_size=args.batch_size, extended_native=args.extended_native, saved_input=args.saved_input)
         artifact = args.output/'control-plan.json'
+    elif args.command == 'prepare-saved':
+        value = prepare_saved(args.output, args.base_selection, args.saved_input, noise_seed_base=args.noise_seed_base,
+                              draws_per_history=args.draws_per_history, batch_size=args.batch_size)
+        artifact = args.output/'saved-controls-plan.json'
     else:
         value = run(args.output); artifact = args.output/'COMPLETE.json'
     print(json.dumps({'artifact': bridge.binding(artifact), 'ordinal': value.get('ordinal'),
