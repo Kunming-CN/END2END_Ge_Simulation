@@ -182,8 +182,12 @@ are complete, with unchanged known ratios/MCSE. Left/cross-anchor unknowns and
 original results remain. Independent Cs137 complete-parent input and20/20 new
 qualified native groups are complete with8.385–1154.316s daughter delays intact.
 Reuse them without substituting an initial daughter inventory or a short onset
-law. Next implement shared-clock multi-parent overlap under explicit finite
-source-history assumptions. Finite-library/source-accuracy limits
+law. Shared-clock multi-parent overlap is now implemented under explicit finite
+source-history assumptions. One declared Poisson roster retained365 parents and
+produced the common34x243 response for26/30/31 using saved native inputs only.
+Reuse it. Next connect the existing initial Ba137m inventory law to explicitly
+independent daughter-family input, keeping it distinct from new Cs parents.
+Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
 remains distinct from a continuous physical source model. A changed target cannot reuse

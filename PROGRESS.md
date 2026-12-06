@@ -168,6 +168,35 @@ export or computation. No old transport/native/score/noise is repeated. The next
 shared-clock multi-parent overlap with explicit finite source-history assumptions;
 it does not infer an equilibrium inventory or source accuracy from these libraries.
 
+PR83 is merged (source0ff923d1d1547dcbc17d8eac24f97f088bc5decb). Shared
+Windows/macOS18-model student-runtime-0ff923d1d154 is published,2,064,252bytes,
+SHA2562319d26d61ecd98b4283d8a88a4edc00d24bf907aca9d14227df80263e6d3260.
+Guide build7686fe0178c821052be9f82d21b580d55e78c3e399f3e845d317be57b08607ce.
+
+## Shared-clock complete-parent population — 2026-12-05
+
+The new population core explicitly draws independent Poisson parent-origin
+counts per source, uniform finite origin times and complete1/N library histories,
+including every sampled zero. It imposes no count ceiling or tail truncation.
+Saved parent IDs, PCG64 states, original source geometry and all daughter delays
+remain bound. All parent means enter one shared response before residual state,
+noise/ADC and selection; any missing required native response leaves the whole
+population unknown. This finite startup law is distinct from equilibrium nuclear
+inventory, and prior single-parent score/normalization cannot be reused.
+
+The declared actual call in parent-population-dec05 used existing Cs/Co native
+libraries and rates185000/37000Bq, seed202612080001, with a finite parent-origin
+interval from the earliest original26/30/31 frame minus1000ns through the last
+frame plus20ns. One draw retained365 parents:309Cs(293zero/16nonzero) and
+56Co(51zero/5nonzero). All365 identities remain in roster.json. A shared34x243
+response spanning all three original sample clocks completed in3.8283479s,
+with0 new transport/native/noise/likelihood calls. Seconds-delayed Cs groups were
+not moved into this short observation interval. This is a response calculation,
+not a source likelihood, production acquisition or physical-event product.
+Next reuse the existing initial Ba137m inventory implementation and an explicitly
+independent daughter-family input to support the missing pre-existing nuclear
+population; retain the difference between new Cs parents and initial daughters.
+
 ## Exact-line mixed single-photon inputs — 2026-12-05
 
 Implemented a common-source independent-photon model with exact661.657,

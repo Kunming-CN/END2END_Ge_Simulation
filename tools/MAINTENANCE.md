@@ -271,6 +271,71 @@ inventory. Extending that physical history is a new source-population model,
 not a change to the original observation's pre-code partition. These temporal
 constraints are especially material for Cs-137's delayed daughter emission.
 
+`gegi_parent_population.py` declares a finite population of complete parent
+decays from one or more independent source components. The declaration kind is
+`gegi_finite_parent_population_model_v1`, with
+`clock: acquisition_absolute_ns` and a nonempty `sources` list. Each source has
+`id`, an exact `library: {ref, sha256}`, nonnegative `activity_Bq`, finite
+absolute `parent_birth_interval_ns: [lo, hi]` with `lo < hi`, and
+`initial_state: {kind: empty_before_declared_parent_birth_interval,
+description: ...}`. Here “birth” means the initial parent-decay origin used by
+the bound full-decay producer, not the creation of a long-lived isotope followed
+by removal of its lifetime. The activity is the explicitly declared initial
+parent-decay rate; it is not inferred from the finite library or observed ADC.
+Libraries must retain their original source positions and share detector,
+material, coordinate-transform and transport-physics identities.
+
+```text
+python -B tools/gegi_parent_population.py admit --declaration .local/my-population/model.json --output .local/my-population/admission.json
+python -B tools/gegi_parent_population.py sample --declaration .local/my-population/model.json --output .local/my-population/roster.json --seed DECLARED_UINT64_SEED
+```
+
+The model JSON must be explicitly supplied. `admit(root, declaration_binding)`
+loads its bound complete libraries without sampling. Only the explicit
+`sample_population(root, declaration_binding, seed=...)` / `sample` command
+draws a new roster. For each source it draws
+`K ~ Poisson(activity_Bq * (hi - lo) * 1e-9)`, then K uniformly distributed
+decay-origin times and K independent complete-library marks with original mass
+1/N, including zero-deposit parents. K=0 is valid, and no artificial K cap or
+accepted-subset renormalization is applied. The saved
+`gegi_saved_complete_parent_population_roster_v1` records each original
+library-parent identity, source-local draw ordinal, absolute origin, zero/nonzero
+census, seed and original PCG64 generator states. Chronological sorting changes
+representation only; repeated draws of one library parent remain distinct
+population members. Sampling this declared finite model is not new transport.
+
+`PopulationResponseReader(root, declaration_binding, native_response_identity,
+channels).sample(roster_binding, times_from_trigger_ns,
+trigger_time_ns=...)` returns one receipt and full34-channel mean. The functional
+`sample_roster` entry accepts the same bindings and native identity. It places
+every complete parent's groups at absolute origin plus their unchanged internal
+delays and sums all responses before residual electronic state, noise, ADC and
+selection. A roster with zero parents has an actual zero mean; one missing or
+failed required native response makes the whole population unknown, never a
+partial sum. Reading/summing these saved responses starts no native worker.
+Linear saved native/electronics responses are superposed; nonlinear carrier
+interactions between parents are not recomputed.
+
+`PopulationContext(receipt, mean_V, original_context_metadata,
+onset_support_ns=ORIGINAL_PRE_FRAME_SUPPORT)` provides `log_likelihood()` and
+explicit `draw(count=..., seed=..., batch_size=...)` for that one total roster.
+`evaluate_selection(context, context_metadata, channels, anchor_index,
+count=..., seed=..., batch_size=...)` applies the one original fixed-anchor
+selector to shared total draws. Its new measurement identity is
+`gegi_all_pre_codes_parent_population_adc_target_v1`. The prior population
+mixture needs its own pre-evidence-weighted numerator and shared-selection
+normalization; no old single-parent likelihood, normalizer or noise result may
+be reused. The module supplies callable interfaces, with no new Control stage
+or automatic noise/likelihood execution.
+
+The explicit empty-before-interval state is a finite nuclear-family startup
+assumption, not a stationary daughter inventory or an electronic quiet-state
+claim. All Cs-137 seconds-scale descendant delays survive the interval; an
+initial Ba-137m inventory is not generated. Independent Poisson sources and
+independent empirical marks are declared model assumptions, not evidence that
+selected observed events are physically independent. This finite-library
+capability does not establish source accuracy or uncertainty coverage.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

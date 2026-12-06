@@ -94,9 +94,12 @@ and all original outputs. New derived bounds and Control reopening are complete
 without changing known ratios or paired MCSE. Independent Cs137 input and its
 new20/20 qualified native groups are complete; preserve480zero/20nonzero of500
 parents, all486 deposit rows and8.385–1154.316s daughter delays. Reuse both source
-libraries and proceed to shared-clock multi-parent overlap with an explicitly
-declared source-history law. No source accuracy/coverage claim or N/seed/interval
-extension follows.
+libraries. Shared-clock multi-parent overlap with an explicit finite startup law
+is implemented; its declared365-parent/34x243 response is complete with no new
+native/noise/score calls. Reuse it and the existing initial Ba137m inventory law
+to supply a separately declared independent daughter source family. New Cs
+parents and initial daughter inventory remain distinct. No source accuracy/
+coverage claim or N/seed/interval extension follows.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed
