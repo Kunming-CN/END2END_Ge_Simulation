@@ -253,6 +253,26 @@ ordinary numerical stopping separately. The700 saved qualified nodes and both
 sealed unresolved results remain. Resume with explicit new derivatives for
 those two IDs and first execution for the remaining nine; never repeat center
 initialization or the old26/30/31 reconstruction.
+This bounded-step correction and complete-mode numerical source proposal are
+delivered in PR89. The single declared native group is complete:80 modes,
+30374 new qualified native groups and all11 event results numerically unresolved.
+Retain every checkpoint and stopping state; do not repeat it. The declared
+`all-retained-source-dec05/declaration.json` study is now running through the
+existing controller, with22 new admitted event/source pairs. It preserves all25 IDs, the original source0/6
+hypotheses and exact Co-60 single-photon target, and reuses the four old26/31
+diagnostics without any scientific recalculation. New admitted events use the
+fixed declared guided16/KN32 A/B configuration and16 noise draws per KN history;
+never retune the sealed streams or counts from the outcome. Then apply the
+existing original-ADC partition and explicit isolated-independent-event model
+to the saved factors, retaining repeated ADC variables, known isolation conflicts
+and every unknown. A source-score sum alone is not a physical joint likelihood.
+The complete-population model's separate zero-hit numerical issue now has a
+generic full-support translated-Gaussian noise proposal, exact full-vector
+weights, draw checkpoints and saved-population integration. Its fixed new16-draw
+calculation is complete, reusing all four old populations/responses/numerators;
+13 draws selected but the weighted ratio/error remain numerically unresolved.
+Preserve that result and the old16 zero-hit draws without a count/seed ladder.
+This capability does not replace or delay the current all25 source calculation.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
@@ -381,12 +401,13 @@ contrast MCSE1.0269942 exceeds the original threshold1; the comparison remains
 `numerically_unresolved`, with30 unknown. Reuse this completed evidence without
 another run, largerN, changed seed or repeated normalization.
 
-Next implement an explicit multi-event conditional likelihood under the declared
-independent-single-photon model, using actual saved ADC time segmentation to
-identify overlap/shared context and retain unsupported correlations. This is
-being implemented separately; it is not yet a delivered joint physical-event
-likelihood. Distinct Monte Carlo seeds establish numerical stream properties,
-not independence of detector events or unknown physical correlations.
+The explicit isolated-independent-single-photon conditional model and saved-ADC
+partition are implemented and their earlier selected-group evidence is complete.
+Reuse those functions for the new complete25-ID group and source factors above;
+do not repeat its earlier calculation. The model retains overlap/shared context
+and unsupported correlations. It does not establish a full-acquisition physical
+joint likelihood. Distinct Monte Carlo seeds establish numerical stream
+properties, not independence of detector events or unknown physical correlations.
 
 Reuse all completed source-tail, flight512, source0/6, S0/S1, ordinal124,
 Student-t and M4 evidence. Do not rerun their native/noise/score/normalization

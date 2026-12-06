@@ -34,6 +34,7 @@ PARENT_ARRIVAL_DRAWS = PARENT_ARRIVAL + '_draw_plan'
 PARENT_ARRIVAL_MEASUREMENT = 'gegi_all_pre_codes_uniform_parent_arrival_adc_target_v1'
 PARENT_ARRIVAL_ANCHOR = 'gegi_parent_arrival_anchor_refinement_v1'
 POPULATION_IMPORTANCE_INTEGRAL = 'gegi_population_importance_integral_v1'
+POPULATION_SELECTION_REFINEMENT = 'gegi_saved_population_selection_refinement_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -193,6 +194,61 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == POPULATION_SELECTION_REFINEMENT:
+        original_path,original=read(value['old_integral_result']);_,plan=read(value['plan'])
+        _,complete=read(value['old_integral_completion']);_,declaration=read(value['old_integral_declaration'])
+        W.require(original.get('kind')==POPULATION_IMPORTANCE_INTEGRAL and
+                  _identity(root,config,original,original_path,read)=='bound' and
+                  plan.get('kind')==POPULATION_SELECTION_REFINEMENT+'_plan' and
+                  complete.get('kind')=='gegi_population_importance_integral_completion_v1' and
+                  complete['result']==plan['old_integral_result']==value['old_integral_result'] and
+                  complete['declaration']==plan['old_integral_declaration']==value['old_integral_declaration']==original['declaration'] and
+                  complete['execution']==plan['old_execution']==original['execution'] and
+                  declaration['execution']==original['execution'] and declaration['proposal']==original['proposal'] and
+                  plan['old_integral_completion']==value['old_integral_completion'],
+                  'Bind the selection refinement to the complete original saved population integral and its exact execution.')
+        stable=('proposal','target_population','observation','archive','selected_original_trigger_ids',
+                'electronic_initial_state','common_measure','population_count')
+        W.require(all(value[key]==plan[key]==original[key] for key in stable) and
+                  value['common_measure_sha256']==original['common_measure_sha256']==W.digest(value['common_measure']) and
+                  value['source_families']==original['source_families'] and value['numerator']==original['numerator'] and
+                  value['maximum_outer_importance_weight']==original['maximum_importance_weight'] and
+                  all(value[key]==plan[key] for key in ('floor_mass','guide_scale','noise_draws_per_population')) and
+                  value['status']=='numerically_unresolved_fixed_population_selection_refinement' and
+                  len(value['rows'])==len(plan['rows'])==len(original['rows'])==value['population_count'],
+                  'Only the inner noise proposal may change; keep the original numerator, outer denominator, source points and quiet ADC target.')
+        for row,spec,old in zip(value['rows'],plan['rows'],original['rows'],strict=True):
+            W.require(all(row[key]==item for key,item in spec.items()) and
+                      all(row[key]==old[key] for key in ('id','population_seed','noise_seed','weight','population_roster',
+                          'numerator','selection','response_specific_common_target_sha256','log_importance_weight',
+                          'log_weighted_numerator','log_unknown_numerator_upper')) and
+                      row['response']==old['population_response'],
+                      'Retain every original population, weight, ADC numerator and old-noise binding without selecting a subset.')
+            _,old_completion=read(row['old_completion']);_,numerator=read(row['numerator'])
+            _,selected=read(row['new_selection'])
+            W.require(all(old_completion[key]==row[key] for key in ('id','population_seed','noise_seed','sample','weight',
+                          'population_roster','response','mean','numerator','selection')) and
+                      selected.get('kind')=='gegi_population_union_noise_importance_selection_v1' and
+                      selected['measurement_kind']=='gegi_quiet_start_population_union_adc_target_v1' and
+                      selected['common_target']==numerator['common_target'] and
+                      selected['common_target_sha256']==row['response_specific_common_target_sha256'] and
+                      selected['source_sha256']==numerator['source_sha256'] and
+                      selected['algorithm_source_sha256']=={'tools/gegi_population_selection_importance.py':
+                          plan['source_sha256']['tools/gegi_population_selection_importance.py']} and
+                      selected['selected_original_trigger_ids']==value['selected_original_trigger_ids'] and
+                      selected['noise_seed']==row['new_noise_seed'] and
+                      selected['declared_draws']==value['noise_draws_per_population'] and
+                      selected['evaluated_draws']==row['new_noise_draws_evaluated'] and
+                      selected['floor_mass']==value['floor_mass'] and selected['guide_scale']==value['guide_scale'],
+                      'New weighted noise must use the same complete response and every original anchor on new declared streams.')
+            weighted=selected['weighted_selection'];logw=row['log_importance_weight']
+            known=weighted['log_known_estimate'];upper=weighted['log_unknown_upper_estimate']
+            expected_upper=(logw if selected['status']=='unknown_complete_joint_factor' else
+                            None if upper is None else logw+upper)
+            W.require(row['log_weighted_selection']==(None if known is None else logw+known) and
+                      row['log_unknown_selection_upper']==expected_upper,
+                      'Selection uses the saved noise-weighted mean, never an unweighted K/M fraction.')
+        return 'bound'
     if kind == POPULATION_IMPORTANCE_INTEGRAL:
         _,proposal=read(value['proposal']);_,execution=read(value['execution'])
         _,target=read(value['target_population']);_,observation=read(value['observation'])
@@ -884,10 +940,25 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == POPULATION_IMPORTANCE_INTEGRAL:
+    if kind == POPULATION_SELECTION_REFINEMENT:
+        result.update(_pick(value,('plan','old_integral_completion','old_integral_result','old_integral_declaration',
+            'proposal','target_population','observation','archive','selected_original_trigger_ids','electronic_initial_state',
+            'common_measure','common_measure_sha256','source_families','population_count','noise_draws_per_population',
+            'floor_mass','guide_scale','maximum_outer_importance_weight','maximum_noise_importance_weight',
+            'numerator','selection','conditional_diagnostic','numerical_error','rows','evaluated_new_noise_draws',
+            'new_population_draws','new_transport','new_native','new_numerator_scores','estimator')))
+        result['execution']=copy.deepcopy(refinement_source['execution'])
+        result['original_numerator']=copy.deepcopy(refinement_source['numerator'])
+        result['original_selection']=copy.deepcopy(refinement_source['selection'])
+        result['original_conditional_diagnostic']=copy.deepcopy(refinement_source['conditional_diagnostic'])
+        result['original_numerical_error']=copy.deepcopy(refinement_source['numerical_error'])
+        result['selection_estimator']='weighted_inner_noise_mean_not_K_over_M'
+        result['execution_status']='completed_saved_weighted_noise_factors'
+        result['analysis_scope']='same_fixed_population_weighted_noise_selection_refinement'
+    elif kind == POPULATION_IMPORTANCE_INTEGRAL:
         result.update(_pick(value,('proposal','execution','target_population','observation','archive','selected_original_trigger_ids',
             'electronic_initial_state','common_measure','common_measure_sha256','source_families','population_count',
             'noise_draws_per_population','evaluated_noise_draws','maximum_importance_weight','log_maximum_importance_weight',
@@ -1140,7 +1211,9 @@ def _artifact(root, binding, config):
         models=[_document(_bound(root,binding))['model'] for binding in draw['proposal_models']]
         certificate=(_document(_bound(root,value['anchor_ownership'])) if value['kind']==PARENT_ARRIVAL_ANCHOR else None)
         arrival_inputs=(plan,draw,models,certificate)
-    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs)
+    refinement_source=(_document(_bound(root,value['old_integral_result']))
+                       if value.get('kind')==POPULATION_SELECTION_REFINEMENT else None)
+    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
@@ -1195,6 +1268,8 @@ def results(root, config):
         if row['kind']==PARENT_ARRIVAL_ANCHOR and row['binding_status']=='bound']
     population_integral=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_IMPORTANCE_INTEGRAL and row['binding_status']=='bound'),None)
+    population_refinement=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_SELECTION_REFINEMENT and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1218,7 +1293,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1308,19 +1383,22 @@ def results(root, config):
                 source_inference_status='accuracy_and_coverage_unresolved',
                 interaction_reconstruction_status='unchanged_not_an_M1_recovery',
                 point_and_error_unchanged=all(row['point_and_error_unchanged'] for row in parent_arrival_refinements))
-    if population_integral is not None:
-        ids=config['original_trigger_ids'];ratio=population_integral['conditional_diagnostic']['log_ratio_known_part']
-        summary.update(scientific_status=population_integral['status'],execution_status=population_integral['execution_status'],
+    population_result=population_refinement or population_integral
+    if population_result is not None:
+        ids=config['original_trigger_ids'];ratio=population_result['conditional_diagnostic']['log_ratio_known_part']
+        summary.update(scientific_status=population_result['status'],execution_status=population_result['execution_status'],
             covered_original_trigger_ids=copy.deepcopy(ids),missing_original_trigger_ids=[],
             modeled_original_trigger_ids=copy.deepcopy(ids) if ratio is not None else [],
             unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=ratio is not None,
-            unknown_contributions_present=population_integral['conditional_diagnostic']['unknown_contributions_present'],
-            numeric_error=copy.deepcopy(population_integral['numerical_error']),
-            analysis_scope=population_integral['analysis_scope'],scope=population_integral['scope'],
+            unknown_contributions_present=population_result['conditional_diagnostic']['unknown_contributions_present'],
+            numeric_error=copy.deepcopy(population_result['numerical_error']),
+            analysis_scope=population_result['analysis_scope'],scope=population_result['scope'],
             full_selected_population_status='joint_finite_window_importance_diagnostic_numerically_unresolved',
             source_inference_status='numerically_unresolved_not_validated')
+        if population_refinement is not None:summary['selection_estimator']=population_refinement['selection_estimator']
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
+                population_selection_refinement=population_refinement,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,
