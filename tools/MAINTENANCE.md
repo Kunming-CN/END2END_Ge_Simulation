@@ -113,6 +113,111 @@ on their existing path. This distinction applies to saved pooling and concentrat
 statistics as well as the single-batch integral.
 Missing positive metrics or unsupported topology remain unavailable; no covariance
 is invented. The old single-mode path and sealed scientific results remain intact.
+
+`gegi_multimode_full_context.py` exports a separate complete-mode numerical shape
+bundle, kind `gegi_multimode_full_context_flight_shapes_v1`. Its API is
+`build(root, declaration, archive)`, where `declaration` is the sealed
+`gegi_multimode_native_fit_v1` mapping and `archive` is its original candidate
+SQLite archive. The API returns the bound artifact without writing it. The CLI
+writes a new project-local `.local` JSON file; choose either a declaration file
+or an existing experiment whose `measured_fit` contains that declaration:
+
+```text
+python -B tools/gegi_multimode_full_context.py --declaration MULTIMODE_DECLARATION_JSON --archive ORIGINAL_CANDIDATE_SQLITE --output NEW_SHAPE_JSON
+python -B tools/gegi_multimode_full_context.py --experiment EXISTING_EXPERIMENT_JSON --archive ORIGINAL_CANDIDATE_SQLITE --output NEW_SHAPE_JSON
+```
+
+The producer reuses the existing full-context `Inputs`, `SavedResponses` and
+ordered-shape implementation. It reads only sealed native nodes, their declared
+reuse sources and the original all34-channel81-sample ADC context. Each distinct
+mode retains both photon orders, the two-pole nuisance projection and the finite
+second-interaction delay `L/c`, with onset at the first interaction. No transport,
+native worker, fitter, history sampler, noise, ADC score or normalization runs.
+Input/array hashes, sample clock, units, native model identity, original initial
+mode ledger and all stopping/unknown states remain bound.
+
+The artifact's `mode_ids` and `modes` keep the exact distinct-mode packet order.
+Each mode supplies its two original `order_shapes`; `numerical_shape` contains
+their full9 means/metrics only when both orders are available. Missing saved
+nodes or unavailable guidance remain explicit. The bundle is `available` only
+when the complete packet and every mode/order are available; an incomplete
+subset is not dropped or renormalized. Availability is numerical guidance,
+not promotion of an unknown or stopped M1 result to `fitted`.
+
+The current `gegi_multimode_latent_proposal.py` and source-study preparation do
+not yet consume this bundle. Exporting it does not change an existing source
+study or its saved proposal. Source-study admission of the separate complete-ledger
+consumer below, source-constrained native relinearization and joint mode/order/atom proposal coverage are separate
+remaining work; this producer alone establishes neither stable source integration
+nor calibrated uncertainty. The student archive uses the explicit
+`source_study_runtime` manifest entry for this module, not a file glob.
+
+`gegi_multimode_bounded_shapes.py` derives a new consumer-compatible bundle from
+an already saved full-context bundle; reuse that export rather than rebuilding
+its shapes. Its API is `build(root, {ref,sha256})`. For every original mode/order,
+the existing bounded least-squares helper minimizes `(theta-mu).T C^-1 (theta-mu)`
+inside that exact mode's original M1 fit/cell bounds, using the saved full9 mean
+and covariance. Cholesky whitening supplies the residual/Jacobian; no native
+response, fit, noise, ADC score or sampling runs. The original bounds constrain
+only the numerical center. Covariance, full Student-t support, physical target,
+all mode/order masses and positive floors remain unchanged; no truncation or
+density renormalization is introduced. Unknown/stopped M1 outcomes remain so.
+
+```text
+python -B tools/gegi_multimode_bounded_shapes.py --shapes-ref SAVED_SHAPE_PROJECT_REF --shapes-sha256 DECLARED_SHAPE_SHA256 --output NEW_BOUNDED_SHAPE_JSON
+```
+
+The derived bundle retains the full-context kind and complete input identities,
+with `numerical_guidance_method=bounded_mean_only`, its exact parent binding,
+unbounded means, original bounds and solver records. Full rank, original solver
+KKT tolerance, an unshortened radial step and original closed-box feasibility
+remain required. The physical-coordinate post-gradient is a diagnostic: floating
+coordinate reconstruction is a different residual expression from the solver's
+scaled displacement, so it does not add a duplicate hard KKT gate. Other failed
+guidance remains unavailable; no mode/order subset is dropped or renormalized.
+
+For a saved bounded derivative rejected only by that former duplicate post-center
+certificate, `recertify(root, {ref,sha256})` reuses already available order records
+exactly and restores eligible saved solver centers. This separate entry performs
+no QP solve or covariance factorization, retains the old failure/diagnostic state
+and binds the original artifact. It is not a general refit or a reason to repeat
+completed QPs:
+
+```text
+python -B tools/gegi_multimode_bounded_shapes.py --bounded-ref SAVED_BOUNDED_PROJECT_REF --bounded-sha256 DECLARED_BOUNDED_SHA256 --output NEW_RECERTIFIED_SHAPE_JSON
+```
+
+`gegi_multimode_shaped_proposal.py` is the independent consumer for that bound
+bundle, including the bounded-mean derivative above. The executable preparation
+path is saved full-context shapes, a separately bound bounded-mean derivative,
+then the shaped model consumer. `build_model(packet, branch, config=..., kernel=..., incident_keV=...,
+source_mm=..., bundle_binding={ref,sha256})` authenticates the complete original
+mode order, both photon orders, fit/ADC/native identities and the full sample
+clock before composing one numerical model. `prepare(experiment_path,
+bundle_binding)` returns every original line/branch model for that experiment.
+It uses the existing normalized per-mode and photon-order masses unchanged.
+The same per-mode ordered shape enters both `base_model.numerical_shape` for
+conditional atom guidance and the atom-aware continuous source projection;
+positive physical-atom and continuous base floors retain the original settings.
+There is no raw-shape fallback or incomplete-mode renormalization.
+
+The pure model-preparation CLI writes one new artifact per existing experiment:
+
+```text
+python -B tools/gegi_multimode_shaped_proposal.py --experiment EXISTING_EXPERIMENT_JSON --shapes-ref BOUNDED_SHAPE_PROJECT_REF --shapes-sha256 DECLARED_BOUNDED_SHA256 --output NEW_MODELS_JSON
+```
+
+It binds the existing source, line/branch configuration and physical kernel,
+constructs/saves numerical models, and executes none of the experiment's N or
+seeds. No sampling, native response fit, noise, ADC score, normalization or study
+registration runs. The module reuses `gegi_multimode_latent_proposal`'s
+`sample_stratum`, `atom_distribution`, `continuous_terms` and `log_joint_q`
+contracts, including the exact complete-mixture density. Old histories keep
+their old q and scores. Current source-study preparation is still not switched
+to these new models; the independent consumer is not source-native waveform
+relinearization, complete joint mode/atom coverage or evidence of stable source
+inference. The module has its own explicit student runtime manifest entry.
+
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
 study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;
@@ -1749,7 +1854,7 @@ the sealed corrected5000 original26/31 fits and retains original30 as
 original29-point fit windows exactly and pass their actual fixed-anchor selector.
 This establishes input compatibility, not multi-event source accuracy.
 
-For these completed M1 candidates, `gegi_full_context_proposal.py --fit-root
+For the supported single-mode M1 candidates, `gegi_full_context_proposal.py --fit-root
 NATIVE_ROOT --case-id CASE --archive ORIGINAL_CANDIDATE_SQLITE --output
 NEW_SHAPE_JSON` builds the full-context numerical proposal from saved native
 nodes. It needs no previous source score or trigger4 comparison. The original
@@ -1802,7 +1907,7 @@ Each order's full9 numerical metric gives the Cartesian8 precision `D.T @ inv(C9
 Normalized slice integrals set proposal mixture masses; neither a Gaussian
 factor nor a surface Jacobian enters the physical target. All actual atoms and
 physical densities are reevaluated at each draw with the unchanged kernel.
-For new candidate preparations, sampling, complete continuous-mixture q and
+For this single-mode route's new preparations, sampling, complete continuous-mixture q and
 conditional-atom guidance all use the corresponding order-specific full9
 shape. Older prepared outputs retain their bound guidance. Absorption keeps its
 existing proposal family with the same order-specific shapes. Plans key these models by

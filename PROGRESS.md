@@ -37,12 +37,87 @@ missing support, establish physical event independence or provide continuous sou
 position/distance. Stable multi-event source inference, statistical uncertainty,
 independent source-position/coverage evidence and full complex-source inference
 remain unfinished. The revised current order is tools/NEXT_DEVELOPMENT_PLAN.md.
-GPT-6.1 Sol Ultra implementation task `review_plan_update_dec06` now owns a
-read-only saved-data cause decomposition for the first two new original IDs3/18
-and both fixed sources. Its local script/result may derive arithmetic from
-sealed arrays, but no native/noise/score/normalization, fit or sampling is run.
-It must identify a concrete generic code correction or the exact missing evidence,
-not repeat the original31 diagnosis or merely regenerate weight statistics.
+That new saved-data cause determination is complete for original3/18, both fixed
+sources and8 old guided A/B batches/512 old histories. No native/noise/score/
+normalization, fitter or sampling ran. `all-retained-source-dec05/saved-proposal-cause.json`
+SHA256dd74777aa3d796ec8895d031321be2cb28d6b666dfac5c8dfed11ca3fea0cf49
+and `diagnose_saved_proposals.py`
+SHA256cd9026ce0e9f3b28623ec3643c72e475016658511c6bbcbccee0d9d3f7b03ad9
+are sealed; do not repeat this analysis or the old original31 diagnosis.
+The multimode builder uses raw M1 mean/metric and rejects the existing ordered
+full-context/source-native shape inputs. Saved3/source6 A has a77.1251keV atom
+energy mismatch with only0.418 local waveform-error chi2; its mode/order/atom
+coverage and conditional coupling matter. Saved18/source0 B starts from a
+stationary M1 mode but shifts8.0925mm under the source constraint, with native-
+linear waveform-error chi2 about3.264e6. Thus stopped M1 modes alone do not
+explain the problem. No physical-model invalidity or missing target/q constant
+is established by this decomposition.
+The new `tools/gegi_multimode_full_context.py` is implemented, producer SHA256
+984ddfab05cad032498cd87616f393850edd3a095e6e32fb046bc975b3c2dfd7.
+Its declared saved-node derivation is complete: original3/18 retain all7+10 modes
+and14+20 ordered full34x81 shapes, all numerically available. No native/noise/
+score/normalization/fitter/sample ran, and all original M1 statuses remain.
+Declaration `multimode-full-context-dec06/declaration.json` has SHA256
+c2b12470412684b28ddac6f168f6979a3489367e83dd69e42358e1996fa3dc58;
+`trigger-3-shapes.json` is51068f89150f6aae27fb8572ead921ac37af4777329545e930df1a927026c223,
+`trigger-18-shapes.json` is77f67c7e58ab6349fc017f9e12ed08c61f48e5950e50dab95443f2a9a7c57f13.
+Reuse these shapes; the actual export sessions42574/19167 both exited0.
+The separate `tools/gegi_multimode_shaped_proposal.py` consumer is implemented
+(SHA25694f8e6ba9aba08a998ce505111825473e21397f4ba38e978e99052974e97bada),
+preserving the existing exact whole-mixture density and full mode/order/floor
+census. Its new deterministic preparation is complete:3/18 at both original
+source0/6, all4 line/branch strata each,16 models total, with7/10 modes retained.
+No sampling/native/noise/score/normalization or study registration ran; original
+M1 statuses remain unresolved. `multimode-full-context-dec06/model-declaration.json`
+SHA256d856b0ee58724261881c029851aaa50434d835db4e5af27663237186d77a97a0
+and `MODEL_COMPLETE.json` SHA2568b4fd7ff0e4ee0c7b82f480d5921eff095788cefe36c51928592b54734f26500
+bind all4 saved outputs. Reuse them; do not repeat their composition. Current
+producers and StudyControl remain unchanged. Source-native relinearization must address large
+nonlinear shifts; shape availability does not resolve joint-atom coverage,
+convergence, source position or calibrated uncertainty.
+Reading the new saved means shows32/34 unconstrained ordered means outside their
+original M1 fit bounds (3:14/14,18:18/20), with maximum six-position displacement
+14.61096046/6.10535604mm. This is not proof of zero physical-target support.
+The next native adapter therefore uses each exact original M1 point uniformly
+as its numerical start, with ordered positions/second energy and the common-onset
+value as an initial first-interaction time; exact fixed-atom first energy is then
+embedded by the existing function. No clipping, residual-based start selection or
+change to these saved models is allowed. Truly infeasible starts remain unavailable.
+The bounded saved-matrix derivative is implemented and its34 declared quadratic
+subproblems are complete under `bounded-centers/declaration.json`, SHA256
+b23b4782596cdf37272dafa543bb6e6a0ffa6c88f04173646465af73f9bcd955,
+producer f911ce3c20a5eafff68724ccfd63ebbef4be3cc63ec15aca71f69670f8bfa567.
+It retains the original covariance and full-support Student-t distribution,
+without truncating the physical target. Original18 has20/20 available ordered
+centers; original3 has12/14, with2 extra post-center KKT checks rejecting mode6.
+Both rejected cases had already satisfied the existing full-rank, unshortened
+box solver and exact closed bounds; the extra recomputed KKT is2.26e-10/2.42e-10
+versus its reused internal tolerance1.94e-10/1.71e-10. Exact-rational decomposition
+identified physical-coordinate reconstruction roundoff; the inner KKT remains
+satisfied. `roundoff-cause.json` SHA25648b2e8157d8e38e9568342e3c8adfe7b04c8b50123a9d853f440a25dd9f3c620
+records this cause. The duplicate post-center rejection is removed, with its
+diagnostic and original inner tolerance retained. Preserve both original artifacts:
+3=7490ad5df979ef71d9575efe7455ef2b01fe9e5f68fbb49aeb74206a0664b23f,
+18=83f4b27d3624d9107ad47ddee37d3663c961e7f66e9d9d7a8d0e1111f7d7fb33.
+The certificate-only repair is complete under declaration91fb36a8219b97cf9c782db6d8fbe10aaacb64b31b0797439a792291280626b4,
+using corrected producer4690f97664acae57206e81786ed868abc0b903fd787af6afbdf9d4a576ce0100.
+Original3's `trigger-3-recertified.json` is a35ba5e97be4a091322d505d3f592fb566ce698641eb5bf1b03a8a41c8078dd3;
+its12 unaffected order records are reused exactly and2 saved solutions are
+recertified with0 new QPs. Original18's20 records are reused whole, giving34
+available ordered centers. The first bounded consumer is also actually complete:
+original3/source0, all7 modes and4 line/branch models, result SHA256
+b2301b44f245561d5717249e05fa6439a2d0b25a97b758044051fac9dc874fc9,
+declaration41b6cad3aac3722681e6198bec7573b0f2fd8f45372b72508be39fe505599579.
+These are new numerical proposal models only:0 new native/noise/score/samples,
+no original M1 status promotion and no scientific convergence claim.
+The agent now owns only new `tools/gegi_multimode_source_native.py`, reusing the
+existing source-native runner/solver for mode/line/order cases. It has not prepared
+or run any native case. Its existing Cartesian8 mechanism covers escape; absorption
+models remain unchanged rather than being labeled source-native corrected.
+That independent adapter is implemented as the next unshipped WIP, SHA256
+ff992d9599f61b00c33a570895ecc508c0b249bff8dfc6fd559981cab750ef41.
+Its prepare/run/shapes path has not been executed; current source-native stencil/
+unconstrained-step limitations remain explicit, not repaired by the adapter.
 
 ## Active continuation — 2026-12-06
 
