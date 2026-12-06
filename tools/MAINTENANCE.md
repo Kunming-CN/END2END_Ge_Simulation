@@ -2018,6 +2018,26 @@ It does not change the existing full-context score path, run noise or replace
 old scores/selection results. The adapter is implemented; no new derivation is
 implied by its availability.
 
+To consume an already derived mean, add `--saved-input FINITE_WINDOW_INPUT_JSON`
+to the existing `gegi_finite_context_control.py prepare` command; it imports
+unchanged mean bytes and proof without deriving the native response again.
+`prepare-saved --output NEW_CONTROLS --base-selection ORIGINAL_SELECTION
+--saved-input FINITE_WINDOW_INPUT_JSON --noise-seed-base NEW_ROOT_SEED
+--draws-per-history M --batch-size B` prepares ordinary controls for all qualified
+rows whose original numerator and selection are still uncomputed native unknowns.
+It saves `saved-controls-plan.json`; each control is under `controls/ordinal-ID`
+with the new seed `NEW_ROOT_SEED + original ordinal`. M must equal the original
+selection's declared per-history count. Prepare draws no noise and performs no
+score. Run each listed control with the existing `run --output CONTROL`, then
+pass those same controls to `gegi_finite_context_selection.py --control CONTROL`
+and `gegi_finite_context_integral.py --control CONTROL` (repeat for each control).
+The former also takes `--base-selection ORIGINAL_SELECTION --output NEW_SELECTION`;
+the latter takes `--full-output ORIGINAL_FULL_CONTEXT --output NEW_NUMERATOR`.
+Only those previously unavailable rows receive new selection draws and observed
+ADC scores; all other rows, target/q weights, physical N and unknown envelopes
+remain on their original paths. These separate results do not replace the base
+or automatically repeat normalization, and global native qualification stays false.
+
 `gegi_finite_context_control.py prepare --output NEW_CONTROL --base-selection
 COMPLETED_SELECTION --ordinal ORIGINAL_ORDINAL --noise-seed SEED` authenticates
 one original saved native response, proves its requested time window and saves

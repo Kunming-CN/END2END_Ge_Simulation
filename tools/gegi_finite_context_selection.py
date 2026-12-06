@@ -191,6 +191,24 @@ def _checked_generated_proof(declaration, prefix, full_output, history, raw_nati
                   'Finite proof changed its separately retained extended-native control.')
         _contains_bindings(receipt, [bridge.selection._bound(bindings[key]) for key in
                                     ('complete', 'plan', 'request', 'ready', 'store', 'input_group', 'mean')])
+    imported_mean = None
+    if receipt.get('saved_finite_window_input') is not None:
+        import gegi_saved_finite_window_native as saved_native
+        item = receipt['saved_finite_window_input']; loaded = saved_native.load_input(item, history['ordinal'])
+        document = W.read(bridge.selection._bound(item)); row = loaded['row']
+        W.require(declaration.get('saved_finite_window_input') == item and
+                  receipt.get('native_mean_recomputed') is False and declaration.get('native_mean_recomputed') is False and
+                  loaded['original_prepared'] == bridge.binding(full_output/'prepared.json') and
+                  loaded['measurement_contract'] == declaration['measurement_contract'] and
+                  np.array_equal(loaded['sample_time_from_trigger_ns'], times) and
+                  row['original_physical_history'] == history and row['original_native_record'] == raw_native and
+                  row['finite_window_qualified'] is True and row['window_proof'] == proof and
+                  loaded['signal_mean_V'] is not None and
+                  receipt['source_sha256'].get('tools/gegi_saved_finite_window_native.py') ==
+                  W.sha(W.ROOT/'tools/gegi_saved_finite_window_native.py'),
+                  'The imported mean must retain its original saved finite proof, global flags and exact target.')
+        _contains_bindings(receipt, [bridge.selection._bound(item), bridge.selection._bound(document['signal_means'])])
+        imported_mean = loaded['signal_mean_V']
     W.require(receipt['kind'] == PROOF_KIND and receipt['ordinal'] == history['ordinal'] and
               receipt['history_id'] == history['history_id'] and
               receipt['original_physical_history_sha256'] == _object_sha(history) and
@@ -213,6 +231,8 @@ def _checked_generated_proof(declaration, prefix, full_output, history, raw_nati
               'Finite proof changed its pinned native exporter request.')
     with np.load(bridge.selection._bound(receipt['signal_mean']), allow_pickle=False) as saved:
         mean = saved['signal_mean_V']
+        W.require(imported_mean is None or np.array_equal(mean, imported_mean),
+                  'A copied control mean must preserve every byte-valued saved finite sample.')
         W.require(np.array_equal(saved['sample_time_from_trigger_ns'], times) and
                   np.array_equal(saved['relative_times_ns'], times-history['onset_ns']) and
                   mean.shape == observed.shape and np.isfinite(mean).all() and
