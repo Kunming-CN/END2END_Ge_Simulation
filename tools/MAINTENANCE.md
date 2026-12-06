@@ -63,6 +63,13 @@ clusters, including those outside the M1 residual cutoff, enter one numerical
 mixture. Its joint continuous/atom density is the sum of each mode's complete
 weighted density; the physical photon kernel and the event's total N denominator
 are each used once. Original fit states remain separate from proposal eligibility.
+Saved cross-batch normalization treats `iid_mixture` as one complete sampling
+distribution per physical line/branch. Pool original terms with no component
+allocation shift; compute its sample variance over the full N, including zeros
+and unknowns. Random mode/order labels are auxiliary draws, not fixed component
+quotas. The original fixed-component signatures and allocation corrections remain
+on their existing path. This distinction applies to saved pooling and concentration
+statistics as well as the single-batch integral.
 Missing positive metrics or unsupported topology remain unavailable; no covariance
 is invented. The old single-mode path and sealed scientific results remain intact.
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon

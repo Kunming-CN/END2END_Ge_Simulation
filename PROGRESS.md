@@ -87,7 +87,8 @@ line/branch, independentA/B and16 future
 noise draws per KN history use6160 predeclared distinct streams (base2026122100),
 disjoint from the reused diagnostics. The upper bound is2816 guided+5632 KN
 histories and90112 conditional-noise draws, not a cost prediction. The existing
-Control study `corrected-all25-co60-source` is now running (session14067), under
+Control study `corrected-all25-co60-source` is running in session7272 after its
+normalization interface repair. Its first source diagnostic is complete. It uses
 study SHA2560f875d3f8c3d1806c63f5e4e0792adab86206065e25bc034c733398806262c90.
 Use `run_source_study.py --stop/--resume` at existing stage boundaries if needed;
 never restart sealed stages. This is not a full-acquisition or source-distance claim.
@@ -117,9 +118,34 @@ extend either calculation. Continue the all25 native/source calculation above.
 The saved weighted result has actually reopened through the existing artifact
 reader, with0 new science (reader-receipt SHA256
 613ec35121201035573f616c70b5f77d83ae27535c96860370e6542fbf81f20e).
-Register its prepared study as `corrected-population-weighted-selection` only
-after the active source worker releases the shared registry; the local
-`register_control.py` entry is ready, and the original study stays unchanged.
+Its study has now actually registered/reopened as
+`corrected-population-weighted-selection`, completed with0 new science after
+the source worker released the registry. Control receipt SHA256
+76c300d4795d6b4a407704e27189dffd0ee821222006802e0bb2361e34ab6442.
+The original study stays unchanged.
+PR90 is merged (source985178efbdd5ab4111b8f3ca3ebb89eb1162f404,
+maine36ec4f59f6d911211402a71060da1f0cd21b428). The shared Windows/macOS18-model
+software-only `student-runtime-985178efbdd5` is published:2,177,048bytes,
+SHA256e9729c955643a17f3e568875c9abc27dabe45e479c9e3f20c12c88751ce87547.
+Manifest71561ba04916fe36f42cf86eb9ad0e23200c910876cead10a1e0e32d15e72e51;
+guide build260533eef3cf72921c51f34ab52ff1cf91d7a95b2b1ecf3dc4be9b1d52fd88dc.
+Source session14067 ended at the first candidate3/source0 normalization after
+18 completed guided-A/B and KN-A/B preparation/native/full-ADC/score/selection
+stages. The actual defect is `target_signature` requiring old fixed-component
+`component_masses` for the new complete iid mixture. Failure receipt SHA256
+446ccaeb6920628578f62a205cc5c66638b12d42c6fce67123b5bb855db30446
+is `all-retained-source-dec05/normalization-failure.json`. The saved-statistics
+correction is complete: stability637129da3a81d8f3fccee9c2e3f97b611f9e418888c56bc7266fa7cb1dd2f96f,
+normalization70a357b9987cbe54895e77c353d04f2818323805b8a9fb4e71d6a32efb923749.
+Session7272 resumed only unfinished work, completed candidate3/source0 diagnostic
+and continued to source6. No plans were rewritten and none of the18 completed
+stages reran. Old fixed-component calculations and their exact signatures remain
+unchanged. Delivery does not stop authorized work.
+The first diagnostic SHA256 is
+f14df46ac54e01d2ee0dd0c084559b7ba0d61007b1ec4a7d5197aba04d19d6e0;
+its128 guided/256 selection histories retain unknown contributions and numerical
+MCSE1.0525533502023932. This is completion of the repaired interface, not source
+accuracy or a resolved full-group comparison.
 Initial daughter inventory and the joint ADC factor are delivered in PR85.
 Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in
