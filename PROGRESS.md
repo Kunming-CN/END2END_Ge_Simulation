@@ -2,12 +2,32 @@
 
 ## Current delivery — 2026-12-06
 
-PR96 is merged: source98ef592e542fc5c57e90c3eba94ebdb9f067b1f8, main881d078.
-The complete-mode source-native adapter, saved-node tangent/bounded-step core,
-actual-native backtracking fitter and independent runner/shape converter are
-delivered in shared Windows/macOS18-model software-only
-`student-runtime-98ef592e542f`:2,249,726bytes, SHA256
-de4f466b4700af58575fcade6f4a4a9e974a1dc1eb5004aaa874ec33573c5271.
+The owner asked about duration/parallelism and authorized useful acceleration.
+A concrete dispatch bottleneck is fixed in `gegi_study_control.py` and
+`gegi_study_artifacts.py`: parent and child inspected all419 stages for each
+single-stage decision. Dispatch now uses the identical per-stage artifact/hash/
+identity logic directly; full results and final completion accounting remain.
+Saved43/source1 native timers are44.6–49.5s versus182–184s output intervals;
+score timers11.8–25.8s versus274–289s intervals. These differences include other
+overhead; no speedup factor is claimed before actual continuation measurements.
+The original worker7272 stopped cleanly at the existing boundary after
+55/source1 guided-a preparation, with324/419 stages completed and no error.
+It exited0. Fresh owned session62246 is resuming only the95 unfinished stages
+under the new dispatcher; startup/full-view and final accounting remain intact.
+`all-retained-source-dec05/orchestration-continuation.json`, SHA256
+4fc39ab3f551588a5d3975cb60e20b08d6176fb0c29dea2baea83f607e836234,
+records the changed orchestration hashes without altering the original scientific
+declaration, producers, counts, seeds or outputs. New bounded-native work remains
+serialized; no parallel scientific worker or global thread setting was changed.
+
+PR97 is merged: source301ab95c8ac76c53a8869e76fdaa17cc820b6a7b, mainb3dc435.
+The saved complete bounded-native models now have a direct guided-history
+preparation entry into the existing native/full-context scoring interfaces.
+This entry and PR96's source-native adapter, saved-node tangent/bounded-step core,
+actual-native fitter and independent runner/shape converter are delivered in
+shared Windows/macOS18-model software-only `student-runtime-301ab95c8ac7`:
+2,255,670bytes, SHA256
+3e8218c3c506aeaa550d234670b1350ac69e777409937763e57bdfdd723cc97f.
 PR95's full-mode ordered shapes, bounded centers and shaped-mixture consumer
 remain delivered and their saved calculations remain reusable.
 The declared34 shapes/34 bounded subproblems, certificate-only repair and first
@@ -56,8 +76,8 @@ Its frozen implementation SHA256 is
 The output retains the existing candidate-latent plan interface for native
 collection and full-context scoring, plus explicit saved-model/algorithm binding.
 No new shape result or history-sampling declaration/execution exists yet.
-Current branch is `codex/multimode-bounded-execution-dec06`. The original source study
-continues in7272, now beyond original33 and processing43; use its actual registry
+Current branch is `codex/source-native-execution-dec06`. The original source study
+continues in62246, now beyond original43 and processing55; use its actual registry
 for the current stage. Continue concrete correction work without a new review.
 
 ## One-time owner-requested progress/value review — 2026-12-06

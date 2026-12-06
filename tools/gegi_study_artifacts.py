@@ -1221,26 +1221,35 @@ def _artifact(root, binding, config):
         scientific_status=summary.get('status'), summary=summary)
 
 
+def stage_result(root, config, row):
+    """Resolve one declared stage with the same output/hash/identity rules."""
+    root = Path(root)
+    stage = _pick(row, ('key', 'kind', 'output_ref', 'unsupported_reason'))
+    path = W.safe_path(root, row['output_ref']) if row.get('output_ref') else None
+    artifact = None
+    if row.get('status') == 'unsupported' or row['kind'] not in STAGE_KINDS:
+        stage['status'] = 'unsupported'
+    elif path is not None and path.is_file():
+        binding = dict(key=row['key'], title=row.get('title', row['key']), ref=row['output_ref'],
+                       kind=STAGE_KINDS[row['kind']])
+        if row.get('output_sha256'):
+            binding['sha256'] = row['output_sha256']
+        artifact = _artifact(root, binding, config)
+        stage.update(status=artifact['execution_status'], scientific_status=artifact['scientific_status'])
+    else:
+        stage['status'] = 'prepared'
+    return stage, artifact
+
+
 def results(root, config):
     """Return small summaries of existing files, keeping execution/science states separate."""
     root = Path(root)
     artifacts = [_artifact(root, row, config) for row in config.get('artifacts', [])]
     stages = []
     for row in config.get('stages', []):
-        stage = _pick(row, ('key', 'kind', 'output_ref', 'unsupported_reason'))
-        path = W.safe_path(root, row['output_ref']) if row.get('output_ref') else None
-        if row.get('status') == 'unsupported' or row['kind'] not in STAGE_KINDS:
-            stage['status'] = 'unsupported'
-        elif path is not None and path.is_file():
-            binding = dict(key=row['key'], title=row.get('title', row['key']), ref=row['output_ref'],
-                           kind=STAGE_KINDS[row['kind']])
-            if row.get('output_sha256'):
-                binding['sha256'] = row['output_sha256']
-            artifact = _artifact(root, binding, config)
+        stage, artifact = stage_result(root, config, row)
+        if artifact is not None:
             artifacts.append(artifact)
-            stage.update(status=artifact['execution_status'], scientific_status=artifact['scientific_status'])
-        else:
-            stage['status'] = 'prepared'
         stages.append(stage)
     comparison = next((row['summary'] for row in artifacts
                        if row['kind'] == SOURCE_COMPARISON and row['binding_status'] == 'bound'), None)

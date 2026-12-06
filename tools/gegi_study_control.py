@@ -676,7 +676,7 @@ class StudyControl:
                 W.verify_dispatch_reservations(None,self.root)
                 config=self._configuration(job,reload=True)
                 for stage in config.get('stages',[]):
-                    existing=next(row for row in artifacts.results(self.root,config)['stages'] if row['key']==stage['key'])
+                    existing,_=artifacts.stage_result(self.root,config,stage)
                     if existing['status']=='completed':continue
                     if stage['kind'] not in EXECUTABLE or existing['status']=='unsupported':continue
                     if stop.is_set():job['status']='stopped';return
@@ -708,7 +708,7 @@ def execute_stage(manifest_path,manifest_sha256,stage_key):
     config=artifacts.load(W.ROOT,path.relative_to(W.ROOT).as_posix())
     stage=next((row for row in config.get('stages',[]) if row['key']==stage_key),None)
     W.require(stage is not None,'Select a declared source-study stage.')
-    saved=next(row for row in artifacts.results(W.ROOT,config)['stages'] if row['key']==stage_key)
+    saved,_=artifacts.stage_result(W.ROOT,config,stage)
     if saved['status']=='completed':return dict(status='completed',reused=True)
     W.require(saved['status']!='unsupported' and stage['kind'] in EXECUTABLE,'This source-study stage is not supported.')
     output=safe_path(W.ROOT,stage['output_ref'])
