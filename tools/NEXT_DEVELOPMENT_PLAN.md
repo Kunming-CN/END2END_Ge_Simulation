@@ -6,7 +6,94 @@ step below and continues executable authorized work after each milestone. Do not
 pause it merely after committing, merging or publishing; earlier no-recreation
 and pause-after-sync scheduling notes are superseded for this task only.
 
-## Latest owner rule and execution order — 2026-12-05
+## One-time progress review and execution order — 2026-12-06
+
+PR93 is merged and the shared Windows/macOS software-only
+`student-runtime-f570a5a01ec9` is published. M1 interaction reconstruction and M2
+directional operation are delivered; the supported M3–M6 configuration, physical
+input, run/stop/resume and saved-result framework is usable. The remaining core
+is M3 stable multi-event quantitative source position/distance and uncertainty,
+followed by M4 independent source-position evidence and interval coverage and M5
+complete-model source inference. M6 performance measurements are complete and
+must not be reopened without an actual new bottleneck. Framework delivery does
+not complete these scientific capabilities.
+
+The retained25-ID group contains2 old fitted records,11 new
+`unknown_numerically_unresolved` records,7 strip-energy unknowns,4 unsupported
+topologies and original30 model-incompatible. All80 new fit modes and30374 new
+native nodes are complete; reuse their sealed results and do not rerun them.
+The existing `corrected-all25-co60-source` study has22 new event/source pairs
+and4 old26/31 diagnostics reused whole, with419 declared stages. At this review
+snapshot,13/22 new diagnostics and253/419 stage outputs existed, with the second
+source for original33 running. These are a running snapshot, not permanent
+completion counts: the existing study registry/checkpoints govern actual state.
+
+The13 completed new diagnostics show severe weight concentration: dominant
+nonzero-numerator strata have effective sample size (ESS)1.0–1.1414930533 and
+maximum single-sample shares93.44826711%–100%. Original3/source0 has a99.47245572%
+share and ESS1.01060654. Original18/source0's two independent batches have log
+numerators−10033782.835266681 and−5123228.915776163, differing by4910553.91949,
+yet the combined relative Monte Carlo Standard Error (MCSE) is1.0. These saved
+data support unresolved numerical integration: a finite first-order MCSE or
+large source-score difference cannot establish convergence, a reliable interval
+or source selection under this concentration. They do not prove the complete
+physical model wrong.
+
+The delivered foundation is useful, but the all25 expansion mainly increases
+diagnostic coverage while the11 new fits remain unresolved and weights remain
+concentrated. More event/source cases, reports or interfaces must not substitute
+for a core correction. The two finite-window repairs have local value; the paired
+experiment can improve contrast variance, not repair proposal mismatch or a
+physical-model gap. Keep the current healthy job intact while the supervisor
+uses this one-time review to direct the next algorithmic action.
+
+The fixed immediate execution sequence is:
+
+1. Let the existing study finish under its current owner. Reuse its registry and
+   checkpoints, resuming only genuinely unfinished stages; do not start a
+   competing study worker or repeat any completed native/noise/score stage.
+2. Apply the existing
+   `all-retained-source-dec05/derive_event_likelihoods.py` saved-result arithmetic.
+   Retain all25 original IDs, distinguish the incomplete modeled subset, and
+   state the explicitly declared isolated-independent-photon assumption.
+   Disjoint ADC samples or independent numerical streams do not establish
+   physical event independence or a full-acquisition joint likelihood.
+3. Only after StudyControl is actually idle, prepare/run the already declared
+   `paired-source-dec06/request.json`, SHA256
+   `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`.
+   Keep original ID3, source0/6 and the declared N/seeds fixed, reuse all7 sealed
+   M1 modes and perform no new native fitting. This calculation asks whether
+   common random numbers reduce source-contrast variance. It cannot supply
+   missing physical support or establish independence of the25 events. Do not
+   automatically extend its N/seeds or expand it to all events afterward.
+
+During the existing study, make one focused cause determination from read-only
+saved full ADC, native responses and weights that directly decides the next
+algorithmic change; this need not wait for all stages to finish and must not
+interfere with its worker. Determine whether the dominant limitation is proposal
+mismatch to a narrow high-likelihood region, numerical convergence, or support missing from the
+declared physical model. An evidence-supported numerical correction must be
+generic across events and both photon orders, preserve full support and the
+exact target/proposal density ratio, and retain all original unknowns. Do not
+add per-outlier components, drop events or tune N/seeds to manufacture a pass.
+Do not expand the current diagnostic campaign's sample/case counts or peripheral
+features; the separately declared paired calculation supplies one limited piece
+of algorithmic evidence.
+If a concrete physical gap blocks M3, implement the named complete-parent or
+shared-readout capability as its necessary M5 dependency rather than waiting for
+every numerical tail to be resolved.
+
+Two fixed source points do not supply continuous position or distance inference.
+Once an applicable stable estimator exists, reuse the source-profile/range path
+for multi-event source position/distance and statistical uncertainty, reporting
+numerical MCSE separately and retaining open, multiple or unknown solutions.
+Then use independent source cases for M4 bias, wrong-source selection, unknown
+rates and interval coverage; truth may score only sealed reconstructions. M5
+must complete the needed mixed-isotope, cascade, overlap, background and passive-
+scattering inference support. Existing model-input capabilities and a two-line
+single-photon mixture do not by themselves establish that inference.
+
+## Owner execution rules retained from 2026-12-05
 
 Implement the core function and deliver it directly. The owner cancelled
 multilayer validation of small milestones and all peripheral checks. Do not
@@ -22,15 +109,11 @@ interaction reconstruction, direction and source-study preparation. Reuse these
 implementations; framework-first work must not indefinitely defer the remaining
 scientific capabilities.
 
-The current order is M3 stable multi-event quantitative source inference,
-source position/distance and uncertainty; then M4 independent source-position
-evidence and interval coverage; then M5 mixed-isotope, cascade, overlap,
-background and passive-scattering model support. M3 remains scientifically
-unresolved. Display `numerically_unresolved`, `unknown` and unsupported states
-accurately. Numerical tails and a finite single-event distance are not
-prerequisites for other useful capabilities. Do not restart the completed
-direction review or source-tail ladder. M6 performance measurements are complete
-and show no warm-read bottleneck; performance work is not the next delivery.
+Follow the December6 execution order above. M3 remains scientifically unresolved.
+Display `numerically_unresolved`, `unknown` and unsupported states accurately.
+Numerical tails and a finite single-event distance are not prerequisites for
+other useful capabilities. Do not restart the completed direction review,
+source-tail ladder or M6 performance work.
 
 Scientific algorithms retain their built-in units, original IDs, input
 provenance, calibration/model identities, denominators and unknown accounting.
@@ -163,10 +246,10 @@ implemented and saved for26/30/31, reading each original ADC without requiring
 a prior M1 success. The independent500-parent Co60 library retains459zero
 parents with positive mass and41/41 newly qualified native groups. Its504 fresh
 noise draws produced no fixed-anchor selections, so ratios remain unavailable;
-reuse the completed evidence without extendingN/seeds/onset. Next combine
-explicit complete-parent source components with initial-parent prior weights
-before pre evidence, preserving unknown terms and numerical covariance.
-The next separate time model integrates a continuous uniform parent onset in
+reuse the completed evidence without extendingN/seeds/onset. Complete-parent
+source components and initial-parent prior weights are now combined before pre
+evidence, preserving unknown terms and numerical covariance.
+The separate completed time model integrates a continuous uniform parent onset in
 an explicitly declared finite interval. ADC-guided proposals retain normalized
 full support; original pre frames/flat state coordinates stay fixed. Reuse native
 responses and exact time-invariant zero factors, with paired onset/noise error.
@@ -191,7 +274,7 @@ from new Cs parents; a declared4052-family34x243 response and one joint raw-ADC
 factor with4 shared noise draws completed, retaining all26/30/31. It is a
 given-population factor, not a source integral. All138 time kernels are now
 sealed:123 Co kernels reused unchanged and15 new Ba kernels fitted once.
-The next calculation uses the frozen prior-floor Palm proposal on the same
+The completed population calculation uses the frozen prior-floor Palm proposal on the same
 complete marked-Poisson physical target: epsilon0.1 retains the full prior;
 otherwise one normalized full-family guide per original26/30/31 is added to a
 fresh independent prior draw. Disjoint marked supports permit the exact
@@ -207,7 +290,7 @@ a sample/seed ladder. The old4052
 population, old scores and all old noise remain sealed, never reused as fresh
 proposal draws. Finite-library shape support must remain distinct from proposal
 efficiency; do not tune physical components to individual residual outliers.
-Continue concrete model capability work: retain the actual remage/G4 cascade
+Completed model capability work retains the actual remage/G4 cascade
 angular-correlation settings with full-parent inputs and their shared model
 identity, without changing old data or claiming that source distance is solved.
 This identity is now implemented, with the three existing source libraries
@@ -215,7 +298,7 @@ read-only confirmed as correlation-enabled/max2J10 for the exact recorded
 remage1.1.0/G411.3.2 Linux builds. Unknown builds stay unsupported; neither
 this configuration record nor publication establishes angular-distribution
 agreement with experiment.
-The next separate family is the existing full monoenergetic gamma forward
+The separate external-photon family uses the existing full monoenergetic gamma forward
 source as an explicit external-photon background input: retain every emitted
 photon/zero/unknown and photon-rate units, without inventing a background rate,
 using candidate data to select its marks, or recasting it as Cs/Co nuclear decay.
@@ -225,33 +308,31 @@ all1000 emissions/946zero cases. Only54 missing current native responses were
 newly collected:54qualified/0unknown, no field solve. Their completed native-
 bound libraries remain optional physical inputs; no background rate is selected,
 no old M3 target is changed and no quantitative source claim follows.
-Return to the M3 observed-data mainline with the same completed acquisition's
-entire25 retained-candidate group. Reuse original26/30/31 sealed reconstruction
-including30unknown and the existing sequential group job; prepare only genuinely
-missing interaction work. Keep every original ID and unsupported calibration
-case, do not select using truth or infer physical event independence, and do not
-launch the already-saved source-study controls. This adds no transport or Monte
-Carlo histories; it uses observations already present in the archive.
-The existing direct bank covers only the three sealed results. Eleven further
-events have supported measured single/two-site topology but lack lateral-grid
-coverage; seven observations are unavailable and four topologies unsupported.
-Use the full216-cell center calibration only to initialize every legal matching,
-then the existing free-XYZ native fitter. Preserve all distinct initial basins,
-numerical stopping states and unknowns. Do not make8712 new dense-grid nodes a
-prerequisite. Complete center initialization first to determine actual native
-work, then run one existing worker with its saved checkpoints and identities.
-The first center-route native execution uses a separately declared32-step
+The M3 observed-data mainline now retains the same completed acquisition's
+entire25-candidate group. The original26/30/31 sealed reconstruction, including30
+unknown, was reused through the existing sequential group job. All genuinely
+missing interaction work below is complete. Keep every original ID and
+unsupported calibration case; do not select using truth or infer physical event
+independence. This used observations already present in the archive, without
+new transport histories.
+The original direct bank covered only the three sealed results. Eleven further
+events had supported measured single/two-site topology but lacked lateral-grid
+coverage; seven observations were unavailable and four topologies unsupported.
+The full216-cell center calibration initialized every legal matching before the
+existing free-XYZ native fitter. All distinct initial basins, numerical stopping
+states and unknowns remain. No8712-node dense-grid expansion was required.
+The first center-route native execution used a separately declared32-step
 configuration with unchanged convergence tolerances, differences and backtracking.
 The existing per-step physical scales make three steps insufficient to traverse
 the allowed lateral support from a center start. Early stopping still applies;
 exhaustion remains numerically unresolved, with no automatic step-count ladder.
 The first real native execution exposed a boundary-step defect after IDs3/18:
 the unconstrained Gauss-Newton direction makes all four trial steps infeasible.
-Use a feasible bounded linear least-squares step with the same physical bounds,
+The implemented repair uses a feasible bounded linear least-squares step with the same physical bounds,
 scales and native residual backtracking; preserve projected-gradient/KKT and
 ordinary numerical stopping separately. The700 saved qualified nodes and both
-sealed unresolved results remain. Resume with explicit new derivatives for
-those two IDs and first execution for the remaining nine; never repeat center
+sealed unresolved results remain. Explicit new derivatives for those two IDs
+and first execution for the remaining nine are now complete; never repeat center
 initialization or the old26/30/31 reconstruction.
 This bounded-step correction and complete-mode numerical source proposal are
 delivered in PR89. The single declared native group is complete:80 modes,
@@ -262,21 +343,24 @@ existing controller, with22 new admitted event/source pairs. It preserves all25 
 hypotheses and exact Co-60 single-photon target, and reuses the four old26/31
 diagnostics without any scientific recalculation. New admitted events use the
 fixed declared guided16/KN32 A/B configuration and16 noise draws per KN history;
-never retune the sealed streams or counts from the outcome. Then apply the
-existing original-ADC partition and explicit isolated-independent-event model
-to the saved factors, retaining repeated ADC variables, known isolation conflicts
-and every unknown. A source-score sum alone is not a physical joint likelihood.
+never retune the sealed streams or counts from the outcome. After the current
+study completes, apply the original-ADC partition and explicit isolated-
+independent-event saved arithmetic in the December6 sequence above, retaining
+repeated ADC variables, known isolation conflicts and every unknown. A source-
+score sum alone is not a physical joint likelihood.
 The actual first normalization failure is repaired in PR91: complete iid
 mixture batches now use the original whole-mixture denominator and variance,
 without fixed-component quota assumptions. Session7272 reused all18 completed
 stages and continues the existing source study. The first diagnostic retains
 4 selection-native unknowns; no unknown is normalized away.
-In parallel, a fresh paired-source execution uses common random numbers for
+The implemented paired-source execution uses common random numbers for
 complete stratum/batch replicates and saved cross-moment covariance. It retains
 actual PCG64 initial-state/execution evidence and full original-ID accounting;
 equal seed labels alone never retrofit covariance onto old comparisons.
-Its first small calculation will be declared separately, reuse existing M1
-guidance and leave the current study and old26/31 calculations unchanged.
+Its first small calculation is separately declared in
+`paired-source-dec06/request.json`; run it only after StudyControl is actually
+idle, as ordered above. Reuse existing M1 guidance and leave the current study
+and old26/31 calculations unchanged.
 Implementation is not yet evidence of variance reduction or source accuracy.
 PR92 delivers paired execution/group contrasts and a saved finite-window native
 input adapter. Its deterministic derivation admits2 of4 original step-limit
@@ -304,7 +388,7 @@ remains distinct from a continuous physical source model. A changed target canno
 old selection/noise normalization, and a reused no-external-history component
 requires the exact same flat-state measure, original observations and source law.
 
-The current numerical proposal correction addresses an observed timing mismatch:
+The completed flight-time proposal correction addresses an observed timing mismatch:
 physical histories already include the second site's `L/c` flight time, while
 the old full-context local proposal treated the sites as simultaneous. New
 candidate preparations use a separate full9 mean/metric for each interaction
@@ -324,7 +408,8 @@ response, thresholds, photon lines/orders and observation clock in numerator
 and selection. Do not relabel an older Gaussian energy-selection diagnostic as
 the full ADC model. Keep unsupported model terms explicit.
 
-The saved modeled26/31 comparison and retained30 unknown are the current inputs.
+The saved modeled26/31 comparison and retained30 unknown are historical inputs
+reused within the current all25 group.
 A modeled-pair diagnostic is not the full three-candidate joint result. Show
 numerically_unresolved when the numerical estimate cannot support a source
 comparison. A missing physical term or source-profile operation is unsupported
@@ -393,7 +478,10 @@ Simulation duration/count remain user configuration without artificial ceilings.
 The90.09-second/20-million-parent acquisition still requires the owner's launch
 decision; neither this plan nor a timer starts it automatically.
 
-## Current scientific execution order
+## Retained scientific evidence and execution constraints
+
+The December6 section above is the active queue. The completed evidence below
+constrains new work and must not be read as permission to repeat it.
 
 The December5 saved34×81 ADC/native comparison identifies local energy and
 waveform nonlinearity for31 at the declared source-constrained points. The
@@ -440,11 +528,13 @@ repeat N/seed ladders. A necessary new algorithm calculation must have a stated
 reason, small resumable derivative output and reuse unaffected saved results.
 Do not launch the saved corrected source plans merely because they exist.
 
-After the M3 core, develop M4 independent source-position evidence and interval
-coverage, then M5's unsupported mixed-isotope/cascade/overlap/background/passive-
-scattering capabilities. A single-photon two-line model does not supply full Co
-decay or joint-source inference. Numerical tails or a finite single-event source
-distance do not block unrelated model capability delivery.
+After a stable applicable M3 estimator, develop M4 independent source-position
+evidence and interval coverage, then the remaining M5 mixed-isotope/cascade/
+overlap/background/passive-scattering inference. A concrete M5 physical-model
+gap blocking M3 is a necessary dependency to implement earlier, as specified
+above. A single-photon two-line model does not supply full Co decay or joint-
+source inference. Numerical tails or a finite single-event source distance do
+not block useful model capabilities.
 
 A quantitative comparison needs numerical error small enough for its stated
 interpretation, with unknown mass retained. Independent numerical streams can
@@ -486,10 +576,12 @@ Keep work in the existing project and environments, retain scientific originals
 and unique failures, and use derivative outputs. No automatic large production,
 global package changes, extra reviewers or resets are authorized.
 
-The former twenty-minute GeGI reminder was deleted on December4. PLANAR3
-reminder automation-2 is paused according to the current handoff. Do not create a
-new reminder or competing supervisor. Continue core development directly in the
-active chat; notify for substantive progress, an actual failure or a needed decision.
+The former GeGI reminder was deleted on December4; the owner explicitly
+activated the current20-minute heartbeat on December5, as identified at the top
+of this plan. Keep that one supervisor active; GitHub synchronization does not
+pause it. PLANAR3 reminder automation-2 remains paused. Do not create a duplicate
+reminder or competing supervisor. Continue executable core development and
+notify for substantive progress, an actual failure or a needed decision.
 
 ## Historical plans
 
