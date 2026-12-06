@@ -52,9 +52,12 @@ The fixed immediate execution sequence is:
 1. Continue the existing study under its current owner. The owner-requested
    acceleration removes repeated whole419-stage scans from individual dispatch
    decisions, preserving exact per-stage hash/identity checks. The clean boundary
-   stop retained324 completed stages; session62246 resumes only the95 unfinished
+   stop retained324 completed stages; authorized session56917 resumes only the95 unfinished
    stages with an explicit orchestration provenance record in PROGRESS. Measure
    actual subsequent stage timing before revising the remaining-time estimate.
+   The first resumed native-complete→prepared→score segment took60.741s versus
+   saved43/source1's407.475s; this is different-event natural-run evidence of
+   reduced overhead, not a controlled whole-run speed factor.
    Reuse its registry and
    checkpoints, resuming only genuinely unfinished stages; do not start a
    competing study worker or repeat any completed native/noise/score stage.
