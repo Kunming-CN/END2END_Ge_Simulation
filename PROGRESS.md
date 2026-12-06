@@ -319,6 +319,34 @@ distribution validation. No scientific calculation was repeated.
 The existing complete Cs/Co plus initial-Ba declaration also admitted through
 the new combined-model path; population-admission.json retains that result with
 zero new population draws, native calls, noise draws or scores.
+PR87 is merged (sourcefe9579f6af0216e419940c8c7e7dcc66dec8752b).
+Shared Windows/macOS18-model student-runtime-fe9579f6af02 is published:
+2,134,311bytes, SHA256
+d392fabfaceff0c42813c23c84dba7ab4a4c18e6d57e19f8bf57eb22c756b90c.
+Guide build418c63fa1e332832aaeffffe41bbb58d52ca1057c7269ca3a12124873e6100d6.
+
+The complete external-photon input and typed population-rate path are implemented.
+Actual read-only export/admission reused both independent gamma pilot500 runs:
+left474zero/26nonzero and right472zero/28nonzero, preserving all1000 emitted
+photons and original662.0keV, source points and seeds. Evidence is
+photon-background-inputs-dec05/; input library SHAs are
+77641d34f4a136f3bd428ab3ff683e8e7f7199d17f40fa5738a62060b48acf66 and
+2902cc801e6afceefee336a0e0c5c1b9542371a85e7416eca14c2db3148baecd.
+No photon background rate is selected and the old M3 target is unchanged.
+Existing54 native groups use the oldb249 response implementation, not current
+612d, so they are retained but cannot supply the current response. A separate
+new54-group/984-step correction is declared in native-declaration.json
+(SHA2569c8d7fcdc503ee849558e8bf93957d13290cc21b2267a78bf03271a350aa2a9d).
+It uses the existingf752 field cache without a solve, one worker at a time,
+with4,960,858,112bytes host free memory and no other science workers before
+start. Both collections and native-bound exports are complete:26/26 qualified
+in47.70522940000228s and28/28 qualified in46.76934079999046s,0new unknown and
+no field solve. Their native/library.json SHAs are
+5d755c45633e99ebe30f2a1989410f3f8c80e69d9aa376f191afc22082cd7fdd and
+9144bd600bac69570629e5a47232a6fd05378b345414c7c188202d2b5f4776f9.
+All old native results and original1000/946zero counts remain. Reuse these
+completed54 groups; never rerun them. No background-rate population, transport,
+noise, score or source-estimation run was launched for these new inputs.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 

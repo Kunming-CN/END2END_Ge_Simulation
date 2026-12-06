@@ -141,7 +141,7 @@ def from_library(root,library):
                   'Bind the explicitly separate initial-daughter family, not a new Cs parent.')
         evidence={'document':provenance['source_context'],'path':['checked','runtime']}
     else:
-        W.require(source in ('cs137_point_decay_v1','co60_point_decay_v1'),
+        W.require(source in ('cs137_point_decay_v1','co60_point_decay_v1','gegi_mono_gamma_v1'),
                   'A different source exporter must explicitly bind its original runtime container.')
         evidence={'document':provenance['transport_inputs']['prepared.json'],'path':['runtime']}
     return derive(root,provenance['transport_inputs']['run.mac'],provenance['runtime'],runtime_evidence=evidence)

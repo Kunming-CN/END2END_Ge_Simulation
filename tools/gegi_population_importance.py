@@ -171,8 +171,8 @@ class ImportanceModel:
             'Use the original complete-library mark and absolute ns clock.')
         lo, hi = entry['interval']; p = None
         if lo <= time_absolute_ns < hi:
-            if family_kind == 'new_parent' and spec['activity_Bq'] > 0.:
-                p = math.log(spec['activity_Bq']) + math.log(1e-9) - math.log(n)
+            if family_kind == 'new_parent' and population.source_rate_per_second(spec) > 0.:
+                p = math.log(population.source_rate_per_second(spec)) + math.log(1e-9) - math.log(n)
             elif family_kind == 'initial_inventory':
                 p = (math.log(spec['mean_initial_nuclei']) + math.log(spec['lambda_per_ns']) -
                     spec['lambda_per_ns'] * (time_absolute_ns - spec['initial_time_ns']) - math.log(n))
@@ -489,7 +489,7 @@ def sample(root, proposal_binding, output, *, seed, prior_roster_binding=None):
                 parents.append({'source_id': sid, 'source_draw_ordinal': ordinal, 'library': spec['library'],
                     'library_parent_id': guide['mark'], 'source_parent_identity': mark['source_parent_identity'],
                     'record_source': mark['record_source'], 'parent_birth_absolute_ns': time,
-                    'parent_birth_definition': 'initial_source_parent_decay_origin', 'library_parent_mass': mark['prior_mass'],
+                    'parent_birth_definition': spec['parent_birth_definition'], 'library_parent_mass': mark['prior_mass'],
                     'log_library_parent_mass': mark['log_prior_mass'], 'deposition_status': mark['deposition_status'], 'importance_sampling_origin': origin})
             else:
                 sid = guide['key'][1]; ordinal = stock_next[sid]; stock_next[sid] += 1

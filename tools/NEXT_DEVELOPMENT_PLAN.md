@@ -219,6 +219,12 @@ The next separate family is the existing full monoenergetic gamma forward
 source as an explicit external-photon background input: retain every emitted
 photon/zero/unknown and photon-rate units, without inventing a background rate,
 using candidate data to select its marks, or recasting it as Cs/Co nuclear decay.
+This emitted-photon family and its distinct photons/s rate path are implemented.
+Both original662keV pilot500 libraries were actually exported/admitted, retaining
+all1000 emissions/946zero cases. Only54 missing current native responses were
+newly collected:54qualified/0unknown, no field solve. Their completed native-
+bound libraries remain optional physical inputs; no background rate is selected,
+no old M3 target is changed and no quantitative source claim follows.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference

@@ -213,6 +213,27 @@ disabled default. Population admission rejects unknown or different settings.
 The shared Windows/macOS software does not establish another build's identity,
 validate a new macOS producer, or calibrate cascade angular distributions.
 
+`gegi_photon_background_input.py` separately declares/exports complete independent
+mono-gamma inputs with `source_family: external_emitted_mono_gamma_history`,
+`root_entity: emitted_photon` and the full `emitted_photon_count` denominator.
+Use `declare --transport RAW_ROOT --library-id ID --output DECLARATION`, then
+`export --declaration DECLARATION --output LIBRARY_DIRECTORY`; neither starts
+transport or native work. Every emitted photon retains1/N mass, including zero
+Ge deposits, and missing or incompatible native support stays unknown even
+when an older response uses the same field cache. The source rate must explicitly
+use `emitted_photons_per_second` (photons/s), never `activity_Bq`; source position
+and exact energy stay those of the raw run. This sets no background intensity,
+alters no existing Cs/Co/Ba declaration and adds no background to the old M3
+target; a662.0keV input is not relabelled as661.657keV Cs-137 or nuclear decay.
+The two independent662.0keV pilot libraries were declared/exported and loaded
+with their original positions and all500 emissions each: left474 zero/26
+nonzero and right472 zero/28 nonzero, retaining all1000 and946 zero histories.
+Their separate new native-bound derivatives qualified all54 responses with
+0 unknowns using existing fields; old-producer native responses were not
+substituted for the current model. No background rate was chosen and no new
+population, noise, ADC score or old-M3 target was generated; source accuracy
+is not established.
+
 `declare` binds existing `prepared.json`, `run.json`, `truth.lh5`, geometry,
 macro, runtime/data and original receipts. It does not run transport. `export`
 uses the established `transport/gegi_source.py events()` iterator once to write
@@ -282,17 +303,18 @@ inventory. Extending that physical history is a new source-population model,
 not a change to the original observation's pre-code partition. These temporal
 constraints are especially material for Cs-137's delayed daughter emission.
 
-`gegi_parent_population.py` declares a finite population of complete parent
-decays from one or more independent source components. The declaration kind is
+`gegi_parent_population.py` declares finite complete-parent or emitted-photon
+populations from independent source components. The declaration kind is
 `gegi_finite_parent_population_model_v1`, with
 `clock: acquisition_absolute_ns` and a nonempty `sources` list. Each source has
-`id`, an exact `library: {ref, sha256}`, nonnegative `activity_Bq`, finite
+`id`, an exact `library: {ref, sha256}`, a nonnegative typed rate, finite
 absolute `parent_birth_interval_ns: [lo, hi]` with `lo < hi`, and
 `initial_state: {kind: empty_before_declared_parent_birth_interval,
-description: ...}`. Here “birth” means the initial parent-decay origin used by
-the bound full-decay producer, not the creation of a long-lived isotope followed
-by removal of its lifetime. The activity is the explicitly declared initial
-parent-decay rate; it is not inferred from the finite library or observed ADC.
+description: ...}`. Nuclear rates use `activity_Bq`; external photon rates use
+`emitted_photons_per_second`, with the other unit forbidden. Here “birth” means
+the emitted-photon origin for that family or the initial parent-decay origin,
+not creation of a long-lived isotope followed by removal of its lifetime. The
+rate is explicitly declared, not inferred from the finite library or observed ADC.
 Libraries must retain their original source positions and share detector,
 material, coordinate-transform and transport-physics identities.
 
@@ -305,9 +327,9 @@ The model JSON must be explicitly supplied. `admit(root, declaration_binding)`
 loads its bound complete libraries without sampling. Only the explicit
 `sample_population(root, declaration_binding, seed=...)` / `sample` command
 draws a new roster. For each source it draws
-`K ~ Poisson(activity_Bq * (hi - lo) * 1e-9)`, then K uniformly distributed
-decay-origin times and K independent complete-library marks with original mass
-1/N, including zero-deposit parents. K=0 is valid, and no artificial K cap or
+`K ~ Poisson(source_rate_per_second * (hi - lo) * 1e-9)`, then K uniformly distributed
+source-origin times and K independent complete-library marks with original mass
+1/N, including zero-deposit histories. K=0 is valid, and no artificial K cap or
 accepted-subset renormalization is applied. The saved
 `gegi_saved_complete_parent_population_roster_v1` records each original
 library-parent identity, source-local draw ordinal, absolute origin, zero/nonzero
