@@ -645,6 +645,46 @@ The fixed local four-population execution completed4 joint ADC scores and16
 shared-noise draws with0 unknowns. Its known numerator log estimate was
 −1513779581.1193979; all16 draws rejected the joint anchor intersection, so no
 positive known selection estimate, ratio or paired log-ratio MCSE was available.
+
+`gegi_population_selection_importance.py` supplies a separate numerical noise
+proposal for that unchanged quiet-start union-ADC selector. For the complete
+analog vector, use `q = alpha*p + (1-alpha)*g`, where `p` is the original
+independent Gaussian law and `g` has the same sigma with mean equal to the
+original signed observed codes times the ADC LSB. Draw one global mixture
+label per union, then apply the existing digitizer and every original-anchor
+selector. The exact full-mixture ratio `p/q` is stored in log space and bounded
+by `1/alpha`; the guide is neither a new physical noise law nor bin truncation.
+Ordinary weighted sums use the complete declared draw denominator. Unknown
+decisions retain their weights; weighted estimates are not binomial frequencies
+and must not be clipped to one or self-normalized.
+
+`gegi_population_selection_refinement.py` reuses a completed population integral's
+exact completion record, all original population rows, saved means, responses,
+numerator scores and outer weights. Its separate output declares new noise
+streams, positive `floor_mass`, fixed `count`, and `guide_scale=1` before draws.
+It does not sample populations, recompute native responses, score the original
+ADCs again or modify the old selection results. For example, replace every
+uppercase argument with your bound local path or predeclared value:
+
+```text
+python -B tools/gegi_population_selection_refinement.py prepare --root PROJECT_ROOT --output NEW_LOCAL_OUTPUT --old-complete OLD_INTEGRAL_COMPLETE --count FIXED_DRAWS --floor-mass PRIOR_FRACTION --guide-scale 1 --batch-size BATCH_SIZE --noise-seed NEW_SEED_FOR_FIRST_POPULATION --noise-seed NEW_SEED_FOR_SECOND_POPULATION
+python -B tools/gegi_population_selection_refinement.py run --root PROJECT_ROOT --output NEW_LOCAL_OUTPUT
+python -B tools/gegi_population_selection_refinement.py aggregate --root PROJECT_ROOT --output NEW_LOCAL_OUTPUT
+```
+
+Supply one distinct new seed per original population in its saved order; the
+two seed options above illustrate the syntax, not a required population count.
+Ctrl-C cooperatively stops at a draw boundary. Repeat `run` for the same sealed
+output to restore completed draws. Each checkpoint retains analog volts,
+digitized codes, original decisions and generator states. `aggregate` reads only
+completed new selection factors. Both outer estimates retain the original
+population denominator; paired covariance uses complete populations as the
+independent units. Weighted inner-noise variance is reported separately and is
+not added again to that paired variance. Zero observed variance and unknown
+contributions retain their limitations. Saved-result reopening uses the existing
+advanced study registration, with the same physical source locations and original
+IDs. This algorithm and any finite execution do not establish convergence,
+source-position accuracy or confidence coverage.
 The saved integral registered and reopened bound in Control for all original
 26/30/31 with `stages: []`; original M1 reconstruction states were unchanged.
 This remains numerically unresolved, and the finite zero selection estimate

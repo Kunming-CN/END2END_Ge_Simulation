@@ -1772,20 +1772,35 @@ function sourceStudySection(title,fields){
 }
 function sourceStudyPopulationIntegral(saved){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
-  section.append(node('h4','Finite-population importance integral · numerically unresolved'),
-    node('p','Executed saved population factors and numerical convergence are separate. This model keeps the full original-ID group '+saved.selected_original_trigger_ids.join(', ')+
+  const refined=saved.selection_estimator==='weighted_inner_noise_mean_not_K_over_M';
+  section.append(node('h4',refined?'Fixed-population weighted-noise refinement · numerically unresolved':'Finite-population importance integral · numerically unresolved'),
+    node('p',refined?'The full original-ID group '+saved.selected_original_trigger_ids.join(', ')+
+      ' and the original populations, outer weights and ADC numerator are unchanged. New selection uses the mean of noise importance weight × selector indicator inside each population, then the original outer population mean. Selected draw counts are not K/M selection probabilities.':
+      'Executed saved population factors and numerical convergence are separate. This model keeps the full original-ID group '+saved.selected_original_trigger_ids.join(', ')+
       ' on one union ADC clock, with an explicitly declared quiet electronic state. It integrates complete populations rather than multiplying old event conditional ratios.','muted'));
   const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
   for(const title of ['Saved factor','Known log estimate','Unknown log upper estimate','Known + unknown log upper estimate']){
     const cell=node('th',title);cell.scope='col';labels.append(cell);
   }
   head.append(labels);table.append(head,body);
-  for(const [label,value] of [['Numerator',saved.numerator],['Selection',saved.selection]]){
+  const factors=refined?[['Original numerator',saved.original_numerator],['Original selection',saved.original_selection],
+    ['Retained numerator',saved.numerator],['New weighted-noise selection',saved.selection]]:[['Numerator',saved.numerator],['Selection',saved.selection]];
+  for(const [label,value] of factors){
     const row=node('tr');for(const cell of [label,number(value.log_known_estimate),number(value.log_unknown_upper_estimate),number(value.log_known_plus_unknown_upper_estimate)])row.append(node('td',cell));body.append(row);
   }
-  section.append(table,sourceStudySection('Conditional known ratio and finite-estimator unknown envelope',saved.conditional_diagnostic),
+  section.append(table,sourceStudySection(refined?'Numerical known-part log ratio and finite-estimator unknown envelope · not a probability':'Conditional known ratio and finite-estimator unknown envelope',saved.conditional_diagnostic),
     sourceStudySection('Paired population Monte Carlo error',saved.numerical_error),
-    node('p','Ratio availability requires positive known numerator and selection estimates. Numerical Monte Carlo standard error (MCSE) uses independent complete-population samples and their paired covariance; noise draws within one population are not additional population replicates. Boundary selection frequencies retain their limitations. Unknown envelopes are finite-estimator accounting, not confidence intervals.','muted'));
+    node('p',refined?'The formal log-ratio Monte Carlo standard error (MCSE) is '+number(saved.numerical_error.first_order_log_ratio_mcse)+
+      '; its status is '+sourceStudyText(saved.numerical_error.status)+'. An empirical value of '+number(saved.numerical_error.empirical_first_order_log_ratio_mcse)+
+      ' does not establish exact precision or convergence. Noise-weighted moments are not binomial K/M errors; inner noise draws are not additional independent populations. A positive numerical log ratio is not a normalized conditional probability. Unknown envelopes remain finite-estimator accounting, not confidence intervals.':
+      'Ratio availability requires positive known numerator and selection estimates. Numerical Monte Carlo standard error (MCSE) uses independent complete-population samples and their paired covariance; noise draws within one population are not additional population replicates. Boundary selection frequencies retain their limitations. Unknown envelopes are finite-estimator accounting, not confidence intervals.','muted'));
+  if(refined)section.append(sourceStudySection('New weighted-noise declaration and unchanged original integral',{
+    plan:saved.plan,old_integral_completion:saved.old_integral_completion,old_integral_result:saved.old_integral_result,
+    old_integral_declaration:saved.old_integral_declaration,floor_mass:saved.floor_mass,guide_scale:saved.guide_scale,
+    population_count:saved.population_count,noise_draws_per_population:saved.noise_draws_per_population,
+    evaluated_new_noise_draws:saved.evaluated_new_noise_draws,maximum_outer_importance_weight:saved.maximum_outer_importance_weight,
+    maximum_noise_importance_weight:saved.maximum_noise_importance_weight,estimator:saved.estimator,
+    original_conditional_diagnostic:saved.original_conditional_diagnostic,original_numerical_error:saved.original_numerical_error}));
   const details=node('details');details.append(node('summary','Bound original observations, physical model and saved execution'),
     sourceStudySection('Original-ID/ADC/model identity',{archive:saved.archive,observation:saved.observation,target_population:saved.target_population,
       proposal:saved.proposal,execution:saved.execution,electronic_initial_state:saved.electronic_initial_state,
@@ -1984,6 +1999,7 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...(reply.population_selection_refinement?[sourceStudyPopulationIntegral(reply.population_selection_refinement)]:[]),
       ...(reply.population_importance_integral?[sourceStudyPopulationIntegral(reply.population_importance_integral)]:[]),
       ...((reply.parent_arrival_anchor_refinements||[]).length?[sourceStudyArrivalAnchorRefinements(reply.parent_arrival_anchor_refinements)]:[]),
       ...((reply.parent_arrival_diagnostics||[]).length?[sourceStudyParentArrivals(reply.parent_arrival_diagnostics)]:[]),
