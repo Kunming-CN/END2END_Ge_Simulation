@@ -23,10 +23,15 @@ The retained25-ID group contains2 old fitted records,11 new
 topologies and original30 model-incompatible. All80 new fit modes and30374 new
 native nodes are complete; reuse their sealed results and do not rerun them.
 The existing `corrected-all25-co60-source` study has22 new event/source pairs
-and4 old26/31 diagnostics reused whole, with419 declared stages. At this review
-snapshot,13/22 new diagnostics and253/419 stage outputs existed, with the second
-source for original33 running. These are a running snapshot, not permanent
-completion counts: the existing study registry/checkpoints govern actual state.
+and4 old26/31 diagnostics reused whole, with419 declared stages. The review-time
+13/22 diagnostics and253/419 outputs, while original33's second source was running,
+are historical. Session56917 has now exited0 with419/419 stages and the registry
+completed, preserving all25 original IDs. Reuse every completed output; do not
+rerun the study or comparison. Its22:49UTC comparison remains
+`numerically_unresolved` / `unresolved_original_cases_retained`:13 common modeled
+IDs,23 failed of52 independent A/B consistency checks,0 unavailable checks, and
+null conditional-model preference and source distance. Execution completion
+does not establish reliable source selection, distance or convergence.
 
 The13 completed new diagnostics show severe weight concentration: dominant
 nonzero-numerator strata have effective sample size (ESS)1.0–1.1414930533 and
@@ -44,41 +49,66 @@ diagnostic coverage while the11 new fits remain unresolved and weights remain
 concentrated. More event/source cases, reports or interfaces must not substitute
 for a core correction. The two finite-window repairs have local value; the paired
 experiment can improve contrast variance, not repair proposal mismatch or a
-physical-model gap. Keep the current healthy job intact while the supervisor
-uses this one-time review to direct the next algorithmic action.
+physical-model gap. Preserve the now-completed fixed study while the supervisor
+continues the evidenced core correction.
 
 The fixed immediate execution sequence is:
 
-1. Continue the existing study under its current owner. The owner-requested
-   acceleration removes repeated whole419-stage scans from individual dispatch
-   decisions, preserving exact per-stage hash/identity checks. The clean boundary
-   stop retained324 completed stages; authorized session56917 resumes only the95 unfinished
-   stages with an explicit orchestration provenance record in PROGRESS. Measure
-   actual subsequent stage timing before revising the remaining-time estimate.
+1. The existing study is completed; retain its419/419 stages without rerunning.
+   The owner-requested acceleration removed repeated whole419-stage scans from
+   individual dispatch decisions, preserving exact per-stage hash/identity checks.
+   The clean boundary stop retained324 completed stages; authorized session56917
+   resumed only the95 unfinished stages and exited0, with explicit orchestration
+   provenance in PROGRESS.
    The first resumed native-complete→prepared→score segment took60.741s versus
    saved43/source1's407.475s; this is different-event natural-run evidence of
    reduced overhead, not a controlled whole-run speed factor.
-   Reuse its registry and
-   checkpoints, resuming only genuinely unfinished stages; do not start a
-   competing study worker or repeat any completed native/noise/score stage.
-2. Apply the existing
-   `all-retained-source-dec05/derive_event_likelihoods.py` saved-result arithmetic.
-   Retain all25 original IDs, distinguish the incomplete modeled subset, and
-   state the explicitly declared isolated-independent-photon assumption.
+   Reuse its completed registry and checkpoints; do not start another study worker
+   or repeat any completed native/noise/score/normalization stage.
+2. The existing
+   `all-retained-source-dec05/derive_event_likelihoods.py` saved-result arithmetic
+   completed in session28857 with exit0 and0 new physical/native/noise/score/
+   normalization work. Reuse its saved outputs/hashes in PROGRESS; do not rerun.
+   Both source0/6 have `full_joint_status=unavailable_missing_event_factors` and
+   `modeled_subset_status=conditional_model_only`, retaining all25 original IDs.
+   Missing factors are IDs1/8/9/12/20/22/30/32/37/47/62/68 for both sources.
+   Retain the explicitly declared isolated-independent-photon assumption.
    Disjoint ADC samples or independent numerical streams do not establish
    physical event independence or a full-acquisition joint likelihood.
-3. After the existing study releases its native worker, execute the separately
-   declared bounded source-native correction with its frozen original28 cases
-   and unchanged configuration, reusing all28 saved initial tangent matrices
-   and directions. Current measured native peak is3.44GB plus Python0.827GB;
+3. The separately declared bounded source-native correction completed in
+   session17773 with exit0:28/28 available,0 unknown,1142 new native groups,
+   136.7103917s including34.2773025s loading and no field solve. All28 cases had
+   actual residual decreases and81 accepted steps total;26 stopped_max_steps,
+   1 stopped_no_decrease and1 stopped_small_step remain non-converged.
+   Retain the frozen28 cases/configuration, saved initial matrices and completed
+   native outputs; RUN_COMPLETE hash is in PROGRESS. Do not rerun or expand steps.
+   Current measured native peak is3.44GB plus Python0.827GB;
    do not overlap two native workers in the existing8GB WSL environment. This
    sequencing is based on measured memory, not a new hard-coded execution cap.
    The explicit new algorithm/plan binding and execution declaration are saved
-   under `multimode-source-native-dec06/bounded-native/`; metadata preparation
-   is complete. Actual
-   native decrease/unknowns must remain distinct from the completed local-step
-   feasibility evidence; this native calculation is queued and has not run.
-4. After that core correction and when StudyControl is actually idle, prepare/run
+   under `multimode-source-native-dec06/bounded-native/`. Raw shape conversion
+   completed in existing WSL session25804, exit0, with4 complete models; reuse
+   the saved artifact/hash in PROGRESS. Its first PVpython SciPy-import failure
+   produced no output/new science and remains in raw-shapes-failures.jsonl;
+   no environment installation followed.
+4. Saved native-metric centers `parameters + full9.shift` are outside the original
+   bounds in28/28 cases. The independent `gegi_bounded_native_shape_centers.py`
+   consumer is implemented on `codex/native-bounded-centers-dec06`; it reuses the
+   existing bounded-center algorithm while preserving covariance, whole-atom/
+   base-floor structure, physical target and SHAPES_KIND/algorithm_identity,
+   with explicit derivation/provenance. The fixed center-declaration SHA256 is
+   eb0039f450ee5a341797ba557715331f89d5a0dfd0661a7ea87ab1d62f5a2a50:
+   28 new center quadratic subproblems and14 complete escape-model atom
+   reprojections, without rerunning old science or old quadratic subproblems.
+   Session63830 completed: all28 new centers and4 complete models are available,
+   centered-shapes.json SHA256
+   c960e2d03ad85f9564ecc72fd60f2b0f70a7a522ebd5970183dee0a17aca3d90. This correction
+   does not make non-converged native stops converged or establish source accuracy.
+   Guided-history sampling still needs a separate fixed declaration; none is
+   declared or executed yet. Use the original16 draws per stratum in each of two
+   independent batches for the next algorithm comparison, with exact existing
+   common-target selection evidence; do not extend N/seeds to manufacture a pass.
+5. After that core correction and when StudyControl is actually idle, prepare/run
    the already declared
    `paired-source-dec06/request.json`, SHA256
    `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`.
