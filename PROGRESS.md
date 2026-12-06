@@ -146,6 +146,43 @@ f14df46ac54e01d2ee0dd0c084559b7ba0d61007b1ec4a7d5197aba04d19d6e0;
 its128 guided/256 selection histories retain unknown contributions and numerical
 MCSE1.0525533502023932. This is completion of the repaired interface, not source
 accuracy or a resolved full-group comparison.
+PR91 is merged (source6843431f70bd94235d057c98d8f05c38732ff522,
+mainae26fce40ffa119ddce068518c78404eed757ae9). Latest shared Windows/macOS
+software-only runtime is `student-runtime-6843431f70bd`,18 models,
+2,178,518bytes, SHA256
+927284446b549a0f01782a6a0fdb99ec57233d5578e1efadda17b833b0082f0b.
+The source study continues in session7272; no completed science is repeated.
+Separate paired-source covariance/execution modules now implement a fresh
+common-random-number study with actual full-PCG64-state execution records,
+whole-stratum/batch replicates, saved four-lane covariance and existing
+run/stop/resume. Complete-original-ID group aggregation is connected, with
+separate full-group/subset scores and explicit cross-event stream accounting.
+No paired calculation, new source target or old-comparison rerun has launched.
+Its separate first request uses original ID3 (first newly admitted event in the
+original order), the same fixed source0/6 and saved multimode guidance. The
+pre-execution seed base202612230000 avoids the active study's stream range;
+it is not an outcome-driven seed change. The current22-pair study is unchanged.
+The unexecuted request is `paired-source-dec06/request.json`, SHA256
+b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8;
+declarationfa0d206d5f00a636ea885d9aedd63c2454da8ce484ea52fb9cfc6734052e1704.
+Its fixed280 role/noise roots do not overlap the current6160 streams, old1120
+streams or15 population/noise roots. Both4-stratum/7-mode guides reuse the same
+sealed M1 and forbid new source-native fits. Do not prepare/register while the
+current source worker owns the registry.
+The first completed source0 selection's four native unknowns are actual
+step-limit/unfinished-collection records (KN-a73/79/100 and KN-b63). Saved
+34-channel signal prefixes exist. The separate finite-window adapter is
+implemented and its new deterministic saved-data derivation is complete.
+Declaration0ad317fc88b691dfe963220666c0d1df42c809b804ae6e5b5d29d70d676ea1b2
+is `all25-finite-window-dec06/declaration.json`. KN-a73/100 have genuine
+34x81 means: their latest required times972.021164986/980.762060300ns are within
+the proven998ns prefix. KN-a79 needs999.987028866ns and remains unavailable;
+KN-b63 has two unfinished carriers without individual time support and remains
+unavailable. Derived input hashes are2d48c412d5826e6c48837fd7acb0dd6b637e06a95aa591c85570cbe0232ae4c8
+(a) and3cb5f9bd8b5cdceb670bb2936f7af1788ef06603f2db51a9994cbe8b88bac92c
+(b). No native/noise/score/normalization ran and no original global status was
+promoted. Reuse these derivatives; do not repeat them. A separate consumer for
+previously unavailable factors is next. Neither delivery establishes source accuracy.
 Initial daughter inventory and the joint ADC factor are delivered in PR85.
 Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in
