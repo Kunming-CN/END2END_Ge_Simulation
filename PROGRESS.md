@@ -2,6 +2,12 @@
 
 ## Current delivery — 2026-12-06
 
+PR100 is merged: sourcedc03ff26c710b3a8c72b502464079473b096fdb9,
+main7485364. The complete native-shape center consumer is published in shared
+Windows/macOS18-model software-only `student-runtime-dc03ff26c710`:
+2,259,928bytes, SHA256
+3e9f6740e402f58034a287fde0268ed98a03ef82799e11386e945677546a3e9e.
+
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
 Its `comparison.json` was saved at22:49UTC with `status=numerically_unresolved`
@@ -48,10 +54,39 @@ reprojections, reusing existing bounded-center algorithms without rerunning old
 science or old quadratic subproblems. Session63830 completed with exit0:
 all28 new centers and4 complete models are available in `centered-shapes.json`,
 SHA256c960e2d03ad85f9564ecc72fd60f2b0f70a7a522ebd5970183dee0a17aca3d90.
-No new history sampling is declared or executed yet. The next fixed-N algorithm
-comparison will retain16 draws per stratum in each of two independent batches,
-the unchanged physical target and exact existing selection evidence.
-Current branch is `codex/native-bounded-centers-dec06`; the supervisor
+The fixed-N algorithm calculation declared under
+`bounded-guided-dec06/declaration.json`, SHA256
+6cd2b64e9146a0df80beb2d0d70bf0077777fa95658f04c7342a54a801ff4d61,
+is complete through A/B, normalization and the new diagnostic; all sessions ended.
+Original3/source0 retained16 draws per stratum,4 strata, two independent64-history
+batches and fixed seeds202612240000..007. All128 histories remain:102 native-qualified
+and26 physical zeros, with0 new physical/native/numerator unknowns;4 old selection
+unknowns remain. New and old common_target SHA256 both equal
+a85014a88fb7264bf2f0520deec49a83f1bf3e74e63303fbcea5c2411284f637,
+so the exact old selection diagnostic/noise/denominator were reused directly.
+The diagnostic SHA256 is
+e70e9982695775828c2e5c944c935c1497daf66c3ba5220a6926300886c2bbb0.
+New pooled log numerator is-3925.5411293210345, with A-3929.0766348382126 and
+B-3924.862661365276. Saved ESS is1.0400100090776927, maximum share0.9804563037836647
+and top-two share0.9950279360326272. New log conditional is-3917.2247686541823
+with MCSE1.0393319950956317: still numerically_unresolved; small changes do not
+establish error improvement, reliable source selection or distance. A displayed
+linear0 is numerical underflow, not a physical-zero history.
+The native run, center derivation and this fixed guided calculation are complete;
+do not repeat them, add N/seeds/steps or continue tail reports. The next authorized
+step is the original `paired-source-dec06/request.json` fixed experiment, preserving
+its bytes and old7-mode guidance. It addresses only two-source common-random-number
+contrast variance, not proposal/physical support or source accuracy. The supervisor
+and execution agent will report its actual new session; none is asserted here.
+The original paired request's metadata preparation completed in session5994:
+`corrected-id3-paired-source-dec06/study.json` SHA256
+bfea6e34ec25c5d9640832d54e2f7933d709c20ed65d821789643ca7ceb1a677.
+The execution worker now continues its existing single-worker run; actual
+session/status is in state. The separate execution-continuation.json SHA256
+1d61cfdf1d43e24d77d62bccb1180afde5021fd1b97346bf26bab64d1c77f8af
+records only the already published PR98 orchestration change; all originally
+declared scientific/RNG producers, request bytes, guidance, N and seeds remain.
+Current branch is `codex/source-guidance-outcome-dec06`; the supervisor
 owns actual execution and resource sequencing.
 
 The owner asked about duration/parallelism and authorized useful acceleration.

@@ -104,21 +104,34 @@ The fixed immediate execution sequence is:
    centered-shapes.json SHA256
    c960e2d03ad85f9564ecc72fd60f2b0f70a7a522ebd5970183dee0a17aca3d90. This correction
    does not make non-converged native stops converged or establish source accuracy.
-   Guided-history sampling still needs a separate fixed declaration; none is
-   declared or executed yet. Use the original16 draws per stratum in each of two
-   independent batches for the next algorithm comparison, with exact existing
-   common-target selection evidence; do not extend N/seeds to manufacture a pass.
-5. After that core correction and when StudyControl is actually idle, prepare/run
-   the already declared
+   The guided-history calculation separately declared in
+   `bounded-guided-dec06/declaration.json`, SHA256
+   6cd2b64e9146a0df80beb2d0d70bf0077777fa95658f04c7342a54a801ff4d61,
+   is complete through both batches, normalization and new diagnostic; all
+   sessions ended. Original3/source0 retained16 draws per stratum,4 strata,
+   two64-history batches and fixed seeds202612240000..007. The128 histories are
+   102 native-qualified plus26 physical zeros,0 new physical/native/numerator
+   unknowns and4 retained old selection unknowns. Exact new/old common_target
+   identity allowed direct reuse of the old selection diagnostic/noise/denominator;
+   target and diagnostic hashes are in PROGRESS. Pooled log numerator is
+   -3925.5411293210345 (A-3929.0766348382126, B-3924.862661365276), saved ESS
+   1.0400100090776927, maximum share0.9804563037836647 and top-two share
+   0.9950279360326272. Log conditional-3917.2247686541823 with MCSE1.0393319950956317
+   remains numerically_unresolved; small changes do not demonstrate error
+   improvement or source accuracy. Linear0 means underflow, not physical zero.
+   Reuse the completed native/center/guided artifacts without repetition;
+   do not increase N/seeds/steps or add further tail reports.
+5. Next prepare/run the original already declared
    `paired-source-dec06/request.json`, SHA256
    `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`.
-   Keep original ID3, source0/6 and the declared N/seeds fixed, reuse all7 sealed
-   M1 modes and perform no new native fitting. This calculation asks whether
+   Keep request bytes, original ID3, source0/6 and declared N/seeds fixed, reuse
+   the old7-mode guidance and perform no new native fitting. This calculation asks whether
    common random numbers reduce source-contrast variance. It cannot supply
    missing physical support or establish independence of the25 events. Do not
    automatically extend its N/seeds or expand it to all events afterward. The
-   request remains unchanged and unstarted; its variance-only diagnostic is
-   sequenced after the concrete solver repair, not used to delay that repair.
+   request remains unchanged; its actual new session will be reported by the
+   supervisor/execution agent. Do not infer execution from this plan. It is a
+   variance-only diagnostic and cannot repair proposal mismatch or physical support.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
@@ -154,9 +167,9 @@ their complete28-case metadata is prepared without changing frozen producers.
 The separate `gegi_saved_multimode_prepare.py` consumption path is implemented:
 it reads complete available bounded-native models directly and prepares the
 existing native/full-context history interface, without rebuilding old M1
-proposals. This prepare operation draws new histories, so it remains unexecuted
-until actual native outcomes and whole-model shapes support a separate fixed
-scientific declaration. It preserves exact mixture q, original per-stratum
+proposals. Its separately declared128-history prepare/score calculation is now
+complete as recorded above; further draws require a separate fixed declaration.
+It preserves exact mixture q, original per-stratum
 averaging, all draws/zeros/unknowns and explicit new experiment counts/seeds.
 Preserve exact nonlinear first-energy bounds
 and native failures; a predicted step is not an accepted native fit. Do not add
