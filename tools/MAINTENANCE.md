@@ -199,8 +199,9 @@ The CLI is shared by the recorded at-rest source contracts
 bound producer receipt, not a relabelled library name. Cs-137 requires the
 original unlimited daughter tracking (`daughter_lifetime_limit_ns: -1`). A
 Co-60 lifetime cap is admitted only with the saved stable daughter-ground and
-prompt excited-state lifetime evidence. Excited initial ions and pre-existing
-daughter inventories are different unsupported source-family measures.
+prompt excited-state lifetime evidence. An initial daughter inventory is a
+different source-family measure, admitted through the separate adapter below,
+never by relabelling a Cs-137 parent library.
 
 `declare` binds existing `prepared.json`, `run.json`, `truth.lh5`, geometry,
 macro, runtime/data and original receipts. It does not run transport. `export`
@@ -335,6 +336,112 @@ initial Ba-137m inventory is not generated. Independent Poisson sources and
 independent empirical marks are declared model assumptions, not evidence that
 selected observed events are physically independent. This finite-library
 capability does not establish source accuracy or uncertainty coverage.
+
+`gegi_daughter_history_input.py` exports a separate independent initial-Ba-137m
+decay library from an explicitly selected, complete sealed forward block and
+its retained prefix-acceptance receipt. It preserves all initial daughter roots
+of that source family, including zero deposits, rather than choosing roots
+against an observation or detector response. Its declaration kind is
+`gegi_independent_initial_daughter_history_declaration_v1`; the resulting generic
+library has `source_family: initial_Ba137m_inventory_decay`. The source-family
+adapter keeps the pinned `transport/gegi_source_inventory.py` contract, original
+scheduled clock/driver IDs and null new-Cs-parent identity. Its response origin
+is the daughter death; internal descendants/deposits remain at their original
+relative times, without sampling another Ba lifetime.
+
+```text
+python -B tools/gegi_daughter_history_input.py declare --block .local/my-independent-prefix/b000000 --acceptance .local/my-independent-prefix/acceptance.json --library-id my-initial-ba --output .local/my-initial-ba/declaration.json
+python -B tools/gegi_daughter_history_input.py export --declaration .local/my-initial-ba/declaration.json --output .local/my-initial-ba/library
+```
+
+The APIs are `declare(root, block_directory, acceptance_binding, output,
+library_id=...)` and `export_completed(root, declaration_binding, output)`.
+The actual preselected500-root block retained all230 initial-Ba roots:
+225 zero-deposit roots and5 nonzero roots/5 drift groups with97 positive Ge
+rows; the complete original block's229 Cs/41 Co roots remain provenance, not
+members of this daughter denominator. Export and measure loading completed.
+A separate native calculation completed all5 groups with qualified responses
+in42.3843693s using existing fields; it did not repeat Co/Cs native work or run
+new transport, noise or scoring. The native-bound library is
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/initial-ba137m-library-dec05/native/library.json`.
+All230 roots retain positive1/230 mark mass; missing required response remains
+unknown. Neither this export nor its native support is a source likelihood.
+
+`gegi_inventory_population.py` adds this initial stock to a separately bound
+new-parent population. Its declaration kind is
+`gegi_initial_inventory_and_parent_population_model_v1`, with
+`clock: acquisition_absolute_ns`, `parent_population: {ref,sha256}` and
+`inventories: [{id, associated_cs_source_id, library:{ref,sha256},
+initial_time_ns, decay_interval_ns:[lo,hi]}]`. Each stock binds the original
+pinned inventory contract and its Cs source activity/position; new Cs parents
+start no earlier than its initialization. The original initial-stock mean
+Nbar and decay rate lambda are reused, with no new nuclear data query. The
+Poisson initial count is marginalized: expected deaths in the finite interval
+are `Nbar * exp(-lambda*(lo-t0)) * [-expm1(-lambda*(hi-lo))]`, with times in ns.
+The module draws that Poisson death count and its conditioned exponential
+death times, then complete daughter marks including zeros. It does not draw an
+initial count a second time or add another isomer lifetime. New Cs parents keep
+their own delayed daughters, separately from the initial stock.
+
+```text
+python -B tools/gegi_inventory_population.py admit --declaration .local/my-inventory/model.json --output .local/my-inventory/admission.json
+python -B tools/gegi_inventory_population.py sample --declaration .local/my-inventory/model.json --output .local/my-inventory/draw --seed DECLARED_UINT64_SEED
+```
+
+`admit(root, declaration_binding)` performs no sampling. Explicit
+`sample_population(root, declaration_binding, output_directory, seed=...,
+new_parent_roster_binding=None)` saves the joint roster with separate parent and
+daughter identities/counts. `--new-parent-roster PATH` may explicitly reuse a
+saved roster of the exact same new-parent model. `InventoryPopulationResponseReader`
+has the same saved-roster `sample(..., times_from_trigger_ns, trigger_time_ns=...)`
+shape as the parent reader, adding every complete family once before common
+electronics/noise/ADC. Any missing family makes the entire response unknown.
+`InventoryPopulationContext` and `evaluate_selection` are explicit per-window
+conditional interfaces with their own target; startup/single-parent scores and
+normalizers are not reused. Finite birth/death intervals omit undeclared
+histories. A declared nuclear initial inventory does not establish a stationary
+electronic history, a complete acquisition, source accuracy or coverage.
+
+`gegi_population_joint_adc.py` supplies a different, given-population joint
+finite-window target with deterministic quiet electronics. Explicitly pass
+`electronic_initial_state={kind:'quiet_zero_at_t0',t0_ns:...}` to
+`load_observations(root, archive_binding, all_selected_original_ids, ...)` and
+`JointPopulationADC(root, observation, population_response_binding, mean_V, ...)`.
+It binds all original windows, deduplicates absolute channel/sample variables
+and requires overlapping codes to agree. Sample the authenticated complete
+population on `observation['absolute_sample_times_ns']` (for example using
+`trigger_time_ns=0`), then save/bind its receipt and unchanged mean. All parent
+origins, inventory initialization/deaths and observed samples must be at or
+after the independently declared electronic t0; it is not inferred from a
+nuclear inventory. The original acquisition baseline is a fixed known selector
+covariate; its full-acquisition estimation process is not reconstructed.
+Factor receipts retain the exact full response-file binding, identity digest and
+small clock/shape/mean/native/count summary; complete family identities remain
+in that bound original response, with constructor checks unchanged.
+
+`joint.log_likelihood()` evaluates each union exact ADC bin once, including all
+original pre frames, with no per-event tail nuisance or D(pre) conditioning.
+`joint.evaluate_selection(count=..., seed=..., batch_size=32)` explicitly draws
+new shared union noise once, slices each original context, and keeps the
+intersection of its original-anchor decisions: any False dominates; otherwise
+any unknown remains unknown. It retains every per-draw/per-ID raw decision,
+joint flag, union-code hash and original noise seed/states. Use
+`save_factor(root, new_output, result)` to save new receipts. This new
+`gegi_quiet_start_population_union_adc_target_v1` must not reuse old conditional
+ratios, noise or normalization. Unknown population response makes the joint
+factor unknown. These are callable factors for one population, not an
+integrated source likelihood, physical-event product or whole-acquisition
+selector; source integration and stable source-position inference remain open.
+
+The actual finite initial-inventory/new-parent response retained4052 complete
+families:1824 new Cs parents,364 new Co parents and1864 initial-Ba deaths,
+with0 unknown family responses. Original26/30/31 contributed their full81-frame
+windows to one34×243 observed union. One given-population ADC evaluation gave
+log probability−2521619625.000161; the explicitly declared4 shared-noise draws
+all rejected the joint anchor intersection, with0 unknown decisions. This is
+one fixed population and a4-draw selection estimate, not a proved zero selection
+probability, a source integral or source-accuracy evidence. The original
+responses, decisions, seed and initial failed-interface snapshot are retained.
 
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,

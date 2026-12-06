@@ -12,9 +12,11 @@ single-photon input capability are implemented below. Quantitative source
 inference remains unresolved. The fixed new native-proposal calculation below
 is complete; never repeat it or the old tail ladder. Spatial single-photon
 mixtures now have a Control entry and saved-result reader. Development continues
-on complete source-parent histories and their correlated response. The isolated
-multi-event, fraction-profile, known-history and finite-background models below
-are implemented; their assumptions and unavailable cases remain explicit.
+on initial daughter inventory and a shared multi-event ADC target. Complete Cs/Co
+parent inputs and the shared-clock finite population response are delivered in
+PR83/84; their completed20-group Cs native calculation and365-parent response must
+be reused. The isolated multi-event, fraction-profile, known-history and finite-
+background models below remain available with their original assumptions.
 
 ## Finite background-history library — completed calculation, 2026-12-05
 
@@ -196,6 +198,60 @@ not a source likelihood, production acquisition or physical-event product.
 Next reuse the existing initial Ba137m inventory implementation and an explicitly
 independent daughter-family input to support the missing pre-existing nuclear
 population; retain the difference between new Cs parents and initial daughters.
+PR84 is merged (source547294a24c798bda02468ef87edc413b591cf422). Shared
+Windows/macOS18-model student-runtime-547294a24c79 is published,2,072,538bytes,
+SHA25644c899eaaa6bd9e3c6223108d2ef1d137ebb86f3747cb54664c42e061552d356.
+Guide buildd4414067805889e1523a727ce20afa846b37fa29d5f78a1271fc8a929b52f8b4.
+The independent saved forward prefix has now supplied a concrete daughter input:
+all230 initial Ba137m roots (225zero/5nonzero) in its predeclared500-root block,
+distinct from corrected-m3-5000 observations. Preserve the whole block provenance,
+scheduled absolute decay clocks and initial-daughter identities; no observed-fit
+or deposited-energy selection defines this family. The daughter exporter and
+measure admission have now actually completed. The230-family input has97 Ge rows
+in5 groups, source-family IDs44/50/124/201/224 corresponding to original drivers
+96/117/294/450/492. Independent forward library
+initial-ba137m-library-dec05/library/library.json has SHA256
+8d5dcfb602e336146a13aa15763237d7ed541b6174fb94429565bd3ca7ecd11e;
+its embedded original inventory contract has SHA256
+e70540237d7e1369ad337621dfbe3a9fd359e67bcd7a94b8264c46ef690355ba.
+The original500-root block composition (229newCs/41newCo/230initialBa) and
+all zero families remain. The explicit response view uses decay-relative time;
+original scheduled absolute time/null-parent/prehistory are retained separately.
+The five newly declared current-identity native groups completed5/5 qualified,
+0unknown in42.3843693s with no field solve. The native-bound daughter library at
+initial-ba137m-library-dec05/native/library.json has SHA256
+d4830e36b543a59f8d9fc69f40aa581f86e384c42e74ae4b9fe8850e7b2c0905.
+The shared inventory adapter and explicit quiet-state joint ADC/fixed-anchor
+intersection are implemented. Inventory deaths use the existing pinned Poisson-
+stock/exponential-death law, not a second lifetime draw. All initial daughter
+and new-parent identities remain separate. The new joint factor deduplicates
+original ADC samples, counts raw pre bins once and draws shared noise before
+taking the intersection of original anchors; archived baseline is an explicit
+fixed finite-context selector covariate. This is a new quiet-state target, not
+the old flat-tail conditional target or whole-acquisition selector.
+The new inventory/parent response is complete under the predeclared
+0–10403160ns interval,185000/37000Bq and seed202612090001. It retains4052
+families:1824Cs(1750zero/74nonzero),364Co(331zero/33nonzero) and1864initialBa
+(1823zero/41nonzero), with0unknown responses. All original26/30/31 windows remain
+in the34x243 union. Response time19.6758657s,total22.403265s. The completed
+response/mean SHAs are a99797ac8cee550bbf60ba3265c187d83c4bd679bff2e707c0729940aa468019
+and c10ccb7f2f0b4660976f9015247c4f3c8c33edaa17cb52fc2d8c7cfd3ad5811a.
+The first loader failure is retained: acquisition_live_samples is each original
+window's received-prefix watermark, not one common final length. Per-window
+covariates were retained; no roster existed before repair, and none was redrawn.
+
+The predeclared one joint score and4 new noise draws (seed202612100001) also
+completed in2.721128029s. Given-population log ADC probability is
+−2521619625.000161; all4 shared draws are rejected,0unknown. This is not a true
+zero selection probability or a source-likelihood integral. Exact original
+decisions, seeds/states and factor bindings remain under
+inventory-population-dec05/joint-adc/. The factor binds the complete response by
+hash instead of copying thousands of full family records into every output.
+No old scientific stage was repeated. Next implement a generic full-support
+marked-Poisson importance proposal with exact population-density correction,
+reusing all123 old Co onset proposals and making only the15 missing Ba proposal
+fits. This changes sampling, not the physical target; no N/seed ladder or
+source-accuracy claim follows.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 

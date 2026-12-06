@@ -61,6 +61,9 @@
       "tools/gegi_empirical_parent_history.py",
       "tools/gegi_parent_history_response.py",
       "tools/gegi_parent_population.py",
+      "tools/gegi_daughter_history_input.py",
+      "tools/gegi_inventory_population.py",
+      "tools/gegi_population_joint_adc.py",
       "tools/gegi_parent_history_evaluation.py",
       "tools/gegi_parent_history_native.py",
       "tools/gegi_parent_source_mixture.py",
@@ -239,6 +242,9 @@
     ]
   },
   "entrypoint_dependencies": {
+    "tools/gegi_daughter_history_input.py": ["tools/gegi_empirical_parent_history.py", "tools/scenario_workflow.py", "transport/gegi_source.py", "transport/gegi_source_inventory.py"],
+    "tools/gegi_inventory_population.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_parent_population.py", "tools/scenario_workflow.py", "transport/gegi_source_inventory.py"],
+    "tools/gegi_population_joint_adc.py": ["tools/gegi_adc_measurement_kernel.py", "tools/gegi_candidate_storage.py", "tools/gegi_conditional_adc_selector.py", "tools/gegi_digital_readout.py", "tools/gegi_event_store.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_known_history_context.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_population.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_known_history_context.py", "tools/scenario_workflow.py"],
     "tools/gegi_anchor_ownership.py": ["tools/gegi_candidate_storage.py", "tools/gegi_conditional_adc_selector.py", "tools/gegi_exposure_stream.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_pulse_stream.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_arrival_anchor_refinement.py": ["tools/scenario_workflow.py"],
@@ -246,7 +252,7 @@
     "tools/gegi_parent_onset_proposal.py": ["tools/gegi_digital_readout.py", "tools/gegi_full_context_proposal.py", "tools/gegi_known_history_context.py", "tools/gegi_native_forward_refinement.py", "tools/gegi_parent_history_response.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_source_mixture.py": ["tools/scenario_workflow.py"],
     "tools/gegi_parent_history_input.py": ["tools/gegi_empirical_parent_history.py", "tools/scenario_workflow.py", "transport/gegi_source.py"],
-    "tools/gegi_empirical_parent_history.py": [],
+    "tools/gegi_empirical_parent_history.py": ["tools/gegi_daughter_history_input.py"],
     "tools/gegi_parent_history_response.py": ["tools/gegi_calibration_admission.py", "tools/gegi_conditional_adc_selector.py", "tools/gegi_digital_readout.py", "tools/gegi_empirical_parent_history.py", "tools/gegi_event_store.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_known_history_context.py", "tools/gegi_pulse_stream.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_history_evaluation.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_known_history_context.py", "tools/gegi_candidate_storage.py", "tools/gegi_full_context_integral.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_conditional_adc_selector.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_history_native.py": ["tools/gegi_calibration_admission.py", "tools/gegi_campaign_response.py", "tools/gegi_digital_readout.py", "tools/gegi_empirical_parent_history.py", "tools/gegi_event_store.py", "tools/gegi_mixed_acquisition.py", "tools/gegi_physical_history_native.py", "tools/scenario_workflow.py"],

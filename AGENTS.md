@@ -97,9 +97,14 @@ parents, all486 deposit rows and8.385–1154.316s daughter delays. Reuse both so
 libraries. Shared-clock multi-parent overlap with an explicit finite startup law
 is implemented; its declared365-parent/34x243 response is complete with no new
 native/noise/score calls. Reuse it and the existing initial Ba137m inventory law
-to supply a separately declared independent daughter source family. New Cs
-parents and initial daughter inventory remain distinct. No source accuracy/
-coverage claim or N/seed/interval extension follows.
+to supply a separately declared independent daughter source family. That230-
+family input and5 new native groups are now complete. The shared4052-family
+response and predeclared one joint ADC score/4noise draws are also complete;
+reuse them. New Cs parents and initial daughter inventory remain distinct.
+Next address source integration with a full-support marked-Poisson importance
+proposal and exact density correction, reusing all123 old Co onset proposals
+and fitting only15 new Ba proposal kernels. No source accuracy/coverage claim,
+old science rerun or N/seed/interval ladder follows.
 Old selection/noise results cannot normalize a changed background target;
 any reused no-external-history component needs exact common-measure evidence.
 Do not rerun this completed
