@@ -14,6 +14,7 @@ from pathlib import Path
 import sys
 
 import gegi_empirical_parent_history as empirical
+import gegi_cascade_physics_identity as cascade
 import scenario_workflow as W
 
 KIND = 'gegi_declared_forward_parent_history_library_v1'
@@ -146,6 +147,9 @@ def export_completed(root, declaration_binding, output):
     W.require(receipt['status'] == 'complete' and receipt['returncode'] == 0, 'Preserve the original geometry-preparation receipt.')
     for name in ('run.mac', 'geometry.gdml', 'decay-data.json', 'emlow-data.json'):
         W.require(prepared['files_sha256'][name] == inputs[name]['sha256'], 'Original prepared transport binding changed: '+name)
+    cascade_identity = cascade.derive(root, inputs['run.mac'], prepared['runtime'],
+        runtime_evidence={'document': inputs['prepared.json'], 'path': ['runtime']})
+    cascade.require_known(cascade_identity)
     source = _source_reader(root); output.mkdir(parents=True, exist_ok=True); records_path = output/'parents.jsonl'
     counts = {'initial_parents': 0, 'zero_deposit_parents': 0, 'nonzero_parents': 0, 'positive_ge_rows': 0,
         'pulse_groups': 0, 'decay_photons': 0, 'line_photons': 0,
@@ -196,6 +200,7 @@ def export_completed(root, declaration_binding, output):
         'library_id': declaration['library_id'], 'role': ROLE, 'selection': SELECTION, 'initial_parent_count': n,
         'seed': prepared['seed'], 'source_id': source_id, 'source_contract': deepcopy(source_contract),
         'temporal_contract': temporal, 'time_census': time_census, 'native_group_roster': group_roster,
+        'cascade_gamma_physics_identity': cascade_identity,
         'model_contract': deepcopy(prepared['model_contract']), 'coordinate_transform': deepcopy(prepared['coordinate_transform']),
         'source_position_global_mm': deepcopy(prepared['source_position_global_mm']), 'records': _binding(root, records_path),
         'declaration': deepcopy(declaration_binding), 'census': counts, 'parent_id_range': [0, n-1],

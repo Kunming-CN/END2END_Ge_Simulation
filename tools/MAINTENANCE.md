@@ -203,6 +203,16 @@ prompt excited-state lifetime evidence. An initial daughter inventory is a
 different source-family measure, admitted through the separate adapter below,
 never by relabelling a Cs-137 parent library.
 
+`gegi_cascade_physics_identity.py` reads effective gamma-cascade settings from
+the original bound macro/runtime; new exports save the identity and old libraries
+can be read in place without changing their physics inputs. The three archived
+Co/Cs/Ba libraries have known pinned-default angular correlation enabled and
+`gamma_two_j_max: 10` for the evidenced Linux remage1.1.0/Geant4-11.3.2 archive
+pair: remage's effective default must not be confused with Geant4's lower-level
+disabled default. Population admission rejects unknown or different settings.
+The shared Windows/macOS software does not establish another build's identity,
+validate a new macOS producer, or calibrate cascade angular distributions.
+
 `declare` binds existing `prepared.json`, `run.json`, `truth.lh5`, geometry,
 macro, runtime/data and original receipts. It does not run transport. `export`
 uses the established `transport/gegi_source.py events()` iterator once to write
