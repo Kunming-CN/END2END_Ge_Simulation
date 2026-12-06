@@ -218,6 +218,114 @@ to these new models; the independent consumer is not source-native waveform
 relinearization, complete joint mode/atom coverage or evidence of stable source
 inference. The module has its own explicit student runtime manifest entry.
 
+`gegi_multimode_source_native.py` extends that path with metadata preparation
+and conversion of an existing native result. `prepare(output, models_binding,
+archive, config, config_binding=...)` reads the saved shaped models without
+rebuilding them and writes `plan.json` plus the original full34x81 observation.
+Every mode, incident line and photon order has an exact case mapping, original
+fit/cell bounds, atom identity and full9 source-constrained energy embedding.
+The original M1 point supplies the numerical start; its common onset is only
+an initial first-interaction time guess, while response calculations retain
+the actual ordered flight delay. All original modes, unknowns, masses, atoms,
+positive floors and absorption models remain bound. Configuration explicitly
+contains the existing solver's four fields; preparing it starts no native work.
+
+```text
+python -B tools/gegi_multimode_source_native.py prepare --models-ref SAVED_MODELS_REF --models-sha256 DECLARED_MODELS_SHA256 --archive ORIGINAL_CANDIDATE_SQLITE --config DECLARED_CONFIG_JSON --output NEW_PLAN_ROOT
+python -B tools/gegi_multimode_source_native.py shapes --plan EXISTING_PLAN_JSON --result EXISTING_NATIVE_RUN_COMPLETE_JSON --output NEW_NATIVE_SHAPES_JSON
+```
+
+`build_shapes(output, plan_path, result_path)` converts only a complete existing
+native result; it never runs missing cases. Any unknown or unavailable case
+keeps the complete new model set unavailable. Its `run` and `checked` APIs alias
+the existing `gegi_source_native_proposal` functions rather than adding another
+worker. The current declared28-case plan is limited to saved-node local-step
+derivation; it does not authorize invoking that native runner. Original source
+studies and producers remain frozen and are not switched to these artifacts.
+
+`gegi_source_constrained_saved_step.py` provides
+`linearize_and_step(latent8, case, plan, observed_volts, sample_times_ns,
+site_response)` for local matrices/diagnostics and `derive(output,
+plan_binding)` for a separately saved `result.json`/`arrays.npz`. Derivation
+reads exactly qualified saved central/difference nodes and the original full
+ADC/clock, using the existing two-pole projection, ordered flight linearizer
+and analytic full9-to-latent8 source embedding. Original fit/cell boxes constrain
+optimization points and trials; they do not alone invalidate a saved qualified
+difference node. Missing/unqualified responses remain unavailable, and the
+derivation never requests a new native node.
+
+```text
+python -B tools/gegi_source_constrained_saved_step.py --plan-ref EXISTING_PLAN_PROJECT_REF --plan-sha256 DECLARED_PLAN_SHA256 --output NEW_SAVED_STEP_ROOT
+```
+
+This operation computes new local matrices and one existing bounded linear
+subproblem per available case, retaining the old unconstrained direction for
+comparison. Its bound applies to the latent8 step; exact full9 energy/geometry
+and original-box checks are separate for each existing backtrack fraction.
+These are local proposals: no trial native residual, accepted native step,
+noise, ADC score, history draw or fit update is supplied. The saved-step result
+cannot substitute for `RUN_COMPLETE.json` in native shape conversion. M1 unknown
+states, nonlinear/native convergence, joint mode/atom coverage and quantitative
+source accuracy remain unresolved. Both modules have explicit
+`source_study_runtime` entries.
+
+The saved28-case derivation has complete rank8 local matrices: none of the old
+four-fraction unconstrained directions has a full9-feasible trial, while every
+bounded full step is full9-feasible with positive predicted decrease. This is
+saved local-direction evidence; no trial native residual or accepted native
+step has been established by that calculation.
+
+`gegi_source_constrained_bounded_fit.py` adds an independent opt-in `solve_case`
+with the existing arguments/return arrays and algorithm identity
+`bounded_latent8_actual_native_backtracking_v1`. It reuses the saved-step local
+interface, existing bounded directions, unit scaled radius and four backtrack
+fractions. Exact source embedding and original strict full9 bounds apply before
+every trial; only actual native projected chi2 decrease accepts a point. A
+qualified difference-node query is decided by the response provider, without
+the old fit-box stencil early exit. Unavailable native responses retain unknown
+results and the last accepted point.
+
+Actual native raw/projected gradients and local-QP KKT states remain separate.
+The native latent-box projected gradient may establish constrained numerical
+convergence only when the exact first energy is inactive under the existing
+scaled floating-bound activity rule. Active first-energy constraints retain
+`stopped_nonlinear_energy_kkt_unresolved` unless the raw gradient itself meets
+the original tolerance; small steps or no decrease are stopped states. The
+four existing configuration fields, including `max_steps`, scientific inputs,
+producer and response identity stay bound across checkpoints/resume. Optional
+`initial_saved_step={result:{ref,sha256},case_id:...}` reuses the sealed initial
+matrices/direction without another linearization or QP. Original primitives,
+free coordinates, ADC/clock, source/atom/order and response identity must match;
+the derived first energy is recorded without a bitwise identity gate. Its saved
+full9 evaluation remains attached to the reused local arrays.
+
+`gegi_multimode_bounded_native.py` provides the separate driver,
+kind `gegi_multimode_bounded_native_v1`, with
+`prepare(output, source_plan_binding, saved_step_binding, execution_case_ids)`,
+`run(output)` and `build_shapes(output, plan_binding, result_binding)`. Prepare
+binds the saved source plan, local-step result, full observation, declared
+configuration and all original cases. The explicit unique execution-case list
+is a subsequence of that original order; cases outside it remain `not_executed`,
+without fabricated native results or subset-density renormalization. Preparation
+starts no native work. Solver/driver identities and source hashes are saved
+separately from the unchanged old producer; their plan kinds cannot be silently
+interchanged. Run resumes only unfinished declared cases/checkpoints through
+the existing response worker/store, using the new bounded `solve_case`.
+
+```text
+python -B tools/gegi_multimode_bounded_native.py prepare --source-plan-ref SOURCE_PLAN_REF --source-plan-sha256 SOURCE_PLAN_SHA256 --saved-step-ref SAVED_STEP_REF --saved-step-sha256 SAVED_STEP_SHA256 --case-id EXACT_CASE_ID --output NEW_BOUNDED_RUN_ROOT
+python -B tools/gegi_multimode_bounded_native.py run --output EXISTING_BOUNDED_RUN_ROOT
+python -B tools/gegi_multimode_bounded_native.py shapes --plan-ref BOUNDED_PLAN_REF --plan-sha256 BOUNDED_PLAN_SHA256 --result-ref BOUNDED_RESULT_REF --result-sha256 BOUNDED_RESULT_SHA256 --output NEW_BOUNDED_NATIVE_SHAPES_JSON
+```
+
+Repeat `--case-id` to declare the intended complete execution range. Native
+acceptance requires a separately invoked run; these interfaces are implemented,
+not evidence that a native trial has run or succeeded. Pending, unknown and
+unavailable original cases remain visible and prevent an incomplete new shape
+mixture from being supplied. The original study remains frozen. Both bounded
+modules are explicitly included in `source_study_runtime`; no original M1
+status, physical target, source accuracy or calibrated uncertainty is promoted.
+
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
 study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;

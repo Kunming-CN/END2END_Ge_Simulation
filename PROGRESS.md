@@ -1,5 +1,52 @@
 # GeSignal current handoff
 
+## Current delivery — 2026-12-06
+
+PR95 is merged: sourcef56218d3091fa0d95217f991bae3cd82afc395da, main25598cd.
+The full-mode ordered shape producer, bounded-center derivative and actual
+shaped-mixture consumer are delivered in shared Windows/macOS18-model
+software-only `student-runtime-f56218d3091f`:2,222,508bytes, SHA256
+4b890cc03093dd04bd775e69ef61de647286de0cb208e5d3410a7dd1020a3aeb.
+The declared34 shapes/34 bounded subproblems, certificate-only repair and first
+bounded4-model construction below are complete. No physical sampling/native/
+noise/score/normalization ran and current study producers remain unchanged.
+The next source-native adapter remains unshipped WIP; its first metadata-only
+28-case preparation completed in session76845 under declaration
+6f51cd14d1ad2a672b61fff667b977c16085682cda623473598c4a5af27f41d1,
+`multimode-source-native-dec06/declaration.json`. All28 cases are ready metadata;
+the saved plan SHA256 is d2e5ba60a8b8df00af4e814e5d8ab6db0478979148d365eef46e521c9dd38dc8.
+No native work ran. All28 original starts would hit the existing stencil-versus-
+fit-box guard before linearization. Do not launch that known-stopping run or
+increase its step count. The new saved-node source tangent/bounded-step derivative
+is complete: all28 cases have rank8 and solved local subproblems. The old direction
+has0/28 feasible cases across all four existing backtrack fractions; the bounded
+full step is feasible in28/28, with positive predicted chi2 decrease in each.
+No trial native residual or accepted native step exists yet. The result is
+`multimode-source-native-dec06/saved-step/result.json`, SHA256
+7a7cf75e3a360038321a3cd53b736ae9e3b2336834871f8be5ac4229d66b703e;
+arrays SHA256be00182170933242e0d9ec1538991909f0ee740702b22d40414c7cd08b6d0f2b.
+The original declaration e6b27f9d9488e5a0c99ce1f86bcdf1fa06412a7bd7b087dba70426fb66a32ccf
+failed at case index3 on redundant bit equality of derived first energy (1–2ULP
+across runtimes). Raw error/corrected attribution remain saved. Repair declaration
+7c7530bdeb3b7c5df81b10f5dba5b3b14b513433437f17aa517fecee8c954b79 moved
+all admission before numerical work, retained exact free-coordinate/input identity
+and recorded energy differences; at most3 lost in-memory local subproblems needed
+reconstruction. No old native/noise/score/sampling was repeated. Reuse all28 arrays.
+Source-constrained bounded native acceptance and its explicit separate runner are
+implemented. New metadata preparation completed for all28 unchanged cases:
+`multimode-source-native-dec06/bounded-native/plan.json`, SHA256
+7d17006298765baadb8c8519d8d5f595fb764cab91c50727d25b31c8188e6eae.
+The adjacent `execution-declaration.json` queues the unchanged3-step new algorithm
+after the current all25 study and its saved likelihood arithmetic. No new native
+execution has started. Reuse all28 saved initial matrices/directions. The old
+worker measured3.44GB native plus0.827GB Python peak; serialize native workers
+in the existing8GB WSL environment. The unstarted paired CRN request retains its
+original bytes/configuration and follows the core correction. No local prediction
+establishes native convergence, source accuracy or a reliable source interval.
+Current branch is `codex/multimode-source-native-dec06`. The original source study
+continues in7272, now beyond original33 and processing43; use its actual registry
+for the current stage. Continue concrete correction work without a new review.
+
 ## One-time owner-requested progress/value review — 2026-12-06
 
 The owner requested one progress review, future plan and a candid assessment of
