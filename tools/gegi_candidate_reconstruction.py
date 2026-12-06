@@ -207,7 +207,22 @@ def prepare(output):
         if not fit_path.exists():
             candidate.blind.write_gzip(fit_path, initial)
     elif not fit_path.exists():
-        candidate.run(run, recipe['trigger_id'], center, direct, blind_output)
+        # An all-missing lateral lattice is not a requirement to generate a
+        # dense new calibration. Use every measured legal matching's center
+        # initialization, then let the existing exact-native fitter move XYZ.
+        # A center seed is explicitly not a fitted native result.
+        with np.load(direct, allow_pickle=False) as archive:
+            direct_manifest = json.loads(archive['manifest_utf8'].tobytes())
+        cells = {tuple(cell) for cell in direct_manifest['cells']}
+        hypotheses = (candidate.blind.measured_hypotheses(observed['measured_collectors'])
+                      if observed['status'] == 'measured' else [])
+        center_initialization = bool(hypotheses) and all(
+            any(cell not in cells for cell in matching) for matching, _ in hypotheses)
+        if center_initialization:
+            import gegi_center_native_seed as seed
+            seed.run(run, recipe['trigger_id'], center, direct, blind_output)
+        else:
+            candidate.run(run, recipe['trigger_id'], center, direct, blind_output)
     initial = read_gzip(fit_path)
     W.require(initial['input_sha256'] == recipe['input_sha256'] and initial['observation'] == observed,
               'Saved initial reconstruction no longer matches this original candidate.')
@@ -218,7 +233,7 @@ def prepare(output):
     import gegi_native_local_fit as local
     native_output = output/'native'
     if not (native_output/'plan.json').is_file():
-        local.prepare_candidate(native_output, run, fit_path, center, direct, local.DEFAULT_CONFIG)
+        local.prepare_candidate(native_output, run, fit_path, center, direct)
     return {'status': 'native_pending'}
 
 

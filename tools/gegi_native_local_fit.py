@@ -18,6 +18,7 @@ import gegi_native_forward_refinement as F
 W=F.W
 KIND='gegi_continuous_native_local_fit_v1'
 DEFAULT_CONFIG={'max_steps':3,'scaled_gradient_inf_tol':1e-3,'relative_chi2_tol':1e-6,'scaled_step_tol':1e-3}
+CENTER_INITIALIZATION_CONFIG={**DEFAULT_CONFIG,'max_steps':32,'step_solver':'bounded_active_set'}
 
 
 def scales_for(cells):
@@ -28,45 +29,68 @@ def checked_config(config):
     W.require(type(config['max_steps']) is int and config['max_steps']>=0 and all(
         type(config[key]) in (int,float) and np.isfinite(config[key]) and config[key]>0 for key in DEFAULT_CONFIG if key!='max_steps'),
         'Use a nonnegative configurable step count and finite positive numerical tolerances.')
+    W.require(config.get('step_solver','unconstrained') in ('unconstrained','bounded_active_set'),
+              'Select the explicitly declared native step solver.')
     return config
 
 
 def solve_case(parameters,cells,observed,response,bounds,config,on_iteration=lambda rows:None):
     """Reuse the existing one-step solver; keep numerical stopping separate."""
     checked_config(config);point=np.asarray(parameters,dtype=float);scales=scales_for(cells);history=[]
+    use_bounds=config.get('step_solver','unconstrained')=='bounded_active_set'
+    if use_bounds:
+        import gegi_bounded_gauss_newton as bounded
+    def gradient_info(point,jacobian,residual):
+        raw=(jacobian*scales).T@residual;norm=float(np.max(np.abs(raw)))
+        projected=bounded.projected_gradient(point,raw,*bounds,scales) if use_bounds else None
+        return norm,projected
     status='stopped_max_steps';reason='configured_max_steps_exhausted'
     for index in range(config['max_steps']):
         before=point.copy();residual,jacobian=F.linearize(point,cells,observed,response)
-        gradient=float(np.max(np.abs((jacobian*scales).T@residual)))
+        gradient,projected=gradient_info(point,jacobian,residual)
+        stopping_gradient=projected['inf_norm'] if use_bounds else gradient
         initial_chi2=float(residual@residual)
-        if gradient<=config['scaled_gradient_inf_tol']:
+        if stopping_gradient<=config['scaled_gradient_inf_tol']:
             history.append({'step_index':index,'accepted':False,'evaluation_only':True,
                 'parameters_before':before.tolist(),'parameters_after':point.tolist(),'native_chi2_before':initial_chi2,
                 'native_chi2_after':initial_chi2,'scaled_gradient_inf_before':gradient,'scaled_gradient_inf_after':gradient,
                 'stop_reason':'scaled_gradient_tolerance_met','trials':[]})
-            status='numerical_converged';reason='scaled_gradient_tolerance_met';on_iteration(history);break
-        result=F.local_prefix(point,cells,observed,response,bounds)
+            if use_bounds:
+                history[-1].update(projected_scaled_gradient_inf_before=stopping_gradient,
+                    projected_scaled_gradient_inf_after=stopping_gradient,projected_gradient=projected,
+                    stop_reason='projected_scaled_gradient_tolerance_met')
+            status='numerical_converged';reason=history[-1]['stop_reason'];on_iteration(history);break
+        result=(F.local_prefix(point,cells,observed,response,bounds,step_solver='bounded_active_set') if use_bounds
+                else F.local_prefix(point,cells,observed,response,bounds))
         row={'step_index':index,'parameters_before':before.tolist(),'scaled_gradient_inf_before':gradient,
              'native_chi2_before':initial_chi2,'native_step_status':result['status'],'trials':result['trials'],
              'accepted':result['status']=='native_step_decreased'}
+        if use_bounds:
+            row.update(projected_scaled_gradient_inf_before=stopping_gradient,
+                       bounded_linear_step=result.get('bounded_linear_step'))
         if not row['accepted']:
             status='stopped_rank_deficient' if result['status']=='unknown_native_local_rank' else 'stopped_no_decrease'
             reason='native_local_rank_deficient' if status=='stopped_rank_deficient' else 'backtracking_did_not_reduce_native_chi2'
+            if result['status']=='unknown_bounded_linear_subproblem':
+                status='stopped_bounded_linear_unresolved';reason='bounded_linear_subproblem_not_solved'
             row.update(parameters_after=point.tolist(),native_chi2_after=initial_chi2,
                        scaled_gradient_inf_after=gradient,stop_reason=reason)
+            if use_bounds:row['projected_scaled_gradient_inf_after']=stopping_gradient
             history.append(row);on_iteration(history);break
         point=np.asarray(result['parameters'])
         row.update(parameters_after=point.tolist(),native_chi2_after=result['native_objective_chi2'],gradient_pending=True)
         on_iteration([*history,row])
         after,j_after=F.linearize(point,cells,observed,response)
         row.pop('gradient_pending',None)
-        chi2=float(after@after);gradient_after=float(np.max(np.abs((j_after*scales).T@after)))
+        chi2=float(after@after);gradient_after,projected_after=gradient_info(point,j_after,after)
+        stopping_after=projected_after['inf_norm'] if use_bounds else gradient_after
         delta=point-before;relative=(initial_chi2-chi2)/max(1.,initial_chi2);scaled_step=float(np.linalg.norm(delta/scales))
         row.update(parameters_after=point.tolist(),native_chi2_after=chi2,
             native_weighted_residual_rms=float(np.sqrt(np.mean(after**2))),relative_chi2_decrease=relative,
             parameter_step=delta.tolist(),scaled_step_l2=scaled_step,scaled_gradient_inf_after=gradient_after)
-        if gradient_after<=config['scaled_gradient_inf_tol']:
-            status='numerical_converged';reason='scaled_gradient_tolerance_met';row['stop_reason']=reason
+        if use_bounds:row['projected_scaled_gradient_inf_after']=stopping_after
+        if stopping_after<=config['scaled_gradient_inf_tol']:
+            status='numerical_converged';reason='projected_scaled_gradient_tolerance_met' if use_bounds else 'scaled_gradient_tolerance_met';row['stop_reason']=reason
         elif relative<=config['relative_chi2_tol'] and scaled_step<=config['scaled_step_tol']:
             status='numerical_converged';reason='relative_chi2_and_scaled_step_tolerances_met';row['stop_reason']=reason
         history.append(row);on_iteration(history)
@@ -78,6 +102,13 @@ def solve_case(parameters,cells,observed,response,bounds,config,on_iteration=lam
         'final_scaled_gradient_inf':float(np.max(np.abs((jacobian*scales).T@residual))),
         'gradient_definition':'Infinity norm of (J diag(parameter_scales))^T r for objective chi2/2; residual r is tail-projected and whitened by the unchanged nominal sigma. Dimensionless scaled coordinates.',
         'parameter_scales':scales.tolist(),'parameter_scale_units':['mm','mm','mm','keV']*len(cells)+['ns']}
+    if use_bounds:
+        _,final_projected=gradient_info(point,jacobian,residual)
+        result.update(step_solver='bounded_active_set',final_projected_scaled_gradient_inf=final_projected['inf_norm'],
+            final_projected_gradient=final_projected,
+            first_order_stationarity_tolerance_met=final_projected['inf_norm']<=config['scaled_gradient_inf_tol'],
+            convergence_criterion=('configured_relative_decrease_and_step_stagnation_not_a_KKT_claim'
+                if reason=='relative_chi2_and_scaled_step_tolerances_met' else reason))
     return result,residual,jacobian
 
 
@@ -203,12 +234,62 @@ def prepare_saved(output,source,center,config):
         'config':config,'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
 
 
-def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
+def _checked_reuse_prefix_sources(sources, manifest):
+    """Bind sealed old point responses without admitting old solver/fit weights."""
+    sources = [] if sources is None else sources
+    names = ('plan.json','native-request.json','native-ready.json','native.sqlite',
+             'forward-progress.json','RUN_COMPLETE.json')
+    W.require(type(sources) is list and len({row['source_prefix_ref'] for row in sources})==len(sources),
+        'Declare each read-only saved native prefix exactly once.')
+    bindings = {}
+    for source in sources:
+        W.require(set(source)=={'source_prefix_ref','bindings','native_response_identity'} and
+            set(source['bindings'])==set(names), 'Bind every original native request/ready/store/progress/run and physical identity.')
+        prefix=W.safe_path(W.ROOT,source['source_prefix_ref']); paths={}
+        for name,item in source['bindings'].items():
+            W.require(set(item)=={'ref','sha256'} and item['ref']==source['source_prefix_ref']+'/'+name,
+                'Each reused native file must retain its exact original prefix/name.')
+            path=W.safe_path(W.ROOT,item['ref'])
+            W.require(W.sha(path)==item['sha256'],'An original reused native input changed: '+item['ref'])
+            W.require(item['ref'] not in bindings or bindings[item['ref']]==item['sha256'],
+                'A reused native path has conflicting hashes.')
+            paths[name]=path;bindings[item['ref']]=item['sha256']
+        old,request,ready,progress,complete=(W.read(paths[name]) for name in
+            ('plan.json','native-request.json','native-ready.json','forward-progress.json','RUN_COMPLETE.json'))
+        actual=F.admission.native_response_identity(request,field_precision_bits=ready['fields']['precision_bits'])
+        W.require(source['native_response_identity']==old['native_response_identity']==actual==manifest['native_response_identity'] and
+            ready['channels']==manifest['channels'] and ready['request_sha256']==source['bindings']['native-request.json']['sha256'] and
+            old['native_request_sha256']==ready['request_sha256'] and
+            ready['field_cache_sha256']==actual['field_cache_sha256'] and
+            ready['fields']['drift_precision_bits']==actual['drift_precision_bits'] and
+            ready['native_boundary_policy']['analytic_semiconductor_boundary']==actual['analytic_semiconductor_boundary'],
+            'Reused point responses must have the exact original detector/fields/native arithmetic/channels identity.')
+        W.require(complete['plan_sha256']==source['bindings']['plan.json']['sha256'] and
+            all(complete['artifacts'][name]==source['bindings'][name]['sha256'] for name in
+                ('native-ready.json','native.sqlite','forward-progress.json')) and
+            complete['unavailable_native_points']==0 and
+            len(progress['groups'])==complete['new_native_groups'] and all(row['qualified'] for row in progress['groups']),
+            'Reuse the whole sealed qualified point cache; unknown/failed native nodes cannot be silently dropped or replaced by zero.')
+        store=F.native.open_store(prefix)
+        try:
+            sealed=store.db.execute('SELECT body FROM completion WHERE singleton=1').fetchone()
+            identity=store.db.execute('SELECT body FROM identity WHERE singleton=1').fetchone()
+            keys=list(store.keys()); expected=[(i,0) for i in range(len(progress['groups']))]
+            W.require(sealed is not None and identity is not None and keys==expected,
+                'A reused native store must be sealed with the complete original event/group census.')
+            seal=json.loads(sealed[0]);stored_identity=json.loads(identity[0])
+            W.require(seal['plan_sha256']==stored_identity['identity']['plan_sha256']==source['bindings']['plan.json']['sha256'] and
+                seal['new_group_keys']==[list(key) for key in expected],
+                'The sealed reused point store belongs to another original plan or group ledger.')
+        finally:store.close()
+    return sources,bindings
+
+
+def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None,*,reuse_prefix_sources=None):
     """Bind every retained blind mode to one original candidate's signed ADC."""
     import gegi_candidate_blind_fit as candidate
     import gegi_direct_position_calibration as calibration
 
-    config=checked_config(dict(DEFAULT_CONFIG if config is None else config))
     output,run,initial_fit,center,direct_grid=map(lambda p:Path(p).resolve(),
         (output,run,initial_fit,center,direct_grid))
     W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
@@ -218,13 +299,36 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
         'center_calibration':center,'direct_grid':direct_grid}
     W.require(initial['kind']==candidate.KIND and initial['input_sha256']=={k:W.sha(p) for k,p in files.items()},
         'The original candidate, acquisition or calibration differs from its blind fit.')
-    manifest,_,bank=calibration.load(center,direct_grid)
+    import gegi_center_native_seed as center_seed
+    center_initialization=initial.get('initialization',{}).get('kind')==center_seed.KIND
+    default_config=CENTER_INITIALIZATION_CONFIG if center_initialization else DEFAULT_CONFIG
+    config=checked_config(dict(default_config if config is None else config))
+    if center_initialization:
+        config.setdefault('step_solver','bounded_active_set')
+    else:
+        W.require(config.get('step_solver','unconstrained')=='unconstrained',
+                  'The bounded step belongs only to the explicitly declared center-initialization route.')
+    if center_initialization:
+        import gegi_joint_calibration as centers
+        manifest,_,content_sha,archive_sha=centers.load(center)
+        with np.load(direct_grid,allow_pickle=False) as archive:
+            bank=json.loads(archive['manifest_utf8'].tobytes())
+        W.require(initial['initialization'].get('direct_grid_used') is False and
+            initial['fit'].get('kind')==center_seed.KIND and
+            initial['fit'].get('status')=='native_initialization_only' and
+            initial['initialization_source_sha256']==W.sha(center_seed.__file__) and
+            bank.get('kind')==calibration.KIND and bank['identity']==manifest['identity'] and
+            bank['center_calibration']=={'content_sha256':content_sha,'archive_sha256':archive_sha},
+            'Keep the explicit center-only initializer and the unchanged declared calibration bindings.')
+    else:
+        manifest,_,bank=calibration.load(center,direct_grid)
     observed,volts,provenance=candidate.observation(run,tid,manifest)
     W.require(observed['status']=='measured' and F.storage.encoded(observed)==F.storage.encoded(initial['observation']) and
         F.storage.encoded(provenance)==F.storage.encoded(initial['provenance']) and initial['fit']['alternatives'],
         'Native refinement needs the exact measured ADC and retained initial alternatives.')
     W.require(bank['native_response_identity']==manifest['native_response_identity']==initial['direct_grid']['native_response_identity'],
         'Direct, center and observed native-response identities differ.')
+    reuse_prefix_sources,reuse_bindings=_checked_reuse_prefix_sources(reuse_prefix_sources,manifest)
     volts=np.asarray(volts);codes=np.rint(volts/F.digital._LSB_V).astype('<i4')
     W.require(volts.shape==(34,len(F.SAMPLE_NS)) and np.isfinite(volts).all() and
         np.array_equal(volts,codes*F.digital._LSB_V) and np.all(codes>=F.digital._ADC_MIN) and np.all(codes<=F.digital._ADC_MAX) and
@@ -266,20 +370,30 @@ def prepare_candidate(output,run,initial_fit,center,direct_grid,config=None):
     files.update(initial_candidate_fit=initial_fit,**{'adc-windows.npz':output/'adc-windows.npz',
         'candidate_observation':output/'candidate-observation.json'})
     bindings={k:{'ref':p.relative_to(W.ROOT).as_posix(),'sha256':W.sha(p)} for k,p in files.items()}
+    W.require(all(item['ref'] not in reuse_bindings or reuse_bindings[item['ref']]==item['sha256'] for item in bindings.values()),
+        'A reused native source conflicts with the current observed input binding.')
     for case in cases:case.update(source_adc=bindings['adc-windows.npz'],source_input_binding=bindings)
     refs=('gegi_native_local_fit.py','gegi_native_forward_refinement.py','gegi_blind_native.py',
         'gegi_native_center_calibration.py','gegi_pulse_stream.py','gegi_digital_readout.py',
         'gegi_candidate_blind_fit.py','gegi_direct_position_calibration.py')
+    if center_initialization:
+        refs+=('gegi_center_native_seed.py','gegi_joint_calibration.py','gegi_bounded_gauss_newton.py')
     plan={'kind':KIND,'candidate_source':True,'original_trigger_id':tid,'cases':cases,'config':config,
         'native_response_identity':manifest['native_response_identity'],
-        'input_binding':{b['ref']:b['sha256'] for b in bindings.values()},
+        'input_binding':{**{b['ref']:b['sha256'] for b in bindings.values()},**reuse_bindings},
         'source_sha256':{ref:W.sha(Path(__file__).with_name(ref)) for ref in refs},'native_request_sha256':W.sha(request),
-        'main_position_difference_step_mm':.02,'sensitivity_case_id':None,'reuse_prefix_sources':[],
+        'main_position_difference_step_mm':.02,'sensitivity_case_id':None,'reuse_prefix_sources':reuse_prefix_sources,
         'initial_fit_state':{k:v for k,v in initial['fit'].items() if k!='alternatives'},
         'source_initial_mode_count':len(cases),
         'noise_model':{'sigma_V':F.SIGMA_V,'pre_ADC_noise_rms_V':F.digital._PROFILE['optional_noise_rms_V'],
             'ADC_lsb_V':F.digital._LSB_V,'p_min':1e-6,'free_decay_nuisance_parameters':34},
         'scope':'One original candidate and every retained blind mode; all34 measured ADC, no truth, new transport or field solve.'}
+    if center_initialization:
+        plan['initialization']=dict(initial['initialization'],
+            center_config=initial['fit']['config'],
+            native_query_bound_per_mode='site_count * (7 + 10 * configured_max_steps)',
+            native_query_bound=sum(len(case['cells'])*(7+10*config['max_steps']) for case in cases),
+            scope='Center XY is an initial value only. Every retained basin enters the bounded-step free-XYZ exact-native solver; physical response, bounds and stopping tolerances are unchanged.')
     F.native.mixed.candidates.write_new(output/'plan.json',plan)
     return {'original_trigger_id':tid,'initial_modes':len(cases),'plan_sha256':W.sha(output/'plan.json'),'native_started':False}
 
@@ -447,6 +561,11 @@ def finalize(output):
                 'point_estimate_status':'available_local_estimate' if compatible else 'model_limited_local_estimate',
                 'uncertainty_calibration_status':'not_independently_validated_for_direct_native_estimator',
                 'alternatives':[alternative],'mode_scope':'One retained initial local basin; no global uniqueness or alternate-topology search.'}
+            if (plan.get('initialization',{}).get('kind')=='gegi_measured_center_native_seed_v1' and
+                    result['optimization_status']!='numerical_converged'):
+                row.update(status='unknown_numerically_unresolved',
+                    point_estimate_status='unconverged_local_diagnostic',
+                    numerical_convergence_required=True)
             fits.append(row)
             if name==plan['sensitivity_case_id']:
                 half=arrays[name+'_jacobian_half'];half_cov=covariance(half,scales)
@@ -540,6 +659,13 @@ def seal_candidate_modes(output,plan,run_result,modes,chi2):
     fit=merge_observation_modes(modes,float(chi2.ppf(.95,len(modes[0]['parameters']))))
     fit['uncertainty_calibration_status']='not_independently_validated_for_direct_native_estimator'
     fit['initial_fit_state']=plan['initial_fit_state']
+    if plan.get('initialization',{}).get('kind')=='gegi_measured_center_native_seed_v1':
+        unresolved=[row['initial_mode_index'] for row in modes if row['alternatives'] and
+                    row['optimization_status']!='numerical_converged']
+        fit.update(numerical_convergence_required=True,unconverged_initial_mode_indices=unresolved)
+        if unresolved and not fit['unavailable_initial_mode_indices']:
+            fit.update(status='unknown_numerically_unresolved',
+                point_estimate_status='unconverged_local_diagnostic')
     if plan['initial_fit_state'].get('missing_hypotheses'):
         fit['status']='unknown_incomplete_topology_support'
         fit['missing_hypotheses']=plan['initial_fit_state']['missing_hypotheses']

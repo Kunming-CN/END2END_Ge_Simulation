@@ -267,7 +267,7 @@ class CandidateControl:
             'input_sha256': reconstruction.inputs(archive.parent, safe_path(self.root, calibration['center_ref']),
                                                  safe_path(self.root, calibration['direct_ref']), self._reconstruction_sha),
             'source_sha256': {ref: self._reconstruction_sha(safe_path(self.root, 'tools/'+ref)) for ref in
-                             ('gegi_candidate_reconstruction.py', 'gegi_candidate_blind_fit.py',
+                             ('gegi_candidate_reconstruction.py', 'gegi_candidate_blind_fit.py', 'gegi_center_native_seed.py',
                               'gegi_native_local_fit.py', 'gegi_direct_position_calibration.py',
                               'gegi_campaign_response.py')}}
         output_ref = reconstruction.OUTPUTS+'/'+name+'/'+W.digest(recipe)
