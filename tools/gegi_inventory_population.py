@@ -111,8 +111,8 @@ def _load_model(root, binding):
     geometry = deepcopy(geometry)
     parent_cascade = next(iter(parent_sources.values()))['cascade_gamma_physics_identity']
     geometry['physics'] = _physics_identity(root, geometry['physics'], cascade_identity=parent_cascade)
-    W.require(all(source['measure']['source_contract']['id'] in ('cs137_point_decay_v1', 'co60_point_decay_v1')
-        for source in parent_sources.values()), 'Initial daughter libraries cannot enter the new-Cs/Co parent process.')
+    W.require(all(source['measure']['source_contract']['id'] in ('cs137_point_decay_v1', 'co60_point_decay_v1', empirical.PHOTON_SOURCE)
+        for source in parent_sources.values()), 'Use new-Cs/Co or explicitly typed external photons; initial daughter libraries cannot enter that origin process.')
     specifications = declaration['inventories']
     W.require(type(specifications) is list and specifications and
         len({row['id'] for row in specifications}) == len(specifications) and

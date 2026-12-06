@@ -31,6 +31,8 @@ SOURCE_PARENT_TYPES = {
         'ground_daughter_pdg': 1000280600, 'mode': 'registered_decay'},
     'cs137_point_decay_v1': {'pdg': 1000551370, 'Z': 55, 'A': 137,
         'ground_daughter_pdg': 1000561370, 'mode': 'cs137_legacy'}}
+PHOTON_SOURCE = 'gegi_mono_gamma_v1'
+PHOTON_FAMILY = 'external_emitted_mono_gamma_history'
 SCOPE = ('Finite empirical measure at the original declared source positions, geometry, '
     'physics and seed. Every complete original parent has positive mass 1/N. This is '
     'neither a continuous exact source law nor measured source accuracy, an activity '
@@ -88,6 +90,9 @@ def source_parent_contract(source):
     if source.get('id') == 'ba137m_initial_inventory_v1':
         from gegi_daughter_history_input import source_parent_contract as daughter_contract
         return daughter_contract(source)
+    if source.get('id') == PHOTON_SOURCE:
+        from gegi_photon_background_input import photon_contract
+        return photon_contract(source)
     expected = SOURCE_PARENT_TYPES.get(source.get('id'))
     _need(expected is not None and all(source.get(key) == value for key, value in expected.items()) and
           source.get('particle') == 'ion' and source.get('distribution') == 'point' and
@@ -125,6 +130,7 @@ def _parent(record, ordinal, library, library_binding):
     _need(record['source_parent_identity'] == [library['library_id'], pid],
           'Source-parent identity must bind the declared library and original parent ID.')
     source = library['source_contract']
+    photon = source['id'] == PHOTON_SOURCE
     if source['id'] == 'ba137m_initial_inventory_v1':
         from gegi_daughter_history_input import validate_parent_identity
         validate_parent_identity(record, library)
@@ -134,28 +140,42 @@ def _parent(record, ordinal, library, library_binding):
               'An initial daughter inventory is not a new original source parent; use a distinct source-family measure.')
     _need(record['source_id'] == source['id'] and
           record['source_position_global_mm'] == source['position_global_mm'] and
-          event.get('source_id') == source['id'],
+          (event.get('source_id', source['id']) if photon else event.get('source_id')) == source['id'],
           'Do not move saved histories or select a source using observed-event truth.')
     origin = record['parent_origin_absolute_ns']
     _need(_finite(origin) and origin == source['time_ns'] and event.get('vertex', {}).get('time') == origin,
           'Retain the original parent vertex clock; no acquisition arrival may be fabricated.')
     _need(all(key in event for key in ('primary', 'vertex', 'tracks', 'steps',
-          'pulse_groups', 'decay_photons', 'material_energy_keV', 'truth_edep_keV')),
+          'material_energy_keV', 'truth_edep_keV')) and
+          (photon or all(key in event for key in ('pulse_groups', 'decay_photons'))),
           'Whole-parent track births/emissions, deposits, partitions and raw-energy identity are required, including zero parents.')
-    tracks, steps, groups = event['tracks'], event['steps'], event['pulse_groups']
+    tracks, steps = event['tracks'], event['steps']
+    groups = record.get('drift_partition') if photon else event['pulse_groups']
     _need(type(tracks) is list and tracks, 'A zero-deposit parent still requires its complete physical emission history.')
     by_id = {track['trackid']: track for track in tracks}
     _need(len(by_id) == len(tracks) and all(type(tid) is int and tid > 0 for tid in by_id),
           'Original complete track identities must be unique.')
     roots = [track for track in tracks if track['parent_trackid'] == 0]
     _need(len(roots) == 1 and roots[0]['particle'] == source['pdg'] and
-          event['primary']['particle'] == source['pdg'] and
-          all(item['ekin'] == 0 and all(item[axis] == 0 for axis in ('px', 'py', 'pz'))
-              for item in (roots[0], event['primary'])),
-          'The full parent must have its declared original at-rest radioactive-ion root.')
-    initial_children = [track for track in tracks if track['parent_trackid'] == roots[0]['trackid']]
-    _need(initial_children and all(track['time'] == origin for track in initial_children),
-          'Retain the recorded reset of initial decay children only; delayed descendant times must not be collapsed.')
+          event['primary']['particle'] == source['pdg'], 'Retain the declared original root particle.')
+    if photon:
+        energy = source['energy_keV'] / 1000.
+        _need(record.get('source_family') == PHOTON_FAMILY and record.get('root_entity') == 'emitted_photon' and
+              record.get('emitted_photon_id') == pid and 'global_decay_id' not in event and
+              'pulse_groups' not in event and 'decay_photons' not in event and roots[0]['time'] == origin and
+              all(math.isclose(item['ekin'], energy, rel_tol=1e-12, abs_tol=1e-12) and
+                  math.isclose(math.sqrt(math.fsum(item[axis]**2 for axis in ('px', 'py', 'pz'))),
+                      energy, rel_tol=1e-12, abs_tol=1e-12) for item in (roots[0], event['primary'])) and
+              all(math.isclose(roots[0][axis], event['primary'][axis], rel_tol=1e-12, abs_tol=1e-12)
+                  for axis in ('px', 'py', 'pz')),
+              'Keep the original emitted gamma energy/direction and identity, without nuclear-decay relabeling.')
+    else:
+        _need(all(item['ekin'] == 0 and all(item[axis] == 0 for axis in ('px', 'py', 'pz'))
+                  for item in (roots[0], event['primary'])),
+              'The full nuclear parent must have its declared original at-rest ion root.')
+        initial_children = [track for track in tracks if track['parent_trackid'] == roots[0]['trackid']]
+        _need(initial_children and all(track['time'] == origin for track in initial_children),
+              'Retain the recorded reset of initial decay children only; delayed descendant times must not be collapsed.')
     for track in tracks:
         _need(_finite(track['time']) and track['time'] >= 0. and
               _finite(track['ekin']) and track['ekin'] >= 0., 'Invalid original track-birth time or kinetic energy.')
@@ -166,6 +186,11 @@ def _parent(record, ordinal, library, library_binding):
             seen.add(ancestor)
             ancestor = by_id[ancestor]['parent_trackid']
     _need(type(steps) is list and type(groups) is list, 'Preserve complete positive Ge rows and their drift partitions.')
+    if photon:
+        expected_groups = [{'group_id': 0, 'origin_time_ns': min(step['time_ns'] for step in steps),
+            'row_indices': [step['raw_row_index'] for step in steps]}] if steps else []
+        _need(groups == expected_groups,
+              'Preserve the existing mono-gamma native adapter partition: all original positive Ge rows in one untruncated group.')
     rows = {step['raw_row_index']: step for step in steps}
     _need(len(rows) == len(steps), 'A parent contains duplicated original deposit rows.')
     for step in steps:
@@ -224,9 +249,10 @@ def load_measure(root, library_binding):
     """Admit all full-parent records; native bindings remain for response admission.
 
     The declaration is an independent forward source library, not a selected
-    candidate library. This version supports the complete single-source at-rest
-    GeGI ion-decay producer and the explicitly separate independent initial-Ba
-    decay family. Daughter inventories never become new Cs parents; censored/
+    candidate library. Supported roots are complete at-rest GeGI ion decays,
+    the separately typed independent initial-Ba decay family, and the exact
+    mono-gamma emitted-photon producer. Emitted photons never become nuclear
+    decays/Bq, nor do daughter inventories become new Cs parents. Censored or
     sparse root histories are unsupported.
     """
     root = Path(root).resolve()
@@ -240,14 +266,20 @@ def load_measure(root, library_binding):
     _need(all(key in library for key in ('source_contract', 'model_contract', 'coordinate_transform', 'seed', 'provenance')),
           'Keep original physical source/model/frame, seed and complete transport provenance.')
     source = library['source_contract']
-    _need(source.get('particle') == 'ion' and type(source.get('pdg')) is int and
-          source['pdg'] >= 1000000000 and len(source.get('position_global_mm', [])) == 3 and
+    photon = source.get('id') == PHOTON_SOURCE
+    _need((photon or source.get('particle') == 'ion' and type(source.get('pdg')) is int and
+          source['pdg'] >= 1000000000) and len(source.get('position_global_mm', [])) == 3 and
           all(_finite(value) for value in source['position_global_mm']),
-          'A complete radioactive parent source is required; line-photon inputs are not parent decays.')
+          'Use a complete supported nuclear parent or explicit external emitted-photon source, not a selected line-photon table.')
+    if photon:
+        _need(library.get('source_family') == PHOTON_FAMILY and library.get('root_entity') == 'emitted_photon' and
+              library.get('emitted_photon_count') == n and library.get('count_unit') == 'emitted gamma' and
+              library.get('rate_unit') == 'emitted_photons_per_second',
+              'External gamma input must retain the full emitted-photon denominator and its distinct rate unit.')
     temporal = source_parent_contract(source)
     _need('temporal_contract' not in library or library['temporal_contract'] == temporal,
           'Keep the original parent-placement coordinate and every recorded internal daughter delay.')
-    cap = source['daughter_lifetime_limit_ns']
+    cap = source.get('daughter_lifetime_limit_ns')
     evidence = source.get('registered_preset', {}).get('dataset_lifetime_evidence', {})
     records_path = _path(root, library['records'])
     parents = []
@@ -266,7 +298,7 @@ def load_measure(root, library_binding):
         'source_library_binding': deepcopy(library_binding), 'deposition_status': 'zero_deposit',
         'association_status': 'complete_transport_parent_association', 'response_status': 'ready_zero_input_parent',
         'aggregation_scope': 'Only the identically zero detector input is coalesced; all physical emissions and original parent records remain in parents.'}
-    return {'kind': KIND, 'status': 'admitted_finite_declared_parent_measure',
+    result = {'kind': KIND, 'status': 'admitted_finite_declared_parent_measure',
         'library': deepcopy(library_binding), 'library_id': library['library_id'],
         'initial_parent_count': n, 'weight_measure': WEIGHT_MEASURE,
         'source_contract': deepcopy(source), 'model_contract': deepcopy(library['model_contract']),
@@ -283,6 +315,13 @@ def load_measure(root, library_binding):
         'source_sha256': {'tools/' + Path(__file__).name: _file_sha(Path(__file__))},
         'new_transport': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0,
         'scope': SCOPE}
+    if photon:
+        result.update(source_family=PHOTON_FAMILY, root_entity='emitted_photon', emitted_photon_count=n,
+            count_unit='emitted gamma', rate_unit='emitted_photons_per_second',
+            daughter_policy={'status': 'not_a_nuclear_source', 'daughter_lifetime_limit_ns': None,
+                'scope': 'Original gamma interactions and all descendant tracks stay in one emitted-photon history; no radioactive lifetime or activity is assigned.'},
+            scope=SCOPE+' Here a parent is an explicitly typed emitted-photon history root, not a nucleus; rate units are emitted photons/s, never Bq.')
+    return result
 
 
 def iter_atoms(measure, *, aggregate_zero=True):

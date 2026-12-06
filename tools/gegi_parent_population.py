@@ -1,9 +1,11 @@
-"""Finite independent parent-decay populations and one shared all34 response.
+"""Finite independently declared source populations and one shared all34 response.
 
-Sampling is explicit: per source K~Poisson(A_Bq*duration_ns*1e-9), with full
-empirical parents drawn uniformly including zero-deposit parents and uniform
-initial-parent decay origins. A saved roster is superposed once on the original
-absolute clock. No transport/native worker or automatic score/noise call starts.
+Sampling is explicit: per source K~Poisson(rate_per_s*duration_ns*1e-9).
+Nuclear sources use activity_Bq and decay origins; external mono-gamma sources
+use emitted_photons_per_second and emission origins. Full empirical histories
+are drawn uniformly including zero deposits. A saved roster is superposed once
+on the original absolute clock. No transport/native worker or automatic
+score/noise call starts.
 """
 from __future__ import annotations
 
@@ -39,6 +41,34 @@ SCOPE = ('Finite explicitly initialized source-parent decay populations. Sources
     'recomputed. No original single-parent normalization, score or selection draw is reused for '
     'the changed population target. This is not source accuracy, coverage or independence evidence '
     'for selected observed events.')
+PHOTON_SCOPE = ('Finite explicitly initialized independent source populations. Nuclear sources use '
+    'activity_Bq for initial decay origins; external mono-gamma sources use emitted_photons_per_second '
+    'for photon emission origins. These units are never converted or aliased. Each source has a '
+    'Poisson count and uniform origin times within its explicitly declared finite interval, with iid '
+    'marks from every original complete forward history, including zero Ge deposits. Original source '
+    'positions, exact energies and all internal transport/daughter delays stay fixed. Empty before '
+    'the interval is a finite startup model, not established stationary radiation/nuclear inventory '
+    'or electronic equilibrium. All complete native/linear-electronics responses share one absolute '
+    'clock and one subsequent noise/ADC/selection operation; missing native responses remain unknown. '
+    'This neither establishes the actual background nor supplies source accuracy or uncertainty coverage.')
+
+
+def source_rate_per_second(spec, *, source_contract=None):
+    """Read a typed source rate; emitted-photon rate and Bq are distinct inputs."""
+    source = spec['source_contract'] if source_contract is None else source_contract
+    photon = source['id'] == empirical.PHOTON_SOURCE
+    key, forbidden = ('emitted_photons_per_second', 'activity_Bq') if photon else ('activity_Bq', 'emitted_photons_per_second')
+    W.require(forbidden not in spec and key in spec and empirical._finite(spec[key]) and spec[key] >= 0.,
+        'External gamma requires emitted_photons_per_second; nuclear parents require activity_Bq. Declare one nonnegative finite rate in its own unit.')
+    return spec[key]
+
+
+def parent_birth_definition(source_contract):
+    return 'emitted_photon_origin' if source_contract['id'] == empirical.PHOTON_SOURCE else 'initial_source_parent_decay_origin'
+
+
+def _scope(sources):
+    return PHOTON_SCOPE if any(source['source_contract']['id'] == empirical.PHOTON_SOURCE for source in sources) else SCOPE
 
 
 def _binding(root, path):
@@ -70,20 +100,20 @@ def _load_model(root, declaration_binding):
     loaded, public = {}, []
     geometry = None; cascade_comparison = None
     for spec in sources:
-        W.require(type(spec['id']) is str and spec['id'] and empirical._finite(spec['activity_Bq']) and spec['activity_Bq'] >= 0.,
-            'Each source needs a nonnegative finite initial-parent decay activity in Bq.')
+        W.require(type(spec['id']) is str and spec['id'], 'Each source needs its own explicit physical identity.')
         interval = spec['parent_birth_interval_ns']; initial = spec['initial_state']
         W.require(type(interval) is list and len(interval) == 2 and all(empirical._finite(value) for value in interval) and
             interval[0] < interval[1] and type(initial) is dict and initial.get('kind') == INITIAL_STATE_KIND and
             type(initial.get('description')) is str and initial['description'].strip(),
             'Declare finite absolute parent-origin bounds and the empty-before-interval nuclear-family initial state explicitly.')
         measure = empirical.load_measure(root, spec['library'])
+        rate = source_rate_per_second(spec, source_contract=measure['source_contract'])
         cascade_identity = cascade.from_library(root, measure)
         comparison = cascade.require_known(cascade_identity)
         W.require(cascade_comparison is None or comparison == cascade_comparison,
             'Population libraries have different known gamma angular-correlation/spin-limit physics.')
         cascade_comparison = comparison
-        expected = spec['activity_Bq'] * ((interval[1] - interval[0]) * 1e-9)
+        expected = rate * ((interval[1] - interval[0]) * 1e-9)
         W.require(math.isfinite(expected), 'The declared physical expected parent count is outside finite numerical representation; it is not truncated.')
         provenance = measure['provenance']; gdml = provenance['transport_inputs']['geometry.gdml']
         same_geometry = {'model_contract': measure['model_contract'], 'coordinate_transform': measure['coordinate_transform'],
@@ -95,8 +125,11 @@ def _load_model(root, declaration_binding):
         row = {**deepcopy(spec), 'library_id': measure['library_id'], 'source_contract': measure['source_contract'],
             'source_position_global_mm': measure['source_contract']['position_global_mm'],
             'initial_parent_count': measure['initial_parent_count'], 'temporal_contract': temporal,
-            'expected_parent_count': expected, 'parent_birth_definition': 'initial_source_parent_decay_origin',
+            'expected_parent_count': expected, 'parent_birth_definition': parent_birth_definition(measure['source_contract']),
             'library_census': measure['census']}
+        if measure['source_contract']['id'] == empirical.PHOTON_SOURCE:
+            row.update(source_family=empirical.PHOTON_FAMILY, root_entity='emitted_photon',
+                emitted_photon_count=measure['emitted_photon_count'], rate_unit='emitted_photons_per_second')
         loaded[spec['id']] = {'specification': row, 'measure': measure,
             'cascade_gamma_physics_identity': cascade_identity}
         public.append(row)
@@ -111,7 +144,7 @@ def admit(root, declaration_binding):
         'declaration': deepcopy(declaration_binding), 'clock': CLOCK, 'sources': sources,
         'shared_geometry': geometry, 'source_independence': 'Explicit model assumption: independent source Poisson processes and iid empirical parent marks.',
         'cascade_gamma_physics_identity': cascade.require_known(next(iter(loaded.values()))['cascade_gamma_physics_identity']),
-        'new_population_draws': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': SCOPE}
+        'new_population_draws': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': _scope(sources)}
 
 
 def sample_population(root, declaration_binding, *, seed):
@@ -140,7 +173,7 @@ def sample_population(root, declaration_binding, *, seed):
                 'library': deepcopy(source['library']), 'library_parent_id': pid,
                 'source_parent_identity': deepcopy(parent['source_parent_identity']),
                 'record_source': deepcopy(parent['record_source']),
-                'parent_birth_absolute_ns': birth, 'parent_birth_definition': 'initial_source_parent_decay_origin',
+                'parent_birth_absolute_ns': birth, 'parent_birth_definition': source['parent_birth_definition'],
                 'library_parent_mass': 1. / n, 'log_library_parent_mass': -math.log(n),
                 'deposition_status': parent['deposition_status']})
         counts.append({'source_id': source['id'], 'expected_parent_count': source['expected_parent_count'],
@@ -152,12 +185,14 @@ def sample_population(root, declaration_binding, *, seed):
         parent['population_parent_id'] = ordinal
     return {'kind': ROSTER_KIND, 'status': 'saved_population_draw_ready', 'population_model': deepcopy(declaration_binding),
         'clock': CLOCK, 'seed': seed, 'rng_kind': 'numpy.random.PCG64', 'numpy_version': np.__version__,
-        'sampling_measure': 'Per-source Poisson count, iid uniform complete-library parent marks and iid uniform absolute initial-parent decay origins; labels retained, chronological sorting is representation only.',
+        'sampling_measure': ('Per-source Poisson count, iid uniform complete-library marks and iid uniform absolute origins with each source explicitly typed as nuclear decay or external photon emission; labels retained, chronological sorting is representation only.' if
+            any(source['source_contract']['id'] == empirical.PHOTON_SOURCE for source in sources) else
+            'Per-source Poisson count, iid uniform complete-library parent marks and iid uniform absolute initial-parent decay origins; labels retained, chronological sorting is representation only.'),
         'sources': sources, 'shared_geometry': geometry, 'source_counts': counts, 'parents': parents,
         'counts': {'drawn_initial_parents': len(parents), 'zero_deposit_parents': sum(row['zero_deposit_parents'] for row in counts),
             'nonzero_deposit_parents': sum(row['nonzero_deposit_parents'] for row in counts)},
         'source_sha256': _producers(), 'new_population_draws': 1, 'new_transport': 0,
-        'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': SCOPE}
+        'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': _scope(sources)}
 
 
 class PopulationResponseReader:
@@ -204,8 +239,8 @@ class PopulationResponseReader:
             previous_time = birth; identities.add((sid, entry['source_draw_ordinal']))
             source = self.sources[sid]; model = source['specification']; measure = source['measure']; lo, hi = model['parent_birth_interval_ns']
             W.require(type(pid) is int and 0 <= pid < measure['initial_parent_count'] and lo <= birth < hi and
-                entry['library'] == model['library'] and entry['parent_birth_definition'] == 'initial_source_parent_decay_origin',
-                'Keep the declared source library, original full-parent mark and finite absolute decay-origin interval.')
+                entry['library'] == model['library'] and entry['parent_birth_definition'] == model['parent_birth_definition'],
+                'Keep the declared source library, complete original mark and finite typed decay/emission-origin interval.')
             parent = measure['parents'][pid]
             W.require(entry['source_parent_identity'] == parent['source_parent_identity'] and entry['record_source'] == parent['record_source'] and
                 entry['deposition_status'] == parent['deposition_status'] and entry['library_parent_mass'] == parent['prior_mass'] and
@@ -248,7 +283,7 @@ class PopulationResponseReader:
             'composition': 'Sum every complete parent on the same absolute clock using the common linear native/two-pole response; apply residual state, noise, quantization and selector only to the total.',
             'partial_sum_policy': 'Any unavailable complete parent makes the whole population unavailable; never substitute a partial sum or zero.'}
         return {'kind': KIND, 'status': status, 'identity': identity, 'source_sha256': _producers(),
-            'new_transport': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': SCOPE}, mean
+            'new_transport': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': _scope(self.public_sources)}, mean
 
 
 def sample_roster(root, declaration_binding, roster_binding, times_from_trigger_ns, *,
@@ -264,6 +299,7 @@ class PopulationContext:
         W.require(receipt.get('kind') == KIND and receipt['status'] in ('available_population_response',
             'available_zero_population_response', 'unknown_population_response'), 'Use one authenticated complete-population response.')
         identity = deepcopy(receipt['identity']); self.trigger_time_ns = identity['trigger_time_ns']
+        self.scope = receipt['scope']
         times = (np.arange(context_metadata['first_sample_index'], context_metadata['stop_sample_index']) *
             context_metadata['sample_period_ns'] + context_metadata['adc_phase_ns'] - self.trigger_time_ns)
         W.require(times.tolist() == identity['sample_times_from_trigger_ns'], 'Use the exact original full ADC sample clock.')
@@ -283,11 +319,11 @@ class PopulationContext:
             observed_context_metadata_sha256=W.digest({key: value for key, value in context_metadata.items() if key != 'adc_codes'}),
             population_input_role='All complete parents form one fixed shared offset, including every pre frame; extra trial input is zero.',
             population_prior_rule='Population target requires its own D(pre)-weighted numerator and shared-selector normalization; old single-parent normalizers/noise are not reused.',
-            scope=SCOPE)
+            scope=self.scope)
 
     def log_likelihood(self):
         value = self._engine.log_likelihood(self._zero); value.pop('same_declared_background_contract', None)
-        value.update(kind=KIND + '_conditional_probability', conditioning=deepcopy(self.contract), scope=SCOPE)
+        value.update(kind=KIND + '_conditional_probability', conditioning=deepcopy(self.contract), scope=self.scope)
         if value['status'] == 'unknown_native_history':
             value['status'] = 'unknown_population_response'
         value['pre_evidence'] = single.pre_evidence(value)
@@ -296,7 +332,7 @@ class PopulationContext:
     def draw(self, *, count, seed, batch_size=256):
         value = self._engine.draw(self._zero, count=count, seed=seed, batch_size=batch_size)
         value.pop('same_declared_background_contract', None)
-        value.update(kind=KIND + '_conditional_draws', conditioning=deepcopy(self.contract), scope=SCOPE)
+        value.update(kind=KIND + '_conditional_draws', conditioning=deepcopy(self.contract), scope=self.scope)
         value['pre_means_role'] = 'Residual homogeneous two-pole contribution, excluding the complete shared population.'
         if value['status'] == 'unknown_native_history':
             value['status'] = 'unknown_population_response'
@@ -311,13 +347,13 @@ def evaluate_selection(context, context_metadata, channels, anchor_index, *, cou
     sampled = context.draw(count=count, seed=seed, batch_size=batch_size)
     if sampled['status'] != 'completed':
         return {'kind': KIND + '_selection_frequency', 'status': 'unknown_population_response', 'declared_draws': count,
-            'evaluated_draws': 0, 'selected_count': 0, 'unknown_count': count, 'conditioning': deepcopy(context.contract), 'scope': SCOPE}, None
+            'evaluated_draws': 0, 'selected_count': 0, 'unknown_count': count, 'conditioning': deepcopy(context.contract), 'scope': context.scope}, None
     decisions = selector.evaluate_draws(sampled['codes'])['rows']
     flags = [single.selection_module.anchor_event(row, anchor_index) for row in decisions]
     k, u = sum(value is True for value in flags), sum(value is None for value in flags)
     return {'kind': KIND + '_selection_frequency', 'status': 'completed_with_unknown_selection' if u else 'completed',
         'declared_draws': count, 'evaluated_draws': count, 'selected_count': k, 'unknown_count': u,
-        'noise_seed': seed, 'anchor_index': anchor_index, 'conditioning': deepcopy(context.contract), 'scope': SCOPE}, sampled
+        'noise_seed': seed, 'anchor_index': anchor_index, 'conditioning': deepcopy(context.contract), 'scope': context.scope}, sampled
 
 
 def main():
