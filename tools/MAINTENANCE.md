@@ -182,7 +182,7 @@ This is a finite background library for one event, not a full stochastic
 background rate, cascade model, source posterior or calibrated interval.
 
 `gegi_parent_history_input.py` owns complete source-parent input export. It binds
-an explicitly independent, completed single-isotope GeGI Co-60 raw transport
+an explicitly independent, completed single-isotope GeGI Cs-137 or Co-60 raw transport
 root; it never discovers inputs from an observed candidate or chooses parents
 using deposits or a fitted source. Use the existing locked transport Python
 (WSL on Windows, the existing transport environment on macOS), from the project
@@ -193,6 +193,14 @@ python -B tools/gegi_parent_history_input.py declare --transport .local/my-indep
 python -B tools/gegi_parent_history_input.py export --declaration .local/my-parent-model/declaration.json --output .local/my-parent-model/library
 python -B tools/gegi_empirical_parent_history.py --library-ref .local/my-parent-model/library/library.json --library-sha256 LIBRARY_SHA256 --output .local/my-parent-model/measure.json
 ```
+
+The CLI is shared by the recorded at-rest source contracts
+`co60_point_decay_v1` and `cs137_point_decay_v1`; the isotope comes from the
+bound producer receipt, not a relabelled library name. Cs-137 requires the
+original unlimited daughter tracking (`daughter_lifetime_limit_ns: -1`). A
+Co-60 lifetime cap is admitted only with the saved stable daughter-ground and
+prompt excited-state lifetime evidence. Excited initial ions and pre-existing
+daughter inventories are different unsupported source-family measures.
 
 `declare` binds existing `prepared.json`, `run.json`, `truth.lh5`, geometry,
 macro, runtime/data and original receipts. It does not run transport. `export`
@@ -209,11 +217,27 @@ The first actual import used the preserved Co-60 pilot at[40,0,40]mm,
 seed261017304, with all500 initial parents. Export and `load_measure()` both
 completed:459 zero-deposit parents and41 nonzero parents/41 drift groups;
 the positive zero-input aggregate has mass459/500=0.918, while all41 nonzero
-responses remain native-unknown. This was raw-data export and measure loading,
+responses were native-unknown in that original transport-only library. This was raw-data export and measure loading,
 not new transport or native calculation. The original diagnostic labels
 `Ni60_1173.239` and `Ni60_1332.514` remain unchanged; they are not relabelled as
 the separate exact-line single-photon kernels. The local library receipt is
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/parent-history-model-dec05/library/library.json`.
+
+The preserved independent Cs-137 input at[-40,0,40]mm, seed261017303, has also
+completed export and `load_measure()`:500 initial parents comprise480
+zero-Ge-deposit parents (positive mass0.96) and20 nonzero parents/20 drift
+groups, retaining486 positive Ge rows. Their group onsets range from
+8.385450158065233s to1154.3155881983428s after the original parent origin.
+This is the deposited-group time range, not a new source activity or a
+measurement of every emitted photon. The library is
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/cs137-forward-library-dec05/library/library.json`.
+The transport-only export keeps20 unattached groups. A separately declared
+native calculation has now completed all20 groups with qualified responses in
+47.0213754s, reusing the existing fields. The derived native-bound library is
+`cs137-forward-library-dec05/native/library.json` beside this input. It preserves
+all500 parents and their original delays; it is not a completed source likelihood.
+The original unlimited daughter policy remains. A short parent-onset interval
+cannot be reused as a daughter-gamma arrival interval.
 
 `gegi_empirical_parent_history.load_measure(root, library_binding)` gives each
 original parent positive mass1/N, with no accepted-subset renormalization.
@@ -223,6 +247,29 @@ not silently counted as new parents; the declared daughter-lifetime policy
 must support the complete source family. Source/model/frame/seed and raw units
 remain bound, and a finite library is a model at that original source position.
 It is not a continuous source law, an activity/arrival model or source accuracy.
+
+The declaration, library and loaded measure expose `temporal_contract` with
+kind `gegi_complete_source_parent_internal_time_contract_v1`. It binds the
+source/parent/daughter identities, original clock policy and daughter lifetime
+limit. `parent_origin` is the original initial-ion vertex time, not a gamma's
+birth time. Under the recorded `remage_initial_decay_secondaries_zero` policy,
+only initial-decay secondaries share that model origin; all descendant delays
+remain. A group is placed at
+`declared_parent_onset_absolute_ns + (original_group.origin_time_ns - original_parent.vertex.time)`.
+All terms use ns. The finite onset prior applies to this original parent
+coordinate and must not rebase or clip delayed groups into its interval.
+`time_census` retains photon-time and group-onset extrema and counts beyond the
+legacy grouping horizon; `native_group_roster` retains every original group and
+internal onset. Original isolated-readout reset/tail annotations are provenance,
+not instructions to reset shared electronics or discard delayed signals.
+
+Declare the source's parent-origin window and state at acquisition start
+explicitly. A model restricted to newly declared parents in a finite recent
+window excludes descendants of earlier parents; it cannot silently represent
+an old source, equilibrium daughter population or pre-existing Ba-137m
+inventory. Extending that physical history is a new source-population model,
+not a change to the original observation's pre-code partition. These temporal
+constraints are especially material for Cs-137's delayed daughter emission.
 
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
@@ -336,10 +383,12 @@ declaration/result/study with `stages:[]` and artifact role
 `parent_source_mixture`; originals are not changed. Source positions come only
 from the selected declared libraries. Inventory and submit both distinguish
 physical libraries by their original bound raw hash: copying or re-registering
-one library cannot supply another source. Only one real complete-parent forward
-library currently exists here. The multi-source entry is implemented, but
-creating a real multi-source analysis requires another independent physical
-library; no second library or multi-source measurement was fabricated.
+one library cannot supply another source. The original delivered component
+inventory contained one Co-60 library. The additional Cs-137 transport/measure
+library alone is not a completed compatible per-ID source component: the live
+inventory derives availability from registered saved results. The general
+multi-source entry is implemented, but no measured multi-source result follows
+from adding raw source-family support.
 
 `gegi_parent_arrival_evaluation.py` adds a separate complete-parent target with
 one explicitly declared finite uniform arrival-time prior relative to the
@@ -400,6 +449,57 @@ boundary. No prepare or computation starts merely by registering. The reader's
 and preserves missing/unknown members of the full group. The fixed-onset
 `parent_source_mixture` inventory deliberately excludes this different target;
 its covariance formula must not silently accept arrival-prior results.
+
+`gegi_anchor_ownership.py` exports metadata-only certificates from completed
+arrival selector decisions. Its narrow proof concerns an activity group whose
+left boundary is closed and whose start is strictly after the original anchor:
+extending that right-open group cannot give it an earlier trigger start. Other
+unexplained unknown decisions remain unknown. The exact original selector,
+integer sample clock/anchor, decision rows, noise seeds and draw denominators
+stay bound. The exporter reads saved records only; it does not reevaluate ADC,
+noise, response or selection.
+
+`gegi_parent_arrival_anchor_refinement.summarize(root, declaration)` consumes
+`{kind: 'gegi_parent_arrival_anchor_refinement_v1_declaration',
+source_result: {ref, sha256}, anchor_ownership: {ref, sha256}}`. The source is one
+completed `gegi_finite_parent_arrival_evaluation_v1_result`; the ownership binding
+is its exact `gegi_saved_arrival_anchor_ownership_certificates_v1` artifact. It
+returns a new `gegi_parent_arrival_anchor_refinement_v1` result without replacing
+either original. Every original arrival row and selector binding remains,
+with an added `anchor_refinement` containing original/proved/remaining unknown
+counts. Only the certified selection-unknown upper terms and importance-mass
+estimates are tightened. The original numerator, known selection sum, known
+conditional log ratio, paired Monte Carlo standard error (MCSE), physical target
+and source-producer identities remain exactly unchanged; the new derivation has
+its own producer identity.
+
+```text
+python -B tools/gegi_anchor_ownership.py OLD_ARRIVAL_OUTPUT/result.json NEW_CERTIFICATE.json
+python -B tools/gegi_parent_arrival_anchor_refinement.py --result OLD_ARRIVAL_OUTPUT/result.json --certificate NEW_CERTIFICATE.json --output NEW_REFINED_RESULT.json
+```
+
+Use new project-local paths and retain an already completed certificate instead
+of exporting it again. The refinement also accepts `--root`. Both commands use
+saved data only. Its new science counters are zero;
+`original_computation_counts` preserves the source run's actual work, and
+`reused_saved_noise_draws` records the retained decision denominator.
+
+Save the new result and reference it as a source-study artifact with role
+`parent_arrival_anchor_refinement`, kind
+`gegi_parent_arrival_anchor_refinement_v1`, and its exact project-relative
+`ref`/`sha256`. Copy the original study's acquisition/full selected IDs and
+declared source points, use a new named manifest with `stages: []`, and register
+it through the existing Advanced: register a study manifest entry. Opening and
+reopening use the normal saved-study/results routes; no science stage is added
+or started. Multiple per-ID derived artifacts may share that manifest. The
+reader returns `parent_arrival_anchor_refinements` separately from original
+arrival results, with `selection_remaining_unknown`, original/proved/remaining
+noise-decision counts, unchanged known ratio/paired error and explicit
+`source_inference_status: accuracy_and_coverage_unresolved`. Missing original
+IDs remain in the full group. This is a proved selection-bound correction, not
+an M1 interaction-reconstruction recovery of original ID30, source accuracy or
+coverage evidence, or a physical-event likelihood product. Fixed-onset source
+mixtures do not consume this different arrival target.
 
 The completed fixed native-proposal integral retained256 histories:
 143 exact old responses were reused and98 changed inputs were computed,

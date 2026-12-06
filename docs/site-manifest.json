@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "build_id": "646a27d83840971450fbe06ddb58bd4d8b0c5a31c62e8e73d153bf42e79a2808",
+  "build_id": "7686fe0178c821052be9f82d21b580d55e78c3e399f3e845d317be57b08607ce",
   "file_count": 1948,
-  "total_bytes": 541479842,
+  "total_bytes": 541482667,
   "html_pages": 131,
   "local_links_checked": 3916,
   "resource_references_checked": 4158,
@@ -7890,8 +7890,8 @@
     },
     {
       "path": "guide.html",
-      "bytes": 135445,
-      "sha256": "f1b4e45f6bde073974389c767f3171d12bf559a59378d0b4cde5797f92b0c18e"
+      "bytes": 138270,
+      "sha256": "6c2684ef2620a87cd710318dc8415f9b4a27d3c944f29d742f7151bcd53a26f7"
     },
     {
       "path": "index.html",

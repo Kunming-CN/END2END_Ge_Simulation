@@ -1770,6 +1770,41 @@ function sourceStudySection(title,fields){
   }
   table.append(body);section.append(table);return section;
 }
+function sourceStudyArrivalAnchorRefinements(results){
+  const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
+  section.append(node('h4','Selection-unknown bounds refined · source accuracy unresolved'),
+    node('p','Saved selector decisions prove that the certified activity groups start strictly after the original trigger anchor and cannot own it. Only these unknown selection contributions are excluded. Original factors, selected counts, known-part ratio and paired Monte Carlo standard error remain unchanged.','muted'));
+  const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+  for(const title of ['Original ID','Arrival rows','Saved noise decisions','Original unknown decisions','Proved not original anchor','Remaining selection unknown','Unchanged known-part log ratio','Unchanged paired log-ratio MCSE']){
+    const cell=node('th',title);cell.scope='col';labels.append(cell);
+  }
+  head.append(labels);table.append(head,body);
+  for(const saved of results){
+    const proof=saved.anchor_ownership_summary,row=node('tr');
+    for(const value of [saved.original_trigger_id,proof.arrival_rows,proof.evaluated_noise_draws,
+      proof.original_unknown_noise_draws,proof.proved_not_anchor_noise_draws,saved.selection_remaining_unknown,
+      number(saved.summary.conditional_diagnostic.log_conditional_estimate),number(saved.numerical_error.first_order_log_ratio_mcse)])row.append(node('td',String(value)));
+    body.append(row);
+  }
+  section.append(table,node('p','Zero remaining selection unknown concerns this declared finite model and original anchor only. It does not recover original ID 30 through interaction reconstruction, establish physical source accuracy or coverage, or justify a product across observed events. Numerical limitations remain those of the unchanged paired estimator.','muted'));
+  for(const saved of results){
+    const details=node('details');details.append(node('summary','Original ID '+saved.original_trigger_id+' · saved proof and remaining limitations'),
+      sourceStudySection('Original target and preserved group',{source_result:saved.source_result,anchor_ownership:saved.anchor_ownership,
+        selected_original_trigger_ids:saved.selected_original_trigger_ids,uncovered_original_trigger_ids:saved.uncovered_original_trigger_ids,
+        arrival_prior:saved.arrival_prior,conditioning_frame_definition:saved.conditioning_frame_definition,
+        library:saved.library,source_mm:saved.source_mm}),
+      sourceStudySection('Selection bound and invariants',{selection_remaining_unknown:saved.selection_remaining_unknown,
+        anchor_ownership_summary:saved.anchor_ownership_summary,point_and_error_unchanged:saved.point_and_error_unchanged,
+        summary:saved.summary,numerical_error:saved.numerical_error,source_inference_status:saved.source_inference_status,
+        interaction_reconstruction_status:saved.interaction_reconstruction_status}),
+      sourceStudySection('Saved derivation and original computation counts',{
+        anchor_refinement:saved.anchor_refinement,original_computation_counts:saved.original_computation_counts,
+        new_noise:saved.new_noise,new_scores:saved.new_scores,new_native:saved.new_native,
+        new_selector_evaluations:saved.new_selector_evaluations,reused_saved_noise_draws:saved.reused_saved_noise_draws}),
+      node('p',saved.scope,'muted'));section.append(details);
+  }
+  return section;
+}
 function sourceStudyParentArrivals(results){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
   section.append(node('h4','Complete-parent arrival-time models · separate original IDs'),
@@ -1925,6 +1960,7 @@ async function openSourceStudyResults(){
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
+      ...((reply.parent_arrival_anchor_refinements||[]).length?[sourceStudyArrivalAnchorRefinements(reply.parent_arrival_anchor_refinements)]:[]),
       ...((reply.parent_arrival_diagnostics||[]).length?[sourceStudyParentArrivals(reply.parent_arrival_diagnostics)]:[]),
       ...(reply.parent_source_mixture?[sourceStudyParentSourceMixture(reply.parent_source_mixture)]:[]),
       ...(reply.photon_fraction_profile?[sourceStudyFractionProfile(reply.photon_fraction_profile)]:[]),

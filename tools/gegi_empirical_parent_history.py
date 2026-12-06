@@ -25,6 +25,12 @@ KIND = 'gegi_empirical_parent_history_measure_v1'
 ROLE = 'independently_declared_forward_source_library'
 SELECTION = 'all_initial_source_parents_before_detector_readout'
 WEIGHT_MEASURE = 'uniform_original_source_parent_count_measure'
+TEMPORAL_KIND = 'gegi_complete_source_parent_internal_time_contract_v1'
+SOURCE_PARENT_TYPES = {
+    'co60_point_decay_v1': {'pdg': 1000270600, 'Z': 27, 'A': 60,
+        'ground_daughter_pdg': 1000280600, 'mode': 'registered_decay'},
+    'cs137_point_decay_v1': {'pdg': 1000551370, 'Z': 55, 'A': 137,
+        'ground_daughter_pdg': 1000561370, 'mode': 'cs137_legacy'}}
 SCOPE = ('Finite empirical measure at the original declared source positions, geometry, '
     'physics and seed. Every complete original parent has positive mass 1/N. This is '
     'neither a continuous exact source law nor measured source accuracy, an activity '
@@ -72,6 +78,38 @@ def _path(root, binding):
     return path
 
 
+def source_parent_contract(source):
+    """Admit the two recorded at-rest source families without retiming daughters.
+
+    Cs requires the original unlimited daughter policy. A separately prepared
+    Ba inventory is a different source measure and cannot enter this roster.
+    The prior's parent-placement coordinate never becomes a gamma's birth time.
+    """
+    expected = SOURCE_PARENT_TYPES.get(source.get('id'))
+    _need(expected is not None and all(source.get(key) == value for key, value in expected.items()) and
+          source.get('particle') == 'ion' and source.get('distribution') == 'point' and
+          source.get('kinetic_energy_keV') == source.get('primary_excitation_keV') == 0 and
+          source.get('initial_nuclei_per_primary') == 1 and source.get('time_ns') == 0 and
+          source.get('clock_policy') == 'remage_initial_decay_secondaries_zero',
+          'Use an explicitly supported original at-rest Cs137 or Co60 parent source; initial daughter inventories/excited primaries are distinct unsupported measures.')
+    cap = source.get('daughter_lifetime_limit_ns')
+    evidence = source.get('registered_preset', {}).get('dataset_lifetime_evidence', {})
+    _need(_finite(cap) and (cap == -1 or source['id'] == 'co60_point_decay_v1' and cap > 0 and
+          evidence.get('daughter_ground_stable') is True and
+          _finite(evidence.get('short_excited_lifetime_s')) and evidence['short_excited_lifetime_s']*1e9 < cap),
+          'Retain the complete supported daughter law: Cs137 requires unlimited daughter tracking; a Co60 cap requires its saved stable-ground/prompt-excited evidence.')
+    return {'kind': TEMPORAL_KIND, 'source_id': source['id'], 'initial_parent_pdg': source['pdg'],
+        'ground_daughter_pdg': source['ground_daughter_pdg'], 'clock_policy': source['clock_policy'],
+        'daughter_lifetime_limit_ns': cap,
+        'parent_origin': 'Original initial-ion primary vertex time in ns, not daughter/photon arrival time.',
+        'initial_decay_clock': 'The original producer resets only the initial decay secondaries to the parent origin; all recorded descendant delays remain unchanged.',
+        'internal_group_onset': 'original_group.origin_time_ns - original_parent.vertex.time',
+        'absolute_group_placement': 'declared_parent_onset_absolute_ns + onset_from_parent_ns',
+        'finite_parent_onset_prior': 'Any finite arrival interval applies only to the initial source parent. Never rebase delayed daughter groups into that interval or reinterpret daughter arrival as parent onset.',
+        'initial_daughter_inventory': 'Unsupported here; a pre-existing daughter inventory needs a separately declared source-family measure.',
+        'legacy_group_annotations': 'Original isolated-window/reset/tail labels are retained as provenance; complete-parent response consumers must superpose every group with its internal delay without those resets.'}
+
+
 def _parent(record, ordinal, library, library_binding):
     required = {'parent_id', 'source_parent_identity', 'source_id',
         'source_position_global_mm', 'parent_origin_absolute_ns', 'transport_event', 'native_groups'}
@@ -92,7 +130,7 @@ def _parent(record, ordinal, library, library_binding):
           event.get('source_id') == source['id'],
           'Do not move saved histories or select a source using observed-event truth.')
     origin = record['parent_origin_absolute_ns']
-    _need(_finite(origin) and origin >= 0. and event.get('vertex', {}).get('time') == origin,
+    _need(_finite(origin) and origin == source['time_ns'] and event.get('vertex', {}).get('time') == origin,
           'Retain the original parent vertex clock; no acquisition arrival may be fabricated.')
     _need(all(key in event for key in ('primary', 'vertex', 'tracks', 'steps',
           'pulse_groups', 'decay_photons', 'material_energy_keV', 'truth_edep_keV')),
@@ -104,7 +142,13 @@ def _parent(record, ordinal, library, library_binding):
           'Original complete track identities must be unique.')
     roots = [track for track in tracks if track['parent_trackid'] == 0]
     _need(len(roots) == 1 and roots[0]['particle'] == source['pdg'] and
-          event['primary']['particle'] == source['pdg'], 'The full parent must have its declared original radioactive-ion root.')
+          event['primary']['particle'] == source['pdg'] and
+          all(item['ekin'] == 0 and all(item[axis] == 0 for axis in ('px', 'py', 'pz'))
+              for item in (roots[0], event['primary'])),
+          'The full parent must have its declared original at-rest radioactive-ion root.')
+    initial_children = [track for track in tracks if track['parent_trackid'] == roots[0]['trackid']]
+    _need(initial_children and all(track['time'] == origin for track in initial_children),
+          'Retain the recorded reset of initial decay children only; delayed descendant times must not be collapsed.')
     for track in tracks:
         _need(_finite(track['time']) and track['time'] >= 0. and
               _finite(track['ekin']) and track['ekin'] >= 0., 'Invalid original track-birth time or kinetic energy.')
@@ -143,7 +187,7 @@ def _parent(record, ordinal, library, library_binding):
     admitted_native = []
     for item in native:
         _need(set(item) == {'original_group_id', 'onset_from_parent_ns', 'native_binding'} and
-              item['onset_from_parent_ns'] == group_map[item['original_group_id']]['origin_time_ns'],
+              item['onset_from_parent_ns'] == group_map[item['original_group_id']]['origin_time_ns']-origin,
               'Native association must preserve each complete original group and onset without clipping.')
         bound = item['native_binding']
         if bound is not None:
@@ -192,12 +236,11 @@ def load_measure(root, library_binding):
           source['pdg'] >= 1000000000 and len(source.get('position_global_mm', [])) == 3 and
           all(_finite(value) for value in source['position_global_mm']),
           'A complete radioactive parent source is required; line-photon inputs are not parent decays.')
-    cap = source.get('daughter_lifetime_limit_ns')
+    temporal = source_parent_contract(source)
+    _need('temporal_contract' not in library or library['temporal_contract'] == temporal,
+          'Keep the original parent-placement coordinate and every recorded internal daughter delay.')
+    cap = source['daughter_lifetime_limit_ns']
     evidence = source.get('registered_preset', {}).get('dataset_lifetime_evidence', {})
-    _need(source.get('clock_policy') == 'remage_initial_decay_secondaries_zero' and
-          _finite(cap) and (cap == -1 or cap > 0 and evidence.get('daughter_ground_stable') is True and
-          _finite(evidence.get('short_excited_lifetime_s')) and evidence['short_excited_lifetime_s'] * 1e9 < cap),
-          'The declared daughter policy does not support a complete source-parent family; censored long-lived descendants are unsupported.')
     records_path = _path(root, library['records'])
     parents = []
     with records_path.open(encoding='utf-8-sig') as stream:
@@ -220,6 +263,7 @@ def load_measure(root, library_binding):
         'initial_parent_count': n, 'weight_measure': WEIGHT_MEASURE,
         'source_contract': deepcopy(source), 'model_contract': deepcopy(library['model_contract']),
         'coordinate_transform': deepcopy(library['coordinate_transform']), 'seed': library['seed'],
+        'temporal_contract': temporal,
         'daughter_policy': {'daughter_lifetime_limit_ns': cap,
             'dataset_lifetime_evidence': deepcopy(evidence),
             'scope': 'Original producer decay/lifetime law is retained; no delayed group is removed by this adapter.'},
