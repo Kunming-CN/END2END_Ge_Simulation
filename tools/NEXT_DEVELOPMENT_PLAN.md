@@ -112,6 +112,13 @@ the four existing fractions, whereas all28 bounded full steps meet the exact
 original full9 box. Reuse the saved result/arrays in PROGRESS. The new independent
 bounded native acceptance loop and explicit separate runner are implemented;
 their complete28-case metadata is prepared without changing frozen producers.
+The separate `gegi_saved_multimode_prepare.py` consumption path is implemented:
+it reads complete available bounded-native models directly and prepares the
+existing native/full-context history interface, without rebuilding old M1
+proposals. This prepare operation draws new histories, so it remains unexecuted
+until actual native outcomes and whole-model shapes support a separate fixed
+scientific declaration. It preserves exact mixture q, original per-stratum
+averaging, all draws/zeros/unknowns and explicit new experiment counts/seeds.
 Preserve exact nonlinear first-energy bounds
 and native failures; a predicted step is not an accepted native fit. Do not add
 steps or native calls to this known-stopping path. Current

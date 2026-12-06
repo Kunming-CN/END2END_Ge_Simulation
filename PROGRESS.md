@@ -2,15 +2,18 @@
 
 ## Current delivery — 2026-12-06
 
-PR95 is merged: sourcef56218d3091fa0d95217f991bae3cd82afc395da, main25598cd.
-The full-mode ordered shape producer, bounded-center derivative and actual
-shaped-mixture consumer are delivered in shared Windows/macOS18-model
-software-only `student-runtime-f56218d3091f`:2,222,508bytes, SHA256
-4b890cc03093dd04bd775e69ef61de647286de0cb208e5d3410a7dd1020a3aeb.
+PR96 is merged: source98ef592e542fc5c57e90c3eba94ebdb9f067b1f8, main881d078.
+The complete-mode source-native adapter, saved-node tangent/bounded-step core,
+actual-native backtracking fitter and independent runner/shape converter are
+delivered in shared Windows/macOS18-model software-only
+`student-runtime-98ef592e542f`:2,249,726bytes, SHA256
+de4f466b4700af58575fcade6f4a4a9e974a1dc1eb5004aaa874ec33573c5271.
+PR95's full-mode ordered shapes, bounded centers and shaped-mixture consumer
+remain delivered and their saved calculations remain reusable.
 The declared34 shapes/34 bounded subproblems, certificate-only repair and first
 bounded4-model construction below are complete. No physical sampling/native/
 noise/score/normalization ran and current study producers remain unchanged.
-The next source-native adapter remains unshipped WIP; its first metadata-only
+The source-native adapter is delivered; its first metadata-only
 28-case preparation completed in session76845 under declaration
 6f51cd14d1ad2a672b61fff667b977c16085682cda623473598c4a5af27f41d1,
 `multimode-source-native-dec06/declaration.json`. All28 cases are ready metadata;
@@ -43,7 +46,17 @@ worker measured3.44GB native plus0.827GB Python peak; serialize native workers
 in the existing8GB WSL environment. The unstarted paired CRN request retains its
 original bytes/configuration and follows the core correction. No local prediction
 establishes native convergence, source accuracy or a reliable source interval.
-Current branch is `codex/multimode-source-native-dec06`. The original source study
+The independent core implementation now connects the saved bounded-native whole
+models to actual guided-history preparation. The old multimode prepare branch
+always rebuilds its model and cannot consume this new artifact. The separate
+`gegi_saved_multimode_prepare.py` reuses the existing physical evaluator,
+whole-mixture density and draw accounting without changing frozen producers.
+Its frozen implementation SHA256 is
+42bcbb00a48e441f8f8670ff90b8ea235b509b73e4532ea32c38bd9c1f03e2f3.
+The output retains the existing candidate-latent plan interface for native
+collection and full-context scoring, plus explicit saved-model/algorithm binding.
+No new shape result or history-sampling declaration/execution exists yet.
+Current branch is `codex/multimode-bounded-execution-dec06`. The original source study
 continues in7272, now beyond original33 and processing43; use its actual registry
 for the current stage. Continue concrete correction work without a new review.
 
