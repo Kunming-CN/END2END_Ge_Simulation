@@ -298,6 +298,27 @@ PR85 is merged (sourcebbfc40751c1a7c025943d77b44890291b76cdda1). Shared
 Windows/macOS18-model student-runtime-bbfc40751c1a is published,2,096,005bytes,
 SHA2561c7faa6378413d9694c05c1d26dd09bea85a5aec336feb115c45ae71f9d96b0a.
 Guide build71859067abab614678b43a3631f481027ca294eb8dfd5699decb999249cd82b4.
+PR86 is merged (source2a28cc13bb08627ac1ce5177328ecd05a3bc66c5), including
+the ordinary Palm integral, saved Control result and general execution CLI.
+Shared Windows/macOS18-model student-runtime-2a28cc13bb08 is published:
+2,128,995bytes, SHA256
+2646f6affef4eaf94013e4b8461ceb640bd1051e2c0c51ad372ffd533343e6b9.
+Guide build252a4bba72b2e2186c4ca29a5b8fc263931aaf615e513e4edcb5c87d70cb7453.
+Active next work retains explicit cascade physics in input/model identities and
+adds a separate complete emitted-photon family for user-declared external
+background. Emission rate is photons/s, not radioactive activity in Bq; no
+background intensity/source point or new simulation has been selected.
+Cascade identity is implemented in new parent/daughter exports and population
+admission. One read-only extraction of the old Co/Cs/Ba libraries is saved under
+.local/cascade-physics-identity-v1/: all three have known remage1.1.0/G411.3.2
+gamma correlation enabled and maximum2J10. Remage overrides the lower-level G4
+disabled default. Only the evidenced Linux package builds are admitted; other
+builds remain explicitly unsupported. Original library/roster/geometry bytes
+and completed calculations are unchanged. These settings are not angular-
+distribution validation. No scientific calculation was repeated.
+The existing complete Cs/Co plus initial-Ba declaration also admitted through
+the new combined-model path; population-admission.json retains that result with
+zero new population draws, native calls, noise draws or scores.
 
 ## Exact-line mixed single-photon inputs — 2026-12-05
 

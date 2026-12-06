@@ -15,6 +15,7 @@ from pathlib import Path
 import sys
 
 import gegi_empirical_parent_history as empirical
+import gegi_cascade_physics_identity as cascade
 import scenario_workflow as W
 
 KIND = empirical.LIBRARY_KIND
@@ -196,6 +197,9 @@ def export_completed(root, declaration_binding, output):
         'inventory_nuclear_parameters': deepcopy(parameters), 'inventory_nuclear_parameters_sha256': inventory.digest(parameters),
         'normalization': 'Per initial Ba137m decay mark; all N_daughter including zero Ge deposits. Cs feeding and inventory survival/death clocks are separate.'}
     temporal = source_parent_contract(family_source)
+    cascade_identity = cascade.derive(root, inputs['run.mac'], context['checked']['runtime'],
+        runtime_evidence={'document': declaration['source_context'], 'path': ['checked','runtime']})
+    cascade.require_known(cascade_identity)
     contracts = {row['contract']['id']: row['contract'] for row in context['checked']['sources']}
     def for_event(index):
         row = parents[index]
@@ -243,6 +247,7 @@ def export_completed(root, declaration_binding, output):
         'role': empirical.ROLE, 'selection': empirical.SELECTION, 'source_family': FAMILY, 'family_selection': FAMILY_SELECTION,
         'initial_parent_count': n, 'initial_daughter_count': n, 'parent_id_range': [0, n-1], 'source_id': SOURCE_ID,
         'source_contract': family_source, 'temporal_contract': temporal,
+        'cascade_gamma_physics_identity': cascade_identity,
         'inventory_contract': deepcopy(declaration['inventory_contract']),
         'inventory_contract_sha256': declaration['inventory_contract_sha256'],
         'original_block_counts': deepcopy(declaration['original_block_counts']), 'original_transport_driver_ids': original_ids,

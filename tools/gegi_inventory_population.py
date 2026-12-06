@@ -20,6 +20,7 @@ import numpy as np
 import gegi_empirical_parent_history as empirical
 import gegi_parent_history_response as family
 import gegi_parent_population as population
+import gegi_cascade_physics_identity as cascade
 import scenario_workflow as W
 
 DECLARATION_KIND = 'gegi_initial_inventory_and_parent_population_model_v1'
@@ -59,13 +60,18 @@ def _producers(root):
         'tools/' + Path(__file__).name: W.sha(__file__)}
 
 
-def _physics_identity(root, physics):
-    """Compare the five explicitly recorded detector-transport settings.
+def _physics_identity(root, physics, *, cascade_identity, expected_cascade_identity=None):
+    """Admit cascade settings and compare the unchanged five-field representation.
 
     Complete macro evidence and source-family nuclear/time policy remain in
     the bound library and public stock descriptor; they are not rewritten as
     another source law merely to compare common detector transport settings.
     """
+    comparison = cascade.require_known(cascade_identity)
+    W.require(expected_cascade_identity is None or comparison == cascade.require_known(expected_cascade_identity),
+        'Initial-daughter and parent libraries have different gamma angular-correlation/spin-limit physics.')
+    # Keep the established five-field geometry representation. The independently
+    # derived cascade comparison above admits/rejects without changing old rosters.
     fields = ('em', 'hadronic', 'optical', 'default_production_cut_mm', 'sensitive_production_cut_mm')
     if physics.get('kind') != 'bound_original_transport_macro_physics_v1':
         W.require(all(key in physics for key in fields), 'Common transport physics has no complete explicit recorded settings.')
@@ -89,11 +95,12 @@ def _physics_identity(root, physics):
         'default_production_cut_mm': float(default[0]), 'sensitive_production_cut_mm': float(sensitive[0])}
 
 
-def _geometry(root, measure):
+def _geometry(root, measure, *, cascade_identity, expected_cascade_identity):
     provenance = measure['provenance']
     return {'model_contract': measure['model_contract'], 'coordinate_transform': measure['coordinate_transform'],
         'geometry_gdml_sha256': provenance['transport_inputs']['geometry.gdml']['sha256'],
-        'physics': _physics_identity(root, provenance['physics']), 'material_tables': provenance['material_tables']}
+        'physics': _physics_identity(root, provenance['physics'], cascade_identity=cascade_identity,
+            expected_cascade_identity=expected_cascade_identity), 'material_tables': provenance['material_tables']}
 
 
 def _load_model(root, binding):
@@ -102,7 +109,8 @@ def _load_model(root, binding):
         'Declare initial inventory and new full-parent processes as distinct source families on the absolute clock.')
     _, parent_sources, parent_public, geometry = population._load_model(root, declaration['parent_population'])
     geometry = deepcopy(geometry)
-    geometry['physics'] = _physics_identity(root, geometry['physics'])
+    parent_cascade = next(iter(parent_sources.values()))['cascade_gamma_physics_identity']
+    geometry['physics'] = _physics_identity(root, geometry['physics'], cascade_identity=parent_cascade)
     W.require(all(source['measure']['source_contract']['id'] in ('cs137_point_decay_v1', 'co60_point_decay_v1')
         for source in parent_sources.values()), 'Initial daughter libraries cannot enter the new-Cs/Co parent process.')
     specifications = declaration['inventories']
@@ -136,7 +144,9 @@ def _load_model(root, binding):
             cs['source_position_global_mm'] == contract['position_global_mm'] == measure['source_contract']['position_global_mm'] and
             cs['parent_birth_interval_ns'][0] >= t0,
             'Preserve the Cs source rate/position and start new Cs parents at or after t0, without duplicating pre-t0 families in the initial stock.')
-        W.require(_geometry(root, measure) == geometry, 'Initial daughter and new-parent libraries must share the exact original detector/material/transport geometry and physics.')
+        stock_cascade = cascade.from_library(root, library)
+        W.require(_geometry(root, measure, cascade_identity=stock_cascade, expected_cascade_identity=parent_cascade) == geometry,
+            'Initial daughter and new-parent libraries must share the exact original detector/material/transport geometry and physics.')
         rate, nbar = parameters['lambda_per_ns'], contract['mean_initial_nuclei']
         lo, hi = interval[0] - t0, interval[1] - t0
         W.require(empirical._finite(rate) and rate > 0. and empirical._finite(nbar) and nbar > 0. and
@@ -163,10 +173,11 @@ def _load_model(root, binding):
 def admit(root, declaration_binding):
     """Admit only stored inputs and the exact finite-window model; no draws."""
     root = Path(root).resolve()
-    declaration, _, parent_public, _, inventories, geometry = _load_model(root, declaration_binding)
+    declaration, parents, parent_public, _, inventories, geometry = _load_model(root, declaration_binding)
     return {'kind': DECLARATION_KIND, 'status': 'admitted_initial_inventory_and_parent_model',
         'declaration': deepcopy(declaration_binding), 'parent_population': declaration['parent_population'],
         'new_parent_sources': parent_public, 'inventories': inventories, 'shared_geometry': geometry,
+        'cascade_gamma_physics_identity': cascade.require_known(next(iter(parents.values()))['cascade_gamma_physics_identity']),
         'new_population_draws': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': SCOPE}
 
 

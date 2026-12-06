@@ -210,6 +210,15 @@ efficiency; do not tune physical components to individual residual outliers.
 Continue concrete model capability work: retain the actual remage/G4 cascade
 angular-correlation settings with full-parent inputs and their shared model
 identity, without changing old data or claiming that source distance is solved.
+This identity is now implemented, with the three existing source libraries
+read-only confirmed as correlation-enabled/max2J10 for the exact recorded
+remage1.1.0/G411.3.2 Linux builds. Unknown builds stay unsupported; neither
+this configuration record nor publication establishes angular-distribution
+agreement with experiment.
+The next separate family is the existing full monoenergetic gamma forward
+source as an explicit external-photon background input: retain every emitted
+photon/zero/unknown and photon-rate units, without inventing a background rate,
+using candidate data to select its marks, or recasting it as Cs/Co nuclear decay.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference

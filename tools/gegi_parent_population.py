@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 import gegi_empirical_parent_history as empirical
+import gegi_cascade_physics_identity as cascade
 import gegi_parent_history_response as single
 import gegi_known_history_context as known
 import scenario_workflow as W
@@ -55,6 +56,7 @@ def _read(root, item):
 
 def _producers():
     return {**single._producers(), 'tools/gegi_empirical_parent_history.py': W.sha(empirical.__file__),
+            'tools/gegi_cascade_physics_identity.py': W.sha(cascade.__file__),
             'tools/' + Path(__file__).name: W.sha(__file__)}
 
 
@@ -66,7 +68,7 @@ def _load_model(root, declaration_binding):
     W.require(type(sources) is list and sources and len({source['id'] for source in sources}) == len(sources),
         'Declare uniquely identified physical source components and their original complete libraries.')
     loaded, public = {}, []
-    geometry = None
+    geometry = None; cascade_comparison = None
     for spec in sources:
         W.require(type(spec['id']) is str and spec['id'] and empirical._finite(spec['activity_Bq']) and spec['activity_Bq'] >= 0.,
             'Each source needs a nonnegative finite initial-parent decay activity in Bq.')
@@ -76,6 +78,11 @@ def _load_model(root, declaration_binding):
             type(initial.get('description')) is str and initial['description'].strip(),
             'Declare finite absolute parent-origin bounds and the empty-before-interval nuclear-family initial state explicitly.')
         measure = empirical.load_measure(root, spec['library'])
+        cascade_identity = cascade.from_library(root, measure)
+        comparison = cascade.require_known(cascade_identity)
+        W.require(cascade_comparison is None or comparison == cascade_comparison,
+            'Population libraries have different known gamma angular-correlation/spin-limit physics.')
+        cascade_comparison = comparison
         expected = spec['activity_Bq'] * ((interval[1] - interval[0]) * 1e-9)
         W.require(math.isfinite(expected), 'The declared physical expected parent count is outside finite numerical representation; it is not truncated.')
         provenance = measure['provenance']; gdml = provenance['transport_inputs']['geometry.gdml']
@@ -90,7 +97,8 @@ def _load_model(root, declaration_binding):
             'initial_parent_count': measure['initial_parent_count'], 'temporal_contract': temporal,
             'expected_parent_count': expected, 'parent_birth_definition': 'initial_source_parent_decay_origin',
             'library_census': measure['census']}
-        loaded[spec['id']] = {'specification': row, 'measure': measure}
+        loaded[spec['id']] = {'specification': row, 'measure': measure,
+            'cascade_gamma_physics_identity': cascade_identity}
         public.append(row)
     return declaration, loaded, public, geometry
 
@@ -102,6 +110,7 @@ def admit(root, declaration_binding):
     return {'kind': DECLARATION_KIND, 'status': 'admitted_finite_parent_population_model',
         'declaration': deepcopy(declaration_binding), 'clock': CLOCK, 'sources': sources,
         'shared_geometry': geometry, 'source_independence': 'Explicit model assumption: independent source Poisson processes and iid empirical parent marks.',
+        'cascade_gamma_physics_identity': cascade.require_known(next(iter(loaded.values()))['cascade_gamma_physics_identity']),
         'new_population_draws': 0, 'new_native': 0, 'new_noise': 0, 'new_scores': 0, 'scope': SCOPE}
 
 
