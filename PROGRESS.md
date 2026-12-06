@@ -1,5 +1,49 @@
 # GeSignal current handoff
 
+## One-time owner-requested progress/value review — 2026-12-06
+
+The owner requested one progress review, future plan and a candid assessment of
+whether the current effort advances the usable scientific result. This does not
+create recurring reviews or interrupt the healthy source worker. At16:47UTC,
+session7272 was processing original33/source6:13 of22 new diagnostics and253
+of419 stage outputs were saved; four old26/31 diagnostics remain exact reuses.
+These are execution counts, not a completion percentage for M3 or source accuracy.
+
+The completed new diagnostics show a common unresolved numerical problem. Their
+dominant nonzero numerator stratum has effective sample size1.0–1.1414930533,
+with one history supplying93.4482671%–100% of its estimated mass. For original3/
+source0 the fraction is99.4724557%, ESS1.01060654. Original18/source0 independent
+A/B log numerator estimates are−10033782.835266681 and−5123228.915776163, while
+the pooled reported relative MCSE is1.0. Finite first-order MCSE is not evidence
+of convergence or a calibrated interval here. Evidence is the immutable
+`candidate-{3,18,21,24,25,28,33}/source-*/diagnostic.json` under the active study;
+only completed diagnostics were read, with no new scientific calculation.
+
+Useful delivered foundations remain: exact original-ID accounting, measured-ADC
+fits/direction, reusable native responses, complete-parent/shared-readout models,
+and the existing student workflow. However, broadening source-case coverage while
+all11 new event fits remain numerically unresolved has a lower immediate return
+than repairing the common estimator problem. The completed two-mean finite-window
+repair is local capability, not a source-inference milestone. Do not expand it,
+the current sample/seed counts, or the declared paired request into another ladder.
+
+Keep the current fixed study running, then derive its saved event likelihoods and
+execute the one already declared paired request only when StudyControl is idle.
+Saved-data cause determination can proceed without waiting for the worker: separate
+proposal/likelihood mismatch and numerical stopping from physical-model support,
+then implement an evidenced generic correction or the explicit missing model
+capability. Common random numbers can reduce contrast variance; they do not repair
+missing support, establish physical event independence or provide continuous source
+position/distance. Stable multi-event source inference, statistical uncertainty,
+independent source-position/coverage evidence and full complex-source inference
+remain unfinished. The revised current order is tools/NEXT_DEVELOPMENT_PLAN.md.
+GPT-6.1 Sol Ultra implementation task `review_plan_update_dec06` now owns a
+read-only saved-data cause decomposition for the first two new original IDs3/18
+and both fixed sources. Its local script/result may derive arithmetic from
+sealed arrays, but no native/noise/score/normalization, fit or sampling is run.
+It must identify a concrete generic code correction or the exact missing evidence,
+not repeat the original31 diagnosis or merely regenerate weight statistics.
+
 ## Active continuation — 2026-12-06
 
 The owner requested automatic development every20 minutes in this chat and
@@ -204,6 +248,16 @@ The separate KN-score log numerator is−274986437.2030189 and selection log mas
 −8.540764840409473; these are not a new guided-lane normalization or source result.
 All32 selected draws do not establish true selection probability1. Reuse this
 completed work; no further count/seed or unknown-specific retry is queued.
+PR93 is merged (sourcef570a5a01ec9f275dac07640cf3de1c347797e2e,
+mainefc45b37483661093985e93184e0cdf9061dbd2e). Latest shared Windows/macOS18-model
+software-only `student-runtime-f570a5a01ec9` is published:2,207,276bytes,
+SHA2569a72f93f623065214dee12f3defd180dd7a8238465c598ee3834cea362dc8ab3.
+Current branch is `codex/source-followthrough-dec06`.
+Session7272 remains the active source worker. Continue
+its existing stages, derive the grouped likelihoods once its comparison completes,
+then prepare/run the already declared paired request when the registry is idle.
+The twenty-minute heartbeat remains active; no next science requires another
+routine approval. M3/source distance/coverage are still scientifically unresolved.
 Initial daughter inventory and the joint ADC factor are delivered in PR85.
 Complete Cs/Co
 parent inputs and the shared-clock finite population response are delivered in
