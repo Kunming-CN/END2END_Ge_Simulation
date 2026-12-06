@@ -79,12 +79,15 @@ def _path(root, binding):
 
 
 def source_parent_contract(source):
-    """Admit the two recorded at-rest source families without retiming daughters.
+    """Admit recorded source families without retiming their descendants.
 
     Cs requires the original unlimited daughter policy. A separately prepared
-    Ba inventory is a different source measure and cannot enter this roster.
+    Ba inventory is admitted only through its explicitly separate daughter family.
     The prior's parent-placement coordinate never becomes a gamma's birth time.
     """
+    if source.get('id') == 'ba137m_initial_inventory_v1':
+        from gegi_daughter_history_input import source_parent_contract as daughter_contract
+        return daughter_contract(source)
     expected = SOURCE_PARENT_TYPES.get(source.get('id'))
     _need(expected is not None and all(source.get(key) == value for key, value in expected.items()) and
           source.get('particle') == 'ion' and source.get('distribution') == 'point' and
@@ -121,10 +124,14 @@ def _parent(record, ordinal, library, library_binding):
           'Preserve the full original source-parent roster in its 0..N-1 order.')
     _need(record['source_parent_identity'] == [library['library_id'], pid],
           'Source-parent identity must bind the declared library and original parent ID.')
-    _need(event.get('origin') != 'initial_daughter_inventory' and
-          event.get('parent_decay_id', pid) is not None,
-          'An initial daughter inventory is not a new original source parent; use a distinct source-family measure.')
     source = library['source_contract']
+    if source['id'] == 'ba137m_initial_inventory_v1':
+        from gegi_daughter_history_input import validate_parent_identity
+        validate_parent_identity(record, library)
+    else:
+        _need(event.get('origin') != 'initial_daughter_inventory' and
+              event.get('parent_decay_id', pid) is not None,
+              'An initial daughter inventory is not a new original source parent; use a distinct source-family measure.')
     _need(record['source_id'] == source['id'] and
           record['source_position_global_mm'] == source['position_global_mm'] and
           event.get('source_id') == source['id'],
@@ -218,8 +225,9 @@ def load_measure(root, library_binding):
 
     The declaration is an independent forward source library, not a selected
     candidate library. This version supports the complete single-source at-rest
-    GeGI ion-decay producer. Initial daughter inventories and censored/sparse
-    parent histories are explicitly unsupported.
+    GeGI ion-decay producer and the explicitly separate independent initial-Ba
+    decay family. Daughter inventories never become new Cs parents; censored/
+    sparse root histories are unsupported.
     """
     root = Path(root).resolve()
     path = _path(root, library_binding)

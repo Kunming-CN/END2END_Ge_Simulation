@@ -185,8 +185,14 @@ Reuse them without substituting an initial daughter inventory or a short onset
 law. Shared-clock multi-parent overlap is now implemented under explicit finite
 source-history assumptions. One declared Poisson roster retained365 parents and
 produced the common34x243 response for26/30/31 using saved native inputs only.
-Reuse it. Next connect the existing initial Ba137m inventory law to explicitly
-independent daughter-family input, keeping it distinct from new Cs parents.
+Reuse it. The independent230-family initial Ba input and5/5 matching native
+groups are now complete. The existing inventory law is connected separately
+from new Cs parents; a declared4052-family34x243 response and one joint raw-ADC
+factor with4 shared noise draws completed, retaining all26/30/31. It is a
+given-population factor, not a source integral. Next implement a normalized
+marked-Poisson proposal and exact density correction on this same physical
+target. Reuse123 saved Co time proposals and fit only the15 newly needed Ba
+proposal kernels; no old physics/noise/score rerun or N/seed ladder.
 Finite-library/source-accuracy limits
 persist, and neither delivery completes source distance or interval coverage.
 Candidate-only data cannot define this measure. Finite fixed-onset inference
