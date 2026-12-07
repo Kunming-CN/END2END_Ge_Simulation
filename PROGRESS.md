@@ -2,10 +2,36 @@
 
 ## Current delivery — 2026-12-06
 
-PR107 is merged: sourcee7df060801447b9f8b817d2510c24847dda9e15f,
-mainbf95a52d6077aa00a4f29f517ed4f8e6c0a0d512. Shared Windows/macOS18-model
-software-only `student-runtime-e7df06080144` is published:2,297,652bytes, SHA256
-c087646a7feb38787b6be533e11e2996e0f2de5d1c8b59b783524cee6f29dde2.
+PR108 is merged: sourcea4453ea89132910c6c978321160a88bee53d4125,
+main6f45f6d494d307da13e8789a625426296a19124f. Shared Windows/macOS18-model
+software-only `student-runtime-a4453ea89132` is published:2,304,766bytes, SHA256
+24a96842b01aac57050169cc24c5fa95eb5151ab36bb1d7660cf612c6f5fe838.
+
+The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
+is implemented, SHA256
+efe3d11a99c21a3a4dd1b29e78263f43bc07d8bb6733bd2dc286de3f710e5aa4.
+Its unique `population-noise-factorization-dec06/declaration.json`, SHA256
+5ffe1038e344051f6ba08d626e6930c61831c5e9387cd44ae3e346cd743a68b3,
+was executed once; result SHA256 is
+b6a2c34d24e99134820f2c2bb62615205e95c105e483f679b5b8ff936644aa33.
+K=3 disjoint components each retain34×81 samples, original population N=4 and
+noise M=4. The24 distinct-old-draw tuples, (4)_3=24, are derived combinations,
+not new draws or independent MCSE replicates. The log-domain U-statistic uses
+the actual marginal q of the old shared-label proposal, retaining the observed
+cell and every original population/ID/noise denominator inside the population
+integral; it does not assume physical-event independence. This is saved arithmetic
+only, with0 new science.
+Saved logN/logS are-1513779581.1193979, known log ratio0, ESS1 and formal MCSE
+unavailable. Derived combinations for `p1` expose an old per-component unknown,
+not a new native/noise failure. The derived finite-Monte-Carlo unknown envelope
+[-362167417.300081,0] is not a confidence interval or evidence of improved precision.
+Control's unique register/results operation completed as
+`corrected-population-noise-factorization`, receipt SHA256
+06d87367fd7c3e26fd082401cd4aebd406032dd5f6d9ef097e74131895c66180.
+This factorization has not been published; latest runtime remains PR108 above.
+The supervisor is focusing on the cause of this one saved unknown; no new
+calculation or target is declared. Preserve all old outputs without repeating
+science or extending counts/seeds into another loop.
 
 The observed-ADC-cell selection core is implemented, SHA256
 6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.
@@ -24,9 +50,8 @@ remains insufficiently resolved: this does not prove probability1 or improved
 precision. Control's unique register/results operation completed as
 `corrected-population-observed-cell`, receipt SHA256
 b56cdc566de742ffbf2276f1f248ca37b1f7bb2565524bb386b5694f4e62ebbc.
-This change is not yet separately published; latest published runtime remains
-PR107. The next item is conditional-noise decomposition implementation preparation,
-without an asserted new calculation or result.
+This observed-cell change is published through PR108; the conditional-noise
+factorization's completed saved result and current next action are recorded above.
 The fixed16-path AIS calculation completed in session92307 with exit0.
 `annealed-source-dec06/execution-native-pipe/COMPLETE.json` SHA256 is
 f56b8106ed0194087fd6791b782232aedd6bc50bdefc3bf333d9cadbfb6ba326;
@@ -96,7 +121,7 @@ physical likelihood. Control's single register/results operation is complete as
 `corrected-population-zero-marginal`, receipt SHA256
 629090458f2ee0c268d30b7f302caa69c2dbceb3f52ed73558efe92a482a21c7.
 Historical/current producer evidence matches; unknown versions are unsupported.
-This new consumer has not been separately published; latest release remains PR106.
+This zero-marginal consumer is published through PR107; latest runtime is PR108 above.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
