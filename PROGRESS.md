@@ -2,17 +2,56 @@
 
 ## Current delivery — 2026-12-06
 
-PR102 delivered the AIS core and exact native/ADC execution adapter; PR103
-delivered the cause-confirmed ParaView pipe repair. PR103 source is
-b6eb5ed680c630b8919f35c720d6245290b39e59, mainb60446cbb11f49135f583892579c52c7e3b211f4.
-Shared Windows/macOS18-model software-only `student-runtime-b6eb5ed680c6` is
-published:2,278,920bytes, SHA256
-55f88c5c4e214781ac7a0faced43fb5925a6d1314edb21c2efaa773e7d959b54.
-The fixed16-path AIS calculation is continuing through a cause-confirmed
-persistent-pipe output repair. Session39717 was stopped before native work;
-its exact first state/RNG remains saved. Current execution status is in state;
-the declaration, retained startup failures and continuation bindings are below.
-No numerical result or source-accuracy claim follows from software publication.
+PR105 is merged: sourceb9dbac9b4f4ad79b68124d73a9875972c624aedd,
+main8033b415c7b2caeb68bd9b100fde6061224160c2. Shared Windows/macOS18-model
+software-only `student-runtime-b9dbac9b4f4a` is published:2,278,992bytes, SHA256
+3d1e6e9f57f63d1115607d6c8f9295087e1e0e4a952ae30f3f3c534958b06a27.
+The fixed16-path AIS calculation completed in session92307 with exit0.
+`annealed-source-dec06/execution-native-pipe/COMPLETE.json` SHA256 is
+f56b8106ed0194087fd6791b782232aedd6bc50bdefc3bf333d9cadbfb6ba326;
+result SHA256 is60838bc6863c69980bdbc35a4a05f1f795f8c00e1c010202ed31f01fe809295a.
+All16 paths remain (4 per original stratum):12 positive and4 physical zeros,
+0 unknown,280 exact evaluations,269 qualified native nodes and0 field solves.
+Log numerator is-3043676.430127741 with relative MCSE1.0; every stratum has
+ESS1 and maximum share1. Status remains numerically_unresolved_annealed_source_diagnostic.
+Linear0 is numerical underflow, not physical zero. This is a source-numerator
+diagnostic with no selector normalization, source ratio or accuracy claim.
+Reuse the completed science without rerunning it or adding an AIS parameter/
+temperature/N/seed/move ladder. The focused source-target assembly comparison
+reuses the same native group steps, flight, onset, `prepare_native`, `_sample_pulse`
+and `ConditionalContext`; no coordinate, energy or clock difference was found.
+This does not prove that every bug is absent. Two saved paths have final logF
+about-3928.857/-3899.543 versus initial values about-3.743e8/-8.965e7; better final
+matching does not erase earlier AIS weight factors or establish stable integration.
+The M5 complete marked-Poisson population source-activity profile core is
+implemented in `tools/gegi_population_activity_profile.py`, SHA256
+9c84276fea3618b797ea595cf0ac949a5e24a55553601635d0ec85bd20a7e0f3.
+It applies exact Radon-Nikodym (RN) reweighting to saved ADC/noise-importance-
+sampling results, including zero parents and the Cs-linked initial Ba inventory;
+numerator and selection are reweighted together with original q, geometry,
+marks and clock unchanged. This is separate from the delivered single-photon
+fraction profile. Existing Control registration and reopening are complete with
+the same original IDs and5 points. The single control-receipt SHA256 is
+3390bd5d00fb30f0345421aa2d863431d8fe1a72f92e8cb65c31694fc9116b69.
+
+The unique5-point `population-activity-profile-dec06/declaration.json`, SHA256
+bb198da04ea18c9de22d7057c62b3641ac1e8b709853a5858ec09636a462c106,
+fixes baseline Cs185000/Co37000Bq and four additional points varying each activity
+by±1%. Its single pure saved-arithmetic execution exited0; result SHA256 is
+95e03a216936987278764e9252aa0007fad20887dafd505f9f5d73e59506f221.
+There were0 new populations/native/noise/ADC scores/transport. All original
+26/30/31 IDs and four populations4114/4101/4009/4039 remain; baseline numerical
+values were reused completely.
+
+All5 numerator ESS remain1 and formal MCSE is unavailable, with status
+numerically_unresolved_finite_population_activity_profile. Each point's known
+log ratio is335482.005153656 in saved Float64 arithmetic; equality does not mean
+activity is determined, precisely insensitive or a flat physical likelihood.
+This finite grid establishes neither stable inference nor source position/coverage.
+Reuse this completed arithmetic without repeating science or adding a grid/count/
+seed ladder. The core, actual saved arithmetic and Control integration are
+complete; publication currently remains PR105. AIS tails must not block
+other core capabilities. Startup/continuity evidence is below.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
@@ -102,92 +141,55 @@ The separate execution-continuation.json SHA256
 1d61cfdf1d43e24d77d62bccb1180afde5021fd1b97346bf26bab64d1c77f8af
 records only the already published PR98 orchestration change; all originally
 declared scientific/RNG producers, request bytes, guidance, N and seeds remain.
-All preceding fixed experiments are complete. Saved
-complete-q/full-ADC-target evidence establishes inadequate overlap and extreme
-weight concentration. The next concrete algorithm is fixed-schedule Annealed
-Importance Sampling (AIS), assigned to two GPT-6.1 Sol Ultra implementation agents:
-`source_native_io` owns actual full-target evaluation/native-cache adaptation;
-`bounded_shape_center` owns the fixed temperature path, correct pre-move weights
-and Metropolis-Hastings (MH) moves. This changes the algorithm without expanding
-old N/seeds/steps or adding per-outlier components. The complete target/q,
-line/branch/mode/atom accounting, original IDs and unknowns remain unchanged.
-The independent AIS core is implemented in `gegi_annealed_importance.py`, SHA256
-7d2c662845e76247c15ced8f9535c7ae350debfe9a902928677001ab123980f4.
-It retains fixed independent path streams, pre-move weights, exact MH corrections,
-recoverable evaluation identities and separate stratum denominators. The actual
-native/ADC adapter and declare/run/resume integration are implemented in
-`gegi_tempered_source_evaluation.py`, SHA256
-57fa70796da1bd80951676e99b1646d9e9d9758dabae1a51de08052b3374b89c.
-The first fixed new-algorithm configuration is saved in `annealed-source-dec06/`,
-SHA2567fb2a6a055b6192b38d1ea3ac24cbedbc792dd57a1b83196a6423127e8c6f400.
-It retains original3/source0 and all4 strata, with4 independent paths per stratum,
-seeds202612270000..015,12 positive temperatures and2 moves at each except the
-final beta1, which has0 moves because its weight is already accumulated. Fixed
-RW matrices are the complete mode/order-weighted saved scale matrices divided
-by dimension; q refresh probability is0.2. The ceiling of368 point evaluations
-is this declared calculation's size, not a general runtime limit. Metadata-only
-declaration completed with exit0 in the existing locked WSL environment, plan
-SHA25623427082669b2ba9943d9ddd5792d139b858a83f120aee4881d7f9987506cf13.
-The sole execution owner is `source_native_io`; actual session/status is in state.
-Do not infer a run or result from the declaration, or extend counts/schedule/seeds.
-First execution44914 exited1 before its first native request: ParaView's stdin
-capture object supports `readline` but is not iterable. No Julia worker, native
-response or ADC score was produced. Original failures and the pending first
-path/initial draw remain under `execution/`. The one-line stdio repair changes
-only that read loop; corrected adapter SHA256 is
-be75ada0828e303d6f6f742ef5efe00b23e02c9da27a12a3b6522fb474988d83.
-The same original configuration was declared under `execution-stdio/`, plan
-SHA2568eedb31abdc3a6cb5c224a30e92ab53b0ec5e32ce2604649b11fe81b8908de16.
-Its explicit execution-binding continuation completed without another draw,
-receipt SHA2561fe2d14ead7e36cfcd36dce4bf14e015066752049227824a41384fe0e462d761.
-Second session24588 exited1 at JSON decoding, again before Julia/native/ADC.
-The focused non-scientific `probe-stdio.json`, SHA256
-0644561f6c062ead010374659eecbe694582b20defb32efa4647e2343cb16df1,
-proved that VTK's readline returns only the first whitespace-delimited token,
-whereas a local standard fd0 reader preserves the complete request bytes and
-JSON value. Only the service input reader is corrected; adapter SHA256 is now
-c80ea505ddc86d6ef2fbcc6239527d4f520e85455026d1e9f91a081a7bd123b3.
-The identical configuration has a new `execution-native-stdin` plan, SHA256
-c80c64c49e563bf3ec3821430019cab39986abef8acbed9beb9eae94ed98afb5.
-Both failed roots and the same first state/RNG are retained through explicit
-execution-binding continuation. Do not restart either failed root or redraw it.
-That continuation completed with0 new draw/evaluation/native calls, receipt
-SHA256744d27e88563462e984660c11e0adde713b50d337ee622fb3fe280501cd412c0;
-the transferred checkpoint SHA256 is
-c7c2f3a3d5fa4738906a0dd68ca0720e24315345f3cf8e5867d474f0c1336feb.
-Session39717 started with6,028,009,472bytes available and no competing science,
-but VTK stdout buffering held its ready message while both sides waited. The
-earlier EOF probe did not cover a persistent open pipe. A focused two-frame
-persistent probe with direct fd1 output completed both exact JSON/byte exchanges
-before EOF, including ready delivery; `probe-persistent-fd1.json` SHA256 is
-8f6363405d265866fb1473a852a9d0a02d1bcfa1060bfd92d71f7dfe9e1a0573.
-After exact PID/command and readonly0-native-event/no-Julia checks, only the owned
-PV helper was stopped. Session39717 then exited1 on EOF, retaining its original
-checkpoint and all failure evidence; `interruption.json` SHA256 is
+All preceding fixed experiments and the first AIS calculation are complete.
+Earlier complete-q/full-ADC-target weight concentration motivated the fixed
+Annealed Importance Sampling (AIS) implementation; its completed result above
+does not establish a new failure cause, effectiveness or convergence.
+`gegi_annealed_importance.py` retains independent path streams, pre-move weights,
+exact Metropolis-Hastings (MH) corrections, recoverable evaluation identities and
+separate stratum denominators; `gegi_tempered_source_evaluation.py` supplies the
+actual native/ADC declare/run/resume adapter. The complete target/q, line/branch/
+mode/atom accounting, original IDs and unknowns remain unchanged. The fixed
+`annealed-source-dec06/` configuration SHA256 is
+7fb2a6a055b6192b38d1ea3ac24cbedbc792dd57a1b83196a6423127e8c6f400:
+original3/source0, all4 strata,4 paths each, seeds202612270000..015,12 positive
+temperatures and2 moves except0 at final beta1. Fixed random-walk matrices are
+the complete mode/order-weighted saved scale matrices divided by dimension;
+q refresh probability is0.2. The declared368-evaluation maximum belongs only to
+this completed calculation. Original metadata plan SHA256 is
+23427082669b2ba9943d9ddd5792d139b858a83f120aee4881d7f9987506cf13.
+
+Three pre-native startup failures remain permanent evidence:44914 hit the
+non-iterable VTK stdin object in `execution/`;24588 hit whitespace-truncated JSON
+in `execution-stdio/`;39717 waited on buffered ready output in
+`execution-native-stdin/`. No Julia/native/ADC result preceded these failures.
+Only the verified owned PV helper was stopped for39717, which exited1 on EOF;
+its `interruption.json` SHA256 is
 d1ef6753b64d5c7b5dbda2a34fe79db45ef38e4ee3c473f68787efa2335a79c4.
-Only the local ready/response/error writer now uses complete fd1 writes; fd0 and
-all scientific code remain unchanged. Adapter SHA256 is
-d82154772f3084691c2f7369cb5d57a496a1d7aca1f277c2ad32dba2994bd298.
-The same configuration has a metadata-declared `execution-native-pipe` plan,
-SHA256a722f38e2c65b3c8630ce8de2b9e88c88321acc06fd530883d752f71f31a82db.
-The explicit transfer completed with0 new draw/evaluation/native calls, receipt
-SHA256a19fa59e87a9fdb23059021ccf8a34a375a3cc2f0a0673ce016501fe74023bd5;
-new checkpoint SHA256 is
-b581f92314b1f6a0200bf41f1f849ee1128da337ff06896d08b2c4a83ddc88c3.
-The same first state/atom468/RNG/config/core/NumPy remain exact. The sole worker
-continues this root; keep all three former roots and do not infer native work or
-completion from a live process. The actual session remains in state.
-One native worker reuses fields and permanently stores exact responses/unknowns;
-completed old science and original source/ADC identities remain unchanged. AIS
-has not established effectiveness or convergence and retains the current finite
-physical-model scope. It does not supply complete decay physics, repair physical
-support or establish a25-event joint likelihood; remaining physical-model gaps
-stay unfinished and follow the existing order.
-PR102 merged the AIS implementation at sourcef5e482d98b3332c57178b6a73d559468ecf143d6,
-maince268608e96e3f98009cc8475f08bb0d94b722b5. Its package was not released while
-the native input interface was being corrected. Current branch is
-`codex/source-native-output-dec06`; the supervisor
-owns actual execution and resource sequencing.
+The local fd0/fd1 input/output repairs are supported by `probe-stdio.json` SHA256
+0644561f6c062ead010374659eecbe694582b20defb32efa4647e2343cb16df1
+and `probe-persistent-fd1.json` SHA256
+8f6363405d265866fb1473a852a9d0a02d1bcfa1060bfd92d71f7dfe9e1a0573.
+All three failed roots and the exact first state/atom468/RNG/config/core/NumPy
+remain preserved; do not restart or redraw them.
+
+Explicit execution-binding continuations used0 new draw/evaluation/native calls.
+Their receipt SHA256 values are
+1fe2d14ead7e36cfcd36dce4bf14e015066752049227824a41384fe0e462d761,
+744d27e88563462e984660c11e0adde713b50d337ee622fb3fe280501cd412c0,
+and a19fa59e87a9fdb23059021ccf8a34a375a3cc2f0a0673ce016501fe74023bd5.
+The retained stdin/pipe checkpoints are respectively
+c7c2f3a3d5fa4738906a0dd68ca0720e24315345f3cf8e5867d474f0c1336feb
+and b581f92314b1f6a0200bf41f1f849ee1128da337ff06896d08b2c4a83ddc88c3.
+The completed `execution-native-pipe` plan SHA256 is
+a722f38e2c65b3c8630ce8de2b9e88c88321acc06fd530883d752f71f31a82db.
+Its one native worker reused fields and stored exact responses/unknowns without
+rerunning old science. AIS retains the finite physical-model scope: no complete
+decay physics, physical-support repair or25-event joint likelihood is supplied;
+those gaps remain unfinished in the existing order. PR102 delivered the AIS core,
+PR103 the pipe repair, and PR105 is the current published runtime recorded above.
+The supervisor owns the population-activity core and execution/resource sequencing
+recorded in the current paragraph above.
 
 The owner asked about duration/parallelism and authorized useful acceleration.
 A concrete dispatch bottleneck is fixed in `gegi_study_control.py` and

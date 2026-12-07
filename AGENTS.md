@@ -8,21 +8,25 @@ PROGRESS.md; no science session from those calculations remains running. The
 paired known-part empirical MCSE does not establish convergence: both numerator
 ESS values remain approximately1, and native selection unknowns remain. Do not
 extend those N/seeds/steps, add tail reports or rerun their scientific producers.
-The next core correction is fixed-schedule Annealed Importance Sampling (AIS),
-using the unchanged full-support proposal and exact source-history/ADC target.
-The numerical core and actual-evaluation adapter are implemented. A separate
-fixed16-path/all4-strata declaration is recorded in PROGRESS.md; source_native_io
-alone owns its execution, with actual status in state. Reuse checkpoints; do not
-extend its N, seeds or temperature schedule.
-The current continuation is `annealed-source-dec06/execution-native-pipe`, after
-focused persistent-pipe evidence and local fd0/fd1 repair. Preserve all three
-prior pre-native startup roots and the transferred original first draw/RNG;
-never restart those roots. Actual execution ownership/status remains in state.
-Accumulate each beta weight before its new-beta move; retain exact density corrections,
-all strata/modes/orders/atoms, original IDs and explicit unknown paths. A new
-algorithm calculation needs its own fixed declaration and must reuse applicable
-native/field evidence. This algorithm does not expand the physical model or
-establish source accuracy, event independence or a full-acquisition likelihood.
+The fixed16-path/all4-strata Annealed Importance Sampling (AIS) calculation is
+also complete: session92307 exited0, with12 positive/4 physical-zero paths,
+0 unknowns,280 exact evaluations and269 qualified native nodes without a field
+solve. Every stratum retains ESS1/maximum share1; the numerator remains
+numerically_unresolved. Reuse `annealed-source-dec06/execution-native-pipe` and
+the completion hashes in PROGRESS.md. Preserve all three pre-native startup
+failures and same-first-draw/RNG continuations. Do not rerun these outputs or
+extend N/seeds/temperatures/moves into another tail ladder.
+The next core capability is complete-parent marked-Poisson source activity
+profiles using the saved population-selection-importance-dec05 results. Retain
+the original sampling proposal, geometry, complete mark libraries, observation
+and finite startup clock. Exact intensity-density correction must include all
+zero parents and the separately counted initial Ba inventory linked to Cs.
+Reweight both numerator and selection, including unknown terms, before dividing
+their original-N means. This is not self-normalized sampling or reuse of an
+unchanged denominator for a changed target. No new transport/native/noise/ADC
+calculation is needed for this saved-data capability. Implementation ownership
+and any separately declared arithmetic are in state. A finite activity grid
+does not establish convergence, position, posterior or interval coverage.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 

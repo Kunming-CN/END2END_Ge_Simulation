@@ -1046,6 +1046,34 @@ The saved integral registered and reopened bound in Control for all original
 This remains numerically unresolved, and the finite zero selection estimate
 does not establish a true zero probability.
 
+`gegi_population_activity_profile.py profile --declaration DECLARATION --output
+NEW_RESULT` computes an explicit finite activity grid from one completed saved
+weighted-population selection refinement. Its declaration kind is
+`gegi_saved_population_activity_profile_v1_declaration`, with exact bindings
+`source_refinement` and `target_population`, the full ordered
+`selected_original_trigger_ids`, and `activity_grid` entries
+`{id, source_activity_scales:[{source_id, scale}]}`. Supply a positive scale for
+every original parent source and include the all-one baseline. Activities are
+reported in Bq; initial Ba inventory scales only with its declared associated
+Cs source. It is not an independently adjustable third source.
+The complete marked-Poisson density ratio includes all zero and nonzero marks
+and inventory counts, reweighting both numerator and selection against the
+unchanged original proposal and population denominator. No population, native,
+ADC score or noise is generated again, and conditioned ratios are not averaged.
+The API is `summarize(root, declaration)` or
+`write_profile(root, declaration_path, output)` for a separately saved result.
+Register it through the existing Advanced saved-study entry with role
+`population_activity_profile`, `stages: []`, the original acquisition/source
+points and `finite_inventory_parent_population_joint_adc_importance` model.
+Control retains every original ID, explicit activity point, known/unknown terms,
+paired population error and cross-grid covariance; grid points share the same
+saved samples. The baseline preserves original rows and aggregates exactly.
+This remains a numerically unresolved finite-grid diagnostic, without a best
+source, activity estimate or uncertainty/coverage claim.
+The fixed five-point saved profile has been registered and reopened as
+`corrected-population-activity-profile` for original26/30/31 with `stages: []`;
+no new populations, native responses, noise or ADC scores were generated.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
