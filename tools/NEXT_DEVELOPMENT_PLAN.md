@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR121 is merged: sourcea49dda8bc29b9a61d64cf0fb2e3f5c2e98d6886c,
-main7f915d7bed78e87bc65d1e7bc7debb91e049cbd1. Shared Windows/macOS18-model
-software-only `student-runtime-a49dda8bc29b` is published:2,465,337bytes, SHA256
-0fae35f1cde1e3956e25f0faa21053ee677d4ce2ed81fce55327b246f666c62e.
+PR122 is merged: source1e9976cafb7de58f305eaf83897567af2eaf7301,
+main4d9460651d7914b1ef39791c3596b81a6e51efdf. Shared Windows/macOS18-model
+software-only `student-runtime-1e9976cafb7d` is published:2,471,662bytes, SHA256
+f2a3f731797cb0e3eec9ad2f3abfebef13ee9b3b62f15ea12b4c32e1aac9a877.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -380,9 +380,8 @@ The fixed immediate execution sequence is:
    target density once, and never turn component weights into physical priors.
    Bind target_model independently of donor components; use saved shapes without
    new SVD/fit/native work. The mixture API, third explicit preparation source,
-   Control and runtime integration are published in PR121. No mixture calculation has
-   been declared. Locate actual compatible old16/4 saved shapes before choosing
-   a useful new operation; do not recompute old models or duplicate a donor to
+   Control and runtime integration are published in PR121; donor support is
+   published in PR122. Do not recompute old models or duplicate a donor to
    manufacture a multiple-component demonstration. Lookup is complete: the old
    bounded-centers trigger3/source0 package retains a different mode1 base t with
    full physical-ordered8D mean/shape and df5/scale1. Add only a donor-only saved
@@ -391,14 +390,25 @@ The fixed immediate execution sequence is:
    The donor reader/mixture integration are implemented. Separate declared
    extraction and a two-distinct-mode numerical mixture construction are now
    complete (hashes in PROGRESS), alpha0.5/0.5 with independent target a71.
-   Reuse both models:0 new density/draw/target/native/ADC/noise calls. Next bind
-   the exact existing physical context and full ADC before a separately declared
-   integral operation; do not reconstruct the models or repeat old science.
+   Reuse both models. A separate predeclared fixed-stratum N16/M16 operation
+   has now completed its16 draws (8 physical zeros/8 positives/0 unknown) and
+   all8 new native groups (all qualified,45.9299395s,0 field solves). Original3/
+   source0, explicit onset[-40,20]ns, seed2026120703000 and every inner noise
+   seed remain frozen; exact declarations/bindings are in PROGRESS. The actual
+   ADC-metadata serialization defect is fixed without changing original codes.
+   The score is complete:8 conditional factors,128 new noise/selector calls,
+   all128 selected/0 unknown. Log ratio-3857.763992827573 and empirical paired
+   MCSE0.8189854106 remain unresolved: selection ESS1.0075120215 with99.6261%
+   in one history, numerator ESS2.398. Reuse the sealed result/COMPLETE in PROGRESS.
+   Next isolate the saved physical-target/proposal contribution to this selection
+   concentration and locate an exact-density physical proposal for the identical
+   fixed-atom measure; implement a general correction only when that mapping is
+   established. No count/seed/component ladder or expanded source survey follows.
+   Never reconstruct either model or repeat completed preparation/native/score work.
    Preserve original states/
    coordinates/bindings; never relabel
    the old J as a new fit or silently fall back between proposal sources.
-   No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation
-   is declared. This is a single-chain model, not a complete-parent model, candidate
+   No source-accuracy claim follows. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
    of30. M3 stable multi-event inference remains unfinished.
 

@@ -154,8 +154,8 @@ component weights are not physical priors; target source/line/atom/order stay
 explicit and its density is counted once. Do not silently remove unavailable
 components or add per-outlier components/count/seed ladders. The mixture binds
 target_model independently of ordered donor components, reusing saved shapes
-without new SVD/fit/native. No mixture model/logq/sample/target execution is
-declared; keep shared numerical weights separate from physical target mass.
+without new SVD/fit/native. Keep shared numerical weights separate from physical
+target mass; the subsequent December7 operation below is separately declared.
 The mixture core/third preparation source/Control/runtime integration are now
 published in PR121, hashes in PROGRESS, with0 model/Cholesky/SVD/logq/sample/target/native/
 ADC/noise calls. Read only the actual old16/4 saved model metadata for reusable
@@ -168,9 +168,24 @@ floor mass0.1 remains provenance, not a new mixture weight/physical prior.
 The donor adapter and mixture compatibility are implemented. The one declared
 mode1 extraction and equal-weight mode6/mode1 mixture construction are complete,
 with hashes in PROGRESS. Both shapes are available, target a71 stays independent;
-reuse the saved donor/mixture without reconstruction. There were0 density/draw/
-target/native/ADC/noise calls. Bind the existing context/ADC for any separately
-declared next integral; do not turn this into a model/N/seed repetition ladder.
+reuse the saved donor/mixture without reconstruction. PR122 publishes this work.
+The subsequent fixed-stratum N16/M16 integral is declared under
+photon-chain-mixture-dec07. Its16 draws are complete:8 physical zeros/8 positives/
+0 numerical unknowns. The original3/source0 target, independent uniform onset
+[-40,20]ns, seed2026120703000 and inner noise seeds were frozen before sampling.
+All8 new native groups are complete and qualified;0 new field solves. Reuse
+their sealed native-complete and prepared result, hashes in PROGRESS. The actual
+ADC metadata ndarray serialization defect is fixed by an equal integer-list
+copy, retaining every code and original record. The sandbox native-ready save
+failure and initial startup failures are preserved. All8 conditional scores and
+128 new noise/selector calls are complete:128 selected/0 unknown. Reuse the saved
+result/COMPLETE, never rerun them. Selection ESS1.0075120215 with99.6261% in one
+history remains unresolved despite paired MCSE0.8189854106; full counts/values
+are in PROGRESS. Next isolate physical-target/proposal weight concentration in
+the saved terms and identify an exact-density physical proposal for this same
+measure before implementing a general correction. Do not rebuild models, resample, repeat native groups
+or turn this into a model/N/seed/component repetition ladder. No source accuracy,
+full-source integration or restoration of30 follows from this fixed stratum.
 Never fabricate a new fit completion, erase old optimization states or
 silently fall back between proposal sources. No old numerical producer/native
 group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.
