@@ -37,6 +37,7 @@ PARENT_ARRIVAL_ANCHOR = 'gegi_parent_arrival_anchor_refinement_v1'
 POPULATION_IMPORTANCE_INTEGRAL = 'gegi_population_importance_integral_v1'
 POPULATION_SELECTION_REFINEMENT = 'gegi_saved_population_selection_refinement_v1'
 POPULATION_ACTIVITY_PROFILE = 'gegi_saved_population_activity_profile_v1'
+POPULATION_ZERO_MARGINAL = 'gegi_saved_population_zero_marginal_profile_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -57,7 +58,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'parent_source_mixture': PARENT_SOURCE_MIXTURE,
                'parent_arrival_fit': PARENT_ARRIVAL_DRAWS,
                'parent_arrival_diagnostic': PARENT_ARRIVAL_RESULT,
-               'population_activity_profile': POPULATION_ACTIVITY_PROFILE}
+               'population_activity_profile': POPULATION_ACTIVITY_PROFILE,
+               'population_zero_marginal': POPULATION_ZERO_MARGINAL}
 
 
 def source_models():
@@ -126,7 +128,8 @@ def source_models():
              supported=['Declared complete Cs/Co parent populations and separate initial Ba inventory with their original source libraries, clocks and zero marks.',
                         'One quiet-start ADC union for the full selected original-ID group and shared finite-anchor selection.',
                         'Fresh full-support Palm importance proposals and saved paired-population numerator/selection arithmetic, with unknown contributions and MCSE.',
-                        'Explicit finite activity grids from saved complete populations, with associated initial inventory, zero marks and shared-sample numerical covariance retained.'],
+                        'Explicit finite activity grids from saved complete populations, with associated initial inventory, zero marks and shared-sample numerical covariance retained.',
+                        'Saved zero-mark Poisson marginalization when the complete proposal and ADC factor admit that exact factorization; all zero census and nonzero unknowns remain bound.'],
              unsupported=['Resolved source position/distance, calibrated source probabilities or uncertainty coverage.',
                           'Treating shared inner noise draws as independent populations or multiplying old event conditional ratios.',
                           'Whole-acquisition baseline estimation or stationary electronic history, and nonlinear carrier interactions across separate families.']),
@@ -198,6 +201,52 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == POPULATION_ZERO_MARGINAL:
+        _,declaration=read(value['declaration'])
+        original_path,original=read(value['activity_profile'])
+        W.require(declaration.get('kind')==POPULATION_ZERO_MARGINAL+'_declaration' and
+                  value.get('status')=='numerically_unresolved_zero_marginal_activity_profile' and
+                  original.get('kind')==POPULATION_ACTIVITY_PROFILE and
+                  declaration['activity_profile']==value['activity_profile'] and
+                  _identity(root,config,original,original_path,read)=='bound',
+                  'Bind zero-mark marginalization to its complete saved activity profile.')
+        stable=('source_refinement','source_refinement_completion','source_plan','old_integral_completion',
+                'old_integral_result','old_integral_declaration','proposal','target_population','observation',
+                'archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
+                'common_measure_sha256','source_families','population_count','noise_draws_per_population',
+                'activity_grid','baseline_grid_index')
+        W.require(all(value[key]==original[key] for key in stable) and
+                  declaration['source_refinement']==value['source_refinement'] and
+                  declaration['target_population']==value['target_population'] and
+                  declaration['selected_original_trigger_ids']==value['selected_original_trigger_ids']==
+                      config['original_trigger_ids'] and
+                  declaration['activity_grid']==value['activity_grid'] and
+                  len(value['points'])==len(original['points']),
+                  'Keep the original full ADC group, quiet clock, marks, proposal, grid and population/noise denominators.')
+        operator=value['zero_marginalization'];proof=operator['proof']
+        W.require(operator['kind']=='gegi_physical_zero_poisson_conditioning_v1' and
+                  operator['status']=='supported_exact_physical_zero_marginal' and
+                  all(key in proof for key in ('code_versions','library_mark_support','guide_support',
+                                               'response_invariance','factorization')) and
+                  value['grid_pair_covariance']['grid_ids']==[row['id'] for row in value['activity_grid']],
+                  'Retain the saved exact zero-Poisson factorization proof and common-population covariance.')
+        changed={'log_importance_weight','log_weighted_numerator','log_unknown_numerator_upper',
+                 'log_weighted_selection','log_unknown_selection_upper'}
+        for point,old in zip(value['points'],original['points'],strict=True):
+            W.require(point['status']=='numerically_unresolved_zero_marginal_activity_grid_point' and
+                      all(point[key]==old[key] for key in ('id','source_activity_scales','is_baseline',
+                          'source_activities_Bq','population_count','noise_draws_per_population')) and
+                      len(point['rows'])==len(point['population_rows'])==value['population_count'],
+                      'Preserve every declared activity point and complete population census after zero marginalization.')
+            for row,old_row in zip(point['rows'],old['rows'],strict=True):
+                W.require(all(row.get(key)==item for key,item in old_row.items() if key not in changed),
+                          'Zero marginalization must preserve the original saved nonzero response and weighted-noise factors.')
+        baseline=value['points'][value['baseline_grid_index']]
+        original_baseline=original['points'][original['baseline_grid_index']]
+        W.require(all(baseline[key]==original_baseline[key] for key in
+                      ('rows','numerator','selection','conditional_diagnostic','numerical_error')),
+                  'The all-one baseline preserves the original rows and estimates exactly, without new computation.')
+        return 'bound'
     if kind == POPULATION_ACTIVITY_PROFILE:
         _,declaration=read(value['declaration'])
         source_path,source=read(value['source_refinement'])
@@ -1000,25 +1049,29 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == POPULATION_ACTIVITY_PROFILE:
+    if kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL):
         result.update(_pick(value,('declaration','source_refinement','source_refinement_completion','source_plan',
             'old_integral_completion','old_integral_result','old_integral_declaration','proposal','target_population',
             'observation','archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
             'common_measure_sha256','source_families','population_count','noise_draws_per_population',
             'activity_grid','baseline_grid_index','grid_pair_covariance','activity_measure',
-            'new_population_draws','new_transport','new_native','new_noise','new_scores','new_normalizations')))
+            'new_population_draws','new_transport','new_native','new_noise','new_scores','new_normalizations',
+            'activity_profile','proof','zero_marginalization','old_full_profile_recomputed')))
         result['points']=[]
         for point in value['points']:
             summary=_pick(point,('id','source_activity_scales','is_baseline','source_activities_Bq','population_count',
                 'noise_draws_per_population','population_rows','numerator','selection','conditional_diagnostic',
                 'numerical_error','concentration','unknown_contributions_present','status',
-                'associated_inventory','baseline_values_reused_verbatim'))
+                'associated_inventory','baseline_values_reused_verbatim','zero_marginal_operator'))
             summary['weighted_population_rows']=[_pick(row,('id','log_importance_weight','log_weighted_numerator',
                 'log_unknown_numerator_upper','log_weighted_selection','log_unknown_selection_upper',
                 'new_noise_draws_evaluated','weighted_noise_numerical_error')) for row in point['rows']]
             result['points'].append(summary)
-        result['execution_status']='completed_saved_activity_grid_arithmetic'
-        result['analysis_scope']='finite_activity_grid_same_saved_complete_population_factors'
+        result['execution_status']=('completed_saved_zero_marginal_arithmetic' if kind==POPULATION_ZERO_MARGINAL
+                                    else 'completed_saved_activity_grid_arithmetic')
+        result['analysis_scope']=('finite_activity_grid_zero_poisson_marginal_same_saved_nonzero_factors'
+                                 if kind==POPULATION_ZERO_MARGINAL
+                                 else 'finite_activity_grid_same_saved_complete_population_factors')
         result['selection_estimator']='same_weighted_inner_noise_mean_not_K_over_M'
     elif kind == POPULATION_SELECTION_REFINEMENT:
         result.update(_pick(value,('plan','old_integral_completion','old_integral_result','old_integral_declaration',
@@ -1358,6 +1411,8 @@ def results(root, config):
         if row['kind']==POPULATION_SELECTION_REFINEMENT and row['binding_status']=='bound'),None)
     population_activity=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_ACTIVITY_PROFILE and row['binding_status']=='bound'),None)
+    population_zero_marginal=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_ZERO_MARGINAL and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1381,7 +1436,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1484,25 +1539,27 @@ def results(root, config):
             full_selected_population_status='joint_finite_window_importance_diagnostic_numerically_unresolved',
             source_inference_status='numerically_unresolved_not_validated')
         if population_refinement is not None:summary['selection_estimator']=population_refinement['selection_estimator']
-    if population_activity is not None:
-        ids=config['original_trigger_ids'];points=population_activity['points']
+    activity_result=population_zero_marginal or population_activity
+    if activity_result is not None:
+        ids=config['original_trigger_ids'];points=activity_result['points']
         ratios=[dict(id=row['id'],available=row['conditional_diagnostic']['log_ratio_known_part'] is not None,
                      log_ratio_known_part=row['conditional_diagnostic']['log_ratio_known_part']) for row in points]
-        summary.update(scientific_status=population_activity['status'],execution_status=population_activity['execution_status'],
+        summary.update(scientific_status=activity_result['status'],execution_status=activity_result['execution_status'],
             covered_original_trigger_ids=copy.deepcopy(ids),missing_original_trigger_ids=[],
             modeled_original_trigger_ids=copy.deepcopy(ids) if all(row['available'] for row in ratios) else [],
             unresolved_original_trigger_ids=copy.deepcopy(ids),activity_point_count=len(points),activity_point_ratios=ratios,
             unknown_contributions_present=any(row['unknown_contributions_present'] for row in points),
             numeric_error=dict(points=[dict(id=row['id'],numerical_error=copy.deepcopy(row['numerical_error'])) for row in points],
-                               grid_pair_covariance=copy.deepcopy(population_activity['grid_pair_covariance'])),
-            analysis_scope=population_activity['analysis_scope'],scope=population_activity['scope'],
+                               grid_pair_covariance=copy.deepcopy(activity_result['grid_pair_covariance'])),
+            analysis_scope=activity_result['analysis_scope'],scope=activity_result['scope'],
             source_inference_status='numerically_unresolved_not_validated',
             full_selected_population_status='joint_finite_window_activity_grid_numerically_unresolved',
-            selection_estimator=population_activity['selection_estimator'])
+            selection_estimator=activity_result['selection_estimator'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
                 population_activity_profile=population_activity,
+                population_zero_marginal=population_zero_marginal,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

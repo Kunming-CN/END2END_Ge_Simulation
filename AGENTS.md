@@ -25,8 +25,26 @@ Reweight both numerator and selection, including unknown terms, before dividing
 their original-N means. This is not self-normalized sampling or reuse of an
 unchanged denominator for a changed target. No new transport/native/noise/ADC
 calculation is needed for this saved-data capability. Implementation ownership
-and any separately declared arithmetic are in state. A finite activity grid
-does not establish convergence, position, posterior or interval coverage.
+and any separately declared arithmetic are in state. The unique5-point full
+activity calculation and Control reopening are now complete and published in
+PR106; reuse them without repetition. A finite activity grid does not establish
+convergence, position, posterior or interval coverage.
+The next independent consumer analytically marginalizes the physical-zero
+Poisson marks. Existing138 guide kernels all address actual nonzero deposits,
+so the original Palm proposal factorizes as P_zero times Q_nonzero; zero inputs
+contribute no native mean, whereas nonzero failures remain unknown. Retain every
+original zero record/count and original denominator. Use actual complete-library
+nonzero masses for the compensator; retain all nonzero marks, including failed
+native or out-of-window histories. This changes the numerical estimator through
+conditional expectation, not the physical target or its saved producers. Do not
+recompute the completed full-activity analysis, or claim improved precision or
+convergence from a changed estimate. The same5-point zero-marginal arithmetic
+and its Control reopening are now complete; preserve the result in PROGRESS.
+All5 numerator ESS remain1 and formal MCSE is unavailable. Next implement the
+separate observed-ADC-cell contribution to joint selection normalization, only
+if the exact original ADC union is a known accepted outcome of the same bound
+selector. Reuse saved numerator/noise rows; never clamp the ratio or replace a
+false/unknown membership decision. Its declaration/implementation is in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
