@@ -417,7 +417,7 @@ move count at beta1 may be0 because its final weight increment is already
 accumulated. Unknown native/physical/quadrature evaluations make the path
 unavailable; they are neither MH rejections nor physical zeros. Every original
 stratum retains its declared independent-path `/N`, including zeros/unknowns;
-chain moves do not enlarge it. This unmeasured implementation estimates the
+chain moves do not enlarge it. This route estimates the
 source numerator only, with no selection normalization, source posterior or
 complete-parent physics and no accuracy/convergence claim.
 

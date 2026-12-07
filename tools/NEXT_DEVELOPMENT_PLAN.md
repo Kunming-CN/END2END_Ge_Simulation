@@ -152,7 +152,11 @@ The fixed immediate execution sequence is:
    Its fixed covariance rule and exact config/plan hashes are in PROGRESS. Metadata
    declaration exited0; `source_native_io` owns its sole execution and state records
    the actual session. Reuse checkpoints and old science, without extending this
-   declaration or inferring a completed run from metadata. AIS effectiveness
+   declaration or inferring a completed run from metadata. First run44914 stopped
+   before native/ADC evaluation on a ParaView stdin iterator error. The one-line
+   readline fix has a separate `execution-stdio` plan; retain the old failure and
+   explicitly carry over the first draw/RNG state before continuing. Plan/source
+   hashes are in PROGRESS. AIS effectiveness
    and convergence remain unestablished. Retain the finite physical-model scope:
    this is neither complete decay physics nor physical-support repair nor a25-event
    joint likelihood. Remaining physical-model gaps continue in the existing order.

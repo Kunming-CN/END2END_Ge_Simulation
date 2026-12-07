@@ -271,7 +271,7 @@ def serve_native(plan_binding):
     cache = NativeHistoryCache(plan_binding)
     try:
         print(json.dumps({'status': 'ready', 'plan': plan_binding}), flush=True)
-        for line in sys.stdin:
+        for line in iter(sys.stdin.readline, ''):
             command = json.loads(line)
             if command['command'] == 'close': break
             W.require(command['command'] == 'sample', 'Use the saved-target native sample command.')

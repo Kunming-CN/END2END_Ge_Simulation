@@ -126,6 +126,16 @@ declaration completed with exit0 in the existing locked WSL environment, plan
 SHA25623427082669b2ba9943d9ddd5792d139b858a83f120aee4881d7f9987506cf13.
 The sole execution owner is `source_native_io`; actual session/status is in state.
 Do not infer a run or result from the declaration, or extend counts/schedule/seeds.
+First execution44914 exited1 before its first native request: ParaView's stdin
+capture object supports `readline` but is not iterable. No Julia worker, native
+response or ADC score was produced. Original failures and the pending first
+path/initial draw remain under `execution/`. The one-line stdio repair changes
+only that read loop; corrected adapter SHA256 is
+be75ada0828e303d6f6f742ef5efe00b23e02c9da27a12a3b6522fb474988d83.
+The same original configuration was declared under `execution-stdio/`, plan
+SHA2568eedb31abdc3a6cb5c224a30e92ab53b0ec5e32ce2604649b11fe81b8908de16.
+Its explicit execution-binding continuation must retain the first draw and RNG
+state without changing the physical target, fixed schedule or any original seed.
 One native worker reuses fields and permanently stores exact responses/unknowns;
 completed old science and original source/ADC identities remain unchanged. AIS
 has not established effectiveness or convergence and retains the current finite
