@@ -42,6 +42,8 @@ POPULATION_OBSERVED_CELL = 'gegi_saved_population_observed_cell_v1'
 POPULATION_NOISE_FACTORIZATION = 'gegi_saved_population_noise_factorization_v1'
 POPULATION_ANCHOR_OWNERSHIP = 'gegi_saved_population_anchor_ownership_certificates_v1'
 POPULATION_ANCHOR_REFINEMENT = 'gegi_saved_population_anchor_refinement_v1'
+POPULATION_PROJECTED_NOISE = 'gegi_saved_population_projected_noise_v1'
+PAIRED_LOG_MOMENTS = 'gegi_saved_paired_log_moments_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -67,7 +69,9 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'population_observed_cell': POPULATION_OBSERVED_CELL,
                'population_noise_factorization': POPULATION_NOISE_FACTORIZATION,
                'population_anchor_ownership': POPULATION_ANCHOR_OWNERSHIP,
-               'population_anchor_refinement': POPULATION_ANCHOR_REFINEMENT}
+               'population_anchor_refinement': POPULATION_ANCHOR_REFINEMENT,
+               'population_projected_noise': POPULATION_PROJECTED_NOISE,
+               'paired_log_moments': PAIRED_LOG_MOMENTS}
 
 
 def source_models():
@@ -211,6 +215,87 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PAIRED_LOG_MOMENTS:
+        _,declaration=read(value['declaration'])
+        source_path,source=read(value['source_result'])
+        W.require(declaration.get('kind')==PAIRED_LOG_MOMENTS+'_declaration' and
+                  declaration['source_result']==value['source_result'] and
+                  source.get('kind')==POPULATION_PROJECTED_NOISE and
+                  _identity(root,config,source,source_path,read)=='bound' and
+                  value['status']=='numerically_unresolved_stable_paired_log_moments' and
+                  value['original_sums_rows_point_unchanged'] is True and
+                  value['original_error_preserved_verbatim'] is True and
+                  value['original_numerical_error']==source['numerical_error'],
+                  'Bind the stable saved-error correction to the original completed projected-noise result and preserve its error snapshot.')
+        stable=('plan','source_refinement','observed_cell','observed_cell_admission','target_population','observation',
+                'archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
+                'common_measure_sha256','source_families','population_count','noise_draws_per_population',
+                'noise_proposal_kind','floor_mass','rows','numerator','selection','conditional_diagnostic','concentration')
+        W.require(all(value[key]==source[key] for key in stable) and
+                  value['selected_original_trigger_ids']==config['original_trigger_ids'] and
+                  value['numerical_error']['kind']==PAIRED_LOG_MOMENTS+'_moment' and
+                  value['numerical_error']['population_count']==source['population_count'],
+                  'Only the paired moment calculation changes; retain every original population, noise factor, sum, point and target.')
+        return 'bound'
+    if kind == POPULATION_PROJECTED_NOISE:
+        _,plan=read(value['plan'])
+        saved_path,saved=read(value['observed_cell'])
+        _,source=read(value['source_refinement'])
+        proposal_kind='gaussian_floor_face_sum_projected_union_shift_v1'
+        W.require(plan.get('kind')==POPULATION_PROJECTED_NOISE+'_plan' and
+                  value['status']=='numerically_unresolved_projected_noise_selection' and
+                  saved.get('kind')==POPULATION_OBSERVED_CELL and
+                  saved['status']=='numerically_unresolved_observed_cell_selection' and
+                  _identity(root,config,saved,saved_path,read)=='bound' and
+                  value['source_refinement']==plan['source_refinement']==saved['source_refinement'] and
+                  value['observed_cell']==plan['observed_cell'] and
+                  value['observed_cell_admission']==plan['observed_cell_admission']==saved['observed_cell_admission'] and
+                  value['source_plan']==plan['source_plan']==source['plan'],
+                  'Bind projected-noise results to their own plan and the original successful observed-cell admission.')
+        stable=('old_integral_completion','old_integral_result','old_integral_declaration','proposal',
+                'target_population','observation','archive','selected_original_trigger_ids','electronic_initial_state',
+                'common_measure','common_measure_sha256','source_families','population_count')
+        W.require(all(value[key]==plan[key]==source[key] for key in stable) and
+                  value['selected_original_trigger_ids']==config['original_trigger_ids'] and
+                  value['numerator']==source['numerator'] and value['source_sha256']==plan['source_sha256'] and
+                  value['noise_proposal_kind']==plan['noise_proposal_kind']==proposal_kind and
+                  value['noise_draws_per_population']==plan['noise_draws_per_population']>0 and
+                  value['floor_mass']==plan['floor_mass'] and 0<plan['floor_mass']<1 and
+                  plan['source_noise_draws_per_population']==source['noise_draws_per_population'] and
+                  plan['noise_domain']==0x50524A4E and plan['rng_kind']=='numpy.random.PCG64' and
+                  len(value['rows'])==len(plan['rows'])==source['population_count'],
+                  'Keep the original full ADC/quiet target and numerator while explicitly binding the new projected proposal, noise count and streams.')
+        identity=('id','population_seed','sample','weight','population_roster','response','mean','numerator',
+                  'log_importance_weight','log_weighted_numerator','log_unknown_numerator_upper',
+                  'response_specific_common_target_sha256')
+        for row,spec,old in zip(value['rows'],plan['rows'],source['rows'],strict=True):
+            _,selected=read(row['new_selection']);_,numerator=read(row['numerator'])
+            W.require(spec['source_row']==old and spec['id']==row['id'] and
+                      all(row[key]==old[key] for key in identity) and
+                      row['new_noise_seed']==spec['noise_seed']==selected['noise_seed'] and
+                      selected['kind']==POPULATION_PROJECTED_NOISE+'_row' and
+                      selected['plan']==value['plan'] and selected['id']==row['id'] and selected['source_row']==old and
+                      selected['common_target']==numerator['common_target'] and
+                      selected['common_target_sha256']==row['response_specific_common_target_sha256'] and
+                      selected['declared_draws']==value['noise_draws_per_population'] and
+                      selected['evaluated_draws']==row['new_noise_draws_evaluated']==len(selected['rows']) and
+                      selected['proposal']['kind']==proposal_kind and
+                      selected['proposal']['floor_mass']==value['floor_mass'] and
+                      selected['proposal']['observation']==value['observation'] and selected['proposal']['mean']==row['mean'] and
+                      all(row[key]==selected[key] for key in
+                          ('log_weighted_selection','log_unknown_selection_upper','weighted_noise_numerical_error')) and
+                      row['selected_draws']==selected['selected_count'] and row['unknown_draws']==selected['unknown_count'],
+                      'Each new projected stream retains its complete saved population/mean/numerator and the exact original full-channel selector target.')
+            if selected['status']=='unknown_complete_joint_factor':
+                W.require(not selected['rows'] and row['log_weighted_selection'] is None and
+                          row['log_unknown_selection_upper']==row['log_importance_weight'] and
+                          selected['outside_cell_weighted_noise']['selection_probability_bounds']==[0.,1.],
+                          'Missing native means remain explicit unknown complete responses, without zero waveforms.')
+            else:
+                W.require(selected['status']=='completed_projected_noise_selection' and
+                          selected['evaluated_draws']==selected['declared_draws'],
+                          'Reopen only completed projected noise slots with their full declared denominator.')
+        return 'bound'
     if kind == POPULATION_ANCHOR_REFINEMENT:
         _,declaration=read(value['declaration'])
         original_path,original=read(value['source_result'])
@@ -1297,7 +1382,7 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind == POPULATION_ANCHOR_OWNERSHIP:
@@ -1313,6 +1398,24 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         result['execution_status']='completed_saved_metadata_certificates'
         result['analysis_scope']='original_population_noise_anchor_certificates_only'
         result['scientific_estimate_changed']=False
+    elif kind in (POPULATION_PROJECTED_NOISE, PAIRED_LOG_MOMENTS):
+        result.update(_pick(value,('plan','source_refinement','source_plan','observed_cell','observed_cell_admission',
+            'old_integral_completion','old_integral_result','old_integral_declaration','proposal','target_population',
+            'observation','archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
+            'common_measure_sha256','source_families','population_count','noise_draws_per_population','floor_mass',
+            'noise_proposal_kind','formal_target_status','numerator','selection','conditional_diagnostic',
+            'numerical_error','concentration','rows','evaluated_noise_draws','new_noise','new_population_draws',
+            'new_transport','new_native','new_numerator_scores','new_scores','new_selector_evaluations',
+            'new_anchor_admissions','old_noise_draws_reweighted','source_result','original_numerical_error',
+            'original_sums_rows_point_unchanged','original_error_preserved_verbatim','numerical_error_provenance',
+            'derivation_source_sha256','original_computation_counts','new_saved_paired_moment_calculations')))
+        result.update(_pick(projected_plan,('source_noise_draws_per_population','noise_domain','rng_kind',
+                                           'numpy_version','batch_size')))
+        result['execution_status']=('completed_saved_paired_log_moment_correction' if kind==PAIRED_LOG_MOMENTS
+                                    else 'completed_new_projected_noise_streams')
+        result['analysis_scope']=('stable_paired_error_only_original_sums_rows_and_point_unchanged' if kind==PAIRED_LOG_MOMENTS
+                                 else 'same_complete_populations_new_full_vector_projected_noise_proposal')
+        result['selection_estimator']='exact_observed_cell_plus_new_weighted_outside_noise_mean'
     elif kind in (POPULATION_OBSERVED_CELL, POPULATION_NOISE_FACTORIZATION, POPULATION_ANCHOR_REFINEMENT):
         result.update(_pick(value,('declaration','source_refinement','plan','old_integral_completion',
             'old_integral_result','old_integral_declaration','proposal','target_population','observation','archive',
@@ -1631,7 +1734,9 @@ def _artifact(root, binding, config):
                        if value.get('kind')==POPULATION_SELECTION_REFINEMENT else
                        _document(_bound(root,value['source_refinement']))
                        if value.get('kind')==POPULATION_ANCHOR_OWNERSHIP else None)
-    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source)
+    projected_plan=(_document(_bound(root,value['plan']))
+                    if value.get('kind') in (POPULATION_PROJECTED_NOISE,PAIRED_LOG_MOMENTS) else None)
+    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
@@ -1709,6 +1814,10 @@ def results(root, config):
         if row['kind']==POPULATION_ANCHOR_OWNERSHIP and row['binding_status']=='bound'),None)
     population_anchor_refinement=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_ANCHOR_REFINEMENT and row['binding_status']=='bound'),None)
+    population_projected_noise=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_PROJECTED_NOISE and row['binding_status']=='bound'),None)
+    paired_log_moments=next((row['summary'] for row in artifacts
+        if row['kind']==PAIRED_LOG_MOMENTS and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1732,7 +1841,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1851,7 +1960,7 @@ def results(root, config):
             source_inference_status='numerically_unresolved_not_validated',
             full_selected_population_status='joint_finite_window_activity_grid_numerically_unresolved',
             selection_estimator=activity_result['selection_estimator'])
-    cell_result=population_anchor_refinement or population_noise_factorization or population_observed_cell
+    cell_result=paired_log_moments or population_projected_noise or population_anchor_refinement or population_noise_factorization or population_observed_cell
     if cell_result is not None:
         ids=config['original_trigger_ids'];cell=cell_result
         diagnostic=cell['conditional_diagnostic']
@@ -1866,10 +1975,13 @@ def results(root, config):
             analysis_scope=cell['analysis_scope'],scope=cell['scope'],
             full_selected_population_status=cell['formal_target_status'],
             source_inference_status='numerically_unresolved_not_validated',selection_estimator=cell['selection_estimator'])
-        if population_anchor_refinement is not None:
+        if population_anchor_refinement is not None and population_projected_noise is None and paired_log_moments is None:
             summary.update(point_and_error_unchanged=True,paired_error_recomputed=False,
                            paired_error_is_historical_snapshot=True)
-    if population_anchor_ownership is not None and population_anchor_refinement is None:
+        if paired_log_moments is not None:
+            summary.update(original_sums_rows_point_unchanged=True,original_error_preserved_verbatim=True,
+                           numerical_error_is_precision_or_convergence_evidence=False)
+    if population_anchor_ownership is not None and population_anchor_refinement is None and population_projected_noise is None and paired_log_moments is None:
         ids=config['original_trigger_ids'];certificate=population_anchor_ownership
         original=certificate['original_conditional_diagnostic']
         summary.update(scientific_status=certificate['status'],execution_status=certificate['execution_status'],
@@ -1891,6 +2003,8 @@ def results(root, config):
                 population_noise_factorization=population_noise_factorization,
                 population_anchor_ownership=population_anchor_ownership,
                 population_anchor_refinement=population_anchor_refinement,
+                population_projected_noise=population_projected_noise,
+                paired_log_moments=paired_log_moments,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

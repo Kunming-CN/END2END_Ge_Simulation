@@ -71,9 +71,26 @@ Next implement a normalized face-sum projected Gaussian noise guide: distribute
 the two face residuals equally over their17 channels, retaining the native
 mean in orthogonal directions, full Gaussian support, original sigma and every
 original34-channel selector/card operation. This changes only the proposal,
-not the target, and does not resolve numerator ESS1. It is currently mathematical
-core implementation only, with no new calculation declared or launched. Current
-ownership and explicit future execution scope are in state.
+not the target, and does not resolve numerator ESS1. The separate fixed16-draw
+calculation and Control reopening are now complete (session9276 exit0): original
+4 populations/26/30/31,16 new noise draws/48 selector calls,14 selected/2 rejected/
+0 unknown,0 new native/transport/numerator scores/admissions. Reuse the saved
+result in PROGRESS; no count/seed/floor/interval extension follows. Both numerator
+and selection ESS remain1. The saved paired first-order MCSE3.725290298461914e-9
+is affected by huge-log-mean subtraction in normalization and cannot establish
+precision. The separate stable max-shift/signed-log paired-moment correction and
+Control reopening are now complete. Its log MCSE is-70133048.28269036; linear
+MCSE/variance are unavailable by underflow, with nonzero empirical variance.
+Original sums/rows/point/ESS and the old error remain intact. Neither this small
+empirical error nor ESS1 establishes source precision. Reuse all completed
+results; no old noise, normalization, moment producer or count/seed/floor ladder.
+Next extend the existing ordered two-vertex nominal single-photon submeasure to
+finite ordered chains using its empirical first step and canonical KN continuation,
+with exact energy/path-time bookkeeping and explicit unknown coefficient support.
+Preserve the old producers. This model capability is not full decay/cascade/passive
+scattering validation, a source inference result or proof of original30 topology.
+Only mathematical/API design and implementation are currently assigned; no new
+chain transport/native/score calculation is declared. Ownership is in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
