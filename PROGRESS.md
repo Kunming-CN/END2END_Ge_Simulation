@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR118 is merged: source92cc17b3d964342fe5fa3dcdc89a5a9a09c728c5,
-maina34f7a582ba4c074c1fecabd7c88e33d010b0c58. Shared Windows/macOS18-model
-software-only `student-runtime-92cc17b3d964` is published:2,437,871bytes, SHA256
-255687d6d14f337f77927df161de30fb389f7d5baf7d5632ef76a1dc65685639.
+PR119 is merged: sourcefddf4b5a53a6cf406fd3c3efe86ed1ffd65229d7,
+mainff094082ca1d802d068f0fb55888a6cb802394ab. Shared Windows/macOS18-model
+software-only `student-runtime-fddf4b5a53a6` is published:2,452,435bytes, SHA256
+5d2c563e9ccf1459f121bb9aa321523ce5e29a7e27750015b1ccdc58d66ed864.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -325,6 +325,32 @@ and none of these starts establishes three physical interactions or source
 accuracy. Reuse all completed starts and full original ADC bindings; do not
 rerun initialization or extend site counts/settings into a ladder. A later
 physical chain fit needs its explicit source/line/atom/order/branch declaration.
+This initialization/fit-bridge/Control/runtime delivery is published in PR119.
+Next reuse one lazy native worker across explicitly declared chain-fit cases.
+The actual ResidentWorker accepts a separate store per call, and the existing
+SourceNativeResponses already reads exact sealed old nodes, including failures.
+Keep each case's store/checkpoint/completion separate, bind identical request
+bytes/native identity/channels, and retain exact prior-case reuse provenance.
+The implementation is confined to the existing fit runner plus its integration;
+no shared writable SQLite, solver change, new case selection or physical run is
+needed to implement it. The already saved three-vertex native completion records
+32.878724s worker loading within45.122260s total, with0 field solve; this is the
+existing measurement motivating reuse, not a new timing run or speedup factor.
+A performance improvement from the new shared path is not yet measured.
+The shared path is implemented in the existing fit runner, SHA256
+0b4214843eff1206d650d5c45dad0b08918adb23d5a2e4e0e099785834a2012d.
+NativeFitSession/run_cases preserve explicit case-plan order and individual
+stores/checkpoints/completions. Only the session owner closes the lazy process;
+exact sealed earlier-case successes and failures are read through old_sources,
+with real COMPLETE/store/request/readiness/progress bindings in each case.
+STOP/resume retains the accepted point and native transactions. The shared path
+has not executed any API, fit, native response or timing case. Its read-only
+Control integration and maintenance entry are complete; no manifest dependency
+change was needed. Next address proposal coverage through a single explicitly
+declared normalized numerical mixture of existing compatible Student-t models.
+The full mixture density must weight every draw; its numerical component weights
+must not become physical source/line/order/atom/N priors or duplicate the target
+measure. Retain unavailable components rather than silently dropping them.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.

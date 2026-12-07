@@ -141,6 +141,18 @@ declared fixed-N3 original26/30/31 center initialization is complete:6 topologie
 exact-ADC/noise. Reuse these saved starts; never repeat them or add a count/settings
 ladder. No physical chain fit or restoration of30 is established. Finish the
 integrated software and keep any later source/line/atom/order/branch explicit.
+That delivery is now published in PR119. Next implement a shared lazy native
+session in the existing chain-fit runner, with each explicit case retaining its
+own store/checkpoint/completion and exact read-only prior-case reuse, including
+failures. Require identical real request bytes/native identity/channels; do not
+share writable databases, change the solver or launch the239 starts automatically.
+The shared runner/Control/maintenance implementation is complete; the shared path
+has not run and no speedup factor is established. Next implement a declared
+normalized numerical mixture of compatible saved Student-t proposals, with the
+full mixture q for every draw and complete component provenance. Numerical
+component weights are not physical priors; target source/line/atom/order stay
+explicit and its density is counted once. Do not silently remove unavailable
+components or add per-outlier components/count/seed ladders.
 Never fabricate a new fit completion, erase old optimization states or
 silently fall back between proposal sources. No old numerical producer/native
 group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.
