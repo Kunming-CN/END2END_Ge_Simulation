@@ -7,6 +7,8 @@ main7485364. The complete native-shape center consumer is published in shared
 Windows/macOS18-model software-only `student-runtime-dc03ff26c710`:
 2,259,928bytes, SHA256
 3e9f6740e402f58034a287fde0268ed98a03ef82799e11386e945677546a3e9e.
+PR101 is merged: source8230575, mainf7161c7. The shared runtime remains
+PR100's `student-runtime-dc03ff26c710`.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
@@ -73,20 +75,64 @@ with MCSE1.0393319950956317: still numerically_unresolved; small changes do not
 establish error improvement, reliable source selection or distance. A displayed
 linear0 is numerical underflow, not a physical-zero history.
 The native run, center derivation and this fixed guided calculation are complete;
-do not repeat them, add N/seeds/steps or continue tail reports. The next authorized
-step is the original `paired-source-dec06/request.json` fixed experiment, preserving
-its bytes and old7-mode guidance. It addresses only two-source common-random-number
-contrast variance, not proposal/physical support or source accuracy. The supervisor
-and execution agent will report its actual new session; none is asserted here.
+do not repeat them, add N/seeds/steps or continue tail reports.
 The original paired request's metadata preparation completed in session5994:
 `corrected-id3-paired-source-dec06/study.json` SHA256
 bfea6e34ec25c5d9640832d54e2f7933d709c20ed65d821789643ca7ceb1a677.
-The execution worker now continues its existing single-worker run; actual
-session/status is in state. The separate execution-continuation.json SHA256
+Its execution completed in session34853 with exit0. The execution COMPLETE
+SHA256 is20d0ceaa3847fb4780364fe7d4848cf7d7095a679662d7e8f283fef84cf479e3;
+candidate3 contrast SHA256 is
+abb2237da6044f90006b3d31d6ea2aa800058a39463b7a41736e20edf11187a1.
+Known log contrast is11.603111896970404, with finite unknown envelope
+[11.590787121122958,11.612916056164522]. The known empirical first-order paired
+MCSE is0.05860473074499995, but formal MCSE is unavailable. Source0/6 ESS are
+1.00377426/1.00000000008 and maximum contributions0.99811646/0.99999999996,
+so status remains numerically_unresolved_paired_source_diagnostic; the envelope
+and empirical MCSE do not establish variance improvement, convergence or accuracy.
+Per source,128 numerator histories are108 computed plus20 physical zeros with
+0 unknown;256 selection histories are197 computed plus57 zeros and2 native
+unknowns. All25 original-ID context is retained. This fixed common-random-number
+experiment addresses only two-source contrast variance, not proposal/physical
+support or source precision. Do not repeat it or start an N/seed/step/tail loop.
+The separate execution-continuation.json SHA256
 1d61cfdf1d43e24d77d62bccb1180afde5021fd1b97346bf26bab64d1c77f8af
 records only the already published PR98 orchestration change; all originally
 declared scientific/RNG producers, request bytes, guidance, N and seeds remain.
-Current branch is `codex/source-guidance-outcome-dec06`; the supervisor
+All preceding fixed experiments are complete. Saved
+complete-q/full-ADC-target evidence establishes inadequate overlap and extreme
+weight concentration. The next concrete algorithm is fixed-schedule Annealed
+Importance Sampling (AIS), assigned to two GPT-6.1 Sol Ultra implementation agents:
+`source_native_io` owns actual full-target evaluation/native-cache adaptation;
+`bounded_shape_center` owns the fixed temperature path, correct pre-move weights
+and Metropolis-Hastings (MH) moves. This changes the algorithm without expanding
+old N/seeds/steps or adding per-outlier components. The complete target/q,
+line/branch/mode/atom accounting, original IDs and unknowns remain unchanged.
+The independent AIS core is implemented in `gegi_annealed_importance.py`, SHA256
+7d2c662845e76247c15ced8f9535c7ae350debfe9a902928677001ab123980f4.
+It retains fixed independent path streams, pre-move weights, exact MH corrections,
+recoverable evaluation identities and separate stratum denominators. The actual
+native/ADC adapter and declare/run/resume integration are implemented in
+`gegi_tempered_source_evaluation.py`, SHA256
+57fa70796da1bd80951676e99b1646d9e9d9758dabae1a51de08052b3374b89c.
+The first fixed new-algorithm configuration is saved in `annealed-source-dec06/`,
+SHA2567fb2a6a055b6192b38d1ea3ac24cbedbc792dd57a1b83196a6423127e8c6f400.
+It retains original3/source0 and all4 strata, with4 independent paths per stratum,
+seeds202612270000..015,12 positive temperatures and2 moves at each except the
+final beta1, which has0 moves because its weight is already accumulated. Fixed
+RW matrices are the complete mode/order-weighted saved scale matrices divided
+by dimension; q refresh probability is0.2. The ceiling of368 point evaluations
+is this declared calculation's size, not a general runtime limit. Metadata-only
+declaration completed with exit0 in the existing locked WSL environment, plan
+SHA25623427082669b2ba9943d9ddd5792d139b858a83f120aee4881d7f9987506cf13.
+The sole execution owner is `source_native_io`; actual session/status is in state.
+Do not infer a run or result from the declaration, or extend counts/schedule/seeds.
+One native worker reuses fields and permanently stores exact responses/unknowns;
+completed old science and original source/ADC identities remain unchanged. AIS
+has not established effectiveness or convergence and retains the current finite
+physical-model scope. It does not supply complete decay physics, repair physical
+support or establish a25-event joint likelihood; remaining physical-model gaps
+stay unfinished and follow the existing order.
+Current branch is `codex/source-annealed-inference-dec06`; the supervisor
 owns actual execution and resource sequencing.
 
 The owner asked about duration/parallelism and authorized useful acceleration.
@@ -168,8 +214,8 @@ After the all25 study and its saved likelihood arithmetic completed, its28-case
 run completed in session17773 as recorded above. Reuse all28 saved initial
 matrices/directions and completed native outputs. The old
 worker measured3.44GB native plus0.827GB Python peak; serialize native workers
-in the existing8GB WSL environment. The unstarted paired CRN request retains its
-original bytes/configuration and follows the core correction. No local prediction
+in the existing8GB WSL environment. The completed paired CRN request retains its
+original bytes/configuration. No local prediction
 establishes native convergence, source accuracy or a reliable source interval.
 The independent core implementation now connects the saved bounded-native whole
 models to actual guided-history preparation. The old multimode prepare branch
@@ -214,9 +260,8 @@ repair is local capability, not a source-inference milestone. Do not expand it,
 the current sample/seed counts, or the declared paired request into another ladder.
 
 The fixed study and its saved event-likelihood arithmetic have since completed.
-The bounded-native run is complete; its separately declared center consumption
-precedes the one already declared
-paired request, which remains deferred until the correction and StudyControl idle.
+The bounded-native run, separately declared center consumption, guided A/B and
+original paired request have since completed; their current results are above.
 Saved-data cause determination can proceed without waiting for the worker: separate
 proposal/likelihood mismatch and numerical stopping from physical-model support,
 then implement an evidenced generic correction or the explicit missing model
@@ -464,12 +509,14 @@ common-random-number study with actual full-PCG64-state execution records,
 whole-stratum/batch replicates, saved four-lane covariance and existing
 run/stop/resume. Complete-original-ID group aggregation is connected, with
 separate full-group/subset scores and explicit cross-event stream accounting.
-No paired calculation, new source target or old-comparison rerun has launched.
+At this implementation snapshot no paired calculation had launched; the fixed
+request has since completed as recorded in the current handoff. No new source
+target or old-comparison rerun was introduced.
 Its separate first request uses original ID3 (first newly admitted event in the
 original order), the same fixed source0/6 and saved multimode guidance. The
 pre-execution seed base202612230000 avoids the active study's stream range;
-it is not an outcome-driven seed change. The current22-pair study is unchanged.
-The unexecuted request is `paired-source-dec06/request.json`, SHA256
+it is not an outcome-driven seed change. The then-active22-pair study was unchanged.
+The now-completed request is `paired-source-dec06/request.json`, SHA256
 b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8;
 declarationfa0d206d5f00a636ea885d9aedd63c2454da8ce484ea52fb9cfc6734052e1704.
 Its fixed280 role/noise roots do not overlap the current6160 streams, old1120

@@ -382,6 +382,45 @@ or study registration. Shape creation and new history sampling are separate
 operations; a completed native run supplies neither automatically. Its runtime entry is explicit in
 `source_study_runtime`.
 
+`gegi_annealed_importance.py` supplies fixed-schedule Annealed Importance
+Sampling (AIS); `gegi_tempered_source_evaluation.py` connects it to the saved
+source numerator. The configuration explicitly binds `experiment`, `shapes`
+and `full_context` by ref/SHA256, includes every original line/branch stratum,
+and declares each independent path's ID/seed, strictly increasing
+`betas` from0 to1, `moves_per_temperature`, `q_refresh_probability` and fixed
+`random_walk_covariance` or per-temperature `random_walk_covariances` in that
+stratum's original coordinates. No N, seed or schedule is inferred. `declare`
+writes bound metadata only; it neither draws paths nor evaluates native/ADC
+responses.
+
+```text
+python -B tools/gegi_tempered_source_evaluation.py declare --configuration NEW_CONFIG_JSON --output NEW_ROOT
+python -B tools/gegi_tempered_source_evaluation.py run --output NEW_ROOT
+```
+
+Running again with the same output resumes the declared checkpoints and exact
+evaluation/native-history cache; `COMPLETE.json` reopens its bound result instead
+of recomputing it. Configure `native_command` explicitly as the existing native
+Python launcher plus this module's path; Run appends `serve-native` and bound
+plan arguments. On Windows, the existing WSL scientific Python communicates
+through persistent standard input/output with the existing ParaView/Julia native
+runtime; macOS/Linux use their existing native runtime. One resident native
+process retains loaded fields and actual-energy two-site responses, while the
+durable exact-history cache retains qualified responses and unique failures.
+Fields are reuse-only: no new environment or second field solve is introduced.
+
+The target retains all34×81 original Analog-to-Digital Converter (ADC) codes and
+clock, conditioning on all pre-signal codes with the existing two homogeneous
+pole states. AIS applies each beta weight increment before the new-temperature
+Metropolis-Hastings (MH) moves. When only the integral is required, the declared
+move count at beta1 may be0 because its final weight increment is already
+accumulated. Unknown native/physical/quadrature evaluations make the path
+unavailable; they are neither MH rejections nor physical zeros. Every original
+stratum retains its declared independent-path `/N`, including zeros/unknowns;
+chain moves do not enlarge it. This unmeasured implementation estimates the
+source numerator only, with no selection normalization, source posterior or
+complete-parent physics and no accuracy/convergence claim.
+
 The supported Cs-137661.657keV single-photon and Co-60 two-line single-photon
 study models are distinct from the existing joint Cs-137/Co-60 acquisition
 configuration. The current profile selects exact represented incident energies;

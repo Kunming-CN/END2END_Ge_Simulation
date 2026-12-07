@@ -1,5 +1,25 @@
 # Project working rules
 
+## Current execution continuation — 2026-12-06
+
+The fixed all25 study, bounded-native correction, centered128-history experiment
+and original two-source paired experiment are complete. Reuse their results in
+PROGRESS.md; no science session from those calculations remains running. The
+paired known-part empirical MCSE does not establish convergence: both numerator
+ESS values remain approximately1, and native selection unknowns remain. Do not
+extend those N/seeds/steps, add tail reports or rerun their scientific producers.
+The next core correction is fixed-schedule Annealed Importance Sampling (AIS),
+using the unchanged full-support proposal and exact source-history/ADC target.
+The numerical core and actual-evaluation adapter are implemented. A separate
+fixed16-path/all4-strata declaration is recorded in PROGRESS.md; source_native_io
+alone owns its execution, with actual status in state. Reuse checkpoints; do not
+extend its N, seeds or temperature schedule.
+Accumulate each beta weight before its new-beta move; retain exact density corrections,
+all strata/modes/orders/atoms, original IDs and explicit unknown paths. A new
+algorithm calculation needs its own fixed declaration and must reuse applicable
+native/field evidence. This algorithm does not expand the physical model or
+establish source accuracy, event independence or a full-acquisition likelihood.
+
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
 The owner explicitly requests an active twenty-minute development heartbeat in

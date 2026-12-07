@@ -121,17 +121,42 @@ The fixed immediate execution sequence is:
    improvement or source accuracy. Linear0 means underflow, not physical zero.
    Reuse the completed native/center/guided artifacts without repetition;
    do not increase N/seeds/steps or add further tail reports.
-5. Next prepare/run the original already declared
+5. The original already declared
    `paired-source-dec06/request.json`, SHA256
-   `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`.
-   Keep request bytes, original ID3, source0/6 and declared N/seeds fixed, reuse
-   the old7-mode guidance and perform no new native fitting. This calculation asks whether
-   common random numbers reduce source-contrast variance. It cannot supply
-   missing physical support or establish independence of the25 events. Do not
-   automatically extend its N/seeds or expand it to all events afterward. The
-   request remains unchanged; its actual new session will be reported by the
-   supervisor/execution agent. Do not infer execution from this plan. It is a
-   variance-only diagnostic and cannot repair proposal mismatch or physical support.
+   `b0ec4befae8c03fe6f24f9fdf6019b081fa7888718303e2aefca210486e2e6a8`,
+   completed in session34853 with exit0; completion/contrast hashes are in PROGRESS.
+   Request bytes, original ID3/source0/6, N/seeds and old7-mode guidance were
+   retained. Known log contrast is11.603111896970404 with finite unknown envelope
+   [11.590787121122958,11.612916056164522]. Known empirical first-order paired
+   MCSE is0.05860473074499995, while formal MCSE remains unavailable. Source0/6 ESS remain
+   1.00377426/1.00000000008 with maximum contributions0.99811646/0.99999999996.
+   Status remains numerically_unresolved_paired_source_diagnostic; variance
+   improvement, convergence and source accuracy are not established. Each source
+   retains128 numerator histories (108 computed,20 physical zeros,0 unknown) and
+   256 selection histories (197 computed,57 zeros,2 native unknowns), plus all25
+   original-ID context. This variance-only diagnostic cannot repair proposal/
+   physical support or establish physical event independence. Do not repeat old
+   science or extend N/seeds/steps/cases into another tail loop.
+6. All preceding fixed experiments are complete. Saved
+   complete-q/full-ADC-target evidence establishes inadequate overlap and extreme
+   weight concentration. Implement fixed-schedule Annealed Importance Sampling
+   (AIS): two GPT-6.1 Sol Ultra agents are assigned, with `source_native_io` owning
+   actual full-target evaluation/native-cache adaptation and `bounded_shape_center`
+   owning the fixed temperature path, correct pre-move weights and Metropolis-Hastings
+   (MH) moves. Preserve the complete target/q, line/branch/modes/atoms, original IDs
+   and unknowns; do not expand old N/seeds/steps or add per-outlier components.
+   Both core and actual native/ADC declare/run/resume adapter are implemented.
+   One new fixed configuration is declared under `annealed-source-dec06/`, with
+   original3/source0, all4 strata,4 paths per stratum, seeds202612270000..015,
+  12 positive temperatures,2 moves except0 at the final beta1, and refresh0.2.
+   Its fixed covariance rule and exact config/plan hashes are in PROGRESS. Metadata
+   declaration exited0; `source_native_io` owns its sole execution and state records
+   the actual session. Reuse checkpoints and old science, without extending this
+   declaration or inferring a completed run from metadata. AIS effectiveness
+   and convergence remain unestablished. Retain the finite physical-model scope:
+   this is neither complete decay physics nor physical-support repair nor a25-event
+   joint likelihood. Remaining physical-model gaps continue in the existing order.
+   Primary method: [Neal, Annealed Importance Sampling](https://arxiv.org/abs/physics/9803008).
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
@@ -461,11 +486,10 @@ The implemented paired-source execution uses common random numbers for
 complete stratum/batch replicates and saved cross-moment covariance. It retains
 actual PCG64 initial-state/execution evidence and full original-ID accounting;
 equal seed labels alone never retrofit covariance onto old comparisons.
-Its first small calculation is separately declared in
-`paired-source-dec06/request.json`; run it only after StudyControl is actually
-idle, as ordered above. Reuse existing M1 guidance and leave the current study
-and old26/31 calculations unchanged.
-Implementation is not yet evidence of variance reduction or source accuracy.
+Its first small calculation was separately declared in
+`paired-source-dec06/request.json` and has now completed as recorded above,
+reusing existing M1 guidance and leaving the old study/26/31 calculations unchanged.
+The completed fixed diagnostic does not establish variance reduction or source accuracy.
 PR92 delivers paired execution/group contrasts and a saved finite-window native
 input adapter. Its deterministic derivation admits2 of4 original step-limit
 records using the pinned causal proof;2 remain unavailable. Reuse those means.
