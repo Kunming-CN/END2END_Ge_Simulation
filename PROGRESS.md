@@ -2,13 +2,16 @@
 
 ## Current delivery — 2026-12-06
 
-PR100 is merged: sourcedc03ff26c710b3a8c72b502464079473b096fdb9,
-main7485364. The complete native-shape center consumer is published in shared
-Windows/macOS18-model software-only `student-runtime-dc03ff26c710`:
-2,259,928bytes, SHA256
-3e9f6740e402f58034a287fde0268ed98a03ef82799e11386e945677546a3e9e.
-PR101 is merged: source8230575, mainf7161c7. The shared runtime remains
-PR100's `student-runtime-dc03ff26c710`.
+PR102 delivered the AIS core and exact native/ADC execution adapter; PR103
+delivered the cause-confirmed ParaView pipe repair. PR103 source is
+b6eb5ed680c630b8919f35c720d6245290b39e59, mainb60446cbb11f49135f583892579c52c7e3b211f4.
+Shared Windows/macOS18-model software-only `student-runtime-b6eb5ed680c6` is
+published:2,278,920bytes, SHA256
+55f88c5c4e214781ac7a0faced43fb5925a6d1314edb21c2efaa773e7d959b54.
+The fixed16-path AIS calculation is running in sole agent-owned session39717,
+using `annealed-source-dec06/execution-native-stdin`. Its exact declaration,
+retained startup failures and continuation bindings are below. This is an
+execution snapshot, not a numerical result or source-accuracy claim.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
@@ -147,6 +150,13 @@ The identical configuration has a new `execution-native-stdin` plan, SHA256
 c80c64c49e563bf3ec3821430019cab39986abef8acbed9beb9eae94ed98afb5.
 Both failed roots and the same first state/RNG are retained through explicit
 execution-binding continuation. Do not restart either failed root or redraw it.
+That continuation completed with0 new draw/evaluation/native calls, receipt
+SHA256744d27e88563462e984660c11e0adde713b50d337ee622fb3fe280501cd412c0;
+the transferred checkpoint SHA256 is
+c7c2f3a3d5fa4738906a0dd68ca0720e24315345f3cf8e5867d474f0c1336feb.
+Agent-owned session39717 now continues this declared run, with6,028,009,472bytes
+available memory and no competing scientific process at startup. Actual completion
+and path/native counts remain to be reported; do not infer them from publication.
 One native worker reuses fields and permanently stores exact responses/unknowns;
 completed old science and original source/ADC identities remain unchanged. AIS
 has not established effectiveness or convergence and retains the current finite
