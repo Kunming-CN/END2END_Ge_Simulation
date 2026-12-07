@@ -90,11 +90,15 @@ are implemented. Reuse the unique three-vertex forward preparation under
 proven native-coordinate input and Control reopening are complete, with0 new
 native/transport/ADC/random calls. It is not an observed-event reconstruction.
 The original two-vertex density remains delegated unchanged; preserve all old
-producers and results. Next connect this prepared chain to the existing single
-cached-field native worker and event store. This model capability is not full
-decay/cascade/passive-scattering validation, source inference or proof of
-original30 topology. No new chain native/transport/score calculation is declared
-yet; ownership and any later separate declaration are in state.
+producers and results. The separately declared single native group is now also
+complete: session70313 exited0 in45.1223s with34 qualified channels and0 new
+field solves/transport/noise/ADC/density evaluations. Reuse the sealed native
+store and Control result; do not rerun this group. Next read that complete
+response on an explicit first-interaction onset and connect the existing full
+ADC/pre-evidence engine, without applying its internal L/c or source flight
+again. This model capability is not full decay/cascade/passive-scattering
+validation, source inference or proof of original30 topology. No new chain
+ADC/noise/score calculation is declared; ownership is in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 

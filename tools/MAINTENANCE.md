@@ -1230,6 +1230,21 @@ Original IDs attached to the study are context provenance only. This prepares
 neither a new native/transport/ADC run nor a chain-length/order mixture, complete
 nuclear decay, observed-event reconstruction or source inference.
 
+`gegi_photon_chain_native.py collect --prepared PREPARED_JSON --output NEW_ROOT`
+is the explicit single-worker native step; API `collect(root, prepared_path,
+output)`. It reads only the sealed prepared metadata and exact existing native
+request, with reuse-only cached fields and the original model/coordinate proof.
+The Windows native host needs no photon-density/SciPy import. Each complete
+group is one normal event-store transaction; the same input hash reuses saved
+success or failure without a new worker. Terminal completion and the existing
+pulse preparation qualify all34 signals. Zero or unsupported input starts no
+worker and creates no zero waveform; native-unavailable results stay unknown.
+The independent root contains plan/request, native.sqlite, actual readiness when
+a worker ran, progress and COMPLETE provenance. No transport, noise or ADC runs.
+Reopen role `photon_chain_native` with the same fixed-chain model and `stages: []`;
+native qualification does not resolve a physically unknown density or reconstruct
+the context candidate IDs.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

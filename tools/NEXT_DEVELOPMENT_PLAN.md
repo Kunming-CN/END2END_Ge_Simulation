@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR111 is merged: sourcee2c3409d8ca2ff400f0b97725abfe1b587ec300a,
-mainc17b6027b7f604f04fef959582c7d19915c868f9. Shared Windows/macOS18-model
-software-only `student-runtime-e2c3409d8ca2` is published:2,340,814bytes, SHA256
-2a674653772b1a34163631064940cc17c1da275fa0cf43381c8dc828f37fe20d.
+PR112 is merged: sourceaaf84fd603c9b57951dd7d0bc874828c5f798ae5,
+mainf50ce96ec2a595bedfe8125fbe5099afb109aa6b. Shared Windows/macOS18-model
+software-only `student-runtime-aaf84fd603c9` is published:2,351,561bytes, SHA256
+198ed68a8de98313b1bb7e0420bd5c0d3b530f8cac1581058e998880b13a848f.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -282,16 +282,26 @@ The fixed immediate execution sequence is:
    horizon. Density3.5857587130644086e-22mm^-9 (log-49.37990195876569) retains the
    first-atom counting measure; deposits and L/c offsets are in PROGRESS, with
    closure-1.1368683772161603e-13keV. All3 positive native steps/identity proof
-   are prepared, not native-evaluated. PV import and WSL permission failures each
+   were prepared before the separately declared native collection below. PV import and WSL permission failures each
    had0 evaluations; their logs remain, and existing authorized WSL preparation
    succeeded with0 new native/transport/ADC/RNG calls and no new environment.
    Control registered/reopened `declared-three-vertex-photon-chain` with empty
    original-ID/modeled/covered lists, not_an_observed_event_analysis and no ratio;
-   the successful receipt is in PROGRESS. Next implement only `chain_native.py`
-   using the existing single cached-field worker/store; do not run new science
-   before a separate declaration. This is forward preparation, not candidate
+   the successful receipt is in PROGRESS. The new `gegi_photon_chain_native.py`
+   collector and reader/manifest/maintenance integration are implemented; source/
+   native-declaration/plan/COMPLETE/input/Control hashes are in PROGRESS. The
+   unchanged prepared input ran once in session70313, exit0,45.1222597s, with
+   6851600384bytes available and one cached-field worker. One new3-deposit,
+   34-channel group is native-qualified and terminal complete, with0 field solves/transport/
+   noise/ADC/density evaluations. Control registered/reopened
+   `declared-three-vertex-chain-native` with empty observed IDs. Do not rerun its
+   preparation/native response. The new adapter awaits publication; latest runtime
+   remains PR112. Next implement only `gegi_photon_chain_response.py` to read sealed
+   complete34×T mean voltage, apply first-interaction onset once and reuse existing
+   KnownHistoryContext exact full-ADC/pre-evidence. No new ADC/score/noise calculation
+   is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
-   of30. M3 stable multi-event inference remains unfinished. Publication remains PR111.
+   of30. M3 stable multi-event inference remains unfinished.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,

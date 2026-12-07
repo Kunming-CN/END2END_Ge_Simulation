@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR111 is merged: sourcee2c3409d8ca2ff400f0b97725abfe1b587ec300a,
-mainc17b6027b7f604f04fef959582c7d19915c868f9. Shared Windows/macOS18-model
-software-only `student-runtime-e2c3409d8ca2` is published:2,340,814bytes, SHA256
-2a674653772b1a34163631064940cc17c1da275fa0cf43381c8dc828f37fe20d.
+PR112 is merged: sourceaaf84fd603c9b57951dd7d0bc874828c5f798ae5,
+mainf50ce96ec2a595bedfe8125fbe5099afb109aa6b. Shared Windows/macOS18-model
+software-only `student-runtime-aaf84fd603c9` is published:2,351,561bytes, SHA256
+198ed68a8de98313b1bb7e0420bd5c0d3b530f8cac1581058e998880b13a848f.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -117,20 +117,41 @@ and vertices[[-10,0,-2],[0,10,0],[10,0,2]]mm,1332.492keV, atom0, absorption,
 horizon100000ns. Density is3.5857587130644086e-22mm^-9 against first-atom counting
 measure (log-49.37990195876569). Deposits are1088.964139801922/77.54961442893256/
 165.9782457691452keV, closure-1.1368683772161603e-13keV, with L/c offsets
-0/0.04764248224378513/0.09528496448757026ns. All3 positive native steps and their
-actual-identity proof are prepared, with0 new native/transport/ADC/RNG calls.
+0/0.04764248224378513/0.09528496448757026ns. That preparation produced all3 positive
+native steps and their actual-identity proof with0 native/transport/ADC/RNG calls.
 The initial PV SciPy-import failure and default-permission WSL refusal each had
 0 evaluations; their logs remain, and the existing authorized WSL environment
 succeeded without creating an environment.
 Control registered/reopened `declared-three-vertex-photon-chain` once, exit0,
 receipt SHA25680673234638a2fe9d204577309a3e07cf0ef37aa4ef4d6f2c9a1629185e6e42b.
 Original-ID/modeled/covered lists are all empty, status is
-not_an_observed_event_analysis and no ratio is supplied. The next `chain_native.py`
-adapter will reuse the existing single cached-field worker/store; no new scientific
-run is authorized by preparation alone and any run needs its separate declaration.
-The chain remains a nominal single-photon submeasure, not full Co-60 decay/cascade/
-passive physics or a diagnosis/restoration of30. M3 stable multi-event source
-inference remains unfinished; latest published runtime remains PR111.
+not_an_observed_event_analysis and no ratio is supplied.
+
+The collector `tools/gegi_photon_chain_native.py`, SHA256
+0e6f43032b648d1dec3385e923d75147fda8c2be1c2c74a1ef6b36bdd8aa963a,
+and its reader/manifest/maintenance integration are implemented. The separate
+`ordered-photon-chain-dec06/native-declaration.json`, SHA256
+bec2cdfc2dffeca586069bdd284224f3fcd240e180426d3513fd4dae6c0b1a95,
+retains unchanged prepared SHA25693c7216afdb987efc3408eed08b6d81b2d4e760cdf7f3f309cc94b5596537d8a.
+With6851600384bytes available and one cached-field worker, session70313 exited0
+in45.1222597s: one new group/3 deposits,34 channels, native-qualified and terminal
+complete, with0 field solves/transport/noise/ADC/density evaluations.
+Native plan SHA256 is5339decc32e46bd83df8c6a4cc4fe5f54a2d7abc8b633a752ec15bc64472cae4;
+COMPLETE is982623f27c7adee29a772552ba7d607b1f331d36a1781f7be8ee89fd67640b5b;
+input SHA256 is5861a5efa7604397f1f019bd02862e9cd50a1318cc99acdfaa4fac2acfd4a0f5.
+Control's unique register/results operation succeeded as
+`declared-three-vertex-chain-native`, with empty observed IDs; native-control-receipt
+SHA256 is970ee9e4a37660adee81cbcc7f4cfc6f809c09b76acb8c0e0cd4ec6dec6f1246.
+Do not rerun this native calculation or its preparation. The new adapter awaits
+publication; latest published runtime remains PR112.
+
+Next implement only `gegi_photon_chain_response.py`: read the sealed native
+group's complete34×T mean voltage, apply first-interaction onset once, and reuse
+existing KnownHistoryContext exact full-ADC/pre-evidence evaluation. It remains
+a single-chain response model, not a complete-parent model; no new ADC/score/noise
+calculation is declared. This nominal single-photon chain is not full Co-60 decay/
+cascade/passive physics, candidate reconstruction or a restoration of30.
+M3 stable multi-event source inference remains unfinished.
 
 The observed-ADC-cell selection core is implemented, SHA256
 6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.
