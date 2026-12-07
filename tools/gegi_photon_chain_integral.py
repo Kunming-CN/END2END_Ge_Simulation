@@ -18,6 +18,8 @@ import scenario_workflow as W
 
 KIND = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
 PREPARED_KIND = 'gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
+ATOM_PREPARED_KIND = 'gegi_complete_atom_photon_chain_proposal_preparation_v1'
+ATOM_KIND = 'gegi_complete_atom_photon_chain_joint_integral_v1'
 MEASUREMENT_KIND = 'gegi_all_pre_codes_declared_photon_chain_adc_target_v1'
 ADC_CONTRACT_FIELDS = ('observed_codes_sha256', 'sample_times_ns_sha256', 'trigger_time_ns',
     'onset_support_ns', 'pre_signal_indices', 'pre_mean_coordinate_indices', 'pre_mean_coordinate_times_ns',
@@ -30,6 +32,13 @@ SCOPE = ('One fixed source/line/original atom/N/branch/order/cell stratum, retai
     'confidence/coverage. Unknown target/native/pre/quadrature/selector evidence remains explicit. '
     'A fixed-stratum diagnostic is not a full source likelihood/posterior, N mixture, original-ID '
     'recovery, source precision or convergence; no ESS/MCSE threshold declares success.')
+ATOM_SCOPE = ('One declared source/line/N/order/branch family with the complete current original empirical '
+    'first-atom counting measure and declared uniform onset prior. Each original index contains its '
+    'continuous draw and independently seeded current-roster atom. Joint q=q_cont*q_atom; rho retains '
+    'its original physical atom mass. Numerator and selection both multiply the same raw target/q '
+    'and D_scaled before original-N means. All zero/unknown slots and independent conditional-noise '
+    'streams remain. No old fixed-atom target/selection, source or N/order mixture, full-source '
+    'likelihood/posterior, event recovery, uncertainty coverage or scientific convergence is supplied.')
 
 
 def _finite(value):
@@ -64,6 +73,7 @@ def _design(prepared, design, count):
         design['draw_count_per_history'] > 0 and len(design['noise_seeds']) == count and
         all(type(seed) is int and 0 <= seed < 2**64 for seed in design['noise_seeds']) and
         len(set(design['noise_seeds'])) == count and prepared['seed'] not in design['noise_seeds'] and
+        (prepared['kind']!=ATOM_PREPARED_KIND or prepared['atom_seed'] not in design['noise_seeds']) and
         set(ADC_CONTRACT_FIELDS) <= set(design['original_adc_contract']) and
         [row['id'] for row in design['native_channels']] == list(range(1, 35)),
         'Declare the original ADC/anchor/calibration/partition and one distinct independent uint64 noise stream for every original proposal index.')
@@ -83,6 +93,9 @@ def _conditioning(record, response, selection, design):
         known['chain']['history_id'] == record['sample_id'] and known['chain']['source_id'] == record['source_id'] and
         all(known['chain'][key] == record['stratum'][key] for key in ('branch', 'vertex_count', 'incident_keV', 'source_mm')),
         'Each row must retain its own chain target and the common original full34 ADC/clock/calibration/partition; never copy another draw target.')
+    if record['kind']==ATOM_PREPARED_KIND+'_sample':
+        W.require(known['chain']['original_atom_identity']==record['selected_atom_identity'],
+                  'The conditional chain response must retain this draw\'s actual current-roster original atom, never its reference-model atom.')
     if selection is not None:
         W.require(selection['conditioning'] == contract and selection['original_trigger_id'] == design['original_trigger_id'] and
             selection['anchor_index'] == design['anchor_index'],
@@ -125,6 +138,12 @@ def _row(record, item, evaluation, design):
         'numerator_unknown': False, 'selection_unknown': False,
         'numerator_unknown_bound_unavailable': False, 'selection_unknown_bound_unavailable': False,
         'unknown_reasons': [], 'conditioning_sha256': None}
+    if record['kind']==ATOM_PREPARED_KIND+'_sample':
+        row.update(**{key:deepcopy(record[key]) for key in ('target_family', 'atom_measure', 'atom_seed',
+            'atom_uniform', 'atom_uniforms', 'atom_proposal_binding', 'atom_proposal_status',
+            'selected_atom_identity', 'selected_atom_index', 'selected_physical_atom_mass',
+            'q_atom', 'logq_atom', 'logq_joint', 'atom_normalization', 'reference_target_model', 'guidance_reference')},
+            logq_continuous=record['logq_continuous'])
     if importance['weight_status'] == 'known_zero':
         W.require(importance['weight_is_negative_infinity'] is True and importance['log_importance_weight'] is None,
             'Only the original explicit zero weight may give exact zero joint terms without response work.')
@@ -212,17 +231,24 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
     function or callback is accepted by this pure arithmetic boundary.
     """
     prepared = prepared_result; count = prepared['original_stratum_denominator']
-    W.require(prepared['kind'] == PREPARED_KIND and type(count) is int and count > 0 and
+    complete_atoms = prepared['kind']==ATOM_PREPARED_KIND
+    W.require(prepared['kind'] in (PREPARED_KIND,ATOM_PREPARED_KIND) and type(count) is int and count > 0 and
         count == prepared['declared_draw_count'], 'Keep the original prepared fixed-stratum denominator.')
-    base = {'kind': KIND, 'scientific_status': 'numerically_unresolved',
+    base = {'kind': ATOM_KIND if complete_atoms else KIND, 'scientific_status': 'numerically_unresolved',
         **{key: deepcopy(prepared[key]) for key in ('plan', 'declaration', 'fit_complete', 'model', 'proposal_samples',
             'stratum', 'original_trigger_id', 'onset_prior', 'measure_contract', 'seed')},
         'proposal_source_kind': deepcopy(prepared.get('proposal_source_kind')),
         'saved_case_complete': deepcopy(prepared.get('saved_case_complete')),
         'original_stratum_denominator': count, 'selection_design': deepcopy(selection_design),
         'new_native': 0, 'new_noise': 0, 'new_adc_scores': 0, 'source_posterior_computed': False,
-        'scope': SCOPE}
-    if prepared['status'] != 'prepared_fixed_stratum_samples':
+        'scope': ATOM_SCOPE if complete_atoms else SCOPE}
+    if complete_atoms:
+        base.update(**{key:deepcopy(prepared[key]) for key in ('target_family', 'atom_measure', 'proposal_seed',
+            'atom_seed', 'atom_uniforms', 'continuous_proposal_samples', 'saved_continuous_samples',
+            'continuous_proposal_model_semantic_sha256', 'continuous_sampling_mode', 'reference_target_model',
+            'guidance_reference', 'mixture_model')})
+    expected_status='prepared_complete_atom_samples' if complete_atoms else 'prepared_fixed_stratum_samples'
+    if prepared['status'] != expected_status:
         W.require(not prepared_records and not evaluations and not prepared['records'], 'Do not create fake samples for an unavailable proposal.')
         return {**base, 'status': 'unavailable_prepared_proposal', 'rows': [], 'retained_sample_count': 0,
             'model_status': prepared['model_status'], 'model_reason': prepared.get('model_reason'),
@@ -234,7 +260,7 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
     rows = []
     for index, (item, record, evaluation) in enumerate(zip(prepared['records'], prepared_records, evaluations, strict=True)):
         W.require(item['sample_index'] == record['sample_index'] == evaluation['sample_index'] == index and
-            record['kind'] == PREPARED_KIND+'_sample' and record['plan'] == prepared['plan'] and
+            record['kind'] == prepared['kind']+'_sample' and record['plan'] == prepared['plan'] and
             record['proposal_samples'] == prepared['proposal_samples'] and
             item['seed'] == record['seed'] == evaluation['seed'] == prepared['seed'] and
             evaluation['source_record'] == item['record'] and evaluation['sample_id'] == record['sample_id'] and
@@ -243,6 +269,10 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
             record['importance']['target_status'] == item['target_status'] and record['importance']['weight_status'] == item['weight_status'] and
             record['native_status'] == item['native_status'],
             'Preserve exact sample index/seed/original ID/source/line/atom/N/order/cells and original prepared bindings.')
+        if complete_atoms:
+            W.require(record['target_family']==prepared['target_family'] and record['atom_seed']==prepared['atom_seed'] and
+                      record['atom_uniforms']==prepared['atom_uniforms'],
+                      'Preserve the complete atom-family measure and the independently declared atom stream for every original index.')
         rows.append(_row(record, item, evaluation, selection_design))
     from gegi_candidate_latent_integral import summarize_terms
     numerator = _lane(rows, 'log_joint_numerator_term', 'log_unknown_numerator_upper_term',
@@ -253,7 +283,8 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
     ln, ls = numerator['known']['log_estimate'], selection['known']['log_estimate']
     logratio = None if ln is None or ls is None else ln-ls
     formal_status = ('unavailable_unknown_contributions' if unknown_ids else
-        'unavailable_nonpositive_known_selection_or_numerator' if logratio is None else 'available_fixed_stratum_finite_estimate')
+        'unavailable_nonpositive_known_selection_or_numerator' if logratio is None else
+        'available_complete_atom_family_finite_estimate' if complete_atoms else 'available_fixed_stratum_finite_estimate')
     nu, su = numerator['log_known_plus_unknown_upper_estimate'], selection['log_known_plus_unknown_upper_estimate']
     diagnostic = {'status': formal_status, 'log_ratio': logratio if not unknown_ids else None,
         'log_ratio_known_part_diagnostic': logratio, 'unknown_contributions_present': bool(unknown_ids),
@@ -265,9 +296,10 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
         'scope': 'Ratio of separately averaged joint lanes only. Known-part diagnostics and finite completion envelopes are not confidence intervals, source likelihood/posterior, N mixtures or convergence.'}
     error = paired.paired_log_moments([row['log_joint_numerator_term'] for row in rows],
         [row['log_joint_selection_term'] for row in rows], count=count, unknown_population_ids=unknown_ids)
-    error.update(proposal_count=count, independent_unit='One original continuous proposal history together with its declared independent conditional-noise stream.',
+    error.update(proposal_count=count, independent_unit=('One original continuous-coordinate/current-roster-atom proposal history together with its declared independent conditional-noise stream.'
+        if complete_atoms else 'One original continuous proposal history together with its declared independent conditional-noise stream.'),
         scope=error['scope']+' These are Monte Carlo history slots, not independently observed physical events or nuclear populations. Inner M variation is already included in each outer selection contribution and is not added twice.')
-    return {**base, 'status': 'numerically_unresolved_fixed_stratum_joint_integral', 'rows': rows,
+    return {**base, 'status': 'numerically_unresolved_complete_atom_joint_integral' if complete_atoms else 'numerically_unresolved_fixed_stratum_joint_integral', 'rows': rows,
         'numerator': numerator, 'selection': selection, 'conditional_diagnostic': diagnostic, 'numerical_error': error,
         'retained_sample_count': count,
         'noise_draws_evaluated_in_evidence': sum(row['conditional_noise']['evaluated_draws'] for row in rows),

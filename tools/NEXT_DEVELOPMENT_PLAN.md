@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR123 is merged: source69e2a21d4a25475e9a3743f2e543047a82e84c7b,
-main028f434a1e21d87fb748780612993a17a323fc9d. Shared Windows/macOS18-model
-software-only `student-runtime-69e2a21d4a25` is published:2,471,677bytes, SHA256
-67dd2bec16a6f0bcb04272b6a06dc94fdf4d1b0ce7b0e319c3ce8f60e5a61049.
+PR124 is merged: sourcebd2ed5ab918af16be7406512c94f4c1b066aac60,
+main641d66b420f907a8145e8a171a98dc560c2b731c. Shared Windows/macOS18-model
+software-only `student-runtime-bd2ed5ab918a` is published:2,478,948bytes, SHA256
+ff078cc5a893d7a1e3d5e7934437da0baf4c8ba0217c9ead3978408ae5da87cb.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -415,10 +415,17 @@ The fixed immediate execution sequence is:
    noise trials:48 selected/16 rejected/0 unknown. Numerator ESS approximately1,
    selection ESS1.6697 and paired MCSE1.2997 retain numerically unresolved status;
    every completed old/new stage stays sealed. Stop local count/seed/component
-   adjustments. Next implement the distinct complete-current-atom target measure
-   and normalized conditional atom proposal using existing roster/identity and
-   exact joint q. Do not relabel fixed-atom results or reuse their selection to
-   normalize the changed target; no expanded source survey follows.
+   adjustments. The distinct complete-current-atom target measure and normalized
+   conditional atom proposal are now implemented, using the original roster and
+   exact joint q. Its one declared operation reused all16 saved continuous draws,
+   with a new independent atom stream and new target/selection:7 positive/9 zero,
+   all7 native qualified,112 noise trials48 selected/64 rejected/0 unknown.
+   Numerator ESS1 and paired MCSE0.387758 retain unresolved status, not improved
+   precision. Exact bindings/results are in PROGRESS and must not be repeated.
+   Next locate and reuse existing full9 conditional-energy numerical guidance
+   for the complete atom proposal; no new shapes/SVD, local N/seed ladder,
+   per-outlier component or expanded source survey. Never relabel fixed-atom
+   results or use their selection to normalize the complete-atom target.
    Never reconstruct either model or repeat completed preparation/native/score work.
    Preserve original states/
    coordinates/bindings; never relabel
