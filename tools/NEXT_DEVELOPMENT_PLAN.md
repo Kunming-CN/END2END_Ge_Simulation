@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR118 is merged: source92cc17b3d964342fe5fa3dcdc89a5a9a09c728c5,
-maina34f7a582ba4c074c1fecabd7c88e33d010b0c58. Shared Windows/macOS18-model
-software-only `student-runtime-92cc17b3d964` is published:2,437,871bytes, SHA256
-255687d6d14f337f77927df161de30fb389f7d5baf7d5632ef76a1dc65685639.
+PR119 is merged: sourcefddf4b5a53a6cf406fd3c3efe86ed1ffd65229d7,
+mainff094082ca1d802d068f0fb55888a6cb802394ab. Shared Windows/macOS18-model
+software-only `student-runtime-fddf4b5a53a6` is published:2,452,435bytes, SHA256
+5d2c563e9ccf1459f121bb9aa321523ce5e29a7e27750015b1ccdc58d66ed864.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -367,6 +367,17 @@ The fixed immediate execution sequence is:
    model, not an inferred multiplicity or restoration of30. Finish the integrated
    runtime/Control delivery and reuse these starts. No count/settings ladder or
    automatic physical fit follows; fix its source/line/atom/order/branch first.
+   This delivery is published through PR119. Next extend the existing fit runner
+   with one lazy resident native process for an explicitly ordered case session,
+   retaining separate case stores/checkpoints/completions and read-only exact
+   reuse of sealed prior cases, including failures. Use identical actual request
+   bytes/native identity/channels; do not share writable databases or alter the
+   solver. This shared-runner/Control/maintenance implementation is complete,
+   without multi-case science or measured speedup. Next improve numerical
+   proposal coverage with one explicitly declared normalized mixture of existing
+   compatible Student-t models, using full mixture logq for each draw. Keep
+   target-source/atom/order declarations separate from donor origins, count the
+   target density once, and never turn component weights into physical priors.
    Preserve original states/
    coordinates/bindings; never relabel
    the old J as a new fit or silently fall back between proposal sources.

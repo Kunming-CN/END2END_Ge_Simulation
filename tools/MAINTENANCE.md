@@ -1389,6 +1389,37 @@ a source ratio or group likelihood. This is numerical proposal guidance for one
 fixed chain; reading/registration runs no solver/native/score/selector. These
 entries are implemented without a new fit case or release test gate.
 
+`NativeFitSession(root, session_output, case_plan_bindings)` and
+`run_cases(...)` share one lazy resident native worker across an explicitly
+ordered list of already prepared cases. The session declaration kind is
+`gegi_photon_chain_native_fit_session_v1_declaration`, with `case_plans` holding
+the exact plan bindings in execution order. Actual request bytes, native
+identity, channels and injection energy must match. Cases run serially with
+independent native stores, observations, solver checkpoints and COMPLETE files;
+this is neither simultaneous workers nor additional field solving. Only sealed
+earlier case stores provide exact read-only cache nodes, including original
+failed nodes. Each case retains its session inputs and source provenance;
+the session preserves the complete case order and numerical stopping states.
+
+```text
+python -B tools/gegi_photon_chain_fit_runner.py run-cases --declaration NEW_SESSION_DECLARATION_JSON --output NEW_SESSION_ROOT
+python -B tools/gegi_photon_chain_fit_runner.py stop-cases --output NEW_SESSION_ROOT
+python -B tools/gegi_photon_chain_fit_runner.py run-cases --declaration NEW_SESSION_DECLARATION_JSON --output NEW_SESSION_ROOT --resume
+```
+
+The ordinary `run(..., native_session=None)` API remains usable independently.
+Session stop/resume retains completed cases and each pending solver checkpoint;
+an existing COMPLETE is reopened. A case requiring no new nodes does not claim
+to have started native work. Sharing removes repeated worker startup where
+applicable without changing physical inputs, solver steps or stopping rules.
+This shared path has not yet run, and no acceleration factor is established.
+Reopen its session `COMPLETE.json` using Advanced study role
+`photon_chain_fit_session` and the same fixed-chain model, acquisition and full
+original-ID list. The reader binds the declared case order and each independent
+case COMPLETE, preserving its original observation, session-input/cache sources,
+unknowns and stopping states. All study IDs remain scientifically unresolved;
+the shared session forms no cross-case likelihood or source ratio.
+
 `gegi_photon_chain_proposal.proposal_model(root, fit_complete_binding, df=...,
 scale_multiplier=...)` reads the sealed fit's current accepted point and complete
 projected Jacobian. It reuses the existing scaled-SVD inverse to form local
