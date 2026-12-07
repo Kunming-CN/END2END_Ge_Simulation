@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
+import errno
 import json
 import math
+import os
 from pathlib import Path
+import secrets
 import signal
 import threading
 import time
@@ -36,6 +39,30 @@ SCOPE=('The complete original first-atom finite sum at every saved continuous pr
     'per-atom conditional noise estimates fixed-original-anchor selection. Only complete slot sums '
     'are outer observations; no source/N/order mixture, old-selection reuse, source posterior, '
     'recovered event, numerical convergence or calibrated precision is established.')
+
+
+def _write_progress(path,value):
+    """Atomic, rebuildable progress; scientific checkpoint writers are unchanged."""
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temporary=path.with_name(
+        path.name+'.pending-'+str(os.getpid())+'-'+secrets.token_hex(12))
+    with temporary.open('xb') as stream:
+        stream.write(W.encoded(value)+b'\n')
+        stream.flush()
+    delays=(.01,.02,.04,.08,.16,.32)
+    for attempt in range(len(delays)+1):
+        try:
+            os.replace(temporary,path)
+            return
+        except PermissionError as error:
+            windows_sharing=(os.name=='nt' and
+                getattr(error,'winerror',None) in (5,32,33))
+            wsl_permission=(os.name=='posix' and
+                'microsoft' in os.uname().release.lower() and
+                error.errno==errno.EACCES)
+            if not (windows_sharing or wsl_permission) or attempt==len(delays):
+                raise
+            time.sleep(delays[attempt])
 
 
 def _sources(root,prepared):
@@ -296,7 +323,7 @@ def run(root,output,*,resume=False,stop=None):
     active={'phase':'starting','sample_index':None,'atom_index':None}
     def progress(phase,index,j):
         active.update(phase=phase,sample_index=index,atom_index=j)
-        W.write(output/'progress.json',{'kind':KIND+'_progress','plan':item,'completed_atom_records':finished_atoms,
+        _write_progress(output/'progress.json',{'kind':KIND+'_progress','plan':item,'completed_atom_records':finished_atoms,
             'declared_atom_records':plan['declared_atom_records'],'current_phase':deepcopy(active),
             'completed_scientific_steps':saved_counts,'saved_phase_elapsed_seconds':elapsed_totals,
             'timing_scope':'Original saved per-step wall times for completed atoms; restored steps retain their original values. Selection includes noise/selector time, not additional outer samples.'})

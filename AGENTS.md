@@ -229,10 +229,23 @@ saved all-atom-zero proof, so the9 selected-atom zeros cannot exclude slots.
 Collection24506 completed32 qualified/0 unknown/0 field solves in43.0747481s;
 exact bindings are in PROGRESS. Reuse these bases. The integrated checkpointed
 runner and response consumer are implemented. The separately declared complete
-21734-atom operation is running as session53776, using all16 original continuous
-slots and32 bases, M1 independent atom noise and seed base2026120710000. Inspect
-its checkpoints and measured stage costs; resume only unfinished stages, never
-repeat completed work or alter its target/seeds/settings to force convergence.
+21734-atom operation is complete: session90520 reused4995 saved targets/123 saved
+positive stages, then completed the remainder. Preserve the original progress
+replacement failure and pending evidence. Saved totals11450 positive response/
+ADC/noise stages,10284 physical zeros and0 unknowns retain outerN16. Numerator ESS1,
+selection ESS1.00131 and paired MCSE1.46012 leave continuous integration unresolved;
+do not rerun or add N/seed/noise/settings. The narrow progress-only fsync/retry fix
+is implemented after completion; no scientific writer or old output changed.
+One current-chain model construction from E's saved genuine J is complete:
+0.642234893s, no new fit/native/derivatives/draws. Center equals old a71, scale
+std ratios differ at most1.28e-9/correlations2.12e-9; do not start another integral
+merely swapping these equivalent metrics. Both models and saved comparison are
+permanent. Next implement actual per-position native/ADC joint first-atom and
+last-energy guidance plus the exact7D position/onset marginal of the existing
+8D numerical proposal. Three independent file owners are recorded in state;
+no new method calculation is declared. Keep target rho and exact downstream ADC,
+all atoms/IDs/unknowns. Never recompute E's fit/native/J, old a71 shapes or add
+outlier components to force a pass.
 No old shape/SVD rerun,
 N/seed ladder, per-outlier component or old target/selection relabeling.
 Do not reconstruct/resample the completed inputs or change their declaration.
