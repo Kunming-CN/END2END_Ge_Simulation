@@ -1605,6 +1605,16 @@ taken only from the authenticated preparation; it is not copied into the
 declaration or inferred from available rows. Prepare writes original ADC/native/
 selection bindings without starting native work, quadrature or noise sampling.
 
+The shared `gegi_photon_chain_adc._observation` saving interface accepts the
+`adc_codes` NumPy ndarray returned by `load_candidate`. It deep-copies the
+context, checks the original int16 codes, clock and hash identities, then
+converts the copied codes to equal-valued integer lists for the metadata digest
+and NPZ JSON metadata. The original record and every ADC code remain unchanged.
+The declared December7 N16 execution completed preparation, eight qualified
+native responses and128 conditional-noise selections, retaining eight physical
+zero rows in the original denominator. Its saved result remains numerically
+unresolved; bindings and numerical limits are recorded in PROGRESS.md.
+
 ```text
 python -B tools/gegi_photon_chain_integral_runner.py prepare --declaration NEW_INTEGRAL_DECLARATION_JSON --output NEW_ROOT
 python -B tools/gegi_photon_chain_integral_runner.py collect --output NEW_ROOT

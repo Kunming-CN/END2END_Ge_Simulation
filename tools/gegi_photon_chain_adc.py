@@ -66,7 +66,7 @@ def _observation(root, declaration, files):
         ref='tools/'+Path(module.__file__).name
         W.require(prepared['source_sha256'][ref]==W.sha(module.__file__),
                   'The original ADC/pulse operator differs from this fixed-chain response: '+ref)
-    record = candidates.load_candidate(archive,tid);metadata = record['context']
+    record = candidates.load_candidate(archive,tid);metadata = deepcopy(record['context'])
     clock = (np.arange(metadata['first_sample_index'],metadata['stop_sample_index'])*metadata['sample_period_ns']+
              metadata['adc_phase_ns']-record['trigger_time_ns'])
     W.require(record['decision']=='candidate' and np.array_equal(codes,np.asarray(metadata['adc_codes'])) and
@@ -82,6 +82,7 @@ def _observation(root, declaration, files):
     with closing(candidates._open_readonly(archive)) as db:
         hashes = db.execute('SELECT adc_sha256,record_sha256 FROM triggers WHERE trigger_id=?',(tid,)).fetchone()
     W.require(hashes is not None,'The original ADC/context record hashes are unavailable.')
+    metadata['adc_codes'] = metadata['adc_codes'].tolist()
     identity = {'original_trigger_id':tid,'full_context_prepared':deepcopy(item),'archive':deepcopy(archive_binding),
         'observed_context':observed_binding,'native_plan':matches[0],'native_ready':ready_binding,
         'original_archive_adc_sha256':hashes[0],'original_archive_record_sha256':hashes[1],

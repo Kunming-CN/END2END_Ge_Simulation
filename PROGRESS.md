@@ -1,11 +1,11 @@
 # GeSignal current handoff
 
-## Current delivery — 2026-12-06
+## Current delivery — 2026-12-07
 
-PR121 is merged: sourcea49dda8bc29b9a61d64cf0fb2e3f5c2e98d6886c,
-main7f915d7bed78e87bc65d1e7bc7debb91e049cbd1. Shared Windows/macOS18-model
-software-only `student-runtime-a49dda8bc29b` is published:2,465,337bytes, SHA256
-0fae35f1cde1e3956e25f0faa21053ee677d4ce2ed81fce55327b246f666c62e.
+PR122 is merged: source1e9976cafb7de58f305eaf83897567af2eaf7301,
+main4d9460651d7914b1ef39791c3596b81a6e51efdf. Shared Windows/macOS18-model
+software-only `student-runtime-1e9976cafb7d` is published:2,471,662bytes, SHA256
+f2a3f731797cb0e3eec9ad2f3abfebef13ee9b3b62f15ea12b4c32e1aac9a877.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -356,7 +356,8 @@ ordered donor components and positive numerical weights. Reuse saved shapes
 without new SVD/fit/native calculations; source/order/atom differences in donors
 remain guidance provenance. Preserve one PCG64 stream and the full mixture q
 with each original index/raw draw, including unrepresentable draws as unknown.
-No mixture model/logq/sample/target or scientific operation has been declared.
+The original PR121 delivery did not execute the mixture; its separately declared
+December7 model and fixed16-draw calculation are recorded below.
 The pure mixture API is implemented as `gegi_photon_chain_proposal_mixture.py`,
 SHA256685676a75daf8ca461338a6730a82d049e541ebcd647e542511d9cf43a30aa35.
 It reads explicit target and donor bindings, validates saved positive shapes,
@@ -382,9 +383,9 @@ with parent df5/scale1; no curvature reconstruction is needed. The real bindings
 include full34x81 ADC, original first onset and intervertex flight. The old
 floor is numerical guidance without a fixed atom, so it may only be a donor,
 not a target_model or fabricated chain fit. Its old0.1 mixture mass is provenance,
-not a new numerical weight or physical prior. Next add the donor-only reader and
-minimal mixture/Control/runtime support, preserving the old values and original
-pack identity. The donor reader is implemented as
+not a new numerical weight or physical prior. The donor-only reader and minimal
+mixture/Control/runtime support preserve the old values and original pack identity
+and are published in PR122. The donor reader is implemented as
 `gegi_photon_chain_saved_donor.py` SHA256
 3c5516d8e2fb1d100131edf47719ea46f68f797bced0dc133adac3ee364c0583;
 mixture donor-only compatibility is SHA256
@@ -404,10 +405,57 @@ dddb1d5f534b0db2c602d4a0d633b8073bb7737fb97cff25b22133d1fd6f6fb2.
 Both components are available, with declared alpha0.5/0.5 and the independent
 original a71 target identity unchanged. This one model construction checks the
 two existing positive shapes, without new SVD/derivatives/fits or re-estimation.
-There were0 density evaluations/random draws/physical-target/native/ADC/noise
-calls. Reuse both saved models, never extract or construct them again. This
-does not establish source accuracy; next obtain only the exact existing physical
-context and original ADC bindings needed for a separately declared integration.
+This construction made0 density evaluations/random draws/physical-target/native/
+ADC/noise calls. Reuse both saved models, never extract or construct them again.
+The subsequent fixed-stratum integral is independently declared under the same
+`photon-chain-mixture-dec07/` root. `integral-proposal-declaration-v1.json` SHA256
+aba811b89b059e3690d26c085b37419f46f9f33fbb0ccd5dd5812a6dec803e34
+fixes N16, seed2026120703000, numerical alpha0.5/0.5 and an explicit independent
+uniform first-interaction onset prior[-40,20]ns. M16 noise draws per contributing
+history and ordered seeds2026120704000..2026120704015 were fixed before sampling;
+the original3/source0 full34x81 ADC and physical inputs remain bound exactly.
+`preparation/result.json` SHA256
+e1db11eb1f1654118e0d9d6e86b0047c6676f4e1edd5990ee90130c097da11d7
+is complete:16 original indices,8 physical zeros/8 positives/0 numerical unknowns.
+Never repeat those draws or targets, alter component weights or extend N/seeds.
+`execution-declaration.json` SHA256
+3fc97884b62d758543747d97bdd2f25f84d68c0476c2e6b3597868bc2618aa74
+and `execution/plan.json` SHA256
+eab81a7152ce68fc941dee31c5b1264acd6c3efb18d2fabb627b080de0590e07
+retain the same prepared samples and independent new selection design.
+
+Actual preparation exposed an ndarray metadata JSON defect. The minimal
+`gegi_photon_chain_adc.py` fix, SHA256
+4961ede767bf562bdcb6185eaeaa02645a5ce171d2c3234b232f7e6e6d441d37,
+copies context and converts only adc_codes to an equal integer list after the
+original code/clock/hash checks; original records and ADC codes are unchanged.
+Preparation then succeeded without resampling. The first collect attempt hit
+sandbox WinError5 while saving native-ready after loading but before any group;
+the pending bytes and failures.jsonl remain. Same-plan elevated resume completed
+session28028:8 new groups,8 qualified/0 unknown,0 new field solves/transport,
+33.2625698s loading and45.9299395s total. `execution/native-complete.json` SHA256
+2660075cb3c62439bcfb86944a5a5c409bdb9fae19ddd225ed75274a0a197ec0
+is sealed and must be reused. Score session40547 exited0:8 new conditional ADC
+factors and128 new noise/selector evaluations,128 selected/0 unknown. The sealed
+`execution/integral-result.json` SHA256 is
+3d8867ad5c189652f971e0e6b225293788ca7a57c66932d0edf82991d6f390ae;
+`execution/COMPLETE.json` SHA256 is
+9ecc3700e41d2bfce267ce88950f93785e507b72186bae9455aa0a29bbc4e81f.
+Known logN=-5950.806842849059, logS=-2093.0428500214857 and log ratio
+-3857.763992827573 retain all16 original histories. Numerator ESS2.3979991238
+and selection ESS1.0075120215, with99.626129928% of the selection estimate from
+one history, leave numerical inference unresolved despite finite empirical paired
+log-ratio MCSE0.8189854106. All128 sampled selections being true does not prove
+selection probability1. No unknown contribution remains in this finite estimate;
+its coincident completion bounds are not a confidence interval. Never repeat
+completed draws/native/noise/score or normalize with an old selection result.
+Next use the saved8 positive terms to distinguish physical-target/proposal
+mismatch from conditional ADC/noise, and identify a reusable exact-density
+physical proposal for the same measure; no expanded source survey or N/seed ladder.
+Initial declaration
+overflow/CLI/serialization failures are retained in startup-failures.json.
+This is one explicit fixed stratum, not a source comparison, event recovery,
+convergence demonstration or source-accuracy measurement.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.
