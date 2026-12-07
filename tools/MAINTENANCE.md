@@ -1400,6 +1400,72 @@ calls or event recovery. One fixed-stratum numerical target is not a conditional
 ADC factor, source ratio, selected-event normalizer or group likelihood. This
 entry is implemented without a new preparation case or release test gate.
 
+`gegi_photon_chain_integral.summarize(prepared_result, prepared_records,
+evaluations, selection_design=...)` is the pure saved-row aggregator. For each
+original history it accumulates numerator w×D_scaled×conditional-ADC probability
+and selection w×the same D_scaled×K/M, then averages each over the original
+declared history N before forming the fixed-stratum conditional ratio. It never
+averages separately conditioned history ratios or self-normalizes w. The shared
+outer history and its declared independent inner conditional-noise stream retain
+their paired error; M is not an extra independent outer sample count. Unknown
+target/native/pre-evidence/quadrature/selector results remain at original N/M,
+with unavailable formal ratio/MCSE where required. K=0 is not a physical-zero
+history, and finite-log underflow is not zero mass. Finite unknown completion
+bounds use only known supported factors, never invent an upper for unknown target
+or pre evidence. They are not confidence intervals. An authenticated preparation
+saved as `unavailable_proposal_no_samples` keeps its original declared N with0
+actual rows and None estimates rather than fabricated zeros. A missing/changed
+main preparation binding is an input error, not another scientific result.
+This API does no I/O, native/noise/score execution or physical-model inference.
+
+`gegi_photon_chain_integral_runner.py` supplies `prepare(root, declaration_path,
+output)`, `collect(root, output, resume=False, stop=None)`, `score(...)` and
+`request_stop(root, output)`. Declaration kind
+`gegi_photon_chain_integral_execution_v1_declaration` binds `preparation_result`
+and `full_context_prepared`, the original `original_trigger_id`/`onset_support_ns`,
+increasing `quadrature_orders`/positive `quadrature_log_tolerance`, positive
+`noise_draws_per_history` and `noise_batch_size`, and one unique uint64
+`noise_seeds` entry per original history, distinct from the proposal seed. N is
+taken only from the authenticated preparation; it is not copied into the
+declaration or inferred from available rows. Prepare writes original ADC/native/
+selection bindings without starting native work, quadrature or noise sampling.
+
+```text
+python -B tools/gegi_photon_chain_integral_runner.py prepare --declaration NEW_INTEGRAL_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_integral_runner.py collect --output NEW_ROOT
+python -B tools/gegi_photon_chain_integral_runner.py score --output NEW_ROOT
+python -B tools/gegi_photon_chain_integral_runner.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_integral_runner.py collect --output NEW_ROOT --resume
+python -B tools/gegi_photon_chain_integral_runner.py score --output NEW_ROOT --resume
+```
+
+On Windows, prepare/score use the existing WSL scientific environment and collect
+uses the existing native Python/Julia environment; macOS/Linux use their existing
+compatible runtimes. Collect lazily loads one reuse-only cached-field worker and
+keeps successful/failed groups in one shared sealed store, retaining zero/unknown
+index gaps without zero waveforms. Score reads those real shared-store receipts,
+applies the declared first onset once, evaluates original full-ADC/pre evidence,
+then draws each positive known-weight history's declared independent conditional
+noise and evaluates the original fixed-anchor selector. No old selection/noise
+normalizer is reused. Stop is cooperative at saved group/scientific-step boundaries;
+resume keeps original inputs, producers, raw weights, N/M, seeds, saved means,
+conditional factors and decisions. Completed outputs reopen without repeating
+scientific work. The native collector does not import the physical-density or
+SciPy scoring path.
+
+Reopen `COMPLETE.json`, kind `gegi_photon_chain_integral_execution_v1_completion`,
+through existing Advanced study role `photon_chain_integral`, the fixed-chain
+model, matching acquisition/all original IDs and `stages: []`. The reader binds
+the saved preparation/execution/result/evidence only, without calling aggregation,
+native, ADC or selector APIs. Execution plan and original preparation plan remain
+separately labeled. A hash-valid `unavailable_proposal_no_samples` preparation
+retains its original N,0 actual rows and None estimates with no observation
+coverage; a missing/changed main preparation remains an input error. Saved
+fixed-stratum ratio availability is labeled separately from source/group inference.
+All study IDs stay unresolved: no N/order mixture, full source likelihood, recovery
+of30, posterior or accuracy/coverage is supplied. These entries are implemented
+without a new execution case or release test gate.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

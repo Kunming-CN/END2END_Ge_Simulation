@@ -114,11 +114,15 @@ preparation are also implemented, without execution. Its separately declared uni
 not be inferred from old observation support or replace old source targets.
 Keep raw target/proposal weights, original draw denominators and unknowns;
 no self-normalization, implicit discrete priors or reuse of old selection
-normalization for this declared target. Next connect one resident native worker
-and original ADC/pre-evidence/fixed-anchor selection to the paired integral.
-Multiply pre-evidence into both lanes before their original-N means; do not
-average per-draw ratios. Current implementation ownership is in state; do not
-duplicate it or run an arbitrary mathematical case.
+normalization for this declared target. The paired integral and explicit staged
+resident runner are now implemented, without execution: one Windows native
+worker, separate existing WSL ADC/noise/selection stage, and durable per-stage
+results. Multiply pre-evidence into both lanes before their original-N means;
+do not average per-draw ratios. Current next work checks only the saved final
+point/Jacobian metadata for exact reuse from the completed bounded-native study;
+no old numerical producer or native group is rerun. Earlier-point derivatives
+or different targets cannot be relabeled as a current chain fit. Implementation
+ownership is in state; do not duplicate work or run an arbitrary case.
 Preserve first-interaction onset once and the distinct empirical/canonical
 electron-rest constants; do not add source flight again or invent N/order
 weights. This capability is not full decay/cascade/passive-scattering validation,

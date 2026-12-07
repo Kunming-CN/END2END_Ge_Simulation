@@ -53,6 +53,9 @@ PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
+PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
+PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
+PHOTON_CHAIN_INTEGRAL_RESULT = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
 PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
@@ -86,7 +89,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_chain_native': PHOTON_CHAIN_NATIVE,
                'photon_chain_adc': PHOTON_CHAIN_ADC,
                'photon_chain_fit': PHOTON_CHAIN_FIT,
-               'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION}
+               'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
+               'photon_chain_integral': PHOTON_CHAIN_INTEGRAL}
 
 
 def source_models():
@@ -99,7 +103,8 @@ def source_models():
                         'Complete energy/flight ledger and native-group metadata only after actual geometry/model coordinate proof.',
                         'One fixed-chain conditional factor on the original full34 ADC/pre clock at an explicitly declared onset, retaining native/quadrature unknowns.',
                         'Reopen one declared fixed-N/order/atom/source numerical native-response local fit, retaining original ADC bindings, stopping states and pending derivatives.',
-                        'Prepare one fixed-stratum continuous numerical proposal and explicit-onset physical importance weights, preserving every draw/zero/unknown without a group likelihood.'],
+                        'Prepare one fixed-stratum continuous numerical proposal and explicit-onset physical importance weights, preserving every draw/zero/unknown without a group likelihood.',
+                        'Reopen one declared fixed-stratum joint numerator/selection diagnostic with the same raw weight and pre evidence, original N/M and explicit unknowns.'],
              unsupported=['A chain-length/order mixture, full nuclear decay, normalized source ratio or reconstruction of context original IDs.',
                           'Source inference, experimental validation or calibrated accuracy/coverage.']),
         dict(id='co60_single_photon', title='Co-60 two-line single-photon hypothesis',
@@ -240,6 +245,96 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PHOTON_CHAIN_INTEGRAL:
+        _,plan=read(value['plan']);_,declaration=read(plan['declaration']);_,result=read(value['result'])
+        preparation_path,prepared=read(value['preparation_result']);design=plan['selection_design']
+        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  value['status']=='completed_declared_fixed_stratum_execution' and
+                  plan['kind']==PHOTON_CHAIN_INTEGRAL_EXECUTION+'_plan' and
+                  declaration['kind']==PHOTON_CHAIN_INTEGRAL_EXECUTION+'_declaration' and plan['configuration']==declaration and
+                  value['preparation_result']==plan['preparation_result']==declaration['preparation_result'] and
+                  prepared['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION and
+                  _identity(root,config,prepared,preparation_path,read)=='bound' and
+                  plan['preparation_status']==prepared['status'] and
+                  value['declared_draw_count']==plan['declared_draw_count']==prepared['original_stratum_denominator'] and
+                  value['original_trigger_id']==declaration['original_trigger_id'] and
+                  design['original_trigger_id']==declaration['original_trigger_id'] and
+                  design['draw_count_per_history']==declaration['noise_draws_per_history'] and
+                  design['noise_seeds']==declaration['noise_seeds'] and
+                  result['kind']==PHOTON_CHAIN_INTEGRAL_RESULT and result['execution_plan']==value['plan'] and
+                  result['preparation_result']==value['preparation_result'] and result['source_sha256']==plan['source_sha256'] and
+                  result['selection_design']==design and result['source_posterior_computed'] is False and value['source_posterior_computed'] is False and
+                  all(result[key]==prepared[key] for key in ('plan','declaration','fit_complete','model','proposal_samples',
+                      'stratum','original_trigger_id','onset_prior','measure_contract','seed','original_stratum_denominator')) and
+                  value['artifacts']['plan']==value['plan'] and value['artifacts']['result']==value['result'],
+                  'Bind the authenticated preparation, original denominator and separate execution plan; a fixed-stratum diagnostic is not a group/source likelihood.')
+        for item in plan['input_bindings']:_bound(root,item)
+        for item in value['artifacts'].values():_bound(root,item)
+        if prepared['status']=='unavailable_proposal_no_samples':
+            W.require(plan['status']=='unavailable_preparation_no_samples' and plan['observation_identity'] is None and
+                      plan['observation'] is None and plan['native_request'] is None and not plan['groups'] and
+                      plan['retained_sample_count']==value['evaluated_sample_count']==result['retained_sample_count']==0 and
+                      result['status']=='unavailable_prepared_proposal' and not result['rows'] and not result['evaluation_bindings'] and
+                      all(result[key] is None for key in ('numerator','selection','conditional_diagnostic','numerical_error')),
+                      'A real unavailable preparation keeps its original N and zero actual samples, without fake zero contributions or observation coverage.')
+            return 'bound'
+        observation=plan['observation_identity'];tid=declaration['original_trigger_id']
+        _,full=read(declaration['full_context_prepared']);_,original_plan=read(observation['native_plan'])
+        _,native_completion=read(value['artifacts']['native-complete.json'])
+        W.require(prepared['status']=='prepared_fixed_stratum_samples' and plan['status']=='prepared_not_executed' and
+                  tid==prepared['original_trigger_id']==observation['original_trigger_id']==full['original_trigger_id'] and
+                  tid in config['original_trigger_ids'] and observation['full_context_prepared']==declaration['full_context_prepared'] and
+                  observation['archive']==full['original_archive']==config['acquisition']['candidate_archive'] and
+                  observation['sample_times_from_trigger_ns']==full['sample_time_from_trigger_ns'] and
+                  observation['pre_indices']==full['measurement_contract']['pre_signal_indices'] and
+                  declaration['onset_support_ns']==full['onset_support_ns'] and
+                  observation['native_response_identity']==plan['native_response_identity']==design['native_response_identity']==original_plan['native_response_identity'] and
+                  observation['native_channels']==plan['native_channels']==design['native_channels']==original_plan['native_channels'] and
+                  design['anchor_index']==observation['anchor_index'] and
+                  design['original_adc_contract']['sample_times_ns_sha256']==observation['sample_times_from_trigger_ns_sha256'] and
+                  design['original_adc_contract']['trigger_time_ns']==observation['trigger_time_ns'] and
+                  design['original_adc_contract']['pre_signal_indices']==observation['pre_indices'] and
+                  plan['native_request']['sha256']==plan['original_native_request']['sha256'] and
+                  plan['coordinate_evidence']['status']=='verified_exact_identity' and
+                  value['artifacts']['observation.npz']==plan['observation'] and
+                  native_completion['kind']==PHOTON_CHAIN_INTEGRAL_EXECUTION+'_native_completion' and
+                  native_completion['plan']==value['plan'] and native_completion['preparation_result']==value['preparation_result'] and
+                  native_completion['new_field_solve'] is False and
+                  plan['retained_sample_count']==value['evaluated_sample_count']==result['retained_sample_count']==
+                      len(prepared['records'])==len(result['rows'])==len(result['evaluation_bindings'])==len(native_completion['records'])==prepared['original_stratum_denominator'],
+                  'Retain the original ADC/pre clock, fixed anchor and all shared-store native/evaluation slots, never an available-only denominator.')
+        for item in native_completion['artifacts'].values():_bound(root,item)
+        for index,(spec,row,item) in enumerate(zip(prepared['records'],result['rows'],result['evaluation_bindings'])):
+            _,evaluation=read(item);basis={key:evaluation[key] for key in ('plan','source_record','sample_index','sample_id','seed')}
+            W.require(evaluation['kind']==PHOTON_CHAIN_INTEGRAL_EXECUTION+'_evaluation' and
+                      evaluation['plan']==value['plan'] and evaluation['source_record']==row['source_record']==spec['record'] and
+                      evaluation['sample_index']==row['sample_index']==spec['sample_index']==index and
+                      evaluation['sample_id']==row['sample_id'] and evaluation['seed']==row['seed']==prepared['seed'] and
+                      row['stratum']==prepared['stratum'] and row['onset_prior']==prepared['onset_prior'] and
+                      row['evaluation_binding']==value['artifacts']['evaluation-'+str(index)]==item,
+                      'Read each original raw-weight history and paired evaluation exactly once without aggregating or changing its saved terms.')
+            if evaluation['response_binding'] is not None:
+                _,response=read(evaluation['response_binding']);identity=response['response']['identity']
+                W.require(response['plan']==value['plan'] and response['source_record']==spec['record'] and
+                          identity['source_provenance_kind']==PHOTON_CHAIN_INTEGRAL_EXECUTION+'_shared_native_store' and
+                          identity['shared_native_completion']==value['artifacts']['native-complete.json'] and
+                          identity['execution_plan']==value['plan'] and identity['source_record']==spec['record'] and
+                          identity['native_response_identity']==plan['native_response_identity'] and identity['channels']==plan['native_channels'],
+                          'A shared-store response keeps its real execution provenance, not a fabricated single-chain COMPLETE.')
+                if response['arrays'] is not None:_bound(root,response['arrays'])
+            if evaluation['conditional_response_binding'] is not None:
+                _,conditional=read(evaluation['conditional_response_binding'])
+                W.require(conditional['bindings']==basis and conditional['response']==evaluation['conditional_response'],
+                          'Retain the saved exact ADC/pre-evidence object without running quadrature.')
+            if evaluation['selection_binding'] is not None:
+                _,selection=read(evaluation['selection_binding'])
+                W.require(selection==evaluation['selection'] and selection['bindings']==basis and
+                          selection['conditioning']==evaluation['conditional_response']['conditioning'] and
+                          selection['anchor_index']==design['anchor_index'] and selection['declared_draws']==design['draw_count_per_history'] and
+                          selection['noise_seed']==design['noise_seeds'][index],
+                          'Retain the same-conditioning independent noise stream, original M and fixed-anchor decision evidence.')
+                if selection['noise'] is not None:_bound(root,selection['noise'])
+        return 'bound'
     if kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         _,plan=read(value['plan']);_,declaration=read(value['declaration']);_,model=read(value['model'])
         prior=declaration['onset_prior']
@@ -1676,10 +1771,29 @@ def _mass_summary(value):
     return result
 
 
-def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None):
+def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
+    if kind == PHOTON_CHAIN_INTEGRAL:
+        plan,joint,native=chain_integral
+        result.update(_pick(value,('plan','preparation_result','original_trigger_id','declared_draw_count',
+            'evaluated_sample_count','result','artifacts','execution_counts_this_score_activation',
+            'noise_draws_in_saved_evidence','source_posterior_computed')))
+        result.update(_pick(joint,('status','scientific_status','fit_complete','model','proposal_samples','stratum',
+            'onset_prior','measure_contract','seed','original_stratum_denominator','selection_design','retained_sample_count',
+            'rows','numerator','selection','conditional_diagnostic','numerical_error','model_status','model_reason','reason',
+            'evaluation_bindings','source_sha256','noise_draws_evaluated_in_evidence','estimator','scope')))
+        result.update(_pick(plan,('declaration','configuration','observation_identity','observation',
+            'native_request','original_native_request','native_response_identity','native_channels',
+            'coordinate_evidence','input_bindings','preparation_status','unavailable_reason')))
+        if joint['stratum'] is not None:result['source_mm']=copy.deepcopy(joint['stratum']['source_mm'])
+        result.update(execution_plan=value['plan'],preparation_plan=joint['plan'],preparation_declaration=joint['declaration'],
+            prepared_original_trigger_id=joint['original_trigger_id'],execution_scope=plan['scope'],
+            native_collection=None if native is None else _pick(native,('status','native_store','native_ready','records',
+                'native_started','newly_executed_native_groups','new_field_solve','load_seconds','elapsed_seconds')),
+            execution_status='completed_saved_fixed_stratum_joint_integral_execution',
+            analysis_scope='one_fixed_stratum_joint_adc_selection_diagnostic_only')
+    elif kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         plan,model,physical=chain_proposal
         result.update(_pick(value,('plan','declaration','fit_complete','model','model_status','model_reason',
             'proposal_samples','stratum','original_trigger_id','onset_prior','target_log_onset_density_per_ns',
@@ -2101,7 +2215,13 @@ def _artifact(root, binding, config):
         physical=(_document(_bound(root,value['artifacts']['physical-context']))
                   if 'physical-context' in value['artifacts'] else None)
         chain_proposal=(proposal_plan,proposal_model,physical)
-    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan, chain_prepared, chain_fit, chain_proposal)
+    chain_integral=None
+    if value.get('kind')==PHOTON_CHAIN_INTEGRAL:
+        execution_plan=_document(_bound(root,value['plan']));joint=_document(_bound(root,value['result']))
+        native=(_document(_bound(root,value['artifacts']['native-complete.json']))
+                if 'native-complete.json' in value['artifacts'] else None)
+        chain_integral=(execution_plan,joint,native)
+    summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan, chain_prepared, chain_fit, chain_proposal, chain_integral)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
         sha256=digest, binding_status=identity,
@@ -2193,6 +2313,8 @@ def results(root, config):
         if row['kind']==PHOTON_CHAIN_FIT and row['binding_status']=='bound'),None)
     photon_chain_proposal_preparation=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION and row['binding_status']=='bound'),None)
+    photon_chain_integral=next((row['summary'] for row in artifacts
+        if row['kind']==PHOTON_CHAIN_INTEGRAL and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -2216,7 +2338,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = photon_chain_proposal_preparation or photon_chain_fit or photon_chain_adc or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = photon_chain_integral or photon_chain_proposal_preparation or photon_chain_fit or photon_chain_adc or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -2429,6 +2551,25 @@ def results(root, config):
             original_id_role='one_declared_observation_guides_fixed_stratum_proposal_only',
             full_selected_population_status='single_stratum_preparation_no_adc_factor_or_group_likelihood',
             source_inference_status='not_evaluated_physical_target_proposal_preparation_only')
+    if photon_chain_integral is not None:
+        joint=photon_chain_integral;tid=joint['original_trigger_id'];ids=config['original_trigger_ids']
+        covered=[tid] if joint['observation_identity'] is not None and joint['retained_sample_count'] else []
+        diagnostic=joint['conditional_diagnostic']
+        available=diagnostic is not None and diagnostic['status']=='available_fixed_stratum_finite_estimate'
+        summary.update(scientific_status=joint['status'],execution_status=joint['execution_status'],
+            covered_original_trigger_ids=covered,modeled_original_trigger_ids=[],
+            missing_original_trigger_ids=[value for value in ids if value not in covered],
+            unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,
+            fixed_stratum_conditional_ratio_available=available,
+            log_fixed_stratum_conditional_ratio=None if diagnostic is None else diagnostic['log_ratio'],
+            conditional_diagnostic=copy.deepcopy(diagnostic),numeric_error=copy.deepcopy(joint['numerical_error']),
+            declared_draw_count=joint['declared_draw_count'],retained_sample_count=joint['retained_sample_count'],
+            original_stratum_denominator=joint['original_stratum_denominator'],selection_design=copy.deepcopy(joint['selection_design']),
+            numerator=copy.deepcopy(joint['numerator']),selection=copy.deepcopy(joint['selection']),
+            analysis_scope=joint['analysis_scope'],scope=joint['scope'],
+            original_id_role='one_original_adc_fixed_stratum_conditional_diagnostic_only',
+            full_selected_population_status='single_fixed_stratum_not_group_or_full_source_likelihood',
+            source_inference_status='not_full_source_inference_fixed_stratum_only')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
@@ -2445,6 +2586,7 @@ def results(root, config):
                 photon_chain_adc=photon_chain_adc,
                 photon_chain_fit=photon_chain_fit,
                 photon_chain_proposal_preparation=photon_chain_proposal_preparation,
+                photon_chain_integral=photon_chain_integral,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,
