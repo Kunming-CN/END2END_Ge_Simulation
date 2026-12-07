@@ -47,6 +47,7 @@ POPULATION_PROJECTED_NOISE = 'gegi_saved_population_projected_noise_v1'
 PAIRED_LOG_MOMENTS = 'gegi_saved_paired_log_moments_v1'
 PHOTON_CHAIN_PREPARED = 'gegi_ordered_photon_chain_preparation_v1'
 PHOTON_CHAIN_NATIVE = 'gegi_ordered_photon_chain_native_v1'
+PHOTON_CHAIN_ADC = 'gegi_fixed_photon_chain_adc_factor_v1'
 PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
@@ -77,18 +78,20 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'population_projected_noise': POPULATION_PROJECTED_NOISE,
                'paired_log_moments': PAIRED_LOG_MOMENTS,
                'photon_chain_preparation': PHOTON_CHAIN_PREPARED,
-               'photon_chain_native': PHOTON_CHAIN_NATIVE}
+               'photon_chain_native': PHOTON_CHAIN_NATIVE,
+               'photon_chain_adc': PHOTON_CHAIN_ADC}
 
 
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
         dict(id=PHOTON_CHAIN_MODEL,title='Explicit fixed-order single-photon chain preparation',
-             status='density_history_native_input_preparation_only',
+             status='fixed_chain_conditional_factor_available_source_inference_unresolved',
              units=dict(positions='mm',energy='keV',time='ns'),
              supported=['Caller-declared source, line, ordered vertices, first empirical atom and terminal branch using bound existing physical inputs.',
-                        'Complete energy/flight ledger and native-group metadata only after actual geometry/model coordinate proof.'],
-             unsupported=['A chain-length/order mixture, full nuclear decay, new ADC likelihood or reconstruction of context original IDs.',
+                        'Complete energy/flight ledger and native-group metadata only after actual geometry/model coordinate proof.',
+                        'One fixed-chain conditional factor on the original full34 ADC/pre clock at an explicitly declared onset, retaining native/quadrature unknowns.'],
+             unsupported=['A chain-length/order mixture, full nuclear decay, normalized source ratio or reconstruction of context original IDs.',
                           'Source inference, experimental validation or calibrated accuracy/coverage.']),
         dict(id='co60_single_photon', title='Co-60 two-line single-photon hypothesis',
              status='conditional_model_available_accuracy_unresolved',
@@ -228,6 +231,56 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PHOTON_CHAIN_ADC:
+        _,declaration=read(value['declaration']);tid=value['original_trigger_id']
+        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  declaration.get('kind')==PHOTON_CHAIN_ADC+'_declaration' and
+                  all(value[key]==declaration[key] for key in ('original_trigger_id','full_context_prepared',
+                      'native_complete','first_interaction_onset_absolute_ns','onset_support_ns',
+                      'quadrature_orders','quadrature_log_tolerance')) and tid in config['original_trigger_ids'] and
+                  value['physical_density_applied'] is False and value['prior_factors_applied'] is False and
+                  value['source_ratio_computed'] is False,
+                  'Bind the one fixed-chain ADC factor and explicit onset without applying a physical density/prior or source normalization.')
+        for binding in value['input_bindings']:_bound(root,binding)
+        observation=value['observation']
+        if observation is None:
+            W.require(value['status']=='unknown_original_full_adc_context' and value['arrays'] is None and
+                      value['conditional_probability'] is None and value['log_probability'] is None and
+                      not value['mean_available'],
+                      'An unreadable original full context retains its declared ID and unknown factor without fabricated arrays.')
+        else:
+            _,prepared=read(value['full_context_prepared']);receipt=value['chain_response']
+            contract=value['measurement_contract'];probability=value['conditional_probability']
+            W.require(prepared.get('kind')=='gegi_full_context_latent_integral_v1' and
+                      prepared['original_trigger_id']==observation['original_trigger_id']==tid and
+                      observation['full_context_prepared']==value['full_context_prepared'] and
+                      observation['archive']==prepared['original_archive']==config['acquisition']['candidate_archive'] and
+                      observation['native_response_identity']==prepared['native_response_identity'] and
+                      observation['sample_times_from_trigger_ns']==prepared['sample_time_from_trigger_ns'] and
+                      observation['pre_indices']==prepared['measurement_contract']['pre_signal_indices'] and
+                      value['onset_support_ns']==prepared['onset_support_ns'] and
+                      receipt['identity']['complete']==value['native_complete'] and
+                      receipt['identity']['native_response_identity']==observation['native_response_identity'] and
+                      receipt['identity']['channels']==observation['native_channels'] and
+                      receipt['identity']['first_interaction_onset_absolute_ns']==value['first_interaction_onset_absolute_ns'] and
+                      receipt['identity']['trigger_time_ns']==observation['trigger_time_ns'] and
+                      receipt['identity']['sample_times_from_trigger_ns_sha256']==observation['sample_times_from_trigger_ns_sha256'] and
+                      receipt['identity']['absolute_sample_times_ns_sha256']==observation['absolute_sample_times_ns_sha256'] and
+                      contract['kind']=='gegi_all_pre_codes_declared_photon_chain_adc_target_v1' and
+                      contract['chain_response_identity']==receipt['identity'] and probability['conditioning']==contract and
+                      probability['status']==value['status'] and probability['log_probability']==value['log_probability'] and
+                      probability['pre_evidence']==value['pre_evidence'],
+                      'Retain the actual complete ADC, original pre/clock/anchor/native identity and the same fixed-chain conditional measure.')
+            _bound(root,value['arrays'])
+            if receipt['status']=='available_chain_response':
+                native_path,native=read(value['native_complete'])
+                W.require(value['mean_available'] and _identity(root,config,native,native_path,read)=='bound',
+                          'An available chain mean requires the exact authenticated complete native response.')
+            else:
+                W.require(receipt['status']=='unknown_chain_response' and not value['mean_available'] and
+                          value['status']=='unknown_chain_response' and value['log_probability'] is None,
+                          'Missing/failed chain native input stays unknown; no zero mean or known factor is substituted.')
+        return 'bound'
     if kind == PHOTON_CHAIN_NATIVE:
         prepared_path,prepared=read(value['prepared']);_,plan=read(value['plan'])
         _,request=read(value['native_request'])
@@ -1462,7 +1515,16 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == PHOTON_CHAIN_NATIVE:
+    if kind == PHOTON_CHAIN_ADC:
+        result.update(_pick(value,('declaration','original_trigger_id','full_context_prepared','native_complete',
+            'first_interaction_onset_absolute_ns','onset_support_ns','quadrature_orders','quadrature_log_tolerance',
+            'observation','chain_response','chain_history_metadata','mean_available','arrays','measurement_contract',
+            'conditional_probability','log_probability','pre_evidence','unavailable_components','physical_density_applied',
+            'prior_factors_applied','source_ratio_computed','input_bindings','source_sha256','new_transport','new_native',
+            'new_noise','new_draws','declared_fixed_chain_factors','new_fixed_chain_adc_factors','numpy_version')))
+        result['execution_status']='completed_explicit_fixed_chain_factor_evaluation'
+        result['analysis_scope']='one_fixed_chain_original_full_adc_conditional_factor_only'
+    elif kind == PHOTON_CHAIN_NATIVE:
         result.update(_pick(value,('prepared','plan','record','physical_status','native_input_status',
             'native_response_identity','native_channels','native_ready','native_store','native_request',
             'newly_executed_native_groups','reused_saved_native_groups','native_started','new_field_solve',
@@ -1916,6 +1978,8 @@ def results(root, config):
         if row['kind']==PHOTON_CHAIN_PREPARED and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_NATIVE and row['binding_status']=='bound'),None)
+    photon_chain_adc=next((row['summary'] for row in artifacts
+        if row['kind']==PHOTON_CHAIN_ADC and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1939,7 +2003,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = photon_chain_adc or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -2106,6 +2170,17 @@ def results(root, config):
         if photon_chain_native is not None:
             summary.update(native_response_status=chain['record']['status'],native_qualified=chain['record']['native_qualified'],
                            physical_density_status=chain['physical_status'])
+    if photon_chain_adc is not None:
+        factor=photon_chain_adc;tid=factor['original_trigger_id'];available=factor['log_probability'] is not None
+        ids=config['original_trigger_ids'];covered=[tid] if factor['observation'] is not None else []
+        summary.update(scientific_status=factor['status'],execution_status=factor['execution_status'],
+            covered_original_trigger_ids=covered,modeled_original_trigger_ids=[tid] if available else [],
+            missing_original_trigger_ids=[value for value in ids if value not in covered],
+            unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,fixed_chain_factor_available=available,
+            log_fixed_chain_conditional_probability=factor['log_probability'],mean_available=factor['mean_available'],
+            analysis_scope=factor['analysis_scope'],scope=factor['scope'],
+            full_selected_population_status='single_fixed_chain_factor_only_no_group_product',
+            source_inference_status='not_evaluated_fixed_chain_factor_only')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
@@ -2119,6 +2194,7 @@ def results(root, config):
                 paired_log_moments=paired_log_moments,
                 photon_chain_preparation=photon_chain_preparation,
                 photon_chain_native=photon_chain_native,
+                photon_chain_adc=photon_chain_adc,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,
