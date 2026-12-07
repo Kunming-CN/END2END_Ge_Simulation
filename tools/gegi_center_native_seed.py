@@ -6,6 +6,7 @@ XYZ/energy/onset solve; no center residual establishes a fitted interaction.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from itertools import product
 from pathlib import Path
@@ -23,13 +24,52 @@ CONFIG = {'depth_starts_mm': [-4., 0., 4.], 'onset_starts_ns': [-15., 5.],
           'duplicate_scaled_distance': 1e-3}
 
 
-def fit_observation(volts, collectors, templates):
-    """Fit Z/E/onset at center XY, retaining all matching/start outcomes."""
+def checked_config(config=None):
+    """The existing center-start settings, with optional explicit finite values."""
+    if config is not None and (type(config) is not dict or not set(config) <= set(CONFIG)):
+        raise ValueError('Use only the declared center-initialization configuration fields')
+    settings = deepcopy(CONFIG)
+    if config is not None:
+        settings.update(deepcopy(config))
+    if (type(settings['max_nfev']) is not int or settings['max_nfev'] <= 0 or
+        any(type(settings[key]) not in (int, float) or not np.isfinite(settings[key]) or settings[key] <= 0.
+            for key in ('ftol', 'xtol', 'gtol', 'duplicate_scaled_distance'))):
+        raise ValueError('Use a positive max_nfev and finite positive center-fit tolerances')
+    for key, lower, upper in (('depth_starts_mm', -5., 5.), ('onset_starts_ns', -40., 20.)):
+        values = settings[key]
+        if (not isinstance(values, (list, tuple)) or not values or
+            any(type(value) not in (int, float) or not np.isfinite(value) or not lower < value < upper for value in values)):
+            raise ValueError('Center depth/onset starts must be finite and inside the existing template/fit support')
+    return settings
+
+
+def fit_observation(volts, collectors, templates, *, hypotheses=None, config=None):
+    """Fit Z/E/onset at center XY, retaining all matching/start outcomes.
+
+    With no optional arguments, the original single/two-site hypotheses, settings
+    and result format remain.  Explicit hypotheses are ordered ``(cells,
+    positive_energy_seeds)`` entries; repeated cells are allowed.  The caller
+    owns their declared finite site count and complete measured topology ledger.
+    """
     from scipy.optimize import least_squares
 
     joint, blind = candidate.joint, candidate.blind
     joint._check_adc(volts)
-    hypotheses = blind.measured_hypotheses(collectors)
+    settings = checked_config(config)
+    explicit_hypotheses = hypotheses is not None
+    hypotheses = blind.measured_hypotheses(collectors) if hypotheses is None else list(hypotheses)
+    if explicit_hypotheses:
+        required = {row['contact_id'] for row in collectors}
+        normalized = []
+        for cells, energies in hypotheses:
+            cells = tuple(tuple(cell) for cell in cells); energies = np.asarray(energies, dtype=float)
+            if (not cells or energies.shape != (len(cells),) or not np.isfinite(energies).all() or np.any(energies <= 0.) or
+                any(len(cell) != 2 or any(type(cid) is not int for cid in cell) or
+                    not 1 <= cell[0] <= 16 or not 18 <= cell[1] <= 33 for cell in cells) or
+                {cid for cell in cells for cid in cell} != required):
+                raise ValueError('Explicit center hypotheses need positive energies and cells covering every measured strip')
+            normalized.append((cells, energies))
+        hypotheses = normalized
     emax = max(50., sum(row['slow_energy_keV'] for row in collectors) * 1.5)
     alternatives, outcomes, missing = [], [], []
     for hypothesis_index, (cells, energies) in enumerate(hypotheses):
@@ -50,7 +90,7 @@ def fit_observation(volts, collectors, templates):
             return (blind._project_tail(predicted - volts) / blind.SIGMA_V).ravel()
 
         modes = []
-        for zs, onset in product(product(CONFIG['depth_starts_mm'], repeat=n), CONFIG['onset_starts_ns']):
+        for zs, onset in product(product(settings['depth_starts_mm'], repeat=n), settings['onset_starts_ns']):
             start = np.asarray([v for z, energy in zip(zs, energies, strict=True)
                                 for v in (z, float(energy))] + [onset])
             start_index = len(outcomes)
@@ -60,7 +100,7 @@ def fit_observation(volts, collectors, templates):
                     'status': 'unavailable_initial_energy_outside_declared_bounds'})
                 continue
             result = least_squares(residual, start, bounds=(lower, upper), x_scale=scales,
-                max_nfev=CONFIG['max_nfev'], ftol=CONFIG['ftol'], xtol=CONFIG['xtol'], gtol=CONFIG['gtol'])
+                max_nfev=settings['max_nfev'], ftol=settings['ftol'], xtol=settings['xtol'], gtol=settings['gtol'])
             row = {'hypothesis_index': hypothesis_index, 'start_index': start_index,
                 'cells': [list(cell) for cell in cells], 'initial_parameters': start.tolist(),
                 'parameters': result.x.tolist(), 'center_objective_chi2': float(result.fun @ result.fun),
@@ -68,7 +108,7 @@ def fit_observation(volts, collectors, templates):
                 'nfev': int(result.nfev), 'status': 'center_guidance_only'}
             outcomes.append(row)
             duplicate = next((mode for mode in modes if np.linalg.norm(
-                (result.x - mode['point']) / scales) < CONFIG['duplicate_scaled_distance']), None)
+                (result.x - mode['point']) / scales) < settings['duplicate_scaled_distance']), None)
             if duplicate is not None:
                 duplicate['start_indices'].append(start_index)
                 if row['center_objective_chi2'] < duplicate['row']['center_objective_chi2']:
@@ -96,12 +136,16 @@ def fit_observation(volts, collectors, templates):
     covered = {row['hypothesis_index'] for row in alternatives}
     unseeded = [index for index in range(len(hypotheses)) if index not in covered]
     missing = [[list(cell) for cell in hypotheses[index][0]] for index in unseeded]
-    return {'kind': KIND, 'status': 'native_initialization_only' if alternatives else 'unknown_no_center_initialization',
+    fit = {'kind': KIND, 'status': 'native_initialization_only' if alternatives else 'unknown_no_center_initialization',
         'alternatives': alternatives, 'missing_hypotheses': missing,
         'unseeded_hypothesis_indices': unseeded, 'evaluated_hypotheses': len(hypotheses),
-        'center_start_outcomes': outcomes, 'config': CONFIG,
+        'center_start_outcomes': outcomes, 'config': settings,
         'hypothesis_scope': 'Every legal measured single/two-site matching; no center-chi2 cutoff across matchings or basins.',
         'scope': 'Center XY and interpolated center-depth waveforms generate starts only. Exact native response must assess free XYZ, energies and common onset.'}
+    if explicit_hypotheses:
+        fit['hypotheses_explicitly_supplied'] = True
+        fit['hypothesis_scope'] = 'Every explicitly supplied measured cell multiset and distinct center basin; no center-chi2 cutoff across topologies or basins.'
+    return fit
 
 
 def run(run_path, trigger_id, center_path, direct_path, output):

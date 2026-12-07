@@ -126,8 +126,21 @@ separate first-original-case model-only construction is complete: original
 df5/scale1, available rank8, old stopped_no_decrease preserved. Reuse its saved
 model/hash in PROGRESS;0 random samples/derivatives/native/ADC/noise were added.
 The actual normalized q supplies importance correction; no new derivative was
-needed for this purpose. Next locate existing measured-only M1 initialization
-interfaces for finite chains, without rerunning M1 or using true vertices/sources.
+needed for this purpose. This delivery is published through PR118. Measured-only
+M1 lookup found the existing distinct-cell N<=2 initialization limit. Next extend
+the center engine using an explicitly declared finite-N entry, retaining every
+measured strip-covering cell multiset (including repeated cells) and center-fit
+basin with per-topology checkpoints. Keep full original ADC/clock bindings and
+label the genuine29-sample initialization projection; common onset is guidance,
+not a physical cumulative-flight chain. Do not infer multiplicity from this
+declaration, change old defaults, rerun old M1 or choose true vertices/sources.
+The finite-N core/runner and the explicit saved-initialization input to chain-fit
+preparation are now implemented; their hashes are in PROGRESS. The separately
+declared fixed-N3 original26/30/31 center initialization is complete:6 topologies,
+324 optimizer starts,239 retained initial states,0 new native/transport/target/
+exact-ADC/noise. Reuse these saved starts; never repeat them or add a count/settings
+ladder. No physical chain fit or restoration of30 is established. Finish the
+integrated software and keep any later source/line/atom/order/branch explicit.
 Never fabricate a new fit completion, erase old optimization states or
 silently fall back between proposal sources. No old numerical producer/native
 group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.
