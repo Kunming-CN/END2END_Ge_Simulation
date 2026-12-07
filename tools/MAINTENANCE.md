@@ -1279,6 +1279,65 @@ continuous map for forward fitting, without differentiating atom/bin weights,
 adding a density Jacobian or selecting the chain count/order. The implementation
 has not yet been used in a new fit or a timed acceleration measurement.
 
+`gegi_photon_chain_forward.predict(...)` and `linearize(...)` compose that
+embedding with the existing `site_response(position_mm, cell, onset_ns)` callback
+in V/keV. Source, line, empirical atom, N, physical interaction order and original
+cell slots are explicit. Both retain the complete34×T voltage/clock; linearize
+centrally differences only native xyz/onset shapes and maps the raw5N columns
+through the analytic energy/flight Jacobian. Each embedded time is passed once,
+without a second L/c or source-flight shift. The caller owns native workers and
+cache; `NativePointUnavailable` propagates, with no substitute zero waveform.
+This API itself performs no fit, exact-bin score, selector or source weighting.
+
+`gegi_photon_chain_fit_runner.py` provides explicit `prepare`, `run`, `stop` and
+`run --resume` for `gegi_photon_chain_fit.solve_case(...)`. Declaration kind
+`gegi_declared_photon_chain_fit_v1_declaration` binds one original
+`full_context_prepared`/`original_trigger_id`/`onset_support_ns`, kernel and exact
+empirical atom, incident line, source, geometry/native request, N>=2, terminal
+branch, physical `interaction_order` and original-slot `cells`. Declare
+`start_free_vector`, strict `free_bounds` and positive `parameter_scales` for
+3N positions, optional terminal escape energy and final first-interaction onset.
+This onset is relative to the original trigger, and a later absolute-time factor
+adds only `trigger_time_ns` once; source flight is not added. Original pre support
+defines the pre-frame partition, not a uniform onset prior. Config requires all
+seven fields: nonnegative integer `max_steps` and positive finite
+`scaled_gradient_inf_tol`, `relative_chi2_tol`, `scaled_step_tol`,
+`position_step_mm`, `onset_step_ns`, `max_scaled_step_norm`. There is no step-count
+ceiling. Preparation writes metadata/observation bindings and checks actual
+native coordinates; it builds no ADC likelihood engine and starts no fit/worker.
+
+```text
+python -B tools/gegi_photon_chain_fit_runner.py prepare --declaration NEW_FIT_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_fit_runner.py run --output NEW_ROOT
+python -B tools/gegi_photon_chain_fit_runner.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_fit_runner.py run --output NEW_ROOT --resume
+```
+
+Use the existing compatible scientific/native runtime. Run lazily starts one
+cached-field worker and retains every native node/failure in the existing store.
+The objective is the complete34-channel voltage residual after existing two-pole
+projection at its original nominal noise scale, not an exact-bin ADC likelihood.
+Bounded directions require actual native residual decrease; coordinates/energies
+are not clipped. Stop is cooperative at solver checkpoints, leaving current
+arrays and node evidence without a completion seal. Resume retains exact inputs,
+producers, config and current accepted arrays; an existing COMPLETE reopens rather
+than refits. An available accepted response may have pending/unavailable
+derivatives: those remain None with the original failure and array bindings,
+without fabricated matrices/covariance. Small-step, box-stationary, no-decrease
+and max-step stops remain unresolved; even local raw-gradient stationarity does
+not establish scientific convergence or accuracy. Run performs no noise,
+transport, exact ADC score, selector normalization or source posterior.
+
+Reopen saved `COMPLETE.json` through the existing Advanced study artifact role
+`photon_chain_fit`, model `fixed_order_empirical_first_kn_single_photon_chain`
+and `stages: []`, with the matching acquisition and all original selected IDs.
+The reader only authenticates the saved plan/result/checkpoint/array bindings
+and retains the declared fitted observation plus every other study ID as
+unresolved. It neither selects N/order/atom/source, recovers original30 nor forms
+a source ratio or group likelihood. This is numerical proposal guidance for one
+fixed chain; reading/registration runs no solver/native/score/selector. These
+entries are implemented without a new fit case or release test gate.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

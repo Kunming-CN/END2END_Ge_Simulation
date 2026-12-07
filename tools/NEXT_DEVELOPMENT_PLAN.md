@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR113 is merged: sourceb3496422b593b773fa05ae28bfdab13de0ad31b9,
-main9aaf42fcbf4d24a8d9f512618caa8150910dbd46. Shared Windows/macOS18-model
-software-only `student-runtime-b3496422b593` is published:2,356,488bytes, SHA256
-5743b6494ca774ca39585d0d93927e9f4c2d12854b9ff3b36f9779e43f89bcb5.
+PR114 is merged: sourcebe115f0b4447d3598aed679e5b71b747ab6305c4,
+main5ea96ee40e1a30dd4003e279294e0043b41a4075. Shared Windows/macOS18-model
+software-only `student-runtime-be115f0b4447` is published:2,372,549bytes, SHA256
+53fd5fae5e32150c74c4ed1c3217e7c4530271957708843576ed91bc58cbc315.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -313,10 +313,21 @@ The fixed immediate execution sequence is:
    first-energy derivatives/canonical Klein-Nishina (KN) recursion while retaining
    native first-scatter electron-rest and canonical continuation constant identities,
    separate source flight and original measure, without adding N priors or weights. No new mathematical
-   case/call has run. These implementations await publication; latest runtime is PR113.
-   Next connect embedding to existing per-keV site_response/pulse time shifts for
-   generic finite-N native forward/Jacobian and later source fitting, without a
-   separate simulation or source-accuracy claim. No new ADC/score/noise calculation
+   case/call has run. These implementations are published through PR114.
+   The finite-N native forward/Jacobian composition is implemented, with hash
+   in PROGRESS and no execution. It skips exact zero-energy prediction requests
+   and unnecessary zero position/time stencils while retaining raw energy
+   sensitivity. The integrated fixed-N native local fitter, explicit
+   prepare/run/stop/resume runner and read-only Control/runtime integration are
+   complete; hashes and exact scope are in PROGRESS. They reuse bounded steps,
+   original full ADCs and one lazy resident worker, checkpointing current
+   accepted arrays/pending state while preserving all native nodes and failures.
+   Onset remains relative to the original trigger, with one explicit conversion
+   to absolute time. No new prepare/fit/math/native/score/noise execution has run.
+   Next form a normalized continuous proposal only from a sealed current
+   complete full-rank Jacobian; pending/unknown/rank-deficient stays unavailable,
+   without extra native calls, covariance regularization or changed priors.
+   No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation
    is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
    of30. M3 stable multi-event inference remains unfinished.

@@ -97,8 +97,17 @@ store and Control result; do not rerun this group. The complete-chain response
 reader, exact full-ADC/pre-evidence context and explicit fixed-factor command
 are implemented, without new sampling/score/noise execution. The finite-chain
 analytic energy/flight embedding is also implemented at fixed original atom,
-source and order. Next combine its Jacobian with the existing per-keV native
-site response and pulse time shifts for general finite-N forward fitting.
+source and order. Its finite-N native forward/Jacobian composition is now
+implemented, including exact zero-deposit skipping without discarding genuine
+energy sensitivities. The integrated source-constrained local fitter, explicit
+prepare/run/stop/resume runner and read-only result integration are implemented,
+reusing existing bounded steps/full ADC/native worker. Only current accepted
+arrays/pending state enter checkpoints; all native nodes/failures remain.
+No new fit or case has run. Box stationarity, stagnation and configured limits
+remain unresolved; raw-gradient local stationarity is not scientific convergence.
+Next form a normalized continuous proposal from a sealed fit's current complete
+full-rank Jacobian. Pending/unknown/rank-deficient states stay unavailable;
+never fill them with extra native work, regularization or changed source priors.
 Preserve first-interaction onset once and the distinct empirical/canonical
 electron-rest constants; do not add source flight again or invent N/order
 weights. This capability is not full decay/cascade/passive-scattering validation,
