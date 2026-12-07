@@ -84,13 +84,17 @@ MCSE/variance are unavailable by underflow, with nonzero empirical variance.
 Original sums/rows/point/ESS and the old error remain intact. Neither this small
 empirical error nor ESS1 establishes source precision. Reuse all completed
 results; no old noise, normalization, moment producer or count/seed/floor ladder.
-Next extend the existing ordered two-vertex nominal single-photon submeasure to
-finite ordered chains using its empirical first step and canonical KN continuation,
-with exact energy/path-time bookkeeping and explicit unknown coefficient support.
-Preserve the old producers. This model capability is not full decay/cascade/passive
-scattering validation, a source inference result or proof of original30 topology.
-Only mathematical/API design and implementation are currently assigned; no new
-chain transport/native/score calculation is declared. Ownership is in state.
+The ordered finite-N single-photon chain core and saved preparation interface
+are implemented. Reuse the unique three-vertex forward preparation under
+`ordered-photon-chain-dec06/`: its density, complete energy/flight-time ledger,
+proven native-coordinate input and Control reopening are complete, with0 new
+native/transport/ADC/random calls. It is not an observed-event reconstruction.
+The original two-vertex density remains delegated unchanged; preserve all old
+producers and results. Next connect this prepared chain to the existing single
+cached-field native worker and event store. This model capability is not full
+decay/cascade/passive-scattering validation, source inference or proof of
+original30 topology. No new chain native/transport/score calculation is declared
+yet; ownership and any later separate declaration are in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 

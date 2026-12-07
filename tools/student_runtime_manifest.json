@@ -33,6 +33,8 @@
       "tools/gegi_normalized_source_diagnostic.py",
       "tools/gegi_passive_source.py",
       "tools/gegi_photon_vertex_density.py",
+      "tools/gegi_photon_chain_density.py",
+      "tools/gegi_photon_chain_prepare.py",
       "tools/gegi_physical_history_measure.py",
       "tools/gegi_shared_topology_normalization.py",
       "tools/gegi_trial_joint_photon_response.py"
@@ -310,6 +312,8 @@
     "tools/gegi_parent_history_evaluation.py": ["tools/gegi_empirical_parent_history.py", "tools/gegi_parent_history_response.py", "tools/gegi_known_history_context.py", "tools/gegi_candidate_storage.py", "tools/gegi_full_context_integral.py", "tools/gegi_full_context_selection_mass.py", "tools/gegi_conditional_adc_selector.py", "tools/scenario_workflow.py"],
     "tools/gegi_parent_history_native.py": ["tools/gegi_calibration_admission.py", "tools/gegi_campaign_response.py", "tools/gegi_digital_readout.py", "tools/gegi_empirical_parent_history.py", "tools/gegi_event_store.py", "tools/gegi_mixed_acquisition.py", "tools/gegi_physical_history_native.py", "tools/scenario_workflow.py"],
     "tools/gegi_photon_vertex_density.py": ["tools/gegi_empirical_compton_joint.py", "tools/gegi_first_compton_arrival.py", "tools/gegi_photon_continuation.py", "tools/gegi_point_source_response.py"],
+    "tools/gegi_photon_chain_density.py": ["tools/gegi_photon_vertex_density.py", "tools/gegi_physical_history_native.py"],
+    "tools/gegi_photon_chain_prepare.py": ["tools/gegi_candidate_latent_prepare.py", "tools/gegi_photon_chain_density.py", "tools/scenario_workflow.py"],
     "tools/gegi_first_compton_arrival.py": ["tools/gegi_candidate_trial_curve_bank.py", "tools/gegi_photon_continuation.py", "tools/scenario_workflow.py"],
     "tools/gegi_physical_history_measure.py": ["tools/gegi_cached_empirical_normalization.py", "tools/gegi_candidate_empirical_prepare.py", "tools/gegi_event_store.py", "tools/gegi_passive_source.py", "tools/scenario_workflow.py"],
     "tools/gegi_passive_source.py": ["tools/scenario_workflow.py", "transport/gegi_geometry.py"],

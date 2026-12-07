@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR110 is merged: sourcebc3c95c4ff04bc97056f64c28905849a821399a4,
-main2f9eb4b757292fba14fd27a8a6fd2f0c46330fe6. Shared Windows/macOS18-model
-software-only `student-runtime-bc3c95c4ff04` is published:2,324,100bytes, SHA256
-96b66c12375768b00108262af14697c4ac09978ea4cf9065b8e274de601caffc.
+PR111 is merged: sourcee2c3409d8ca2ff400f0b97725abfe1b587ec300a,
+mainc17b6027b7f604f04fef959582c7d19915c868f9. Shared Windows/macOS18-model
+software-only `student-runtime-e2c3409d8ca2` is published:2,340,814bytes, SHA256
+2a674653772b1a34163631064940cc17c1da275fa0cf43381c8dc828f37fe20d.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -89,7 +89,7 @@ scores/admissions; original data/results remain. Control registered and reopened
 
 Saved logN=-1513779581.1193979, logS=-19688845.229801033 and
 log ratio=-1494090735.889597 retain numerator/selection ESS1 and unresolved status.
-The old `_pair` calculation uses exp(logrow-logmean) with large common offsets;
+The old `_paired` calculation uses exp(logrow-logmean) with large common offsets;
 subtraction roundoff contaminates its saved first_orderMCSE3.725290298461914e-9.
 That number is preserved in full as `original_numerical_error`, not presented as
 precision. The independent `tools/gegi_paired_log_moments.py` repair and unique
@@ -101,18 +101,36 @@ true and empirical_variance_is_zero false. New `numerical_error` uses this stabl
 representation; original N/S/log ratio/rows/ESS remain unchanged. Overall inference
 remains unresolved, without accuracy or coverage evidence. There was0 new science,
 with no old normalization or old moment producer rerun. Do not start another
-noise/count/seed/floor/interval ladder. Projected noise and the bugfix are being
-delivered together but are not yet published; latest runtime remains PR110.
+noise/count/seed/floor/interval ladder. Projected noise and the bugfix are
+published together through PR111.
 
-Next is the independent `gegi_photon_chain_density.py` mathematical/API plan and
-implementation: extend the nominal single-photon submeasure from an empirical
-first vertex plus canonical Klein-Nishina (KN) continuation at two vertices to
-finite ordered chains with N>=2. Reuse arrival/rate/geometry/KN primitives while
-retaining measure, energy, L/c and unknown accounting, with complete generic
-native-group output. This is a new implementation task with no scientific run
-or data case and no changes to old sources. It does not supply full Co-60 decay,
-cascade or passive-scattering physics, nor diagnose or restore original30.
-M3 stable multi-event source inference remains unfinished.
+The finite ordered N>=2 single-photon chain core and prepare adapter are implemented,
+with SHA256f0f2f8afbf45ed73474d6e9faf515a9be9b99867037786903718719b4f11db03
+and f484d7003807c4cb53e2c04c4d1ae785a7b66143c2828b7ce06baeead9608754.
+N=2 identity coverage was corrected statically, without old scientific reruns.
+The unique `ordered-photon-chain-dec06/declaration.json`, SHA256
+27ffd25db5530b7897e6ea0aef95147712c44ec54eaba2d4fddc24a05e0e1c51,
+completed deterministic forward preparation once, exit0; prepared SHA256 is
+93c7216afdb987efc3408eed08b6d81b2d4e760cdf7f3f309cc94b5596537d8a.
+This is a declared forward chain, not candidate reconstruction: source[100,0,40]
+and vertices[[-10,0,-2],[0,10,0],[10,0,2]]mm,1332.492keV, atom0, absorption,
+horizon100000ns. Density is3.5857587130644086e-22mm^-9 against first-atom counting
+measure (log-49.37990195876569). Deposits are1088.964139801922/77.54961442893256/
+165.9782457691452keV, closure-1.1368683772161603e-13keV, with L/c offsets
+0/0.04764248224378513/0.09528496448757026ns. All3 positive native steps and their
+actual-identity proof are prepared, with0 new native/transport/ADC/RNG calls.
+The initial PV SciPy-import failure and default-permission WSL refusal each had
+0 evaluations; their logs remain, and the existing authorized WSL environment
+succeeded without creating an environment.
+Control registered/reopened `declared-three-vertex-photon-chain` once, exit0,
+receipt SHA25680673234638a2fe9d204577309a3e07cf0ef37aa4ef4d6f2c9a1629185e6e42b.
+Original-ID/modeled/covered lists are all empty, status is
+not_an_observed_event_analysis and no ratio is supplied. The next `chain_native.py`
+adapter will reuse the existing single cached-field worker/store; no new scientific
+run is authorized by preparation alone and any run needs its separate declaration.
+The chain remains a nominal single-photon submeasure, not full Co-60 decay/cascade/
+passive physics or a diagnosis/restoration of30. M3 stable multi-event source
+inference remains unfinished; latest published runtime remains PR111.
 
 The observed-ADC-cell selection core is implemented, SHA256
 6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.
