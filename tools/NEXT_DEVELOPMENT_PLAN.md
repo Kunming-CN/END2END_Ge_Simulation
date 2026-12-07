@@ -204,6 +204,22 @@ The fixed immediate execution sequence is:
    unsupported. Reuse the completed arithmetic, and retain latest release PR106;
    this new consumer has not been separately published.
 
+9. The exact observed-ADC-cell selection core and its unique declared calculation
+   are complete, exit0; source/declaration/result hashes are in PROGRESS. All3
+   deterministic original26/30/31-anchor admissions are true with the same full
+   union, fixed-anchor selector, covariates and executed identity. All4 original
+   populations,16 old noise rows and26/30/31 remain. There are0 new populations/
+   native/noise/numerator scores/transport; original files are retained unchanged,
+   and old normalization/full/RB profiles were not recomputed. Saved logN and new
+   logS are both-1513779581.1193979, log ratio0, numerator/selection ESS1 and formal
+   MCSE unavailable. The outside-C remainder remains numerically unresolved; neither
+   probability1 nor improved precision follows. Do not clamp estimates or alter
+   target/events. The unique Control register/results operation completed as
+   `corrected-population-observed-cell`, with receipt in PROGRESS. Latest published
+   runtime remains PR107 until this change is separately published. Next is
+   conditional-noise decomposition implementation preparation; no new calculation
+   or result is asserted.
+
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
 source-constrained large-shift nonlinearity, and mode/order/atom coupling; it did
@@ -269,6 +285,7 @@ scattering inference support. Existing model-input capabilities and a two-line
 single-photon mixture do not by themselves establish that inference.
 
 ## Owner execution rules retained from 2026-12-05
+
 
 Implement the core function and deliver it directly. The owner cancelled
 multilayer validation of small milestones and all peripheral checks. Do not

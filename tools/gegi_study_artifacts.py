@@ -38,6 +38,7 @@ POPULATION_IMPORTANCE_INTEGRAL = 'gegi_population_importance_integral_v1'
 POPULATION_SELECTION_REFINEMENT = 'gegi_saved_population_selection_refinement_v1'
 POPULATION_ACTIVITY_PROFILE = 'gegi_saved_population_activity_profile_v1'
 POPULATION_ZERO_MARGINAL = 'gegi_saved_population_zero_marginal_profile_v1'
+POPULATION_OBSERVED_CELL = 'gegi_saved_population_observed_cell_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -59,7 +60,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'parent_arrival_fit': PARENT_ARRIVAL_DRAWS,
                'parent_arrival_diagnostic': PARENT_ARRIVAL_RESULT,
                'population_activity_profile': POPULATION_ACTIVITY_PROFILE,
-               'population_zero_marginal': POPULATION_ZERO_MARGINAL}
+               'population_zero_marginal': POPULATION_ZERO_MARGINAL,
+               'population_observed_cell': POPULATION_OBSERVED_CELL}
 
 
 def source_models():
@@ -129,7 +131,8 @@ def source_models():
                         'One quiet-start ADC union for the full selected original-ID group and shared finite-anchor selection.',
                         'Fresh full-support Palm importance proposals and saved paired-population numerator/selection arithmetic, with unknown contributions and MCSE.',
                         'Explicit finite activity grids from saved complete populations, with associated initial inventory, zero marks and shared-sample numerical covariance retained.',
-                        'Saved zero-mark Poisson marginalization when the complete proposal and ADC factor admit that exact factorization; all zero census and nonzero unknowns remain bound.'],
+                        'Saved zero-mark Poisson marginalization when the complete proposal and ADC factor admit that exact factorization; all zero census and nonzero unknowns remain bound.',
+                        'Saved observed-ADC-cell selection decomposition only after the original fixed anchors explicitly admit the original code union.'],
              unsupported=['Resolved source position/distance, calibrated source probabilities or uncertainty coverage.',
                           'Treating shared inner noise draws as independent populations or multiplying old event conditional ratios.',
                           'Whole-acquisition baseline estimation or stationary electronic history, and nonlinear carrier interactions across separate families.']),
@@ -201,6 +204,70 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == POPULATION_OBSERVED_CELL:
+        _,declaration=read(value['declaration'])
+        source_path,source=read(value['source_refinement'])
+        W.require(declaration.get('kind')==POPULATION_OBSERVED_CELL+'_declaration' and
+                  declaration.get('admission')=='evaluate_original_observed_union_at_all_fixed_anchors' and
+                  declaration['source_refinement']==value['source_refinement'] and
+                  source.get('kind')==POPULATION_SELECTION_REFINEMENT and
+                  _identity(root,config,source,source_path,read)=='bound',
+                  'Bind the observed-cell result to the complete saved population selection refinement.')
+        stable=('old_integral_completion','old_integral_result','old_integral_declaration','proposal',
+                'target_population','observation','archive','selected_original_trigger_ids',
+                'electronic_initial_state','common_measure','common_measure_sha256','source_families',
+                'population_count','noise_draws_per_population','plan','floor_mass','guide_scale',
+                'maximum_outer_importance_weight','maximum_noise_importance_weight','numerator')
+        W.require(all(value[key]==source[key] for key in stable) and
+                  all(declaration[key]==value[key] for key in ('target_population','observation',
+                      'selected_original_trigger_ids','electronic_initial_state')) and
+                  value['selected_original_trigger_ids']==config['original_trigger_ids'] and
+                  len(value['rows'])==source['population_count'],
+                  'Keep the original ADC union, quiet state, proposal, exact numerator and all population/noise denominators.')
+        admission=value['observed_cell_admission'];flag=admission['observed_union_selected_at_all_original_anchors']
+        W.require(admission['kind']==POPULATION_OBSERVED_CELL+'_admission' and
+                  admission['method']==declaration['admission'] and
+                  admission['union_adc_codes_sha256']==source['common_measure']['observation']['union_adc_codes_sha256'] and
+                  [row['original_trigger_id'] for row in admission['events']]==config['original_trigger_ids'] and
+                  all(row['selected_at_original_anchor'] is True or row['selected_at_original_anchor'] is False or
+                      row['selected_at_original_anchor'] is None for row in admission['events']),
+                  'Retain the deterministic admission decisions for the original code union and every fixed anchor.')
+        supported=value['status']=='numerically_unresolved_observed_cell_selection'
+        if supported:
+            W.require(flag is True and admission['status']=='supported_observed_cell_subset' and
+                      all(row['selected_at_original_anchor'] is True for row in admission['events']) and
+                      value['formal_target_status'] in ('numerically_unresolved','unavailable_unknown_contributions'),
+                      'Exact-cell selection decomposition requires known-true admission at every original anchor.')
+            changed={'log_weighted_selection','log_unknown_selection_upper','weighted_noise_numerical_error','unknown_draws'}
+            for row,old in zip(value['rows'],source['rows'],strict=True):
+                W.require(all(row.get(key)==item for key,item in old.items() if key not in changed),
+                          'Only the saved outside-cell selection estimator may change; retain every original factor and noise binding.')
+                cell=row['observed_cell'];_,selected=read(old['new_selection'])
+                if cell['status']=='unknown_complete_native_response':
+                    W.require(not cell['exact_cell_added'] and cell['original_selection_bounds_preserved'] and
+                              not cell['noise_rows'] and not selected['rows'] and
+                              row['log_unknown_selection_upper']==old['log_unknown_selection_upper'],
+                              'An unknown native response must retain its original unknown selection bounds.')
+                else:
+                    W.require(cell['status']=='exact_cell_plus_saved_outside_noise' and cell['exact_cell_added'] and
+                              cell['original_noise_denominator']==value['noise_draws_per_population'] and
+                              len(cell['noise_rows'])==cell['retained_noise_draw_count']==len(selected['rows']),
+                              'Keep the exact-cell term and every original weighted outside-cell noise slot.')
+                    for evidence,draw in zip(cell['noise_rows'],selected['rows'],strict=True):
+                        W.require(all(evidence[key]==draw[key] for key in
+                                      ('draw_ordinal','draw','union_adc_codes_sha256')) and
+                                  evidence['saved_selected_at_all_original_anchors']==draw['selected_at_all_original_anchors'] and
+                                  evidence['log_noise_importance_weight']==draw['log_weight'],
+                                  'Reuse the exact saved noise draws, weights and selector decisions without new streams.')
+        else:
+            W.require(value['status']=='unsupported_observed_union_not_confirmed_selected' and
+                      (flag is False or flag is None) and
+                      admission['status']=='unsupported_observed_union_not_confirmed_selected' and
+                      value['formal_target_status']=='unsupported_observed_cell_subset' and
+                      value['rows']==source['rows'] and
+                      all(value[key] is None for key in ('selection','conditional_diagnostic','numerical_error')),
+                      'False or unknown admission stays unsupported without adding an exact-cell term.')
+        return 'bound'
     if kind == POPULATION_ZERO_MARGINAL:
         _,declaration=read(value['declaration'])
         original_path,original=read(value['activity_profile'])
@@ -1049,7 +1116,19 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL):
+    if kind == POPULATION_OBSERVED_CELL:
+        result.update(_pick(value,('declaration','source_refinement','plan','old_integral_completion',
+            'old_integral_result','old_integral_declaration','proposal','target_population','observation','archive',
+            'selected_original_trigger_ids','electronic_initial_state','common_measure','common_measure_sha256',
+            'source_families','population_count','noise_draws_per_population','floor_mass','guide_scale',
+            'maximum_outer_importance_weight','maximum_noise_importance_weight','formal_target_status',
+            'observed_cell_admission','numerator','rows','selection','conditional_diagnostic','numerical_error',
+            'concentration','estimator','new_anchor_evaluations','new_population_draws','new_transport',
+            'new_native','new_noise','new_numerator_scores','old_normalizations_recomputed')))
+        result['execution_status']='completed_saved_observed_union_admission'
+        result['analysis_scope']='same_fixed_population_observed_cell_selection_decomposition'
+        result['selection_estimator']='exact_observed_cell_plus_saved_weighted_outside_noise_mean'
+    elif kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL):
         result.update(_pick(value,('declaration','source_refinement','source_refinement_completion','source_plan',
             'old_integral_completion','old_integral_result','old_integral_declaration','proposal','target_population',
             'observation','archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
@@ -1413,6 +1492,8 @@ def results(root, config):
         if row['kind']==POPULATION_ACTIVITY_PROFILE and row['binding_status']=='bound'),None)
     population_zero_marginal=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_ZERO_MARGINAL and row['binding_status']=='bound'),None)
+    population_observed_cell=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_OBSERVED_CELL and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1436,7 +1517,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1555,11 +1636,26 @@ def results(root, config):
             source_inference_status='numerically_unresolved_not_validated',
             full_selected_population_status='joint_finite_window_activity_grid_numerically_unresolved',
             selection_estimator=activity_result['selection_estimator'])
+    if population_observed_cell is not None:
+        ids=config['original_trigger_ids'];cell=population_observed_cell
+        diagnostic=cell['conditional_diagnostic']
+        ratio=diagnostic['log_ratio_known_part'] if diagnostic is not None else None
+        summary.update(scientific_status=cell['status'],execution_status=cell['execution_status'],
+            covered_original_trigger_ids=copy.deepcopy(ids),missing_original_trigger_ids=[],
+            modeled_original_trigger_ids=copy.deepcopy(ids) if ratio is not None else [],
+            unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=ratio is not None,
+            unknown_contributions_present=diagnostic['unknown_contributions_present'] if diagnostic is not None else None,
+            numeric_error=copy.deepcopy(cell['numerical_error']),formal_target_status=cell['formal_target_status'],
+            observed_union_selected_at_all_original_anchors=cell['observed_cell_admission']['observed_union_selected_at_all_original_anchors'],
+            analysis_scope=cell['analysis_scope'],scope=cell['scope'],
+            full_selected_population_status=cell['formal_target_status'],
+            source_inference_status='numerically_unresolved_not_validated',selection_estimator=cell['selection_estimator'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
                 population_activity_profile=population_activity,
                 population_zero_marginal=population_zero_marginal,
+                population_observed_cell=population_observed_cell,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

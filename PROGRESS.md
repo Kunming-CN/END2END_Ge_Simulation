@@ -2,10 +2,31 @@
 
 ## Current delivery — 2026-12-06
 
-PR106 is merged: sourceb8747f5ae76f25de8f3aa9dadaccef0d77a320ab,
-main02908607a910438acf65f5f81ed90e2597da028b. Shared Windows/macOS18-model
-software-only `student-runtime-b8747f5ae76f` is published:2,289,081bytes, SHA256
-5f0763c226936c1dfb3a7e1be013f5de7f5dea58efd7581dac74ae9f57a06418.
+PR107 is merged: sourcee7df060801447b9f8b817d2510c24847dda9e15f,
+mainbf95a52d6077aa00a4f29f517ed4f8e6c0a0d512. Shared Windows/macOS18-model
+software-only `student-runtime-e7df06080144` is published:2,297,652bytes, SHA256
+c087646a7feb38787b6be533e11e2996e0f2de5d1c8b59b783524cee6f29dde2.
+
+The observed-ADC-cell selection core is implemented, SHA256
+6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.
+The unique `population-observed-cell-dec06/declaration.json`, SHA256
+8877bd9e1f0f89d10458f97280ddca57d55e64e35a3569258f843b81dbcef7aa,
+was executed once with exit0. All3 new deterministic admission checks at the
+original26/30/31 anchors are true under the original full34x243 union, selector
+versions and covariates. Result SHA256 is
+717a11c2e5c252aadd5757b003b1c96f73586f74f2b55264dc16bd45cb4f9293.
+All4 original populations,16 old noise rows and26/30/31 remain; there were0 new
+populations/native/noise/numerator scores/transport. Original files remain
+unmodified, and old normalization/full/RB profiles were not recomputed.
+Saved logN is-1513779581.1193979 and new logS has the same value, with log ratio0,
+numerator/selection ESS1 and unavailable formal MCSE. The outside-C contribution
+remains insufficiently resolved: this does not prove probability1 or improved
+precision. Control's unique register/results operation completed as
+`corrected-population-observed-cell`, receipt SHA256
+b56cdc566de742ffbf2276f1f248ca37b1f7bb2565524bb386b5694f4e62ebbc.
+This change is not yet separately published; latest published runtime remains
+PR107. The next item is conditional-noise decomposition implementation preparation,
+without an asserted new calculation or result.
 The fixed16-path AIS calculation completed in session92307 with exit0.
 `annealed-source-dec06/execution-native-pipe/COMPLETE.json` SHA256 is
 f56b8106ed0194087fd6791b782232aedd6bc50bdefc3bf333d9cadbfb6ba326;
