@@ -39,6 +39,7 @@ POPULATION_SELECTION_REFINEMENT = 'gegi_saved_population_selection_refinement_v1
 POPULATION_ACTIVITY_PROFILE = 'gegi_saved_population_activity_profile_v1'
 POPULATION_ZERO_MARGINAL = 'gegi_saved_population_zero_marginal_profile_v1'
 POPULATION_OBSERVED_CELL = 'gegi_saved_population_observed_cell_v1'
+POPULATION_NOISE_FACTORIZATION = 'gegi_saved_population_noise_factorization_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -61,7 +62,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'parent_arrival_diagnostic': PARENT_ARRIVAL_RESULT,
                'population_activity_profile': POPULATION_ACTIVITY_PROFILE,
                'population_zero_marginal': POPULATION_ZERO_MARGINAL,
-               'population_observed_cell': POPULATION_OBSERVED_CELL}
+               'population_observed_cell': POPULATION_OBSERVED_CELL,
+               'population_noise_factorization': POPULATION_NOISE_FACTORIZATION}
 
 
 def source_models():
@@ -132,7 +134,8 @@ def source_models():
                         'Fresh full-support Palm importance proposals and saved paired-population numerator/selection arithmetic, with unknown contributions and MCSE.',
                         'Explicit finite activity grids from saved complete populations, with associated initial inventory, zero marks and shared-sample numerical covariance retained.',
                         'Saved zero-mark Poisson marginalization when the complete proposal and ADC factor admit that exact factorization; all zero census and nonzero unknowns remain bound.',
-                        'Saved observed-ADC-cell selection decomposition only after the original fixed anchors explicitly admit the original code union.'],
+                        'Saved observed-ADC-cell selection decomposition only after the original fixed anchors explicitly admit the original code union.',
+                        'Conditional noise products over disjoint ADC components using distinct saved noise rows, retaining complete populations as the independent outer units.'],
              unsupported=['Resolved source position/distance, calibrated source probabilities or uncertainty coverage.',
                           'Treating shared inner noise draws as independent populations or multiplying old event conditional ratios.',
                           'Whole-acquisition baseline estimation or stationary electronic history, and nonlinear carrier interactions across separate families.']),
@@ -204,6 +207,84 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == POPULATION_NOISE_FACTORIZATION:
+        _,declaration=read(value['declaration'])
+        saved_path,saved=read(value['observed_cell'])
+        _,source=read(value['source_refinement'])
+        estimator='distinct_original_noise_rows_component_marginals_with_observed_cell'
+        W.require(declaration.get('kind')==POPULATION_NOISE_FACTORIZATION+'_declaration' and
+                  declaration.get('estimator')==estimator and
+                  declaration['observed_cell']==value['observed_cell'] and
+                  saved.get('kind')==POPULATION_OBSERVED_CELL and
+                  saved['status']=='numerically_unresolved_observed_cell_selection' and
+                  _identity(root,config,saved,saved_path,read)=='bound' and
+                  value['source_refinement']==declaration['source_refinement']==saved['source_refinement'] and
+                  value['observed_cell_admission']==saved['observed_cell_admission'] and
+                  value['observed_cell_admission']['observed_union_selected_at_all_original_anchors'] is True,
+                  'Bind conditional noise factorization to the exact saved successful observed-cell admission and original refinement.')
+        stable=('old_integral_completion','old_integral_result','old_integral_declaration','proposal',
+                'target_population','observation','archive','selected_original_trigger_ids','electronic_initial_state',
+                'common_measure','common_measure_sha256','source_families','population_count','noise_draws_per_population',
+                'plan','floor_mass','guide_scale','maximum_outer_importance_weight','maximum_noise_importance_weight','numerator')
+        W.require(all(value[key]==source[key] for key in stable) and
+                  all(declaration[key]==value[key] for key in ('target_population','observation',
+                      'electronic_initial_state','selected_original_trigger_ids')) and
+                  value['selected_original_trigger_ids']==config['original_trigger_ids'] and
+                  len(value['rows'])==source['population_count'],
+                  'Keep the full ADC/quiet target, proposal, numerator, original populations and noise slots.')
+        operator=value['noise_factorization'];components=value['components']
+        W.require(operator['component_count']==len(components) and
+                  operator['original_noise_count_per_population']==value['noise_draws_per_population'] and
+                  operator['estimator']==estimator,
+                  'Record component count and original noise count separately from dependent tuple assignments.')
+        supported=value['status']=='numerically_unresolved_conditional_noise_factorization'
+        if supported:
+            observation=value['common_measure']['observation'];m=value['noise_draws_per_population'];k=len(components)
+            columns=[col for component in components for col in component['union_columns']]
+            windows=[index for component in components for index in component['window_indices']]
+            W.require(operator['status']=='supported_conditional_noise_components' and not operator['issues'] and
+                      value['formal_target_status'] in ('numerically_unresolved','unavailable_unknown_contributions') and
+                      0<k<=m and len({row['id'] for row in components})==k and
+                      len(columns)==len(set(columns)) and sorted(columns)==list(range(observation['full_shape'][1])) and
+                      sorted(windows)==list(range(len(observation['events']))),
+                      'Conditional noise components must partition the original windows and ADC columns without changing the target.')
+            for component in components:
+                events=[observation['events'][index] for index in component['window_indices']]
+                W.require(all(component[key]==[event[event_key] for event in events]
+                              for key,event_key in (('original_trigger_ids','original_trigger_id'),
+                                  ('anchor_indices','anchor_index'),('context_metadata_sha256','context_metadata_sha256'))) and
+                          component['adc_scalar_count']==observation['full_shape'][0]*len(component['union_columns']),
+                          'Every component retains its original anchors, covariates and ADC dimensions.')
+            changed={'log_weighted_selection','log_unknown_selection_upper','weighted_noise_numerical_error'}
+            denominator=math.prod(m-index for index in range(k))
+            for row,old in zip(value['rows'],source['rows'],strict=True):
+                W.require(all(row.get(key)==item for key,item in old.items() if key not in changed),
+                          'Reuse every original population, response, noise binding and numerator without treating tuples as samples.')
+                factor=row['noise_factorization'];_,selected=read(old['new_selection'])
+                if factor['status']=='unknown_complete_native_response':
+                    W.require(factor['original_selection_bounds_preserved'] and not factor['component_draws'] and
+                              not selected['rows'] and row['log_unknown_selection_upper']==old['log_unknown_selection_upper'],
+                              'An unknown native response retains its original full selection bounds.')
+                else:
+                    W.require(factor['status']=='computed_saved_marginal_distinct_index_outside_cell' and
+                              factor['original_noise_denominator']==m and
+                              len(factor['component_draws'])==factor['retained_original_noise_draws']==len(selected['rows']) and
+                              factor['outside_cell_u_statistic']['ordered_distinct_index_denominator']==denominator and
+                              row['weighted_noise_numerical_error']['status']=='not_estimated_from_dependent_recombined_assignments',
+                              'Use all original noise slots and the distinct-index denominator, without iid tuple error estimates.')
+                    for evidence,draw in zip(factor['component_draws'],selected['rows'],strict=True):
+                        W.require(all(evidence[key]==draw[key] for key in ('draw_ordinal','draw','union_adc_codes_sha256')) and
+                                  evidence['saved_global_proposal_component']==draw['proposal_component'] and
+                                  [item['component_id'] for item in evidence['component_marginals']]==
+                                      [item['id'] for item in components],
+                                  'Marginal densities must refer to each exact saved joint noise row and every declared component.')
+        else:
+            W.require(value['status']=='unsupported_conditional_noise_factorization' and
+                      value['formal_target_status']=='unsupported_noise_factorization_conditions' and
+                      operator['status']=='unsupported' and operator['issues'] and value['rows']==source['rows'] and
+                      all(value[key] is None for key in ('selection','conditional_diagnostic','numerical_error')),
+                      'Unsupported component/proposal/count conditions remain explicit without changing the saved factors.')
+        return 'bound'
     if kind == POPULATION_OBSERVED_CELL:
         _,declaration=read(value['declaration'])
         source_path,source=read(value['source_refinement'])
@@ -1116,7 +1197,7 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == POPULATION_OBSERVED_CELL:
+    if kind in (POPULATION_OBSERVED_CELL, POPULATION_NOISE_FACTORIZATION):
         result.update(_pick(value,('declaration','source_refinement','plan','old_integral_completion',
             'old_integral_result','old_integral_declaration','proposal','target_population','observation','archive',
             'selected_original_trigger_ids','electronic_initial_state','common_measure','common_measure_sha256',
@@ -1124,10 +1205,16 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'maximum_outer_importance_weight','maximum_noise_importance_weight','formal_target_status',
             'observed_cell_admission','numerator','rows','selection','conditional_diagnostic','numerical_error',
             'concentration','estimator','new_anchor_evaluations','new_population_draws','new_transport',
-            'new_native','new_noise','new_numerator_scores','old_normalizations_recomputed')))
-        result['execution_status']='completed_saved_observed_union_admission'
-        result['analysis_scope']='same_fixed_population_observed_cell_selection_decomposition'
-        result['selection_estimator']='exact_observed_cell_plus_saved_weighted_outside_noise_mean'
+            'new_native','new_noise','new_numerator_scores','old_normalizations_recomputed',
+            'observed_cell','components','noise_factorization','saved_component_density_calculations',
+            'observed_cell_result_recomputed')))
+        factorized=kind==POPULATION_NOISE_FACTORIZATION
+        result['execution_status']=('completed_saved_conditional_noise_factorization' if factorized
+                                    else 'completed_saved_observed_union_admission')
+        result['analysis_scope']=('same_fixed_population_conditional_noise_distinct_index_products' if factorized
+                                 else 'same_fixed_population_observed_cell_selection_decomposition')
+        result['selection_estimator']=('exact_observed_cell_plus_distinct_index_component_marginal_u_statistic' if factorized
+                                      else 'exact_observed_cell_plus_saved_weighted_outside_noise_mean')
     elif kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL):
         result.update(_pick(value,('declaration','source_refinement','source_refinement_completion','source_plan',
             'old_integral_completion','old_integral_result','old_integral_declaration','proposal','target_population',
@@ -1494,6 +1581,8 @@ def results(root, config):
         if row['kind']==POPULATION_ZERO_MARGINAL and row['binding_status']=='bound'),None)
     population_observed_cell=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_OBSERVED_CELL and row['binding_status']=='bound'),None)
+    population_noise_factorization=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_NOISE_FACTORIZATION and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1517,7 +1606,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1636,8 +1725,9 @@ def results(root, config):
             source_inference_status='numerically_unresolved_not_validated',
             full_selected_population_status='joint_finite_window_activity_grid_numerically_unresolved',
             selection_estimator=activity_result['selection_estimator'])
-    if population_observed_cell is not None:
-        ids=config['original_trigger_ids'];cell=population_observed_cell
+    cell_result=population_noise_factorization or population_observed_cell
+    if cell_result is not None:
+        ids=config['original_trigger_ids'];cell=cell_result
         diagnostic=cell['conditional_diagnostic']
         ratio=diagnostic['log_ratio_known_part'] if diagnostic is not None else None
         summary.update(scientific_status=cell['status'],execution_status=cell['execution_status'],
@@ -1656,6 +1746,7 @@ def results(root, config):
                 population_activity_profile=population_activity,
                 population_zero_marginal=population_zero_marginal,
                 population_observed_cell=population_observed_cell,
+                population_noise_factorization=population_noise_factorization,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

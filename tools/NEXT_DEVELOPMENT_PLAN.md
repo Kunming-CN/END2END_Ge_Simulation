@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR105 is merged: sourceb9dbac9b4f4ad79b68124d73a9875972c624aedd,
-main8033b415c7b2caeb68bd9b100fde6061224160c2. Shared Windows/macOS18-model
-software-only `student-runtime-b9dbac9b4f4a` is published:2,278,992bytes, SHA256
-3d1e6e9f57f63d1115607d6c8f9295087e1e0e4a952ae30f3f3c534958b06a27.
+PR108 is merged: sourcea4453ea89132910c6c978321160a88bee53d4125,
+main6f45f6d494d307da13e8789a625426296a19124f. Shared Windows/macOS18-model
+software-only `student-runtime-a4453ea89132` is published:2,304,766bytes, SHA256
+24a96842b01aac57050169cc24c5fa95eb5151ab36bb1d7660cf612c6f5fe838.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -201,8 +201,8 @@ The fixed immediate execution sequence is:
    activity nor a flat physical likelihood. The single Control register/results
    operation completed as `corrected-population-zero-marginal`, with receipt in
    PROGRESS. Historical/current producer evidence matches; unknown versions are
-   unsupported. Reuse the completed arithmetic, and retain latest release PR106;
-   this new consumer has not been separately published.
+   unsupported. Reuse the completed arithmetic; this consumer is published
+   through PR107 and latest runtime is PR108 above.
 
 9. The exact observed-ADC-cell selection core and its unique declared calculation
    are complete, exit0; source/declaration/result hashes are in PROGRESS. All3
@@ -215,10 +215,24 @@ The fixed immediate execution sequence is:
    MCSE unavailable. The outside-C remainder remains numerically unresolved; neither
    probability1 nor improved precision follows. Do not clamp estimates or alter
    target/events. The unique Control register/results operation completed as
-   `corrected-population-observed-cell`, with receipt in PROGRESS. Latest published
-   runtime remains PR107 until this change is separately published. Next is
-   conditional-noise decomposition implementation preparation; no new calculation
-   or result is asserted.
+   `corrected-population-observed-cell`, with receipt in PROGRESS. This change
+   is published through PR108.
+10. `gegi_population_noise_factorization.py` and its unique declared saved-arithmetic
+   execution are complete; source/declaration/result/Control hashes are in PROGRESS.
+   K=3 disjoint components each have34×81 samples, with original N=4/M=4 and
+   (4)_3=24 distinct-old-draw tuples. These are derived combinations, not new
+   draws or independent MCSE replicates. Retain actual marginal q, the observed
+   cell, original populations/IDs and denominators inside the population integral;
+   this does not assert physical-event independence. There is0 new science.
+   Saved logN/logS=-1513779581.1193979, known log ratio0, ESS1 and unavailable
+   formal MCSE remain unresolved. `p1` exposes an old per-component unknown,
+   not a new native/noise failure. Derived finite-Monte-Carlo unknown envelope
+   [-362167417.300081,0] is not a confidence interval. The single Control
+   register/results operation completed as `corrected-population-noise-factorization`.
+   This factorization is not yet published; latest runtime remains PR108.
+   The supervisor is reading the cause of this one saved unknown, without a new
+   calculation/target declaration. Do not repeat old science or extend a count/
+   seed loop.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,

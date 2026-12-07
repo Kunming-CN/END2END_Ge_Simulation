@@ -1066,6 +1066,27 @@ registered and reopened as `corrected-population-observed-cell` for original
 26/30/31. It remains `numerically_unresolved_observed_cell_selection`; reopening
 does not repeat the admission or any saved noise selector.
 
+`gegi_population_noise_factorization.py factorize --declaration DECLARATION
+--output NEW_RESULT` reuses the saved `observed_cell` and `source_refinement`,
+with the same target, observation, quiet state and complete original-ID group.
+Declare estimator `distinct_original_noise_rows_component_marginals_with_observed_cell`.
+Given each complete population, overlapping windows form connected components;
+only disjoint ADC columns have independent target noise. The original joint
+proposal can share a mixture label, so each component uses its actual marginal
+proposal density. The product uses distinct original noise-row indices and the
+falling-factorial denominator `(M)_K`. These tuples are saved-data combinations,
+not new draws or independent populations: paired error still uses the original
+outer population count. The exact observed-code cell and all unknowns remain.
+Unsupported proposal/component/count conditions are saved explicitly. Register
+with role `population_noise_factorization` and `stages: []`; no admission,
+native response, ADC score, noise selector or old normalization is repeated.
+This conditional noise decomposition does not assert physical event independence
+or establish convergence or source accuracy.
+The saved result has registered and reopened as
+`corrected-population-noise-factorization`, retaining original26/30/31, three
+components, four original noise rows per population and four outer populations.
+Its status remains `numerically_unresolved_conditional_noise_factorization`.
+
 `gegi_population_activity_profile.py profile --declaration DECLARATION --output
 NEW_RESULT` computes an explicit finite activity grid from one completed saved
 weighted-population selection refinement. Its declaration kind is

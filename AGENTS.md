@@ -54,8 +54,13 @@ proposal shares a mixture label, so use each component's true marginal density
 and distinct original draw indices via a U-statistic, not a product of old joint
 weights or same-draw factors. Keep the exact observed-cell term, all unknowns and
 original population/noise denominators; derived tuples are not new observations.
-This does not assume physical-event independence. Current ownership/declaration
-and the still-unexecuted new arithmetic are in state.
+This does not assume physical-event independence. The unique saved marginal/DP
+arithmetic and Control reopening are now complete: original K3/M4/N4 and all
+26/30/31 remain, with0 new science. Known log ratio0 and ESS1 remain unresolved;
+formal MCSE is unavailable. Recombined p1 terms expose an old per-anchor unknown,
+not a new native/noise failure. Reuse the completed result and existing fixed-
+anchor proof for its right-open off-anchor metadata; do not rerun old arithmetic
+or selectors. Current ownership and any separately declared new proof are in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
