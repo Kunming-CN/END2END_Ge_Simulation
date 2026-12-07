@@ -154,8 +154,10 @@ The fixed immediate execution sequence is:
    the actual session. Reuse checkpoints and old science, without extending this
    declaration or inferring a completed run from metadata. First run44914 stopped
    before native/ADC evaluation on a ParaView stdin iterator error. The one-line
-   readline fix has a separate `execution-stdio` plan; retain the old failure and
-   explicitly carry over the first draw/RNG state before continuing. Plan/source
+   readline attempt24588 also stopped before native/ADC. A focused non-scientific
+   pipe probe established VTK whitespace truncation; the local fd0 reader preserves
+   complete JSON. Continue only the separate `execution-native-stdin` plan with
+   the same saved first draw/RNG, retaining both failed roots. Plan/source
    hashes are in PROGRESS. AIS effectiveness
    and convergence remain unestablished. Retain the finite physical-model scope:
    this is neither complete decay physics nor physical-support repair nor a25-event
