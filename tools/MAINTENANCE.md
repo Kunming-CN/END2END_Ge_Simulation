@@ -1483,6 +1483,34 @@ priors or self-normalization. The model keeps separate `target_provenance`,
 all component bindings/weights and unresolved fit/metric origins. This numerical
 mixture does not establish variance reduction, source inference or accuracy.
 
+`gegi_photon_chain_saved_donor.component_model(root, declaration_binding)` reads
+one explicitly named `base_student_t_floor_v1` from a saved shaped-proposal
+pack. Declaration kind `gegi_saved_photon_chain_student_t_donor_v1_declaration`
+binds `model_pack` and names `stratum_id`, `mode_id`, `interaction_order` and
+`subcomponent_pointer`. The supported source is the existing physical-ordered
+two-vertex escape mean8/8×8 Student-t scale. It copies the stored df and
+already-applied scale exactly, without covariance conversion, permutation,
+refactorization, SVD or a new fit. It accepts no df/scale overrides. The original
+pack/bundle/mode/ADC/native/clock and producer bindings remain, including old
+fit status and mode/order/floor masses; those masses do not become new mixture
+weights. Missing or inconsistent saved inputs produce an unavailable donor,
+retaining the declared source and reason.
+
+`build(root, declaration_path, model_path)` saves that donor in an explicit
+model JSON file; the same declaration/output reopens without extracting again.
+The distinct donor kind has `donor_only=true`, `target_model_eligible=false`,
+no atom identity or physical target stratum, and no invented fit COMPLETE.
+Its `logq(...)`/`sample(...)` APIs delegate only normalized continuous proposal
+mathematics. Use the saved donor as an explicitly weighted mixture component,
+with an independently declared real target model. The mixture keeps every
+component's actual source and donor-only flags; a donor is never accepted as
+`target_model`. Construction itself does not sample, evaluate a physical target
+or start native/ADC/noise work.
+
+```text
+python -B tools/gegi_photon_chain_saved_donor.py build --declaration NEW_DONOR_DECLARATION_JSON --output NEW_DONOR_MODEL_JSON
+```
+
 `gegi_photon_chain_target.py` maps the exact original incident/bin/residual-index/
 residual-value identity into the current angular atom roster before using the
 unchanged ordered-chain density. It does not reuse an ordinal from another

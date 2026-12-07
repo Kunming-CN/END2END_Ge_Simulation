@@ -30,6 +30,7 @@ import scenario_workflow as W
 KIND = 'gegi_declared_photon_chain_student_t_mixture_v1'
 DECLARATION_KIND = KIND+'_declaration'
 AVAILABLE = 'available_numerical_student_t_proposal'
+SAVED_DONOR_KIND = 'gegi_saved_photon_chain_student_t_donor_v1'
 SCOPE = ('A complete explicitly weighted numerical full-support continuous mixture, '
     'not a source/line/atom/N/order prior or a mixture of physical target integrals. '
     'The independently declared target model supplies one fixed stratum. All '
@@ -61,16 +62,26 @@ def _provider(model):
         return single
     if model.get('kind') == saved.KIND:
         return saved
-    raise _Unavailable('Bind an existing normalized single-chain or saved-native Student-t model; no nested/unknown model is substituted')
+    if model.get('kind') == SAVED_DONOR_KIND:
+        import gegi_photon_chain_saved_donor as donor
+        return donor
+    raise _Unavailable('Bind an existing normalized single-chain, saved-native or explicit donor-only Student-t model; no nested/unknown model is substituted')
 
 
 def _continuous(model):
-    return saved._continuous(model) if _provider(model) is saved else model
+    provider = _provider(model)
+    return model if provider is single else provider._continuous(model)
 
 
 def _metadata(model, read, bound):
-    """Read the two existing producers' actual metadata; never construct a q."""
-    provider = _provider(model); identity = model['identity']; stratum = model['stratum']
+    """Read actual target/component metadata; never construct a q or target."""
+    provider = _provider(model)
+    if model.get('kind') == SAVED_DONOR_KIND:
+        _need(model.get('donor_only') is True and model.get('target_model_eligible') is False,
+            'A legacy saved shape must retain its donor-only identity without an invented target atom or fit')
+        return None, deepcopy(model['compatibility_contract']), {
+            'proposal_source_kind': 'saved_shape_donor_only', 'guidance_origin': deepcopy(model['guidance_origin'])}
+    identity = model['identity']; stratum = model['stratum']
     if provider is saved:
         inputs = deepcopy(model['source_inputs'])
         _need(inputs['source_provenance']['saved_case_complete'] == model['saved_case_complete'],
@@ -165,6 +176,7 @@ def proposal_model(root, target_model_binding, components):
         'input_bindings': [], 'source_sha256': {'tools/'+Path(__file__).name: W.sha(__file__),
             'tools/gegi_photon_chain_proposal.py': W.sha(single.__file__),
             'tools/gegi_photon_chain_saved_proposal.py': W.sha(saved.__file__),
+            'tools/gegi_photon_chain_saved_donor.py': W.sha(Path(__file__).with_name('gegi_photon_chain_saved_donor.py')),
             'tools/gegi_multimode_latent_proposal.py': W.sha(Path(__file__).with_name('gegi_multimode_latent_proposal.py')),
             'tools/gegi_latent_history_proposal.py': W.sha(Path(__file__).with_name('gegi_latent_history_proposal.py'))},
         'component_weights_are_physical_priors': False, 'target_evaluations_per_draw': 1,
@@ -189,6 +201,8 @@ def proposal_model(root, target_model_binding, components):
 
     try:
         target = read(target_model_binding); base['target_model_status'] = target.get('status')
+        _need(target.get('kind') in (single.KIND, saved.KIND) and target.get('donor_only') is not True,
+            'The explicit target must be a real fixed-stratum model; a donor-only shape without atom identity is never a target')
         inputs, contract, provenance = _metadata(target, read, bound)
         provenance['target_model'] = deepcopy(target_model_binding)
         base.update(stratum=deepcopy(target['stratum']), identity=deepcopy(target['identity']),
@@ -208,6 +222,10 @@ def proposal_model(root, target_model_binding, components):
                 'identity': deepcopy(model.get('identity')), 'metric_origin': deepcopy(model.get('metric_origin')),
                 'fit_optimization_status': model.get('fit_optimization_status'),
                 'fit_stop_reason': model.get('fit_stop_reason')}
+            if model.get('kind') == SAVED_DONOR_KIND:
+                row['guidance_origin'] = deepcopy(model['guidance_origin'])
+                row['donor_only'] = True
+                row['target_model_eligible'] = False
             _need(model.get('status') == AVAILABLE, 'A positive declared component is unavailable; none is dropped')
             _, own_contract, _ = _metadata(model, read, bound)
             _need(base.get('compatibility_contract') == own_contract,

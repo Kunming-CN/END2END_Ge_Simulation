@@ -57,6 +57,7 @@ PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_pr
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_SAVED_PROPOSAL = 'gegi_saved_bounded_native_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_PROPOSAL_MIXTURE = 'gegi_declared_photon_chain_student_t_mixture_v1'
+PHOTON_CHAIN_SAVED_DONOR = 'gegi_saved_photon_chain_student_t_donor_v1'
 PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
 PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
 PHOTON_CHAIN_INTEGRAL_RESULT = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
@@ -470,7 +471,9 @@ def _identity(root, config, value, path, read):
             target=model;target_saved=saved_source
             if mixture_source:
                 _,target=read(model['target_model']);target_saved=model['target_provenance']['proposal_source_kind']=='saved_bounded_native_case'
-                W.require(model['identity']==target['identity'] and model['stratum']==target['stratum'] and
+                W.require(target['kind'] in (PHOTON_CHAIN_PROPOSAL,PHOTON_CHAIN_SAVED_PROPOSAL) and
+                          target.get('donor_only') is not True and
+                          model['identity']==target['identity'] and model['stratum']==target['stratum'] and
                           model['original_trigger_id']==target['original_trigger_id'] and
                           all(model['target_provenance'].get(key)==target.get(key) for key in ('fit_complete','saved_case_complete','fit_plan')),
                           'Use the separately bound target identity, including an unavailable target shape, without inventing a fit source.')
@@ -478,6 +481,12 @@ def _identity(root, config, value, path, read):
                     _,component=read(row['model'])
                     W.require(component==row['component_model'] and row['status']=='available_component',
                               'Retain every saved positive-weight numerical component and its complete original provenance.')
+                    if component['kind']==PHOTON_CHAIN_SAVED_DONOR:
+                        W.require(component['donor_only'] is True and component['target_model_eligible'] is False and
+                                  row['donor_only'] is True and row['target_model_eligible'] is False and
+                                  row['guidance_origin']==component['guidance_origin'],
+                                  'A saved legacy shape remains donor-only, with its real mode provenance and no invented target atom or fit.')
+                        for item in component['input_bindings']:_bound(root,item)
             if target_saved:
                 inputs=target['source_inputs'];_bound(root,value['saved_case_complete'])
                 _target_identity(config,dict(original_trigger_id=inputs['original_trigger_id'],
@@ -2013,7 +2022,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             result.update(_pick(model,('target_model_status','compatibility_contract','component_cdf','weight_normalization',
                 'weight_normalization_reason','component_weights_are_physical_priors','target_evaluations_per_draw','target_shape_required')))
             result['numerical_components']=[_pick(row,('component_index','model','numerical_weight','alpha','logalpha',
-                'status','reason','model_status','guidance_origin')) for row in model['components']]
+                'status','reason','model_status','guidance_origin','donor_only','target_model_eligible')) for row in model['components']]
         if value['stratum'] is not None:result['source_mm']=copy.deepcopy(value['stratum']['source_mm'])
         result.update(proposal_source_kind=value.get('proposal_source_kind','chain_fit_complete'),
             physical_context=physical,onset_model_rule=plan['onset_model_rule'],
