@@ -91,6 +91,93 @@ def _atom_selection(context, family, sample, uniform, prior):
     return atoms.draw_atom(context['kernel'], family['incident_keV'], family['source_mm'], points.tolist(), uniform)
 
 
+def _saved_preparation(root, declaration, model, family, files):
+    """Authenticate the whole named prior preparation, not its selected atoms.
+
+    Old producer hashes remain historical provenance. Only its exact saved
+    continuous packet, physical rosters/all-atom proofs and uniforms are reused;
+    no previous target evaluation, native input, selected j or score is returned.
+    """
+    item = declaration.get('saved_atom_preparation')
+    if item is None:return None
+    W.require('saved_continuous_samples' not in declaration,
+              'The named complete atom preparation already binds its continuous packet; do not declare a second packet source.')
+    source = W.read(bound(root, item, files)); old_plan = W.read(bound(root, source['plan'], files))
+    old_decl = W.read(bound(root, source['declaration'], files)); count = declaration['draw_count']
+    W.require(source['kind']==KIND and source['status']==AVAILABLE_STATUS and old_plan['kind']==KIND+'_plan' and
+              old_plan['declaration']==source['declaration'] and old_plan['configuration']==old_decl and
+              source['target_family']==old_decl['target_family']==family and
+              source['original_stratum_denominator']==source['retained_sample_count']==count and
+              source['proposal_seed']==source['seed']==old_decl['proposal_seed']==declaration['proposal_seed'] and
+              source['atom_seed']==old_decl['atom_seed']==declaration['atom_seed'] and
+              source['mixture_model']==old_decl['mixture_model']==declaration['mixture_model'] and
+              all(old_decl[key]==declaration[key] for key in ('physical_context_experiment', 'geometry', 'native_request')),
+              'Reuse one complete same-family/kernel/geometry/continuous-model preparation with its full original seeds and N.')
+    saved_model = W.read(bound(root, source['model'], files))
+    W.require(saved_model==model and source['continuous_proposal_model_semantic_sha256']==W.digest(model),
+              'The saved roster source must retain the exact continuous proposal body, not merely a model label.')
+    packet = W.read(bound(root, source['continuous_proposal_samples'], files))
+    joint = W.read(bound(root, source['proposal_samples'], files))
+    uniforms = W.read(bound(root, source['atom_uniforms'], files))
+    uniform_plan = source.get('atom_uniform_source_plan', source['plan'])
+    original_plan = W.read(bound(root, uniform_plan, files))
+    W.require(original_plan['kind']==KIND+'_plan' and uniforms['kind']==KIND+'_atom_uniforms' and
+              uniforms['plan']==uniform_plan and uniforms['seed']==original_plan['configuration']['atom_seed']==declaration['atom_seed'] and
+              uniforms['declared_samples']==original_plan['configuration']['draw_count']==count and
+              len(uniforms['uniforms'])==count and all(type(u) in (int,float) and math.isfinite(u) and 0.<=u<1. for u in uniforms['uniforms']) and
+              source['artifacts']['atom-uniforms']==source['atom_uniforms'] and
+              source['artifacts']['samples']==source['proposal_samples'] and
+              source['artifacts']['continuous-samples']==source['continuous_proposal_samples'] and
+              joint['plan']==source['plan'] and joint['atom_uniforms']==source['atom_uniforms'] and
+              joint['continuous_proposal_samples']==source['continuous_proposal_samples'] and
+              joint['declared_samples']==count and joint['seed']==declaration['proposal_seed'] and joint['atom_seed']==declaration['atom_seed'] and
+              len(source['records'])==len(joint['samples'])==len(packet['samples'])==count,
+              'Bind the genuine saved uniform plan, complete packet and every original index; never redraw or relabel the atom RNG.')
+    evidence = []
+    for index, (spec, sample, continuous_sample) in enumerate(zip(source['records'], joint['samples'], packet['samples'], strict=True)):
+        row = W.read(bound(root, spec['record'], files)); atom = W.read(bound(root, spec['atom_proposal'], files))
+        expected_sample = {**deepcopy(continuous_sample), 'continuous_proposal_sample_id':continuous_sample['sample_id'],
+            'sample_id':f'{KIND}:{source["plan"]["sha256"]}:{index}',
+            'atom_uniform':uniforms['uniforms'][index], 'atom_uniforms':source['atom_uniforms']}
+        expected = {'plan':source['plan'], 'proposal_samples':source['proposal_samples'], 'sample_id':sample['sample_id'],
+                    'sample_index':index, 'atom_seed':declaration['atom_seed'], 'uniform':uniforms['uniforms'][index]}
+        W.require(spec['sample_index']==continuous_sample['sample_index']==index and sample==expected_sample and
+                  row['kind']==KIND+'_sample' and row['plan']==source['plan'] and row['proposal_samples']==source['proposal_samples'] and
+                  row['proposal_draw']==sample and row['target_family']==family and row['atom_uniforms']==source['atom_uniforms'] and
+                  row['atom_seed']==declaration['atom_seed'] and row['atom_uniform']==uniforms['uniforms'][index] and
+                  row['atom_proposal_binding']==spec['atom_proposal'] and
+                  atom['kind']==KIND+'_atom_selection' and atom['bindings']==expected and
+                  atom['result']['kind'] in (atoms.KIND, atoms.GUIDED_KIND) and atom['result']['atom_policy']=='complete_atoms' and
+                  atom['result']['uniform']==uniforms['uniforms'][index],
+                  'Retain the entire original saved atom/continuous index and physical evidence without reusing its old chosen atom or target.')
+        roster = atom['result']
+        if roster.get('roster_complete') is True:
+            W.require(continuous_sample['free_vector'] is not None and
+                      roster['incident_keV']==family['incident_keV'] and roster['source_mm']==family['source_mm'] and
+                      roster['vertex_count']==family['vertex_count'] and
+                      roster['vertices_mm']==np.asarray(continuous_sample['free_vector'][:3*family['vertex_count']]).reshape(-1,3).tolist(),
+                      'The saved physical roster belongs to these exact original ordered continuous vertices, source and line.')
+        evidence.append({'binding':deepcopy(spec['atom_proposal']), 'result':deepcopy(atom['result'])})
+    return {'source':deepcopy(item), 'source_plan':deepcopy(source['plan']), 'packet':packet,
+        'uniforms':uniforms, 'atom_uniforms':deepcopy(source['atom_uniforms']),
+        'uniform_source_plan':deepcopy(uniform_plan), 'evidence':evidence}
+
+
+def _saved_atom_selection(saved, sample, prior):
+    """Reuse physical evidence with the same u, applying this declared time support."""
+    uniform = sample['atom_uniform']; free = sample['free_vector']
+    if free is None or sample['logq_continuous'] is None:
+        return _unknown_atom(uniform, 'unavailable_saved_continuous_draw_or_density', None)
+    onset = free[-1]; lo, hi = prior['support_ns']
+    if not lo<=onset<=hi:
+        return atoms.known_zero_cemetery(uniform, reason='outside_declared_uniform_onset_target',
+            evidence={'onset_relative_ns':onset, 'onset_prior':deepcopy(prior)})
+    if saved.get('status')==atoms.CEMETERY and saved.get('reason')=='outside_declared_uniform_onset_target':
+        return _unknown_atom(uniform, 'Saved time-only zero proof does not cover this target support; no physical roster was saved.',
+                             deepcopy(saved.get('support_evidence')))
+    return saved
+
+
 def _record(root, declaration, model, family, sample, selection, atom_binding, context, request, context_error, width):
     """Use one actual per-row identity; the numerical model hash is not changed."""
     selected = selection['status']=='sampled_complete_original_atom'
@@ -115,6 +202,8 @@ def _record(root, declaration, model, family, sample, selection, atom_binding, c
         q_atom=selection['q_atom'], logq_atom=selection['logq_atom'], logq_joint=None,
         atom_normalization=deepcopy(selection.get('normalization')),
         atom_measure=ATOM_MEASURE)
+    if 'atom_guidance' in declaration:row['atom_guidance'] = deepcopy(declaration['atom_guidance'])
+    if 'saved_atom_preparation' in declaration:row['roster_source_preparation'] = deepcopy(declaration['saved_atom_preparation'])
     logcont, logatom = sample['logq_continuous'], selection['logq_atom']
     knownq = all(type(value) in (int, float) and math.isfinite(value) for value in (logcont, logatom))
     if knownq:
@@ -137,7 +226,8 @@ def _record(root, declaration, model, family, sample, selection, atom_binding, c
             row.update(native_input={'kind':fixed.chain.NATIVE_KIND, 'status':'unknown_joint_proposal_density', 'group':None},
                        native_status='unknown_joint_proposal_density')
     row['importance_measure'] = ('Original rho_j times declared 1/onset_width, divided by q_cont and actual complete-roster '
-        'q_j=p_j/fsum(all original p). Physical p_j is not rewritten, divided out by hand or multiplied by S again.')
+        + ('guided q_j.' if 'atom_guidance' in declaration else 'q_j=p_j/fsum(all original p).')
+        + ' Physical p_j is not rewritten, divided out by hand or multiplied by S again.')
     return row
 
 
@@ -182,8 +272,27 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
                   'The complete atom family changes only the counting measure, never source, line, N, branch or order.')
     for item in model['input_bindings']:bound(root, item, files)
     for ref, digest in model['source_sha256'].items():bound(root, {'ref':ref, 'sha256':digest}, files)
+    reused = _saved_preparation(root, declaration, model, family, files)
+    guide = guidance = None
+    if 'atom_guidance' in declaration:
+        import gegi_photon_chain_atom_guidance as guidance
+        settings = declaration['atom_guidance']; fraction = settings['physical_mass_fraction']
+        W.require(set(settings)=={'model', 'physical_mass_fraction'} and type(fraction) in (int,float) and
+                  math.isfinite(fraction) and 0.<fraction<=1.,
+                  'Bind one saved energy-guidance model and explicitly declare its positive numerical physical-mass fraction <=1.')
+        guide = W.read(bound(root, settings['model'], files))
+        W.require(guide['kind']==guidance.KIND+'_model', 'Use the explicitly saved full9 complete-roster energy-guidance model.')
+        for item in guide['input_bindings']:bound(root, item, files)
+        if guide['status']==guidance.MODEL_AVAILABLE:
+            W.require(guide['compatibility_contract']==model['compatibility_contract'] and
+                      all(guide['source_family'][key]==family[key] for key in ('source_mm', 'incident_keV', 'vertex_count', 'branch')),
+                      'Energy guidance must retain the actual source/line/N/branch and original ADC/native/geometry/first-onset contract.')
     versions = fixed.sources(root, continuous)
     for module in (fixed, atoms):versions['tools/'+Path(module.__file__).name] = W.sha(module.__file__)
+    if guidance is not None:
+        versions['tools/'+Path(guidance.__file__).name] = W.sha(guidance.__file__)
+        versions['tools/gegi_measured_conditional_atom_proposal.py'] = W.sha(root/'tools/gegi_measured_conditional_atom_proposal.py')
+        versions['tools/gegi_latent_history_proposal.py'] = W.sha(root/'tools/gegi_latent_history_proposal.py')
     for name in ('gegi_photon_chain_atom_prepare.py', 'gegi_empirical_atom_anchors.py', 'gegi_compton_energy_kernel.py'):
         versions['tools/'+name] = W.sha(root/'tools'/name)
     plan = {'kind':KIND+'_plan', 'declaration':declared, 'configuration':deepcopy(declaration),
@@ -191,6 +300,10 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
         'reference_target_model':deepcopy(model['target_model']),
         'guidance_reference':fixed._source_provenance(declaration, model),
         'source_sha256':versions, 'scope':SCOPE}
+    if reused is not None:
+        plan.update(saved_atom_preparation=deepcopy(declaration['saved_atom_preparation']),
+                    atom_uniform_source_plan=deepcopy(reused['uniform_source_plan']), input_bindings=list(files.values()))
+    if guide is not None:plan['atom_guidance'] = deepcopy(declaration['atom_guidance'])
     save(output/'plan.json', plan); plan_binding = binding(root, output/'plan.json')
     if (output/'result.json').exists():
         result = W.read(output/'result.json'); W.require(result['plan']==plan_binding, 'Preserve a different complete-atom preparation.')
@@ -210,8 +323,8 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
     records = []; packet_binding = cont_binding = atom_binding = None
     if available:
         path = output/'continuous-proposal-samples.json'
-        if 'saved_continuous_samples' in declaration:
-            original_packet = W.read(bound(root, declaration['saved_continuous_samples'], files))
+        if reused is not None or 'saved_continuous_samples' in declaration:
+            original_packet = reused['packet'] if reused is not None else W.read(bound(root, declaration['saved_continuous_samples'], files))
             if path.exists():
                 packet = W.read(path)
                 W.require(packet==original_packet, 'Keep the complete explicitly bound original continuous packet without relabeling its RNG or seed.')
@@ -228,17 +341,20 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
                   'Retain every original continuous sample without model reconstruction, filtering or redrawing.')
         cont_binding = binding(root, path); artifacts['continuous-samples'] = cont_binding
         path = output/'atom-uniforms.json'
-        if path.exists():uniforms = W.read(path)
+        if reused is not None:uniforms = reused['uniforms']
+        elif path.exists():uniforms = W.read(path)
         else:
             rng = np.random.Generator(np.random.PCG64(atom_seed)); before = deepcopy(rng.bit_generator.state)
             uniforms = {'kind':KIND+'_atom_uniforms', 'plan':plan_binding, 'seed':atom_seed, 'declared_samples':count,
                 'rng_kind':'numpy.random.PCG64', 'numpy_version':np.__version__, 'rng_before':before,
                 'uniforms':rng.random(count).tolist(), 'rng_after':deepcopy(rng.bit_generator.state)}
             save(path, uniforms)
-        W.require(uniforms['plan']==plan_binding and uniforms['seed']==atom_seed and uniforms['declared_samples']==count and
+        uniform_plan = plan_binding if reused is None else reused['uniform_source_plan']
+        W.require(uniforms['plan']==uniform_plan and uniforms['seed']==atom_seed and uniforms['declared_samples']==count and
                   len(uniforms['uniforms'])==count and all(0.<=value<1. for value in uniforms['uniforms']),
                   'Use the exact independently declared per-original-index atom uniforms; never redraw on zero or unknown support.')
-        atom_binding = binding(root, path); artifacts['atom-uniforms'] = atom_binding
+        atom_binding = binding(root, path) if reused is None else reused['atom_uniforms']
+        artifacts['atom-uniforms'] = atom_binding
         samples = [{**deepcopy(sample), 'continuous_proposal_sample_id':sample['sample_id'],
                     'sample_id':f'{KIND}:{plan_binding["sha256"]}:{sample["sample_index"]}',
                     'atom_uniform':uniforms['uniforms'][sample['sample_index']], 'atom_uniforms':atom_binding}
@@ -263,8 +379,25 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
                      'sample_index':index, 'atom_seed':atom_seed, 'uniform':sample['atom_uniform']}
             if path.exists():selected = W.read(path); W.require(selected['bindings']==basis, 'Saved atom selection belongs to another original draw.')
             else:
+                evidence = (_atom_selection(context, family, sample, sample['atom_uniform'], prior) if reused is None else
+                            _saved_atom_selection(reused['evidence'][index]['result'], sample, prior))
+                if guide is not None:
+                    if evidence.get('status')==atoms.CEMETERY:
+                        selection = atoms.select_saved_roster(evidence, sample['atom_uniform'])
+                    else:
+                        distribution = (guidance.distribution(guide, evidence, sample['free_vector'],
+                            physical_mass_fraction=declaration['atom_guidance']['physical_mass_fraction'])
+                            if evidence.get('roster_complete') is True and evidence.get('full_roster') else
+                            {'status':'unknown_complete_atom_guidance', 'reason':'No complete saved physical roster; no regeneration or fallback.', 'atoms':[]})
+                        selection = atoms.select_saved_roster(evidence, sample['atom_uniform'], guidance_distribution=distribution)
+                elif reused is not None:selection = atoms.select_saved_roster(evidence, sample['atom_uniform'])
+                else:selection = evidence
                 selected = {'kind':KIND+'_atom_selection', 'bindings':basis,
-                    'result':_atom_selection(context, family, sample, sample['atom_uniform'], prior)}
+                    'result':selection}
+                if guide is not None:selected['atom_guidance'] = deepcopy(declaration['atom_guidance'])
+                if reused is not None:
+                    selected.update(saved_roster_source=deepcopy(reused['evidence'][index]['binding']),
+                                    roster_source_preparation=deepcopy(reused['source']))
                 save(path, selected)
             selected_binding = binding(root, path); artifacts['atom-'+str(index)] = selected_binding
             path = output/'records'/('sample-'+str(index).zfill(8)+'.json')
@@ -293,6 +426,7 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
         'saved_continuous_samples':deepcopy(declaration.get('saved_continuous_samples')),
         'continuous_proposal_model_semantic_sha256':W.digest(model),
         'continuous_sampling_mode':('not_sampled_unavailable_model' if not available else
+            'reused_exact_saved_atom_preparation_packet' if reused is not None else
             'reused_exact_saved_packet' if 'saved_continuous_samples' in declaration else 'explicit_new_sampling'),
         'onset_prior':deepcopy(prior), 'target_log_onset_density_per_ns':-math.log(width),
         'seed':seed, 'proposal_seed':seed, 'atom_seed':atom_seed, 'declared_draw_count':count,
@@ -309,6 +443,14 @@ def prepare(root, declaration_path, output, *, resume=False, stop=None):
         'native_status_counts':dict(Counter(row['native_status'] for row in records)),
         'input_bindings':list(files.values()), 'source_sha256':versions, 'artifacts':artifacts,
         'new_native':0, 'new_transport':0, 'new_adc_scores':0, 'new_noise':0, 'source_posterior_computed':False, 'scope':SCOPE}
+    if reused is not None:
+        result.update(saved_atom_preparation=deepcopy(reused['source']), roster_source_preparation=deepcopy(reused['source']),
+            atom_uniform_source_plan=deepcopy(reused['uniform_source_plan']), atom_uniforms_regenerated=False,
+            saved_rosters_reused_count=len(reused['evidence']), old_selected_atoms_or_targets_reused=False)
+    if guide is not None:
+        result.update(atom_guidance=deepcopy(declaration['atom_guidance']), atom_guidance_model_status=guide['status'])
+        result['measure_contract']['atom_sampling_rule'] = ('Complete normalized saved full9-energy-guided q_j with explicit positive '
+            'physical_mass_fraction and original p_j/S basis; original rho_j retains p_j and receives no extra S factor.')
     W.require(binding(root, declaration_path)==declared, 'The complete atom declaration changed during preparation.')
     save(output/'result.json', result)
     return {'kind':KIND, 'status':result['status'], 'result':binding(root, output/'result.json'),

@@ -55,6 +55,8 @@ PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
 PHOTON_CHAIN_INITIALIZATION = 'gegi_declared_measured_photon_chain_initialization_v1'
 PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
 PHOTON_CHAIN_ATOM_PREPARATION = 'gegi_complete_atom_photon_chain_proposal_preparation_v1'
+PHOTON_CHAIN_ATOM_GUIDANCE = 'gegi_complete_atom_conditional_energy_guidance_v1'
+PHOTON_CHAIN_GUIDED_ATOM = 'gegi_complete_original_empirical_guided_atom_proposal_v1'
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_SAVED_PROPOSAL = 'gegi_saved_bounded_native_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_PROPOSAL_MIXTURE = 'gegi_declared_photon_chain_student_t_mixture_v1'
@@ -203,6 +205,13 @@ def source_models():
 
 def _pick(value, keys):
     return {key: copy.deepcopy(value[key]) for key in keys if key in value}
+
+
+def _atom_guidance_summary(value):
+    return _pick(value,('kind','status','source_binding','source_family','guidance_only','target_model_eligible',
+        'original_trigger_id','parameter_order','parameter_units','old_latent_order','variable_mapping',
+        'continuous_energy_guide','guidance_origin','compatibility_contract','coordinate_evidence',
+        'input_bindings','source_sha256','reason','scope'))
 
 
 def _document(path):
@@ -469,6 +478,30 @@ def _identity(root, config, value, path, read):
         for item in value['input_bindings']:_bound(root,item)
         for item in value['artifacts'].values():_bound(root,item)
         W.require(value['artifacts']['model']==value['model'], 'Keep the actual available or unavailable continuous guide.')
+        settings=declared.get('atom_guidance');source=None
+        W.require(value.get('atom_guidance')==plan.get('atom_guidance')==settings,
+                  'The optional numerical energy guide and its explicit base fraction remain bound to this declaration.')
+        if settings is not None:
+            _,guide=read(settings['model']);fraction=settings['physical_mass_fraction']
+            W.require(guide['kind']==PHOTON_CHAIN_ATOM_GUIDANCE+'_model' and guide['guidance_only'] is True and
+                      guide['target_model_eligible'] is False and value['atom_guidance_model_status']==guide['status'] and
+                      type(fraction) in (int,float) and math.isfinite(fraction) and 0.<fraction<=1.,
+                      'Keep the saved full9 mode as numerical guidance; its positive base fraction is not a physical prior.')
+            for item in guide['input_bindings']:_bound(root,item)
+        uniform_source_plan=value.get('atom_uniform_source_plan',value['plan'])
+        if declared.get('saved_atom_preparation') is not None:
+            _,source=read(declared['saved_atom_preparation']);_bound(root,uniform_source_plan)
+            W.require(value['saved_atom_preparation']==plan['saved_atom_preparation']==value['roster_source_preparation']==declared['saved_atom_preparation'] and
+                      source['kind']==PHOTON_CHAIN_ATOM_PREPARATION and source['target_family']==family and
+                      source['original_trigger_id']==value['original_trigger_id'] and
+                      source['original_stratum_denominator']==source['retained_sample_count']==value['saved_rosters_reused_count']==count and
+                      source['proposal_seed']==value['proposal_seed'] and source['atom_seed']==value['atom_seed'] and
+                      source['atom_uniforms']==value['atom_uniforms'] and
+                      source.get('atom_uniform_source_plan',source['plan'])==uniform_source_plan==plan['atom_uniform_source_plan'] and
+                      value['atom_uniforms_regenerated'] is False and value['old_selected_atoms_or_targets_reused'] is False,
+                      'Retain the real saved roster/uniform source plan and all original indices, without reusing selected atoms or old target/response/score evidence.')
+        else:
+            W.require(uniform_source_plan==value['plan'], 'New atom uniforms retain their actual generating plan.')
         if value['status']=='unavailable_complete_atom_proposal_no_samples':
             W.require(value['retained_sample_count']==0 and not value['records'] and value['proposal_samples'] is None and
                       value['continuous_proposal_samples'] is None and value['atom_uniforms'] is None,
@@ -482,7 +515,7 @@ def _identity(root, config, value, path, read):
                   packet['continuous_proposal_samples']==value['continuous_proposal_samples'] and packet['atom_uniforms']==value['atom_uniforms'] and
                   cont['proposal']==model and cont['proposal_sha256']==value['continuous_proposal_model_semantic_sha256'] and
                   packet['seed']==cont['seed']==value['proposal_seed'] and packet['atom_seed']==uniforms['seed']==value['atom_seed'] and
-                  uniforms['plan']==value['plan'] and
+                  uniforms['plan']==uniform_source_plan and
                   value['retained_sample_count']==len(value['records'])==len(packet['samples'])==len(cont['samples'])==len(uniforms['uniforms'])==count,
                   'Retain all continuous draws, separately saved atom uniforms and joint draw identities without sampling or recomputing q.')
         if value['saved_continuous_samples'] is not None:
@@ -497,7 +530,8 @@ def _identity(root, config, value, path, read):
                       selection['kind']==PHOTON_CHAIN_ATOM_PREPARATION+'_atom_selection' and
                       selection['bindings']==dict(plan=value['plan'],proposal_samples=value['proposal_samples'],sample_id=sample['sample_id'],
                           sample_index=index,atom_seed=value['atom_seed'],uniform=sample['atom_uniform']) and
-                      atom['kind']=='gegi_complete_original_empirical_atom_proposal_v1' and atom['atom_policy']=='complete_atoms' and
+                      atom['kind'] in (('gegi_complete_original_empirical_atom_proposal_v1',PHOTON_CHAIN_GUIDED_ATOM)
+                          if settings is not None else ('gegi_complete_original_empirical_atom_proposal_v1',)) and atom['atom_policy']=='complete_atoms' and
                       record['kind']==PHOTON_CHAIN_ATOM_PREPARATION+'_sample' and record['plan']==value['plan'] and
                       record['original_trigger_id']==value['original_trigger_id'] and record['seed']==entry['seed']==value['proposal_seed'] and
                       record['proposal_samples']==value['proposal_samples'] and record['proposal_draw']==sample and
@@ -511,6 +545,15 @@ def _identity(root, config, value, path, read):
                       all(entry[key]==record['importance'][key] for key in ('target_status','weight_status')) and entry['native_status']==record['native_status'] and
                       value['artifacts']['sample-'+str(index)]==entry['record'] and value['artifacts']['atom-'+str(index)]==entry['atom_proposal'],
                       'Keep each original draw, complete-roster evidence, selected identity or unknown/cemetery state and joint-weight record; never evaluate the roster or density while reading.')
+            if settings is not None:
+                W.require(selection['atom_guidance']==record['atom_guidance']==settings and
+                          (atom['kind']==PHOTON_CHAIN_GUIDED_ATOM or atom['status'] in ('known_zero_cemetery','unknown_conditional_atoms')),
+                          'A declared guided draw keeps its actual guided q; proved all-atom zeros and unavailable support remain distinct.')
+            if source is not None:
+                W.require(selection['saved_roster_source']==source['records'][index]['atom_proposal'] and
+                          selection['roster_source_preparation']==record['roster_source_preparation']==value['saved_atom_preparation'],
+                          'Keep this index\'s exact old physical roster binding, without treating its old choice or score as new evidence.')
+                _bound(root,selection['saved_roster_source'])
         return 'bound'
     if kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         _,plan=read(value['plan']);_,declaration=read(value['declaration']);_,model=read(value['model'])
@@ -2081,7 +2124,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             execution_status='completed_saved_measured_center_initialization',
             analysis_scope='declared_finite_N_center_initialization_only_full_original_adc_bound')
     elif kind == PHOTON_CHAIN_INTEGRAL:
-        plan,joint,native=chain_integral
+        plan,joint,native,prepared,guide=chain_integral
         result.update(_pick(value,('plan','preparation_result','original_trigger_id','declared_draw_count',
             'evaluated_sample_count','result','artifacts','execution_counts_this_score_activation',
             'noise_draws_in_saved_evidence','source_posterior_computed')))
@@ -2104,11 +2147,15 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             execution_status='completed_saved_fixed_stratum_joint_integral_execution',
             analysis_scope='one_fixed_stratum_joint_adc_selection_diagnostic_only')
         if joint['kind']==PHOTON_CHAIN_ATOM_INTEGRAL_RESULT:
+            result.update(_pick(prepared,('atom_guidance','atom_guidance_model_status','saved_atom_preparation',
+                'roster_source_preparation','atom_uniform_source_plan','atom_uniforms_regenerated','saved_rosters_reused_count',
+                'old_selected_atoms_or_targets_reused')))
+            if guide is not None:result['atom_guidance_model']=_atom_guidance_summary(guide)
             result.update(preparation_kind=PHOTON_CHAIN_ATOM_PREPARATION,
                 execution_status='completed_saved_complete_atom_joint_integral_execution',
                 analysis_scope='one_declared_complete_current_original_atom_family_joint_adc_selection_diagnostic_only')
     elif kind == PHOTON_CHAIN_ATOM_PREPARATION:
-        plan,model,physical=chain_proposal
+        plan,model,physical,guide=chain_proposal
         result.update(_pick(value,('plan','declaration','model','model_status','model_reason','mixture_model',
             'reference_target_model','guidance_reference','proposal_source_kind','target_family','stratum','atom_measure',
             'original_trigger_id','proposal_samples','continuous_proposal_samples','atom_uniforms','saved_continuous_samples',
@@ -2116,11 +2163,15 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'seed','proposal_seed','atom_seed','declared_draw_count','original_stratum_denominator','retained_sample_count',
             'records','measure_contract','target_status_counts','weight_status_counts','native_status_counts',
             'input_bindings','source_sha256','artifacts','new_native','new_transport','new_adc_scores','new_noise','source_posterior_computed','scope')))
+        result.update(_pick(value,('atom_guidance','atom_guidance_model_status','saved_atom_preparation',
+            'roster_source_preparation','atom_uniform_source_plan','atom_uniforms_regenerated','saved_rosters_reused_count',
+            'old_selected_atoms_or_targets_reused')))
+        if guide is not None:result['atom_guidance_model']=_atom_guidance_summary(guide)
         result.update(source_mm=copy.deepcopy(value['target_family']['source_mm']),physical_context=physical,
             execution_status='completed_saved_complete_atom_proposal_preparation',
             analysis_scope='one_declared_complete_current_original_atom_family_preparation_only')
     elif kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
-        plan,model,physical=chain_proposal
+        plan,model,physical,_=chain_proposal
         result.update(_pick(value,('plan','declaration','fit_complete','saved_case_complete','proposal_source_kind','mixture_model',
             'target_model','target_provenance','component_model_bindings','model','model_status','model_reason',
             'proposal_samples','stratum','original_trigger_id','onset_prior','target_log_onset_density_per_ns',
@@ -2554,13 +2605,16 @@ def _artifact(root, binding, config):
         proposal_plan=_document(_bound(root,value['plan']));proposal_model=_document(_bound(root,value['model']))
         physical=(_document(_bound(root,value['artifacts']['physical-context']))
                   if 'physical-context' in value['artifacts'] else None)
-        chain_proposal=(proposal_plan,proposal_model,physical)
+        guide=(_document(_bound(root,value['atom_guidance']['model'])) if value.get('atom_guidance') else None)
+        chain_proposal=(proposal_plan,proposal_model,physical,guide)
     chain_integral=None
     if value.get('kind')==PHOTON_CHAIN_INTEGRAL:
         execution_plan=_document(_bound(root,value['plan']));joint=_document(_bound(root,value['result']))
         native=(_document(_bound(root,value['artifacts']['native-complete.json']))
                 if 'native-complete.json' in value['artifacts'] else None)
-        chain_integral=(execution_plan,joint,native)
+        prepared=_document(_bound(root,value['preparation_result']))
+        guide=(_document(_bound(root,prepared['atom_guidance']['model'])) if prepared.get('atom_guidance') else None)
+        chain_integral=(execution_plan,joint,native,prepared,guide)
     chain_initialization=(_chain_initialization(root,value,_reader(root))
                           if value.get('kind')==PHOTON_CHAIN_INITIALIZATION else None)
     chain_fit_session=None
@@ -2959,6 +3013,11 @@ def results(root, config):
             original_id_role='original_observation_guidance_for_declared_complete_atom_family_only',
             full_selected_population_status='complete_current_atoms_only_no_source_N_line_decay_or_event_product',
             source_inference_status='not_evaluated_complete_atom_family_preparation_only')
+        summary.update(_pick(proposal,('atom_guidance','atom_guidance_model_status','atom_guidance_model',
+            'saved_atom_preparation','roster_source_preparation','atom_uniform_source_plan','atom_uniforms_regenerated',
+            'saved_rosters_reused_count','old_selected_atoms_or_targets_reused')))
+        if proposal.get('saved_atom_preparation'):
+            summary['comparison_reuse_design']='Same saved continuous coordinates and atom uniforms; not an independent replicate.'
     if photon_chain_integral is not None:
         joint=photon_chain_integral;tid=joint['original_trigger_id'];ids=config['original_trigger_ids']
         covered=[tid] if joint['observation_identity'] is not None and joint['retained_sample_count'] else []
@@ -2990,6 +3049,11 @@ def results(root, config):
                 original_id_role='one_original_adc_declared_complete_atom_family_conditional_diagnostic_only',
                 full_selected_population_status='complete_current_atoms_only_not_complete_source_N_line_decay_or_event_product',
                 source_inference_status='not_full_source_inference_complete_atom_family_only')
+            summary.update(_pick(joint,('atom_guidance','atom_guidance_model_status','atom_guidance_model',
+                'saved_atom_preparation','roster_source_preparation','atom_uniform_source_plan','atom_uniforms_regenerated',
+                'saved_rosters_reused_count','old_selected_atoms_or_targets_reused')))
+            if joint.get('saved_atom_preparation'):
+                summary['comparison_reuse_design']='Same saved continuous coordinates and atom uniforms; not an independent replicate.'
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,

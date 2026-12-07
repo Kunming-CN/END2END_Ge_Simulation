@@ -206,7 +206,19 @@ exactly; independent atom_seed2026120707000/new noise8000..8015,7 positive/9 zer
 Numerator ESS1, selection ESS1.6581 and paired MCSE0.387758 remain unresolved;
 all bindings are in PROGRESS. Do not rerun any of these completed stages. Next
 reuse existing saved full9 conditional-energy numerical guidance for the complete
-atom proposal, locating its exact coordinates/identity first. No new shape/SVD,
+atom proposal. Its exact mode6 input is located in PROGRESS; the adapter must
+preserve both order shapes and actual coordinate identity. Reuse all16 saved
+continuous rows, complete rosters and original uniforms, not old selected atoms
+or scores. One explicitly declared operation has completed extraction/preparation,
+7 positive/9 physical-zero/0 unknown with all16 rows/rosters/u reused. Its7 changed
+native groups completed7 qualified/0 unknown/0 field solves, and7 scores used
+112 new noise trials48 selected/64 rejected/0 unknown. Numerator ESS1 and paired
+MCSE1.286489 remain unresolved; exact bindings are in PROGRESS/state. Reuse all
+stages. Next prepare the already implemented actual physical ordered-chain fitter
+for its first genuine declared case using the same original3/source0/line/atom/
+start and exact saved native nodes; no new fit is declared or executed yet. The
+old composite numerical metric must not be relabeled a new chain derivative.
+No old shape/SVD rerun,
 N/seed ladder, per-outlier component or old target/selection relabeling.
 Do not reconstruct/resample the completed inputs or change their declaration.
 Do not rebuild completed models, resample, repeat native groups

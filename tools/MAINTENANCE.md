@@ -1562,6 +1562,28 @@ does not convert unavailable support to zero. This API owns no seed, native
 worker, target evaluation or score. Complete empirical atoms alone do not
 complete source/N/line mixtures, nuclear decay/cascades or event independence.
 
+`gegi_photon_chain_atom_guidance.model(root, source_binding)` reads an explicit
+saved full9 `base_model` through
+`{document: {ref, sha256}, json_pointer: POINTER}`. It retains the complete
+mode, both stored order components, original fit state, full ADC/native/clock
+contract and successful input bindings. The saved full9 order is
+`[x1,y1,z1,E1,x2,y2,z2,E2,onset]` in mm/keV/ns. `variable_mapping` records how
+the physical-ordered free vector and each stored site permutation enter those
+Gaussian conditional coordinates; it selects no physical order or source.
+The old numerical metric and saved scale are guidance, not a new fit,
+covariance estimate or physical ADC likelihood.
+
+`distribution(guidance_model, saved_roster, free_vector,
+physical_mass_fraction=...)` reuses the existing conditional-energy
+`build_distribution` on the same complete roster. Explicit finite
+0<`physical_mass_fraction`<=1 is a numerical base fraction, not a physical prior.
+The helper receives p_j/S as a temporary numerical table and the complete
+guided q_G is normalized in log space. Returned evidence keeps original p_j
+and identities separately from q_G, energy scores, Gaussian-coordinate mapping
+and normalization diagnostics. Actual q_cont and physical rho remain unchanged.
+Any lost positive support or unavailable guide leaves the conditional proposal
+unknown without dropping atoms; the default unguided p/S path remains separate.
+
 `gegi_photon_chain_target.py` maps the exact original incident/bin/residual-index/
 residual-value identity into the current angular atom roster before using the
 unchanged ordered-chain density. It does not reuse an ordinal from another
@@ -1645,6 +1667,28 @@ source/group/horizon/azimuth metadata and uniform onset prior as above, plus
 model, count and proposal seed match; it neither redraws nor inherits old
 fixed-atom physical-zero, response, score or selection decisions.
 
+Optional `atom_guidance: {model: {ref, sha256}, physical_mass_fraction: EPS}`
+binds the saved full9 guidance model above. EPS is explicitly declared in
+(0,1]; no old floor fraction is inherited and it is not a physical prior. With
+no guidance binding, the original p_j/S path remains. Guided selection has
+distinct kind `gegi_complete_original_empirical_guided_atom_proposal_v1`, keeps
+`atom_policy=complete_atoms`, and records actual q_G/logq_G in the joint weight.
+Proved all-atom zeros retain their original cemetery evidence; missing support
+or an unusable guide remains unknown without falling back to another q.
+
+Optional exact `saved_atom_preparation` binds an earlier complete same-family
+preparation, with the same continuous model, N, proposal/atom seeds and physical
+inputs. It is mutually exclusive with `saved_continuous_samples`. This reuses
+the full original continuous coordinates, atom uniforms and every physical
+roster, including zero entries and unknown evidence; it never reuses the old
+selected atom, target value, native response, ADC score or selector result.
+The new categorical choice and joint q are evaluated for the declared guide
+using the same saved x/u. This is a coupled algorithm comparison, not an
+independent replicate. `atom_uniform_source_plan` retains the real old generating
+plan, `atom_uniforms_regenerated=false`, and each atom wrapper binds its exact
+old roster source separately from the new result. Numerical q changes leave
+the original physical p_j and rho_j unchanged.
+
 ```text
 python -B tools/gegi_photon_chain_atom_prepare.py prepare --declaration NEW_ATOM_DECLARATION_JSON --output NEW_ROOT
 python -B tools/gegi_photon_chain_atom_prepare.py stop --output NEW_ROOT
@@ -1673,6 +1717,10 @@ evaluating q/rho or running science. Unavailable guidance retains the declared
 N with zero actual samples and no fabricated coverage. Complete current
 empirical atoms do not supply a source/N/line/order mixture, complete nuclear
 decay/cascade model, physical event independence or a source posterior.
+For guided/reused records it also exposes the bound old full9 mode, base
+fraction, Gaussian-coordinate mapping, guidance input bindings and real
+roster/uniform source plan. A failed conditional guide remains an unknown
+original draw; numerical model availability is not evidence of improved precision.
 
 `gegi_photon_chain_integral.summarize(prepared_result, prepared_records,
 evaluations, selection_design=...)` is the pure saved-row aggregator. For each

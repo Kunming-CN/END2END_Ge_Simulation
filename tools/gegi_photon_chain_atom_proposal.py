@@ -25,6 +25,7 @@ import math
 import numpy as np
 
 KIND = 'gegi_complete_original_empirical_atom_proposal_v1'
+GUIDED_KIND = 'gegi_complete_original_empirical_guided_atom_proposal_v1'
 POLICY = 'complete_current_original_empirical_atoms'
 SAMPLED = 'sampled_complete_original_atom'
 CEMETERY = 'known_zero_cemetery'
@@ -191,6 +192,107 @@ def draw_atom(kernel, incident_keV, source_mm, vertices_mm, uniform):
             q_atom=row['q_atom_mass'], logq_atom=row['logq_atom'],
             selected_cdf_interval=[0. if selected == 0 else float(cumulative[selected-1]), float(cumulative[selected])],
             target_support_status='not_evaluated; use unchanged target.evaluate at the selected original identity', reason=None)
+    except (_Unavailable, KeyError, IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as error:
+        result.update(status=UNKNOWN, reason=str(error), selected_identity=None, selected_atom_index=None,
+            selected_physical_mass=None, selected_q_atom_mass=None, q_atom=None, logq_atom=None,
+            q_atom_is_negative_infinity=False, target_support_status='unknown_conditional_atom_support')
+    return result
+
+
+def select_saved_roster(saved_roster, uniform, *, guidance_distribution=None):
+    """Select from authenticated complete physical evidence without anchors/RNG.
+
+    An old selected identity/q/CDF is never reused as the new choice. Original p
+    and all zero identities remain. Optional guidance supplies the new COMPLETE
+    categorical q only; no energy score or S factor is applied to physical rho.
+    """
+    result = _base(uniform)
+    if guidance_distribution is not None:result['kind'] = GUIDED_KIND
+    for key in ('incident_keV', 'source_mm', 'vertices_mm', 'vertex_count', 'roster_vertex_indices', 'support_evidence'):
+        if key in saved_roster:result[key] = deepcopy(saved_roster[key])
+    if saved_roster.get('status')==CEMETERY:
+        if (saved_roster.get('known_zero_support') is True and saved_roster.get('zero_target_cemetery') is True and
+            saved_roster.get('selected_identity') is None and saved_roster.get('support_evidence')):
+            zero = known_zero_cemetery(uniform, reason=saved_roster['reason'], evidence=saved_roster['support_evidence'])
+            zero['saved_all_atom_zero_evidence_reused'] = True
+            return zero
+        result['reason'] = 'The saved cemetery lacks its explicit all-atom zero proof; no unknown is converted to zero.'
+        return result
+    try:
+        rows = saved_roster.get('full_roster')
+        _need(saved_roster.get('roster_complete') is True and type(rows) is list and rows,
+              'A complete saved original physical roster is required; no anchor regeneration or selected-subset fallback')
+        identities = set(); masses = []
+        for index, row in enumerate(rows):
+            identity = row['identity']; mass = row['conditional_atom_mass']
+            key = tuple(identity[field] for field in IDENTITY_FIELDS)
+            _need(row['atom_index']==index and key not in identities and
+                  type(mass) in (int,float) and math.isfinite(mass) and mass>=0. and
+                  all(type(row[field]) in (int,float) and math.isfinite(row[field]) for field in
+                      ('first_deposit_keV', 'intermediate_keV')),
+                  'Retain every original counting identity, finite physical mass and saved energy in original order')
+            identities.add(key); masses.append(mass)
+            original = {field:deepcopy(row[field]) for field in
+                        ('atom_index', 'identity', 'conditional_atom_mass', 'first_deposit_keV', 'intermediate_keV')}
+            if 'energy_rule' in row:original['energy_rule'] = deepcopy(row['energy_rule'])
+            result['full_roster'].append({**original, 'q_atom_mass':None, 'logq_atom':None,
+                                           'q_atom_is_negative_infinity':False})
+        total = math.fsum(masses)
+        _need(math.isfinite(total) and total>0., 'The full saved physical mass sum is unavailable, not a zero-support proof')
+        result['roster_complete'] = True
+        result['normalization'] = {'physical_mass_sum':total, 'physical_unit_mass_residual':total-1.,
+            'physical_masses_modified':False, 'subset_or_truncation_normalization':False,
+            'original_atom_count':len(rows), 'zero_physical_mass_count':sum(mass==0. for mass in masses),
+            'positive_physical_mass_count':sum(mass>0. for mass in masses),
+            'rule':'Complete saved roster only. Physical p is unchanged; q is the declared complete numerical categorical law.'}
+        probabilities = []
+        if guidance_distribution is not None:
+            result['guidance_distribution'] = {key:deepcopy(value) for key, value in guidance_distribution.items() if key!='atoms'}
+            _need(guidance_distribution['status']=='available_complete_atom_guidance',
+                  'Declared full9 energy guidance is unavailable; no pure-physical fallback is substituted')
+            guided = guidance_distribution['atoms']
+            _need(len(guided)==len(rows), 'The guide must retain the entire original atom counting roster')
+        for index, (row, mass) in enumerate(zip(result['full_roster'], masses, strict=True)):
+            physical = mass/total; row['physical_normalized_mass'] = physical
+            if guidance_distribution is None:
+                probability = physical; log_probability = math.log(mass)-math.log(total) if mass>0. else None
+            else:
+                item = guided[index]
+                _need(item['atom_index']==index and item['identity']==row['identity'] and
+                      item['conditional_atom_mass']==mass and item['physical_normalized_mass']==physical,
+                      'The numerical guide must preserve each original identity/p and its complete p/S basis')
+                probability = item['q_atom_mass']; log_probability = item['logq_atom']
+                for key in ('informed_atom_mass', 'log_energy_proposal_score'):
+                    row[key] = deepcopy(item[key])
+                if 'informed_mass_linear_underflow' in item:
+                    row['informed_mass_linear_underflow'] = item['informed_mass_linear_underflow']
+            _need(type(probability) in (int,float) and math.isfinite(probability) and probability>=0. and
+                  (mass==0. and probability==0. and log_probability is None or
+                   mass>0. and probability>0. and type(log_probability) in (int,float) and math.isfinite(log_probability)),
+                  'Positive physical mass must retain a positive representable full q; zero mass must retain zero q without trimming')
+            row.update(q_atom_mass=probability, logq_atom=log_probability, q_atom_is_negative_infinity=probability==0.)
+            probabilities.append(probability)
+        result['normalization']['proposal_mass_sum'] = math.fsum(probabilities)
+        _need(math.isclose(result['normalization']['proposal_mass_sum'], 1., rel_tol=0., abs_tol=1e-12),
+              'The complete declared numerical categorical law is not normalized; no selected-subset repair is applied')
+        result['roster_sha256'] = _digest(result['full_roster'])
+        cumulative = np.cumsum(probabilities); result['cdf_before_endpoint_one'] = cumulative.tolist()
+        last = max(index for index, q in enumerate(probabilities) if q>0.); cumulative[last:] = 1.
+        result['cdf'] = cumulative.tolist(); intervals = np.diff(np.r_[0., cumulative])
+        lost = [index for index, (q, interval) in enumerate(zip(probabilities, intervals, strict=True)) if
+                q>0. and (not math.isfinite(float(interval)) or interval<=0.)]
+        invalid_zero = [index for index, (q, interval) in enumerate(zip(probabilities, intervals, strict=True)) if q==0. and interval!=0.]
+        result['normalization'].update(cdf_endpoint_one_index=last, positive_cdf_interval_loss_indices=lost,
+            invalid_zero_cdf_interval_indices=invalid_zero, saved_physical_roster_reused=True)
+        _need(not lost and not invalid_zero, 'The complete numerical CDF lost a positive interval or gave a zero atom mass; retain unknown without redrawing')
+        index = int(np.searchsorted(cumulative, uniform, side='right'))
+        _need(index<len(rows) and probabilities[index]>0., 'The same saved uniform has no valid positive interval; no replacement atom is chosen')
+        selected = result['full_roster'][index]
+        result.update(status=SAMPLED, selected_identity=deepcopy(selected['identity']), selected_atom_index=index,
+            selected_physical_mass=selected['conditional_atom_mass'], selected_q_atom_mass=selected['q_atom_mass'],
+            q_atom=selected['q_atom_mass'], logq_atom=selected['logq_atom'],
+            selected_cdf_interval=[0. if index==0 else float(cumulative[index-1]), float(cumulative[index])],
+            old_selected_identity_reused=False, target_support_status='not_evaluated; evaluate the newly selected original identity once', reason=None)
     except (_Unavailable, KeyError, IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as error:
         result.update(status=UNKNOWN, reason=str(error), selected_identity=None, selected_atom_index=None,
             selected_physical_mass=None, selected_q_atom_mass=None, q_atom=None, logq_atom=None,
