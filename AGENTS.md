@@ -59,8 +59,21 @@ arithmetic and Control reopening are now complete: original K3/M4/N4 and all
 26/30/31 remain, with0 new science. Known log ratio0 and ESS1 remain unresolved;
 formal MCSE is unavailable. Recombined p1 terms expose an old per-anchor unknown,
 not a new native/noise failure. Reuse the completed result and existing fixed-
-anchor proof for its right-open off-anchor metadata; do not rerun old arithmetic
-or selectors. Current ownership and any separately declared new proof are in state.
+anchor proof for its right-open off-anchor metadata. The complete48-anchor
+metadata export and separate derived-upper calculation are now complete:47 old
+known decisions remain, the sole p1/draw0/ID26 unknown is certified not to own
+its original anchor, and the derived population unknown upper is removed.
+Known numerator/selection/log ratio0, ESS1 and the entire original paired-error
+snapshot remain unchanged. A [0,0] finite-estimator completion envelope is not
+a confidence interval or evidence of exact probability/convergence. Reuse all
+these completed results without repeating proof, densities, DP or old science.
+Next implement a normalized face-sum projected Gaussian noise guide: distribute
+the two face residuals equally over their17 channels, retaining the native
+mean in orthogonal directions, full Gaussian support, original sigma and every
+original34-channel selector/card operation. This changes only the proposal,
+not the target, and does not resolve numerator ESS1. It is currently mathematical
+core implementation only, with no new calculation declared or launched. Current
+ownership and explicit future execution scope are in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 

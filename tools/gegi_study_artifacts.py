@@ -40,6 +40,8 @@ POPULATION_ACTIVITY_PROFILE = 'gegi_saved_population_activity_profile_v1'
 POPULATION_ZERO_MARGINAL = 'gegi_saved_population_zero_marginal_profile_v1'
 POPULATION_OBSERVED_CELL = 'gegi_saved_population_observed_cell_v1'
 POPULATION_NOISE_FACTORIZATION = 'gegi_saved_population_noise_factorization_v1'
+POPULATION_ANCHOR_OWNERSHIP = 'gegi_saved_population_anchor_ownership_certificates_v1'
+POPULATION_ANCHOR_REFINEMENT = 'gegi_saved_population_anchor_refinement_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -63,7 +65,9 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'population_activity_profile': POPULATION_ACTIVITY_PROFILE,
                'population_zero_marginal': POPULATION_ZERO_MARGINAL,
                'population_observed_cell': POPULATION_OBSERVED_CELL,
-               'population_noise_factorization': POPULATION_NOISE_FACTORIZATION}
+               'population_noise_factorization': POPULATION_NOISE_FACTORIZATION,
+               'population_anchor_ownership': POPULATION_ANCHOR_OWNERSHIP,
+               'population_anchor_refinement': POPULATION_ANCHOR_REFINEMENT}
 
 
 def source_models():
@@ -207,6 +211,105 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == POPULATION_ANCHOR_REFINEMENT:
+        _,declaration=read(value['declaration'])
+        original_path,original=read(value['source_result'])
+        certificate_path,certificate=read(value['anchor_ownership'])
+        W.require(declaration.get('kind')==POPULATION_ANCHOR_REFINEMENT+'_declaration' and
+                  declaration['source_result']==value['source_result'] and
+                  declaration['anchor_ownership']==value['anchor_ownership'] and
+                  original.get('kind')==POPULATION_NOISE_FACTORIZATION and
+                  _identity(root,config,original,original_path,read)=='bound' and
+                  certificate.get('kind')==POPULATION_ANCHOR_OWNERSHIP and
+                  _identity(root,config,certificate,certificate_path,read)=='bound' and
+                  value['status']=='anchor_selection_boundary_refined_numerically_unresolved' and
+                  value['point_and_error_unchanged'] is True,
+                  'Bind the unknown-bound refinement to the exact saved factorization and metadata-only anchor certificates.')
+        stable=('source_refinement','target_population','observation','archive','selected_original_trigger_ids',
+                'electronic_initial_state','common_measure','common_measure_sha256','population_count','noise_draws_per_population')
+        W.require(all(value[key]==original[key]==certificate[key] for key in stable) and
+                  all(value[key]==original[key] for key in ('numerator','numerical_error','concentration',
+                      'source_sha256','components','noise_factorization','observed_cell_admission')) and
+                  value['selection']['log_known_estimate']==original['selection']['log_known_estimate'] and
+                  value['conditional_diagnostic']['log_ratio_known_part']==original['conditional_diagnostic']['log_ratio_known_part'] and
+                  len(value['rows'])==len(original['rows'])==value['population_count'],
+                  'Known terms, point ratio, original paired error/concentration and all target/factor identities remain unchanged.')
+        evidence=value['anchor_refinement']
+        W.require(evidence['operator_sha256']==certificate['operator_sha256'] and
+                  evidence['certificate_summary']==certificate['summary'] and
+                  evidence['original_selection']==original['selection'] and
+                  evidence['known_values_and_error_snapshot_unchanged'] is True and
+                  evidence['paired_error_source_result']==value['source_result'] and
+                  evidence['paired_error_recomputed'] is False and
+                  len(evidence['population_rows'])==value['population_count'],
+                  'Keep the certificate coverage and historical error snapshot explicit without recomputing them.')
+        for row,old,proof in zip(value['rows'],original['rows'],evidence['population_rows'],strict=True):
+            W.require(all(row.get(key)==item for key,item in old.items() if key!='log_unknown_selection_upper') and
+                      proof['id']==row['id'] and
+                      proof['original_log_unknown_selection_upper']==old['log_unknown_selection_upper'] and
+                      proof['log_refined_unknown_selection_upper']==row['log_unknown_selection_upper'],
+                      'Only a complete population unknown upper may change; retain all saved DP, density and known factor evidence.')
+            if proof['unknown_upper_removed']:
+                W.require(row['log_unknown_selection_upper'] is None and
+                          proof['status']=='entire_unknown_upper_certified_excluded' and
+                          proof['complete_native_and_noise_coverage'] and
+                          proof['original_unknown_component_slot_count']==proof['certified_false_component_slot_count'] and
+                          all(slot['component_certified_false'] for slot in proof['unknown_component_slots']),
+                          'Remove an upper only when complete native/noise coverage certifies every original unknown component slot false.')
+            else:
+                W.require(row['log_unknown_selection_upper']==old['log_unknown_selection_upper'],
+                          'Partial, missing or native-unknown evidence retains the original upper.')
+        return 'bound'
+    if kind == POPULATION_ANCHOR_OWNERSHIP:
+        _,declaration=read(value['declaration'])
+        source_path,source=read(value['source_refinement'])
+        W.require(declaration.get('kind')==POPULATION_ANCHOR_OWNERSHIP+'_declaration' and
+                  declaration.get('scope')=='all_saved_population_noise_anchor_decisions' and
+                  declaration['source_refinement']==value['source_refinement'] and
+                  source.get('kind')==POPULATION_SELECTION_REFINEMENT and
+                  _identity(root,config,source,source_path,read)=='bound' and
+                  value['status']=='saved_metadata_certificates_only' and
+                  value['sealed_scientific_sums_replaced'] is False and value['old_flags_replaced'] is False,
+                  'Bind metadata-only anchor certificates to the complete original population refinement without replacing scientific sums or flags.')
+        stable=('target_population','observation','archive','selected_original_trigger_ids',
+                'electronic_initial_state','common_measure','common_measure_sha256','population_count',
+                'noise_draws_per_population')
+        W.require(all(value[key]==source[key] for key in stable) and
+                  all(declaration[key]==value[key] for key in ('target_population','observation','archive',
+                      'selected_original_trigger_ids','electronic_initial_state')) and
+                  value['selected_original_trigger_ids']==config['original_trigger_ids'] and
+                  len(value['rows'])==value['summary']['population_count']==source['population_count'] and
+                  value['operator_sha256']==W.digest(value['operator_contract']),
+                  'Keep the complete original-ID group, ADC/quiet target, population/noise denominators and saved proof operator.')
+        observation=source['common_measure']['observation']
+        original_events={event['original_trigger_id']:event for event in observation['events']}
+        for population,old in zip(value['rows'],source['rows'],strict=True):
+            _,selected=read(population['selection'])
+            W.require(population['id']==old['id'] and population['selection']==old['new_selection'] and
+                      population['noise_plan']==selected['plan'] and population['noise_seed']==selected['noise_seed']==old['new_noise_seed'] and
+                      all(population[key]==selected[key] for key in ('declared_draws','evaluated_draws')) and
+                      population['original_selected_count']==selected['selected_count'] and
+                      population['original_unknown_count']==selected['unknown_count'] and
+                      len(population['rows'])==len(selected['rows']),
+                      'Retain every original population, saved noise draw and selected/unknown/unattempted count.')
+            for draw,old_draw in zip(population['rows'],selected['rows'],strict=True):
+                W.require(all(draw[key]==old_draw[key] for key in ('draw_ordinal','draw','union_adc_codes_sha256')) and
+                          draw['noise_seed']==selected['noise_seed'] and
+                          draw['original_selected_at_all_original_anchors'] is old_draw['selected_at_all_original_anchors'] and
+                          draw['original_log_noise_importance_weight']==old_draw['log_weight'] and
+                          [event['original_trigger_id'] for event in draw['events']]==config['original_trigger_ids'],
+                          'The certificate retains the original joint flag, weight, noise seed and complete fixed-anchor group.')
+                for event,old_event in zip(draw['events'],old_draw['events'],strict=True):
+                    original=original_events[event['original_trigger_id']];certificate=event['certificate']
+                    W.require(event['original_trigger_id']==old_event['original_trigger_id'] and
+                              event['anchor_index']==old_event['anchor_index']==original['anchor_index'] and
+                              event['context_metadata_sha256']==original['context_metadata_sha256'] and
+                              event['original_selected_at_original_anchor'] is old_event['selected_at_original_anchor'] and
+                              certificate['original_anchor_value'] is old_event['selected_at_original_anchor'] and
+                              certificate['decision_sha256']==W.digest(old_event['selection']) and
+                              certificate['operator_sha256']==value['operator_sha256'],
+                              'Each proof must refer to the exact saved per-anchor decision while preserving its original flag.')
+        return 'bound'
     if kind == POPULATION_NOISE_FACTORIZATION:
         _,declaration=read(value['declaration'])
         saved_path,saved=read(value['observed_cell'])
@@ -1197,7 +1300,20 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind in (POPULATION_OBSERVED_CELL, POPULATION_NOISE_FACTORIZATION):
+    if kind == POPULATION_ANCHOR_OWNERSHIP:
+        result.update(_pick(value,('declaration','source_refinement','target_population','observation','archive',
+            'selected_original_trigger_ids','electronic_initial_state','common_measure','common_measure_sha256',
+            'population_count','noise_draws_per_population','operator_contract','operator_sha256','operator_source_evidence',
+            'summary','rows','new_noise','new_scores','new_native','new_selector_evaluations',
+            'sealed_scientific_sums_replaced','old_flags_replaced')))
+        result['original_numerator']=copy.deepcopy(refinement_source['numerator'])
+        result['original_selection']=copy.deepcopy(refinement_source['selection'])
+        result['original_conditional_diagnostic']=copy.deepcopy(refinement_source['conditional_diagnostic'])
+        result['original_numerical_error']=copy.deepcopy(refinement_source['numerical_error'])
+        result['execution_status']='completed_saved_metadata_certificates'
+        result['analysis_scope']='original_population_noise_anchor_certificates_only'
+        result['scientific_estimate_changed']=False
+    elif kind in (POPULATION_OBSERVED_CELL, POPULATION_NOISE_FACTORIZATION, POPULATION_ANCHOR_REFINEMENT):
         result.update(_pick(value,('declaration','source_refinement','plan','old_integral_completion',
             'old_integral_result','old_integral_declaration','proposal','target_population','observation','archive',
             'selected_original_trigger_ids','electronic_initial_state','common_measure','common_measure_sha256',
@@ -1207,11 +1323,15 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'concentration','estimator','new_anchor_evaluations','new_population_draws','new_transport',
             'new_native','new_noise','new_numerator_scores','old_normalizations_recomputed',
             'observed_cell','components','noise_factorization','saved_component_density_calculations',
-            'observed_cell_result_recomputed')))
-        factorized=kind==POPULATION_NOISE_FACTORIZATION
-        result['execution_status']=('completed_saved_conditional_noise_factorization' if factorized
+            'observed_cell_result_recomputed','source_result','anchor_ownership','point_and_error_unchanged',
+            'anchor_refinement','derivation_source_sha256','new_selector_evaluations',
+            'new_marginal_density_calculations','new_dynamic_programs')))
+        factorized=kind in (POPULATION_NOISE_FACTORIZATION, POPULATION_ANCHOR_REFINEMENT)
+        result['execution_status']=('completed_saved_anchor_bound_refinement' if kind==POPULATION_ANCHOR_REFINEMENT else
+                                    'completed_saved_conditional_noise_factorization' if factorized
                                     else 'completed_saved_observed_union_admission')
-        result['analysis_scope']=('same_fixed_population_conditional_noise_distinct_index_products' if factorized
+        result['analysis_scope']=('saved_anchor_certificates_refine_only_unknown_bounds' if kind==POPULATION_ANCHOR_REFINEMENT else
+                                 'same_fixed_population_conditional_noise_distinct_index_products' if factorized
                                  else 'same_fixed_population_observed_cell_selection_decomposition')
         result['selection_estimator']=('exact_observed_cell_plus_distinct_index_component_marginal_u_statistic' if factorized
                                       else 'exact_observed_cell_plus_saved_weighted_outside_noise_mean')
@@ -1508,7 +1628,9 @@ def _artifact(root, binding, config):
         certificate=(_document(_bound(root,value['anchor_ownership'])) if value['kind']==PARENT_ARRIVAL_ANCHOR else None)
         arrival_inputs=(plan,draw,models,certificate)
     refinement_source=(_document(_bound(root,value['old_integral_result']))
-                       if value.get('kind')==POPULATION_SELECTION_REFINEMENT else None)
+                       if value.get('kind')==POPULATION_SELECTION_REFINEMENT else
+                       _document(_bound(root,value['source_refinement']))
+                       if value.get('kind')==POPULATION_ANCHOR_OWNERSHIP else None)
     summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source)
     return dict(key=binding.get('key', path.name), title=binding.get('title', path.name),
         role=binding.get('role'), kind=value.get('kind'), ref=binding['ref'],
@@ -1583,6 +1705,10 @@ def results(root, config):
         if row['kind']==POPULATION_OBSERVED_CELL and row['binding_status']=='bound'),None)
     population_noise_factorization=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_NOISE_FACTORIZATION and row['binding_status']=='bound'),None)
+    population_anchor_ownership=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_ANCHOR_OWNERSHIP and row['binding_status']=='bound'),None)
+    population_anchor_refinement=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_ANCHOR_REFINEMENT and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1606,7 +1732,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1725,7 +1851,7 @@ def results(root, config):
             source_inference_status='numerically_unresolved_not_validated',
             full_selected_population_status='joint_finite_window_activity_grid_numerically_unresolved',
             selection_estimator=activity_result['selection_estimator'])
-    cell_result=population_noise_factorization or population_observed_cell
+    cell_result=population_anchor_refinement or population_noise_factorization or population_observed_cell
     if cell_result is not None:
         ids=config['original_trigger_ids'];cell=cell_result
         diagnostic=cell['conditional_diagnostic']
@@ -1740,6 +1866,22 @@ def results(root, config):
             analysis_scope=cell['analysis_scope'],scope=cell['scope'],
             full_selected_population_status=cell['formal_target_status'],
             source_inference_status='numerically_unresolved_not_validated',selection_estimator=cell['selection_estimator'])
+        if population_anchor_refinement is not None:
+            summary.update(point_and_error_unchanged=True,paired_error_recomputed=False,
+                           paired_error_is_historical_snapshot=True)
+    if population_anchor_ownership is not None and population_anchor_refinement is None:
+        ids=config['original_trigger_ids'];certificate=population_anchor_ownership
+        original=certificate['original_conditional_diagnostic']
+        summary.update(scientific_status=certificate['status'],execution_status=certificate['execution_status'],
+            covered_original_trigger_ids=copy.deepcopy(ids),missing_original_trigger_ids=[],
+            modeled_original_trigger_ids=[],unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,
+            original_log_ratio_known_part=original['log_ratio_known_part'],
+            unknown_contributions_present=original['unknown_contributions_present'],
+            numeric_error=copy.deepcopy(certificate['original_numerical_error']),
+            anchor_certificate_summary=copy.deepcopy(certificate['summary']),
+            analysis_scope=certificate['analysis_scope'],scope=certificate['scope'],scientific_estimate_changed=False,
+            full_selected_population_status='certificate_only_original_scientific_sums_unchanged',
+            source_inference_status='unchanged_numerically_unresolved')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
@@ -1747,6 +1889,8 @@ def results(root, config):
                 population_zero_marginal=population_zero_marginal,
                 population_observed_cell=population_observed_cell,
                 population_noise_factorization=population_noise_factorization,
+                population_anchor_ownership=population_anchor_ownership,
+                population_anchor_refinement=population_anchor_refinement,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

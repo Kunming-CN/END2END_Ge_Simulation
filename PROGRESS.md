@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR108 is merged: sourcea4453ea89132910c6c978321160a88bee53d4125,
-main6f45f6d494d307da13e8789a625426296a19124f. Shared Windows/macOS18-model
-software-only `student-runtime-a4453ea89132` is published:2,304,766bytes, SHA256
-24a96842b01aac57050169cc24c5fa95eb5151ab36bb1d7660cf612c6f5fe838.
+PR109 is merged: source1aa865772c642f6f7b4a83ae021d4e2c65edcd00,
+maincbdec670f20a7011258be9283373a5c46c0a19bc. Shared Windows/macOS18-model
+software-only `student-runtime-1aa865772c64` is published:2,313,555bytes, SHA256
+2f11b7c3043e8a5acbeb2e86a9517cdcd374a0320c69b305af243a70729286fd.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -28,10 +28,53 @@ not a new native/noise failure. The derived finite-Monte-Carlo unknown envelope
 Control's unique register/results operation completed as
 `corrected-population-noise-factorization`, receipt SHA256
 06d87367fd7c3e26fd082401cd4aebd406032dd5f6d9ef097e74131895c66180.
-This factorization has not been published; latest runtime remains PR108 above.
-The supervisor is focusing on the cause of this one saved unknown; no new
-calculation or target is declared. Preserve all old outputs without repeating
-science or extending counts/seeds into another loop.
+This factorization and its original result are published through PR109; do not
+recompute them or extend counts/seeds into another loop.
+
+The metadata-only anchor-ownership adapter `tools/gegi_population_anchor_ownership.py`
+is implemented, SHA256
+b5091ffef838f5492af3a96afb214fa7eeacf31d2499091d34f8c295544134e6,
+and was executed once under `population-anchor-ownership-dec06/`. Declaration
+SHA256 is1705e451586f34c2c63e77b0b79c904d5c29c01b61ad30d46eba37c628031761;
+certificates SHA256 is
+36ec9000eaef763b83e74f880d2a421ded86f6111f1802201afdc4b96d8a9cb0.
+All4 populations/16 draws/48 anchors remain:47 known decisions are unchanged;
+the sole old unknown, p1/draw0/ID26, is certified by an existing proof as not
+belonging to original anchor444132, with right-open group_start444168. This
+records anchor ownership without overwriting the original unknown or updating
+old integrals/MCSE. There were0 new selector/noise/native/score/dynamic-programming
+(DP) calls. Control registered and reopened `corrected-population-anchor-ownership`,
+receipt SHA2566d9954045f0d38d7438c8262e4db90a591b9ad517bf37637234f40f88800b479.
+The certificates and next consumer are not yet published; latest runtime remains PR109.
+
+The independent `gegi_population_anchor_refinement.py` consumer is implemented,
+SHA256b9846416000b5a7dfcfdca9d491de6af74179f25fd90552abe188be7d6a14dcb.
+Its unique `population-anchor-refinement-dec06/declaration.json`, SHA256
+665266da9d6b6e282bc71ed9c7b511f9d66678600443538a227a1cf8a1f0bd12,
+was executed once with exit0; result SHA256 is
+62bb43b72199854bd08f221127c1ee418670534dff3ab254eaf30aa13d7ed72f.
+The complete certificates exclude p1's derived upper and leave
+`unknown_population_ids=[]`. Known N/S, log ratio0, ESS1 and original complete
+paired error are unchanged; formal MCSE remains unavailable. The derived
+envelope[0,0] means only that this finite saved estimate has no remaining unknown
+contribution, not a confidence interval, exact probability or convergence.
+There were0 new q/marginal/DP/selector/noise/native/score evaluations. The consumer
+removes an upper only if all unknown components are certified False and nothing
+is missing/native-unknown; otherwise it retains the upper conservatively.
+Control registered and reopened `corrected-population-anchor-refinement`; the
+single receipt SHA256 is
+ae94a498d5c985da5de184e7e856ecf9635389688471de2799f9e292199f3ea6.
+The proof and its consumer are complete and await this integrated publication.
+
+The next independent mathematical proposal core is `gegi_population_projected_noise.py`:
+mu_g=mu+P(y-mu), where P projects onto face-sum directions and shares each face's
+residual equally across17 channels. Orthogonal directions retain the original mu,
+with full-dimensional Gaussian noise and the complete selector preserved. It is
+intended to reduce the old full-observed-vector shift's forcing of unrelated
+channel directions; it does not establish a solution to numerator ESS1. This is
+implementation only, with no new draw/calculation or measured effect. The helper
+is outside the current proof/refinement release and awaits its later runner
+integration; latest published runtime remains PR109.
 
 The observed-ADC-cell selection core is implemented, SHA256
 6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.

@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR108 is merged: sourcea4453ea89132910c6c978321160a88bee53d4125,
-main6f45f6d494d307da13e8789a625426296a19124f. Shared Windows/macOS18-model
-software-only `student-runtime-a4453ea89132` is published:2,304,766bytes, SHA256
-24a96842b01aac57050169cc24c5fa95eb5151ab36bb1d7660cf612c6f5fe838.
+PR109 is merged: source1aa865772c642f6f7b4a83ae021d4e2c65edcd00,
+maincbdec670f20a7011258be9283373a5c46c0a19bc. Shared Windows/macOS18-model
+software-only `student-runtime-1aa865772c64` is published:2,313,555bytes, SHA256
+2f11b7c3043e8a5acbeb2e86a9517cdcd374a0320c69b305af243a70729286fd.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -229,10 +229,37 @@ The fixed immediate execution sequence is:
    not a new native/noise failure. Derived finite-Monte-Carlo unknown envelope
    [-362167417.300081,0] is not a confidence interval. The single Control
    register/results operation completed as `corrected-population-noise-factorization`.
-   This factorization is not yet published; latest runtime remains PR108.
-   The supervisor is reading the cause of this one saved unknown, without a new
-   calculation/target declaration. Do not repeat old science or extend a count/
-   seed loop.
+   The factorization and original result are published through PR109. Do not
+   recompute them or extend a count/seed loop.
+11. The metadata-only `gegi_population_anchor_ownership.py` adapter was executed
+   once under `population-anchor-ownership-dec06/`; source/declaration/certificate
+   and Control receipt hashes are in PROGRESS. All4 populations/16 draws/48 anchors
+   remain, with47 known decisions unchanged. An existing proof certifies the sole
+   old unknown p1/draw0/ID26 as outside original anchor444132, with right-open
+   group_start444168. No original unknown, integral or MCSE is overwritten;
+   there are0 new selector/noise/native/score/dynamic-programming (DP) calls.
+   Control registered/reopened `corrected-population-anchor-ownership`.
+   Certificates and the next consumer are not yet published; latest runtime is PR109.
+   The independent `gegi_population_anchor_refinement.py` and its unique declared
+   execution are complete, exit0; source/declaration/result hashes are in PROGRESS.
+   Complete certificates exclude p1's derived upper, with unknown_population_ids=[].
+   Known N/S/log ratio0/ESS1 and the original complete paired error are unchanged;
+   formal MCSE remains unavailable. Envelope[0,0] means no unknown contribution
+   remains in this finite saved estimate, not a confidence interval, exact
+   probability or convergence. There are0 new q/marginal/DP/selector/noise/native/
+   score evaluations. Remove an upper only when every unknown component is
+   certified False and none is missing/native-unknown; otherwise retain it.
+   Control registration/reopening is complete as corrected-population-anchor-refinement;
+   the single receipt hash is in PROGRESS.
+12. Implement the independent mathematical proposal helper
+   `gegi_population_projected_noise.py`, mu_g=mu+P(y-mu): project onto face-sum
+   directions and share each face residual equally across17 channels, preserving
+   original mu in orthogonal directions, full-dimensional Gaussian noise and
+   the complete selector. The aim is to reduce unrelated-channel forcing by the
+   old full-observed-vector shift; this does not establish a fix for numerator
+   ESS1. Implementation only: no new draw/calculation or effect claim. This helper
+   is outside the current proof/refinement release and requires later runner
+   integration; latest published runtime remains PR109.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
