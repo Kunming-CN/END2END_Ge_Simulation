@@ -183,9 +183,26 @@ The fixed immediate execution sequence is:
    establish precise insensitivity or imply a flat physical likelihood. Do not
    rerun this completed arithmetic or expand a grid/count/seed ladder. Core and
    actual saved arithmetic and Control registration/reopening are complete;
-   the single saved receipt is in PROGRESS. Publication currently remains PR105. A finite grid does not
+   the single saved receipt is in PROGRESS; PR106 and its shared runtime are published. A finite grid does not
    establish stable inference, source position or interval coverage; AIS numerical
    tails must not block other core capabilities.
+8. The separate saved-data physical-zero Poisson Rao-Blackwell (RB) core
+   `gegi_population_zero_marginal.py` is implemented. Its unique same5-point
+   declaration was executed once as pure saved arithmetic, exit0; source,
+   declaration and result hashes are in PROGRESS. There are0 new populations/
+   native/noise/scores/transport. All original zero IDs/counts, four populations,
+   original N and26/30/31 remain, with baseline values reused individually.
+   Full nonzero intensity integrals are Cs76.983384, Co31.56318744 and initial
+   Ba39.62015457479018 dimensionless expected counts, using complete lambda×
+   library masses20/500,41/500 and5/230; initial Ba stays tied to Cs scale.
+   Nonzero native failures/out-of-window marks are not dropped. All5 known
+   numerator ESS remain1, formal MCSE is unavailable and saved log ratios remain
+   335482.005153656; this proves neither precision improvement, uninformative
+   activity nor a flat physical likelihood. The single Control register/results
+   operation completed as `corrected-population-zero-marginal`, with receipt in
+   PROGRESS. Historical/current producer evidence matches; unknown versions are
+   unsupported. Reuse the completed arithmetic, and retain latest release PR106;
+   this new consumer has not been separately published.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,

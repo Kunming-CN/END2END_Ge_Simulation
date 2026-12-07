@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR105 is merged: sourceb9dbac9b4f4ad79b68124d73a9875972c624aedd,
-main8033b415c7b2caeb68bd9b100fde6061224160c2. Shared Windows/macOS18-model
-software-only `student-runtime-b9dbac9b4f4a` is published:2,278,992bytes, SHA256
-3d1e6e9f57f63d1115607d6c8f9295087e1e0e4a952ae30f3f3c534958b06a27.
+PR106 is merged: sourceb8747f5ae76f25de8f3aa9dadaccef0d77a320ab,
+main02908607a910438acf65f5f81ed90e2597da028b. Shared Windows/macOS18-model
+software-only `student-runtime-b8747f5ae76f` is published:2,289,081bytes, SHA256
+5f0763c226936c1dfb3a7e1be013f5de7f5dea58efd7581dac74ae9f57a06418.
 The fixed16-path AIS calculation completed in session92307 with exit0.
 `annealed-source-dec06/execution-native-pipe/COMPLETE.json` SHA256 is
 f56b8106ed0194087fd6791b782232aedd6bc50bdefc3bf333d9cadbfb6ba326;
@@ -50,8 +50,32 @@ activity is determined, precisely insensitive or a flat physical likelihood.
 This finite grid establishes neither stable inference nor source position/coverage.
 Reuse this completed arithmetic without repeating science or adding a grid/count/
 seed ladder. The core, actual saved arithmetic and Control integration are
-complete; publication currently remains PR105. AIS tails must not block
+complete and published through PR106. AIS tails must not block
 other core capabilities. Startup/continuity evidence is below.
+
+The independent physical-zero Poisson Rao-Blackwell (RB) consumer is implemented
+in `tools/gegi_population_zero_marginal.py`, SHA256
+747205c6ea797a49f2d4e32fab913d87755a0a14fd86c6e69acf5929276b9281.
+The retained static evidence has138 Palm guide kernels on actual nonzero marks,
+Q=P_zero×Q_nonzero and an exactly zero zero-input response; native failures and
+out-of-window nonzero marks remain retained. Complete library nonzero masses are
+Cs20/500, Co41/500 and initial Ba5/230. Their full lambda×library-mass intensity
+integrals are76.983384,31.56318744 and39.62015457479018 respectively, in
+dimensionless expected counts; the initial Ba process remains tied to Cs scale.
+The unique same5-point `population-zero-marginal-dec06/declaration.json`, SHA256
+d1df212254f8ffe57c1fcf434c8ccbe0c70ed82bed1528608d437ddc29427f30,
+was executed once as new pure saved arithmetic, exit0. Result SHA256 is
+cc4559315687e4679087774d3d1e9b5ca088af9e3e9357e9d8fb442609314626.
+There were0 new populations/native/noise/scores/transport. All original zero
+IDs/counts, four populations and original N, and original26/30/31 remain;
+baseline values were reused individually. All5 known numerator ESS remain1,
+formal MCSE is unavailable and saved log ratios remain335482.005153656. This
+does not establish precision improvement, activity being uninformative or a flat
+physical likelihood. Control's single register/results operation is complete as
+`corrected-population-zero-marginal`, receipt SHA256
+629090458f2ee0c268d30b7f302caa69c2dbceb3f52ed73558efe92a482a21c7.
+Historical/current producer evidence matches; unknown versions are unsupported.
+This new consumer has not been separately published; latest release remains PR106.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.

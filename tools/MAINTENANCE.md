@@ -1074,6 +1074,23 @@ The fixed five-point saved profile has been registered and reopened as
 `corrected-population-activity-profile` for original26/30/31 with `stages: []`;
 no new populations, native responses, noise or ADC scores were generated.
 
+`gegi_population_zero_marginal.py profile --declaration DECLARATION --output
+NEW_RESULT` separately integrates the zero-deposit Poisson marks from the saved
+activity profile when the bound proposal guides contain only nonzero marks and
+the shared response depends only on their summed mean. Bind the original
+`activity_profile`, `source_refinement`, `target_population`, full ordered IDs
+and unchanged finite activity grid. Every original zero ID and census remains
+recorded; rate correction then uses the complete nonzero count and integrated
+nonzero intensity. Failed or unavailable nonzero responses remain unknown, and
+late nonzero groups are not deleted. Save and reopen with the existing model,
+`stages: []` and artifact role `population_zero_marginal`. This is exact analytic
+marginalization under the bound model, not evidence of improved convergence,
+source precision or coverage, and it creates no new simulated populations or
+native/noise/ADC calculations.
+The fixed five-point saved result has registered and reopened as
+`corrected-population-zero-marginal` for the complete original26/30/31 group;
+its scientific status remains `numerically_unresolved_zero_marginal_activity_profile`.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
