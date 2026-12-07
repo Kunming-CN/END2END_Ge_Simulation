@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR109 is merged: source1aa865772c642f6f7b4a83ae021d4e2c65edcd00,
-maincbdec670f20a7011258be9283373a5c46c0a19bc. Shared Windows/macOS18-model
-software-only `student-runtime-1aa865772c64` is published:2,313,555bytes, SHA256
-2f11b7c3043e8a5acbeb2e86a9517cdcd374a0320c69b305af243a70729286fd.
+PR110 is merged: sourcebc3c95c4ff04bc97056f64c28905849a821399a4,
+main2f9eb4b757292fba14fd27a8a6fd2f0c46330fe6. Shared Windows/macOS18-model
+software-only `student-runtime-bc3c95c4ff04` is published:2,324,100bytes, SHA256
+96b66c12375768b00108262af14697c4ac09978ea4cf9065b8e274de601caffc.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -45,7 +45,7 @@ records anchor ownership without overwriting the original unknown or updating
 old integrals/MCSE. There were0 new selector/noise/native/score/dynamic-programming
 (DP) calls. Control registered and reopened `corrected-population-anchor-ownership`,
 receipt SHA2566d9954045f0d38d7438c8262e4db90a591b9ad517bf37637234f40f88800b479.
-The certificates and next consumer are not yet published; latest runtime remains PR109.
+The certificates and their consumer are published together through PR110.
 
 The independent `gegi_population_anchor_refinement.py` consumer is implemented,
 SHA256b9846416000b5a7dfcfdca9d491de6af74179f25fd90552abe188be7d6a14dcb.
@@ -64,17 +64,55 @@ is missing/native-unknown; otherwise it retains the upper conservatively.
 Control registered and reopened `corrected-population-anchor-refinement`; the
 single receipt SHA256 is
 ae94a498d5c985da5de184e7e856ecf9635389688471de2799f9e292199f3ea6.
-The proof and its consumer are complete and await this integrated publication.
+The proof and its consumer are published together through PR110.
 
-The next independent mathematical proposal core is `gegi_population_projected_noise.py`:
-mu_g=mu+P(y-mu), where P projects onto face-sum directions and shares each face's
-residual equally across17 channels. Orthogonal directions retain the original mu,
-with full-dimensional Gaussian noise and the complete selector preserved. It is
-intended to reduce the old full-observed-vector shift's forcing of unrelated
-channel directions; it does not establish a solution to numerator ESS1. This is
-implementation only, with no new draw/calculation or measured effect. The helper
-is outside the current proof/refinement release and awaits its later runner
-integration; latest published runtime remains PR109.
+The projected-noise core, runner and unique declared calculation under
+`population-projected-noise-dec06/` are complete. Session9276 exited0: the4 original
+populations each used4 new noise draws,16 total with48 selector calls, yielding
+14 selected/2 rejected/0 unknown. There were0 new populations/native/transport/
+scores/admissions; original data/results remain. Control registered and reopened
+`corrected-population-projected-noise`. Its frozen bindings are:
+
+| Binding | SHA256 |
+| --- | --- |
+| Mathematical core | 376489519fb85792418d428d4088e96493b2fce6e74bf139fe1c9aebdafff69c |
+| Runner | 46fe1318bb5d5f84504b3f946a0d3cda42b4acc2f937a95d7b82fdc9ffee307e |
+| Declaration | dba7090ec08daa51b9b3b1908c4aca8f1309cd7124109203106c94c7f8796a80 |
+| Execution plan | edc40373b4b3f22e1fdb53db9f6a5012dbf624a2cc245d1c35be4429fdaef9e1 |
+| COMPLETE | cf56c42b6917ae4cb2c16506d96571f05c71ad03539a1e82c45575a4772db9b5 |
+| Result | c78c57c78edb6e22bda3ebbc25ad499979ed78853cba27f01061b467f56695cd |
+| Control receipt | 444852456bb00b1bbff60a92c07d90e9a36938aaa52b0f65a2afd5f2fe25afdc |
+| Stable moment core | 01a69d8cc6b1d75a39f75080d0bea093cc9cf630dffca9cb9d79516fa5382c70 |
+| Stable declaration | 44d161a0c43fbfeac6067fb26342b01e06669c523eb02f08f209790297ded1d6 |
+| Stable result | 12a435b6549945d33069251936e9f9ed4db1a0f0d1f59d31322ee1d358282423 |
+| Stable Control receipt | dcc2a31c0ee0c3429a88ec7cf12e87cfc83b10cdd174d0375b7e94e9292ad7b3 |
+
+Saved logN=-1513779581.1193979, logS=-19688845.229801033 and
+log ratio=-1494090735.889597 retain numerator/selection ESS1 and unresolved status.
+The old `_pair` calculation uses exp(logrow-logmean) with large common offsets;
+subtraction roundoff contaminates its saved first_orderMCSE3.725290298461914e-9.
+That number is preserved in full as `original_numerical_error`, not presented as
+precision. The independent `tools/gegi_paired_log_moments.py` repair and unique
+new saved-moment arithmetic under `population-projected-noise-dec06/stable-paired/`
+completed with exit0. Control registered/reopened
+`corrected-population-projected-stable-paired`. Stable ln(MCSE)=-70133048.28269036
+and ln(variance)=-140266096.56538072; linear MCSE/variance are None with underflow
+true and empirical_variance_is_zero false. New `numerical_error` uses this stable
+representation; original N/S/log ratio/rows/ESS remain unchanged. Overall inference
+remains unresolved, without accuracy or coverage evidence. There was0 new science,
+with no old normalization or old moment producer rerun. Do not start another
+noise/count/seed/floor/interval ladder. Projected noise and the bugfix are being
+delivered together but are not yet published; latest runtime remains PR110.
+
+Next is the independent `gegi_photon_chain_density.py` mathematical/API plan and
+implementation: extend the nominal single-photon submeasure from an empirical
+first vertex plus canonical Klein-Nishina (KN) continuation at two vertices to
+finite ordered chains with N>=2. Reuse arrival/rate/geometry/KN primitives while
+retaining measure, energy, L/c and unknown accounting, with complete generic
+native-group output. This is a new implementation task with no scientific run
+or data case and no changes to old sources. It does not supply full Co-60 decay,
+cascade or passive-scattering physics, nor diagnose or restore original30.
+M3 stable multi-event source inference remains unfinished.
 
 The observed-ADC-cell selection core is implemented, SHA256
 6fa51d7f3a4dbf8263a6e39bedf770f4442873c0eaeaccc4a947b1ed3f9f2068.

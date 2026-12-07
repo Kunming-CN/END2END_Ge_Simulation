@@ -1123,6 +1123,49 @@ unknown population upper; its known point and complete historical paired-error
 snapshot are unchanged, with status
 `anchor_selection_boundary_refined_numerically_unresolved`.
 
+`gegi_population_projected_noise_runner.py` prepares and runs a separately
+declared noise proposal on the same saved complete populations. `prepare`
+requires `--output`, exact `--source-refinement-ref/--source-refinement-sha256`
+and `--observed-cell-ref/--observed-cell-sha256` pairs, explicit positive
+`--count`, `--floor-mass` strictly between zero and one, `--batch-size`, and one
+`--noise-seed POPULATION_ID=UINT64` per original population. Use
+`run --output OUTPUT`, `stop --output OUTPUT`, and `run --output OUTPUT --resume`
+to continue only that plan; saved completed draws and generator states are reused.
+The API is `prepare(root, output, *, source_refinement, observed_cell, count,
+floor_mass, noise_seeds, batch_size)` and `run(root, output, *, stop=None,
+resume=False)`. The global full-support Gaussian mixture projects only its
+guidance mean onto the original two face sums; covariance, all34 channels,
+quantization and the full selector remain unchanged. This is the distinct
+`gaussian_floor_face_sum_projected_union_shift_v1` proposal. It keeps the exact
+saved observed-code mass and estimates only its outside-cell remainder using
+new explicitly seeded noise; no old noise is reweighted and no native mean or
+ADC numerator is recalculated. Native-unknown populations retain their full
+unknown bound. Reopen completed results with role `population_projected_noise`
+and `stages: []`; the result binds its plan. Paired error still uses complete
+populations, and a projected guidance mean alone establishes neither variance
+improvement, convergence nor source accuracy.
+The fixed four-population, 16-new-draw result has registered and reopened as
+`corrected-population-projected-noise` for original26/30/31. It retains
+`numerically_unresolved_projected_noise_selection`; saved small error values
+are not precision or stability evidence.
+
+`gegi_paired_log_moments.py refine --declaration DECLARATION --output NEW_RESULT`
+reads an explicitly bound completed projected-noise `source_result`. It keeps
+all original populations, rows, numerator/selection estimates, point ratio and
+concentration, while saving a separate paired-error correction and the original
+error snapshot. The derived `numerical_error` is the correction;
+`original_numerical_error` is the unchanged historical object. Relative
+max-shift normalization and signed-log influences
+avoid subtracting huge absolute log means; logarithmic variance/MCSE and linear
+underflow remain distinct from a genuinely zero empirical variance. Reopen with
+role `paired_log_moments` and `stages: []`. No scientific draw, score, selector,
+proof, dynamic program or old normalization is repeated. Tiny empirical error
+or linear underflow still does not establish calibrated precision or convergence.
+The separate correction registered and reopened as
+`corrected-population-projected-stable-paired` for original26/30/31 retains
+`numerically_unresolved_stable_paired_log_moments`. Its finite logarithmic error
+and true linear-underflow flag are preserved; empirical variance is not zero.
+
 `gegi_population_activity_profile.py profile --declaration DECLARATION --output
 NEW_RESULT` computes an explicit finite activity grid from one completed saved
 weighted-population selection refinement. Its declaration kind is
