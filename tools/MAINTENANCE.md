@@ -1940,6 +1940,13 @@ reopens committed steps without recomputing them; existing COMPLETE reopens.
 Unknown support or response remains in its original slot and denominator, with
 no substitute waveform, old selected-atom zero or old selection factor.
 
+`progress.json` is rebuildable metadata: its writer flushes a unique pending
+file without fsync, then atomically replaces the progress file. Only actual WSL
+permission error 13 and Windows errors 5/32/33 receive finite short retries. An
+exhausted retry or another error is raised with the pending file retained;
+progress can be rebuilt from committed scientific checkpoints. Record, mean,
+conditional, noise, decision, evaluation and final-result writers are unchanged.
+
 `COMPLETE.json` kind
 `gegi_photon_chain_atom_marginal_execution_v1_completion` binds the plan, real
 preparation/basis and pure-core result. Reopen through Advanced study role
@@ -1953,6 +1960,12 @@ counters describe arithmetic only and are not the whole job's execution counts.
 Only original continuous slots enter paired error estimates. Finite atom sums
 do not establish a solved continuous integral, source posterior or event product,
 and all original study IDs remain scientifically unresolved.
+
+The completed 21,734-atom execution retains all 16 continuous samples: 11,450
+positive atom factors, 10,284 physical zeros and no unknowns, with no new native
+or transport. Its completed scientific outputs are permanent reusable evidence
+and must not be recomputed. The result remains numerically unresolved; a finite
+paired Monte Carlo error estimate is not source precision or coverage.
 
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,

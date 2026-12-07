@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR127 is merged: source14bb196bd034b8546c1b8c548a7fba2212547a84,
-main7ca7f520d000346d4c044c830a67dbf4d1cb03ed. Shared Windows/macOS18-model
-software-only `student-runtime-14bb196bd034` is published:2,509,251bytes, SHA256
-77007840c698f1ec28f4f67c2bc2ceb8d0a797e30c654d605986f323f9d51b62.
+PR128 is merged: source0b6a564ce0b59b6a2be71375d3ebfc3cab5f7f21,
+main169af074f3eff3a17c2ebfeac441b624c6fca8e6. Shared Windows/macOS18-model
+software-only `student-runtime-0b6a564ce0b5` is published:2,545,579bytes, SHA256
+cd2eb153cc31a0f8418331049f3fc5c73d9ebf5b95b44d00081be8013816bc50.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -447,10 +447,23 @@ The fixed immediate execution sequence is:
    completed32 qualified/0 unknown/0 field solves in43.0747481s. Reuse these bases.
    The integrated checkpointed runner, independent-basis response, existing
    ADC/selection and original-slot sum are implemented. The separately declared
-   complete21734-atom operation is running as session53776, reusing all16 saved
-   continuous slots/32 bases with predeclared M1 independent atom noise and
-   seed base2026120710000. Measure stage costs and optimize demonstrated overhead
-   while preserving its checkpoints, target and seeds. No new native/continuous
+   complete21734-atom operation is now complete after session90520 resumed4995
+   saved targets/123 saved positive stages. All16 original continuous slots remain;
+   11450 positive response/ADC/noise stages,10284 physical zeros and0 unknowns are
+   saved. LogN=-5947.877774013437/logS=-2026.5365300172189, numerator ESS1 and
+   selection ESS1.00131/paired MCSE1.46012 remain unresolved. Do not rerun.
+   The progress-only writer now omits fsync and finitely retries the observed
+   WSL/Windows replacement errors; all scientific writers remain unchanged.
+   One new actual-chain model construction from E's saved J is complete in
+   0.642234893s, without new fit/native/derivatives/sampling. Its center equals
+   old a71; scale std ratios differ by at most1.28e-9/correlations2.12e-9. Reuse
+   both models; this provides no reason for another integration merely swapping J.
+   Implement a per-position genuine-native ADC joint first-atom/last-energy guide
+   and the exact7D position/onset marginal of the existing8D proposal. Keep the
+   physical target, all atoms and downstream exact ADC unchanged. Pure guide,
+   saved-input provider and marginal-density provider have disjoint owners.
+   No new scientific execution is declared for this method yet.
+   No repeated benchmark or mid-run producer/plan rebinding. No new native/continuous
    sampling or source-precision claim follows. Do not
    count atoms as independent histories or change physical p. No old shapes/SVD rerun, local N/seed ladder,
    per-outlier component or expanded source survey. Never relabel fixed-atom

@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR127 is merged: source14bb196bd034b8546c1b8c548a7fba2212547a84,
-main7ca7f520d000346d4c044c830a67dbf4d1cb03ed. Shared Windows/macOS18-model
-software-only `student-runtime-14bb196bd034` is published:2,509,251bytes, SHA256
-77007840c698f1ec28f4f67c2bc2ceb8d0a797e30c654d605986f323f9d51b62.
+PR128 is merged: source0b6a564ce0b59b6a2be71375d3ebfc3cab5f7f21,
+main169af074f3eff3a17c2ebfeac441b624c6fca8e6. Shared Windows/macOS18-model
+software-only `student-runtime-0b6a564ce0b5` is published:2,545,579bytes, SHA256
+cd2eb153cc31a0f8418331049f3fc5c73d9ebf5b95b44d00081be8013816bc50.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -628,8 +628,7 @@ summing all original
 atoms within each original continuous history before outer-N moments. This
 removes one discrete sampling dimension without pretending atoms are independent
 histories or changing physical masses. The7 previously positive slots alone
-contain11191 atoms; this is not the full16-slot count. No marginalization/
-enumeration/ADC/noise operation has been executed. A read-only inspection of one
+contain11191 atoms; this is not the full16-slot count. A read-only inspection of one
 actual D group confirmed that only the34 summed electrode waveforms persist;
 input-step identities/endpoints exist but independent step waveforms do not.
 Never infer a per-site response by splitting that saved total waveform.
@@ -661,12 +660,69 @@ The separately declared `marginal-declaration.json`, SHA256
 7cdaf3ad6babe9579ea8226ff9c3f5ac035c84995b435948a020b06d64c24d4c,
 prepares all21734 original atoms across the unchanged16 continuous slots.
 Plan SHA2563d0aa28e968fc9a5277675e8176c0d820cc5f3b2dd8690ef42e8786324bd4b0d;
-session53776 is running. Independent per-atom noise M=1 and seed base2026120710000
+Session53776 exited1 after4995 saved atoms: the next progress-only atomic
+replacement raised WSL PermissionError errno13. The failure ledger and original
+pending progress file are preserved; this does not establish the exact external
+holder. Session90520 resumed the same plan/producer and has exited0 with all21734
+atoms complete. It reused4995 saved targets and123 saved response/ADC/noise stages;
+only16739 targets and11327 response/ADC/noise stages were new in that activation.
+Windows progress reads explicitly share ReadWrite|Delete so observation permits
+replacement. Failure/pending evidence and the original plan remain unchanged.
+Independent per-atom noise M=1 and seed base2026120710000
 are predeclared, with ordinal streams reserved even for zero atoms. There are
 no new continuous draws, atom uniforms, rosters or native groups. This removes
 categorical atom sampling, not continuous-weight concentration; no convergence
-or source precision is established. Measure the same operation's actual stage
-costs before acceleration; preserve completed stages on stop/resume.
+or source precision is established. COMPLETE SHA256
+08dd2e197b5645dc91e44cca9f7eb65cb1942a928579a1d83df4e6b82d1cb380;
+integral-result SHA2560981b34503342b1f3f96f0d5cb798b9b705380d9074e5be1fcd6493abee6abf0.
+The saved totals are21734 target evaluations,11450 positive response compositions/
+conditional ADC factors/noise draws/selectors,10284 physical zeros and0 unknowns.
+Original outerN remains16, not21734. Saved phase times are target387.2495251s,
+response778.5423823s, conditional ADC3143.6293994s and selection229.6237972s;
+these exclude orchestration, restore and publication overhead.
+LogN=-5947.877774013437, logS=-2026.5365300172189 and
+log ratio=-3921.3412439962185 are finite, but numerator ESS1.0000000000000853 and
+selection ESS1.0013102186022367 retain extreme continuous-weight concentration.
+Their dominant original slots are10 and7 respectively; paired empirical MCSE
+1.4601156103356348 is not calibrated source precision. The exact finite atom sum
+removes categorical atom sampling, but has not solved continuous integration.
+Do not repeat this calculation or add counts/seeds/noise to seek convergence.
+The focused I/O diagnosis is complete: at1304 atoms/41 positive responses,
+saved scientific phases total33.503s, versus approximately146s between the first
+record and progress timestamps (different timing boundaries). The runner writes
+reconstructable progress twice per atom plus positive-stage updates, an estimated
+2731 progress fsyncs for that prefix. Shared large-input authentication is already
+cached; sampled record payloads are approximately18KB, without growing metadata.
+After terminal completion, the narrow progress-only writer repair is implemented,
+runner SHA256ec6e6a96d5b367d5b233aedd1e22a519d5aa9bff15386c926f4cc14deba80b8c.
+It omits fsync only for reconstructable atomically replaced progress and retries
+observed WSL errno13/Windows5,32,33 at the existing finite delays. Final failure
+retains pending evidence and raises. Scientific writes, algorithms, old producers
+and saved results are unchanged. No API, benchmark, tests or science rerun was used.
+The separately declared actual-chain model construction is complete under
+`photon-chain-current-metric-dec07/`: declaration
+c8fb370e42fce978fd9783df463d052d442f70af25af10d1a8bbe11e6efd9aa2;
+model0f4b55e304d7ac253120aaf58005cc5ed1694e44e463d89f5f58f3421c001013;
+COMPLETE90fa4a1092350baaf5f58c5e1f2d90b568e03cfd3b3dd811d783bbddee8d4ecd.
+The existing constructor used E's saved current J once, with original df5/scale1,
+in0.642234893s; no fit/derivative/native/target/ADC/noise/draw was run. Its numerical
+model is available while the original small-step unresolved fit state remains.
+The construction's comparison guard expected the wrong literal available-state
+name and skipped comparison. The original completion is preserved; a separate
+saved-only `comparison.json` performed that unexecuted arithmetic without another
+model construction or SVD. Centers are identical, all marginal scale-standard-
+deviation ratios differ from1 by at most1.28e-9, and maximum absolute correlation
+difference is2.11255e-9. Therefore do not start another integration merely replacing
+the old composite metric with this numerically equivalent current metric.
+The next core implementation uses genuine per-position native basis columns to
+form a numerical joint first-atom/last-energy guide from the complete original
+ADC, and an exact7D position/onset marginal of the old8D proposal. This addresses
+energy guidance away from a single fitted center while preserving target rho,
+all physical atoms and the exact downstream ADC. Three disjoint implementation
+tasks own the pure energy guide, saved native/ADC input and marginal proposal.
+No new model construction, sampling or scientific execution for this next method
+is declared. Do not reconstruct old shapes, repeat saved science or add outlier
+components; no improvement or convergence is yet established.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,
