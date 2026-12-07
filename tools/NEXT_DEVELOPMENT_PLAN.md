@@ -249,7 +249,8 @@ The fixed immediate execution sequence is:
    probability or convergence. There are0 new q/marginal/DP/selector/noise/native/
    score evaluations. Remove an upper only when every unknown component is
    certified False and none is missing/native-unknown; otherwise retain it.
-   Control registration is being performed; no successful receipt is reported yet.
+   Control registration/reopening is complete as corrected-population-anchor-refinement;
+   the single receipt hash is in PROGRESS.
 12. Implement the independent mathematical proposal helper
    `gegi_population_projected_noise.py`, mu_g=mu+P(y-mu): project onto face-sum
    directions and share each face residual equally across17 channels, preserving
