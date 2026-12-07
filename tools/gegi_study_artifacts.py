@@ -47,6 +47,7 @@ POPULATION_PROJECTED_NOISE = 'gegi_saved_population_projected_noise_v1'
 PAIRED_LOG_MOMENTS = 'gegi_saved_paired_log_moments_v1'
 PHOTON_CHAIN_PREPARED = 'gegi_ordered_photon_chain_preparation_v1'
 PHOTON_CHAIN_NATIVE = 'gegi_ordered_photon_chain_native_v1'
+PHOTON_CHAIN_SITE_BASIS = 'gegi_photon_chain_site_basis_v1'
 PHOTON_CHAIN_ADC = 'gegi_fixed_photon_chain_adc_factor_v1'
 PHOTON_CHAIN_FIT = 'gegi_declared_photon_chain_fit_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
@@ -67,6 +68,9 @@ PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
 PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
 PHOTON_CHAIN_INTEGRAL_RESULT = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
 PHOTON_CHAIN_ATOM_INTEGRAL_RESULT = 'gegi_complete_atom_photon_chain_joint_integral_v1'
+PHOTON_CHAIN_ATOM_MARGINAL_EXECUTION = 'gegi_photon_chain_atom_marginal_execution_v1'
+PHOTON_CHAIN_ATOM_MARGINAL = PHOTON_CHAIN_ATOM_MARGINAL_EXECUTION+'_completion'
+PHOTON_CHAIN_ATOM_MARGINAL_RESULT = 'gegi_complete_atom_marginal_photon_chain_joint_integral_v1'
 PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
@@ -98,13 +102,15 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'paired_log_moments': PAIRED_LOG_MOMENTS,
                'photon_chain_preparation': PHOTON_CHAIN_PREPARED,
                'photon_chain_native': PHOTON_CHAIN_NATIVE,
+               'photon_chain_site_basis': PHOTON_CHAIN_SITE_BASIS,
                'photon_chain_adc': PHOTON_CHAIN_ADC,
                'photon_chain_fit': PHOTON_CHAIN_FIT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
                'photon_chain_atom_preparation': PHOTON_CHAIN_ATOM_PREPARATION,
-               'photon_chain_integral': PHOTON_CHAIN_INTEGRAL}
+               'photon_chain_integral': PHOTON_CHAIN_INTEGRAL,
+               'photon_chain_atom_marginal': PHOTON_CHAIN_ATOM_MARGINAL}
 
 
 def source_models():
@@ -298,6 +304,97 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PHOTON_CHAIN_ATOM_MARGINAL:
+        _,plan=read(value['plan']);_,declared=read(plan['declaration']);_,result=read(value['result'])
+        _,prepared=read(value['preparation_result']);_,basis=read(value['site_basis_complete'])
+        observation=plan['observation_identity'];design=plan['selection_design'];tid=value['original_trigger_id']
+        _,full=read(declared['full_context_prepared'])
+        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  value['status']=='completed_numerically_unresolved_complete_atom_marginal_execution' and
+                  plan['kind']==PHOTON_CHAIN_ATOM_MARGINAL_EXECUTION+'_plan' and
+                  declared['kind']==PHOTON_CHAIN_ATOM_MARGINAL_EXECUTION+'_declaration' and plan['configuration']==declared and
+                  value['preparation_result']==plan['preparation_result']==declared['preparation_result'] and
+                  value['site_basis_complete']==plan['site_basis_complete']==declared['site_basis_complete'] and
+                  prepared['kind']==PHOTON_CHAIN_ATOM_PREPARATION and basis['kind']==PHOTON_CHAIN_SITE_BASIS and
+                  basis['status']=='completed_site_basis_collection' and basis['preparation_result']==value['preparation_result'] and
+                  result['kind']==PHOTON_CHAIN_ATOM_MARGINAL_RESULT and result['status']=='numerically_unresolved_complete_atom_marginal_integral' and
+                  result['execution_plan']==value['plan'] and result['preparation_result']==value['preparation_result'] and
+                  result['site_basis_complete']==value['site_basis_complete'] and result['source_sha256']==plan['source_sha256'] and
+                  result['target_family']==plan['target_family']==basis['target_family']==prepared['target_family'] and
+                  tid==declared['original_trigger_id']==observation['original_trigger_id']==prepared['original_trigger_id']==full['original_trigger_id'] and
+                  tid in config['original_trigger_ids'] and observation['archive']==full['original_archive']==config['acquisition']['candidate_archive'] and
+                  observation['full_context_prepared']==declared['full_context_prepared'] and
+                  observation['native_response_identity']==design['native_response_identity']==basis['native_response_identity'] and
+                  observation['native_channels']==design['native_channels']==basis['native_channels'] and
+                  observation['anchor_index']==design['anchor_index'] and
+                  value['atom_noise_policy']==design['atom_noise_policy']==declared['atom_noise_policy']=='independent_per_atom' and
+                  design['draw_count_per_history']==declared['noise_draws_per_atom'] and result['selection_design']==design and
+                  value['original_stratum_denominator']==plan['original_stratum_denominator']==prepared['original_stratum_denominator']==
+                      result['original_stratum_denominator']==result['retained_sample_count']==len(result['rows'])==len(plan['slots']) and
+                  value['completed_atom_records']==plan['declared_atom_records']==result['original_roster_atom_count'] and
+                  value['execution_counts_this_activation']==result['execution_counts_this_activation'] and
+                  value['new_native']==value['new_transport']==0 and value['source_posterior_computed'] is False and
+                  value['artifacts']['result']==value['result'] and value['artifacts']['plan']==value['plan'] and
+                  value['artifacts']['observation']==plan['observation'],
+                  'Bind the real complete-atom marginal execution, original ADC/anchor, independent site bases and outer N; atoms never become independent outer samples.')
+        for item in plan['input_bindings']:_bound(root,item)
+        _bound(root,plan['observation'])
+        # The authenticated result retains the full atom ledger. Summary reading
+        # checks its saved bindings without opening every per-atom science file.
+        for index,(slot,row,spec) in enumerate(zip(plan['slots'],result['rows'],prepared['records'])):
+            W.require(slot['sample_index']==row['sample_index']==spec['sample_index']==index and
+                      slot['source_record']==row['source_record']==spec['record'] and
+                      slot['roster_binding']==row['roster_binding']==spec['atom_proposal'] and
+                      slot['original_atom_count']==row['original_atom_count']==len(slot['atoms'])==len(row['provided_atom_evidence']),
+                      'Retain every original continuous slot and complete atom-index/seed ledger without available-only counting.')
+            for atom,evidence in zip(slot['atoms'],row['provided_atom_evidence']):
+                j=atom['atom_index']
+                W.require(evidence['atom_index']==j and evidence['declared_noise_seed']==atom['noise_seed'],
+                          'Keep each independently declared atom-noise stream in its original slot.')
+                for key,prefix in (('record_binding','record'),('evaluation_binding','evaluation')):
+                    if evidence[key] is not None:
+                        W.require(evidence[key]==value['artifacts'][prefix+'-'+str(index)+'-'+str(j)],
+                                  'The marginal ledger links the actual new per-atom record/evaluation, not a relabeled selected-atom sample.')
+        return 'bound'
+    if kind == PHOTON_CHAIN_SITE_BASIS:
+        _,plan=read(value['plan']);_,declared=read(plan['declaration']);prepared_path,prepared=read(value['preparation_result'])
+        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  plan['kind']==PHOTON_CHAIN_SITE_BASIS+'_plan' and declared['kind']==PHOTON_CHAIN_SITE_BASIS+'_declaration' and
+                  plan['configuration']==declared and plan['preparation_result']==value['preparation_result']==declared['preparation_result'] and
+                  prepared['kind']==PHOTON_CHAIN_ATOM_PREPARATION and _identity(root,config,prepared,prepared_path,read)=='bound' and
+                  value['original_stratum_denominator']==plan['original_stratum_denominator']==prepared['original_stratum_denominator'] and
+                  value['target_family']==plan['target_family']==prepared['target_family'] and
+                  value['slots']==plan['slots'] and len(value['slots'])==plan['retained_continuous_slots']==prepared['retained_sample_count'] and
+                  value['native_response_identity']==plan['native_response_identity'] and value['native_request']==plan['native_request'] and
+                  plan['original_native_request']==declared['native_request'] and
+                  plan['native_request']['sha256']==declared['native_request']['sha256'] and
+                  value['coordinate_evidence']==plan['coordinate_evidence'] and value['linearity_contract']==plan['linearity_contract'] and
+                  plan['original_selected_atom_target_or_score_reused'] is False and value['new_field_solve'] is False and
+                  all(value[key]==0 for key in ('new_target_evaluations','new_adc_scores','new_noise','new_transport')) and
+                  len(value['basis_records'])==len(plan['nodes']) and value['store_seal']['plan']==value['plan'] and
+                  value['artifacts']['native.sqlite']==value['native_store'] and value['artifacts']['native-request.json']==value['native_request'] and
+                  value['status']==('completed_site_basis_collection' if plan['status']=='prepared_site_basis_inputs' else plan['status']),
+                  'Read independently declared site groups and every original continuous slot; no total waveform is split into fabricated per-site data.')
+        for item in plan['input_bindings']:_bound(root,item)
+        for item in value['artifacts'].values():_bound(root,item)
+        for node,row in zip(plan['nodes'],value['basis_records']):
+            step=node['group']['steps']
+            W.require(node['basis_node_index']==row['basis_node_index'] and node['input_sha256']==row['input_sha256'] and
+                      node['position_mm']==row['position_mm'] and node['original_indices']==row['original_indices'] and
+                      len(step)==1 and step[0]['position_mm']==node['position_mm'] and step[0]['time_ns']==0. and
+                      step[0]['energy_keV']==row['basis_energy_keV']==plan['basis_energy_keV'] and row['group_id']==0 and
+                      row['event_id']==node['group']['event_id'],
+                      'Retain exact independent fixed-energy/t0 input hashes and all duplicate-slot mappings, including failed native responses.')
+        if value['native_ready'] is not None:
+            _,ready=read(value['native_ready'])
+            W.require(value['artifacts']['native-ready.json']==value['native_ready'] and
+                      value['native_channels']==ready['channels'] and [row['id'] for row in ready['channels']]==list(range(1,35)) and
+                      ready['request_sha256']==plan['native_request']['sha256'] and ready['new_field_solve'] is False,
+                      'The actual independent site store retains all34 native channels and its reused-field readiness evidence.')
+        else:
+            W.require(not value['basis_records'] and not value['native_started'] and value['native_channels'] is None,
+                      'An unrequested/unavailable basis has no fabricated native channels or waveforms.')
+        return 'bound'
     if kind == PHOTON_CHAIN_FIT_SESSION:
         _,plan=read(value['plan']);_,result=read(value['result'])
         W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
@@ -2123,7 +2220,30 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == PHOTON_CHAIN_FIT_SESSION:
+    if kind == PHOTON_CHAIN_ATOM_MARGINAL:
+        plan,joint,basis,prepared,_=chain_integral
+        result.update(_pick(value,('plan','preparation_result','site_basis_complete','result','original_trigger_id',
+            'original_stratum_denominator','completed_atom_records','atom_noise_policy','execution_counts_this_activation',
+            'new_native','new_transport','source_posterior_computed','scope')))
+        result.update(_pick(joint,('status','scientific_status','target_family','atom_measure','onset_prior','selection_design',
+            'retained_sample_count','original_roster_atom_count','unknown_sample_ids','numerator','selection',
+            'conditional_diagnostic','numerical_error','estimator','arithmetic_helpers','completed_scientific_steps',
+            'saved_phase_elapsed_seconds','scope')))
+        result.update(_pick(plan,('declaration','configuration','observation_identity','observation','retained_continuous_slots',
+            'declared_atom_records','noise_seed_rule','input_bindings','source_sha256')))
+        result['rows']=[_pick(row,('sample_index','sample_id','seed','source_record','roster_binding','roster_sha256',
+            'roster_status','roster_complete','original_atom_count','known_zero_atom_count','unknown_atom_indices','status',
+            'log_joint_numerator_term','log_joint_selection_term','log_unknown_numerator_upper_term','log_unknown_selection_upper_term',
+            'numerator_unknown','selection_unknown','numerator_unknown_bound_unavailable','selection_unknown_bound_unavailable','unknown_reasons'))
+            for row in joint['rows']]
+        result.update(source_mm=copy.deepcopy(joint['target_family']['source_mm']),full_atom_ledger_result=copy.deepcopy(value['result']),
+            atom_record_kind=PHOTON_CHAIN_ATOM_MARGINAL_EXECUTION+'_atom_record',
+            basis_provenance=_pick(basis,('plan','native_store','native_request','native_ready','native_response_identity','native_channels','linearity_contract')),
+            evidence_read_scope='Authenticated saved summary and per-slot atom bindings; no per-atom science is re-executed.',
+            comparison_reuse_design='Same saved continuous coordinate draws; atom enumeration adds no independent outer samples.',
+            execution_status='completed_saved_complete_atom_marginal_execution',
+            analysis_scope='one_declared_atom_marginal_family_outer_continuous_N_only')
+    elif kind == PHOTON_CHAIN_FIT_SESSION:
         plan,document,cases=chain_fit_session
         result.update(_pick(document,('scientific_status','case_plans','case_count','native_worker_loads_this_call',
             'native_load_seconds_this_call','new_native_groups_this_call','elapsed_seconds_this_call',
@@ -2257,6 +2377,16 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'ordered_vertices_mm','branch','atom_index','history','native_input')))
         result['execution_status']='completed_saved_chain_native_response'
         result['analysis_scope']='fixed_order_photon_chain_native_response_no_observed_adc_inference'
+    elif kind == PHOTON_CHAIN_SITE_BASIS:
+        result.update(_pick(value,('plan','preparation_result','original_stratum_denominator','target_family','slots','basis_records',
+            'store_seal','native_store','native_request','native_ready','native_response_identity','native_channels','coordinate_evidence',
+            'linearity_contract','native_qualified_basis_nodes','native_unknown_basis_nodes','newly_executed_native_groups',
+            'reused_saved_native_groups','native_started','new_field_solve','load_seconds','elapsed_seconds','new_transport',
+            'new_target_evaluations','new_adc_scores','new_noise','artifacts','scope')))
+        result.update(_pick(chain_prepared,('declaration','configuration','original_preparation_plan','original_trigger_id',
+            'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
+            'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
+        result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
     elif kind == PHOTON_CHAIN_PREPARED:
         result.update(_pick(value,('declaration','source_model','source_id','incident_keV','vertex_count',
             'ordered_vertices_mm','branch','atom_index','physical_context_experiment','physical_inputs','physical_context',
@@ -2616,6 +2746,7 @@ def _artifact(root, binding, config):
     projected_plan=(_document(_bound(root,value['plan']))
                     if value.get('kind') in (POPULATION_PROJECTED_NOISE,PAIRED_LOG_MOMENTS) else None)
     chain_prepared=(_document(_bound(root,value['prepared'])) if value.get('kind')==PHOTON_CHAIN_NATIVE else None)
+    if value.get('kind')==PHOTON_CHAIN_SITE_BASIS:chain_prepared=_document(_bound(root,value['plan']))
     chain_fit=None
     if value.get('kind')==PHOTON_CHAIN_FIT:
         fit_plan=_document(_bound(root,value['plan']));fit_document=_document(_bound(root,value['result']))
@@ -2628,10 +2759,10 @@ def _artifact(root, binding, config):
         guide=(_document(_bound(root,value['atom_guidance']['model'])) if value.get('atom_guidance') else None)
         chain_proposal=(proposal_plan,proposal_model,physical,guide)
     chain_integral=None
-    if value.get('kind')==PHOTON_CHAIN_INTEGRAL:
+    if value.get('kind') in (PHOTON_CHAIN_INTEGRAL,PHOTON_CHAIN_ATOM_MARGINAL):
         execution_plan=_document(_bound(root,value['plan']));joint=_document(_bound(root,value['result']))
-        native=(_document(_bound(root,value['artifacts']['native-complete.json']))
-                if 'native-complete.json' in value['artifacts'] else None)
+        native=(_document(_bound(root,value['site_basis_complete'])) if value['kind']==PHOTON_CHAIN_ATOM_MARGINAL else
+                _document(_bound(root,value['artifacts']['native-complete.json'])) if 'native-complete.json' in value['artifacts'] else None)
         prepared=_document(_bound(root,value['preparation_result']))
         guide=(_document(_bound(root,prepared['atom_guidance']['model'])) if prepared.get('atom_guidance') else None)
         chain_integral=(execution_plan,joint,native,prepared,guide)
@@ -2728,6 +2859,8 @@ def results(root, config):
         if row['kind']==PHOTON_CHAIN_PREPARED and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_NATIVE and row['binding_status']=='bound'),None)
+    photon_chain_site_basis=next((row['summary'] for row in artifacts
+        if row['kind']==PHOTON_CHAIN_SITE_BASIS and row['binding_status']=='bound'),None)
     photon_chain_adc=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_ADC and row['binding_status']=='bound'),None)
     photon_chain_fit=next((row['summary'] for row in artifacts
@@ -2742,6 +2875,8 @@ def results(root, config):
         if row['kind']==PHOTON_CHAIN_ATOM_PREPARATION and row['binding_status']=='bound'),None)
     photon_chain_integral=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_INTEGRAL and row['binding_status']=='bound'),None)
+    photon_chain_atom_marginal=next((row['summary'] for row in artifacts
+        if row['kind']==PHOTON_CHAIN_ATOM_MARGINAL and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -2765,7 +2900,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = photon_chain_integral or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3039,6 +3174,18 @@ def results(root, config):
             'saved_rosters_reused_count','old_selected_atoms_or_targets_reused')))
         if proposal.get('saved_atom_preparation'):
             summary['comparison_reuse_design']='Same saved continuous coordinates and atom uniforms; not an independent replicate.'
+    if photon_chain_site_basis is not None:
+        basis=photon_chain_site_basis;ids=config['original_trigger_ids']
+        summary.update(scientific_status='site_basis_only_accuracy_unresolved',execution_status=basis['execution_status'],
+            covered_original_trigger_ids=[],modeled_original_trigger_ids=[],missing_original_trigger_ids=copy.deepcopy(ids),
+            unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,numeric_error={},
+            target_family=copy.deepcopy(basis['target_family']),original_stratum_denominator=basis['original_stratum_denominator'],
+            retained_continuous_slots=basis['retained_continuous_slots'],
+            native_qualified_basis_nodes=basis['native_qualified_basis_nodes'],native_unknown_basis_nodes=basis['native_unknown_basis_nodes'],
+            newly_executed_native_groups=basis['newly_executed_native_groups'],linearity_contract=copy.deepcopy(basis['linearity_contract']),
+            analysis_scope=basis['analysis_scope'],scope=basis['scope'],original_id_role='provenance_for_independent_native_site_bases_only',
+            full_selected_population_status='site_basis_only_no_atom_or_continuous_integral',
+            source_inference_status='not_evaluated_independent_site_basis_only')
     if photon_chain_integral is not None:
         joint=photon_chain_integral;tid=joint['original_trigger_id'];ids=config['original_trigger_ids']
         covered=[tid] if joint['observation_identity'] is not None and joint['retained_sample_count'] else []
@@ -3075,6 +3222,26 @@ def results(root, config):
                 'saved_rosters_reused_count','old_selected_atoms_or_targets_reused')))
             if joint.get('saved_atom_preparation'):
                 summary['comparison_reuse_design']='Same saved continuous coordinates and atom uniforms; not an independent replicate.'
+    if photon_chain_atom_marginal is not None:
+        marginal=photon_chain_atom_marginal;ids=config['original_trigger_ids'];tid=marginal['original_trigger_id']
+        diagnostic=marginal['conditional_diagnostic']
+        summary.update(scientific_status=marginal['status'],execution_status=marginal['execution_status'],
+            covered_original_trigger_ids=[tid],modeled_original_trigger_ids=[],missing_original_trigger_ids=[value for value in ids if value!=tid],
+            unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,
+            target_family=copy.deepcopy(marginal['target_family']),original_stratum_denominator=marginal['original_stratum_denominator'],
+            retained_continuous_slots=marginal['retained_continuous_slots'],completed_atom_records=marginal['completed_atom_records'],
+            original_roster_atom_count=marginal['original_roster_atom_count'],atom_noise_policy=marginal['atom_noise_policy'],
+            atom_marginal_family_conditional_ratio_available=diagnostic['status']=='available_finite_atom_marginal_estimate',
+            log_atom_marginal_family_conditional_ratio=diagnostic['log_ratio'],conditional_diagnostic=copy.deepcopy(diagnostic),
+            numerator=copy.deepcopy(marginal['numerator']),selection=copy.deepcopy(marginal['selection']),numeric_error=copy.deepcopy(marginal['numerical_error']),
+            execution_counts_this_activation=copy.deepcopy(marginal['execution_counts_this_activation']),
+            completed_scientific_steps=copy.deepcopy(marginal.get('completed_scientific_steps')),
+            saved_phase_elapsed_seconds=copy.deepcopy(marginal.get('saved_phase_elapsed_seconds')),
+            new_native=marginal['new_native'],new_transport=marginal['new_transport'],
+            comparison_reuse_design=marginal['comparison_reuse_design'],analysis_scope=marginal['analysis_scope'],scope=marginal['scope'],
+            original_id_role='one_original_adc_complete_atom_marginal_family_only_outer_N_unchanged',
+            full_selected_population_status='finite_atom_marginal_only_not_complete_continuous_source_or_event_product',
+            source_inference_status='not_full_source_inference_atom_marginal_family_only')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
@@ -3088,6 +3255,7 @@ def results(root, config):
                 paired_log_moments=paired_log_moments,
                 photon_chain_preparation=photon_chain_preparation,
                 photon_chain_native=photon_chain_native,
+                photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,
                 photon_chain_fit=photon_chain_fit,
                 photon_chain_fit_session=photon_chain_fit_session,
@@ -3095,6 +3263,7 @@ def results(root, config):
                 photon_chain_proposal_preparation=photon_chain_proposal_preparation,
                 photon_chain_atom_preparation=photon_chain_atom_preparation,
                 photon_chain_integral=photon_chain_integral,
+                photon_chain_atom_marginal=photon_chain_atom_marginal,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

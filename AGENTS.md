@@ -219,10 +219,20 @@ source0/line/atom/start is complete through the new saved-native-source bridge:
 14 exact old nodes/20 requests,0 new native/worker startup, fit-stage0.1559653s.
 It stopped_small_step_unresolved with0 accepted updates; no tol/bounds change or
 rerun. The genuine chain derivative is saved separately; old a71 remains an old
-composite numerical metric. Next implement complete finite first-atom summation
-inside each outer history and honest per-deposit native reuse. Preserve complete
-rosters/physicalp/unknowns/outerN and paired covariance. The7 rosters contain11191
-atoms; no full enumeration/ADC/noise operation is yet declared or launched.
+composite numerical metric. Complete finite first-atom summation core and an
+explicit independent-site basis collector are implemented; preserve complete
+rosters/physicalp/unknowns/outerN and paired covariance. The7 previously positive
+slots alone contain11191 atoms, not the complete16-slot total. Actual stored
+native groups have only summed waveforms and cannot be split into site bases.
+One separately declared basis operation prepared all16slots/32sites: none has a
+saved all-atom-zero proof, so the9 selected-atom zeros cannot exclude slots.
+Collection24506 completed32 qualified/0 unknown/0 field solves in43.0747481s;
+exact bindings are in PROGRESS. Reuse these bases. The integrated checkpointed
+runner and response consumer are implemented. The separately declared complete
+21734-atom operation is running as session53776, using all16 original continuous
+slots and32 bases, M1 independent atom noise and seed base2026120710000. Inspect
+its checkpoints and measured stage costs; resume only unfinished stages, never
+repeat completed work or alter its target/seeds/settings to force convergence.
 No old shape/SVD rerun,
 N/seed ladder, per-outlier component or old target/selection relabeling.
 Do not reconstruct/resample the completed inputs or change their declaration.

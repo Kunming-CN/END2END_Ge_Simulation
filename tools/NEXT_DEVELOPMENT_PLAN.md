@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR126 is merged: source7a39cf910f3b3fcf4d3eab3c6943adb66a17da3d,
-mainf2e6a092a45810406b1b1f5022522d524dfc99d8. Shared Windows/macOS18-model
-software-only `student-runtime-7a39cf910f3b` is published:2,507,486bytes, SHA256
-0a9bd6dab4b0b9608936c84c41bf748cf4882e4eba190abfe753c17cd561a0d1.
+PR127 is merged: source14bb196bd034b8546c1b8c548a7fba2212547a84,
+main7ca7f520d000346d4c044c830a67dbf4d1cb03ed. Shared Windows/macOS18-model
+software-only `student-runtime-14bb196bd034` is published:2,509,251bytes, SHA256
+77007840c698f1ec28f4f67c2bc2ceb8d0a797e30c654d605986f323f9d51b62.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -438,9 +438,20 @@ The fixed immediate execution sequence is:
    fit-stage0.1559653s. The saved actual chain derivative remains separate from
    the old composite metric. Small-step stopping/0 accepted updates remains
    unresolved, not nonlinear stationarity; do not rerun or change tolerances.
-   Next implement complete finite first-atom summation inside each outer history
-   and the minimum honest per-deposit response reuse interface. The7 rosters
-   contain11191 atoms; no full enumeration/scoring run is yet declared. Do not
+   Complete finite first-atom summation inside each outer history and an explicit
+   independent-site basis collector are implemented; neither atom arithmetic nor
+   full enumeration/scoring has run. The7 formerly positive slots alone contain
+   11191 atoms, not the full16-slot total. Saved group waveforms cannot be split.
+   One separately declared basis operation prepared all16slots/32sites because
+   the9 old selected-atom zeros do not prove whole-slot zero; collection24506
+   completed32 qualified/0 unknown/0 field solves in43.0747481s. Reuse these bases.
+   The integrated checkpointed runner, independent-basis response, existing
+   ADC/selection and original-slot sum are implemented. The separately declared
+   complete21734-atom operation is running as session53776, reusing all16 saved
+   continuous slots/32 bases with predeclared M1 independent atom noise and
+   seed base2026120710000. Measure stage costs and optimize demonstrated overhead
+   while preserving its checkpoints, target and seeds. No new native/continuous
+   sampling or source-precision claim follows. Do not
    count atoms as independent histories or change physical p. No old shapes/SVD rerun, local N/seed ladder,
    per-outlier component or expanded source survey. Never relabel fixed-atom
    results or use their selection to normalize the complete-atom target.
