@@ -217,6 +217,8 @@ def summarize(prepared_result, prepared_records, evaluations, *, selection_desig
     base = {'kind': KIND, 'scientific_status': 'numerically_unresolved',
         **{key: deepcopy(prepared[key]) for key in ('plan', 'declaration', 'fit_complete', 'model', 'proposal_samples',
             'stratum', 'original_trigger_id', 'onset_prior', 'measure_contract', 'seed')},
+        'proposal_source_kind': deepcopy(prepared.get('proposal_source_kind')),
+        'saved_case_complete': deepcopy(prepared.get('saved_case_complete')),
         'original_stratum_denominator': count, 'selection_design': deepcopy(selection_design),
         'new_native': 0, 'new_noise': 0, 'new_adc_scores': 0, 'source_posterior_computed': False,
         'scope': SCOPE}

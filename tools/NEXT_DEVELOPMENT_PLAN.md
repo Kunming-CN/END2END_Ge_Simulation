@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR116 is merged: source247f11928ee6e6e3ff68060b7ebe55e2c844f9c1,
-main99ca2ab69b5513685fda5556063a8f0fc613c584. Shared Windows/macOS18-model
-software-only `student-runtime-247f11928ee6` is published:2,409,653bytes, SHA256
-4e9c60cdae09ec11514fb70e8fb8649c528ee1725d688a04c6267eee4d98414f.
+PR117 is merged: sourcecec832f7f4deb2917de37f7ebce050ec6d81b3db,
+mainaec99a242942bbbac58d2a542bc4295a40f3c44c. Shared Windows/macOS18-model
+software-only `student-runtime-cec832f7f4de` is published:2,428,526bytes, SHA256
+8178bd838ba275427ec561929810828139871e62e512e1b864bf24c602956ec2.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -341,9 +341,20 @@ The fixed immediate execution sequence is:
    as the same delivery. They preserve independent declared noise streams, every
    fixed-anchor unknown and all per-stage resumable results, using existing
    Windows native and WSL math without repeated whole-file hashes in sample loops.
-   Next inspect existing bounded-native final-point/Jacobian bindings for exact
-   reuse. This is saved metadata reading, not another fit, derivative or producer
-   run; stale or different-target arrays remain unavailable for this chain.
+   This integral/runner/Control/runtime delivery is published through PR117.
+   Saved input lookup is complete: old bounded-native J is genuinely current,
+   but its coupled position/flight finite difference differs from new chain J.
+   Use it only under an explicit saved-metric numerical-proposal identity;
+   normalization and actual q preserve importance correction without a new
+   derivative calculation. This independent source, preparation and Control
+   integration are implemented. The separately declared model-only construction
+   for the first original case is complete: original df5/scale1, available rank8,
+   unchanged stopped_no_decrease,0 new draws/derivatives/native/ADC/noise; hashes
+   are in PROGRESS. Reuse that model without reconstructing it. Next locate the
+   existing measured-only M1 initialization interfaces for finite chains without
+   rerunning M1 or choosing true positions/sources. Preserve original states/
+   coordinates/bindings; never relabel
+   the old J as a new fit or silently fall back between proposal sources.
    No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation
    is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration

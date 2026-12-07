@@ -53,6 +53,7 @@ PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
+PHOTON_CHAIN_SAVED_PROPOSAL = 'gegi_saved_bounded_native_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
 PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
 PHOTON_CHAIN_INTEGRAL_RESULT = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
@@ -266,6 +267,7 @@ def _identity(root, config, value, path, read):
                   result['selection_design']==design and result['source_posterior_computed'] is False and value['source_posterior_computed'] is False and
                   all(result[key]==prepared[key] for key in ('plan','declaration','fit_complete','model','proposal_samples',
                       'stratum','original_trigger_id','onset_prior','measure_contract','seed','original_stratum_denominator')) and
+                  all(result.get(key)==prepared.get(key) for key in ('proposal_source_kind','saved_case_complete')) and
                   value['artifacts']['plan']==value['plan'] and value['artifacts']['result']==value['result'],
                   'Bind the authenticated preparation, original denominator and separate execution plan; a fixed-stratum diagnostic is not a group/source likelihood.')
         for item in plan['input_bindings']:_bound(root,item)
@@ -338,12 +340,23 @@ def _identity(root, config, value, path, read):
     if kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         _,plan=read(value['plan']);_,declaration=read(value['declaration']);_,model=read(value['model'])
         prior=declaration['onset_prior']
+        saved_source='saved_case_complete' in declaration
+        source_key='saved_case_complete' if saved_source else 'fit_complete'
+        source_kind='saved_bounded_native_case' if saved_source else 'chain_fit_complete'
         W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  ('fit_complete' in declaration)!=saved_source and
                   plan['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_plan' and
                   declaration['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_declaration' and
                   plan['declaration']==value['declaration'] and plan['configuration']==declaration and
                   value['source_sha256']==plan['source_sha256'] and
-                  model['kind']==PHOTON_CHAIN_PROPOSAL and model['fit_complete']==value['fit_complete']==declaration['fit_complete'] and
+                  model['kind']==(PHOTON_CHAIN_SAVED_PROPOSAL if saved_source else PHOTON_CHAIN_PROPOSAL) and
+                  model[source_key]==declaration[source_key] and
+                  model.get('fit_complete')==value.get('fit_complete') and
+                  model.get('saved_case_complete')==value.get('saved_case_complete') and
+                  value.get('fit_complete')==declaration.get('fit_complete') and
+                  value.get('saved_case_complete')==declaration.get('saved_case_complete') and
+                  value.get('proposal_source_kind','chain_fit_complete')==plan.get('proposal_source_kind','chain_fit_complete')==source_kind and
+                  plan.get('proposal_source',declaration[source_key])==declaration[source_key] and
                   model['df']==declaration['df'] and model['scale_multiplier']==declaration['scale_multiplier'] and
                   value['model_status']==model['status'] and value['model_reason']==model.get('reason') and
                   value['original_trigger_id']==model.get('original_trigger_id') and value['stratum']==model.get('stratum') and
@@ -362,19 +375,35 @@ def _identity(root, config, value, path, read):
         for item in value['artifacts'].values():_bound(root,item)
         W.require(value['artifacts']['model']==value['model'], 'Retain the original available or unavailable saved-current-point proposal.')
         if model['status']=='available_numerical_student_t_proposal':
-            fit_path,fit=read(value['fit_complete'])
-            W.require(fit['kind']==PHOTON_CHAIN_FIT and _identity(root,config,fit,fit_path,read)=='bound',
-                      'An available proposal requires the complete bound original fit identity.')
-            _,fit_plan=read(fit['plan']);_,fit_document=read(fit['result'])
+            expected_fit_plan=None
+            if saved_source:
+                inputs=model['source_inputs'];_bound(root,declaration['saved_case_complete'])
+                _target_identity(config,dict(original_trigger_id=inputs['original_trigger_id'],
+                    source_mm=model['stratum']['source_mm'],source_adc_identity=inputs['source_adc_identity']))
+                W.require(model.get('fit_complete') is None and model['proposal_source_kind']==source_kind and
+                          inputs['archive']==config['acquisition']['candidate_archive'] and
+                          inputs['original_trigger_id']==value['original_trigger_id'] and inputs['stratum']==model['stratum'] and
+                          inputs['source_provenance']['saved_case_complete']==declaration['saved_case_complete'] and
+                          inputs['source_adc_identity']==model['identity']['source_adc_identity'] and
+                          inputs['native_response_identity']==model['identity']['native_response_identity'] and
+                          inputs['observation_identity']==model['identity']['observation_identity'] and
+                          model['metric_origin']['new_chain_jacobian'] is False and model['metric_origin']['new_optimization'] is False,
+                          'Retain the real saved native metric and original ADC/source provenance without fabricating a new chain fit or Jacobian.')
+            else:
+                fit_path,fit=read(value['fit_complete'])
+                W.require(fit['kind']==PHOTON_CHAIN_FIT and _identity(root,config,fit,fit_path,read)=='bound',
+                          'An available chain-fit proposal requires the complete bound original fit identity.')
+                _,fit_plan=read(fit['plan']);_,fit_document=read(fit['result']);expected_fit_plan=fit['plan']
+                W.require(model['identity']==fit_document['result']['identity'] and model['fit_plan']==fit['plan'] and
+                          model['fit_result']==fit['result'] and model['fit_checkpoint']==fit_document['checkpoint'] and
+                          all(model['stratum'][key]==fit_plan['configuration'][key] for key in
+                              ('source_mm','incident_keV','atom_identity','vertex_count','branch','interaction_order','cells')),
+                          'Keep the current sealed chain-fit point, stratum and pending/optimization states.')
+                inputs=fit_plan['configuration']
             _,packet=read(value['proposal_samples']);_,physical=read(value['artifacts']['physical-context'])
             W.require(value['status']=='prepared_fixed_stratum_samples' and value['artifacts']['samples']==value['proposal_samples'] and
-                      model['identity']==fit_document['result']['identity'] and model['fit_plan']==fit['plan'] and
-                      model['fit_result']==fit['result'] and model['fit_checkpoint']==fit_document['checkpoint'] and
-                      all(model['stratum'][key]==fit_plan['configuration'][key] for key in
-                          ('source_mm','incident_keV','atom_identity','vertex_count','branch','interaction_order','cells')) and
-                      declaration['native_request']==fit_plan['configuration']['native_request'] and
-                      declaration['geometry']==fit_plan['configuration']['geometry'] and
-                      packet['kind']==PHOTON_CHAIN_PROPOSAL+'_samples' and packet['proposal']==model and
+                      declaration['native_request']==inputs['native_request'] and declaration['geometry']==inputs['geometry'] and
+                      packet['kind']==model['kind']+'_samples' and packet['proposal']==model and
                       packet['declared_samples']==value['declared_draw_count'] and packet['seed']==value['seed'] and
                       len(packet['samples'])==len(value['records'])==value['declared_draw_count'] and
                       [row['sample_index'] for row in value['records']]==list(range(value['declared_draw_count'])),
@@ -383,11 +412,15 @@ def _identity(root, config, value, path, read):
                 _,experiment=read(declaration['physical_context_experiment'])
                 W.require(physical['physical_context_experiment']==declaration['physical_context_experiment'] and
                           physical['physical_inputs']==experiment['physical_inputs'] and
-                          physical['physical_inputs']['kernel']==fit_plan['configuration']['kernel'] and
-                          physical['fit_plan']==fit['plan'] and physical['geometry']==declaration['geometry'] and
+                          physical['physical_inputs']['kernel']==inputs['kernel'] and
+                          physical['fit_plan']==expected_fit_plan and physical['geometry']==declaration['geometry'] and
                           physical['native_request']==declaration['native_request'] and
                           physical['coordinate_evidence']['status']=='verified_exact_identity',
                           'Retain the original atom/kernel, physical tables and actual native-coordinate proof; reading does not evaluate the density.')
+                if saved_source:
+                    W.require(physical['source_inputs']==inputs and physical['proposal_source_kind']==source_kind and
+                              physical['saved_case_complete']==value['saved_case_complete'],
+                              'The physical target retains the real saved-metric inputs, never a synthetic fit plan.')
             else:
                 W.require(physical['status']=='unavailable_declared_physical_context',
                           'Unavailable physical context remains explicit, without substituting a target.')
@@ -398,7 +431,9 @@ def _identity(root, config, value, path, read):
                           record['proposal_draw']==sample and record['sample_index']==sample['sample_index']==index and
                           record['seed']==entry['seed']==value['seed'] and record['original_trigger_id']==value['original_trigger_id'] and
                           record['stratum']==value['stratum'] and record['onset_prior']==prior and
-                          record['fit_complete']==value['fit_complete'] and record['geometry']==declaration['geometry'] and
+                          record.get('fit_complete')==value.get('fit_complete') and
+                          record.get('saved_case_complete')==value.get('saved_case_complete') and
+                          record.get('proposal_source_kind','chain_fit_complete')==source_kind and record['geometry']==declaration['geometry'] and
                           record['native_request']==declaration['native_request'] and record['clock_contract']==model['identity']['clock_contract'] and
                           entry['target_status']==importance['target_status'] and entry['weight_status']==importance['weight_status'] and
                           entry['native_status']==record['native_status'] and
@@ -1779,7 +1814,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         result.update(_pick(value,('plan','preparation_result','original_trigger_id','declared_draw_count',
             'evaluated_sample_count','result','artifacts','execution_counts_this_score_activation',
             'noise_draws_in_saved_evidence','source_posterior_computed')))
-        result.update(_pick(joint,('status','scientific_status','fit_complete','model','proposal_samples','stratum',
+        result.update(_pick(joint,('status','scientific_status','fit_complete','saved_case_complete','proposal_source_kind','model','proposal_samples','stratum',
             'onset_prior','measure_contract','seed','original_stratum_denominator','selection_design','retained_sample_count',
             'rows','numerator','selection','conditional_diagnostic','numerical_error','model_status','model_reason','reason',
             'evaluation_bindings','source_sha256','noise_draws_evaluated_in_evidence','estimator','scope')))
@@ -1787,7 +1822,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'native_request','original_native_request','native_response_identity','native_channels',
             'coordinate_evidence','input_bindings','preparation_status','unavailable_reason')))
         if joint['stratum'] is not None:result['source_mm']=copy.deepcopy(joint['stratum']['source_mm'])
-        result.update(execution_plan=value['plan'],preparation_plan=joint['plan'],preparation_declaration=joint['declaration'],
+        result.update(proposal_source_kind=joint.get('proposal_source_kind') or 'chain_fit_complete',
+            execution_plan=value['plan'],preparation_plan=joint['plan'],preparation_declaration=joint['declaration'],
             prepared_original_trigger_id=joint['original_trigger_id'],execution_scope=plan['scope'],
             native_collection=None if native is None else _pick(native,('status','native_store','native_ready','records',
                 'native_started','newly_executed_native_groups','new_field_solve','load_seconds','elapsed_seconds')),
@@ -1795,7 +1831,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             analysis_scope='one_fixed_stratum_joint_adc_selection_diagnostic_only')
     elif kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         plan,model,physical=chain_proposal
-        result.update(_pick(value,('plan','declaration','fit_complete','model','model_status','model_reason',
+        result.update(_pick(value,('plan','declaration','fit_complete','saved_case_complete','proposal_source_kind','model','model_status','model_reason',
             'proposal_samples','stratum','original_trigger_id','onset_prior','target_log_onset_density_per_ns',
             'measure_contract','declared_draw_count','seed','retained_sample_count','original_stratum_denominator',
             'records','target_status_counts','weight_status_counts','native_status_counts','input_bindings',
@@ -1804,9 +1840,11 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'local_metric_diagnostics','fit_optimization_status','fit_stop_reason','fit_accepted_response_status',
             'fit_native_failure','linearization_pending','original_fit_status_preserved','continuous_measure',
             'proposal_support','scale_definition','student_t_covariance_factor','student_t_covariance_definition',
-            'center_definition','parameter_order','parameter_units','original_fit_bounds')))
+            'center_definition','parameter_order','parameter_units','original_fit_bounds','metric_origin',
+            'coordinate_mapping','source_fit_status','source_inputs','construction_declaration')))
         if value['stratum'] is not None:result['source_mm']=copy.deepcopy(value['stratum']['source_mm'])
-        result.update(physical_context=physical,onset_model_rule=plan['onset_model_rule'],
+        result.update(proposal_source_kind=value.get('proposal_source_kind','chain_fit_complete'),
+            physical_context=physical,onset_model_rule=plan['onset_model_rule'],
             native_event_id_policy=plan['native_event_id_policy'],
             execution_status='completed_saved_fixed_stratum_proposal_preparation',
             analysis_scope='one_fixed_stratum_physical_target_proposal_preparation_only')
@@ -2542,6 +2580,7 @@ def results(root, config):
             unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,numeric_error={},
             declared_proposal_original_trigger_id=tid,
             model_status=proposal['model_status'],model_reason=proposal['model_reason'],
+            proposal_source_kind=proposal['proposal_source_kind'],saved_case_complete=proposal.get('saved_case_complete'),
             declared_draw_count=proposal['declared_draw_count'],retained_sample_count=proposal['retained_sample_count'],
             original_stratum_denominator=proposal['original_stratum_denominator'],
             target_status_counts=copy.deepcopy(proposal['target_status_counts']),
@@ -2561,6 +2600,7 @@ def results(root, config):
             missing_original_trigger_ids=[value for value in ids if value not in covered],
             unresolved_original_trigger_ids=copy.deepcopy(ids),ratio_available=False,
             fixed_stratum_conditional_ratio_available=available,
+            proposal_source_kind=joint['proposal_source_kind'],saved_case_complete=joint.get('saved_case_complete'),
             log_fixed_stratum_conditional_ratio=None if diagnostic is None else diagnostic['log_ratio'],
             conditional_diagnostic=copy.deepcopy(diagnostic),numeric_error=copy.deepcopy(joint['numerical_error']),
             declared_draw_count=joint['declared_draw_count'],retained_sample_count=joint['retained_sample_count'],

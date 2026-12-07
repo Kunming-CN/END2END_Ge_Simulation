@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR116 is merged: source247f11928ee6e6e3ff68060b7ebe55e2c844f9c1,
-main99ca2ab69b5513685fda5556063a8f0fc613c584. Shared Windows/macOS18-model
-software-only `student-runtime-247f11928ee6` is published:2,409,653bytes, SHA256
-4e9c60cdae09ec11514fb70e8fb8649c528ee1725d688a04c6267eee4d98414f.
+PR117 is merged: sourcecec832f7f4deb2917de37f7ebce050ec6d81b3db,
+mainaec99a242942bbbac58d2a542bc4295a40f3c44c. Shared Windows/macOS18-model
+software-only `student-runtime-cec832f7f4de` is published:2,428,526bytes, SHA256
+8178bd838ba275427ec561929810828139871e62e512e1b864bf24c602956ec2.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -230,11 +230,54 @@ anchor decision is saved for exact reuse; failed native groups remain unknown.
 One initial shared-store authentication and one noise-file hash per history
 replace repeated whole-file hashes inside the sample loops. No new environment,
 per-draw field load or measured speedup claim is introduced. Read-only Control,
-maintenance and shared-runtime integration are complete as the same delivery.
-Next inspect only existing bounded-
-native final-point/Jacobian metadata for exact reuse; do not compute another
-derivative, rerun a producer or relabel stale/different-target arrays.
-No new fit, mathematical case, native, ADC, score or noise calculation is declared.
+maintenance and shared-runtime integration are published through PR117.
+The saved bounded-native input lookup is complete: all28 cases retain their
+true final point and complete current J, with linearization_pending=false.
+The first original execution case has all14 exact center/xyz-difference native
+nodes in its original sealed store. The old position differences also change
+L/c, whereas the new chain composes position and time differences separately;
+do not relabel the old matrix as the new chain derivative. No new derivative
+is needed merely for a numerical proposal: explicitly labeled old current-point
+inverse curvature may guide a normalized Student-t proposal whose actual q is
+used in the physical importance correction. The independent saved-metric source,
+explicit mutually exclusive preparation inputs and Control/runtime integration
+are implemented, with no fallback between source types or fabricated fit
+completion. Original optimization states and physical-order coordinates remain.
+The provider `gegi_photon_chain_saved_proposal.py` SHA256 is
+d26fcbb32abf0a8b0411604b1b5c3754e82c0bd518a148cd1c65090db3883c8d;
+updated preparation SHA256 is
+5ce48e82044f63ed2a4b35ff87f6d8dc391e8e6e10ab86df0ddd7159eab1aa15.
+The integral changes only two provenance fields, SHA256
+127cae4e202b4bf8ad9c443b8bc306a3fe3ca58344dbcab8943dfaf4d2a9a7a0;
+its formulas are unchanged.
+Reuse lookup evidence under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/multimode-source-native-dec06/bounded-native/`:
+RUN_COMPLETE SHA2566a6171fcbf7e8ae8d34fe7a606bf0666904c28f32bc297ac31662435664d72f0;
+first original case `cases/trigger-3-mode-6--line-0--order-01/COMPLETE.json`,
+case-result SHA2561599c2a2b5564eb79620f9dbaeae59dce0b28abcf871eac56f975ec857464d37,
+arrays SHA256943894f6a70ad646e0e92df918e0e733dd8f304d5808b1c906b0d03049fdd7ed.
+Its original source[-120,0,0]mm/1173.228keV/escape/order01/cells15-24,16-23,
+atom(1173.228,12,433,-0.12167611017144137), stopped_no_decrease and current
+8-dimensional physical-order point remain unchanged. Native store SHA256
+1f612775e072cdb86d5ff38e7e30756b47ea7ff34b1da36ee228e4e266b8a2b6 retains
+1142 groups; this case's14 exact qualified nodes are original event0–13/group0,
+with complete34-channel arrays and terminal contacts. No response sampling,
+matrix/covariance calculation or scientific producer ran during this lookup.
+The separate model-only declaration
+`photon-chain-saved-metric-dec06/model-declaration.json` SHA256
+c34c40bd5a092bff2bdb712a1958f3f8f486bded8e379a68daed315d3059d085
+then executed once with exit0, using that first case and the original experiment's
+explicit df5/scale1. The command took5.6683s including environment/file loading;
+this is not a measured overall speedup. Its `model.json` SHA256
+a71a80ef0949e8cd84fc60c88411a3fc87220e66fd71c2d797a5acb42732b393 is
+available_numerical_student_t_proposal, rank8, with unchanged
+stopped_no_decrease/backtracking_did_not_reduce_native_chi2. Reuse this saved
+model without another construction. There was1 new numerical model and0 new
+random draws/derivatives/native/physical-target/ADC/noise calls; no source
+likelihood, posterior or coverage is established. No new sampling or physics
+calculation follows automatically. Next locate the existing measured-only M1
+strip/cell/position/onset initialization interface for finite chains, without
+rerunning original M1 results or choosing vertices/sources from truth.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.

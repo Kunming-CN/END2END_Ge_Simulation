@@ -52,11 +52,37 @@ def save(path,value):
         W.write(path,value,fresh=True)
 
 
-def sources(root):
-    modules=(context_loader,chain,proposal,target,chain.bridge,W)
+def sources(root,provider):
+    modules=(context_loader,chain,proposal,target,chain.bridge,W,provider)
     values={Path(module.__file__).resolve().relative_to(root).as_posix():W.sha(module.__file__) for module in modules}
     values[Path(__file__).resolve().relative_to(root).as_posix()]=W.sha(__file__)
     return values
+
+
+def _proposal_source(decl):
+    """Two explicit sources; an unavailable source never selects the other."""
+    W.require(('fit_complete' in decl)!=('saved_case_complete' in decl),
+              'Declare exactly one proposal source: fit_complete or saved_case_complete.')
+    key='saved_case_complete' if 'saved_case_complete' in decl else 'fit_complete'
+    W.require(type(decl[key]) is dict and set(decl[key])=={'ref','sha256'},
+              'Bind the explicitly selected proposal source by its real ref/SHA256.')
+    if 'saved_case_complete' in decl:
+        import gegi_photon_chain_saved_proposal as provider
+        return 'saved_bounded_native_case','saved_case_complete',provider
+    return 'chain_fit_complete','fit_complete',proposal
+
+
+def _source_inputs(root,decl,model,files):
+    if 'saved_case_complete' in decl:
+        inputs=deepcopy(model['source_inputs'])
+        W.require(inputs['source_provenance']['saved_case_complete']==decl['saved_case_complete'],
+                  'Keep the actual saved native-metric case provenance; do not fabricate a chain-fit plan.')
+        return inputs
+    fit_plan=W.read(bound(root,model['fit_plan'],files));fit_decl=fit_plan['configuration']
+    return {'kernel':fit_decl['kernel'],'geometry':fit_decl['geometry'],'native_request':fit_decl['native_request'],
+        'electron_rest_keV':fit_decl['electron_rest_keV'],'native_response_identity':fit_plan['native_response_identity'],
+        'observation_identity':fit_plan['observation_identity'],'original_trigger_id':fit_decl['original_trigger_id'],
+        'source_provenance':{'fit_complete':decl['fit_complete'],'fit_plan':model['fit_plan']}}
 
 
 def _linear(logvalue):
@@ -103,17 +129,17 @@ def _weight(factor,flags,logq,width):
 
 
 def _context(root,decl,model,files):
-    fit_plan=W.read(bound(root,model['fit_plan'],files));fit_decl=fit_plan['configuration']
+    source_inputs=_source_inputs(root,decl,model,files)
     experiment=W.read(bound(root,decl['physical_context_experiment'],files))
     W.require(experiment.get('kind')==context_loader.EXPERIMENT_KIND and
-              experiment['physical_inputs']['kernel']==fit_decl['kernel'] and
-              experiment['physical_inputs']['geometry']==decl['geometry']==fit_decl['geometry'] and
-              decl['native_request']==fit_decl['native_request'],
-              'Use the sealed fit kernel, actual geometry and unchanged native request; no translated source or substitute inputs.')
+              experiment['physical_inputs']['kernel']==source_inputs['kernel'] and
+              experiment['physical_inputs']['geometry']==decl['geometry']==source_inputs['geometry'] and
+              decl['native_request']==source_inputs['native_request'],
+              'Use the declared source kernel, actual geometry and unchanged native request; no substitute inputs or guessed transform.')
     for item in context_loader.flat_bindings(experiment['physical_inputs']):bound(root,item,files)
     request=W.read(bound(root,decl['native_request'],files))
     model_binding={'ref':request['model_ref'],'sha256':request['model_sha256']};bound(root,model_binding,files)
-    expected=fit_plan['native_response_identity']
+    expected=source_inputs['native_response_identity']
     actual=chain.bridge.admission.native_response_identity(request,field_precision_bits=expected['field_precision_bits'])
     W.require(actual==expected and request['numerics']['field_policy']=='reuse-only',
               'Keep the original native/model/field identity without preparing a field solve.')
@@ -123,10 +149,12 @@ def _context(root,decl,model,files):
     context=context_loader.load_physical_context({'physical_inputs':deepcopy(experiment['physical_inputs']),
         'source_mm':deepcopy(stratum['source_mm']),'incident_lines_keV':[stratum['incident_keV']]})
     kernel=context['kernel']
-    W.require(kernel['native_metadata']['native_electron_rest_keV']==fit_decl['electron_rest_keV'],
+    W.require(kernel['native_metadata']['native_electron_rest_keV']==source_inputs['electron_rest_keV'],
               'Keep the original empirical electron-rest value separately from canonical continuation.')
     summary={'kind':KIND+'_physical_context','physical_context_experiment':decl['physical_context_experiment'],
-        'physical_inputs':experiment['physical_inputs'],'fit_plan':model['fit_plan'],'native_model':model_binding,
+        'physical_inputs':experiment['physical_inputs'],'fit_plan':model.get('fit_plan'),
+        'proposal_source_kind':'saved_bounded_native_case' if 'saved_case_complete' in decl else 'chain_fit_complete',
+        'saved_case_complete':deepcopy(decl.get('saved_case_complete')),'source_inputs':source_inputs,'native_model':model_binding,
         'native_request':decl['native_request'],'geometry':decl['geometry'],'coordinate_evidence':coordinates,
         'base_rate_basis':context['basis'],'source_response':context['source_description'],
         'coefficient_support_keV':list(context['coefficient_support_keV']),
@@ -139,7 +167,9 @@ def _record(sample,model,decl,context,request,context_error,width):
     stratum=model['stratum'];n=stratum['vertex_count'];branch=stratum['branch']
     record={'kind':KIND+'_sample','sample_index':sample['sample_index'],'sample_id':sample['sample_id'],
         'seed':sample['seed'],'original_trigger_id':model['original_trigger_id'],'stratum':deepcopy(stratum),
-        'fit_complete':deepcopy(decl['fit_complete']),'native_request':deepcopy(decl['native_request']),
+        'fit_complete':deepcopy(decl.get('fit_complete')),'saved_case_complete':deepcopy(decl.get('saved_case_complete')),
+        'proposal_source_kind':'saved_bounded_native_case' if 'saved_case_complete' in decl else 'chain_fit_complete',
+        'native_request':deepcopy(decl['native_request']),
         'geometry':deepcopy(decl['geometry']),'horizon_ns':decl['horizon_ns'],
         'native_event_id':sample['sample_index'],'native_group_id':decl['group_id'],
         'source_mm':deepcopy(stratum['source_mm']),'source_id':decl['source_id'],
@@ -227,8 +257,10 @@ def prepare(root,declaration_path,output):
               type(decl['azimuth_samples']) is int and decl['azimuth_samples']>0,
               'Explicitly declare one normalized time prior, full draw count/seed and complete native-input metadata.')
     width=support[1]-support[0];W.require(math.isfinite(width) and width>0,'The declared ns support width must be finite and positive.')
-    source_versions=sources(root)
+    source_kind,source_key,provider=_proposal_source(decl)
+    source_versions=sources(root,provider)
     plan={'kind':KIND+'_plan','declaration':declaration_binding,'configuration':deepcopy(decl),'source_sha256':source_versions,
+        'proposal_source_kind':source_kind,'proposal_source':deepcopy(decl[source_key]),
         'onset_model_rule':'New independent uniform first-interaction relative-to-original-trigger model. Never inferred from old pre-frame support or applied to old source/selection results.',
         'native_event_id_policy':'event_id equals the original sample_index, including gaps for zero/unknown draws.',
         'scope':SCOPE}
@@ -241,9 +273,9 @@ def prepare(root,declaration_path,output):
     model_path=output/'model.json'
     if model_path.exists():model=W.read(model_path)
     else:
-        model=proposal.proposal_model(root,decl['fit_complete'],df=decl['df'],scale_multiplier=decl['scale_multiplier'])
+        model=provider.proposal_model(root,decl[source_key],df=decl['df'],scale_multiplier=decl['scale_multiplier'])
         save(model_path,model)
-    W.require(model['fit_complete']==decl['fit_complete'] and model['df']==decl['df'] and
+    W.require(model['kind']==provider.KIND and model[source_key]==decl[source_key] and model['df']==decl['df'] and
               model['scale_multiplier']==decl['scale_multiplier'],'Keep the exact saved proposal configuration.')
     files={declaration_binding['ref']:declaration_binding}
     for item in model['input_bindings']:bound(root,item,files)
@@ -253,7 +285,7 @@ def prepare(root,declaration_path,output):
         packet_path=output/'proposal-samples.json'
         if packet_path.exists():packet=W.read(packet_path)
         else:
-            packet=proposal.sample(model,count,seed);save(packet_path,packet)
+            packet=provider.sample(model,count,seed);save(packet_path,packet)
         W.require(packet['proposal_sha256']==W.digest(model) and packet['declared_samples']==count and packet['seed']==seed and
                   len(packet['samples'])==count and [row['sample_index'] for row in packet['samples']]==list(range(count)),
                   'Retain the original unfiltered draw count, seed, sample indices and full-support proposal.')
@@ -277,14 +309,18 @@ def prepare(root,declaration_path,output):
                 'target_status':record['importance']['target_status'],'weight_status':record['importance']['weight_status'],
                 'native_status':record['native_status']})
             artifacts['sample-'+str(sample['sample_index'])]=item
+    model_branch=model['stratum']['branch'] if type(model.get('stratum')) is dict else None
     measure={'position_measure':'Product d3r_k in mm^(3N) for all fixed ordered vertices',
-        'terminal_energy_measure':'dE_last in keV' if model.get('stratum',{}).get('branch')=='escape' else 'none; terminal absorption energy is fixed by the chain',
+        'terminal_energy_measure':'dE_last in keV' if model_branch=='escape' else
+            'none; terminal absorption energy is fixed by the chain' if model_branch=='absorption' else
+            'unavailable source stratum; no terminal measure is inferred',
         'onset_measure':'dt in ns relative to the original trigger; explicit normalized new uniform density 1/(hi-lo)',
         'atom_measure':'Counting measure at the fixed original atom. Its physical conditional mass is already in chain_density; q atom mass is one within this stratum.',
         'importance_weight_units':'dimensionless; identical continuous position/optional-energy/onset measures',
         'extra_discrete_priors_applied':False,'self_normalized':False,'old_selection_denominator_applied':False}
     result={'kind':KIND,'status':'prepared_fixed_stratum_samples' if packet_binding is not None else 'unavailable_proposal_no_samples',
-        'plan':plan_binding,'declaration':declaration_binding,'fit_complete':decl['fit_complete'],'model':model_binding,
+        'plan':plan_binding,'declaration':declaration_binding,'fit_complete':decl.get('fit_complete'),
+        'saved_case_complete':deepcopy(decl.get('saved_case_complete')),'proposal_source_kind':source_kind,'model':model_binding,
         'model_status':model['status'],'model_reason':model.get('reason'),'proposal_samples':packet_binding,
         'stratum':model.get('stratum'),'original_trigger_id':model.get('original_trigger_id'),
         'onset_prior':deepcopy(prior),'target_log_onset_density_per_ns':-math.log(width),

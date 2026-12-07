@@ -118,16 +118,25 @@ normalization for this declared target. The paired integral and explicit staged
 resident runner are now implemented, without execution: one Windows native
 worker, separate existing WSL ADC/noise/selection stage, and durable per-stage
 results. Multiply pre-evidence into both lanes before their original-N means;
-do not average per-draw ratios. Current next work checks only the saved final
-point/Jacobian metadata for exact reuse from the completed bounded-native study;
-no old numerical producer or native group is rerun. Earlier-point derivatives
-or different targets cannot be relabeled as a current chain fit. Implementation
-ownership is in state; do not duplicate work or run an arbitrary case.
+do not average per-draw ratios. Saved final-point lookup is complete: all28 old
+bounded-native cases retain a current complete J. Their coupled position/flight
+difference is not the new chain derivative. Its explicitly labeled saved-metric
+proposal source and preparation/Control integration are now implemented. The
+separate first-original-case model-only construction is complete: original
+df5/scale1, available rank8, old stopped_no_decrease preserved. Reuse its saved
+model/hash in PROGRESS;0 random samples/derivatives/native/ADC/noise were added.
+The actual normalized q supplies importance correction; no new derivative was
+needed for this purpose. Next locate existing measured-only M1 initialization
+interfaces for finite chains, without rerunning M1 or using true vertices/sources.
+Never fabricate a new fit completion, erase old optimization states or
+silently fall back between proposal sources. No old numerical producer/native
+group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.
 Preserve first-interaction onset once and the distinct empirical/canonical
 electron-rest constants; do not add source flight again or invent N/order
 weights. This capability is not full decay/cascade/passive-scattering validation,
-source inference or proof of original30 topology. No new chain mathematical
-case/native/ADC/noise/score calculation is declared; ownership is in state.
+source inference or proof of original30 topology. The sole new model arithmetic
+above is complete; no new chain sampling/native/ADC/noise/score calculation is
+declared. Ownership is in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
