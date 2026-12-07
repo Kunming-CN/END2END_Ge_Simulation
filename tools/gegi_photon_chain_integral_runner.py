@@ -29,6 +29,7 @@ import scenario_workflow as W
 
 KIND='gegi_photon_chain_integral_execution_v1'
 PREPARATION_KIND='gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
+ATOM_PREPARATION_KIND='gegi_complete_atom_photon_chain_proposal_preparation_v1'
 RESPONSE_KIND='gegi_declared_photon_chain_response_v1'
 
 
@@ -76,9 +77,20 @@ def sources(root):
 
 def _preparation(root,item):
     prepared=read(root,item)
-    W.require(prepared['kind']==PREPARATION_KIND and prepared['status'] in
-              ('prepared_fixed_stratum_samples','unavailable_proposal_no_samples'),
+    complete_atoms=prepared['kind']==ATOM_PREPARATION_KIND
+    W.require((prepared['kind']==PREPARATION_KIND and prepared['status'] in
+              ('prepared_fixed_stratum_samples','unavailable_proposal_no_samples')) or
+              (complete_atoms and prepared['status'] in
+               ('prepared_complete_atom_samples','unavailable_complete_atom_proposal_no_samples')),
               'Use a sealed fixed-stratum preparation, including an explicit unavailable proposal.')
+    atom_uniforms=None
+    if complete_atoms and prepared['retained_sample_count']:
+        atom_uniforms=read(root,prepared['atom_uniforms'])
+        bound(root,prepared['continuous_proposal_samples']);bound(root,prepared['proposal_samples'])
+        W.require(prepared['proposal_seed']==prepared['seed'] and prepared['atom_seed']!=prepared['seed'] and
+                  atom_uniforms['seed']==prepared['atom_seed'] and atom_uniforms['plan']==prepared['plan'] and
+                  atom_uniforms['declared_samples']==prepared['original_stratum_denominator'],
+                  'Keep the complete independently declared atom stream and original continuous proposal seed.')
     records=[]
     for spec in prepared['records']:
         record=read(root,spec['record'])
@@ -86,9 +98,23 @@ def _preparation(root,item):
                   record['seed']==prepared['seed'] and record['plan']==prepared['plan'] and
                   record['proposal_samples']==prepared['proposal_samples'] and record['stratum']==prepared['stratum'],
                   'Keep all original fixed-stratum indices, seeds, source/atom identities and raw weights.')
+        if complete_atoms:
+            atom=read(root,record['atom_proposal_binding']);selected=atom['result'];index=record['sample_index']
+            W.require(record['kind']==ATOM_PREPARATION_KIND+'_sample' and record['target_family']==prepared['target_family'] and
+                      record['atom_seed']==prepared['atom_seed'] and record['atom_uniforms']==prepared['atom_uniforms'] and
+                      record['atom_uniform']==atom_uniforms['uniforms'][index] and
+                      record['atom_proposal_binding']==spec['atom_proposal'] and
+                      atom['bindings']=={'plan':prepared['plan'],'proposal_samples':prepared['proposal_samples'],
+                        'sample_id':record['sample_id'],'sample_index':index,'atom_seed':prepared['atom_seed'],
+                        'uniform':record['atom_uniform']} and
+                      selected['status']==record['atom_proposal_status'] and
+                      selected['selected_identity']==record['selected_atom_identity'] and
+                      selected['q_atom']==record['q_atom'] and selected['logq_atom']==record['logq_atom'],
+                      'Bind this actual complete-roster selection and uniform; never substitute the old fixed reference atom or old physical-zero result.')
         records.append(record)
     W.require(len(records)==prepared['retained_sample_count'] and
-              (len(records)==prepared['declared_draw_count'] or prepared['status']=='unavailable_proposal_no_samples'),
+              (len(records)==prepared['declared_draw_count'] or prepared['status'] in
+               ('unavailable_proposal_no_samples','unavailable_complete_atom_proposal_no_samples')),
               'No zero, native-unknown or numerical-unknown preparation row may be dropped.')
     return prepared,records
 
@@ -117,6 +143,9 @@ def prepare(root,declaration_path,output):
               type(seeds) is list and len(seeds)==n and len(set(seeds))==n and
               all(type(seed) is int and 0<=seed<2**64 and seed!=prepared['seed'] for seed in seeds),
               'Fix one independent uint64 conditional-noise stream per original index and its full positive M/batch size.')
+    if prepared['kind']==ATOM_PREPARATION_KIND:
+        W.require(prepared['atom_seed'] not in seeds,
+                  'The new conditional-noise streams must differ from both the original continuous and atom-proposal streams.')
     orders=decl['quadrature_orders'];tol=decl['quadrature_log_tolerance']
     W.require(len(orders)>=2 and all(type(value) is int and value>0 for value in orders) and
               all(b>a for a,b in zip(orders,orders[1:])) and type(tol) in (int,float) and math.isfinite(tol) and tol>0,
@@ -188,6 +217,10 @@ def prepare(root,declaration_path,output):
         'native_response_identity':design['native_response_identity'],'native_channels':design['native_channels'],
         'input_bindings':list(files.values()),'source_sha256':sources(root),
         'scope':'One explicitly declared fixed-stratum raw physical target/q integral with the original conditional ADC/pre measure and fixed-anchor selection. No self-normalization, old selection reuse, source posterior or full-source claim.'}
+    if prepared['kind']==ATOM_PREPARATION_KIND:
+        plan.update(preparation_kind=ATOM_PREPARATION_KIND,target_family=deepcopy(prepared['target_family']),
+            atom_measure=prepared['atom_measure'],atom_seed=prepared['atom_seed'],
+            scope='One complete-current-original-atom counting family with actual joint q_cont*q_atom, original conditional ADC/pre target and fresh fixed-anchor conditional noise. Reference fixed-atom zero/response/selection evidence is not reused; this is not a full source or N/order mixture.')
     W.require(binding(root,declaration_path)==item,'The execution declaration changed during preparation.')
     save(output/'plan.json',plan)
     return {'kind':KIND,'status':execution_status,'plan':binding(root,output/'plan.json'),
@@ -517,7 +550,8 @@ def score(root,output,*,resume=False,stop=None):
         result['execution_plan']=item;result['preparation_result']=plan['preparation_result']
         result['evaluation_bindings']=[binding(root,output/'evaluations'/str(row['sample_index'])/'evaluation.json') for row in evaluations]
         result['source_sha256']=plan['source_sha256'];save(output/'integral-result.json',result)
-        complete={'kind':KIND+'_completion','status':'completed_declared_fixed_stratum_execution','plan':item,
+        complete={'kind':KIND+'_completion','status':('completed_declared_complete_atom_execution' if
+            prepared['kind']==ATOM_PREPARATION_KIND else 'completed_declared_fixed_stratum_execution'),'plan':item,
             'preparation_result':plan['preparation_result'],'original_trigger_id':plan['configuration']['original_trigger_id'],
             'declared_draw_count':plan['declared_draw_count'],'evaluated_sample_count':len(evaluations),
             'result':binding(root,output/'integral-result.json'),'artifacts':{'result':binding(root,output/'integral-result.json'),
@@ -526,6 +560,9 @@ def score(root,output,*,resume=False,stop=None):
                 'noise_draws':new_noise_draws,'selector_evaluations':new_selector_calls},
             'noise_draws_in_saved_evidence':result.get('noise_draws_evaluated_in_evidence',0),
             'source_posterior_computed':False}
+        if prepared['kind']==ATOM_PREPARATION_KIND:
+            complete.update(preparation_kind=ATOM_PREPARATION_KIND,target_family=deepcopy(prepared['target_family']),
+                            atom_measure=prepared['atom_measure'],atom_seed=prepared['atom_seed'])
         for name in ('observation.npz','native-complete.json'):
             if (output/name).exists():complete['artifacts'][name]=binding(root,output/name)
         save(output/'COMPLETE.json',complete);return complete

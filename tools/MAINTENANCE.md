@@ -1548,6 +1548,20 @@ each component family, target/box provenance and all original study IDs.
 Individual model/draw/native execution receipts remain in the current project
 handoff; numerical model availability does not establish precision improvement.
 
+`gegi_photon_chain_atom_proposal.draw_atom(kernel, incident_keV, source_mm,
+vertices_mm, uniform)` uses the complete current original empirical atom roster
+for the declared geometry and line. It retains every original incident/bin/
+residual-index/residual-value identity, including zero masses, and saves the full
+roster, normalization, CDF and supplied uniform. For original physical masses
+p_j and S=sum(p_j), the numerical atom probability is p_j/S; physical p_j is not
+changed, and the identity-aware target remains the authority for rho_j. Lost
+positive probability/CDF intervals or missing support leave the draw unknown,
+without pruning atoms or retrying. `known_zero_cemetery(...)` needs an explicit
+known-zero reason/evidence, uses numerical mass1 without a physical atom, and
+does not convert unavailable support to zero. This API owns no seed, native
+worker, target evaluation or score. Complete empirical atoms alone do not
+complete source/N/line mixtures, nuclear decay/cascades or event independence.
+
 `gegi_photon_chain_target.py` maps the exact original incident/bin/residual-index/
 residual-value identity into the current angular atom roster before using the
 unchanged ordered-chain density. It does not reuse an ordinal from another
@@ -1614,6 +1628,51 @@ metric provenance, old stopping states and counts/record links, without rho/q/na
 calls or event recovery. One fixed-stratum numerical target is not a conditional
 ADC factor, source ratio, selected-event normalizer or group likelihood. This
 entry is implemented without a new preparation case or release test gate.
+
+`gegi_photon_chain_atom_prepare.py` is the distinct complete-atom preparation
+entry; API `prepare(root, declaration_path, output, resume=False, stop=None)`
+and `request_stop(root, output)`. Declaration kind
+`gegi_complete_atom_photon_chain_proposal_preparation_v1_declaration` binds an
+existing `mixture_model` and explicit `target_family` containing
+`atom_measure: complete_current_original_empirical_roster`, `source_mm`,
+`incident_keV`, `vertex_count`, `branch` and `interaction_order`. No fixed
+`atom_identity` belongs to that family. Source/line/N/branch/order stay explicit
+and match the continuous guide; the guide's old atom and fitted cells do not
+restrict the physical family. Declare the physical context/native/geometry,
+source/group/horizon/azimuth metadata and uniform onset prior as above, plus
+`draw_count` and different uint64 `proposal_seed`/`atom_seed`. Optional exact
+`saved_continuous_samples` reuses the complete original packet only when its
+model, count and proposal seed match; it neither redraws nor inherits old
+fixed-atom physical-zero, response, score or selection decisions.
+
+```text
+python -B tools/gegi_photon_chain_atom_prepare.py prepare --declaration NEW_ATOM_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_atom_prepare.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_atom_prepare.py prepare --declaration NEW_ATOM_DECLARATION_JSON --output NEW_ROOT --resume
+```
+
+The separate result kind is
+`gegi_complete_atom_photon_chain_proposal_preparation_v1`. It saves the original
+continuous packet, all independently seeded atom uniforms, joint sample
+identities, and a complete-roster evidence file per original index. Each draw
+keeps its selected original atom or unknown/cemetery state, q_atom and
+logq_joint=logq_cont+logq_atom. The original rho_j is evaluated once; raw weight
+uses rho_j/(q_cont*q_atom), without another atom prior, S multiplier or
+self-normalization. Records retain N and every zero/unknown rather than
+normalizing an available subset. Stop/resume occurs at original-index
+boundaries and reopens saved records without another target evaluation. No
+native/ADC/noise execution occurs in this prepare. `reference_target_model`
+and `guidance_reference` retain the old fixed-atom model as numerical provenance;
+`fit_complete`/`saved_case_complete` are null for this new target family.
+
+Reopen the new `result.json` with Advanced study role
+`photon_chain_atom_preparation`, the existing fixed-chain model, matching
+acquisition and the complete original study-ID list. The reader authenticates
+the saved packets, atom evidence and records without generating a roster,
+evaluating q/rho or running science. Unavailable guidance retains the declared
+N with zero actual samples and no fabricated coverage. Complete current
+empirical atoms do not supply a source/N/line/order mixture, complete nuclear
+decay/cascade model, physical event independence or a source posterior.
 
 `gegi_photon_chain_integral.summarize(prepared_result, prepared_records,
 evaluations, selection_design=...)` is the pure saved-row aggregator. For each
@@ -1690,6 +1749,20 @@ fixed-stratum ratio availability is labeled separately from source/group inferen
 All study IDs stay unresolved: no N/order mixture, full source likelihood, recovery
 of30, posterior or accuracy/coverage is supplied. These entries are implemented
 without a new execution case or release test gate.
+
+The same runner also consumes authenticated complete-atom preparations, with
+the same explicit new conditional-noise design and no old selection reuse.
+Its execution wrapper retains its existing kind and adds `preparation_kind`,
+`target_family`, `atom_measure` and `atom_seed`; the integral itself has distinct
+kind `gegi_complete_atom_photon_chain_joint_integral_v1`. Every row keeps the
+actual joint q, selected original identity and complete-roster binding before
+the unchanged paired N/S accumulation. A finite family diagnostic is labeled
+`available_complete_atom_family_finite_estimate`, separately from the old
+fixed-atom diagnostic and any source ratio. Formal unknowns, original N/M,
+underflow and numerical error retain their saved meanings. Control reopens
+this result through the existing `photon_chain_integral` role and leaves all
+study IDs scientifically unresolved; no source/group inference follows from
+integrating this one declared atom family.
 
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,

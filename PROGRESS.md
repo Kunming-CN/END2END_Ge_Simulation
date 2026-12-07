@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR123 is merged: source69e2a21d4a25475e9a3743f2e543047a82e84c7b,
-main028f434a1e21d87fb748780612993a17a323fc9d. Shared Windows/macOS18-model
-software-only `student-runtime-69e2a21d4a25` is published:2,471,677bytes, SHA256
-67dd2bec16a6f0bcb04272b6a06dc94fdf4d1b0ce7b0e319c3ce8f60e5a61049.
+PR124 is merged: sourcebd2ed5ab918af16be7406512c94f4c1b066aac60,
+main641d66b420f907a8145e8a171a98dc560c2b731c. Shared Windows/macOS18-model
+software-only `student-runtime-bd2ed5ab918a` is published:2,478,948bytes, SHA256
+ff078cc5a893d7a1e3d5e7934437da0baf4c8ba0217c9ead3978408ae5da87cb.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -505,13 +505,58 @@ and empirical paired MCSE1.2997361234 remain numerically unresolved. This one
 new algorithm calculation does not establish improved accuracy or convergence;
 no sample/seed/weight ladder or expanded source survey follows. All model,
 draw, native, noise and score outputs are sealed and must be reused.
-Next address the explicit model-scope gap: the current integral covers one
-fixed original empirical atom. Introduce a separately declared complete-current-
+The physical-support implementation and this completed calculation are published
+in PR124. Next address the explicit model-scope gap: the current integral covers
+one fixed original empirical atom. Introduce a separately declared complete-current-
 atom counting measure with normalized conditional atom proposal and exact joint
 q, using existing original identities/rosters and the unchanged chain target.
 That capability must retain its changed target and fresh selection accounting;
 it cannot relabel this fixed-atom result as a complete source integral. It does
 not resolve uncertainty, N/line mixtures or physical event dependence by itself.
+Implementation is complete: `gegi_photon_chain_atom_proposal.py` owns the
+complete original roster and conditional categorical draw; the distinct
+`gegi_photon_chain_atom_prepare.py` owns explicit target_family, independent
+declared atom_seed uniforms and original-index persistence. Only the necessary
+integral consumers and existing runtime/read-only artifacts are extended.
+For the full saved physical masses p_j, the numerical conditional proposal is
+q_j=p_j/S with S=fsum(all original p_j); original physical p_j remain unchanged
+inside rho_j. Retain every original identity, zero mass, S, q and CDF; loss of
+positive proposal mass is unknown, never subset renormalization. The joint
+proposal is q_cont(x)*q_j and target is rho_j/onset_width against dx times the
+complete original-atom counting measure. The original guide's fixed atom is
+only reference provenance; no old conditional selection normalizes this new
+target. Core SHA256c3f2cc56d823353bbfdfd6428829b6eb3ab17f82127e57818c78b86ca6f241b5;
+preparer c3b44660edf538c6cc5dd0e4861ee7a4a9910d00f559bb066c1e5d67bcc89bc5;
+integral8b6732dd4eec365b0a73d707407c8f336bb3a7be1dff45531df22329d711fa44;
+runner b120c08ed21a5365ada6cedee7651890d60ec748569feed94584a52b6d5a81ee.
+
+One new complete-atom operation under `photon-chain-complete-atoms-dec07/`
+is complete. Declaration SHA256
+f90f57140139ca33b648f96cf02e2a1267b96bd8ab98f4f74ac5cd7cd3d8db18
+explicitly retains source[-120,0,0]mm/1173.228keV/N2/escape/order01 and the
+same onset prior, while changing the target from one atom to the complete roster.
+It reuses ALL16 continuous samples from the previous packet SHA256
+e487a577ae864f0f941491a5cd46f98463c0020e113a5a958b7286a43e1ef44b,
+original seed2026120705000, without sample/logq/model-construction calls.
+New atom_seed2026120707000 and M16 noise seeds2026120708000..8015 were fixed
+before execution. Preparation96418 completed7 positive/9 physical-zero/0 unknown,
+result SHA2567bafa04f1f5ab64161a938b2fd126e83c4e9dd7c99901e845928f55e252d971c.
+Collect96841 completed7 new groups,7 qualified/0 unknown/0 field solves,
+31.6449220s loading/43.8273444s total. Native-complete SHA256
+a8a662d388e5d0cbd85aba3ca8be5d540944b038e8c67fe97880aeebcbb8d0c5.
+Score25507 completed7 new conditional ADC factors and112 noise/selector calls:
+48 selected/64 rejected/0 unknown. Result SHA256
+2521c0929122439853baf954b2980d72ef358742efddd27d3c49dc2b34dd364f;
+COMPLETE SHA25649228e1bd84bc37f8d36519e65b22ad8a769f6a37eb7dc2ef7a31051a43f1907.
+LogN=-1794587.2702022633, logS=-2087.3815295195814 and log ratio
+-1792499.8886727437 remain numerically unresolved: numerator ESS1/largest share1,
+selection ESS1.6580748901/largest share0.7310750337, paired empirical MCSE0.3877580.
+The complete-atom target contains the fixed-atom submeasure, but their finite
+Monte Carlo estimates cannot establish that nesting numerically here; this is
+not evidence of improved precision. Reuse all completed records/native/noise/
+scores. Next reuse the existing saved full9 conditional-energy guidance for the
+complete atom proposal, after locating its exact model/coordinate binding; do
+not rebuild old shapes, extend N/seeds or add components for individual outliers.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

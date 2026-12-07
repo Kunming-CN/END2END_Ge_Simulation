@@ -199,7 +199,16 @@ Next address the complete-current-atom counting-measure capability using the
 existing empirical roster and normalized conditional atom q, retaining exact
 original identities and unchanged chain physics. It is a distinct declared
 target, not a relabeling of the fixed-atom result; old selection cannot normalize
-it. Do not reconstruct/resample the completed inputs or change their declaration.
+it. This capability and its one declared operation are now complete under
+photon-chain-complete-atoms-dec07: all16 previous continuous draws were reused
+exactly; independent atom_seed2026120707000/new noise8000..8015,7 positive/9 zero/
+0 unknown,7 native qualified,112 noise48 selected/64 rejected/0 unknown.
+Numerator ESS1, selection ESS1.6581 and paired MCSE0.387758 remain unresolved;
+all bindings are in PROGRESS. Do not rerun any of these completed stages. Next
+reuse existing saved full9 conditional-energy numerical guidance for the complete
+atom proposal, locating its exact coordinates/identity first. No new shape/SVD,
+N/seed ladder, per-outlier component or old target/selection relabeling.
+Do not reconstruct/resample the completed inputs or change their declaration.
 Do not rebuild completed models, resample, repeat native groups
 or turn this into a model/N/seed/component repetition ladder. No source accuracy,
 full-source integration or restoration of30 follows from this fixed stratum.
