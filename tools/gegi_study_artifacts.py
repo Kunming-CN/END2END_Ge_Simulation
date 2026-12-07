@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 from collections import Counter
 import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -44,6 +45,8 @@ POPULATION_ANCHOR_OWNERSHIP = 'gegi_saved_population_anchor_ownership_certificat
 POPULATION_ANCHOR_REFINEMENT = 'gegi_saved_population_anchor_refinement_v1'
 POPULATION_PROJECTED_NOISE = 'gegi_saved_population_projected_noise_v1'
 PAIRED_LOG_MOMENTS = 'gegi_saved_paired_log_moments_v1'
+PHOTON_CHAIN_PREPARED = 'gegi_ordered_photon_chain_preparation_v1'
+PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -71,12 +74,20 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'population_anchor_ownership': POPULATION_ANCHOR_OWNERSHIP,
                'population_anchor_refinement': POPULATION_ANCHOR_REFINEMENT,
                'population_projected_noise': POPULATION_PROJECTED_NOISE,
-               'paired_log_moments': PAIRED_LOG_MOMENTS}
+               'paired_log_moments': PAIRED_LOG_MOMENTS,
+               'photon_chain_preparation': PHOTON_CHAIN_PREPARED}
 
 
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
+        dict(id=PHOTON_CHAIN_MODEL,title='Explicit fixed-order single-photon chain preparation',
+             status='density_history_native_input_preparation_only',
+             units=dict(positions='mm',energy='keV',time='ns'),
+             supported=['Caller-declared source, line, ordered vertices, first empirical atom and terminal branch using bound existing physical inputs.',
+                        'Complete energy/flight ledger and native-group metadata only after actual geometry/model coordinate proof.'],
+             unsupported=['A chain-length/order mixture, full nuclear decay, new ADC likelihood or reconstruction of context original IDs.',
+                          'Source inference, experimental validation or calibrated accuracy/coverage.']),
         dict(id='co60_single_photon', title='Co-60 two-line single-photon hypothesis',
              status='conditional_model_available_accuracy_unresolved',
              incident_lines_keV=[1173.228, 1332.492],
@@ -215,6 +226,39 @@ def _identity(root, config, value, path, read):
     kind = value.get('kind')
     if kind == HOLDOUT:
         return 'independent_evidence'
+    if kind == PHOTON_CHAIN_PREPARED:
+        _,declaration=read(value['declaration']);_,context=read(value['physical_context_experiment'])
+        _,request=read(value['native_request']);_bound(root,value['native_model'])
+        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+                  declaration.get('kind')==PHOTON_CHAIN_PREPARED+'_declaration' and
+                  value['source_model']==PHOTON_CHAIN_MODEL and
+                  all(value[key]==declaration[key] for key in ('source_mm','source_id','incident_keV','branch',
+                      'atom_index','physical_context_experiment','geometry','native_request','horizon_ns')) and
+                  value['ordered_vertices_mm']==declaration['vertices_mm'] and
+                  value['vertex_count']==len(declaration['vertices_mm']) and
+                  value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
+                  value['physical_inputs']==context['physical_inputs'] and
+                  value['geometry']==context['physical_inputs']['geometry'] and
+                  value['native_model']=={'ref':request['model_ref'],'sha256':request['model_sha256']},
+                  'Bind the caller-declared photon chain and its existing physical tables, geometry and native model without borrowing candidate reconstruction.')
+        for binding in value['input_bindings']:_bound(root,binding)
+        history=value['history'];native=value['native_input']
+        W.require(history['source_mm']==value['source_mm'] and history['source_id']==value['source_id'] and
+                  history['history_id']==declaration['history_id'] and history['branch']==value['branch'] and
+                  history['vertex_count']==value['vertex_count'] and
+                  history['physical_branch_density']==value['evaluation'][value['branch']] and
+                  value['status']==history['status'],
+                  'Retain the full ordered chain, branch density, energy ledger, physical zero/unknown and native-input state.')
+        group=native['group']
+        if group is not None:
+            W.require(history['native_requestable'] and native['coordinate_evidence']['status']=='verified_exact_identity' and
+                      group['event_id']==declaration['event_id'] and group['group_id']==declaration['group_id'] and
+                      group['horizon_ns']==value['horizon_ns'] and
+                      group['steps']==history['native_steps_transport_world_mm'] and
+                      group['physical_history_sha256']==hashlib.sha256(json.dumps(history,sort_keys=True,
+                          separators=(',',':'),allow_nan=False).encode('utf-8')).hexdigest(),
+                      'Only the complete original positive deposit steps with proven native coordinates form a prepared group.')
+        return 'bound'
     if kind == PAIRED_LOG_MOMENTS:
         _,declaration=read(value['declaration'])
         source_path,source=read(value['source_result'])
@@ -1385,7 +1429,14 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == POPULATION_ANCHOR_OWNERSHIP:
+    if kind == PHOTON_CHAIN_PREPARED:
+        result.update(_pick(value,('declaration','source_model','source_id','incident_keV','vertex_count',
+            'ordered_vertices_mm','branch','atom_index','physical_context_experiment','physical_inputs','physical_context',
+            'geometry','native_request','native_model','horizon_ns','evaluation','history','native_input','input_bindings',
+            'source_sha256','numpy_version','new_transport','new_native','new_adc','new_random_draws')))
+        result['execution_status']='completed_declared_density_history_native_group_preparation'
+        result['analysis_scope']='fixed_order_single_photon_input_preparation_no_observed_adc_inference'
+    elif kind == POPULATION_ANCHOR_OWNERSHIP:
         result.update(_pick(value,('declaration','source_refinement','target_population','observation','archive',
             'selected_original_trigger_ids','electronic_initial_state','common_measure','common_measure_sha256',
             'population_count','noise_draws_per_population','operator_contract','operator_sha256','operator_source_evidence',
@@ -1818,6 +1869,8 @@ def results(root, config):
         if row['kind']==POPULATION_PROJECTED_NOISE and row['binding_status']=='bound'),None)
     paired_log_moments=next((row['summary'] for row in artifacts
         if row['kind']==PAIRED_LOG_MOMENTS and row['binding_status']=='bound'),None)
+    photon_chain_preparation=next((row['summary'] for row in artifacts
+        if row['kind']==PHOTON_CHAIN_PREPARED and row['binding_status']=='bound'),None)
     parent_source_mixture=next((row['summary'] for row in artifacts
         if row['kind']==PARENT_SOURCE_MIXTURE and row['binding_status']=='bound'),None)
     unknown = comparison.get('unresolved_original_trigger_ids', [])
@@ -1841,7 +1894,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -1994,6 +2047,16 @@ def results(root, config):
             analysis_scope=certificate['analysis_scope'],scope=certificate['scope'],scientific_estimate_changed=False,
             full_selected_population_status='certificate_only_original_scientific_sums_unchanged',
             source_inference_status='unchanged_numerically_unresolved')
+    if photon_chain_preparation is not None:
+        chain=photon_chain_preparation
+        summary.update(scientific_status=chain['status'],execution_status=chain['execution_status'],
+            covered_original_trigger_ids=[],modeled_original_trigger_ids=[],missing_original_trigger_ids=[],
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),ratio_available=False,
+            original_id_role='context_provenance_only_no_observed_event_reconstruction',
+            vertex_count=chain['vertex_count'],native_input_status=chain['native_input']['status'],
+            analysis_scope=chain['analysis_scope'],scope=chain['scope'],
+            full_selected_population_status='not_an_observed_event_analysis',
+            source_inference_status='not_evaluated_prepared_physical_input_only')
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
@@ -2005,6 +2068,7 @@ def results(root, config):
                 population_anchor_refinement=population_anchor_refinement,
                 population_projected_noise=population_projected_noise,
                 paired_log_moments=paired_log_moments,
+                photon_chain_preparation=photon_chain_preparation,
                 spatial_photon_mixture=spatial_mixture,
                 independent_event_likelihood=independent_events,
                 photon_fraction_profile=fraction_profile,

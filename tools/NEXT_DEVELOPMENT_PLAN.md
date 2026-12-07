@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR110 is merged: sourcebc3c95c4ff04bc97056f64c28905849a821399a4,
-main2f9eb4b757292fba14fd27a8a6fd2f0c46330fe6. Shared Windows/macOS18-model
-software-only `student-runtime-bc3c95c4ff04` is published:2,324,100bytes, SHA256
-96b66c12375768b00108262af14697c4ac09978ea4cf9065b8e274de601caffc.
+PR111 is merged: sourcee2c3409d8ca2ff400f0b97725abfe1b587ec300a,
+mainc17b6027b7f604f04fef959582c7d19915c868f9. Shared Windows/macOS18-model
+software-only `student-runtime-e2c3409d8ca2` is published:2,340,814bytes, SHA256
+2a674653772b1a34163631064940cc17c1da275fa0cf43381c8dc828f37fe20d.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -272,16 +272,26 @@ The fixed immediate execution sequence is:
    rows/ESS; numerical_error now uses stable moments. Overall inference remains
    unresolved, with no accuracy/coverage claim and0 new science/old-normalization/
    old-moment-producer reruns. Do not add noise/count/seed/floor/interval ladders.
-   Projected noise and the bugfix are being delivered together but remain
-   unpublished; latest runtime is PR110.
-13. Implement the independent `gegi_photon_chain_density.py` mathematical/API core:
-   extend the nominal single-photon submeasure from empirical first plus canonical
-   Klein-Nishina (KN) two-vertex continuation to finite ordered N>=2 chains, reusing
-   arrival/rate/geometry/KN primitives. Preserve measure, energy, L/c and unknown
-   accounting and provide a complete generic native group without changing old
-   sources. This is implementation only, with no new scientific run/data case.
-   It is not full Co-60 decay/cascade/passive-scattering physics and does not
-   diagnose or restore original30. M3 stable multi-event inference remains unfinished.
+   Projected noise and the bugfix are published together through PR111.
+13. The independent ordered N>=2 `gegi_photon_chain_density.py` core and prepare adapter are
+   implemented, including static N=2 identity coverage repair without old science
+   reruns. The unique three-vertex `ordered-photon-chain-dec06/declaration.json`
+   completed deterministic forward preparation once, exit0; source/adapter/
+   declaration/prepared hashes are in PROGRESS. Source[100,0,40]mm and vertices
+   [[-10,0,-2],[0,10,0],[10,0,2]]mm use1332.492keV, atom0, absorption and100000ns
+   horizon. Density3.5857587130644086e-22mm^-9 (log-49.37990195876569) retains the
+   first-atom counting measure; deposits and L/c offsets are in PROGRESS, with
+   closure-1.1368683772161603e-13keV. All3 positive native steps/identity proof
+   are prepared, not native-evaluated. PV import and WSL permission failures each
+   had0 evaluations; their logs remain, and existing authorized WSL preparation
+   succeeded with0 new native/transport/ADC/RNG calls and no new environment.
+   Control registered/reopened `declared-three-vertex-photon-chain` with empty
+   original-ID/modeled/covered lists, not_an_observed_event_analysis and no ratio;
+   the successful receipt is in PROGRESS. Next implement only `chain_native.py`
+   using the existing single cached-field worker/store; do not run new science
+   before a separate declaration. This is forward preparation, not candidate
+   reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
+   of30. M3 stable multi-event inference remains unfinished. Publication remains PR111.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,

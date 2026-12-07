@@ -1211,6 +1211,25 @@ The fixed five-point saved result has registered and reopened as
 `corrected-population-zero-marginal` for the complete original26/30/31 group;
 its scientific status remains `numerically_unresolved_zero_marginal_activity_profile`.
 
+`gegi_photon_chain_prepare.py prepare --declaration DECLARATION --output NEW_JSON`
+prepares one caller-declared ordered single-photon chain. The declaration kind
+is `gegi_ordered_photon_chain_preparation_v1_declaration`; bind
+`physical_context_experiment`, its exact `geometry`, and an existing
+`native_request`, then explicitly supply `source_mm`, `source_id`,
+`incident_keV`, `vertices_mm`, `atom_index`, `branch`, `history_id`, `event_id`,
+`group_id`, `horizon_ns` and `azimuth_samples` (`last_deposit_keV` for escape).
+The API is `prepare(root, declaration_path, output)`. It reuses the existing
+physical-context loader's kernel, rates, GDML and passive-source inputs without
+loading the old measured fit or ADC. Every vertex, energy and cumulative L/c
+clock stays in the artifact; the explicit horizon must cover the whole chain.
+Native-group metadata requires the actual geometry/model coordinate proof;
+physical-zero or unavailable inputs never receive fabricated waveforms.
+Reopen with role `photon_chain_preparation`, model
+`fixed_order_empirical_first_kn_single_photon_chain` and `stages: []`.
+Original IDs attached to the study are context provenance only. This prepares
+neither a new native/transport/ADC run nor a chain-length/order mixture, complete
+nuclear decay, observed-event reconstruction or source inference.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
