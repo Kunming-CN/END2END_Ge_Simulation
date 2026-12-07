@@ -134,15 +134,29 @@ only that read loop; corrected adapter SHA256 is
 be75ada0828e303d6f6f742ef5efe00b23e02c9da27a12a3b6522fb474988d83.
 The same original configuration was declared under `execution-stdio/`, plan
 SHA2568eedb31abdc3a6cb5c224a30e92ab53b0ec5e32ce2604649b11fe81b8908de16.
-Its explicit execution-binding continuation must retain the first draw and RNG
-state without changing the physical target, fixed schedule or any original seed.
+Its explicit execution-binding continuation completed without another draw,
+receipt SHA2561fe2d14ead7e36cfcd36dce4bf14e015066752049227824a41384fe0e462d761.
+Second session24588 exited1 at JSON decoding, again before Julia/native/ADC.
+The focused non-scientific `probe-stdio.json`, SHA256
+0644561f6c062ead010374659eecbe694582b20defb32efa4647e2343cb16df1,
+proved that VTK's readline returns only the first whitespace-delimited token,
+whereas a local standard fd0 reader preserves the complete request bytes and
+JSON value. Only the service input reader is corrected; adapter SHA256 is now
+c80ea505ddc86d6ef2fbcc6239527d4f520e85455026d1e9f91a081a7bd123b3.
+The identical configuration has a new `execution-native-stdin` plan, SHA256
+c80c64c49e563bf3ec3821430019cab39986abef8acbed9beb9eae94ed98afb5.
+Both failed roots and the same first state/RNG are retained through explicit
+execution-binding continuation. Do not restart either failed root or redraw it.
 One native worker reuses fields and permanently stores exact responses/unknowns;
 completed old science and original source/ADC identities remain unchanged. AIS
 has not established effectiveness or convergence and retains the current finite
 physical-model scope. It does not supply complete decay physics, repair physical
 support or establish a25-event joint likelihood; remaining physical-model gaps
 stay unfinished and follow the existing order.
-Current branch is `codex/source-annealed-inference-dec06`; the supervisor
+PR102 merged the AIS implementation at sourcef5e482d98b3332c57178b6a73d559468ecf143d6,
+maince268608e96e3f98009cc8475f08bb0d94b722b5. Its package was not released while
+the native input interface was being corrected. Current branch is
+`codex/source-native-stdin-dec06`; the supervisor
 owns actual execution and resource sequencing.
 
 The owner asked about duration/parallelism and authorized useful acceleration.
