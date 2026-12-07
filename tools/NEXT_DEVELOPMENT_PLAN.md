@@ -158,7 +158,10 @@ The fixed immediate execution sequence is:
    pipe probe established VTK whitespace truncation; the local fd0 reader preserves
    complete JSON. Continue only the separate `execution-native-stdin` plan with
    the same saved first draw/RNG, retaining both failed roots. Plan/source
-   hashes are in PROGRESS. AIS effectiveness
+   hashes are in PROGRESS. Explicit continuation completed without a new draw;
+   sole agent-owned session39717 is now running. PR102/103 and shared software
+   `student-runtime-b6eb5ed680c6` are delivered. Follow that actual run and retain
+   its result before choosing a new algorithm action. AIS effectiveness
    and convergence remain unestablished. Retain the finite physical-model scope:
    this is neither complete decay physics nor physical-support repair nor a25-event
    joint likelihood. Remaining physical-model gaps continue in the existing order.

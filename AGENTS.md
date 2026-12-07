@@ -14,6 +14,9 @@ The numerical core and actual-evaluation adapter are implemented. A separate
 fixed16-path/all4-strata declaration is recorded in PROGRESS.md; source_native_io
 alone owns its execution, with actual status in state. Reuse checkpoints; do not
 extend its N, seeds or temperature schedule.
+The active continuation is `annealed-source-dec06/execution-native-stdin`, after
+a focused pipe probe and local fd0 repair. Preserve both prior pre-native startup
+failures and the transferred original first draw/RNG; never restart those roots.
 Accumulate each beta weight before its new-beta move; retain exact density corrections,
 all strata/modes/orders/atoms, original IDs and explicit unknown paths. A new
 algorithm calculation needs its own fixed declaration and must reuse applicable
