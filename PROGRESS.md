@@ -8,10 +8,11 @@ b6eb5ed680c630b8919f35c720d6245290b39e59, mainb60446cbb11f49135f583892579c52c7e3
 Shared Windows/macOS18-model software-only `student-runtime-b6eb5ed680c6` is
 published:2,278,920bytes, SHA256
 55f88c5c4e214781ac7a0faced43fb5925a6d1314edb21c2efaa773e7d959b54.
-The fixed16-path AIS calculation is running in sole agent-owned session39717,
-using `annealed-source-dec06/execution-native-stdin`. Its exact declaration,
-retained startup failures and continuation bindings are below. This is an
-execution snapshot, not a numerical result or source-accuracy claim.
+The fixed16-path AIS calculation is continuing through a cause-confirmed
+persistent-pipe output repair. Session39717 was stopped before native work;
+its exact first state/RNG remains saved. Current execution status is in state;
+the declaration, retained startup failures and continuation bindings are below.
+No numerical result or source-accuracy claim follows from software publication.
 
 The original `corrected-all25-co60-source` study is complete: session56917 exited0,
 all419/419 stages and the registry are completed, and all25 original IDs remain.
@@ -154,9 +155,28 @@ That continuation completed with0 new draw/evaluation/native calls, receipt
 SHA256744d27e88563462e984660c11e0adde713b50d337ee622fb3fe280501cd412c0;
 the transferred checkpoint SHA256 is
 c7c2f3a3d5fa4738906a0dd68ca0720e24315345f3cf8e5867d474f0c1336feb.
-Agent-owned session39717 now continues this declared run, with6,028,009,472bytes
-available memory and no competing scientific process at startup. Actual completion
-and path/native counts remain to be reported; do not infer them from publication.
+Session39717 started with6,028,009,472bytes available and no competing science,
+but VTK stdout buffering held its ready message while both sides waited. The
+earlier EOF probe did not cover a persistent open pipe. A focused two-frame
+persistent probe with direct fd1 output completed both exact JSON/byte exchanges
+before EOF, including ready delivery; `probe-persistent-fd1.json` SHA256 is
+8f6363405d265866fb1473a852a9d0a02d1bcfa1060bfd92d71f7dfe9e1a0573.
+After exact PID/command and readonly0-native-event/no-Julia checks, only the owned
+PV helper was stopped. Session39717 then exited1 on EOF, retaining its original
+checkpoint and all failure evidence; `interruption.json` SHA256 is
+d1ef6753b64d5c7b5dbda2a34fe79db45ef38e4ee3c473f68787efa2335a79c4.
+Only the local ready/response/error writer now uses complete fd1 writes; fd0 and
+all scientific code remain unchanged. Adapter SHA256 is
+d82154772f3084691c2f7369cb5d57a496a1d7aca1f277c2ad32dba2994bd298.
+The same configuration has a metadata-declared `execution-native-pipe` plan,
+SHA256a722f38e2c65b3c8630ce8de2b9e88c88321acc06fd530883d752f71f31a82db.
+The explicit transfer completed with0 new draw/evaluation/native calls, receipt
+SHA256a19fa59e87a9fdb23059021ccf8a34a375a3cc2f0a0673ce016501fe74023bd5;
+new checkpoint SHA256 is
+b581f92314b1f6a0200bf41f1f849ee1128da337ff06896d08b2c4a83ddc88c3.
+The same first state/atom468/RNG/config/core/NumPy remain exact. The sole worker
+continues this root; keep all three former roots and do not infer native work or
+completion from a live process. The actual session remains in state.
 One native worker reuses fields and permanently stores exact responses/unknowns;
 completed old science and original source/ADC identities remain unchanged. AIS
 has not established effectiveness or convergence and retains the current finite
@@ -166,7 +186,7 @@ stay unfinished and follow the existing order.
 PR102 merged the AIS implementation at sourcef5e482d98b3332c57178b6a73d559468ecf143d6,
 maince268608e96e3f98009cc8475f08bb0d94b722b5. Its package was not released while
 the native input interface was being corrected. Current branch is
-`codex/source-native-stdin-dec06`; the supervisor
+`codex/source-native-output-dec06`; the supervisor
 owns actual execution and resource sequencing.
 
 The owner asked about duration/parallelism and authorized useful acceleration.
