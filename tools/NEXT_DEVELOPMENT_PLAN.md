@@ -8,8 +8,11 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR95 is merged and the shared Windows/macOS software-only
-`student-runtime-f56218d3091f` is published. M1 interaction reconstruction and M2
+PR105 is merged: sourceb9dbac9b4f4ad79b68124d73a9875972c624aedd,
+main8033b415c7b2caeb68bd9b100fde6061224160c2. Shared Windows/macOS18-model
+software-only `student-runtime-b9dbac9b4f4a` is published:2,278,992bytes, SHA256
+3d1e6e9f57f63d1115607d6c8f9295087e1e0e4a952ae30f3f3c534958b06a27.
+M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
 is M3 stable multi-event quantitative source position/distance and uncertainty,
@@ -137,39 +140,52 @@ The fixed immediate execution sequence is:
    original-ID context. This variance-only diagnostic cannot repair proposal/
    physical support or establish physical event independence. Do not repeat old
    science or extend N/seeds/steps/cases into another tail loop.
-6. All preceding fixed experiments are complete. Saved
-   complete-q/full-ADC-target evidence establishes inadequate overlap and extreme
-   weight concentration. Implement fixed-schedule Annealed Importance Sampling
-   (AIS): two GPT-6.1 Sol Ultra agents are assigned, with `source_native_io` owning
-   actual full-target evaluation/native-cache adaptation and `bounded_shape_center`
-   owning the fixed temperature path, correct pre-move weights and Metropolis-Hastings
-   (MH) moves. Preserve the complete target/q, line/branch/modes/atoms, original IDs
-   and unknowns; do not expand old N/seeds/steps or add per-outlier components.
-   Both core and actual native/ADC declare/run/resume adapter are implemented.
-   One new fixed configuration is declared under `annealed-source-dec06/`, with
-   original3/source0, all4 strata,4 paths per stratum, seeds202612270000..015,
-  12 positive temperatures,2 moves except0 at the final beta1, and refresh0.2.
-   Its fixed covariance rule and exact config/plan hashes are in PROGRESS. Metadata
-   declaration exited0; `source_native_io` owns its sole execution and state records
-   the actual session. Reuse checkpoints and old science, without extending this
-   declaration or inferring a completed run from metadata. First run44914 stopped
-   before native/ADC evaluation on a ParaView stdin iterator error. The one-line
-   readline attempt24588 also stopped before native/ADC. A focused non-scientific
-   pipe probe established VTK whitespace truncation; the local fd0 reader preserves
-   complete JSON. Continue only the separate `execution-native-stdin` plan with
-   the same saved first draw/RNG, retaining both failed roots. Plan/source
-   hashes are in PROGRESS. Explicit continuation completed without a new draw;
-   session39717 subsequently exposed buffered ready output before any native work.
-   A persistent two-frame fd1 probe confirmed the local output repair; only the
-   verified owned helper was stopped, with its checkpoint/interruption retained.
-   Continue the separately bound `execution-native-pipe` plan with that same first
-   draw/RNG. PR102/103 and shared software `student-runtime-b6eb5ed680c6` are
-   delivered; the output repair is the current follow-up. Follow the actual run and retain
-   its result before choosing a new algorithm action. AIS effectiveness
-   and convergence remain unestablished. Retain the finite physical-model scope:
-   this is neither complete decay physics nor physical-support repair nor a25-event
-   joint likelihood. Remaining physical-model gaps continue in the existing order.
+6. Fixed-schedule Annealed Importance Sampling (AIS), its actual native/ADC adapter
+   and the declared first calculation are complete. Session92307 exited0 under
+   `annealed-source-dec06/execution-native-pipe/`; COMPLETE SHA256 is
+   f56b8106ed0194087fd6791b782232aedd6bc50bdefc3bf333d9cadbfb6ba326,
+   result SHA25660838bc6863c69980bdbc35a4a05f1f795f8c00e1c010202ed31f01fe809295a.
+   Original3/source0 retained all4 strata,4 independent paths each (16 total),
+   seeds202612270000..015,12 positive temperatures,2 moves except0 at beta1,
+   fixed covariance and refresh0.2. There are12 positive/4 physical-zero paths,
+   0 unknown,280 exact evaluations,269 qualified native nodes and0 field solves.
+   Log numerator-3043676.430127741, relative MCSE1.0 and per-stratum ESS1/maxshare1
+   retain numerically_unresolved_annealed_source_diagnostic. Linear0 is underflow;
+   there is no selector normalization, source ratio or accuracy claim.
+   Three pre-native failures44914/24588/39717 and their exact first state/RNG,
+   probes, interruption and zero-new-draw binding continuations remain saved in
+   PROGRESS and the original roots. Do not restart them or rerun completed science;
+   do not add an N/seed/beta/move ladder. Preserve complete target/q, all line/
+   branch/mode/atom accounting, original IDs and unknowns. AIS effectiveness and
+   convergence remain unestablished; this supplies neither complete decay physics
+   nor physical-support repair nor a25-event joint likelihood. Physical-model
+   gaps remain unfinished in the existing order.
    Primary method: [Neal, Annealed Importance Sampling](https://arxiv.org/abs/physics/9803008).
+7. Stop AIS parameter/temperature/N/seed/move ladders. The focused source-target
+   assembly comparison reuses identical native group steps, flight, onset, pulse
+   preparation/sampling and ConditionalContext; it found no coordinate, energy
+   or clock difference, without proving every bug absent. Two saved final logF
+   values about-3928.857/-3899.543 versus initial-3.743e8/-8.965e7 do not erase
+   earlier AIS weight factors or establish stable integration. Continue the
+   explicit M5 dependency: complete marked-Poisson population source-activity
+   profiling, separate from the delivered single-photon fraction profile.
+   `gegi_population_activity_profile.py` is implemented, and the unique declared
+   5-point saved-arithmetic calculation exited0. Source/declaration/result hashes
+   are in PROGRESS. Exact Radon-Nikodym (RN) reweighting includes zero parents
+   and the Cs-linked initial Ba inventory, combining numerator/selection changes
+   while preserving original q, geometry, marks and clock. Baseline Cs185000/
+   Co37000Bq and four points varying each activity by±1% reuse all26/30/31 IDs,
+   original populations4114/4101/4009/4039 and complete baseline numerical values.
+   There are0 new populations/native/noise/ADC scores/transport. All5 numerator
+   ESS remain1, formal MCSE is unavailable and status remains
+   numerically_unresolved_finite_population_activity_profile. The saved Float64
+   known log ratio335482.005153656 at every point does not determine activity,
+   establish precise insensitivity or imply a flat physical likelihood. Do not
+   rerun this completed arithmetic or expand a grid/count/seed ladder. Core and
+   actual saved arithmetic and Control registration/reopening are complete;
+   the single saved receipt is in PROGRESS. Publication currently remains PR105. A finite grid does not
+   establish stable inference, source position or interval coverage; AIS numerical
+   tails must not block other core capabilities.
 
 The focused saved-data cause determination for original3/18 is now complete.
 It identified raw M1 metrics bypassing existing ordered full-context shapes,
