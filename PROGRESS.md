@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR126 is merged: source7a39cf910f3b3fcf4d3eab3c6943adb66a17da3d,
-mainf2e6a092a45810406b1b1f5022522d524dfc99d8. Shared Windows/macOS18-model
-software-only `student-runtime-7a39cf910f3b` is published:2,507,486bytes, SHA256
-0a9bd6dab4b0b9608936c84c41bf748cf4882e4eba190abfe753c17cd561a0d1.
+PR127 is merged: source14bb196bd034b8546c1b8c548a7fba2212547a84,
+main7ca7f520d000346d4c044c830a67dbf4d1cb03ed. Shared Windows/macOS18-model
+software-only `student-runtime-14bb196bd034` is published:2,509,251bytes, SHA256
+77007840c698f1ec28f4f67c2bc2ceb8d0a797e30c654d605986f323f9d51b62.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -622,14 +622,51 @@ weighted residual RMS1.0323265620. Raw/box-projected gradient norms2173.7716931/
 19.5567430 and local scaled step0.0002343153 versus declared0.001 retain unresolved
 status; the bounded linear subproblem's KKT residual does not prove nonlinear
 convergence. Do not lower tolerances, change bounds or rerun this completed case.
-Next implement complete finite first-atom marginalization, summing all original
+The new pure `gegi_photon_chain_atom_marginal.py` core implements finite first-atom
+marginalization, SHA256781e51cea0941709d1a85b4b7f861e43638c44ccab4a12cdcf322faf468cb23d,
+summing all original
 atoms within each original continuous history before outer-N moments. This
 removes one discrete sampling dimension without pretending atoms are independent
-histories or changing physical masses. The7 retained rosters contain11191 atoms;
-no full enumeration/ADC/noise calculation is authorized by this implementation
-step. Reuse one group's actual per-deposit native structure if available; never
-guess a decomposition of a total waveform. The arithmetic core and narrow data
-interface are in development, with no new science launched.
+histories or changing physical masses. The7 previously positive slots alone
+contain11191 atoms; this is not the full16-slot count. No marginalization/
+enumeration/ADC/noise operation has been executed. A read-only inspection of one
+actual D group confirmed that only the34 summed electrode waveforms persist;
+input-step identities/endpoints exist but independent step waveforms do not.
+Never infer a per-site response by splitting that saved total waveform.
+The new `gegi_photon_chain_site_basis.py`, SHA256
+114f82fb53d00bee2eb1bdc1ac3a299db995b869e18407a350851909a8223f17,
+prepares/collects explicit independent500keV,t0 single-deposit native groups,
+using the existing worker/store/terminal/all34 qualification and full original
+slot mappings. Only proved all-atom-zero slots may be skipped; selected-atom
+zeros are not such proof. It preserves exact-position deduplication and failures,
+actual geometry/native identity, diffusion/self-repulsion-off linearity assumptions,
+and no experimental energy-linearity claim.
+One independent basis operation in `photon-chain-atom-marginal-dec07/` is declared:
+declaration SHA256a264f1c5b45e42ebd785393246c6a8cf2a3a9badd3dd3b4e31a9121a544ac23e;
+preparation completed, plan605a55bb096dbb1f84b6f914036462fb0f005c51b53e755647b0ab5a132cc3ee.
+All16 slots retain complete rosters and none has a saved all-atom-zero proof,
+so32 distinct sites were requested. Collect session24506 completed32 qualified/
+0 unknown/0 field solves,29.3135309s loading/43.0747481s total, after measuring
+6,610,182,144 available bytes. COMPLETE SHA256
+bbd2b175ba4a2f95f21cdf3ce740466710ed85180a87945b0997967be57dafd1.
+There were0 new target evaluations/ADC/noise/transport. Reuse all32 saved bases.
+The independent-basis response consumer and complete marginal runner are now
+implemented, with real per-atom target/history, conditional ADC/selection,
+stage checkpoint/resume and original-slot paired arithmetic. Response SHA256
+dd6b4105d7338af76cad5658124998f7eb3d4ee029ae85fb252d0c5c2d9101e2;
+runner4c01f618cea5cc2192d58093a188b965ff3609799262bab826de56ed05405da8.
+Transient atom records do not accumulate in shared response provenance, avoiding
+quadratic metadata growth. Only the fixed bases and current atom are bound.
+The separately declared `marginal-declaration.json`, SHA256
+7cdaf3ad6babe9579ea8226ff9c3f5ac035c84995b435948a020b06d64c24d4c,
+prepares all21734 original atoms across the unchanged16 continuous slots.
+Plan SHA2563d0aa28e968fc9a5277675e8176c0d820cc5f3b2dd8690ef42e8786324bd4b0d;
+session53776 is running. Independent per-atom noise M=1 and seed base2026120710000
+are predeclared, with ordinal streams reserved even for zero atoms. There are
+no new continuous draws, atom uniforms, rosters or native groups. This removes
+categorical atom sampling, not continuous-weight concentration; no convergence
+or source precision is established. Measure the same operation's actual stage
+costs before acceleration; preserve completed stages on stop/resume.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

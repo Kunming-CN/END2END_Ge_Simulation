@@ -1826,6 +1826,134 @@ this result through the existing `photon_chain_integral` role and leaves all
 study IDs scientifically unresolved; no source/group inference follows from
 integrating this one declared atom family.
 
+`gegi_photon_chain_site_basis.py` declares and collects independent per-site
+native responses for a bound complete-atom preparation. Declaration kind
+`gegi_photon_chain_site_basis_v1_declaration` requires `preparation_result`, its
+unchanged `native_request`, and positive finite `horizon_ns`. Prepare retains
+every original continuous slot, site position/order, roster binding and proved
+all-atom-zero evidence. Only exact identical positions and request identities
+share a node, with every original index retained. Each requested native group
+has one deposit at500 keV and t0=0 ns. An old total D waveform has no saved
+per-deposit components and cannot be split into this basis.
+
+```text
+python -B tools/gegi_photon_chain_site_basis.py prepare --declaration NEW_BASIS_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_site_basis.py collect --output NEW_ROOT
+python -B tools/gegi_photon_chain_site_basis.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_site_basis.py collect --output NEW_ROOT --resume
+```
+
+API `prepare(root, declaration_path, output)`, `collect(root, output,
+resume=False, stop=None)` and `request_stop(root, output)` use the existing
+single cached-field native runtime. Stop/resume commits whole groups, preserving
+qualified and failed responses without retrying completed nodes. COMPLETE keeps
+the sealed store/request/readiness, full34-channel identity, every slot/site
+mapping and explicit unknown qualification. Missing positive-energy responses
+remain unknown, not zero waveforms. The `linearity_contract` records the native
+independent-charge model with diffusion/self-repulsion off: later composition
+scales a real signed site response by E/500keV and applies its actual atom
+energy/flight/onset ledger. This is a model contract, not experimental proof of
+energy linearity. Collection runs no target density, ADC score or noise draws.
+Reopen real COMPLETE through Advanced study role `photon_chain_site_basis`, the
+existing fixed-chain model and all original study IDs. The reader authenticates
+saved metadata/files without opening a worker or generating means; this basis
+alone covers no reconstructed IDs or source/atom integral.
+
+`gegi_photon_chain_basis_response.BasisResponseReader(root, complete_binding,
+native_response_identity, channels)` reads the actual sealed independent-site
+store. `sample(sample_index, target_record_binding,
+full_context_prepared_binding, context_metadata, history_binding=None)` returns
+a new basis-composition receipt and mean, or None for an unavailable mean. The
+caller supplies the real evaluated original-atom history. Each positive-energy
+vertex uses its qualified500 keV site response scaled by its actual E/500,
+with the history's internal flight and first absolute onset applied once.
+A zero-energy vertex stays in the ledger without needing a drift response;
+any missing positive-energy response makes the whole mean unavailable.
+All original continuous-slot mappings remain, including slots whose old
+selected atom had zero target weight.
+
+Receipt kind `gegi_original_atom_photon_chain_site_basis_response_v1` records
+the real basis completion/plan, source preparation/continuous record/roster,
+new target record/history, full ADC context, original atom identity, native
+channels and each site's exact node/input/energy/clock contribution. It is a
+derived mean from declared independent site groups, never an old single-chain
+native COMPLETE or a new drift calculation. `BasisChainHistoryContext(receipt,
+mean, metadata, onset_support_ns=..., quadrature_orders=(12,24,48),
+quadrature_log_tolerance=1e-6)` supplies `log_likelihood` and `draw` through the
+existing exact full-ADC/pre-evidence and conditional-noise engine. Those are
+scientific operations on the composed mean, separate from collection; no
+target/score/noise factor is inherited from the old selected atom. The module
+has no writer/CLI or separate registered artifact, and Control reading a basis
+does not call it.
+
+`gegi_photon_chain_atom_marginal.summarize(prepared_result, continuous_slots,
+selection_design=...)` is a pure supplied-evidence aggregator with no I/O/CLI or
+separate Control artifact. Every original slot supplies its continuous record/
+binding, actual complete physical roster/binding and indexed per-atom records,
+evaluations and declared noise seeds. For each atom it uses
+logw_j=logrho_j-log(onset_width)-logq_cont, ignoring the old selected atom and
+categorical q_j/importance weight. It sums w_j×D_j×ADC_j and
+w_j×the same D_j×K_j/M inside the slot, then averages complete slot sums over
+the original outer N and applies the existing stable paired moments. Original
+physical masses stay in rho_j, with no self-normalization or extra atom prior.
+
+Missing atom factors remain unknown slots in the complete ledger; zero entries,
+finite unknown bounds and unavailable formal ratios retain their meanings.
+`selection_design.atom_noise_policy` explicitly chooses `independent_per_atom`
+or `common_random_numbers_within_continuous_slot`. Reuse within a slot is allowed
+only under that declared policy; noise seeds cannot repeat across outer slots.
+Atoms do not add independent outer samples or increase N, and their noise
+covariance is retained in the paired complete-slot sums. Finite known estimates
+are labeled `available_finite_atom_marginal_estimate`; numerical status remains
+`numerically_unresolved_complete_atom_marginal_integral`. Summing this finite
+counting coordinate does not solve the remaining continuous position/energy/
+onset integral or establish a source/N/line/decay mixture or source accuracy.
+
+`gegi_photon_chain_atom_marginal_runner.py` supplies the executable saved path:
+metadata `prepare`, then `run` for each original atom's true target, independent
+basis mean, conditional ADC/pre factor, fresh selector/noise evidence and slot
+sum. Declaration kind `gegi_photon_chain_atom_marginal_execution_v1_declaration`
+requires `preparation_result`, actual `site_basis_complete`, original
+`full_context_prepared`/`original_trigger_id`/`onset_support_ns`, increasing
+`quadrature_orders`, positive `quadrature_log_tolerance`, `noise_seed_base`,
+`noise_draws_per_atom`, `noise_batch_size` and
+`atom_noise_policy: independent_per_atom`. This runner supports that explicit
+noise policy; the pure aggregator's within-slot CRN policy is a separate API.
+Every original roster entry, including zero mass, reserves its seed as the
+base plus lexicographic (continuous-slot, atom-index) ordinal. Outer N is taken
+from the saved preparation and never replaced by atom count.
+
+```text
+python -B tools/gegi_photon_chain_atom_marginal_runner.py prepare --declaration NEW_MARGINAL_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_atom_marginal_runner.py run --output NEW_ROOT
+python -B tools/gegi_photon_chain_atom_marginal_runner.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_atom_marginal_runner.py run --output NEW_ROOT --resume
+```
+
+Use the existing scientific Python runtime with the already collected basis;
+this runner starts no native worker or transport. Per-atom records have honest
+kind `gegi_photon_chain_atom_marginal_execution_v1_atom_record`, original atom
+identity/rho/history and the original continuous measure, rather than a
+relabeled categorical sample. The new record, response/mean, conditional factor,
+noise/decisions and selection/evaluation are checkpointed per atom. Stop/resume
+reopens committed steps without recomputing them; existing COMPLETE reopens.
+Unknown support or response remains in its original slot and denominator, with
+no substitute waveform, old selected-atom zero or old selection factor.
+
+`COMPLETE.json` kind
+`gegi_photon_chain_atom_marginal_execution_v1_completion` binds the plan, real
+preparation/basis and pure-core result. Reopen through Advanced study role
+`photon_chain_atom_marginal`, the existing fixed-chain model, original acquisition
+and all study IDs. The reader authenticates the saved summary, input chain and
+per-slot atom bindings without regenerating all atom science. The full atom
+ledger remains linked separately from the compact outer-slot summary. Execution
+metrics are `execution_counts_this_activation`, `completed_scientific_steps`
+and `saved_phase_elapsed_seconds`; the pure aggregator's zero new-noise/score
+counters describe arithmetic only and are not the whole job's execution counts.
+Only original continuous slots enter paired error estimates. Finite atom sums
+do not establish a solved continuous integral, source posterior or event product,
+and all original study IDs remain scientifically unresolved.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
