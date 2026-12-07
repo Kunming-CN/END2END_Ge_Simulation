@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR122 is merged: source1e9976cafb7de58f305eaf83897567af2eaf7301,
-main4d9460651d7914b1ef39791c3596b81a6e51efdf. Shared Windows/macOS18-model
-software-only `student-runtime-1e9976cafb7d` is published:2,471,662bytes, SHA256
-f2a3f731797cb0e3eec9ad2f3abfebef13ee9b3b62f15ea12b4c32e1aac9a877.
+PR123 is merged: source69e2a21d4a25475e9a3743f2e543047a82e84c7b,
+main028f434a1e21d87fb748780612993a17a323fc9d. Shared Windows/macOS18-model
+software-only `student-runtime-69e2a21d4a25` is published:2,471,677bytes, SHA256
+67dd2bec16a6f0bcb04272b6a06dc94fdf4d1b0ce7b0e319c3ce8f60e5a61049.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -449,9 +449,69 @@ log-ratio MCSE0.8189854106. All128 sampled selections being true does not prove
 selection probability1. No unknown contribution remains in this finite estimate;
 its coincident completion bounds are not a confidence interval. Never repeat
 completed draws/native/noise/score or normalize with an old selection result.
-Next use the saved8 positive terms to distinguish physical-target/proposal
-mismatch from conditional ADC/noise, and identify a reusable exact-density
-physical proposal for the same measure; no expanded source survey or N/seed ladder.
+The focused read of the8 saved positive terms is complete. All logD values are
+exactly-2016.3632149782688 and each selector count is16/16. Logrho varies by
+only0.0231 while logq varies by8.9466; physical-target/q variation directly
+explains this selection concentration, rather than conditional ADC or noise.
+The next implementation uses the existing normalized box-and-ray spatial q and
+uniform escape E2 in[0,E0), with the same physical-ordered fixed-atom measure and
+explicit onset[-40,20]ns. The saved box is read from
+`corrected-all25-co60-source/candidate-3/source-0/kn-a/plan.json`, SHA256
+ce4fb6f8da372021684b3731b5b0f8902f9bf1a7174da762734427263191f20d,
+pointer `/proposals/line-0:escape/box`; its geometry identity must match the target.
+Reuse the box without a new linear program; do not reuse the old KN atom draw,
+energy law, selection result or normalization. The physical base supplies only
+normalized numerical q with q_atom=1; the unchanged target alone supplies the
+original atom's physical conditional mass. It is limited to N2 and its declared
+support, with outside-Ge/unsupported draws retained. A separate explicit mixed
+kind combines this base with existing Student-t guidance and uses the full q
+for every retained draw. Existing Student-t-only models and random-stream
+semantics remain. The physical component is implemented in
+`gegi_photon_chain_physical_proposal.py`, SHA256
+329c3485993be55b83e39c34bb7d5238cc730820af2963f32bf8956dffe34a10;
+mixed core SHA256221be7a3cdda73345b860e881a05bf7145fb3d83076c0a8538684cb326f93256;
+prepare SHA25677e9381ca2d0f23fb7bf2eaa4354151d96ed945cbe70164e70d3dcc63897e43b.
+The old Student-t kind/status/stream remain; the new physical mixture has its
+own kind/status. Physical outside-support logq=-infinity is retained as a zero
+component term with explicit JSON encoding, not dropped or mistaken for an
+unknown full-mixture draw. The base's time domain is numerical support, never
+a replacement target onset prior or a new preparation restriction.
+
+One separate new algorithm calculation is predeclared under
+`photon-chain-physical-mixture-dec07/calculation-declaration.json`, SHA256
+3b50cded9a6f8b43935f5d3e9c5f51a068293555904763615d4b18d0779febf2.
+It retains both old t guides, weights1/1 plus physical-base2, hence alpha.25/.25/.5;
+N16/M16 remain fixed, new seed2026120705000 and noise seeds2026120706000..6015
+were frozen before any draw. The physical target and onset prior are unchanged.
+One model construction completed without new box extrema, SVD or fit:
+physical-model SHA2568e202eaf3f3cb04159450e1efb3808c9f23145545a8d41a51f96790b83369d4b,
+mixture-model SHA25637b7847de999a836f3b4b9e38e386b213ca8f1d11a6d1b2eed3abea23b46a3f8.
+Preparation is complete, result SHA256
+a400edaaacfc159fccaea59be41dd106e27efcd092fc2533e9cc864a0f204d78:
+16 original draws,12 physical zeros/4 positives/0 numerical unknowns. Component
+draw counts are3/6/7, with3/0/1 positives; no component or zero was removed.
+Session79985 completed all4 requested native groups,4 qualified/0 unknown,
+0 field solves,31.1885063s loading/43.2196601s total; native-complete SHA256
+e7e0d96ff83287b0659a1e96f91901f2f409da52a8dc56c9f89fc5c1994eb509.
+Score session16383 exited0:4 conditional ADC factors,64 new noise/selector calls,
+48 selected/16 rejected/0 unknown. The whole-geometry positive draw's16 trials
+were rejected; it is retained, not deleted or given a fabricated probability0.
+Result SHA256ece1a7c02105c651b9bc0944b5bf67881050eef35e95bb7a6ef806b0fac86ec5;
+COMPLETE SHA25636dd6d2cc544cc6b2cc4d55fa583d26a694ba2d7197e1a27b611d443438b8c21.
+LogN=-5948.442376799156, logS=-2095.9546533451608 and log ratio
+-3852.487723453995 retain N16. Numerator ESS1.0000000000001017 with largest
+share0.9999999999999492, selection ESS1.6696898576 with largest share0.7268753954,
+and empirical paired MCSE1.2997361234 remain numerically unresolved. This one
+new algorithm calculation does not establish improved accuracy or convergence;
+no sample/seed/weight ladder or expanded source survey follows. All model,
+draw, native, noise and score outputs are sealed and must be reused.
+Next address the explicit model-scope gap: the current integral covers one
+fixed original empirical atom. Introduce a separately declared complete-current-
+atom counting measure with normalized conditional atom proposal and exact joint
+q, using existing original identities/rosters and the unchanged chain target.
+That capability must retain its changed target and fresh selection accounting;
+it cannot relabel this fixed-atom result as a complete source integral. It does
+not resolve uncertainty, N/line mixtures or physical event dependence by itself.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

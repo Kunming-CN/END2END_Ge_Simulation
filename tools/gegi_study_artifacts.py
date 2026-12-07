@@ -57,6 +57,8 @@ PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_pr
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_SAVED_PROPOSAL = 'gegi_saved_bounded_native_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_PROPOSAL_MIXTURE = 'gegi_declared_photon_chain_student_t_mixture_v1'
+PHOTON_CHAIN_PHYSICAL_MIXTURE = 'gegi_declared_photon_chain_physical_mixture_v1'
+PHOTON_CHAIN_PHYSICAL_PROPOSAL = 'gegi_fixed_atom_box_ray_proposal_v1'
 PHOTON_CHAIN_SAVED_DONOR = 'gegi_saved_photon_chain_student_t_donor_v1'
 PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
 PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
@@ -424,14 +426,16 @@ def _identity(root, config, value, path, read):
         selected=[key for key in ('fit_complete','saved_case_complete','mixture_model') if key in declaration]
         W.require(len(selected)==1, 'Retain the explicitly selected single proposal source; do not substitute another provider.')
         source_key=selected[0];mixture_source=source_key=='mixture_model';saved_source=source_key=='saved_case_complete'
-        source_kind=('declared_continuous_model_mixture' if mixture_source else
+        source_kind=(('declared_continuous_physical_model_mixture' if model['kind']==PHOTON_CHAIN_PHYSICAL_MIXTURE else
+                     'declared_continuous_model_mixture') if mixture_source else
                      'saved_bounded_native_case' if saved_source else 'chain_fit_complete')
         W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
                   plan['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_plan' and
                   declaration['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_declaration' and
                   plan['declaration']==value['declaration'] and plan['configuration']==declaration and
                   value['source_sha256']==plan['source_sha256'] and
-                  model['kind']==(PHOTON_CHAIN_PROPOSAL_MIXTURE if mixture_source else PHOTON_CHAIN_SAVED_PROPOSAL if saved_source else PHOTON_CHAIN_PROPOSAL) and
+                  (model['kind'] in (PHOTON_CHAIN_PROPOSAL_MIXTURE,PHOTON_CHAIN_PHYSICAL_MIXTURE) if mixture_source else
+                   model['kind']==(PHOTON_CHAIN_SAVED_PROPOSAL if saved_source else PHOTON_CHAIN_PROPOSAL)) and
                   (mixture_source or model[source_key]==declaration[source_key]) and
                   model.get('fit_complete')==value.get('fit_complete') and
                   model.get('saved_case_complete')==value.get('saved_case_complete') and
@@ -466,7 +470,7 @@ def _identity(root, config, value, path, read):
                       value['target_provenance']==plan['target_provenance']==model['target_provenance'] and
                       value['component_model_bindings']==plan['component_model_bindings']==component_bindings,
                       'Bind the complete saved numerical mixture and its separate target; donor components never define the physical target.')
-        if model['status']=='available_numerical_student_t_proposal':
+        if model['status']==('available_numerical_continuous_proposal' if model['kind']==PHOTON_CHAIN_PHYSICAL_MIXTURE else 'available_numerical_student_t_proposal'):
             expected_fit_plan=None
             target=model;target_saved=saved_source
             if mixture_source:
@@ -481,11 +485,11 @@ def _identity(root, config, value, path, read):
                     _,component=read(row['model'])
                     W.require(component==row['component_model'] and row['status']=='available_component',
                               'Retain every saved positive-weight numerical component and its complete original provenance.')
-                    if component['kind']==PHOTON_CHAIN_SAVED_DONOR:
+                    if component['kind'] in (PHOTON_CHAIN_SAVED_DONOR,PHOTON_CHAIN_PHYSICAL_PROPOSAL):
                         W.require(component['donor_only'] is True and component['target_model_eligible'] is False and
                                   row['donor_only'] is True and row['target_model_eligible'] is False and
                                   row['guidance_origin']==component['guidance_origin'],
-                                  'A saved legacy shape remains donor-only, with its real mode provenance and no invented target atom or fit.')
+                                  'A numerical component retains its donor-only identity and actual source; it never replaces the independently declared physical target.')
                         for item in component['input_bindings']:_bound(root,item)
             if target_saved:
                 inputs=target['source_inputs'];_bound(root,value['saved_case_complete'])
@@ -2018,11 +2022,17 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'proposal_support','scale_definition','student_t_covariance_factor','student_t_covariance_definition',
             'center_definition','parameter_order','parameter_units','original_fit_bounds','metric_origin',
             'coordinate_mapping','source_fit_status','source_inputs','construction_declaration')))
-        if model['kind']==PHOTON_CHAIN_PROPOSAL_MIXTURE:
+        if model['kind'] in (PHOTON_CHAIN_PROPOSAL_MIXTURE,PHOTON_CHAIN_PHYSICAL_MIXTURE):
             result.update(_pick(model,('target_model_status','compatibility_contract','component_cdf','weight_normalization',
                 'weight_normalization_reason','component_weights_are_physical_priors','target_evaluations_per_draw','target_shape_required')))
-            result['numerical_components']=[_pick(row,('component_index','model','numerical_weight','alpha','logalpha',
-                'status','reason','model_status','guidance_origin','donor_only','target_model_eligible')) for row in model['components']]
+            result['numerical_components']=[]
+            for row in model['components']:
+                component=_pick(row,('component_index','model','numerical_weight','alpha','logalpha',
+                    'status','reason','model_status','guidance_origin','donor_only','target_model_eligible','component_family'))
+                if (row.get('component_model') or {}).get('kind')==PHOTON_CHAIN_PHYSICAL_PROPOSAL:
+                    component['physical_proposal']=_pick(row['component_model'],('target_model','target_provenance',
+                        'box_binding','coverage_contract','measure_contract','onset_support_ns','q_atom','density_rule','input_bindings'))
+                result['numerical_components'].append(component)
         if value['stratum'] is not None:result['source_mm']=copy.deepcopy(value['stratum']['source_mm'])
         result.update(proposal_source_kind=value.get('proposal_source_kind','chain_fit_complete'),
             physical_context=physical,onset_model_rule=plan['onset_model_rule'],
@@ -2795,7 +2805,8 @@ def results(root, config):
             source_inference_status='not_evaluated_shared_worker_numerical_proposals_only')
     if photon_chain_proposal_preparation is not None:
         proposal=photon_chain_proposal_preparation;tid=proposal['original_trigger_id'];ids=config['original_trigger_ids']
-        covered=[tid] if proposal['model_status']=='available_numerical_student_t_proposal' and tid is not None else []
+        covered=[tid] if proposal['model_status'] in ('available_numerical_student_t_proposal',
+            'available_numerical_continuous_proposal') and tid is not None else []
         summary.update(scientific_status=proposal['status'],execution_status=proposal['execution_status'],
             covered_original_trigger_ids=covered,modeled_original_trigger_ids=[],
             missing_original_trigger_ids=[value for value in ids if value not in covered],

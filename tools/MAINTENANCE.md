@@ -1511,6 +1511,43 @@ or start native/ADC/noise work.
 python -B tools/gegi_photon_chain_saved_donor.py build --declaration NEW_DONOR_DECLARATION_JSON --output NEW_DONOR_MODEL_JSON
 ```
 
+`gegi_photon_chain_physical_proposal.component_model(root, target_model_binding,
+box_binding)` supplies a separate normalized N2 numerical component, kind
+`gegi_fixed_atom_box_ray_proposal_v1`. The real target supplies the fixed stratum
+and ADC/native/clock contract. `box_binding` is
+`{document: {ref, sha256}, json_pointer: POINTER}` selecting a saved
+`geometry_proposal.box` that covers the target Ge geometry. Only that box and
+its geometry identity are inherited; old Klein–Nishina energies, atoms, selector
+results and history weights are not. The existing normalized box/ray proposal
+uses the two ordered positions, uniform terminal energy for escape and onset
+in [-40,20] ns. Fixed-atom q_atom=1 adds no physical atom prior; the actual
+conditional atom mass remains in target rho. Its `coverage_contract` describes
+this numerical domain, without restricting fitted cells or imposing its onset
+interval as a target prior or preparation gate.
+
+The physical component is `donor_only=true` and `target_model_eligible=false`.
+Its `logq(model, free_vector)` returns minus infinity outside its own support;
+that known component zero is distinct from numerical unavailability and from a
+physical target zero. `draw(model, rng)` uses the caller's single PCG64 stream,
+retaining raw open-uniform draws and random states; failed draws remain unknown
+without retry, and points outside Ge are not rejected here. There is no separate
+CLI, physical-target evaluation, native response or ADC score in this API.
+
+The existing mixture constructor emits
+`gegi_declared_photon_chain_physical_mixture_v1` when physical components are
+included, with status `available_numerical_continuous_proposal` only when every
+declared component is usable and at least one positive Student-t guide remains.
+The old Student-t-only kind and its status retain their original meaning. The
+new kind mixes all component families with one PCG64 stream and evaluates the
+full sum(alpha*q) for every draw; physical-component minus-infinity terms are
+saved explicitly, while numerical unknowns retain their original draw indices
+and N. The Student-t guide supplies full continuous support beyond the bounded
+base. `mixture_model` preparation accepts either kind without rebuilding it,
+changing target rho or adding physical priors. The read-only artifact retains
+each component family, target/box provenance and all original study IDs.
+Individual model/draw/native execution receipts remain in the current project
+handoff; numerical model availability does not establish precision improvement.
+
 `gegi_photon_chain_target.py` maps the exact original incident/bin/residual-index/
 residual-value identity into the current angular atom roster before using the
 unchanged ordered-chain density. It does not reuse an ordinal from another
@@ -1545,6 +1582,9 @@ fit COMPLETE. The mixture source is
 origin, never component0 or a fabricated single fit. All three sources use the
 same physical-target and per-draw weight path; an unavailable source never
 silently selects another.
+For the new physical/Student-t mixture its source kind is
+`declared_continuous_physical_model_mixture`, with the same separate target and
+complete component-binding contract.
 
 ```text
 python -B tools/gegi_photon_chain_proposal_prepare.py prepare --declaration NEW_PROPOSAL_DECLARATION_JSON --output NEW_ROOT

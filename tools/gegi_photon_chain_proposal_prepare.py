@@ -79,7 +79,7 @@ def _proposal_source(decl):
 def _source_provenance(decl,model):
     if 'mixture_model' in decl:
         target_provenance=model['target_provenance']
-        return {'proposal_source_kind':'declared_continuous_model_mixture',
+        return {'proposal_source_kind':model['proposal_source_kind'],
             'fit_complete':deepcopy(target_provenance['fit_complete']),
             'saved_case_complete':deepcopy(target_provenance['saved_case_complete']),
             'mixture_model':deepcopy(decl['mixture_model']),'target_model':deepcopy(model['target_model']),
@@ -285,8 +285,10 @@ def prepare(root,declaration_path,output):
         W.require('df' not in decl and 'scale_multiplier' not in decl,
                   'Use the saved numerical mixture exactly; df/scale overrides would define another proposal model.')
         saved_mixture=W.read(bound(root,decl['mixture_model'],files))
-        W.require(saved_mixture['kind']==provider.KIND and
-                  saved_mixture['proposal_source_kind']=='declared_continuous_model_mixture',
+        W.require((saved_mixture['kind']==provider.KIND and
+                   saved_mixture['proposal_source_kind']=='declared_continuous_model_mixture') or
+                  (saved_mixture['kind']==provider.MIXED_KIND and
+                   saved_mixture['proposal_source_kind']==provider.MIXED_SOURCE_KIND),
                   'Bind the existing explicitly targeted continuous mixture model, not a donor or a new model construction.')
     source_versions=sources(root,provider)
     plan={'kind':KIND+'_plan','declaration':declaration_binding,'configuration':deepcopy(decl),'source_sha256':source_versions,
@@ -315,7 +317,9 @@ def prepare(root,declaration_path,output):
     for item in model['input_bindings']:bound(root,item,files)
     for ref,digest in model['source_sha256'].items():bound(root,{'ref':ref,'sha256':digest},files)
     model_binding=binding(root,model_path);artifacts={'model':model_binding};records=[];packet_binding=None;context_summary=None
-    if model['status']=='available_numerical_student_t_proposal':
+    available=(model['status']=='available_numerical_student_t_proposal' if saved_mixture is None or model['kind']==provider.KIND else
+               model['kind']==provider.MIXED_KIND and model['status']==provider.MIXED_AVAILABLE)
+    if available:
         packet_path=output/'proposal-samples.json'
         if packet_path.exists():packet=W.read(packet_path)
         else:

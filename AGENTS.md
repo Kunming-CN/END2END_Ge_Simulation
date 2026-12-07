@@ -181,9 +181,26 @@ failure and initial startup failures are preserved. All8 conditional scores and
 128 new noise/selector calls are complete:128 selected/0 unknown. Reuse the saved
 result/COMPLETE, never rerun them. Selection ESS1.0075120215 with99.6261% in one
 history remains unresolved despite paired MCSE0.8189854106; full counts/values
-are in PROGRESS. Next isolate physical-target/proposal weight concentration in
-the saved terms and identify an exact-density physical proposal for this same
-measure before implementing a general correction. Do not rebuild models, resample, repeat native groups
+are in PROGRESS. The saved-term diagnosis is complete: identical logD and k/M=1,
+logrho range0.0231 versus logq8.9466 identify target/q concentration. Implement
+the existing normalized box/ray plus uniform-E2 physical-support numerical base
+for this same fixed-atom measure, and a distinct mixed kind with full q and
+existing Student-t guidance. Read the bound old covering box, without new LP,
+random replacement atoms, old normalization or physical priors. N2/explicit
+onset limits remain. This implementation is complete. A separate new algorithm
+calculation is predeclared under photon-chain-physical-mixture-dec07, hashes in
+PROGRESS: N16/M16, seed2026120705000/noise6000..6015, numerical weights1/1/2
+retain both old t guides and add the whole-geometry base. Its model construction
+and16 draws are complete:12 physical zeros/4 positives/0 numerical unknowns.
+Its4 native groups/4 conditional scores and64 noise/selector calls are complete:
+48 selected/16 rejected/0 unknown. Numerator ESS~1, selection ESS1.6697 and
+paired MCSE1.2997 remain unresolved; reuse all sealed outputs/hashes in PROGRESS.
+Next address the complete-current-atom counting-measure capability using the
+existing empirical roster and normalized conditional atom q, retaining exact
+original identities and unchanged chain physics. It is a distinct declared
+target, not a relabeling of the fixed-atom result; old selection cannot normalize
+it. Do not reconstruct/resample the completed inputs or change their declaration.
+Do not rebuild completed models, resample, repeat native groups
 or turn this into a model/N/seed/component repetition ladder. No source accuracy,
 full-source integration or restoration of30 follows from this fixed stratum.
 Never fabricate a new fit completion, erase old optimization states or

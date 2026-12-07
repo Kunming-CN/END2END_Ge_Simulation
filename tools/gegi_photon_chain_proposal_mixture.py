@@ -13,6 +13,8 @@ existing multimode stable log-sum.  Sampling uses their unchanged normal/chi2
 Student-t transform in one PCG64 stream, with an explicit component uniform in
 that same stream.  It never invokes a component's independent seeded sampler.
 No fit, SVD, derivative, ridge, physical density, native, ADC or noise is run.
+The distinct physical-mixture kind additionally accepts a bounded box/ray base;
+only that branch uses its external-stream raw-uniform draw implementation.
 """
 from __future__ import annotations
 
@@ -30,7 +32,13 @@ import scenario_workflow as W
 KIND = 'gegi_declared_photon_chain_student_t_mixture_v1'
 DECLARATION_KIND = KIND+'_declaration'
 AVAILABLE = 'available_numerical_student_t_proposal'
+MIXED_KIND = 'gegi_declared_photon_chain_physical_mixture_v1'
+MIXED_DECLARATION_KIND = MIXED_KIND+'_declaration'
+MIXED_AVAILABLE = 'available_numerical_continuous_proposal'
+MIXED_SOURCE_KIND = 'declared_continuous_physical_model_mixture'
 SAVED_DONOR_KIND = 'gegi_saved_photon_chain_student_t_donor_v1'
+PHYSICAL_KIND = 'gegi_fixed_atom_box_ray_proposal_v1'
+PHYSICAL_AVAILABLE = 'available_numerical_physical_proposal'
 SCOPE = ('A complete explicitly weighted numerical full-support continuous mixture, '
     'not a source/line/atom/N/order prior or a mixture of physical target integrals. '
     'The independently declared target model supplies one fixed stratum. All '
@@ -65,7 +73,10 @@ def _provider(model):
     if model.get('kind') == SAVED_DONOR_KIND:
         import gegi_photon_chain_saved_donor as donor
         return donor
-    raise _Unavailable('Bind an existing normalized single-chain, saved-native or explicit donor-only Student-t model; no nested/unknown model is substituted')
+    if model.get('kind') == PHYSICAL_KIND:
+        import gegi_photon_chain_physical_proposal as physical
+        return physical
+    raise _Unavailable('Bind an existing normalized Student-t guide or explicit bounded physical base; no nested/unknown model is substituted')
 
 
 def _continuous(model):
@@ -76,6 +87,16 @@ def _continuous(model):
 def _metadata(model, read, bound):
     """Read actual target/component metadata; never construct a q or target."""
     provider = _provider(model)
+    if model.get('kind') == PHYSICAL_KIND:
+        _need(model.get('donor_only') is True and model.get('target_model_eligible') is False,
+            'The bounded physical base is a numerical component, never a replacement physical target')
+        for item in model['input_bindings']:
+            bound(item)
+        for ref, digest in model['source_sha256'].items():
+            bound({'ref':ref, 'sha256':digest})
+        return None, deepcopy(model['compatibility_contract']), {
+            'proposal_source_kind': 'bounded_physical_numerical_component',
+            'guidance_origin': deepcopy(model['guidance_origin'])}
     if model.get('kind') == SAVED_DONOR_KIND:
         _need(model.get('donor_only') is True and model.get('target_model_eligible') is False,
             'A legacy saved shape must retain its donor-only identity without an invented target atom or fit')
@@ -222,20 +243,43 @@ def proposal_model(root, target_model_binding, components):
                 'identity': deepcopy(model.get('identity')), 'metric_origin': deepcopy(model.get('metric_origin')),
                 'fit_optimization_status': model.get('fit_optimization_status'),
                 'fit_stop_reason': model.get('fit_stop_reason')}
-            if model.get('kind') == SAVED_DONOR_KIND:
+            if model.get('kind') in (SAVED_DONOR_KIND, PHYSICAL_KIND):
                 row['guidance_origin'] = deepcopy(model['guidance_origin'])
                 row['donor_only'] = True
                 row['target_model_eligible'] = False
-            _need(model.get('status') == AVAILABLE, 'A positive declared component is unavailable; none is dropped')
+            physical = model.get('kind') == PHYSICAL_KIND
+            _need(model.get('status') == (PHYSICAL_AVAILABLE if physical else AVAILABLE),
+                'A positive declared component is unavailable; none is dropped')
             _, own_contract, _ = _metadata(model, read, bound)
             _need(base.get('compatibility_contract') == own_contract,
                 'The component has another original ADC/native/clock or physical-ordered free-coordinate contract')
-            center, scale = single._available(_continuous(model))
-            _need(center.shape == (len(base['parameter_order']),), 'A component has a different free dimension')
-            np.linalg.cholesky(scale)  # Validate the saved normalized shape; no repair or SVD.
+            if physical:
+                _need(model['parameter_order']==base['parameter_order'] and model['parameter_units']==base['parameter_units'],
+                    'The bounded physical component must use the same complete free coordinates and units')
+                for ref, digest in model['source_sha256'].items():
+                    _need(ref not in base['source_sha256'] or base['source_sha256'][ref]==digest,
+                        'The physical numerical q producer differs from the declared mixed proposal producer')
+                    base['source_sha256'][ref] = digest
+            else:
+                center, scale = single._available(_continuous(model))
+                _need(center.shape == (len(base['parameter_order']),), 'A component has a different free dimension')
+                np.linalg.cholesky(scale)  # Validate the saved normalized shape; no repair or SVD.
             row['status'] = 'available_component'
         except (_Unavailable, OSError, KeyError, ValueError, TypeError, W.ControlError, np.linalg.LinAlgError) as error:
             row.update(status='unavailable_component', reason=str(error)); failure = True
+    physical_rows = [row for row in base['components'] if (row['component_model'] or {}).get('kind')==PHYSICAL_KIND]
+    if physical_rows:
+        base.update(kind=MIXED_KIND, status='unavailable_declared_physical_mixture',
+            proposal_source_kind=MIXED_SOURCE_KIND,
+            proposal_support='Full R^d from positive available Student-t components, together with bounded physical numerical components. No target support is cut to the numerical base box, fitted cells or its time interval.')
+        for row in base['components']:
+            row['component_family'] = ('bounded_physical' if (row['component_model'] or {}).get('kind')==PHYSICAL_KIND else 'student_t')
+        available_t = [row for row in base['components'] if row['component_family']=='student_t' and row['status']=='available_component']
+        available_physical = [row for row in physical_rows if row['status']=='available_component']
+        if not available_t or not available_physical:
+            base['full_support_reason'] = 'A physical mixture requires a positive available full-support Student-t and a positive available physical base; no component is dropped or substituted.'
+            if 'reason' not in base:base['reason'] = base['full_support_reason']
+            failure = True
     try:
         largest = max(row['numerical_weight'] for row in base['components'])
         relative = [row['numerical_weight']/largest for row in base['components']]
@@ -254,23 +298,44 @@ def proposal_model(root, target_model_binding, components):
     except (_Unavailable, ValueError, OverflowError) as error:
         base['weight_normalization_reason'] = str(error); failure = True
     if not failure:
-        base['status'] = AVAILABLE
+        base['status'] = MIXED_AVAILABLE if physical_rows else AVAILABLE
     elif 'reason' not in base:
         base['reason'] = 'The whole declared mixture is unavailable; retain all positive components and their reasons without fallback or subset normalization.'
     return {**base, 'input_bindings': list(files.values())}
 
 
 def _available(model):
-    if model.get('kind') != KIND or model.get('status') != AVAILABLE:
+    if not ((model.get('kind')==KIND and model.get('status')==AVAILABLE) or
+            (model.get('kind')==MIXED_KIND and model.get('status')==MIXED_AVAILABLE)):
         raise ValueError('The complete declared numerical mixture must be available before density evaluation or sampling')
     rows = model['components']
     if not rows or any(row['status'] != 'available_component' or not _positive(row['alpha']) for row in rows):
         raise ValueError('Keep every original positive mixture component and its complete normalized mass')
+    physical = [row for row in rows if row['component_model'].get('kind')==PHYSICAL_KIND]
+    if model['kind']==MIXED_KIND:
+        if not physical or not any(row['component_model'].get('kind') in (single.KIND,saved.KIND,SAVED_DONOR_KIND) for row in rows):
+            raise ValueError('The declared physical mixture needs both its bounded base and full-support Student-t components')
+    elif physical:
+        raise ValueError('A bounded physical component must not masquerade as the original pure Student-t mixture kind')
     return rows
 
 
 def _density(model, free_vector):
     rows = _available(model)
+    if model['kind']==MIXED_KIND:
+        terms=[]
+        for row in rows:
+            try:
+                value=float(_provider(row['component_model']).logq(row['component_model'],free_vector))
+            except TypeError as error:
+                raise ValueError('A component did not provide a numerical log density; the full q is unknown') from error
+            if not math.isfinite(value) and not (row['component_model']['kind']==PHYSICAL_KIND and value==-math.inf):
+                raise ValueError('A component density is numerically unavailable; only physical outside-support minus infinity is a known zero')
+            terms.append(row['logalpha']+value)
+        value=float(_logsum(terms))
+        if not math.isfinite(value):
+            raise ValueError('The complete mixed density is numerically unavailable, not a physical zero')
+        return terms,value
     terms = [row['logalpha']+_provider(row['component_model']).logq(row['component_model'], free_vector) for row in rows]
     value = float(_logsum(terms))
     if not math.isfinite(value):
@@ -285,6 +350,8 @@ def logq(model, free_vector):
 
 def sample(model, draw_count, seed):
     """One PCG64 stream: component uniform, normal vector, chi2, full-mixture q."""
+    if model.get('kind')==MIXED_KIND:
+        return _sample_mixed(model,draw_count,seed)
     rows = _available(model)
     if type(draw_count) is not int or draw_count <= 0 or type(seed) is not int or not 0 <= seed < 2**64:
         raise ValueError('Explicitly declare positive draw_count and uint64 seed, without a count ceiling')
@@ -330,4 +397,81 @@ def sample(model, draw_count, seed):
         'rng_before': before, 'rng_after': deepcopy(rng.bit_generator.state), 'samples': samples,
         'component_probabilities': [row['alpha'] for row in rows],
         'denominator_rule': 'One original draw_count for the explicit target stratum; no per-component integral, accepted-draw normalization or physical prior is inserted.',
+        'new_native': 0, 'new_transport': 0, 'new_adc_scores': 0, 'new_noise': 0, 'scope': SCOPE}
+
+
+def _sample_mixed(model, draw_count, seed):
+    """One stream: choose component, draw its q, evaluate the complete mixture.
+
+    Student-t components retain the original normal-then-chi2 transform. A
+    selected bounded base consumes its own declared raw uniforms from the SAME
+    Generator. No component sampler is reseeded, and no unavailable draw repeats.
+    """
+    rows = _available(model)
+    if type(draw_count) is not int or draw_count <= 0 or type(seed) is not int or not 0 <= seed < 2**64:
+        raise ValueError('Explicitly declare positive draw_count and uint64 seed, without a count ceiling')
+    t_shapes = {}
+    for index, row in enumerate(rows):
+        if row['component_model']['kind']!=PHYSICAL_KIND:
+            continuous = _continuous(row['component_model']); center, scale = single._available(continuous)
+            t_shapes[index] = (center, np.linalg.cholesky(scale), continuous['df'])
+    rng = np.random.Generator(np.random.PCG64(seed)); before = deepcopy(rng.bit_generator.state)
+    model_sha = W.digest(model); samples = []; dimension = len(model['parameter_order'])
+    for index in range(draw_count):
+        rng_before = deepcopy(rng.bit_generator.state); uniform = float(rng.random())
+        selected = int(np.searchsorted(model['component_cdf'], uniform, side='right')); component = rows[selected]
+        physical = component['component_model']['kind']==PHYSICAL_KIND
+        value = density = terms = z = chi2 = raw_draw = None; reason = None
+        if physical:
+            try:
+                drawn = _provider(component['component_model']).draw(component['component_model'], rng)
+                raw_draw = deepcopy(drawn['raw_draw']); reason = drawn['reason']
+                if drawn['free_vector'] is not None and reason is None:
+                    trial = np.asarray(drawn['free_vector'], dtype=float)
+                    if trial.shape==(dimension,) and np.isfinite(trial).all():
+                        value = trial.tolist()
+                    else:
+                        reason = 'The original bounded-base draw is not finitely representable in the complete free coordinates; retain it without redrawing.'
+                elif reason is None:
+                    reason = 'The bounded-base draw is numerically unavailable; retain the original draw index without redrawing.'
+            except (ValueError, OverflowError, FloatingPointError, W.ControlError) as error:
+                reason = str(error)
+        else:
+            center, lower, df = t_shapes[selected]
+            z = rng.standard_normal(dimension); chi2 = float(rng.chisquare(df)); ratio = chi2/df
+            if chi2 > 0. and math.isfinite(chi2) and ratio > 0. and math.isfinite(ratio):
+                with np.errstate(over='ignore', under='ignore', divide='ignore', invalid='ignore'):
+                    trial = center+lower@z/math.sqrt(ratio)
+                if np.isfinite(trial).all():
+                    value = trial.tolist()
+                else:
+                    reason = 'The original continuous draw is not finitely representable; retain it without redrawing.'
+            else:
+                reason = 'The original chi-square draw or its df scaling is zero/nonfinite in machine arithmetic; retain it as numerical unknown without redrawing.'
+        if value is not None:
+            try:
+                terms, density = _density(model, value)
+            except (ValueError, OverflowError, W.ControlError, np.linalg.LinAlgError) as error:
+                reason = str(error)
+        samples.append({'sample_id': f'{MIXED_KIND}:{model_sha}:{seed}:{index}', 'sample_index': index, 'seed': seed,
+            'proposal_sha256': model_sha, 'status': 'drawn' if density is not None else 'unavailable_numerical_draw',
+            'free_vector': value, 'logq_continuous': density,
+            'component_logq_terms': None if terms is None else [term if math.isfinite(term) else None for term in terms],
+            'component_logq_term_is_negative_infinity': None if terms is None else [term==-math.inf for term in terms],
+            'sampled_component_index': selected, 'sampled_component_model': deepcopy(component['model']),
+            'sampled_component_probability': component['alpha'], 'component_selection_uniform': uniform,
+            'sampled_component_family': 'bounded_physical' if physical else 'student_t',
+            'standard_normal': None if z is None else z.tolist(),
+            'chi_square': chi2 if chi2 is not None and math.isfinite(chi2) else None,
+            'physical_raw_draw': raw_draw, 'rng_before': rng_before, 'rng_after': deepcopy(rng.bit_generator.state),
+            'reason': reason, 'physical_support_status': 'not_evaluated', 'native_status': 'not_requested'})
+    return {'kind': MIXED_KIND+'_samples', 'status': 'samples_retained' if all(row['status']=='drawn' for row in samples)
+        else 'samples_retained_with_numerical_unavailable', 'proposal': deepcopy(model), 'proposal_sha256': model_sha,
+        'proposal_source_kind': model['proposal_source_kind'], 'target_model': deepcopy(model['target_model']),
+        'target_provenance': deepcopy(model['target_provenance']), 'stratum': deepcopy(model['stratum']),
+        'declared_samples': draw_count, 'seed': seed, 'rng_kind': 'numpy.random.PCG64',
+        'numpy_version': np.__version__, 'python_version': platform.python_version(),
+        'rng_before': before, 'rng_after': deepcopy(rng.bit_generator.state), 'samples': samples,
+        'component_probabilities': [row['alpha'] for row in rows],
+        'denominator_rule': 'One original draw_count for the independent fixed target; use the complete Student-t/physical-base q. No component integral, accepted-draw normalization or inherited physical prior.',
         'new_native': 0, 'new_transport': 0, 'new_adc_scores': 0, 'new_noise': 0, 'scope': SCOPE}
