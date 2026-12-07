@@ -86,9 +86,26 @@ def _preparation(root,item):
     atom_uniforms=None
     if complete_atoms and prepared['retained_sample_count']:
         atom_uniforms=read(root,prepared['atom_uniforms'])
+        uniform_source_plan=prepared.get('atom_uniform_source_plan',prepared['plan'])
+        uniform_plan=read(root,uniform_source_plan)
+        if uniform_source_plan!=prepared['plan']:
+            preparation_plan=read(root,prepared['plan']);source_item=prepared['saved_atom_preparation']
+            source_preparation=read(root,source_item);bound(root,source_preparation['plan'])
+            W.require(preparation_plan['configuration']['saved_atom_preparation']==source_item and
+                      preparation_plan['saved_atom_preparation']==source_item and
+                      preparation_plan['atom_uniform_source_plan']==uniform_source_plan and
+                      source_preparation['kind']==ATOM_PREPARATION_KIND and
+                      source_preparation['atom_uniforms']==prepared['atom_uniforms'] and
+                      source_preparation.get('atom_uniform_source_plan',source_preparation['plan'])==uniform_source_plan and
+                      all(item in preparation_plan['input_bindings'] for item in
+                          (source_item,source_preparation['plan'],uniform_source_plan,prepared['atom_uniforms'])),
+                      'Authenticate the original atom-uniform plan through the actual saved preparation, not an unbound plan label.')
         bound(root,prepared['continuous_proposal_samples']);bound(root,prepared['proposal_samples'])
         W.require(prepared['proposal_seed']==prepared['seed'] and prepared['atom_seed']!=prepared['seed'] and
-                  atom_uniforms['seed']==prepared['atom_seed'] and atom_uniforms['plan']==prepared['plan'] and
+                  uniform_plan['kind']==ATOM_PREPARATION_KIND+'_plan' and
+                  uniform_plan['configuration']['atom_seed']==atom_uniforms['seed']==prepared['atom_seed'] and
+                  uniform_plan['configuration']['draw_count']==prepared['original_stratum_denominator'] and
+                  atom_uniforms['plan']==uniform_source_plan and
                   atom_uniforms['declared_samples']==prepared['original_stratum_denominator'],
                   'Keep the complete independently declared atom stream and original continuous proposal seed.')
     records=[]

@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR124 is merged: sourcebd2ed5ab918af16be7406512c94f4c1b066aac60,
-main641d66b420f907a8145e8a171a98dc560c2b731c. Shared Windows/macOS18-model
-software-only `student-runtime-bd2ed5ab918a` is published:2,478,948bytes, SHA256
-ff078cc5a893d7a1e3d5e7934437da0baf4c8ba0217c9ead3978408ae5da87cb.
+PR125 is merged: source4b84e8220662e270b289bd7e7fb5a254df7df7e1,
+main90a6df803c85a2ab2a3a063bf2a0d24b2b649eb3. Shared Windows/macOS18-model
+software-only `student-runtime-4b84e8220662` is published:2,494,745bytes, SHA256
+458223842cafd8c023f21aa112f241235e4b3bc32b07485477508ff6a64e562b.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -554,9 +554,57 @@ selection ESS1.6580748901/largest share0.7310750337, paired empirical MCSE0.3877
 The complete-atom target contains the fixed-atom submeasure, but their finite
 Monte Carlo estimates cannot establish that nesting numerically here; this is
 not evidence of improved precision. Reuse all completed records/native/noise/
-scores. Next reuse the existing saved full9 conditional-energy guidance for the
-complete atom proposal, after locating its exact model/coordinate binding; do
-not rebuild old shapes, extend N/seeds or add components for individual outliers.
+scores. The complete-atom capability and this operation are published in PR125.
+The focused saved-input lookup is complete: the existing full9 conditional-energy
+guide is original mode6 at `/models/line-0:escape/modes/0/base_model` in
+`multimode-full-context-dec06/bounded-centers/trigger-3-source0-models.json`,
+SHA256b2301b44f245561d5717249e05fa6439a2d0b25a97b758044051fac9dc874fc9.
+Both saved order shapes retain their9-coordinate mean/metric and actual native
+frame. Reuse `gegi_measured_conditional_atom_proposal.build_distribution` through
+one explicit adapter, with physical p_j unchanged and normalized baseline p_j/S.
+The new guidance fraction is an explicit numerical choice, not an inherited
+physical prior. Reuse all16 saved continuous rows, complete atom rosters and
+original atom uniforms; no anchors, sampler, old shapes or old scores are rerun.
+Only proven all-atom zeros carry forward, never old selected-atom zero outcomes.
+The adapter, preparation/consumer and package/artifact integration are implemented.
+Core SHA2562bac654e62e007d04f16430c9c01c4835d1df2389a4a03066a7ce12fab3a5476;
+preparer7f1830e7b71a109ace328d08073e412308d4842dbe533e103ee266fc516937c1;
+selectorca998e01f939ecfb43089469fb1107cd9ca1b5a0d19507f858c08eeb0be562da;
+runnerc85eb6970908fb2b8d52edc77c99969700cc55de36ddcc98b40bbe3a5f9de172.
+The separately declared operation in `photon-chain-atom-energy-guidance-dec07/`
+fixes numerical physical_mass_fraction0.1, the same16 continuous rows/rosters/u
+and new M16 noise seeds2026120709000..9015 before results. This common-random-
+numbers diagnostic is not an independent replicate or calibrated precision claim.
+Declaration SHA25665fa9e86bd4c2a2b0bf2f5c4dc4b2ed2124b2ee0f5aa4be910845b2735d42200;
+unique saved-guide extraction is complete, model SHA256
+524561adce7921d208448c71a6566db74a0a8096b868500daeb602171d580164.
+Preparation completed7 positive/9 physical-zero/0 unknown, result SHA256
+e460505b4b682e35741b8fd01d5e46492305304031c6ebdda0b6f3eb1e2ecfed,
+with0 new continuous draws/atom uniforms/roster calls. All7 positive actual native
+inputs differ from C; collect session6706 completed7 qualified/0 unknown with
+cached fields and one worker:30.7902738s loading/43.4643466s total,0 field solves,
+after measuring6,630,817,792 available bytes. Native-complete SHA256
+bff81f1c4dce46f01039faf340b75149ef5d410db01a5b4d036c19899bb871df.
+Score session94829 completed7 conditional factors and112 new noise/selector
+calls:48 selected/64 rejected/0 unknown. Result SHA256
+4b7f41627bd98440398617b491246b2d00d0564ca4c49d4cebc12476a7000b59;
+COMPLETE3a13908c253e2bcf5a321b1be84ab2ca611b7a8e553f901b52489eacc4c9715b.
+LogN=-5947.714162034284/logS=-2095.348940747423/log ratio=-3852.3652212868606;
+numerator ESS1.0000000000000866/largest fraction0.9999999999999567 and selection
+ESS1.7498253292 retain numerical nonconvergence. Paired MCSE1.2864889279 is a
+finite conditional numerical diagnostic, not source accuracy or an independent
+comparison with C. The saved guide repairs the gross energy-guidance omission,
+but does not establish stable source inference. The preparation's final
+sandbox hard-link failure was recovered by publishing its exact pending bytes,
+without rerunning preparation; both pending file and failure record are retained.
+Do not repeat these completed stages, extend N/seeds or add per-outlier components.
+Next use the already implemented physical ordered-chain fitter for its first
+genuine declared case, retaining the same original3/source0/line/atom/start and
+reusing exact old native nodes where supported. The a71 saved guide remains an
+old composite numerical metric, not a new chain derivative. Two implementation
+agents are preparing the exact current fitter inputs and cache bindings; no new
+fit/Jacobian/native operation is yet declared or executed. This addresses the
+missing actual chain fit, not another importance-tail or sample-size campaign.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

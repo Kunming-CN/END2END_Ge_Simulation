@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR124 is merged: sourcebd2ed5ab918af16be7406512c94f4c1b066aac60,
-main641d66b420f907a8145e8a171a98dc560c2b731c. Shared Windows/macOS18-model
-software-only `student-runtime-bd2ed5ab918a` is published:2,478,948bytes, SHA256
-ff078cc5a893d7a1e3d5e7934437da0baf4c8ba0217c9ead3978408ae5da87cb.
+PR125 is merged: source4b84e8220662e270b289bd7e7fb5a254df7df7e1,
+main90a6df803c85a2ab2a3a063bf2a0d24b2b649eb3. Shared Windows/macOS18-model
+software-only `student-runtime-4b84e8220662` is published:2,494,745bytes, SHA256
+458223842cafd8c023f21aa112f241235e4b3bc32b07485477508ff6a64e562b.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -422,8 +422,20 @@ The fixed immediate execution sequence is:
    all7 native qualified,112 noise trials48 selected/64 rejected/0 unknown.
    Numerator ESS1 and paired MCSE0.387758 retain unresolved status, not improved
    precision. Exact bindings/results are in PROGRESS and must not be repeated.
-   Next locate and reuse existing full9 conditional-energy numerical guidance
-   for the complete atom proposal; no new shapes/SVD, local N/seed ladder,
+   The exact saved full9 conditional-energy guidance is located; reuse its
+   existing helper with an explicit numerical floor and complete physical roster.
+   Reuse all16 old continuous rows/rosters/atom uniforms, not old selected atoms
+   or scores. The narrow adapter/preparer/package integration is implemented.
+   One explicitly declared common-random-numbers operation completed preparation:
+   7 positive/9 physical-zero/0 unknown, all16 saved rows/rosters/u reused with no
+   new sampling/anchors. Its7 changed native groups and7 conditional scores are
+   complete:112 noise trials48 selected/64 rejected/0 unknown. LogN=-5947.714162,
+   numerator ESS1 and paired MCSE1.286489 retain unresolved status. Reuse all
+   declared results in PROGRESS; stop adjusting this local numerical proposal.
+   Next prepare the existing physical ordered-chain fitter's first genuine case
+   at the same original3/source0/line/atom/start with exact old native reuse.
+   The old composite metric is not a new chain derivative; no new fit has yet
+   been declared or executed. No old shapes/SVD rerun, local N/seed ladder,
    per-outlier component or expanded source survey. Never relabel fixed-atom
    results or use their selection to normalize the complete-atom target.
    Never reconstruct either model or repeat completed preparation/native/score work.
