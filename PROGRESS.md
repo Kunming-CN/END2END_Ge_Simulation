@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR113 is merged: sourceb3496422b593b773fa05ae28bfdab13de0ad31b9,
-main9aaf42fcbf4d24a8d9f512618caa8150910dbd46. Shared Windows/macOS18-model
-software-only `student-runtime-b3496422b593` is published:2,356,488bytes, SHA256
-5743b6494ca774ca39585d0d93927e9f4c2d12854b9ff3b36f9779e43f89bcb5.
+PR114 is merged: sourcebe115f0b4447d3598aed679e5b71b747ab6305c4,
+main5ea96ee40e1a30dd4003e279294e0043b41a4075. Shared Windows/macOS18-model
+software-only `student-runtime-be115f0b4447` is published:2,372,549bytes, SHA256
+53fd5fae5e32150c74c4ed1c3217e7c4530271957708843576ed91bc58cbc315.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -168,11 +168,32 @@ and their analytic Jacobian. It reuses first-energy derivatives and canonical
 Klein-Nishina (KN) recursion, retaining the separate identities of native first-
 scatter electron-rest energy and canonical continuation constants, with source
 flight separate. Density measure is unchanged, with no added N prior or weights; no new
-mathematical case or call has run. These three implementations await publication;
-latest published runtime remains PR113.
-Next connect the embedding to existing per-keV `site_response` and pulse time
-shifts for a generic finite-N native forward response/Jacobian usable by later
-source fitting. No separate simulation or source-accuracy claim follows. The
+mathematical case or call has run. These three implementations are published through PR114 and its shared runtime above.
+The finite-N `gegi_photon_chain_forward.py` composition is implemented, SHA256
+d671f20ed0d049d0bd7b31bbcd2aa35f29da7b005751277eceadf1f80456c849.
+It combines the existing per-keV site response with analytic energy/flight
+mapping, preserving raw and mapped full34 derivatives. Prediction skips exact
+zero-energy vertices; linearization keeps their genuine per-keV energy
+sensitivity and skips their identically zero position/time differences. No
+callback, mathematical case or native computation has run. The integrated
+fixed-N source-constrained native local fitter and explicit runner are complete:
+`gegi_photon_chain_fit.py` SHA256
+e90f6b2a0024bbfdd9c019e0a6a523e155e85ec239c48a2d4bb279edab1942e2,
+`gegi_photon_chain_fit_runner.py` SHA256
+ec61edd9b6d55c529790d9f73e2527ea568691ca2c1e6fda57a67d64bbea4d66.
+They reuse bounded Gauss-Newton, original full ADCs and one lazy cached-field
+resident worker. Prepare/run/stop/resume preserve exact saved successes and
+failures, while only current accepted-point arrays/pending state enter the
+small checkpoint. The free onset is relative to the original trigger; add that
+trigger once to obtain the absolute onset for a later explicitly requested ADC
+factor. Box stationarity, stagnation and configured limits remain unresolved;
+raw-gradient local stationarity is not scientific convergence. The read-only
+Control role `photon_chain_fit`, runtime manifest and maintenance path are
+integrated. No prepare/fit/math/native/score/noise execution or result registry
+entry has been made for these new modules. They await integrated publication.
+Next derive a normalized continuous proposal from a sealed fit's current
+completed full-rank Jacobian, preserving unavailable/pending states without
+supplemental native calls, covariance regularization or source-prior changes. The
 response remains a single-chain model, not a complete-parent model, and no new
 ADC/score/noise calculation is declared.
 This nominal single-photon chain is not full Co-60 decay/
