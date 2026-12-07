@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import math
 from pathlib import Path
 import sqlite3
 
@@ -31,6 +32,7 @@ pulse = chain_response.pulse
 digital = chain_response.digital
 admission = chain_response.admission
 KIND = 'gegi_original_atom_photon_chain_site_basis_response_v1'
+NUMERICAL_COLUMNS_KIND = 'gegi_independent_site_per_keV_numerical_columns_v1'
 BASIS_KIND = 'gegi_photon_chain_site_basis_v1'
 HISTORY_KIND = 'gegi_empirical_first_kn_photon_chain_density_v1_history'
 TARGET_KIND = 'gegi_original_atom_photon_chain_target_v1'
@@ -202,6 +204,112 @@ class BasisResponseReader(chain_response.ChainResponseReader):
                 self._node_errors[node_index] = str(error); raise
         return self._pulses[node_index], record
 
+    def numerical_site_columns(self, sample_index, times_ns, *, trigger_time_ns):
+        """Return distinct numerical-guide metadata and real volts/keV columns.
+
+        No physical history with invented energies/atoms is constructed. The
+        original saved record supplies ONLY positions/onset/geometry-clock
+        evidence; its selected atom, density and outcome never select a site.
+        """
+        import gegi_physical_history_native as bridge
+        columns=None;slot=source=None;sites=[];clock=None;reason=None
+        times=np.asarray(times_ns,dtype=float)
+        try:
+            if self._basis_error is not None:raise chain_response.ChainResponseUnavailable(self._basis_error)
+            try:self._load_basis()
+            except (OSError,ValueError,KeyError,TypeError,sqlite3.Error,W.ControlError) as error:
+                self._basis_error=str(error);raise
+            _need(type(sample_index) is int and 0<=sample_index<len(self.plan['slots']),
+                  'Use an original continuous slot, never a selected-positive subset.')
+            slot=self.plan['slots'][sample_index];source=self._read(slot['source_record'])
+            model=self._read(self.prepared['model']);contract=model['compatibility_contract']
+            _need(not slot['all_atom_zero_proved'] and source['sample_index']==sample_index and
+                  source['proposal_draw']['free_vector']==slot['original_free_vector'] and
+                  source['clock_contract']==slot['clock_contract'] and
+                  _finite(trigger_time_ns) and trigger_time_ns==slot['clock_contract']['trigger_time_ns'] and
+                  times.ndim==1 and len(times)>0 and np.isfinite(times).all() and np.all(np.diff(times)>0.) and
+                  [34,len(times)]==contract['full_shape'] and _array_sha(times)==contract['sample_times_ns_sha256'],
+                  'Keep the original all34 sample clock, continuous positions and first onset; all-atom-zero/unknown input is not a zero column.')
+            clock=source['evaluation']['clock'];points=[site['position_mm'] for site in slot['sites']]
+            lengths=[math.dist(a,b) for a,b in zip(points,points[1:])];offsets=[0.];distance=0.
+            for length in lengths:
+                distance=math.fsum((distance,length));offsets.append(distance/bridge.C_MM_PER_NS)
+            _need(clock['clock']=='first_interaction_relative_ns' and clock['leg_lengths_mm']==lengths and
+                  clock['interaction_offsets_ns']==offsets and clock['speed_of_light_mm_per_ns']==bridge.C_MM_PER_NS and
+                  all(_finite(value) and value>=0. for value in offsets) and
+                  _finite(slot['first_interaction_onset_relative_ns']),
+                  'Use the complete original cumulative intervertex L/c clock; do not add source-to-first flight.')
+            first=trigger_time_ns+slot['first_interaction_onset_relative_ns'];absolute=times+trigger_time_ns
+            _need(_finite(first) and np.isfinite(absolute).all(),'The original absolute ADC/first-onset clock is unavailable.')
+            values=np.zeros((34,len(times),len(points)))
+            for index,site in enumerate(slot['sites']):
+                prepared,record=self._site_pulse(site['basis_node_index'],sample_index,index,site['position_mm'])
+                onset=first+offsets[index];_need(_finite(onset),'The original site onset is not representable.')
+                elapsed=absolute-onset;active=elapsed>=0.
+                values[:,active,index]=pulse._sample_pulse(prepared,elapsed[active])/500.
+                sites.append({'physical_order_index':index,'original_site_slot':site['original_site_slot'],
+                    'position_mm':deepcopy(site['position_mm']),'basis_node_index':site['basis_node_index'],
+                    'event_id':record['event_id'],'group_id':record['group_id'],'input_sha256':record['input_sha256'],
+                    'basis_energy_keV':500.,'interaction_offset_ns':offsets[index],
+                    'onset_absolute_ns':onset,'sampled_after_onset_count':int(np.sum(active))})
+            _need(np.isfinite(values).all(),'A genuine site basis column is numerically unavailable, not zero.')
+            values.setflags(write=False);columns=values
+        except (OSError,ValueError,KeyError,TypeError,IndexError,sqlite3.Error,W.ControlError,OverflowError) as error:
+            columns=None;reason=str(error)
+        identity={'kind':NUMERICAL_COLUMNS_KIND,'site_basis_completion':deepcopy(self.complete_binding),
+            'site_basis_plan':None if self.complete is None else deepcopy(self.complete['plan']),
+            'source_preparation':None if self.complete is None else deepcopy(self.complete['preparation_result']),
+            'source_continuous_record':None if slot is None else deepcopy(slot['source_record']),
+            'sample_index':sample_index,'full_shape':[34,len(times)],'column_order':'physical interaction order',
+            'position_time_point':None if slot is None or slot['original_free_vector'] is None else
+                [*slot['original_free_vector'][:3*len(slot['sites'])],slot['first_interaction_onset_relative_ns']],
+            'trigger_time_ns':trigger_time_ns,'sample_times_from_trigger_ns_sha256':_array_sha(times),
+            'source_clock_evidence':deepcopy(clock),'site_components':sites,
+            'native_response_identity':deepcopy(self.native_identity),'channels':deepcopy(self.channels),
+            'coordinate_evidence':None if self.complete is None else deepcopy(self.complete['coordinate_evidence']),
+            'linearity_contract':None if self.complete is None else deepcopy(self.complete['linearity_contract']),
+            'raw_columns_volts_per_keV_sha256':None if columns is None else _array_sha(columns),
+            'source_to_first_flight_added':False,'physical_history_constructed':False,
+            'original_selected_atom_or_energy_used_to_choose_columns':False,
+            'scope':'Numerical proposal columns from real independent 500keV site signals; not a physical chain event, target, ADC likelihood or chain completion.'}
+        return {'kind':NUMERICAL_COLUMNS_KIND,'status':'available_numerical_site_columns' if columns is not None else
+            'unknown_numerical_site_columns','identity':identity,'reason':reason,'input_bindings':list(self.files.values()),
+            'source_sha256':{**_sources(),'tools/gegi_physical_history_native.py':W.sha(bridge.__file__)},
+            'new_native':0,'new_target_evaluations':0,'new_scores':0,'new_noise':0},columns
+
+    def _native_joint_source(self, record, slot, current_inputs):
+        """Authenticate new atom/E2 draws while retaining the original xyz/time."""
+        kind='gegi_native_energy_joint_photon_chain_preparation_v1'
+        plan=self._read(record['plan']);packet=self._read(record['proposal_samples']);sample=record['proposal_draw']
+        _need(plan['kind']==kind+'_plan' and plan['source_preparation']==self.complete['preparation_result'] and
+              plan['site_basis_complete']==self.complete_binding and
+              plan['original_position_time_seed']==record['original_position_time_seed']==slot['seed'] and
+              plan['joint_energy_seed']==record['joint_energy_seed']==record['seed']==sample['seed'] and
+              record['source_continuous_record']==slot['source_record'] and record['roster_binding']==slot['roster_binding'] and
+              record['position_time_source_packet']==self.prepared['continuous_proposal_samples'] and
+              packet['kind']==kind+'_samples' and packet['plan']==record['plan'] and
+              packet['samples'][record['sample_index']]==sample and sample['sample_id']==record['sample_id'],
+              'Bind the true new joint-energy preparation/draw and the exact original saved position-time source; never relabel an old selected sample.')
+        new=sample['free_vector'];old=slot['original_free_vector']
+        _need(type(new) is list and type(old) is list and len(new)==len(old)==8 and
+              all(_finite(value) for value in new) and
+              [new[i] for i in (0,1,2,3,4,5,7)]==[old[i] for i in (0,1,2,3,4,5,7)],
+              'Only the new atom and terminal energy may differ; original physical-order positions/first onset remain exact.')
+        saved=self._read_transient(record['joint_draw'],current_inputs)
+        model=self._read_transient(record['guide_binding'],current_inputs);draw=saved['draw']
+        _need(saved['kind']==kind+'_saved_joint_draw' and saved['plan']==record['plan'] and
+              saved['guide']==record['guide_binding'] and draw['status']=='sampled_normalized_joint_atom_energy' and
+              draw['model_sha256']==W.digest(model) and draw['seed']==record['seed'] and
+              draw['sample_index']==record['sample_index'] and draw['free_vector']==new and
+              draw['selected_atom_index']==record['selected_atom_index'] and
+              draw['selected_atom_identity']==record['selected_atom_identity'] and
+              draw['original_physical_atom_mass']==record['selected_physical_atom_mass'] and
+              draw['logq_joint_atom_energy']==record['logq_atom_energy'] and
+              draw['last_deposit_keV']==new[6] and draw['raw_draw']['uniforms']==record['joint_uniforms'] and
+              record['history']['ledger']['vertices'][-1]['deposited_energy_keV']==new[6],
+              'The new energy/original atom must come from the actually saved joint draw and its true canonical energy ledger.')
+        return True
+
     def sample(self, sample_index, target_record_binding, full_context_prepared_binding,
                context_metadata, *, history_binding=None):
         """Return (new basis receipt, complete original34xT volts or None).
@@ -233,9 +341,11 @@ class BasisResponseReader(chain_response.ChainResponseReader):
             record = self._read_transient(target_record_binding, current_inputs); history = record['history']
             if history_binding is not None:
                 _need(self._read_transient(history_binding, current_inputs) == history, 'Keep the exact separately bound saved target history.')
-            _need(record['sample_index'] == sample_index and record['seed'] == slot['seed'] and
+            if record['kind']=='gegi_native_energy_joint_photon_chain_preparation_v1_sample':
+                same_source=self._native_joint_source(record,slot,current_inputs)
+            else:same_source=(record['seed']==slot['seed'] and record['proposal_draw']['free_vector']==slot['original_free_vector'])
+            _need(record['sample_index'] == sample_index and same_source and
                 record['original_trigger_id'] == self.plan['original_trigger_id'] and
-                record['proposal_draw']['free_vector'] == slot['original_free_vector'] and
                 record['clock_contract'] == slot['clock_contract'] and
                 all(record['stratum'][key] == self.plan['target_family'][key] for key in FAMILY_FIELDS) and
                 record['geometry'] == self.plan['geometry'] and record['native_model'] == self.plan['native_model'] and

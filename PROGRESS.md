@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR128 is merged: source0b6a564ce0b59b6a2be71375d3ebfc3cab5f7f21,
-main169af074f3eff3a17c2ebfeac441b624c6fca8e6. Shared Windows/macOS18-model
-software-only `student-runtime-0b6a564ce0b5` is published:2,545,579bytes, SHA256
-cd2eb153cc31a0f8418331049f3fc5c73d9ebf5b95b44d00081be8013816bc50.
+PR129 is merged: source9b3994078160bbf66947fbea94b9b364f77b872c,
+mainde69561e6a60f3478c107545e6bf5a93d8c56fa9. Shared Windows/macOS18-model
+software-only `student-runtime-9b3994078160` is published:2,545,974bytes, SHA256
+e5911e63de4c8688af7770e741431bd3f2a05ea0936100b60ad8e8bb72d04f4e.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -714,15 +714,40 @@ model construction or SVD. Centers are identical, all marginal scale-standard-
 deviation ratios differ from1 by at most1.28e-9, and maximum absolute correlation
 difference is2.11255e-9. Therefore do not start another integration merely replacing
 the old composite metric with this numerically equivalent current metric.
-The next core implementation uses genuine per-position native basis columns to
-form a numerical joint first-atom/last-energy guide from the complete original
-ADC, and an exact7D position/onset marginal of the old8D proposal. This addresses
-energy guidance away from a single fitted center while preserving target rho,
-all physical atoms and the exact downstream ADC. Three disjoint implementation
-tasks own the pure energy guide, saved native/ADC input and marginal proposal.
-No new model construction, sampling or scientific execution for this next method
-is declared. Do not reconstruct old shapes, repeat saved science or add outlier
-components; no improvement or convergence is yet established.
+The genuine per-position native/ADC joint first-atom/last-energy guide, exact7D
+position/onset marginal, resumable preparation/scoring and saved-result reopening
+are now implemented. The separately declared calculation under
+`photon-chain-native-energy-dec07/` is complete: preparation6674 and score23874
+both exited0. All16 original positions/onsets and32 saved site bases were reused;
+there were0 new spatial draws/native groups/transport. Original34x81 ADC, physical
+atom masses, exact target rho, onset prior and downstream ADC remain bound.
+Declaration74971ddc19968e3b329e0c3ad9203a11c075024826fb22e0933fb821b9af6ab3
+fixes df5/epsilon0.1, joint seed2026120800000 and noise M16/seeds2026120801000..1015
+before outcomes. Preparation retained16 positives/0 physical zeros/0 unknowns;
+result18dded1db8e7e51c4ff9ac82c851ff692afa357196a51f6969be64910c2f3798,
+COMPLETE3064b34194d068f3b16a70020549a69bc147a5a68d41f955715afddadc3e9046.
+Score plan084aaaf746b696f5dd5c73e82745ec37bc2255395c52503ec3cfa25c0c2b0376
+completed16 basis compositions/16 conditional ADC factors/256 noise selections:
+80 selected,176 rejected,0 unknown. Result SHA256
+462f013d4b6404a921f62754d893ea1977ad8a9d5c7d33fa361f551ef2173d7a;
+COMPLETE7114dd859f86f890b087e9bf6e792d0abd472e1e97aa1109c297a52c8270450c.
+LogN=-5947.796582328142, logS=-2023.7921311219159 and log ratio
+-3924.004451206226 remain numerically unresolved: numerator ESS1.0000000000000062,
+selection ESS1.221913557195846 and paired empirical MCSE1.3927003975025607.
+No source position/distance/coverage claim follows. This method uses three new
+joint uniforms per original slot, not a new independent spatial replica of G.
+Saved preparation phase times total10.6314s and scoring phases12.8976s; these
+exclude setup/I/O and are not a controlled speedup comparison against atom sum G.
+All models/draws/targets/means/ADC/noise/decisions are sealed; do not rerun.
+The narrow saved mode1 lookup is complete. The second donor intentionally remains
+an old proxy, without a current-fit identity mislabel. Its actual saved native
+case stopped after3 accepted steps with weighted residual RMS257.24729647630653
+and chi-square182249176.43319184. Its bin13/residual599 identity is distinct from
+mode6/a71; replacing it merely because a current point exists is not an evidenced
+correction. Case-result1847c4363ac5eec01f4185b9102a4ec458da26f74f601009d8e35ced38f739ad
+and arraysc93ff21b735cc0a3ac19bb184616070ee8d50e735715a1dcdf3a3e42a6b57d96
+are retained. No further local proposal/seed/fit ladder is planned. Proceed to a
+concrete missing physical-model capability without claiming M3 stability.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

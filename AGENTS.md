@@ -240,12 +240,16 @@ One current-chain model construction from E's saved genuine J is complete:
 0.642234893s, no new fit/native/derivatives/draws. Center equals old a71, scale
 std ratios differ at most1.28e-9/correlations2.12e-9; do not start another integral
 merely swapping these equivalent metrics. Both models and saved comparison are
-permanent. Next implement actual per-position native/ADC joint first-atom and
-last-energy guidance plus the exact7D position/onset marginal of the existing
-8D numerical proposal. Three independent file owners are recorded in state;
-no new method calculation is declared. Keep target rho and exact downstream ADC,
-all atoms/IDs/unknowns. Never recompute E's fit/native/J, old a71 shapes or add
-outlier components to force a pass.
+permanent. The actual per-position native/ADC joint atom/energy guide, exact7D
+position/onset marginal, preparation/scoring/resume and reopening are implemented.
+Its one declared16-slot run completed16 known responses/16 ADC/256 noise decisions:
+80 selected/176 rejected/0 unknown,0 new native/transport/spatial draws. Numerator
+ESS1, selection ESS1.2219136 and paired MCSE1.3927004 remain unresolved. Reuse the
+sealed outputs and exact hashes in PROGRESS. The narrow mode1 saved-case lookup
+found no donor identity bug; its actual native residual RMS257.2473 is unresolved.
+Do not simply replace the proxy, extend fits or run another proposal/N/seed ladder.
+Retain M3's accurate unresolved state and implement a concrete missing physical-
+model capability. No new science is currently running or declared.
 No old shape/SVD rerun,
 N/seed ladder, per-outlier component or old target/selection relabeling.
 Do not reconstruct/resample the completed inputs or change their declaration.
