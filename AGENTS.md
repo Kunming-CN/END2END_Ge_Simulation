@@ -147,12 +147,20 @@ own store/checkpoint/completion and exact read-only prior-case reuse, including
 failures. Require identical real request bytes/native identity/channels; do not
 share writable databases, change the solver or launch the239 starts automatically.
 The shared runner/Control/maintenance implementation is complete; the shared path
-has not run and no speedup factor is established. Next implement a declared
+has not run and no speedup factor is established; it is published in PR120. Next implement a declared
 normalized numerical mixture of compatible saved Student-t proposals, with the
 full mixture q for every draw and complete component provenance. Numerical
 component weights are not physical priors; target source/line/atom/order stay
 explicit and its density is counted once. Do not silently remove unavailable
-components or add per-outlier components/count/seed ladders.
+components or add per-outlier components/count/seed ladders. The mixture binds
+target_model independently of ordered donor components, reusing saved shapes
+without new SVD/fit/native. No mixture model/logq/sample/target execution is
+declared; keep shared numerical weights separate from physical target mass.
+The mixture core/third preparation source/Control/runtime integration are now
+implemented, hashes in PROGRESS, with0 model/Cholesky/SVD/logq/sample/target/native/
+ADC/noise calls. Read only the actual old16/4 saved model metadata for reusable
+shape inputs; never regenerate completed models or duplicate one donor merely
+to demonstrate a mixture.
 Never fabricate a new fit completion, erase old optimization states or
 silently fall back between proposal sources. No old numerical producer/native
 group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.

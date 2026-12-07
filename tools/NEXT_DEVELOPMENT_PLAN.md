@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR119 is merged: sourcefddf4b5a53a6cf406fd3c3efe86ed1ffd65229d7,
-mainff094082ca1d802d068f0fb55888a6cb802394ab. Shared Windows/macOS18-model
-software-only `student-runtime-fddf4b5a53a6` is published:2,452,435bytes, SHA256
-5d2c563e9ccf1459f121bb9aa321523ce5e29a7e27750015b1ccdc58d66ed864.
+PR120 is merged: source41903064358b66aaa8e2caeff0df22dcb651c141,
+main3fc97991f64f2337e61cb4fd7da29a65bdf327d6. Shared Windows/macOS18-model
+software-only `student-runtime-41903064358b` is published:2,457,400bytes, SHA256
+b73e6b0a87f49a0b00be8d81a51f1680b1e087e0decb3a6b46159ff4e9b04dbe.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -373,11 +373,17 @@ The fixed immediate execution sequence is:
    reuse of sealed prior cases, including failures. Use identical actual request
    bytes/native identity/channels; do not share writable databases or alter the
    solver. This shared-runner/Control/maintenance implementation is complete,
-   without multi-case science or measured speedup. Next improve numerical
+   without multi-case science or measured speedup, and is published in PR120. Next improve numerical
    proposal coverage with one explicitly declared normalized mixture of existing
    compatible Student-t models, using full mixture logq for each draw. Keep
    target-source/atom/order declarations separate from donor origins, count the
    target density once, and never turn component weights into physical priors.
+   Bind target_model independently of donor components; use saved shapes without
+   new SVD/fit/native work. The mixture API, third explicit preparation source,
+   Control and runtime integration are implemented. No mixture calculation has
+   been declared. Locate actual compatible old16/4 saved shapes before choosing
+   a useful new operation; do not recompute old models or duplicate a donor to
+   manufacture a multiple-component demonstration.
    Preserve original states/
    coordinates/bindings; never relabel
    the old J as a new fit or silently fall back between proposal sources.

@@ -60,19 +60,43 @@ def sources(root,provider):
 
 
 def _proposal_source(decl):
-    """Two explicit sources; an unavailable source never selects the other."""
-    W.require(('fit_complete' in decl)!=('saved_case_complete' in decl),
-              'Declare exactly one proposal source: fit_complete or saved_case_complete.')
-    key='saved_case_complete' if 'saved_case_complete' in decl else 'fit_complete'
+    """Explicit sources only; an unavailable source never selects another."""
+    selected=[key for key in ('fit_complete','saved_case_complete','mixture_model') if key in decl]
+    W.require(len(selected)==1,
+              'Declare exactly one proposal source: fit_complete, saved_case_complete or mixture_model.')
+    key=selected[0]
     W.require(type(decl[key]) is dict and set(decl[key])=={'ref','sha256'},
               'Bind the explicitly selected proposal source by its real ref/SHA256.')
+    if key=='mixture_model':
+        import gegi_photon_chain_proposal_mixture as provider
+        return 'declared_continuous_model_mixture','mixture_model',provider
     if 'saved_case_complete' in decl:
         import gegi_photon_chain_saved_proposal as provider
         return 'saved_bounded_native_case','saved_case_complete',provider
     return 'chain_fit_complete','fit_complete',proposal
 
 
+def _source_provenance(decl,model):
+    if 'mixture_model' in decl:
+        target_provenance=model['target_provenance']
+        return {'proposal_source_kind':'declared_continuous_model_mixture',
+            'fit_complete':deepcopy(target_provenance['fit_complete']),
+            'saved_case_complete':deepcopy(target_provenance['saved_case_complete']),
+            'mixture_model':deepcopy(decl['mixture_model']),'target_model':deepcopy(model['target_model']),
+            'target_provenance':deepcopy(target_provenance),
+            'component_model_bindings':[deepcopy(row['model']) for row in model['components']]}
+    return {'fit_complete':deepcopy(decl.get('fit_complete')),
+        'saved_case_complete':deepcopy(decl.get('saved_case_complete')),
+        'proposal_source_kind':'saved_bounded_native_case' if 'saved_case_complete' in decl else 'chain_fit_complete'}
+
+
 def _source_inputs(root,decl,model,files):
+    if 'mixture_model' in decl:
+        declared_target=W.read(bound(root,model['target_model'],files))
+        W.require(model['stratum']==declared_target['stratum'] and model['identity']==declared_target['identity'] and
+                  model['original_trigger_id']==declared_target['original_trigger_id'],
+                  'Use the explicitly bound target model identity and stratum; numerical mixture donors never define the target.')
+        return deepcopy(model['source_inputs'])
     if 'saved_case_complete' in decl:
         inputs=deepcopy(model['source_inputs'])
         W.require(inputs['source_provenance']['saved_case_complete']==decl['saved_case_complete'],
@@ -153,8 +177,7 @@ def _context(root,decl,model,files):
               'Keep the original empirical electron-rest value separately from canonical continuation.')
     summary={'kind':KIND+'_physical_context','physical_context_experiment':decl['physical_context_experiment'],
         'physical_inputs':experiment['physical_inputs'],'fit_plan':model.get('fit_plan'),
-        'proposal_source_kind':'saved_bounded_native_case' if 'saved_case_complete' in decl else 'chain_fit_complete',
-        'saved_case_complete':deepcopy(decl.get('saved_case_complete')),'source_inputs':source_inputs,'native_model':model_binding,
+        **_source_provenance(decl,model),'source_inputs':source_inputs,'native_model':model_binding,
         'native_request':decl['native_request'],'geometry':decl['geometry'],'coordinate_evidence':coordinates,
         'base_rate_basis':context['basis'],'source_response':context['source_description'],
         'coefficient_support_keV':list(context['coefficient_support_keV']),
@@ -167,8 +190,7 @@ def _record(sample,model,decl,context,request,context_error,width):
     stratum=model['stratum'];n=stratum['vertex_count'];branch=stratum['branch']
     record={'kind':KIND+'_sample','sample_index':sample['sample_index'],'sample_id':sample['sample_id'],
         'seed':sample['seed'],'original_trigger_id':model['original_trigger_id'],'stratum':deepcopy(stratum),
-        'fit_complete':deepcopy(decl.get('fit_complete')),'saved_case_complete':deepcopy(decl.get('saved_case_complete')),
-        'proposal_source_kind':'saved_bounded_native_case' if 'saved_case_complete' in decl else 'chain_fit_complete',
+        **_source_provenance(decl,model),
         'native_request':deepcopy(decl['native_request']),
         'geometry':deepcopy(decl['geometry']),'horizon_ns':decl['horizon_ns'],
         'native_event_id':sample['sample_index'],'native_group_id':decl['group_id'],
@@ -258,12 +280,21 @@ def prepare(root,declaration_path,output):
               'Explicitly declare one normalized time prior, full draw count/seed and complete native-input metadata.')
     width=support[1]-support[0];W.require(math.isfinite(width) and width>0,'The declared ns support width must be finite and positive.')
     source_kind,source_key,provider=_proposal_source(decl)
+    files={declaration_binding['ref']:declaration_binding};saved_mixture=None
+    if source_key=='mixture_model':
+        W.require('df' not in decl and 'scale_multiplier' not in decl,
+                  'Use the saved numerical mixture exactly; df/scale overrides would define another proposal model.')
+        saved_mixture=W.read(bound(root,decl['mixture_model'],files))
+        W.require(saved_mixture['kind']==provider.KIND and
+                  saved_mixture['proposal_source_kind']=='declared_continuous_model_mixture',
+                  'Bind the existing explicitly targeted continuous mixture model, not a donor or a new model construction.')
     source_versions=sources(root,provider)
     plan={'kind':KIND+'_plan','declaration':declaration_binding,'configuration':deepcopy(decl),'source_sha256':source_versions,
         'proposal_source_kind':source_kind,'proposal_source':deepcopy(decl[source_key]),
         'onset_model_rule':'New independent uniform first-interaction relative-to-original-trigger model. Never inferred from old pre-frame support or applied to old source/selection results.',
         'native_event_id_policy':'event_id equals the original sample_index, including gaps for zero/unknown draws.',
         'scope':SCOPE}
+    if saved_mixture is not None:plan.update(_source_provenance(decl,saved_mixture))
     output.mkdir(parents=True,exist_ok=True);save(output/'plan.json',plan)
     plan_binding=binding(root,output/'plan.json');result_path=output/'result.json'
     if result_path.exists():
@@ -273,11 +304,14 @@ def prepare(root,declaration_path,output):
     model_path=output/'model.json'
     if model_path.exists():model=W.read(model_path)
     else:
-        model=provider.proposal_model(root,decl[source_key],df=decl['df'],scale_multiplier=decl['scale_multiplier'])
+        model=deepcopy(saved_mixture) if saved_mixture is not None else provider.proposal_model(
+            root,decl[source_key],df=decl['df'],scale_multiplier=decl['scale_multiplier'])
         save(model_path,model)
-    W.require(model['kind']==provider.KIND and model[source_key]==decl[source_key] and model['df']==decl['df'] and
-              model['scale_multiplier']==decl['scale_multiplier'],'Keep the exact saved proposal configuration.')
-    files={declaration_binding['ref']:declaration_binding}
+    if saved_mixture is not None:
+        W.require(model==saved_mixture,'Keep the entire bound mixture model, its explicit target and all positive-weight components.')
+    else:
+        W.require(model['kind']==provider.KIND and model[source_key]==decl[source_key] and model['df']==decl['df'] and
+                  model['scale_multiplier']==decl['scale_multiplier'],'Keep the exact saved proposal configuration.')
     for item in model['input_bindings']:bound(root,item,files)
     for ref,digest in model['source_sha256'].items():bound(root,{'ref':ref,'sha256':digest},files)
     model_binding=binding(root,model_path);artifacts={'model':model_binding};records=[];packet_binding=None;context_summary=None
@@ -319,8 +353,7 @@ def prepare(root,declaration_path,output):
         'importance_weight_units':'dimensionless; identical continuous position/optional-energy/onset measures',
         'extra_discrete_priors_applied':False,'self_normalized':False,'old_selection_denominator_applied':False}
     result={'kind':KIND,'status':'prepared_fixed_stratum_samples' if packet_binding is not None else 'unavailable_proposal_no_samples',
-        'plan':plan_binding,'declaration':declaration_binding,'fit_complete':decl.get('fit_complete'),
-        'saved_case_complete':deepcopy(decl.get('saved_case_complete')),'proposal_source_kind':source_kind,'model':model_binding,
+        'plan':plan_binding,'declaration':declaration_binding,**_source_provenance(decl,model),'model':model_binding,
         'model_status':model['status'],'model_reason':model.get('reason'),'proposal_samples':packet_binding,
         'stratum':model.get('stratum'),'original_trigger_id':model.get('original_trigger_id'),
         'onset_prior':deepcopy(prior),'target_log_onset_density_per_ns':-math.log(width),

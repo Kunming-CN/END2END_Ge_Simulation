@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR119 is merged: sourcefddf4b5a53a6cf406fd3c3efe86ed1ffd65229d7,
-mainff094082ca1d802d068f0fb55888a6cb802394ab. Shared Windows/macOS18-model
-software-only `student-runtime-fddf4b5a53a6` is published:2,452,435bytes, SHA256
-5d2c563e9ccf1459f121bb9aa321523ce5e29a7e27750015b1ccdc58d66ed864.
+PR120 is merged: source41903064358b66aaa8e2caeff0df22dcb651c141,
+main3fc97991f64f2337e61cb4fd7da29a65bdf327d6. Shared Windows/macOS18-model
+software-only `student-runtime-41903064358b` is published:2,457,400bytes, SHA256
+b73e6b0a87f49a0b00be8d81a51f1680b1e087e0decb3a6b46159ff4e9b04dbe.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -346,11 +346,32 @@ with real COMPLETE/store/request/readiness/progress bindings in each case.
 STOP/resume retains the accepted point and native transactions. The shared path
 has not executed any API, fit, native response or timing case. Its read-only
 Control integration and maintenance entry are complete; no manifest dependency
-change was needed. Next address proposal coverage through a single explicitly
+change was needed. This delivery is published through PR120. Next address proposal coverage through a single explicitly
 declared normalized numerical mixture of existing compatible Student-t models.
 The full mixture density must weight every draw; its numerical component weights
 must not become physical source/line/order/atom/N priors or duplicate the target
 measure. Retain unavailable components rather than silently dropping them.
+The mixture must bind an independent target_model explicitly, separate from its
+ordered donor components and positive numerical weights. Reuse saved shapes
+without new SVD/fit/native calculations; source/order/atom differences in donors
+remain guidance provenance. Preserve one PCG64 stream and the full mixture q
+with each original index/raw draw, including unrepresentable draws as unknown.
+No mixture model/logq/sample/target or scientific operation has been declared.
+The pure mixture API is implemented as `gegi_photon_chain_proposal_mixture.py`,
+SHA256685676a75daf8ca461338a6730a82d049e541ebcd647e542511d9cf43a30aa35.
+It reads explicit target and donor bindings, validates saved positive shapes,
+retains all positive component masses or marks the whole mixture unavailable,
+and uses the existing stable log-sum and normalized t densities. One PCG64
+stream records component choice, normal/chi-square draws and full mixture logq.
+The third mutually exclusive preparation source `mixture_model` is implemented,
+prepare SHA256fad792e30953cfe10e8ff525ab68b16728ba5032acab0455aa0bf33f97079689.
+It loads the saved model without rebuilding shapes or overriding df/scale and
+preserves target/component provenance through the existing physical weighting.
+Control/runtime/maintenance integration is complete. No constructor, Cholesky,
+SVD, logq, sample, target, native, ADC or noise operation ran for this delivery.
+Next reuse the actual old16/4 saved model inventory, reading only its bounded
+metadata to identify compatible shapes; do not recreate those completed models
+or repeat one model twice to manufacture a mixed-input demonstration.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.
