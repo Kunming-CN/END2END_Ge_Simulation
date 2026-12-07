@@ -269,19 +269,25 @@ class NativeHistoryCache:
 
 def serve_native(plan_binding):
     cache = NativeHistoryCache(plan_binding)
+    def reply(value):
+        body = (json.dumps(value, allow_nan=False)+'\n').encode('utf-8')
+        while body:
+            written = os.write(1, body)
+            W.require(written > 0, 'Native service fd1 write did not advance.')
+            body = body[written:]
     try:
-        print(json.dumps({'status': 'ready', 'plan': plan_binding}), flush=True)
+        reply({'status': 'ready', 'plan': plan_binding})
         reader = open(0, 'r', encoding='utf-8', closefd=False)
         for line in reader:
             command = json.loads(line)
             if command['command'] == 'close': break
             W.require(command['command'] == 'sample', 'Use the saved-target native sample command.')
             response = cache.sample(command['steps'], command['onset_ns'])
-            print(json.dumps({'request_id': command['request_id'], **response}, allow_nan=False), flush=True)
+            reply({'request_id': command['request_id'], **response})
     except BaseException as error:
         with (cache.output/'native-failures.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps({'type': type(error).__name__, 'error': str(error), 'traceback': traceback.format_exc()})+'\n')
-        print(json.dumps({'status': 'error', 'error': str(error)}), flush=True)
+        reply({'status': 'error', 'error': str(error)})
         raise
     finally:
         cache.close()

@@ -159,8 +159,12 @@ The fixed immediate execution sequence is:
    complete JSON. Continue only the separate `execution-native-stdin` plan with
    the same saved first draw/RNG, retaining both failed roots. Plan/source
    hashes are in PROGRESS. Explicit continuation completed without a new draw;
-   sole agent-owned session39717 is now running. PR102/103 and shared software
-   `student-runtime-b6eb5ed680c6` are delivered. Follow that actual run and retain
+   session39717 subsequently exposed buffered ready output before any native work.
+   A persistent two-frame fd1 probe confirmed the local output repair; only the
+   verified owned helper was stopped, with its checkpoint/interruption retained.
+   Continue the separately bound `execution-native-pipe` plan with that same first
+   draw/RNG. PR102/103 and shared software `student-runtime-b6eb5ed680c6` are
+   delivered; the output repair is the current follow-up. Follow the actual run and retain
    its result before choosing a new algorithm action. AIS effectiveness
    and convergence remain unestablished. Retain the finite physical-model scope:
    this is neither complete decay physics nor physical-support repair nor a25-event
