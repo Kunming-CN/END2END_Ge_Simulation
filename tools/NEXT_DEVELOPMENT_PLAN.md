@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR117 is merged: sourcecec832f7f4deb2917de37f7ebce050ec6d81b3db,
-mainaec99a242942bbbac58d2a542bc4295a40f3c44c. Shared Windows/macOS18-model
-software-only `student-runtime-cec832f7f4de` is published:2,428,526bytes, SHA256
-8178bd838ba275427ec561929810828139871e62e512e1b864bf24c602956ec2.
+PR118 is merged: source92cc17b3d964342fe5fa3dcdc89a5a9a09c728c5,
+maina34f7a582ba4c074c1fecabd7c88e33d010b0c58. Shared Windows/macOS18-model
+software-only `student-runtime-92cc17b3d964` is published:2,437,871bytes, SHA256
+255687d6d14f337f77927df161de30fb389f7d5baf7d5632ef76a1dc65685639.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -350,9 +350,24 @@ The fixed immediate execution sequence is:
    integration are implemented. The separately declared model-only construction
    for the first original case is complete: original df5/scale1, available rank8,
    unchanged stopped_no_decrease,0 new draws/derivatives/native/ADC/noise; hashes
-   are in PROGRESS. Reuse that model without reconstructing it. Next locate the
-   existing measured-only M1 initialization interfaces for finite chains without
-   rerunning M1 or choosing true positions/sources. Preserve original states/
+   are in PROGRESS. This is published through PR118; reuse that model without
+   reconstructing it. The measured-only M1 lookup found the real N<=2 distinct-
+   cell initialization limit. Next extend the existing center engine through an
+   explicit finite-N entry, retaining all measured strip-covering cell multisets
+   and basins with per-topology checkpoints. Preserve the original complete ADC
+   binding and label the genuine29-sample center-template projection. No automatic
+   count selection, true positions, old M1 rerun or native calculation follows.
+   This core and resumable runner are implemented, including an explicitly
+   indexed saved-initialization option in the existing chain-fit preparation.
+   It copies numerical coordinates without choosing source/line/atom/order or
+   replacing the full original ADC. The separate fixed-N3 calculation for all
+   original26/30/31 is complete:6 topologies,324 center starts and239 retained
+   initial states,0 new native/transport/target/exact-ADC/noise calls; hashes in
+   PROGRESS. It supplies measured input for the previously absent three-site
+   model, not an inferred multiplicity or restoration of30. Finish the integrated
+   runtime/Control delivery and reuse these starts. No count/settings ladder or
+   automatic physical fit follows; fix its source/line/atom/order/branch first.
+   Preserve original states/
    coordinates/bindings; never relabel
    the old J as a new fit or silently fall back between proposal sources.
    No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation

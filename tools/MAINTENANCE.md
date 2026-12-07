@@ -1289,13 +1289,56 @@ without a second L/c or source-flight shift. The caller owns native workers and
 cache; `NativePointUnavailable` propagates, with no substitute zero waveform.
 This API itself performs no fit, exact-bin score, selector or source weighting.
 
+`gegi_photon_chain_initialization.measured_chain_hypotheses(...)` enumerates all
+covering cell multisets for each explicitly declared N>=2, including repeated
+cells. Canonical cell-slot order is not photon interaction order. The existing
+center-template engine retains every start/outcome and usable alternative,
+including unsuccessful optimizer stops and missing-template/unknown reasons;
+strip residuals do not filter topologies or choose N. The energy seeds split
+each face's measured strip energies by its cell degree, without claiming exact
+per-strip physical conservation. This supplies numerical initial values, not a
+fixed-atom chain solution, source choice or recovered original30.
+
+`gegi_photon_chain_initialization_runner.py` binds the original
+`candidate_acquisition`, `candidate_archive`, `center_calibration`, complete
+ordered `selected_original_trigger_ids`, explicit `site_counts` and all seven
+existing center-engine `config` fields. Prepare only binds observations. The
+fit uses the exact original34-channel29-sample projection from -80 to480 ns;
+the full archived ADC and absolute/relative clocks remain separately bound,
+without template padding or extrapolation. Run checkpoints each original
+ID/N/topology and preserves alternatives, `center_start_outcomes` and unique
+failure records. Resume reopens completed hypotheses and computes only missing
+ones; a recorded exception needs its actual cause resolved before retry. This
+center mathematics starts no native worker, transport, target, exact ADC score
+or noise draw. The declared N3 initialization of original26/30/31 has completed;
+its saved outcomes are initial states, with original30's reconstruction status
+unchanged. Other declared runs require their own inputs and output root.
+
+```text
+python -B tools/gegi_photon_chain_initialization_runner.py prepare --declaration NEW_INITIALIZATION_DECLARATION_JSON --output NEW_ROOT
+python -B tools/gegi_photon_chain_initialization_runner.py run --output NEW_ROOT
+python -B tools/gegi_photon_chain_initialization_runner.py stop --output NEW_ROOT
+python -B tools/gegi_photon_chain_initialization_runner.py resume --output NEW_ROOT
+```
+
+Reopen its `COMPLETE.json` using existing Advanced study role
+`photon_chain_initialization`, model
+`fixed_order_empirical_first_kn_single_photon_chain` and `stages: []`, retaining
+the complete original-ID list. The read-only result keeps every ID/N/topology,
+center optimizer outcome, unknown reason and saved ADC projection. It imports
+no fitting engine and reports no modeled/reconstructed coverage or source ratio.
+
 `gegi_photon_chain_fit_runner.py` provides explicit `prepare`, `run`, `stop` and
 `run --resume` for `gegi_photon_chain_fit.solve_case(...)`. Declaration kind
 `gegi_declared_photon_chain_fit_v1_declaration` binds one original
 `full_context_prepared`/`original_trigger_id`/`onset_support_ns`, kernel and exact
 empirical atom, incident line, source, geometry/native request, N>=2, terminal
-branch, physical `interaction_order` and original-slot `cells`. Declare
-`start_free_vector`, strict `free_bounds` and positive `parameter_scales` for
+branch and physical `interaction_order`. Supply original-slot `cells` and
+`start_free_vector`, or explicitly bind
+`saved_initialization: {hypothesis_result: {ref, sha256}, alternative_index: I}`
+instead of both fields. This selects one saved alternative without manually
+copying positions, energies or onset. N/order/branch/source/line/atom,
+strict `free_bounds` and positive `parameter_scales` remain caller declarations for
 3N positions, optional terminal escape energy and final first-interaction onset.
 This onset is relative to the original trigger, and a later absolute-time factor
 adds only `trigger_time_ns` once; source flight is not added. Original pre support
@@ -1305,6 +1348,14 @@ seven fields: nonnegative integer `max_steps` and positive finite
 `position_step_mm`, `onset_step_ns`, `max_scaled_step_norm`. There is no step-count
 ceiling. Preparation writes metadata/observation bindings and checks actual
 native coordinates; it builds no ADC likelihood engine and starts no fit/worker.
+For a saved start, prepare authenticates its original ADC/archive/native/clock
+identity, retains the raw declaration, and writes resolved cells/free coordinates
+plus `initialization_source` in the plan. `chain_start(...)` orders positions by
+the declared physical permutation, adds the terminal energy only for escape,
+and uses the saved common onset unchanged as a numerical first-interaction
+guess. It adds no flight time or energy constraint; the actual fixed-atom
+embedding can reject an unsupported start and must retain that failure. Neither
+center chi-square nor truth selects source, line, atom, branch or order.
 
 ```text
 python -B tools/gegi_photon_chain_fit_runner.py prepare --declaration NEW_FIT_DECLARATION_JSON --output NEW_ROOT

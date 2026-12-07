@@ -21,6 +21,8 @@ import numpy as np
 
 import gegi_photon_chain_adc as adc
 import gegi_photon_chain_fit as solver
+import gegi_photon_chain_initialization as initialization
+import gegi_photon_chain_initialization_runner as initialization_runner
 import gegi_native_forward_refinement as F
 from gegi_source_native_response import SourceNativeResponses
 
@@ -58,7 +60,58 @@ def sources(root):
                  'gegi_adc_measurement_kernel.py','gegi_photon_chain_response.py','gegi_candidate_storage.py',
                  'gegi_physical_history_native.py'):
         path=root/'tools'/name;result['tools/'+name]=W.sha(path)
+    for module in (initialization,initialization_runner):
+        result['tools/'+Path(module.__file__).name]=W.sha(module.__file__)
     return result
+
+
+def _initialization(root,decl):
+    """Resolve one explicitly indexed saved numerical start; never rank starts."""
+    if 'saved_initialization' not in decl:
+        return decl,None,[],None
+    W.require('cells' not in decl and 'start_free_vector' not in decl,
+              'Declare saved_initialization or explicit cells/start_free_vector, never both.')
+    item=decl['saved_initialization']
+    W.require(type(item) is dict and set(item)=={'hypothesis_result','alternative_index'} and
+              type(item['alternative_index']) is int and item['alternative_index']>=0,
+              'Bind one completed initialization hypothesis and an explicit alternative index.')
+    saved,observed,plan,inputs=initialization_runner.read_hypothesis(root,item['hypothesis_result'])
+    alternatives=saved['initialization']['alternatives'];index=item['alternative_index']
+    W.require(saved['original_trigger_id']==decl['original_trigger_id'] and
+              saved['site_count']==decl['vertex_count'] and index<len(alternatives),
+              'Keep the same original ID, declared site count and existing initializer alternative.')
+    start=initialization.chain_start(alternatives[index],decl['interaction_order'],decl['branch'])
+    W.require(start['vertex_count']==decl['vertex_count'] and start['cells']==saved['hypothesis']['cells'],
+              'Keep the original initializer cells and complete declared chain count.')
+    resolved=deepcopy(decl)
+    resolved.update(cells=start['cells'],start_free_vector=start['start_free_vector'])
+    provenance={'kind':KIND+'_saved_measured_initialization',
+        'hypothesis_result':deepcopy(item['hypothesis_result']),'alternative_index':index,
+        'initialization_plan':deepcopy(saved['plan']),'initialization_observation':deepcopy(saved['observation']),
+        'initializer_status':saved['initialization']['status'],
+        'initializer_unknown_reasons':deepcopy(saved['initialization'].get('unknown_reasons',[])),
+        'alternative_optimizer_success':alternatives[index]['optimizer_success'],
+        'mapping':start,'center_projection':deepcopy(observed['center_projection']),
+        'scope':'One explicitly indexed numerical start, not a selected physical source/order, successful reconstruction or calibrated alternative probability.'}
+    return resolved,provenance,inputs,(observed,plan)
+
+
+def _same_initial_observation(root,initial,observation,codes,times):
+    if initial is None:return
+    observed,plan=initial;full=observed['full_context_identity']
+    W.require(plan['candidate_archive']==observation['archive'] and
+              observed['original_trigger_id']==observation['original_trigger_id'] and
+              full['archive_adc_sha256']==observation['original_archive_adc_sha256'] and
+              full['archive_record_sha256']==observation['original_archive_record_sha256'] and
+              full['trigger_time_ns']==observation['trigger_time_ns'] and
+              full['full_shape']==observation['full_shape'] and
+              plan['center_calibration_identity']['native_response_identity']==observation['native_response_identity'] and
+              plan['center_calibration_identity']['channels']==observation['native_channels'],
+              'The saved initializer must belong to this exact original ADC, clock, native model and all34 channels.')
+    with np.load(bound(root,observed['arrays']),allow_pickle=False) as arrays:
+        W.require(np.array_equal(arrays['full_adc_codes'],codes) and
+                  np.array_equal(arrays['sample_times_from_trigger_ns'],times),
+                  'Retain the full original ADC and sample clock beyond the center-template projection.')
 
 
 def _request(root,item,geometry,expected):
@@ -82,6 +135,7 @@ def prepare(root,declaration_path,output):
               'Use this existing project and a new local fixed-chain fit root.')
     declaration_binding=binding(root,declaration_path);decl=W.read(declaration_path)
     W.require(decl.get('kind')==DECLARATION_KIND,'Declare one fixed ordered-chain fit explicitly.')
+    decl,initialization_source,initialization_inputs,initial_observation=_initialization(root,decl)
     n=decl['vertex_count'];branch=decl['branch']
     W.require(type(n) is int and n>=2 and branch in ('absorption','escape') and
               sorted(decl['interaction_order'])==list(range(n)) and len(decl['cells'])==n and
@@ -109,7 +163,11 @@ def prepare(root,declaration_path,output):
     W.require(atom['residual_index']<len(residuals) and residuals[atom['residual_index']]==atom['residual_value'],
               'Keep the exact original residual identity/value; do not select a new conditional-roster index.')
     files={declaration_binding['ref']:declaration_binding,decl['kernel']['ref']:deepcopy(decl['kernel'])}
+    for item in initialization_inputs:
+        W.require(item['ref'] not in files or files[item['ref']]==item,'Conflicting initializer/fit input bindings.')
+        files[item['ref']]=deepcopy(item)
     observation,metadata,codes,times=adc._observation(root,decl,files)
+    _same_initial_observation(root,initial_observation,observation,codes,times)
     original_plan=W.read(bound(root,observation['native_plan']))
     W.require(decl['geometry']==original_plan['physical_inputs']['geometry'],
               'The actual source-chain/native geometry must match the original ADC detector geometry.')
@@ -131,6 +189,7 @@ def prepare(root,declaration_path,output):
         'source_to_first_flight_added':False,
         'onset_support_role':'Original ADC pre-frame partition/provenance only; no uniform onset prior or density is applied.'}
     plan={'kind':KIND+'_plan','declaration':declaration_binding,'configuration':deepcopy(decl),
+        'initialization_source':initialization_source,
         'config':config,'observation_identity':observation,'observation':binding(root,output/'observation.npz'),
         'observed_volts_sha256':F.storage.sha(np.asarray(observed,dtype='<f8',order='C')),
         'sample_times_ns':times.tolist(),'native_request':binding(root,request_path),

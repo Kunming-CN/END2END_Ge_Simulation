@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR117 is merged: sourcecec832f7f4deb2917de37f7ebce050ec6d81b3db,
-mainaec99a242942bbbac58d2a542bc4295a40f3c44c. Shared Windows/macOS18-model
-software-only `student-runtime-cec832f7f4de` is published:2,428,526bytes, SHA256
-8178bd838ba275427ec561929810828139871e62e512e1b864bf24c602956ec2.
+PR118 is merged: source92cc17b3d964342fe5fa3dcdc89a5a9a09c728c5,
+maina34f7a582ba4c074c1fecabd7c88e33d010b0c58. Shared Windows/macOS18-model
+software-only `student-runtime-92cc17b3d964` is published:2,437,871bytes, SHA256
+255687d6d14f337f77927df161de30fb389f7d5baf7d5632ef76a1dc65685639.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -275,9 +275,56 @@ stopped_no_decrease/backtracking_did_not_reduce_native_chi2. Reuse this saved
 model without another construction. There was1 new numerical model and0 new
 random draws/derivatives/native/physical-target/ADC/noise calls; no source
 likelihood, posterior or coverage is established. No new sampling or physics
-calculation follows automatically. Next locate the existing measured-only M1
-strip/cell/position/onset initialization interface for finite chains, without
-rerunning original M1 results or choosing vertices/sources from truth.
+calculation follows automatically. This capability is published through PR118.
+The measured-only M1 interface lookup is complete: candidate.observation retains
+all34 channels, but the existing center-template fit uses its genuine29-sample
+window. measured_hypotheses only enumerates distinct-cell single/two-site matches;
+the original3 saved initializer has7 alternatives, all two-site. No evidence
+from this lookup establishes original30's true topology. Next implement an
+explicit finite-N initialization entry, retaining every measured strip-covering
+cell multiset, including repeated cells, and all center-fit basins. Keep the
+complete original ADC/clock binding separate from the29-sample initialization
+projection, and checkpoint each topology. Counts are declared hypotheses, not
+inferred multiplicities or priors; common onset is numerical guidance, not an
+already physical cumulative-flight chain. Reuse the center engine without
+changing its original single/two-site default or rerunning old M1 results.
+This finite-N core is now implemented as
+`gegi_photon_chain_initialization.py` SHA256
+19aa1a998d7ae54a26c88d3de324016682a8f4320f995676e87631ae477551ad,
+with the existing center engine's optional-interface SHA256
+935e6897b9129d22a2ee7b38d3356c201d60c103713f4ad3f66f4ff8a56cf177.
+`gegi_photon_chain_initialization_runner.py` SHA256
+1eacf2605f445c5701759db940d8083f660ae4989e098103f113134526519606
+provides explicit prepare/run/resume/stop, complete original ADC bindings,
+per-hypothesis persistence and read-only saved-hypothesis access. Failed starts,
+missing templates and all topology alternatives remain; no center-residual
+ranking chooses a topology or source. The positive marginal-sharing energies
+are initial guesses, not a claim of exact individual-strip conservation.
+`gegi_photon_chain_fit_runner.py` SHA256
+1f06cde72f1dc5e5cc8cd0ff1656bf8e48e572b92ad00118148897797004f390
+now accepts one explicitly indexed saved hypothesis/alternative instead of
+hand-copied cells/free coordinates. It authenticates the same original ID,
+complete ADC/clock and native/calibration identity before using the start;
+the source/line/atom/N/order/branch/bounds remain explicitly declared. The raw
+declaration and resolved fit configuration stay distinct and hash-bound.
+The separately declared actual three-site initialization is now complete under
+`measured-three-site-initialization-dec06/execution/`. Its declaration SHA256 is
+853112e2a2e9995f64c2d92a11fc7708d56072e9d441c089f111f9185572598a;
+plan293f9bf0dad0e4bbb62e99e71e5a51e7c2c07f39b16cb5e8261860d356f6551a;
+result32fb69fbb4e026e2c20fda021c977dd8b2ad1c7402de33b3df9c18b24ca74e8d;
+COMPLETE7dd8f73cf91efb7b1483b8333670a37738b005e108e09371507326355a5d82db.
+Prepare session16001 and run53204 both exited0. Fixed original26/30/31 and N3
+retained2 measured topologies each, including repeated cells:6 total,324 center
+optimizer starts and239 distinct retained starts (92/72/75 by original ID).
+The original seven center settings were unchanged. The saved fitting stage took
+9.12494s, excluding plan/calibration loading; this is not a general speedup.
+There were0 missing-template/optimizer-unknown hypotheses and0 new native,
+transport, physical-target, exact-ADC or noise calls. This is only center
+initialization: original30 remains unknown/model-incompatible in its old result,
+and none of these starts establishes three physical interactions or source
+accuracy. Reuse all completed starts and full original ADC bindings; do not
+rerun initialization or extend site counts/settings into a ladder. A later
+physical chain fit needs its explicit source/line/atom/order/branch declaration.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.
