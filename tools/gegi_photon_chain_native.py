@@ -21,6 +21,9 @@ import scenario_workflow as W
 KIND = 'gegi_ordered_photon_chain_native_v1'
 PLAN_KIND = KIND+'_plan'
 PREPARED_KIND = 'gegi_ordered_photon_chain_preparation_v1'
+PASSIVE_PREPARED_KIND = 'gegi_declared_passive_photon_chain_preparation_v1'
+PASSIVE_KIND = 'gegi_declared_passive_photon_chain_native_v1'
+NATIVE_KINDS = {PREPARED_KIND: KIND, PASSIVE_PREPARED_KIND: PASSIVE_KIND}
 
 
 def binding(root, path):
@@ -50,7 +53,7 @@ def _sources(root):
 
 def _prepared(root, path):
     item = binding(root,path);prepared = W.read(path)
-    W.require(prepared['kind']==PREPARED_KIND,'Collect an independently prepared ordered photon chain.')
+    W.require(prepared['kind'] in NATIVE_KINDS,'Collect an independently prepared active or passive/active photon chain.')
     for entry in prepared['input_bindings']:bound(root,entry)
     for ref,digest in prepared['source_sha256'].items():bound(root,{'ref':ref,'sha256':digest})
     request_path = bound(root,prepared['native_request']);request = W.read(request_path)
@@ -65,7 +68,9 @@ def _prepared(root, path):
         ref='simulation/'+name
         bound(root,{'ref':ref,'sha256':request['source_sha256'][ref]})
     history = prepared['history'];group = prepared['native_input']['group']
-    W.require(history['clock']['interaction_offsets_ns'][-1]<=prepared['horizon_ns'],
+    clock = history['clock']
+    W.require((clock is None and group is None and prepared['kind'] == PASSIVE_PREPARED_KIND) or
+              (clock is not None and clock['interaction_offsets_ns'][-1]<=prepared['horizon_ns']),
               'The complete prepared chain must fit its declared horizon, including zero-energy vertices.')
     if group is not None:
         coordinates = bridge.coordinate_evidence({'bindings':{'geometry':prepared['geometry']}},request)
@@ -103,7 +108,8 @@ def collect(root, prepared_path, output):
     else:
         with local_request.open('xb') as stream:stream.write(request_body)
     input_sha = None if group is None else storage.sha(storage.encoded(group))
-    plan = {'kind':PLAN_KIND,'prepared':prepared_binding,'native_request':prepared['native_request'],
+    native_kind = NATIVE_KINDS[prepared['kind']]
+    plan = {'kind':native_kind+'_plan','prepared':prepared_binding,'native_request':prepared['native_request'],
         'local_native_request':binding(root,local_request),'geometry':prepared['geometry'],
         'native_model':prepared['native_model'],'group':deepcopy(group),'input_sha256':input_sha,
         'physical_status':prepared['status'],'native_input_status':prepared['native_input']['status'],
@@ -168,7 +174,7 @@ def collect(root, prepared_path, output):
             store.seal({'plan':plan_binding,'prepared':prepared_binding,'record':record})
         store.close();store = None
         if worker is not None:worker.close();worker = None
-        complete = {'kind':KIND,'status':record['status'],'prepared':prepared_binding,'plan':plan_binding,
+        complete = {'kind':native_kind,'status':record['status'],'prepared':prepared_binding,'plan':plan_binding,
             'record':record,'physical_status':prepared['status'],'native_input_status':prepared['native_input']['status'],
             'native_response_identity':identity,'native_channels':None if ready is None else ready['channels'],
             'native_ready':None if ready is None else binding(root,output/'native-ready.json'),

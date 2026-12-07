@@ -78,6 +78,9 @@ PHOTON_CHAIN_NATIVE_ENERGY_RESULT = 'gegi_native_energy_joint_photon_chain_integ
 PHOTON_CHAIN_POSITION_TIME_PROPOSAL = 'gegi_photon_chain_position_time_proposal_v1'
 PHOTON_CHAIN_NATIVE_ENERGY_GUIDE = 'gegi_native_linear_complete_atom_terminal_energy_guide_v1'
 PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
+PASSIVE_PHOTON_PREPARED = 'gegi_declared_passive_photon_chain_preparation_v1'
+PASSIVE_PHOTON_NATIVE = 'gegi_declared_passive_photon_chain_native_v1'
+PASSIVE_PHOTON_MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -118,12 +121,23 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_chain_integral': PHOTON_CHAIN_INTEGRAL,
                'photon_chain_atom_marginal': PHOTON_CHAIN_ATOM_MARGINAL,
                'photon_chain_native_energy_preparation': PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION,
-               'photon_chain_native_energy': PHOTON_CHAIN_NATIVE_ENERGY}
+               'photon_chain_native_energy': PHOTON_CHAIN_NATIVE_ENERGY,
+               'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
+               'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
 
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
+        dict(id=PASSIVE_PHOTON_MODEL, title='Declared passive scatter followed by active Ge absorption',
+             status='nominal_physical_chain_preparation_available_no_source_inference',
+             units=dict(positions='mm', energy='keV', time='ns'),
+             supported=['One explicit Al/air Compton vertex before ordered active Ge vertices and terminal absorption.',
+                        'Complete material path, energy and flight ledger; passive deposits remain outside native Ge inputs.',
+                        'Exact saved coefficient energies with missing support retained as unknown; no automatic initialization.',
+                        'Use the existing explicit native collection and full original ADC factor with the first active interaction onset.'],
+             unsupported=['Livermore final-state equivalence, full passive-scatter multiplicity, secondary-electron transport or nuclear cascades.',
+                          'A source integral, original-event reconstruction, validated accuracy or uncertainty coverage.']),
         dict(id=PHOTON_CHAIN_MODEL,title='Explicit fixed-order single-photon chain',
              status='fixed_chain_factor_and_numerical_fit_available_source_inference_unresolved',
              units=dict(positions='mm',energy='keV',time='ns'),
@@ -1134,7 +1148,7 @@ def _identity(root, config, value, path, read):
         return 'bound'
     if kind == PHOTON_CHAIN_ADC:
         _,declaration=read(value['declaration']);tid=value['original_trigger_id']
-        W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
+        W.require(config.get('source_model') in (PHOTON_CHAIN_MODEL, PASSIVE_PHOTON_MODEL) and
                   declaration.get('kind')==PHOTON_CHAIN_ADC+'_declaration' and
                   all(value[key]==declaration[key] for key in ('original_trigger_id','full_context_prepared',
                       'native_complete','first_interaction_onset_absolute_ns','onset_support_ns',
@@ -1182,12 +1196,13 @@ def _identity(root, config, value, path, read):
                           value['status']=='unknown_chain_response' and value['log_probability'] is None,
                           'Missing/failed chain native input stays unknown; no zero mean or known factor is substituted.')
         return 'bound'
-    if kind == PHOTON_CHAIN_NATIVE:
+    if kind in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE):
         prepared_path,prepared=read(value['prepared']);_,plan=read(value['plan'])
         _,request=read(value['native_request'])
-        W.require(prepared.get('kind')==PHOTON_CHAIN_PREPARED and
+        prepared_kind = PASSIVE_PHOTON_PREPARED if kind == PASSIVE_PHOTON_NATIVE else PHOTON_CHAIN_PREPARED
+        W.require(prepared.get('kind')==prepared_kind and
                   _identity(root,config,prepared,prepared_path,read)=='bound' and
-                  plan['kind']==PHOTON_CHAIN_NATIVE+'_plan' and plan['prepared']==value['prepared'] and
+                  plan['kind']==kind+'_plan' and plan['prepared']==value['prepared'] and
                   plan['native_request']==prepared['native_request'] and
                   plan['local_native_request']==value['native_request'] and
                   value['native_request']['sha256']==prepared['native_request']['sha256'] and
@@ -1212,6 +1227,40 @@ def _identity(root, config, value, path, read):
                       identity['model_sha256']==request['model_sha256'] and
                       all(ready['source_code_sha256'].get(key)==digest for key,digest in identity['source_sha256'].items()),
                       'Keep the complete original group, actual reused fields, all34 channels and native producer identity.')
+        return 'bound'
+    if kind == PASSIVE_PHOTON_PREPARED:
+        _, declaration = read(value['declaration'])
+        _, context = read(value['physical_context_experiment'])
+        _, request = read(value['native_request'])
+        W.require(config.get('source_model') == PASSIVE_PHOTON_MODEL and
+                  declaration.get('kind') == PASSIVE_PHOTON_PREPARED + '_declaration' and
+                  value['source_model'] == declaration['source_model'] == PASSIVE_PHOTON_MODEL and
+                  value['branch'] == declaration['branch'] == 'absorption' and
+                  all(value[key] == declaration[key] for key in ('source_mm', 'source_id', 'incident_keV',
+                      'passive_mm', 'active_vertices_mm', 'physical_context_experiment', 'geometry',
+                      'passive_rates', 'native_request', 'horizon_ns')) and
+                  value['ge_table_bindings'] == context['physical_inputs']['rate_tables'] and
+                  value['geometry'] == context['physical_inputs']['geometry'] and
+                  value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
+                  value['native_model'] == {'ref': request['model_ref'], 'sha256': request['model_sha256']} and
+                  value['vertex_count'] == 1 + len(value['active_vertices_mm']),
+                  'Bind the distinct nominal passive chain, complete geometry and exact material inputs.')
+        for item in value['input_bindings']:
+            _bound(root, item)
+        history, native = value['history'], value['native_input']
+        W.require(history['history_id'] == declaration['history_id'] and
+                  history['source_id'] == value['source_id'] and
+                  history['physical_branch_density'] == value['evaluation']['absorption'] and
+                  history['status'] == value['status'],
+                  'Preserve the passive/active physical ledger and unknown density state.')
+        group = native['group']
+        if group is not None:
+            W.require(history['native_requestable'] and native['coordinate_evidence']['status'] == 'verified_exact_identity' and
+                      group['event_id'] == declaration['event_id'] and group['group_id'] == declaration['group_id'] and
+                      group['horizon_ns'] == value['horizon_ns'] and
+                      group['steps'] == history['native_steps_transport_world_mm'] and
+                      group['physical_history_sha256'] == W.digest(history),
+                      'Only the declared active Ge steps with actual coordinate proof enter native response.')
         return 'bound'
     if kind == PHOTON_CHAIN_PREPARED:
         _,declaration=read(value['declaration']);_,context=read(value['physical_context_experiment'])
@@ -2617,13 +2666,13 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'new_noise','new_draws','declared_fixed_chain_factors','new_fixed_chain_adc_factors','numpy_version')))
         result['execution_status']='completed_explicit_fixed_chain_factor_evaluation'
         result['analysis_scope']='one_fixed_chain_original_full_adc_conditional_factor_only'
-    elif kind == PHOTON_CHAIN_NATIVE:
+    elif kind in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE):
         result.update(_pick(value,('prepared','plan','record','physical_status','native_input_status',
             'native_response_identity','native_channels','native_ready','native_store','native_request',
             'newly_executed_native_groups','reused_saved_native_groups','native_started','new_field_solve',
             'load_seconds','elapsed_seconds','new_transport','new_noise','new_adc')))
         result.update(_pick(chain_prepared,('source_mm','source_id','source_model','incident_keV','vertex_count',
-            'ordered_vertices_mm','branch','atom_index','history','native_input')))
+            'ordered_vertices_mm','passive_mm','active_vertices_mm','branch','atom_index','history','native_input')))
         result['execution_status']='completed_saved_chain_native_response'
         result['analysis_scope']='fixed_order_photon_chain_native_response_no_observed_adc_inference'
     elif kind == PHOTON_CHAIN_SITE_BASIS:
@@ -2636,6 +2685,14 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind == PASSIVE_PHOTON_PREPARED:
+        result.update(_pick(value, ('declaration', 'source_model', 'source_id', 'incident_keV', 'vertex_count',
+            'passive_mm', 'active_vertices_mm', 'branch', 'physical_context_experiment', 'ge_table_bindings',
+            'passive_rates', 'geometry', 'geometry_identity', 'rate_identity', 'native_request', 'native_model',
+            'horizon_ns', 'evaluation', 'history', 'native_input', 'input_bindings', 'source_sha256',
+            'new_transport', 'new_native', 'new_adc', 'new_random_draws')))
+        result['execution_status'] = 'completed_declared_passive_chain_preparation'
+        result['analysis_scope'] = 'nominal_passive_active_physical_input_only_no_observed_event_inference'
     elif kind == PHOTON_CHAIN_PREPARED:
         result.update(_pick(value,('declaration','source_model','source_id','incident_keV','vertex_count',
             'ordered_vertices_mm','branch','atom_index','physical_context_experiment','physical_inputs','physical_context',
@@ -2995,7 +3052,7 @@ def _artifact(root, binding, config):
                        if value.get('kind')==POPULATION_ANCHOR_OWNERSHIP else None)
     projected_plan=(_document(_bound(root,value['plan']))
                     if value.get('kind') in (POPULATION_PROJECTED_NOISE,PAIRED_LOG_MOMENTS) else None)
-    chain_prepared=(_document(_bound(root,value['prepared'])) if value.get('kind')==PHOTON_CHAIN_NATIVE else None)
+    chain_prepared=(_document(_bound(root,value['prepared'])) if value.get('kind') in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) else None)
     if value.get('kind')==PHOTON_CHAIN_SITE_BASIS:chain_prepared=_document(_bound(root,value['plan']))
     chain_fit=None
     if value.get('kind')==PHOTON_CHAIN_FIT:
@@ -3110,8 +3167,10 @@ def results(root, config):
         if row['kind']==PAIRED_LOG_MOMENTS and row['binding_status']=='bound'),None)
     photon_chain_preparation=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_PREPARED and row['binding_status']=='bound'),None)
+    passive_photon_preparation=next((row['summary'] for row in artifacts
+        if row['kind']==PASSIVE_PHOTON_PREPARED and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
-        if row['kind']==PHOTON_CHAIN_NATIVE and row['binding_status']=='bound'),None)
+        if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
     photon_chain_site_basis=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_SITE_BASIS and row['binding_status']=='bound'),None)
     photon_chain_adc=next((row['summary'] for row in artifacts
@@ -3157,7 +3216,7 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3310,6 +3369,19 @@ def results(root, config):
             analysis_scope=certificate['analysis_scope'],scope=certificate['scope'],scientific_estimate_changed=False,
             full_selected_population_status='certificate_only_original_scientific_sums_unchanged',
             source_inference_status='unchanged_numerically_unresolved')
+    if passive_photon_preparation is not None:
+        passive = passive_photon_preparation
+        summary.update(scientific_status=passive['status'], execution_status=passive['execution_status'],
+            covered_original_trigger_ids=[], modeled_original_trigger_ids=[],
+            missing_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']), ratio_available=False,
+            original_id_role='context_provenance_only_no_observed_event_reconstruction',
+            vertex_count=passive['vertex_count'], native_input_status=passive['native_input']['status'],
+            analysis_scope=passive['analysis_scope'], scope=passive['scope'],
+            required_material_energies=copy.deepcopy(passive['evaluation'].get('required_material_energies', [])),
+            missing_material_energies=copy.deepcopy(passive['evaluation'].get('missing_material_energies', [])),
+            full_selected_population_status='not_an_observed_event_analysis',
+            source_inference_status='not_evaluated_prepared_physical_input_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
         chain=chain_result
@@ -3555,6 +3627,7 @@ def results(root, config):
                 population_projected_noise=population_projected_noise,
                 paired_log_moments=paired_log_moments,
                 photon_chain_preparation=photon_chain_preparation,
+                passive_photon_preparation=passive_photon_preparation,
                 photon_chain_native=photon_chain_native,
                 photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,

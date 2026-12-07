@@ -266,6 +266,23 @@ source inference or proof of original30 topology. The sole new model arithmetic
 above is complete; no new chain sampling/native/ADC/noise/score calculation is
 declared. Ownership is in state.
 
+## Current model implementation — 2026-12-07 passive scattering
+
+PR130 delivered the actual native-energy joint workflow; its completed16-slot
+result remains numerically unresolved. Do not repeat that run or the old proposal
+ladder. The next concrete missing capability is one declared passive Al/air
+Compton vertex before N>=1 active Ge vertices and terminal absorption. Use a
+separate nominal unpolarized free-electron KN model with initialized material
+rates, exact canonical paths and all energy/clock/unknown accounting. It must not
+be relabeled as the old empirical-first chain, Livermore final-state physics,
+complete decay/cascade/multiple-passive scattering or stable source inference.
+Implementation ownership is in state. Material-rate inputs retain all original
+receipts/tables; only explicit new energies may be initialized through the new
+three-material option, never automatically or by substituting/clamping energies.
+Passive recoil stays in the complete ledger and out of Ge native drift. Native
+onset refers to first active interaction; full source/passive flight remains
+separate. No new physical-chain calculation is currently declared or running.
+
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 
 The owner explicitly requests an active twenty-minute development heartbeat in

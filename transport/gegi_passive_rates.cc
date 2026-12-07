@@ -1,4 +1,4 @@
-// Initialization-only coefficients for canonical GeGI passive materials.
+// Initialization-only coefficients for canonical GeGI materials.
 #include "G4EmCalculator.hh"
 #include "G4Gamma.hh"
 #include "G4GenericMessenger.hh"
@@ -28,11 +28,16 @@ public:
            << std::setprecision(17);
     double energy;
     while (energies >> energy) {
-      for (const auto* name : {"outer_front", "world"}) {
+      for (const auto* name : {"outer_front", "world"
+#ifdef GEGI_CHAIN_RATES_INCLUDE_GE
+                              , "germanium"
+#endif
+                              }) {
         auto* volume = G4LogicalVolumeStore::GetInstance()->GetVolume(name);
         if (!volume) throw std::runtime_error("Missing canonical passive volume");
         auto* material = volume->GetMaterial();
-        const auto expected = std::string(name) == "world" ? "G4_AIR" : "G4_Al";
+        const auto expected = std::string(name) == "world" ? "G4_AIR" :
+                              std::string(name) == "germanium" ? "G4_Ge" : "G4_Al";
         if (material->GetName() != expected) throw std::runtime_error("Canonical material changed");
         output << material->GetName() << ',' << energy << ',' << material->GetDensity()/(g/cm3);
         for (const auto* process : {"phot", "compt", "Rayl", "conv"}) {

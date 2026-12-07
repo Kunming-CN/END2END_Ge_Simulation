@@ -2,10 +2,26 @@
 
 ## Current delivery — 2026-12-07
 
-PR129 is merged: source9b3994078160bbf66947fbea94b9b364f77b872c,
-mainde69561e6a60f3478c107545e6bf5a93d8c56fa9. Shared Windows/macOS18-model
-software-only `student-runtime-9b3994078160` is published:2,545,974bytes, SHA256
-e5911e63de4c8688af7770e741431bd3f2a05ea0936100b60ad8e8bb72d04f4e.
+PR130 is merged: source99df0fdc1a987b97f3eda8ed5cf1dfaf4a9d38d5,
+main7d6142daa753cb19082bea8069bddf94d98ce9e5. Shared Windows/macOS18-model
+software-only `student-runtime-99df0fdc1a98` is published:2,590,979bytes, SHA256
+e7b280c9ca4a8a689223e3015dd9250706be5c0de67d78592789e0ba094085f7.
+
+The current concrete model dependency is `gegi_passive_photon_chain`: one
+caller-declared Al/air Compton vertex before ordered active Ge vertices ending
+in absorption. Canonical material paths, exact saved multi-material rates,
+explicit three-material coefficient initialization, preparation and existing
+native/readout/reopening integration are now implemented together. No new
+physical calculation, transport, native group, ADC factor or initializer has
+been run for this capability. The separate nominal free-electron KN angular
+model is not the old empirical-first target, Livermore final-state physics,
+complete passive multiplicity/cascade or a source-accuracy result. All passive
+energy loss remains in the ledger; only active Ge deposits enter native drift.
+First-active onset and preceding passive/source flight are separately retained.
+The input path keeps original receipts and all Ge tables, requires exact energy
+keys and reports all missing material/energy support as unknown. Its optional
+three-material initialization accepts explicitly declared missing energies and
+uses zero transported primaries; it does not start from a preparation/reopen call.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256

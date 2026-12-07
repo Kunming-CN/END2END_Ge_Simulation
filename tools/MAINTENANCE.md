@@ -1266,6 +1266,73 @@ all priors remain metadata: no source ratio, event recovery, group product,
 posterior or accuracy is inferred. This entry is implemented without a new
 score/noise/native execution as a release requirement.
 
+`gegi_passive_photon_prepare.py` supplies a separate declared passive-scatter
+route. Its declaration kind is
+`gegi_declared_passive_photon_chain_preparation_v1_declaration`, with
+`source_model: one_passive_compton_then_active_kn_absorption_chain` and
+`branch: absorption`. Required inputs are exact `geometry`,
+`physical_context_experiment` (including every original Ge `rate_tables`
+binding), `passive_rates` as an explicit list of receipts, and `native_request`.
+Declare `source_mm`, one Al/air `passive_mm`, ordered `active_vertices_mm`
+(N>=1), `incident_keV`, `source_id`, `history_id`, `event_id`, `group_id` and
+`horizon_ns`. The horizon must cover all active native step offsets. The
+canonical asset/geometry and original external-source screen are reused;
+unknown boundaries, missing rates and native failures are not zero inputs.
+
+```text
+python -B tools/gegi_passive_photon_prepare.py prepare --declaration PASSIVE_CHAIN_DECLARATION_JSON --output NEW_PREPARED_JSON
+python -B tools/gegi_photon_chain_native.py collect --prepared NEW_PREPARED_JSON --output NEW_NATIVE_ROOT
+python -B tools/gegi_photon_chain_adc.py score --declaration FIXED_ADC_DECLARATION_JSON --output NEW_ADC_ROOT
+```
+
+Reopen prepared/native artifacts through `passive_photon_preparation` and
+`passive_photon_native`, using that distinct source model and all study IDs.
+The collector and response reader accept their real passive prepared/native
+kinds; no artifact is relabeled as an empirical-first active-only chain.
+The fixed ADC declaration keeps the existing
+`gegi_fixed_photon_chain_adc_factor_v1_declaration` contract above. For this
+route, `first_interaction_onset_absolute_ns` explicitly means the first ACTIVE
+Ge interaction. The native pulse already includes the later active L/c offsets;
+do not add source/passive-to-active flight or the original trigger twice.
+The native history clock is `first_active_interaction_relative_ns`, with N
+active interaction offsets.
+The complete passive energy loss, all positions and the full flight clock stay
+in the physical ledger, while only active Ge deposits enter native drift.
+
+The per-emitted-photon spatial submeasure is against the product of d3r for
+the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
+Material survival uses the
+bound total inverse-mm rates along every material path; local Compton and final
+photoabsorption factors remain separately specified. This is a distinct nominal
+combination of initialized total coefficients and normalized unpolarized
+free-electron Klein-Nishina (KN) angles with local point deposits. It does not
+implement the Livermore atomic scattering function, charged-secondary
+transport, complete passive scattering multiplicity or a complete cascade.
+See the Geant4 references for [Compton scattering](https://geant4.web.cern.ch/documentation/pipelines/master/prm_html/PhysicsReferenceManual/electromagnetic/gamma_incident/compton/compton.html),
+[Livermore Compton final states](https://geant4.web.cern.ch/documentation/pipelines/master/prm_html/PhysicsReferenceManual/electromagnetic/gamma_incident/compton/livermore_compton.html)
+and [interaction lengths in heterogeneous material](https://geant4.web.cern.ch/documentation/pipelines/master/prm_html/PhysicsReferenceManual/generalities/particletransport/occurence.html).
+
+Exact missing material/energy pairs remain unknown and are reported together
+in `missing_material_energies`; preparation never starts an initializer. Reuse
+old coefficient receipts and explicitly initialize only the missing energies
+in the existing transport environment. The optional `--include-ge` mode below
+writes `gegi_initialized_chain_material_rates_v1` for Ge/Al/air with zero
+primaries. Without it, the old two-material/default-energy behavior remains.
+`--energies-keV E1 E2 ...` and `--energies-file FILE` are mutually exclusive;
+the file is UTF-8 whitespace-separated positive unique keV values.
+
+```text
+python -B tools/gegi_passive_rates.py --geometry GDML --macro INITIALIZATION_MACRO --output NEW_RATE_ROOT --include-ge --energies-file MISSING_ENERGIES_FILE
+```
+
+`ExactMaterialRates(...,passive_receipts=[...],ge_table_bindings=[...])` and
+the declaration's `passive_rates` list retain all supplied receipts and Ge CSVs.
+Repeated material/energy rows must agree exactly; no interpolation, extrapolation
+or invented Ge coefficient fills a gap. Newly required Ge energies still need
+an explicitly initialized physical input. This passive prepare/collect/ADC path
+is implemented; no new passive-chain science or acceptance execution is claimed
+by this documentation.
+
 `gegi_photon_chain_embedding.exact_embedding(free_vector, vertex_count=N,
 branch=..., source_mm=..., incident_keV=..., atom_identity=...,
 electron_rest_keV=...)` returns the fixed-atom native coordinates, analytic
