@@ -1087,6 +1087,42 @@ The saved result has registered and reopened as
 components, four original noise rows per population and four outer populations.
 Its status remains `numerically_unresolved_conditional_noise_factorization`.
 
+`gegi_population_anchor_ownership.py certify --declaration DECLARATION --output
+NEW_RESULT` exports the existing fixed-anchor metadata proof for every saved
+population, original noise draw and anchor. Declare scope
+`all_saved_population_noise_anchor_decisions`, the exact `source_refinement`,
+target/observation/archive bindings, full ordered original IDs and quiet state.
+The separate certificate retains every original flag, noise binding, seed and
+selected/unknown/unattempted count. It neither runs the selector nor replaces
+old flags, normalization sums, log ratios or Monte Carlo standard errors.
+Save and reopen with role `population_anchor_ownership`, the existing model and
+`stages: []`. A proved non-anchor is metadata evidence; this certificate alone
+does not remove unknown contributions from any sealed scientific estimate or
+establish source accuracy.
+The metadata certificate saved and reopened as
+`corrected-population-anchor-ownership` retains four populations, 16 original
+noise draws and 48 anchors. One originally unknown anchor is proved not to be
+the original anchor; 47 known decisions are unchanged. The certificate has zero
+remaining unknown anchor decisions, while all sealed scientific sums and error
+estimates remain unchanged.
+
+`gegi_population_anchor_refinement.py refine --declaration DECLARATION --output
+NEW_RESULT` separately consumes the saved noise-factorization `source_result`
+and `anchor_ownership` certificates. Only complete native/noise coverage with
+every original unknown component slot certified false can remove a population's
+unknown selection upper; partial or missing evidence preserves its old upper.
+Known numerator/selection terms, point log ratio, concentration and the entire
+paired-error snapshot are copied unchanged. The historical paired error is not
+a new convergence result. Register role `population_anchor_refinement` with
+`stages: []` and all original IDs. This path repeats no proof, marginal density,
+dynamic program, selector, noise, native response or old normalization; a tighter
+unknown envelope still does not establish source accuracy or coverage.
+The separate result registered and reopened as
+`corrected-population-anchor-refinement` for original26/30/31 has no remaining
+unknown population upper; its known point and complete historical paired-error
+snapshot are unchanged, with status
+`anchor_selection_boundary_refined_numerically_unresolved`.
+
 `gegi_population_activity_profile.py profile --declaration DECLARATION --output
 NEW_RESULT` computes an explicit finite activity grid from one completed saved
 weighted-population selection refinement. Its declaration kind is
