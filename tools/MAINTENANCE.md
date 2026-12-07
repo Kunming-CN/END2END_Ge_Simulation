@@ -1357,6 +1357,20 @@ guess. It adds no flight time or energy constraint; the actual fixed-atom
 embedding can reject an unsupported start and must retain that failure. Neither
 center chi-square nor truth selects source, line, atom, branch or order.
 
+Optional `saved_native_sources: [{completion: {ref, sha256}}]` explicitly binds
+real old bounded-native `RUN_COMPLETE.json` files. Prepare retains each sealed
+store's original plan/request/ready/progress bindings, producer provenance and
+successful/failed node counts. Actual detector/native identity, geometry, all34
+channels, request bytes and the fixed500 keV injection convention must agree.
+Only exact native input hashes can reuse the stored response; saved failures
+remain unknown without retry. The old solver/producer versions stay historical
+provenance rather than being required to equal the new chain solver. No old
+accepted-point arrays, Jacobian, fit result or ADC score enters the new solve.
+The new plan/result/native-reuse receipt and COMPLETE provenance retain these
+declared sources; reading them opens no native store or worker. This cache
+option changes neither solver steps nor the physical target, and it supplies
+no completion, speedup or precision claim before actual execution.
+
 ```text
 python -B tools/gegi_photon_chain_fit_runner.py prepare --declaration NEW_FIT_DECLARATION_JSON --output NEW_ROOT
 python -B tools/gegi_photon_chain_fit_runner.py run --output NEW_ROOT

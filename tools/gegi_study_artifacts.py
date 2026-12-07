@@ -753,6 +753,26 @@ def _identity(root, config, value, path, read):
                   'Bind one declared fixed-N/order/atom/source numerical fit and its exact saved producers; it is not source selection or a likelihood ratio.')
         for item in plan['input_bindings']:_bound(root,item)
         _bound(root,plan['observation']);_bound(root,declaration['kernel'])
+        W.require(('saved_native_sources' in declaration)==('saved_native_sources' in plan),
+                  'Old native caches are explicit declared inputs, not an implicit fit or matrix source.')
+        if 'saved_native_sources' in plan:
+            sources=plan['saved_native_sources'];_,reuse=read(value['artifacts']['native-reuse.json'])
+            W.require(document['saved_native_sources']==sources==reuse['saved_native_sources']==value['native_reuse']['saved_native_sources'] and
+                      [row['completion'] for row in sources]==[row['completion'] for row in declaration['saved_native_sources']],
+                      'Retain the actual declared cache completions in the plan, result and native-reuse receipt.')
+            authenticated={item['ref']:item for item in plan['input_bindings']}
+            for source in sources:
+                _,old=read(source['completion']);_,old_plan=read(source['plan'])
+                W.require(old['kind']=='gegi_multimode_bounded_native_v1_run' and
+                          old['status']=='completed_bounded_native_refinement' and old['plan']==source['plan'] and
+                          source['native_response_identity']==old['native_response_identity']==old_plan['native_response_identity']==plan['native_response_identity'] and
+                          old_plan['physical_inputs']['geometry']==declaration['geometry'] and
+                          source['injection_energy_keV']==plan['injection_energy_keV'] and
+                          source['source_producer_sha256']==old_plan['source_sha256'] and
+                          all(item==old['artifacts'][name] for name,item in source['files'].items()) and
+                          all(authenticated.get(item['ref'])==item for item in
+                              [source['completion'],source['plan'],*source['files'].values()]),
+                          'Bind the sealed native store/request/ready/progress and historical producer provenance; no old Jacobian, accepted fit or ADC score is imported.')
         W.require(prepared['kind']=='gegi_full_context_latent_integral_v1' and
                   observation['original_trigger_id']==prepared['original_trigger_id']==tid and
                   observation['full_context_prepared']==declaration['full_context_prepared'] and
@@ -2210,7 +2230,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'new_exact_adc_scores','source_posterior_computed','native_session')))
         result.update(_pick(plan,('declaration','configuration','config','observation_identity','observation',
             'native_request','native_response_identity','native_channels','coordinate_evidence','input_bindings',
-            'source_sha256','scope','atom_rule','sigma_V','injection_energy_keV','initialization_source')))
+            'source_sha256','scope','atom_rule','sigma_V','injection_energy_keV','initialization_source','saved_native_sources')))
         result.update(_pick(fit,('algorithm_identity','optimization_status','stop_reason','accepted_free_vector',
             'accepted_point5N','attempted_steps','accepted_steps','accepted_response_status','linearization_pending',
             'native_failure','current_arrays_sha256','native_objective_chi2','native_weighted_residual_rms',
@@ -2948,6 +2968,7 @@ def results(root, config):
             checkpoint=fit['checkpoint'],accepted_arrays=fit['accepted_arrays'],
             initialization_source=copy.deepcopy(fit.get('initialization_source')),
             native_session=copy.deepcopy(fit.get('native_session')),
+            saved_native_sources=copy.deepcopy(fit.get('saved_native_sources',[])),
             clock_contract=copy.deepcopy(fit['clock_contract']),
             accepted_first_interaction_onset_relative_ns=fit['accepted_first_interaction_onset_relative_ns'],
             accepted_first_interaction_onset_absolute_ns=fit['accepted_first_interaction_onset_absolute_ns'],
