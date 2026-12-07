@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR120 is merged: source41903064358b66aaa8e2caeff0df22dcb651c141,
-main3fc97991f64f2337e61cb4fd7da29a65bdf327d6. Shared Windows/macOS18-model
-software-only `student-runtime-41903064358b` is published:2,457,400bytes, SHA256
-b73e6b0a87f49a0b00be8d81a51f1680b1e087e0decb3a6b46159ff4e9b04dbe.
+PR121 is merged: sourcea49dda8bc29b9a61d64cf0fb2e3f5c2e98d6886c,
+main7f915d7bed78e87bc65d1e7bc7debb91e049cbd1. Shared Windows/macOS18-model
+software-only `student-runtime-a49dda8bc29b` is published:2,465,337bytes, SHA256
+0fae35f1cde1e3956e25f0faa21053ee677d4ce2ed81fce55327b246f666c62e.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -380,10 +380,20 @@ The fixed immediate execution sequence is:
    target density once, and never turn component weights into physical priors.
    Bind target_model independently of donor components; use saved shapes without
    new SVD/fit/native work. The mixture API, third explicit preparation source,
-   Control and runtime integration are implemented. No mixture calculation has
+   Control and runtime integration are published in PR121. No mixture calculation has
    been declared. Locate actual compatible old16/4 saved shapes before choosing
    a useful new operation; do not recompute old models or duplicate a donor to
-   manufacture a multiple-component demonstration.
+   manufacture a multiple-component demonstration. Lookup is complete: the old
+   bounded-centers trigger3/source0 package retains a different mode1 base t with
+   full physical-ordered8D mean/shape and df5/scale1. Add only a donor-only saved
+   shape reader and mixture integration. Its absent fixed atom prevents use as
+   target_model, and the old0.1 floor mass is not a new weight or physical prior.
+   The donor reader/mixture integration are implemented. Separate declared
+   extraction and a two-distinct-mode numerical mixture construction are now
+   complete (hashes in PROGRESS), alpha0.5/0.5 with independent target a71.
+   Reuse both models:0 new density/draw/target/native/ADC/noise calls. Next bind
+   the exact existing physical context and full ADC before a separately declared
+   integral operation; do not reconstruct the models or repeat old science.
    Preserve original states/
    coordinates/bindings; never relabel
    the old J as a new fit or silently fall back between proposal sources.

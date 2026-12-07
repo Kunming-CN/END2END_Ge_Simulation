@@ -157,10 +157,20 @@ target_model independently of ordered donor components, reusing saved shapes
 without new SVD/fit/native. No mixture model/logq/sample/target execution is
 declared; keep shared numerical weights separate from physical target mass.
 The mixture core/third preparation source/Control/runtime integration are now
-implemented, hashes in PROGRESS, with0 model/Cholesky/SVD/logq/sample/target/native/
+published in PR121, hashes in PROGRESS, with0 model/Cholesky/SVD/logq/sample/target/native/
 ADC/noise calls. Read only the actual old16/4 saved model metadata for reusable
 shape inputs; never regenerate completed models or duplicate one donor merely
-to demonstrate a mixture.
+to demonstrate a mixture. Lookup found the genuine different mode1 base t in
+the old bounded-centers trigger3/source0 pack, with saved physical-ordered8D
+mean/shape and df5/scale1. Add a donor-only reader without SVD/fit/native; it has
+no fixed atom and must not serve as target_model or fake fit completion. Old
+floor mass0.1 remains provenance, not a new mixture weight/physical prior.
+The donor adapter and mixture compatibility are implemented. The one declared
+mode1 extraction and equal-weight mode6/mode1 mixture construction are complete,
+with hashes in PROGRESS. Both shapes are available, target a71 stays independent;
+reuse the saved donor/mixture without reconstruction. There were0 density/draw/
+target/native/ADC/noise calls. Bind the existing context/ADC for any separately
+declared next integral; do not turn this into a model/N/seed repetition ladder.
 Never fabricate a new fit completion, erase old optimization states or
 silently fall back between proposal sources. No old numerical producer/native
 group is rerun. Ownership is in state; do not duplicate work or run an arbitrary case.

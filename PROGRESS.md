@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR120 is merged: source41903064358b66aaa8e2caeff0df22dcb651c141,
-main3fc97991f64f2337e61cb4fd7da29a65bdf327d6. Shared Windows/macOS18-model
-software-only `student-runtime-41903064358b` is published:2,457,400bytes, SHA256
-b73e6b0a87f49a0b00be8d81a51f1680b1e087e0decb3a6b46159ff4e9b04dbe.
+PR121 is merged: sourcea49dda8bc29b9a61d64cf0fb2e3f5c2e98d6886c,
+main7f915d7bed78e87bc65d1e7bc7debb91e049cbd1. Shared Windows/macOS18-model
+software-only `student-runtime-a49dda8bc29b` is published:2,465,337bytes, SHA256
+0fae35f1cde1e3956e25f0faa21053ee677d4ce2ed81fce55327b246f666c62e.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -367,11 +367,47 @@ The third mutually exclusive preparation source `mixture_model` is implemented,
 prepare SHA256fad792e30953cfe10e8ff525ab68b16728ba5032acab0455aa0bf33f97079689.
 It loads the saved model without rebuilding shapes or overriding df/scale and
 preserves target/component provenance through the existing physical weighting.
-Control/runtime/maintenance integration is complete. No constructor, Cholesky,
+Control/runtime/maintenance integration is complete and published in PR121. No constructor, Cholesky,
 SVD, logq, sample, target, native, ADC or noise operation ran for this delivery.
 Next reuse the actual old16/4 saved model inventory, reading only its bounded
 metadata to identify compatible shapes; do not recreate those completed models
 or repeat one model twice to manufacture a mixed-input demonstration.
+That read-only lookup is complete. The real
+`multimode-full-context-dec06/bounded-centers/trigger-3-source0-models.json`,
+SHA256b2301b44f245561d5717249e05fa6439a2d0b25a97b758044051fac9dc874fc9,
+contains the distinct original second mode trigger-3-mode-1 at JSON pointer
+`/models/line-0:escape/modes/1/continuous_model/components/0/subcomponents/0`.
+Its base_student_t_floor_v1 already saves physical-ordered mean8/scale8x8,
+with parent df5/scale1; no curvature reconstruction is needed. The real bindings
+include full34x81 ADC, original first onset and intervertex flight. The old
+floor is numerical guidance without a fixed atom, so it may only be a donor,
+not a target_model or fabricated chain fit. Its old0.1 mixture mass is provenance,
+not a new numerical weight or physical prior. Next add the donor-only reader and
+minimal mixture/Control/runtime support, preserving the old values and original
+pack identity. The donor reader is implemented as
+`gegi_photon_chain_saved_donor.py` SHA256
+3c5516d8e2fb1d100131edf47719ea46f68f797bced0dc133adac3ee364c0583;
+mixture donor-only compatibility is SHA256
+a03a2244a608238f2dd84c8b625a94d84b7a0278d5baf74d45287298af0c37df.
+The separately declared extraction is now complete, session71975 exit0:
+`photon-chain-mixture-dec07/donor-declaration.json` SHA256
+cebf32802b811428d24fc9d0ef651ccef9d1db7c22761efee345edc649f1e4aa;
+donor-model.json SHA256
+a491b0cb7b179540e762fa4459c2519c1bae0774b5bdbef855d5db41ce8bc093.
+It is available and donor-only, with0 new shape factorizations/fits/native.
+The independently declared equal numerical-weight mixture of original mode6's
+saved a71 model and this distinct mode1 donor is also complete, exit0.
+mixture-declaration.json SHA256
+07848237da7b047c75803befd63fbab23512454fbbbc726d7f4f61344513a70f;
+mixture-model.json SHA256
+dddb1d5f534b0db2c602d4a0d633b8073bb7737fb97cff25b22133d1fd6f6fb2.
+Both components are available, with declared alpha0.5/0.5 and the independent
+original a71 target identity unchanged. This one model construction checks the
+two existing positive shapes, without new SVD/derivatives/fits or re-estimation.
+There were0 density evaluations/random draws/physical-target/native/ADC/noise
+calls. Reuse both saved models, never extract or construct them again. This
+does not establish source accuracy; next obtain only the exact existing physical
+context and original ADC bindings needed for a separately declared integration.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.
