@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR115 is merged: sourceb7218a6d60f5e691e138b1149673d3f6f9196007,
-main26e64d47dd4122bc96d54c062b1712073dfef17c. Shared Windows/macOS18-model
-software-only `student-runtime-b7218a6d60f5` is published:2,391,158bytes, SHA256
-40b21986e92344e661b256ebc8e0d618ec4e66f1646c5f0831e9c3b09b414a72.
+PR116 is merged: source247f11928ee6e6e3ff68060b7ebe55e2c844f9c1,
+main99ca2ab69b5513685fda5556063a8f0fc613c584. Shared Windows/macOS18-model
+software-only `student-runtime-247f11928ee6` is published:2,409,653bytes, SHA256
+4e9c60cdae09ec11514fb70e8fb8649c528ee1725d688a04c6267eee4d98414f.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -210,10 +210,30 @@ forming dimensionless raw target/proposal weights. This conditional single-chain
 target does not replace old source/population targets or their normalizations.
 The explicit preparation saves plan/model/all original samples/per-draw records
 and an independent reopenable result, with no native worker or ADC/noise call.
-Next implement the paired fixed-stratum integral and staged resident runner:
-reuse each completed native/ADC/noise stage; include the same pre-evidence in
-both numerator and selection before averaging over the original sample count.
-These next two source files are in progress, separate from this delivery.
+Read-only Control, maintenance and shared runtime integration are complete and
+published together through PR116. Unavailable models also reopen without
+requiring a missing fit or claiming observed-event coverage.
+The pure paired fixed-stratum `gegi_photon_chain_integral.py` is implemented,
+SHA256b0de9f1e5ab059b1d1183d7f4b1e8ad50da511b00c3071d971deb611af96a815.
+It includes the same raw target/q and D_scaled pre-evidence in both lanes:
+numerator multiplies the exact conditional ADC factor, selection multiplies
+the fixed-anchor k/M frequency. Each lane uses original N before their ratio;
+saved stable paired moments retain unknowns and do not assert convergence.
+No available proposal means zero actual draws and an unavailable result,
+never fabricated N zero terms. The staged resident runner is also implemented,
+`gegi_photon_chain_integral_runner.py` SHA256
+2519ea63f0ddb6ac5834145f677835d8cc5e9f566b743d86790d178df03157c8.
+Its explicit prepare/collect/score/stop and resume retain one lazy Windows
+worker/shared native store and separate existing WSL mathematical scoring.
+Each original response, conditional/pre factor, full noise packet and fixed-
+anchor decision is saved for exact reuse; failed native groups remain unknown.
+One initial shared-store authentication and one noise-file hash per history
+replace repeated whole-file hashes inside the sample loops. No new environment,
+per-draw field load or measured speedup claim is introduced. Read-only Control,
+maintenance and shared-runtime integration are complete as the same delivery.
+Next inspect only existing bounded-
+native final-point/Jacobian metadata for exact reuse; do not compute another
+derivative, rerun a producer or relabel stale/different-target arrays.
 No new fit, mathematical case, native, ADC, score or noise calculation is declared.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.

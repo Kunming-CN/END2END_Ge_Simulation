@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR115 is merged: sourceb7218a6d60f5e691e138b1149673d3f6f9196007,
-main26e64d47dd4122bc96d54c062b1712073dfef17c. Shared Windows/macOS18-model
-software-only `student-runtime-b7218a6d60f5` is published:2,391,158bytes, SHA256
-40b21986e92344e661b256ebc8e0d618ec4e66f1646c5f0831e9c3b09b414a72.
+PR116 is merged: source247f11928ee6e6e3ff68060b7ebe55e2c844f9c1,
+main99ca2ab69b5513685fda5556063a8f0fc613c584. Shared Windows/macOS18-model
+software-only `student-runtime-247f11928ee6` is published:2,409,653bytes, SHA256
+4e9c60cdae09ec11514fb70e8fb8649c528ee1725d688a04c6267eee4d98414f.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -332,10 +332,18 @@ The fixed immediate execution sequence is:
    declared uniform first-interaction onset law, retaining raw dimensionless
    target/proposal weights and every original draw/unknown. This new conditional
    target never silently replaces an old source target or selection denominator.
-   Next connect a staged one-worker native/ADC/selection runner and paired
-   fixed-stratum integral, multiplying the same saved pre-evidence into both
-   lanes before their original-N means. Preserve independent declared noise
-   streams, every fixed-anchor unknown and all per-stage resumable results.
+   This proposal/target/preparation and read-only Control/runtime integration are
+   published through PR116 without a new scientific case.
+   The pure paired fixed-stratum integral is implemented without execution,
+   multiplying the same saved pre-evidence into both lanes before original-N
+   means and reusing stable paired moments. Its staged one-worker native/ADC/
+   selection runner and read-only Control/runtime integration are also implemented
+   as the same delivery. They preserve independent declared noise streams, every
+   fixed-anchor unknown and all per-stage resumable results, using existing
+   Windows native and WSL math without repeated whole-file hashes in sample loops.
+   Next inspect existing bounded-native final-point/Jacobian bindings for exact
+   reuse. This is saved metadata reading, not another fit, derivative or producer
+   run; stale or different-target arrays remain unavailable for this chain.
    No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation
    is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
