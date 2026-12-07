@@ -1338,6 +1338,68 @@ a source ratio or group likelihood. This is numerical proposal guidance for one
 fixed chain; reading/registration runs no solver/native/score/selector. These
 entries are implemented without a new fit case or release test gate.
 
+`gegi_photon_chain_proposal.proposal_model(root, fit_complete_binding, df=...,
+scale_multiplier=...)` reads the sealed fit's current accepted point and complete
+projected Jacobian. It reuses the existing scaled-SVD inverse to form local
+Gaussian inverse curvature C, and the normalized Student-t scale is
+C×scale_multiplier². Declare positive finite df/scale explicitly; C and the
+Student-t scale are numerical guidance, not source/posterior uncertainty. The
+location is a Student-t mean only for df>1, and finite covariance exists only for
+df>2. Pending/missing current J or a rank-deficient metric stays unavailable;
+there is no older-point/native fallback, ridge or pseudoinverse. Sampling and
+`logq(...)` retain full continuous support outside original fit bounds, without
+box rejection, resampling, truncation factors or accepted-only normalization.
+
+`gegi_photon_chain_target.py` maps the exact original incident/bin/residual-index/
+residual-value identity into the current angular atom roster before using the
+unchanged ordered-chain density. It does not reuse an ordinal from another
+geometry or replace an atom by nearest energy. Known zero angular/atom mass is
+physical zero; missing support remains unknown. The original atom mass is already
+in rho: no additional discrete atom/N/order prior or1/N! is introduced. This
+target remains one fixed source/line/N/branch/atom/order/cell stratum, without
+native response, ADC factor, selector/noise reuse or a group likelihood.
+
+`gegi_photon_chain_proposal_prepare.py prepare --declaration DECLARATION --output
+NEW_ROOT` is the explicit sampling/physical-target preparation command; API
+`prepare(root, declaration_path, output)`. Declaration kind
+`gegi_fixed_stratum_photon_chain_proposal_preparation_v1_declaration` binds
+`fit_complete`, `physical_context_experiment`, `native_request` and `geometry`,
+plus positive finite `df`/`scale_multiplier`, positive integer `draw_count`,
+uint64 `seed`, explicit `source_id`/nonnegative `group_id`, positive finite
+`horizon_ns` and positive integer `azimuth_samples`. Its `onset_prior` must be
+`{kind: uniform_first_interaction_relative_to_original_trigger, support_ns: [lo,hi]}`
+with finite lo<hi. This is a separately declared normalized time target; the
+old pre-frame support is not used as an implicit prior. Source/line/N/branch/
+original atom/order/cells remain those of the sealed fit.
+
+```text
+python -B tools/gegi_photon_chain_proposal_prepare.py prepare --declaration NEW_PROPOSAL_DECLARATION_JSON --output NEW_ROOT
+```
+
+This prepare draws the declared independent samples and evaluates only their
+fixed physical target, without native/transport/noise/ADC execution. In the
+declared time support it saves logtarget=logrho-log(hi-lo) and
+logweight=logtarget-logq. Original atom mass is already in rho; no extra line/
+atom/N/order/branch prior,1/N!, self-normalization or old selection denominator
+is applied. Outside-time target zero, physical zero, missing support and numerical
+unavailability remain distinct; unknown q leaves the weight unknown even when
+the target is zero. A finite log density with raw0/underflow stays known positive.
+Every original draw and `/draw_count` denominator remains. Native groups are
+metadata only for positive known target/q with complete finite flight inside the
+declared horizon; event_id=sample_index preserves gaps for zero/unknown draws.
+Original trigger time is added once for absolute onset, never source flight.
+
+The root retains plan/model/proposal-samples/physical-context, one immutable
+record per draw and `result.json`. Repeating the same command/output reopens
+saved model/draws/records without redrawing or recomputing those records; unavailable
+current curvature prepares no fabricated samples. Reopen `result.json` with
+Advanced study role `photon_chain_proposal_preparation`, the existing fixed-chain
+model, matching acquisition/all original study IDs and `stages: []`. Its reader
+only binds saved files and exposes counts/record links, without rho/q/native/score
+calls or event recovery. One fixed-stratum numerical target is not a conditional
+ADC factor, source ratio, selected-event normalizer or group likelihood. This
+entry is implemented without a new preparation case or release test gate.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

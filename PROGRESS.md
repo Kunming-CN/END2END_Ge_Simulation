@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR114 is merged: sourcebe115f0b4447d3598aed679e5b71b747ab6305c4,
-main5ea96ee40e1a30dd4003e279294e0043b41a4075. Shared Windows/macOS18-model
-software-only `student-runtime-be115f0b4447` is published:2,372,549bytes, SHA256
-53fd5fae5e32150c74c4ed1c3217e7c4530271957708843576ed91bc58cbc315.
+PR115 is merged: sourceb7218a6d60f5e691e138b1149673d3f6f9196007,
+main26e64d47dd4122bc96d54c062b1712073dfef17c. Shared Windows/macOS18-model
+software-only `student-runtime-b7218a6d60f5` is published:2,391,158bytes, SHA256
+40b21986e92344e661b256ebc8e0d618ec4e66f1646c5f0831e9c3b09b414a72.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -190,12 +190,31 @@ factor. Box stationarity, stagnation and configured limits remain unresolved;
 raw-gradient local stationarity is not scientific convergence. The read-only
 Control role `photon_chain_fit`, runtime manifest and maintenance path are
 integrated. No prepare/fit/math/native/score/noise execution or result registry
-entry has been made for these new modules. They await integrated publication.
-Next derive a normalized continuous proposal from a sealed fit's current
-completed full-rank Jacobian, preserving unavailable/pending states without
-supplemental native calls, covariance regularization or source-prior changes. The
-response remains a single-chain model, not a complete-parent model, and no new
-ADC/score/noise calculation is declared.
+entry has been made for these new modules. They are published together through PR115 and its shared runtime above.
+The normalized continuous `gegi_photon_chain_proposal.py` is now implemented,
+SHA256c73db899612f98a44df3c1ff3812ff106cb7d9d84812d57780b84116c8a04dc0,
+without model/logq/sample execution. It uses only the sealed current complete
+full-rank projected Jacobian, with no extra native calls, ridge, pseudoinverse
+or center shift. Student-t shape is Gaussian inverse curvature times the
+declared scale multiplier squared; covariance exists only for df>2 and equals
+df/(df-2) times that shape. Full continuous support, raw random values and every
+original draw index remain, including numerical unknowns. The independent
+identity-aware physical target and resumable preparation entry are implemented:
+`gegi_photon_chain_target.py` SHA256
+32bfb8b3a2ebb20c89a3338173a176dd6a58b8b2d0acf5d7b55c981d5cae0fa2;
+`gegi_photon_chain_proposal_prepare.py` SHA256
+35370cf4939cbd658b6526c646cb74dcff595e4a574d2e6a1ff9754600c668c8.
+They bind the original empirical atom rather than a changing angular-roster
+ordinal, and explicitly declare a uniform first-interaction onset prior before
+forming dimensionless raw target/proposal weights. This conditional single-chain
+target does not replace old source/population targets or their normalizations.
+The explicit preparation saves plan/model/all original samples/per-draw records
+and an independent reopenable result, with no native worker or ADC/noise call.
+Next implement the paired fixed-stratum integral and staged resident runner:
+reuse each completed native/ADC/noise stage; include the same pre-evidence in
+both numerator and selection before averaging over the original sample count.
+These next two source files are in progress, separate from this delivery.
+No new fit, mathematical case, native, ADC, score or noise calculation is declared.
 This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.

@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR114 is merged: sourcebe115f0b4447d3598aed679e5b71b747ab6305c4,
-main5ea96ee40e1a30dd4003e279294e0043b41a4075. Shared Windows/macOS18-model
-software-only `student-runtime-be115f0b4447` is published:2,372,549bytes, SHA256
-53fd5fae5e32150c74c4ed1c3217e7c4530271957708843576ed91bc58cbc315.
+PR115 is merged: sourceb7218a6d60f5e691e138b1149673d3f6f9196007,
+main26e64d47dd4122bc96d54c062b1712073dfef17c. Shared Windows/macOS18-model
+software-only `student-runtime-b7218a6d60f5` is published:2,391,158bytes, SHA256
+40b21986e92344e661b256ebc8e0d618ec4e66f1646c5f0831e9c3b09b414a72.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -324,9 +324,18 @@ The fixed immediate execution sequence is:
    accepted arrays/pending state while preserving all native nodes and failures.
    Onset remains relative to the original trigger, with one explicit conversion
    to absolute time. No new prepare/fit/math/native/score/noise execution has run.
-   Next form a normalized continuous proposal only from a sealed current
-   complete full-rank Jacobian; pending/unknown/rank-deficient stays unavailable,
-   without extra native calls, covariance regularization or changed priors.
+   The normalized full-support Student-t proposal is now implemented from a
+   sealed current complete full-rank Jacobian; pending/unknown/rank-deficient
+   stays unavailable, without extra native calls, regularization or shifted
+   centers. Its identity-aware target and resumable preparation are implemented:
+   resolve the original atom in the current angular roster and use an explicitly
+   declared uniform first-interaction onset law, retaining raw dimensionless
+   target/proposal weights and every original draw/unknown. This new conditional
+   target never silently replaces an old source target or selection denominator.
+   Next connect a staged one-worker native/ADC/selection runner and paired
+   fixed-stratum integral, multiplying the same saved pre-evidence into both
+   lanes before their original-N means. Preserve independent declared noise
+   streams, every fixed-anchor unknown and all per-stage resumable results.
    No separate simulation or source-accuracy claim follows. No new ADC/score/noise calculation
    is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration

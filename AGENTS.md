@@ -105,9 +105,20 @@ reusing existing bounded steps/full ADC/native worker. Only current accepted
 arrays/pending state enter checkpoints; all native nodes/failures remain.
 No new fit or case has run. Box stationarity, stagnation and configured limits
 remain unresolved; raw-gradient local stationarity is not scientific convergence.
-Next form a normalized continuous proposal from a sealed fit's current complete
-full-rank Jacobian. Pending/unknown/rank-deficient states stay unavailable;
-never fill them with extra native work, regularization or changed source priors.
+The normalized continuous proposal from a sealed fit's current complete
+full-rank Jacobian is implemented, without execution. Pending/unknown/rank-
+deficient states stay unavailable; never fill them with extra native work,
+regularization or changed source priors. Original atom identity mapping to
+the current angular roster and explicit resumable fixed-stratum target
+preparation are also implemented, without execution. Its separately declared uniform first-interaction onset law must
+not be inferred from old observation support or replace old source targets.
+Keep raw target/proposal weights, original draw denominators and unknowns;
+no self-normalization, implicit discrete priors or reuse of old selection
+normalization for this declared target. Next connect one resident native worker
+and original ADC/pre-evidence/fixed-anchor selection to the paired integral.
+Multiply pre-evidence into both lanes before their original-N means; do not
+average per-draw ratios. Current implementation ownership is in state; do not
+duplicate it or run an arbitrary mathematical case.
 Preserve first-interaction onset once and the distinct empirical/canonical
 electron-rest constants; do not add source flight again or invent N/order
 weights. This capability is not full decay/cascade/passive-scattering validation,
