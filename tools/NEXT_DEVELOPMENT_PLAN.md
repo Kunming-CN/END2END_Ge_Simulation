@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR122 is merged: source1e9976cafb7de58f305eaf83897567af2eaf7301,
-main4d9460651d7914b1ef39791c3596b81a6e51efdf. Shared Windows/macOS18-model
-software-only `student-runtime-1e9976cafb7d` is published:2,471,662bytes, SHA256
-f2a3f731797cb0e3eec9ad2f3abfebef13ee9b3b62f15ea12b4c32e1aac9a877.
+PR123 is merged: source69e2a21d4a25475e9a3743f2e543047a82e84c7b,
+main028f434a1e21d87fb748780612993a17a323fc9d. Shared Windows/macOS18-model
+software-only `student-runtime-69e2a21d4a25` is published:2,471,677bytes, SHA256
+67dd2bec16a6f0bcb04272b6a06dc94fdf4d1b0ce7b0e319c3ce8f60e5a61049.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -400,10 +400,25 @@ The fixed immediate execution sequence is:
    all128 selected/0 unknown. Log ratio-3857.763992827573 and empirical paired
    MCSE0.8189854106 remain unresolved: selection ESS1.0075120215 with99.6261%
    in one history, numerator ESS2.398. Reuse the sealed result/COMPLETE in PROGRESS.
-   Next isolate the saved physical-target/proposal contribution to this selection
-   concentration and locate an exact-density physical proposal for the identical
-   fixed-atom measure; implement a general correction only when that mapping is
-   established. No count/seed/component ladder or expanded source survey follows.
+   The focused saved-term decomposition is complete: logD is identical and all
+   k/M=1; logrho varies0.0231 versus logq8.9466. Next implement an exact-density
+   physical-support numerical base for the identical fixed-atom measure, using
+   the existing saved covering box, isotropic ray/uniform distance and uniform
+   escape E2, plus the existing full-mixture correction with Student-t guidance.
+   No random replacement atom/q_atom correction, physical prior or old selection
+   enters this new numerical q. N2/support limitations and the real old box
+   binding are in PROGRESS. The physical base, distinct mixed provider and
+   preparation are implemented. One separately predeclared N16/M16 operation
+   retains both old t guides with weights1/1 and physical-base2. Model construction
+   and16 draws are complete:12 physical zeros/4 positives/0 numerical unknowns.
+   Its4 native responses and4 conditional scores are now complete, with64 new
+   noise trials:48 selected/16 rejected/0 unknown. Numerator ESS approximately1,
+   selection ESS1.6697 and paired MCSE1.2997 retain numerically unresolved status;
+   every completed old/new stage stays sealed. Stop local count/seed/component
+   adjustments. Next implement the distinct complete-current-atom target measure
+   and normalized conditional atom proposal using existing roster/identity and
+   exact joint q. Do not relabel fixed-atom results or reuse their selection to
+   normalize the changed target; no expanded source survey follows.
    Never reconstruct either model or repeat completed preparation/native/score work.
    Preserve original states/
    coordinates/bindings; never relabel
