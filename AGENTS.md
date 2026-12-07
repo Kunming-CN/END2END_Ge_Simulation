@@ -214,10 +214,15 @@ or scores. One explicitly declared operation has completed extraction/preparatio
 native groups completed7 qualified/0 unknown/0 field solves, and7 scores used
 112 new noise trials48 selected/64 rejected/0 unknown. Numerator ESS1 and paired
 MCSE1.286489 remain unresolved; exact bindings are in PROGRESS/state. Reuse all
-stages. Next prepare the already implemented actual physical ordered-chain fitter
-for its first genuine declared case using the same original3/source0/line/atom/
-start and exact saved native nodes; no new fit is declared or executed yet. The
-old composite numerical metric must not be relabeled a new chain derivative.
+stages. The first genuine actual physical ordered-chain fit at the same original3/
+source0/line/atom/start is complete through the new saved-native-source bridge:
+14 exact old nodes/20 requests,0 new native/worker startup, fit-stage0.1559653s.
+It stopped_small_step_unresolved with0 accepted updates; no tol/bounds change or
+rerun. The genuine chain derivative is saved separately; old a71 remains an old
+composite numerical metric. Next implement complete finite first-atom summation
+inside each outer history and honest per-deposit native reuse. Preserve complete
+rosters/physicalp/unknowns/outerN and paired covariance. The7 rosters contain11191
+atoms; no full enumeration/ADC/noise operation is yet declared or launched.
 No old shape/SVD rerun,
 N/seed ladder, per-outlier component or old target/selection relabeling.
 Do not reconstruct/resample the completed inputs or change their declaration.

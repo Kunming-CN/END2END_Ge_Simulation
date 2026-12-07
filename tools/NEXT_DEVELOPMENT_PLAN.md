@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR125 is merged: source4b84e8220662e270b289bd7e7fb5a254df7df7e1,
-main90a6df803c85a2ab2a3a063bf2a0d24b2b649eb3. Shared Windows/macOS18-model
-software-only `student-runtime-4b84e8220662` is published:2,494,745bytes, SHA256
-458223842cafd8c023f21aa112f241235e4b3bc32b07485477508ff6a64e562b.
+PR126 is merged: source7a39cf910f3b3fcf4d3eab3c6943adb66a17da3d,
+mainf2e6a092a45810406b1b1f5022522d524dfc99d8. Shared Windows/macOS18-model
+software-only `student-runtime-7a39cf910f3b` is published:2,507,486bytes, SHA256
+0a9bd6dab4b0b9608936c84c41bf748cf4882e4eba190abfe753c17cd561a0d1.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -432,10 +432,16 @@ The fixed immediate execution sequence is:
    complete:112 noise trials48 selected/64 rejected/0 unknown. LogN=-5947.714162,
    numerator ESS1 and paired MCSE1.286489 retain unresolved status. Reuse all
    declared results in PROGRESS; stop adjusting this local numerical proposal.
-   Next prepare the existing physical ordered-chain fitter's first genuine case
-   at the same original3/source0/line/atom/start with exact old native reuse.
-   The old composite metric is not a new chain derivative; no new fit has yet
-   been declared or executed. No old shapes/SVD rerun, local N/seed ladder,
+   The physical ordered-chain fitter's first genuine case is complete at the
+   same original3/source0/line/atom/start, using its new explicit saved-native
+   source bridge:14 exact old nodes/20 requests,0 new native/worker startup,
+   fit-stage0.1559653s. The saved actual chain derivative remains separate from
+   the old composite metric. Small-step stopping/0 accepted updates remains
+   unresolved, not nonlinear stationarity; do not rerun or change tolerances.
+   Next implement complete finite first-atom summation inside each outer history
+   and the minimum honest per-deposit response reuse interface. The7 rosters
+   contain11191 atoms; no full enumeration/scoring run is yet declared. Do not
+   count atoms as independent histories or change physical p. No old shapes/SVD rerun, local N/seed ladder,
    per-outlier component or expanded source survey. Never relabel fixed-atom
    results or use their selection to normalize the complete-atom target.
    Never reconstruct either model or repeat completed preparation/native/score work.

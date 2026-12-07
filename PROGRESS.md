@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-07
 
-PR125 is merged: source4b84e8220662e270b289bd7e7fb5a254df7df7e1,
-main90a6df803c85a2ab2a3a063bf2a0d24b2b649eb3. Shared Windows/macOS18-model
-software-only `student-runtime-4b84e8220662` is published:2,494,745bytes, SHA256
-458223842cafd8c023f21aa112f241235e4b3bc32b07485477508ff6a64e562b.
+PR126 is merged: source7a39cf910f3b3fcf4d3eab3c6943adb66a17da3d,
+mainf2e6a092a45810406b1b1f5022522d524dfc99d8. Shared Windows/macOS18-model
+software-only `student-runtime-7a39cf910f3b` is published:2,507,486bytes, SHA256
+0a9bd6dab4b0b9608936c84c41bf748cf4882e4eba190abfe753c17cd561a0d1.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -598,13 +598,38 @@ but does not establish stable source inference. The preparation's final
 sandbox hard-link failure was recovered by publishing its exact pending bytes,
 without rerunning preparation; both pending file and failure record are retained.
 Do not repeat these completed stages, extend N/seeds or add per-outlier components.
-Next use the already implemented physical ordered-chain fitter for its first
-genuine declared case, retaining the same original3/source0/line/atom/start and
-reusing exact old native nodes where supported. The a71 saved guide remains an
-old composite numerical metric, not a new chain derivative. Two implementation
-agents are preparing the exact current fitter inputs and cache bindings; no new
-fit/Jacobian/native operation is yet declared or executed. This addresses the
-missing actual chain fit, not another importance-tail or sample-size campaign.
+The new optional `saved_native_sources:[{completion:{ref,sha256}}]` fit input
+binds the genuine old bounded RUN_COMPLETE, its sealed500keV store, request,
+ready and progress identities. The runner SHA256
+911388a805d8c2598b1a5b113304e1a509615cf38a3cf17dc545ee39fb8976f7
+passes those exact nodes to the existing response cache, retaining failures and
+historical producer provenance; it does not import old J or old fit outcomes.
+The first genuine physical ordered-chain fit under `photon-chain-native-fit-dec07/`
+is now complete at the same original3/source0/1173.228keV/N2/escape/order01/
+original atom and a71 accepted point, with unchanged old bounds/scales and3-step
+configuration. Declaration SHA256
+d8cfd1111d50ba9044b9360d79cb4fee2bcb938abfe7c6175f5f76f2c830a480;
+plan1d9a1724b404377d4edf69efce026396bfbab828770b5a49c27c92a9ba36c3b0;
+resultbbd00e670357ecb4576c639f6c6dba5786dbce2d761d52df76ec622f89e05044;
+COMPLETEbc9b13be52227aed3c853808ed39fabf6384ba1ab9dccfee18c6926eaa31179c.
+It reused14 distinct native nodes across20 requests, with0 new nodes/unknowns,
+native_started=false and0 field solves/noise/exact-ADC calls. The fit-stage
+elapsed time0.1559653s excludes preparation/process startup; it is not a whole-
+workflow speedup factor. The genuine chain linearization is saved; a71 remains
+its separate old composite numerical metric, not relabeled as this derivative.
+Stopping is `stopped_small_step_unresolved`,0 accepted steps, chi2=2934.932651887378,
+weighted residual RMS1.0323265620. Raw/box-projected gradient norms2173.7716931/
+19.5567430 and local scaled step0.0002343153 versus declared0.001 retain unresolved
+status; the bounded linear subproblem's KKT residual does not prove nonlinear
+convergence. Do not lower tolerances, change bounds or rerun this completed case.
+Next implement complete finite first-atom marginalization, summing all original
+atoms within each original continuous history before outer-N moments. This
+removes one discrete sampling dimension without pretending atoms are independent
+histories or changing physical masses. The7 retained rosters contain11191 atoms;
+no full enumeration/ADC/noise calculation is authorized by this implementation
+step. Reuse one group's actual per-deposit native structure if available; never
+guess a decomposition of a total waveform. The arithmetic core and narrow data
+interface are in development, with no new science launched.
 Initial declaration
 overflow/CLI/serialization failures are retained in startup-failures.json.
 This is one explicit fixed stratum, not a source comparison, event recovery,

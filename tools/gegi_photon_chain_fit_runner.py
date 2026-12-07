@@ -132,6 +132,88 @@ def _request(root,item,geometry,expected):
     return request,coordinates
 
 
+def _saved_native_sources(root,specifications,geometry,native_identity,channels,request_binding):
+    """Authenticate explicitly declared old native stores, not their old J/fit.
+
+    The saved bounded run's producer versions are historical provenance. Its
+    actual model/fields/channel/injection identity and sealed input hashes must
+    agree. SourceNativeResponses verifies each exact node and its qualification
+    when requested, retaining saved failures without retrying native work.
+    """
+    W.require(type(specifications) is list and
+              all(type(spec) is dict and set(spec)=={'completion'} for spec in specifications) and
+              len({spec['completion']['ref'] for spec in specifications})==len(specifications),
+              'Explicitly bind each distinct sealed native source by its real run completion.')
+    retained=[];files={}
+    def read(item):
+        path=bound(root,item)
+        W.require(item['ref'] not in files or files[item['ref']]==item,'Conflicting saved native input hashes.')
+        files[item['ref']]=deepcopy(item)
+        return W.read(path)
+    for spec in specifications:
+        item=spec['completion'];complete=read(item);source=W.safe_path(root,item['ref']).parent
+        old_plan=read(complete['plan']);artifacts=complete['artifacts']
+        W.require(complete['kind']=='gegi_multimode_bounded_native_v1_run' and
+                  complete['status']=='completed_bounded_native_refinement' and
+                  old_plan['kind']=='gegi_multimode_bounded_native_v1_plan' and
+                  complete['native_response_identity']==old_plan['native_response_identity']==native_identity and
+                  old_plan['physical_inputs']['geometry']==geometry,
+                  'Use the actual completed bounded native run with unchanged detector/native identity; its old fit/J is not imported.')
+        source_files={name:deepcopy(artifacts[name]) for name in
+                      ('native.sqlite','native-request.json','native-ready.json','forward-progress.json')}
+        for name,value in source_files.items():
+            W.require(W.safe_path(root,value['ref'])==source/name,'The saved native artifacts must belong to their real completed source store.')
+        request=read(source_files['native-request.json']);ready=read(source_files['native-ready.json'])
+        progress=read(source_files['forward-progress.json']);groups=progress['groups']
+        bound(root,source_files['native.sqlite']);files[source_files['native.sqlite']['ref']]=source_files['native.sqlite']
+        actual=F.admission.native_response_identity(request,field_precision_bits=ready['fields']['precision_bits'])
+        W.require(source_files['native-request.json']['sha256']==request_binding['sha256'] and
+                  ready['request_sha256']==source_files['native-request.json']['sha256'] and actual==native_identity and
+                  ready['channels']==channels and ready['new_field_solve'] is False and
+                  ready['field_cache_sha256']==actual['field_cache_sha256'] and
+                  ready['fields']['drift_precision_bits']==actual['drift_precision_bits'] and
+                  ready['native_boundary_policy']['analytic_semiconductor_boundary']==actual['analytic_semiconductor_boundary'] and
+                  all(ready['source_code_sha256'].get(key)==digest for key,digest in actual['source_sha256'].items()),
+                  'Saved node requests, all34 channels, cached fields and native arithmetic must match this actual fit request exactly.')
+        store=F.native.open_store(source)
+        try:
+            identity=store.db.execute('SELECT body FROM identity WHERE singleton=1').fetchone()
+            seal=store.db.execute('SELECT body FROM completion WHERE singleton=1').fetchone()
+            expected={'kind':F.storage.KIND,'identity':{'plan_sha256':complete['plan']['sha256'],
+                'request_sha256':source_files['native-request.json']['sha256'],'algorithm_identity':old_plan['algorithm_identity']}}
+            W.require(identity is not None and identity[0]==F.storage.encoded(expected) and seal is not None,
+                      'Reuse only the exact old bounded native store with its original completion seal.')
+            sealed=json.loads(seal[0]);keys=list(store.keys())
+            W.require(sealed['plan_sha256']==complete['plan']['sha256'] and
+                      sealed['algorithm_identity']==old_plan['algorithm_identity'] and
+                      sealed['native_group_keys']==[list(key) for key in keys] and
+                      keys==[(row['event_id'],row.get('group_id',0)) for row in groups] and
+                      all(row.get('group_id',0)==0 and type(row['qualified']) is bool and
+                          row['native_injection_energy_keV']==F.native.ENERGY_KEV and
+                          row['refinement_role']=='source_constrained_forward_response' and
+                          store.has(row['event_id'],0,row['input_sha256']) for row in groups),
+                      'Retain every exact saved 500keV node, input hash and failure flag; do not select only qualified nodes.')
+        finally:store.close()
+        retained.append({'completion':deepcopy(item),'plan':deepcopy(complete['plan']),
+            'source_ref':source.relative_to(root).as_posix(),'files':source_files,
+            'injection_energy_keV':F.native.ENERGY_KEV,'native_response_identity':deepcopy(native_identity),
+            'native_group_count':len(groups),'native_unavailable_groups':sum(not row['qualified'] for row in groups),
+            'source_producer_sha256':deepcopy(old_plan['source_sha256']),
+            'scope':'Saved native nodes only. No old accepted-point arrays, Jacobian, fit result or ADC score is reused as a new chain evaluation.'})
+    return retained,list(files.values())
+
+
+def _native_source_inputs(root,plan):
+    """Files were hash-authenticated by _checked; do not rehash shared SQLite."""
+    values=[]
+    for source in plan.get('saved_native_sources',[]):
+        ready=W.read(W.safe_path(root,source['files']['native-ready.json']['ref']))
+        progress=W.read(W.safe_path(root,source['files']['forward-progress.json']['ref']))
+        values.append({'source':W.safe_path(root,source['source_ref']),'groups':progress['groups'],
+            'channels':ready['channels'],'injection_energy_keV':source['injection_energy_keV']})
+    return values
+
+
 def prepare(root,declaration_path,output):
     root,declaration_path,output=(Path(path).resolve() for path in (root,declaration_path,output))
     W.require(root==W.ROOT and declaration_path.is_relative_to(root) and output.is_relative_to(root/'.local') and
@@ -177,6 +259,13 @@ def prepare(root,declaration_path,output):
               'The actual source-chain/native geometry must match the original ADC detector geometry.')
     request,coordinates=_request(root,decl['native_request'],decl['geometry'],observation['native_response_identity'])
     for item in (decl['native_request'],decl['geometry']):files[item['ref']]=deepcopy(item)
+    saved_native_sources=[]
+    if 'saved_native_sources' in decl:
+        saved_native_sources,saved_native_inputs=_saved_native_sources(root,decl['saved_native_sources'],decl['geometry'],
+            observation['native_response_identity'],observation['native_channels'],decl['native_request'])
+        for item in saved_native_inputs:
+            W.require(item['ref'] not in files or files[item['ref']]==item,'Conflicting original/saved native bindings.')
+            files[item['ref']]=deepcopy(item)
     observed=np.asarray(codes,dtype=float)*F.digital._LSB_V
     output.mkdir(parents=True,exist_ok=True)
     with (output/'observation.npz').open('xb') as stream:
@@ -203,6 +292,7 @@ def prepare(root,declaration_path,output):
         'clock_contract':clock_contract,
         'atom_rule':'Original incident/bin/residual-index/residual-value are fixed; no new angular roster ordinal is selected.',
         'scope':'One declared N/order/source/line/atom numerical native proposal fit. No exact ADC score, density/prior, source posterior, event recovery or scientific convergence is supplied.'}
+    if 'saved_native_sources' in decl:plan['saved_native_sources']=saved_native_sources
     W.require(binding(root,declaration_path)==declaration_binding,'The fit declaration changed during preparation.')
     save(output/'plan.json',plan)
     return {'kind':KIND,'status':'prepared_metadata_only','plan':binding(root,output/'plan.json'),
@@ -509,6 +599,7 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
                 worker=_Worker(root,output,plan,monitor);old_sources=()
             else:
                 worker,old_sources,session_inputs=native_session.attach(output,plan,plan_binding,monitor)
+            old_sources=(*old_sources,*_native_source_inputs(root,plan))
             responses=SourceNativeResponses(worker,store,plan['native_channels'],output,monitor,times,old_sources=old_sources)
             identity={'plan':plan_binding,'original_trigger_id':decl['original_trigger_id'],
                 'observation_identity':plan['observation_identity'],'native_response_identity':plan['native_response_identity'],
@@ -526,7 +617,8 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
                 'accepted_first_interaction_onset_relative_ns':relative_onset,
                 'accepted_first_interaction_onset_absolute_ns':plan['clock_contract']['trigger_time_ns']+relative_onset,
                 'checkpoint':binding(root,output/'checkpoint.json'),'scientific_status':'numerical_proposal_only_accuracy_unresolved',
-                'source_posterior_computed':False,'exact_adc_likelihood_computed':False})
+                'source_posterior_computed':False,'exact_adc_likelihood_computed':False,
+                **({'saved_native_sources':deepcopy(plan['saved_native_sources'])} if 'saved_native_sources' in plan else {})})
             keys=list(store.keys())
             W.require(keys==[(row['event_id'],0) for row in responses.records],'Retain all successful and failed native nodes.')
             if store.db.execute('SELECT 1 FROM completion').fetchone() is None:
@@ -542,6 +634,7 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
         if store is not None:store.close()
         if worker is not None:worker.close()
     receipt={} if responses is None else responses.receipt()
+    if 'saved_native_sources' in plan:receipt['saved_native_sources']=deepcopy(plan['saved_native_sources'])
     session_evidence={} if native_session is None else {'native_session':{
         'plan':native_session.plan_binding,'inputs':session_inputs,
         'native_requests_this_case_activation':0 if worker is None else worker.requests,
