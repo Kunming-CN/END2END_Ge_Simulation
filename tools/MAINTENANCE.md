@@ -1245,6 +1245,40 @@ Reopen role `photon_chain_native` with the same fixed-chain model and `stages: [
 native qualification does not resolve a physically unknown density or reconstruct
 the context candidate IDs.
 
+`gegi_photon_chain_adc.py score --declaration DECLARATION --output NEW_ROOT`
+explicitly evaluates one fixed-chain conditional factor; API
+`score(root, declaration_path, output)`. Declaration kind
+`gegi_fixed_photon_chain_adc_factor_v1_declaration` requires exact
+`native_complete` and `full_context_prepared` bindings, the same
+`original_trigger_id`, explicit `first_interaction_onset_absolute_ns`, original
+`onset_support_ns`, increasing `quadrature_orders` and positive
+`quadrature_log_tolerance`. The existing candidate reader and observed-context
+arrays retain all34 original ADC channels, pre frames, clock, anchor, readout
+covariates and native/calibration identity. The chain response includes its
+known pre-frame mean once; saved pre evidence is extracted from the same
+quadrature. `arrays.npz` keeps the codes/times and only an available real mean;
+missing native input stays unknown with no mean, and unreadable observations
+retain the declared ID without fabricated arrays. Use the existing SciPy
+environment for this explicit score command. Imports and saved-result
+registration never run it. Reopen role `photon_chain_adc` with the fixed-chain
+model, original acquisition bindings/IDs and `stages: []`. Physical density and
+all priors remain metadata: no source ratio, event recovery, group product,
+posterior or accuracy is inferred. This entry is implemented without a new
+score/noise/native execution as a release requirement.
+
+`gegi_photon_chain_embedding.exact_embedding(free_vector, vertex_count=N,
+branch=..., source_mm=..., incident_keV=..., atom_identity=...,
+electron_rest_keV=...)` returns the fixed-atom native coordinates, analytic
+Jacobian and unit/clock metadata. Free coordinates are the ordered3N positions,
+the terminal deposit for escape only, then first-interaction onset. Output
+coordinates repeat `[x,y,z,deposit_keV,time_ns]` for every vertex. The first
+empirical step retains its original kernel electron rest; later Compton steps
+retain the existing canonical constant. Cumulative internal L/c enters the
+native times once, with source flight recorded separately. This is a local
+continuous map for forward fitting, without differentiating atom/bin weights,
+adding a density Jacobian or selecting the chain count/order. The implementation
+has not yet been used in a new fit or a timed acceleration measurement.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native

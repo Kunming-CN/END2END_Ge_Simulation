@@ -2,10 +2,10 @@
 
 ## Current delivery — 2026-12-06
 
-PR112 is merged: sourceaaf84fd603c9b57951dd7d0bc874828c5f798ae5,
-mainf50ce96ec2a595bedfe8125fbe5099afb109aa6b. Shared Windows/macOS18-model
-software-only `student-runtime-aaf84fd603c9` is published:2,351,561bytes, SHA256
-198ed68a8de98313b1bb7e0420bd5c0d3b530f8cac1581058e998880b13a848f.
+PR113 is merged: sourceb3496422b593b773fa05ae28bfdab13de0ad31b9,
+main9aaf42fcbf4d24a8d9f512618caa8150910dbd46. Shared Windows/macOS18-model
+software-only `student-runtime-b3496422b593` is published:2,356,488bytes, SHA256
+5743b6494ca774ca39585d0d93927e9f4c2d12854b9ff3b36f9779e43f89bcb5.
 
 The conditional-noise factorization core `tools/gegi_population_noise_factorization.py`
 is implemented, SHA256
@@ -142,14 +142,40 @@ input SHA256 is5861a5efa7604397f1f019bd02862e9cd50a1318cc99acdfaa4fac2acfd4a0f5.
 Control's unique register/results operation succeeded as
 `declared-three-vertex-chain-native`, with empty observed IDs; native-control-receipt
 SHA256 is970ee9e4a37660adee81cbcc7f4cfc6f809c09b76acb8c0e0cd4ec6dec6f1246.
-Do not rerun this native calculation or its preparation. The new adapter awaits
-publication; latest published runtime remains PR112.
+Do not rerun this native calculation or its preparation. The adapter is published
+through PR113 and its shared runtime above.
 
-Next implement only `gegi_photon_chain_response.py`: read the sealed native
-group's complete34×T mean voltage, apply first-interaction onset once, and reuse
-existing KnownHistoryContext exact full-ADC/pre-evidence evaluation. It remains
-a single-chain response model, not a complete-parent model; no new ADC/score/noise
-calculation is declared. This nominal single-photon chain is not full Co-60 decay/
+The independent `gegi_photon_chain_response.py` is implemented, SHA256
+8623007ac6d6392e22f668bc02ff9f870cc284e90364530672c9e01ebd5c7dcd.
+Its reader consumes sealed complete34×T native means with first-interaction
+onset applied once; the lazy context reuses KnownHistoryContext's exact
+full-ADC/pre-evidence engine. The new `tools/gegi_photon_chain_adc.py` entry,
+SHA256d3dcc88dddc590204c6784115204f796b81ea4f420d1d93ce623ecdfa8fde12c,
+and artifact/manifest/maintenance integration are complete. Its explicit score
+declaration binds native_complete, full_context_prepared, original ID, absolute
+first-interaction onset in ns, original pre-signal support and quadrature. The
+command reuses the original ADC/exact known-history engine and saves only one
+fixed-chain conditional factor and pre-evidence, preserving all original group
+IDs without multiplying physical density/priors or forming a source ratio.
+No new score/native/noise/ADC-sampling execution has occurred; an arbitrary
+one-point score is not a routine delivery gate.
+
+The analytic `gegi_photon_chain_embedding.py` is implemented, SHA256
+f3f1d81946e9e5102273352c4ffcf067e142d27e856ef05eae452c1a4fe3f318.
+For fixed original empirical atom/source/line, it maps3N positions, optional escape
+terminal energy and first onset to all5N position/energy/flight-time quantities
+and their analytic Jacobian. It reuses first-energy derivatives and canonical
+Klein-Nishina (KN) recursion, retaining the separate identities of native first-
+scatter electron-rest energy and canonical continuation constants, with source
+flight separate. Density measure is unchanged, with no added N prior or weights; no new
+mathematical case or call has run. These three implementations await publication;
+latest published runtime remains PR113.
+Next connect the embedding to existing per-keV `site_response` and pulse time
+shifts for a generic finite-N native forward response/Jacobian usable by later
+source fitting. No separate simulation or source-accuracy claim follows. The
+response remains a single-chain model, not a complete-parent model, and no new
+ADC/score/noise calculation is declared.
+This nominal single-photon chain is not full Co-60 decay/
 cascade/passive physics, candidate reconstruction or a restoration of30.
 M3 stable multi-event source inference remains unfinished.
 

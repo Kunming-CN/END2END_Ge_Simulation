@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR112 is merged: sourceaaf84fd603c9b57951dd7d0bc874828c5f798ae5,
-mainf50ce96ec2a595bedfe8125fbe5099afb109aa6b. Shared Windows/macOS18-model
-software-only `student-runtime-aaf84fd603c9` is published:2,351,561bytes, SHA256
-198ed68a8de98313b1bb7e0420bd5c0d3b530f8cac1581058e998880b13a848f.
+PR113 is merged: sourceb3496422b593b773fa05ae28bfdab13de0ad31b9,
+main9aaf42fcbf4d24a8d9f512618caa8150910dbd46. Shared Windows/macOS18-model
+software-only `student-runtime-b3496422b593` is published:2,356,488bytes, SHA256
+5743b6494ca774ca39585d0d93927e9f4c2d12854b9ff3b36f9779e43f89bcb5.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -295,10 +295,28 @@ The fixed immediate execution sequence is:
    34-channel group is native-qualified and terminal complete, with0 field solves/transport/
    noise/ADC/density evaluations. Control registered/reopened
    `declared-three-vertex-chain-native` with empty observed IDs. Do not rerun its
-   preparation/native response. The new adapter awaits publication; latest runtime
-   remains PR112. Next implement only `gegi_photon_chain_response.py` to read sealed
-   complete34×T mean voltage, apply first-interaction onset once and reuse existing
-   KnownHistoryContext exact full-ADC/pre-evidence. No new ADC/score/noise calculation
+   preparation/native response. The native adapter is published through PR113.
+   `gegi_photon_chain_response.py` is now implemented, SHA256
+   8623007ac6d6392e22f668bc02ff9f870cc284e90364530672c9e01ebd5c7dcd:
+   read sealed complete34×T mean voltage, apply first-interaction onset once and
+   reuse existing KnownHistoryContext exact full-ADC/pre-evidence. The explicit
+   `gegi_photon_chain_adc.py` entry and artifact/manifest/maintenance integration
+   are complete; its source hash is in PROGRESS. Score declaration binds
+   native_complete/full_context_prepared/original ID, absolute first onset in ns,
+   original pre support and quadrature. It retains all original group IDs and
+   saves one fixed-chain conditional factor/pre-evidence without physical-density/
+   prior multiplication or a source ratio. No score/native/noise/ADC sampling
+   has run; do not launch an arbitrary point score as a routine delivery gate.
+   `gegi_photon_chain_embedding.py` is also implemented, with hash in PROGRESS:
+   fixed empirical atom/source/line and3N positions+[escape terminal energy]+first
+   onset map to5N position/energy/flight-time outputs and analytic Jacobian. Reuse
+   first-energy derivatives/canonical Klein-Nishina (KN) recursion while retaining
+   native first-scatter electron-rest and canonical continuation constant identities,
+   separate source flight and original measure, without adding N priors or weights. No new mathematical
+   case/call has run. These implementations await publication; latest runtime is PR113.
+   Next connect embedding to existing per-keV site_response/pulse time shifts for
+   generic finite-N native forward/Jacobian and later source fitting, without a
+   separate simulation or source-accuracy claim. No new ADC/score/noise calculation
    is declared. This is a single-chain model, not a complete-parent model, candidate
    reconstruction, full Co-60/cascade/passive physics or diagnosis/restoration
    of30. M3 stable multi-event inference remains unfinished.
