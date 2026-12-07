@@ -43,8 +43,19 @@ and its Control reopening are now complete; preserve the result in PROGRESS.
 All5 numerator ESS remain1 and formal MCSE is unavailable. Next implement the
 separate observed-ADC-cell contribution to joint selection normalization, only
 if the exact original ADC union is a known accepted outcome of the same bound
-selector. Reuse saved numerator/noise rows; never clamp the ratio or replace a
-false/unknown membership decision. Its declaration/implementation is in state.
+selector. The original3-anchor admission is now complete and known true; its
+independent observed-cell calculation and Control reopening are complete. Reuse
+their saved result; no new population/native/noise/numerator score was computed.
+Log ratio0 with ESS1 and unavailable formal MCSE is still numerically unresolved,
+not proof of probability1. Never repeat admission or clamp this diagnostic.
+Next implement conditional noise factorization across disjoint overlap-components
+of the original ADC union, inside each complete population. The old full-vector
+proposal shares a mixture label, so use each component's true marginal density
+and distinct original draw indices via a U-statistic, not a product of old joint
+weights or same-draw factors. Keep the exact observed-cell term, all unknowns and
+original population/noise denominators; derived tuples are not new observations.
+This does not assume physical-event independence. Current ownership/declaration
+and the still-unexecuted new arithmetic are in state.
 
 ## Latest owner update — 2026-12-05 continuous twenty-minute development
 

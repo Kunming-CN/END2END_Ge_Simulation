@@ -1046,6 +1046,26 @@ The saved integral registered and reopened bound in Control for all original
 This remains numerically unresolved, and the finite zero selection estimate
 does not establish a true zero probability.
 
+`gegi_population_observed_cell.py evaluate --declaration DECLARATION --output
+NEW_RESULT` derives a separate result from one saved weighted-population
+selection refinement. Bind `source_refinement`, `target_population`,
+`observation`, `electronic_initial_state` and the full ordered
+`selected_original_trigger_ids`, with admission
+`evaluate_original_observed_union_at_all_fixed_anchors`. It evaluates the
+original observed code union once against the same fixed-anchor selector and
+covariates. Only a known-true intersection admits the exact decomposition
+`P(A) = P(Y) + P(A outside the observed code cell)`: the saved numerator supplies
+`P(Y)`, and the saved weighted noise draws contribute only outside that cell.
+False or unknown admission remains unsupported and can still be reopened with
+its decisions. This creates no new noise, native response or ADC score, changes
+no physical target, and does not cap a ratio or establish convergence. Use the
+existing saved-study registration with role `population_observed_cell` and
+`stages: []`, preserving the original model, source points and all original IDs.
+The saved three-anchor admission was known true and its independent result
+registered and reopened as `corrected-population-observed-cell` for original
+26/30/31. It remains `numerically_unresolved_observed_cell_selection`; reopening
+does not repeat the admission or any saved noise selector.
+
 `gegi_population_activity_profile.py profile --declaration DECLARATION --output
 NEW_RESULT` computes an explicit finite activity grid from one completed saved
 weighted-population selection refinement. Its declaration kind is
