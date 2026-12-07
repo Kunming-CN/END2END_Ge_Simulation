@@ -56,6 +56,7 @@ PHOTON_CHAIN_INITIALIZATION = 'gegi_declared_measured_photon_chain_initializatio
 PHOTON_CHAIN_PROPOSAL_PREPARATION = 'gegi_fixed_stratum_photon_chain_proposal_preparation_v1'
 PHOTON_CHAIN_PROPOSAL = 'gegi_fixed_stratum_photon_chain_student_t_proposal_v1'
 PHOTON_CHAIN_SAVED_PROPOSAL = 'gegi_saved_bounded_native_photon_chain_student_t_proposal_v1'
+PHOTON_CHAIN_PROPOSAL_MIXTURE = 'gegi_declared_photon_chain_student_t_mixture_v1'
 PHOTON_CHAIN_INTEGRAL_EXECUTION = 'gegi_photon_chain_integral_execution_v1'
 PHOTON_CHAIN_INTEGRAL = PHOTON_CHAIN_INTEGRAL_EXECUTION+'_completion'
 PHOTON_CHAIN_INTEGRAL_RESULT = 'gegi_fixed_stratum_photon_chain_joint_integral_v1'
@@ -419,24 +420,26 @@ def _identity(root, config, value, path, read):
     if kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         _,plan=read(value['plan']);_,declaration=read(value['declaration']);_,model=read(value['model'])
         prior=declaration['onset_prior']
-        saved_source='saved_case_complete' in declaration
-        source_key='saved_case_complete' if saved_source else 'fit_complete'
-        source_kind='saved_bounded_native_case' if saved_source else 'chain_fit_complete'
+        selected=[key for key in ('fit_complete','saved_case_complete','mixture_model') if key in declaration]
+        W.require(len(selected)==1, 'Retain the explicitly selected single proposal source; do not substitute another provider.')
+        source_key=selected[0];mixture_source=source_key=='mixture_model';saved_source=source_key=='saved_case_complete'
+        source_kind=('declared_continuous_model_mixture' if mixture_source else
+                     'saved_bounded_native_case' if saved_source else 'chain_fit_complete')
         W.require(config.get('source_model')==PHOTON_CHAIN_MODEL and
-                  ('fit_complete' in declaration)!=saved_source and
                   plan['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_plan' and
                   declaration['kind']==PHOTON_CHAIN_PROPOSAL_PREPARATION+'_declaration' and
                   plan['declaration']==value['declaration'] and plan['configuration']==declaration and
                   value['source_sha256']==plan['source_sha256'] and
-                  model['kind']==(PHOTON_CHAIN_SAVED_PROPOSAL if saved_source else PHOTON_CHAIN_PROPOSAL) and
-                  model[source_key]==declaration[source_key] and
+                  model['kind']==(PHOTON_CHAIN_PROPOSAL_MIXTURE if mixture_source else PHOTON_CHAIN_SAVED_PROPOSAL if saved_source else PHOTON_CHAIN_PROPOSAL) and
+                  (mixture_source or model[source_key]==declaration[source_key]) and
                   model.get('fit_complete')==value.get('fit_complete') and
                   model.get('saved_case_complete')==value.get('saved_case_complete') and
-                  value.get('fit_complete')==declaration.get('fit_complete') and
-                  value.get('saved_case_complete')==declaration.get('saved_case_complete') and
+                  (mixture_source or (value.get('fit_complete')==declaration.get('fit_complete') and
+                   value.get('saved_case_complete')==declaration.get('saved_case_complete'))) and
                   value.get('proposal_source_kind','chain_fit_complete')==plan.get('proposal_source_kind','chain_fit_complete')==source_kind and
                   plan.get('proposal_source',declaration[source_key])==declaration[source_key] and
-                  model['df']==declaration['df'] and model['scale_multiplier']==declaration['scale_multiplier'] and
+                  (('df' not in declaration and 'scale_multiplier' not in declaration) if mixture_source else
+                   model['df']==declaration['df'] and model['scale_multiplier']==declaration['scale_multiplier']) and
                   value['model_status']==model['status'] and value['model_reason']==model.get('reason') and
                   value['original_trigger_id']==model.get('original_trigger_id') and value['stratum']==model.get('stratum') and
                   prior['kind']=='uniform_first_interaction_relative_to_original_trigger' and
@@ -453,32 +456,61 @@ def _identity(root, config, value, path, read):
         for item in value['input_bindings']:_bound(root,item)
         for item in value['artifacts'].values():_bound(root,item)
         W.require(value['artifacts']['model']==value['model'], 'Retain the original available or unavailable saved-current-point proposal.')
+        if mixture_source:
+            _,saved_mixture=read(declaration['mixture_model'])
+            component_bindings=[row['model'] for row in model['components']]
+            W.require(model==saved_mixture and model['proposal_source_kind']==source_kind and
+                      value['mixture_model']==plan['mixture_model']==declaration['mixture_model'] and
+                      value['target_model']==plan['target_model']==model['target_model'] and
+                      value['target_provenance']==plan['target_provenance']==model['target_provenance'] and
+                      value['component_model_bindings']==plan['component_model_bindings']==component_bindings,
+                      'Bind the complete saved numerical mixture and its separate target; donor components never define the physical target.')
         if model['status']=='available_numerical_student_t_proposal':
             expected_fit_plan=None
-            if saved_source:
-                inputs=model['source_inputs'];_bound(root,declaration['saved_case_complete'])
+            target=model;target_saved=saved_source
+            if mixture_source:
+                _,target=read(model['target_model']);target_saved=model['target_provenance']['proposal_source_kind']=='saved_bounded_native_case'
+                W.require(model['identity']==target['identity'] and model['stratum']==target['stratum'] and
+                          model['original_trigger_id']==target['original_trigger_id'] and
+                          all(model['target_provenance'].get(key)==target.get(key) for key in ('fit_complete','saved_case_complete','fit_plan')),
+                          'Use the separately bound target identity, including an unavailable target shape, without inventing a fit source.')
+                for row in model['components']:
+                    _,component=read(row['model'])
+                    W.require(component==row['component_model'] and row['status']=='available_component',
+                              'Retain every saved positive-weight numerical component and its complete original provenance.')
+            if target_saved:
+                inputs=target['source_inputs'];_bound(root,value['saved_case_complete'])
                 _target_identity(config,dict(original_trigger_id=inputs['original_trigger_id'],
                     source_mm=model['stratum']['source_mm'],source_adc_identity=inputs['source_adc_identity']))
-                W.require(model.get('fit_complete') is None and model['proposal_source_kind']==source_kind and
+                W.require(target.get('fit_complete') is None and target['proposal_source_kind']=='saved_bounded_native_case' and
                           inputs['archive']==config['acquisition']['candidate_archive'] and
                           inputs['original_trigger_id']==value['original_trigger_id'] and inputs['stratum']==model['stratum'] and
-                          inputs['source_provenance']['saved_case_complete']==declaration['saved_case_complete'] and
+                          inputs['source_provenance']['saved_case_complete']==value['saved_case_complete'] and
                           inputs['source_adc_identity']==model['identity']['source_adc_identity'] and
                           inputs['native_response_identity']==model['identity']['native_response_identity'] and
                           inputs['observation_identity']==model['identity']['observation_identity'] and
-                          model['metric_origin']['new_chain_jacobian'] is False and model['metric_origin']['new_optimization'] is False,
+                          target['metric_origin']['new_chain_jacobian'] is False and target['metric_origin']['new_optimization'] is False and
+                          (not mixture_source or model['source_inputs']==inputs),
                           'Retain the real saved native metric and original ADC/source provenance without fabricating a new chain fit or Jacobian.')
             else:
                 fit_path,fit=read(value['fit_complete'])
                 W.require(fit['kind']==PHOTON_CHAIN_FIT and _identity(root,config,fit,fit_path,read)=='bound',
                           'An available chain-fit proposal requires the complete bound original fit identity.')
-                _,fit_plan=read(fit['plan']);_,fit_document=read(fit['result']);expected_fit_plan=fit['plan']
-                W.require(model['identity']==fit_document['result']['identity'] and model['fit_plan']==fit['plan'] and
-                          model['fit_result']==fit['result'] and model['fit_checkpoint']==fit_document['checkpoint'] and
+                _,fit_plan=read(fit['plan']);_,fit_document=read(fit['result'])
+                expected_fit_plan=None if mixture_source else fit['plan']
+                W.require(target['identity']==fit_document['result']['identity'] and target['fit_plan']==fit['plan'] and
+                          target['fit_result']==fit['result'] and target['fit_checkpoint']==fit_document['checkpoint'] and
                           all(model['stratum'][key]==fit_plan['configuration'][key] for key in
                               ('source_mm','incident_keV','atom_identity','vertex_count','branch','interaction_order','cells')),
                           'Keep the current sealed chain-fit point, stratum and pending/optimization states.')
-                inputs=fit_plan['configuration']
+                inputs=model['source_inputs'] if mixture_source else fit_plan['configuration']
+                if mixture_source:
+                    W.require(all(inputs[key]==fit_plan['configuration'][key] for key in
+                              ('kernel','geometry','native_request','electron_rest_keV')) and
+                              inputs['observation_identity']==fit_plan['observation_identity'] and
+                              inputs['native_response_identity']==fit_plan['native_response_identity'] and
+                              inputs['source_provenance']==dict(fit_complete=value['fit_complete'],fit_plan=fit['plan']),
+                              'The mixture physical inputs come from the independently bound target fit, never a numerical donor.')
             _,packet=read(value['proposal_samples']);_,physical=read(value['artifacts']['physical-context'])
             W.require(value['status']=='prepared_fixed_stratum_samples' and value['artifacts']['samples']==value['proposal_samples'] and
                       declaration['native_request']==inputs['native_request'] and declaration['geometry']==inputs['geometry'] and
@@ -496,10 +528,14 @@ def _identity(root, config, value, path, read):
                           physical['native_request']==declaration['native_request'] and
                           physical['coordinate_evidence']['status']=='verified_exact_identity',
                           'Retain the original atom/kernel, physical tables and actual native-coordinate proof; reading does not evaluate the density.')
-                if saved_source:
+                if saved_source or mixture_source:
                     W.require(physical['source_inputs']==inputs and physical['proposal_source_kind']==source_kind and
                               physical['saved_case_complete']==value['saved_case_complete'],
                               'The physical target retains the real saved-metric inputs, never a synthetic fit plan.')
+                if mixture_source:
+                    W.require(all(physical[key]==value[key] for key in
+                              ('mixture_model','target_model','target_provenance','component_model_bindings')),
+                              'Retain the distinct physical target and all numerical mixture origins without another density evaluation.')
             else:
                 W.require(physical['status']=='unavailable_declared_physical_context',
                           'Unavailable physical context remains explicit, without substituting a target.')
@@ -512,6 +548,8 @@ def _identity(root, config, value, path, read):
                           record['stratum']==value['stratum'] and record['onset_prior']==prior and
                           record.get('fit_complete')==value.get('fit_complete') and
                           record.get('saved_case_complete')==value.get('saved_case_complete') and
+                          all(record.get(key)==value.get(key) for key in
+                              ('mixture_model','target_model','target_provenance','component_model_bindings')) and
                           record.get('proposal_source_kind','chain_fit_complete')==source_kind and record['geometry']==declaration['geometry'] and
                           record['native_request']==declaration['native_request'] and record['clock_contract']==model['identity']['clock_contract'] and
                           entry['target_status']==importance['target_status'] and entry['weight_status']==importance['weight_status'] and
@@ -1959,7 +1997,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             analysis_scope='one_fixed_stratum_joint_adc_selection_diagnostic_only')
     elif kind == PHOTON_CHAIN_PROPOSAL_PREPARATION:
         plan,model,physical=chain_proposal
-        result.update(_pick(value,('plan','declaration','fit_complete','saved_case_complete','proposal_source_kind','model','model_status','model_reason',
+        result.update(_pick(value,('plan','declaration','fit_complete','saved_case_complete','proposal_source_kind','mixture_model',
+            'target_model','target_provenance','component_model_bindings','model','model_status','model_reason',
             'proposal_samples','stratum','original_trigger_id','onset_prior','target_log_onset_density_per_ns',
             'measure_contract','declared_draw_count','seed','retained_sample_count','original_stratum_denominator',
             'records','target_status_counts','weight_status_counts','native_status_counts','input_bindings',
@@ -1970,6 +2009,11 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'proposal_support','scale_definition','student_t_covariance_factor','student_t_covariance_definition',
             'center_definition','parameter_order','parameter_units','original_fit_bounds','metric_origin',
             'coordinate_mapping','source_fit_status','source_inputs','construction_declaration')))
+        if model['kind']==PHOTON_CHAIN_PROPOSAL_MIXTURE:
+            result.update(_pick(model,('target_model_status','compatibility_contract','component_cdf','weight_normalization',
+                'weight_normalization_reason','component_weights_are_physical_priors','target_evaluations_per_draw','target_shape_required')))
+            result['numerical_components']=[_pick(row,('component_index','model','numerical_weight','alpha','logalpha',
+                'status','reason','model_status','guidance_origin')) for row in model['components']]
         if value['stratum'] is not None:result['source_mm']=copy.deepcopy(value['stratum']['source_mm'])
         result.update(proposal_source_kind=value.get('proposal_source_kind','chain_fit_complete'),
             physical_context=physical,onset_model_rule=plan['onset_model_rule'],
@@ -2750,6 +2794,10 @@ def results(root, config):
             declared_proposal_original_trigger_id=tid,
             model_status=proposal['model_status'],model_reason=proposal['model_reason'],
             proposal_source_kind=proposal['proposal_source_kind'],saved_case_complete=proposal.get('saved_case_complete'),
+            mixture_model=copy.deepcopy(proposal.get('mixture_model')),target_model=copy.deepcopy(proposal.get('target_model')),
+            target_provenance=copy.deepcopy(proposal.get('target_provenance')),
+            component_model_bindings=copy.deepcopy(proposal.get('component_model_bindings')),
+            numerical_components=copy.deepcopy(proposal.get('numerical_components')),
             declared_draw_count=proposal['declared_draw_count'],retained_sample_count=proposal['retained_sample_count'],
             original_stratum_denominator=proposal['original_stratum_denominator'],
             target_status_counts=copy.deepcopy(proposal['target_status_counts']),
