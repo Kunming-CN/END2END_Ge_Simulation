@@ -99,6 +99,8 @@
       "tools/gegi_multimode_bounded_native.py",
       "tools/gegi_bounded_native_shape_centers.py",
       "tools/gegi_saved_multimode_prepare.py",
+      "tools/gegi_annealed_importance.py",
+      "tools/gegi_tempered_source_evaluation.py",
       "tools/gegi_candidate_observed_energy.py",
       "tools/gegi_candidate_trial_curve_bank.py",
       "tools/gegi_candidate_trial_response.py",
