@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR129 is merged: source9b3994078160bbf66947fbea94b9b364f77b872c,
-mainde69561e6a60f3478c107545e6bf5a93d8c56fa9. Shared Windows/macOS18-model
-software-only `student-runtime-9b3994078160` is published:2,545,974bytes, SHA256
-e5911e63de4c8688af7770e741431bd3f2a05ea0936100b60ad8e8bb72d04f4e.
+PR130 is merged: source99df0fdc1a987b97f3eda8ed5cf1dfaf4a9d38d5,
+main7d6142daa753cb19082bea8069bddf94d98ce9e5. Shared Windows/macOS18-model
+software-only `student-runtime-99df0fdc1a98` is published:2,590,979bytes, SHA256
+e7b280c9ca4a8a689223e3015dd9250706be5c0de67d78592789e0ba094085f7.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -531,6 +531,17 @@ add per-outlier components, drop events or tune N/seeds to manufacture a pass.
 Do not expand the current diagnostic campaign's sample/case counts or peripheral
 features; the separately declared paired calculation supplies one limited piece
 of algorithmic evidence.
+The current concrete M5 dependency is the passive-scattered incidence omitted
+from the existing unscattered source model. The implemented path supplies one explicitly declared
+Al/air Compton vertex followed by ordered active Ge vertices ending in absorption,
+with complete material optical depths, energy/flight ledger, exact saved rate
+support and the existing native/readout path. This is a separate nominal KN
+model, not an extension of the empirical first-atom target by relabeling. Keep
+missing rate energies unknown and list all required inputs together. Add explicit
+three-material initialization for genuinely missing exact energies while reusing
+original tables. The declaration/native/ADC/reopen path is implemented without new execution. No new calculation is yet declared; no old source study, shape,
+selection, fit or proposal count/seed experiment follows from this implementation.
+
 If a concrete physical gap blocks M3, implement the named complete-parent or
 shared-readout capability as its necessary M5 dependency rather than waiting for
 every numerical tail to be resolved.

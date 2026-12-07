@@ -28,6 +28,9 @@ KIND = 'gegi_declared_photon_chain_response_v1'
 MEASUREMENT_KIND = 'gegi_all_pre_codes_declared_photon_chain_adc_target_v1'
 NATIVE_KIND = 'gegi_ordered_photon_chain_native_v1'
 PREPARED_KIND = 'gegi_ordered_photon_chain_preparation_v1'
+PASSIVE_NATIVE_KIND = 'gegi_declared_passive_photon_chain_native_v1'
+PREPARED_KINDS = {NATIVE_KIND: PREPARED_KIND,
+                  PASSIVE_NATIVE_KIND: 'gegi_declared_passive_photon_chain_preparation_v1'}
 SCOPE = ('One independently declared ordered single-photon chain, with its exact sealed native '
     'group and all34 channels, sampled on the original absolute ADC clock. The chain mean '
     'covers all original pre/post samples; only residual homogeneous poles are marginalized. '
@@ -98,10 +101,11 @@ class ChainResponseReader:
         if self._pulse is not None:
             return self._pulse
         complete = self._read(self.complete_binding); self.complete = complete
-        _need(complete['kind'] == NATIVE_KIND, 'Use the sealed one-chain native completion.')
+        native_kind = complete['kind']
+        _need(native_kind in PREPARED_KINDS, 'Use the sealed active or passive/active one-chain native completion.')
         plan = self._read(complete['plan']); self.plan = plan
         prepared = self._read(complete['prepared']); self.prepared = prepared
-        _need(plan['kind'] == NATIVE_KIND+'_plan' and prepared['kind'] == PREPARED_KIND and
+        _need(plan['kind'] == native_kind+'_plan' and prepared['kind'] == PREPARED_KINDS[native_kind] and
             plan['prepared'] == complete['prepared'] and plan['geometry'] == prepared['geometry'] and
             plan['native_model'] == prepared['native_model'] and plan['native_request'] == prepared['native_request'] and
             complete['native_request'] == plan['local_native_request'] and
@@ -198,6 +202,8 @@ class ChainResponseReader:
         identity = {'kind': KIND, 'complete': deepcopy(self.complete_binding),
             'plan': None if self.complete is None else deepcopy(self.complete['plan']),
             'prepared': None if self.complete is None else deepcopy(self.complete['prepared']),
+            'physical_preparation_kind': None if self.prepared is None else self.prepared['kind'],
+            'physical_model': None if self.prepared is None else self.prepared['source_model'],
             'chain': None if history is None else {key: deepcopy(history[key]) for key in
                 ('history_id', 'source_id', 'branch', 'vertex_count', 'incident_keV', 'source_mm', 'status', 'coordinate_frame', 'clock')},
             'first_interaction_onset_absolute_ns': float(first_interaction_onset_absolute_ns),
@@ -208,7 +214,7 @@ class ChainResponseReader:
             'group': deepcopy(self._group_receipt), 'unavailable_components': unavailable,
             'role': 'one_declared_ordered_single_photon_chain', 'clock': 'acquisition_absolute_ns',
             'mean_V_sha256': None if mean is None else _array_sha(mean),
-            'onset_rule': 'Add first_interaction_onset_absolute_ns once. All internal cumulative L/c is already in the sealed native group; source-to-first flight is not added again.'}
+            'onset_rule': 'Add first_interaction_onset_absolute_ns once at the first active Ge interaction. All active-vertex relative L/c is already in the sealed native group; preceding source/passive flight is not added again.'}
         receipt = {'kind': KIND, 'status': 'unknown_chain_response' if mean is None else 'available_chain_response',
             'identity': identity, 'physical_status': None if self.complete is None else self.complete['physical_status'],
             'unavailable_components': unavailable, 'source_sha256': _sources(),
