@@ -8,10 +8,10 @@ and pause-after-sync scheduling notes are superseded for this task only.
 
 ## One-time progress review and execution order — 2026-12-06
 
-PR128 is merged: source0b6a564ce0b59b6a2be71375d3ebfc3cab5f7f21,
-main169af074f3eff3a17c2ebfeac441b624c6fca8e6. Shared Windows/macOS18-model
-software-only `student-runtime-0b6a564ce0b5` is published:2,545,579bytes, SHA256
-cd2eb153cc31a0f8418331049f3fc5c73d9ebf5b95b44d00081be8013816bc50.
+PR129 is merged: source9b3994078160bbf66947fbea94b9b364f77b872c,
+mainde69561e6a60f3478c107545e6bf5a93d8c56fa9. Shared Windows/macOS18-model
+software-only `student-runtime-9b3994078160` is published:2,545,974bytes, SHA256
+e5911e63de4c8688af7770e741431bd3f2a05ea0936100b60ad8e8bb72d04f4e.
 M1 interaction reconstruction and M2
 directional operation are delivered; the supported M3–M6 configuration, physical
 input, run/stop/resume and saved-result framework is usable. The remaining core
@@ -458,11 +458,16 @@ The fixed immediate execution sequence is:
    0.642234893s, without new fit/native/derivatives/sampling. Its center equals
    old a71; scale std ratios differ by at most1.28e-9/correlations2.12e-9. Reuse
    both models; this provides no reason for another integration merely swapping J.
-   Implement a per-position genuine-native ADC joint first-atom/last-energy guide
-   and the exact7D position/onset marginal of the existing8D proposal. Keep the
-   physical target, all atoms and downstream exact ADC unchanged. Pure guide,
-   saved-input provider and marginal-density provider have disjoint owners.
-   No new scientific execution is declared for this method yet.
+   The genuine per-position native/ADC joint atom/energy guide and exact7D
+   position/onset marginal, preparation/score/resume and reopening are implemented.
+   Its one declared16-slot calculation is complete:16 known responses/16 ADC factors,
+   256 noise decisions with80 selected/176 rejected/0 unknown,0 new native/positions.
+   Numerator ESS1, selection ESS1.2219136 and paired MCSE1.3927004 remain unresolved.
+   Reuse all sealed results/hashes in PROGRESS; no repeat or count/seed/weight ladder.
+   The saved second donor's actual native case still has RMS257.2473; the old proxy
+   is not mislabeled as a current fit. Merely replacing it is not a supported fix.
+   Preserve this numerical limitation and proceed to a concrete physical-model
+   capability gap; do not make another local proposal experiment the default.
    No repeated benchmark or mid-run producer/plan rebinding. No new native/continuous
    sampling or source-precision claim follows. Do not
    count atoms as independent histories or change physical p. No old shapes/SVD rerun, local N/seed ladder,

@@ -1967,6 +1967,127 @@ or transport. Its completed scientific outputs are permanent reusable evidence
 and must not be recomputed. The result remains numerically unresolved; a finite
 paired Monte Carlo error estimate is not source precision or coverage.
 
+The native-energy joint proposal has a separate executable path. It retains
+the saved physical-order position/first-onset points and integrates the old
+terminal-energy coordinate out of the saved numerical model exactly through
+`gegi_photon_chain_position_time_proposal`. Student-t components retain their
+df and principal scale submatrix; the recognized box/ray component loses only
+its normalized energy conditional, and every mixture weight is retained. Old
+terminal energies, selected atoms and eight-dimensional density values remain
+provenance, not factors in the new proposal. No old model or Jacobian is rebuilt.
+
+`gegi_photon_chain_native_energy_input.NativeEnergyInputs(...).for_slot(index)`
+reads genuine independent site bases at the original two positions/onset and
+complete internal L/c clock. It supplies all34 measured rows as
+`y=P2(original_codes*LSB)/sigma` and two true per-keV columns
+`A[:,j]=P2(site_volts_per_keV)/sigma`, using the existing two-pole projection
+and nominal Gaussian sigma. This numerical metric does not subtract the
+selector's baseline from ADC codes, change gain, crop the observation, or
+replace the exact ADC target. Native failures remain unknown, not zero columns.
+
+`gegi_photon_chain_native_energy_guide.build_model(y,A,roster,df=...,
+physical_mass_fraction=...,identity=...)` fits only a full-rank two-energy
+numerical shape, without ridge, pseudoinverse or jitter. Its joint atom/energy
+guide mixes an explicitly declared positive baseline
+`(p_j/sum_all_p)*Uniform(0,incident_keV)` with the normalized Student-t
+first-energy score and truncated conditional terminal-energy law. An atom with
+an empty guided interval remains in that common baseline; it is not declared a
+zero physical target. An undefined complete guide is unavailable, never a
+retuned baseline-only fallback. All original physical masses are unchanged.
+The joint density is atom counting times inverse keV, not a categorical atom
+probability. `draw(model,rng,sample_index=...,seed=...)` consumes exactly three
+open-unit uniforms from the caller's PCG64 stream: atom, conditional numerical
+branch, then energy. Raw integers/uniforms and RNG states remain with every
+index, including unknowns, without redraws.
+
+Use the existing configured NumPy/SciPy-capable Python environment for this
+path. Preparation declaration kind
+`gegi_native_energy_joint_photon_chain_preparation_v1_declaration` binds the
+saved complete-atom source, actual eight-coordinate model, independent site
+basis completion, original full ADC/context and uniform onset model. It also
+declares df, numerical baseline fraction, joint-energy seed and the real prior
+marginal plan used to authenticate occupied streams. `prepare` saves metadata;
+`run` is the new scientific stage that constructs q7, forms native numerical
+inputs/guides, draws one atom/energy pair per retained original point and
+evaluates its true original-identity physical target. It performs no new
+position draw, drift, ADC likelihood or conditional-noise evaluation.
+
+```text
+python -B tools/gegi_photon_chain_native_energy_prepare.py prepare --declaration NEW_JOINT_DECLARATION_JSON --output NEW_PREPARATION_ROOT
+python -B tools/gegi_photon_chain_native_energy_prepare.py run --output NEW_PREPARATION_ROOT
+python -B tools/gegi_photon_chain_native_energy_prepare.py stop --output NEW_PREPARATION_ROOT
+python -B tools/gegi_photon_chain_native_energy_prepare.py run --output NEW_PREPARATION_ROOT --resume
+```
+
+The new `result.json`, kind
+`gegi_native_energy_joint_photon_chain_preparation_v1`, reopens through role
+`photon_chain_native_energy_preparation`. Per-slot guides, raw joint draws,
+target records and RNG progress are separately saved and reused on resume.
+Unknown inputs retain their index and original N. The actual joint proposal is
+`q7(position,time)*q(original_atom,Esecond|position,time)`; the weight is original
+`rho_j/onset_width/q_joint`, with physical p_j in rho_j once. No old q8, q_atom
+cancellation, selection denominator or additional atom/line/N/order prior is used.
+
+The separately declared preparation under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/photon-chain-native-energy-dec07/preparation/`
+has completed once. Its `result.json` SHA256 is
+`18dded1db8e7e51c4ff9ac82c851ff692afa357196a51f6969be64910c2f3798`.
+It retained all16 original position/time slots and produced16 known-positive
+joint targets with no unknown or physical-zero slots. Saved cumulative work is
+one q7 model and16 inputs/energy-guide fits/joint draws/target evaluations, with
+zero new native, ADC, noise or spatial draws. Reuse those saved stages; this
+completed preparation alone establishes no ADC/selection integral, source
+accuracy or scientific validity of the model.
+
+`gegi_photon_chain_native_energy_runner.py` consumes that real new preparation.
+Its declaration kind `gegi_native_energy_joint_photon_chain_execution_v1_declaration`
+binds the preparation, actual site-basis completion, original full ADC/anchor,
+pre-frame partition, quadrature rule and one explicit independent noise seed
+per original slot. Noise streams must avoid the new joint seed and original
+position/time seed. Its metadata `prepare` is separate from `run`, which saves
+the same-chain pre evidence, exact conditional ADC factor and original-anchor
+noise decisions without recomputing targets, guides or draws.
+
+```text
+python -B tools/gegi_photon_chain_native_energy_runner.py prepare --declaration NEW_EXECUTION_DECLARATION_JSON --output NEW_EXECUTION_ROOT
+python -B tools/gegi_photon_chain_native_energy_runner.py run --output NEW_EXECUTION_ROOT
+python -B tools/gegi_photon_chain_native_energy_runner.py stop --output NEW_EXECUTION_ROOT
+python -B tools/gegi_photon_chain_native_energy_runner.py run --output NEW_EXECUTION_ROOT --resume
+```
+
+Reopen its real `COMPLETE.json` through role `photon_chain_native_energy`.
+Existing phase helpers retain their actual producer kinds; the new execution
+plan/evaluations/completion identify this joint measure without pretending to
+be old fixed-atom or categorical-atom samples. The pure integral has kind
+`gegi_native_energy_joint_photon_chain_integral_v1`: both lanes include the
+same raw weight and D_scaled, then respectively conditional ADC or K/M, before
+separate original-N means and paired error. A finite ratio remains numerically
+unresolved. Summaries show actual saved scientific-stage counts/times rather
+than the pure arithmetic core's zero new-work counters. Every study original
+ID remains visible; an unmodeled 30 or 31 is not recovered by this one-family
+diagnostic. This numerical guide supplies no complete source/decay mixture,
+source posterior, continuous-integral convergence or calibrated accuracy.
+
+The separately declared scoring execution under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/photon-chain-native-energy-dec07/execution/`
+has completed once. It retained all16 original slots with16 known composed
+responses and16 conditional ADC evaluations. Its256 noise draws gave80 selected,
+176 rejected and0 unknown decisions, with0 new native or transport work.
+The saved bindings are `plan.json` SHA256
+`084aaaf746b696f5dd5c73e82745ec37bc2255395c52503ec3cfa25c0c2b0376`,
+`integral-result.json` SHA256
+`462f013d4b6404a921f62754d893ea1977ad8a9d5c7d33fa361f551ef2173d7a`,
+and `COMPLETE.json` SHA256
+`7114dd859f86f890b087e9bf6e792d0abd472e1e97aa1109c297a52c8270450c`.
+Saved log numerator/selection/ratio are respectively
+`-5947.796582328142`, `-2023.7921311219159` and `-3924.004451206226`.
+Numerator/selection effective sample sizes (ESS) are
+`1.0000000000000062` and `1.221913557195846`; first-order empirical paired
+Monte Carlo standard error (MCSE) of the log ratio is `1.3927003975025607`.
+The result remains numerically unresolved. Zero unknowns and a finite empirical
+error do not establish scientific accuracy, calibrated precision or source
+inference. Reuse this completed execution without repeating its science.
+
 The advanced response API is `gegi_parent_history_response.ParentResponseReader`
 and its `sample(parent_record, times_from_trigger_ns, trigger_time_ns=...,
 parent_onset_absolute_ns=...)`. It reads only explicitly bound sealed native
