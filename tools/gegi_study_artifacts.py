@@ -82,6 +82,7 @@ PASSIVE_PHOTON_PREPARED = 'gegi_declared_passive_photon_chain_preparation_v1'
 PASSIVE_PHOTON_NATIVE = 'gegi_declared_passive_photon_chain_native_v1'
 PASSIVE_PHOTON_MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
 PASSIVE_ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain'
+PASSIVE_ESCAPE_ENERGY = 'gegi_passive_fixed_escape_energy_v1'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -123,6 +124,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_chain_atom_marginal': PHOTON_CHAIN_ATOM_MARGINAL,
                'photon_chain_native_energy_preparation': PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION,
                'photon_chain_native_energy': PHOTON_CHAIN_NATIVE_ENERGY,
+               'passive_escape_energy': PASSIVE_ESCAPE_ENERGY,
                'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
                'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
@@ -135,8 +137,9 @@ def source_models():
              units=dict(positions='mm', energy='keV', time='ns', outgoing_solid_angle='sr'),
              supported=['One Al or air scatter, ordered Ge Compton recoils and one declared outgoing unit vector.',
                         'Survival through all materials to the world exit, with separate recoil and escape energy.',
-                        'Only positive active recoils enter the native group at the first active clock.'],
-             unsupported=['Integrated exit probability, additional passive scatters, cascades or source inference.']),
+                        'Only positive active recoils enter the native group at the first active clock.',
+                        'Separate periodic exit-azimuth quadrature at fixed recoil, retaining unknown rays.'],
+             unsupported=['An integral over recoil energy, additional passive scatters, cascades or source inference.']),
         dict(id=PASSIVE_PHOTON_MODEL, title='Declared passive scatter followed by active Ge absorption',
              status='nominal_physical_chain_preparation_available_no_source_inference',
              units=dict(positions='mm', energy='keV', time='ns'),
@@ -427,6 +430,30 @@ def _native_energy_preparation(root, config, value, read):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind == PASSIVE_ESCAPE_ENERGY:
+        _, declaration = read(value['declaration'])
+        prepared_path, prepared = read(value['directed_prepared'])
+        rows = value['rays']
+        count = declaration['azimuth_points']
+        missing = [r['index'] for r in rows if r['status'] != 'known']
+        W.require(declaration['kind'] == kind+'_declaration' and
+                  declaration['directed_prepared'] == value['directed_prepared'] and
+                  prepared['kind'] == PASSIVE_PHOTON_PREPARED and prepared['branch'] == 'escape' and
+                  _identity(root, config, prepared, prepared_path, read) == 'bound' and
+                  prepared['status'] == 'known_chain_density' and
+                  all(value[k] == prepared[k] for k in ('source_id', 'source_model', 'source_mm',
+                                                         'incident_keV', 'vertex_count')) and
+                  value['history_id'] == prepared['history']['history_id'] and
+                  value['outgoing_keV'] == declaration['outgoing_keV'] == prepared['history']['ledger']['escaped_photon_keV'] and
+                  type(count) is int and count > 0 and count == value['azimuth_points'] == len(rows) and
+                  all(r['index'] == i for i, r in enumerate(rows)) and
+                  rows[0]['reused_directed_exit'] and rows[0]['segment'] == prepared['evaluation']['legs'][-1]['segment'] and
+                  value['known_points'] == count-len(missing) and missing == value['unknown_indices'] and
+                  (value['log_density_per_emitted_photon'] is None) == bool(missing) and
+                  value['density_unit'] == f"mm^(-{3*prepared['vertex_count']}) keV^(-1)" and
+                  all(value[k] == 0 for k in ('new_transport','new_native','new_adc','new_noise','new_random')),
+                  'Retain the directed input, fixed recoil, full periodic quadrature and all unknown exits.')
+        return 'bound'
     if kind == HOLDOUT:
         return 'independent_evidence'
     if kind == PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION:
@@ -2708,6 +2735,14 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind == PASSIVE_ESCAPE_ENERGY:
+        result.update(_pick(value, ('declaration', 'directed_prepared', 'source_model', 'source_id',
+            'incident_keV', 'vertex_count', 'history_id', 'outgoing_keV', 'terminal_recoil_keV',
+            'scatter_cosine', 'jacobian_per_keV', 'azimuth_points', 'known_points', 'unknown_indices',
+            'reused_exit_points', 'log_survival_bounds', 'log_density_bounds', 'log_density_per_emitted_photon',
+            'density_unit', 'quadrature_error', 'software', 'source_sha256')))
+        result.update(execution_status='completed_fixed_recoil_azimuth_quadrature',
+                      analysis_scope='fixed_emission_and_recoil_no_observed_event_inference')
     elif kind == PASSIVE_PHOTON_PREPARED:
         result.update(_pick(value, ('declaration', 'source_model', 'source_id', 'incident_keV', 'vertex_count',
             'passive_mm', 'active_vertices_mm', 'branch', 'escape_direction', 'incidence_prepared',
@@ -3193,6 +3228,8 @@ def results(root, config):
         if row['kind']==PHOTON_CHAIN_PREPARED and row['binding_status']=='bound'),None)
     passive_photon_preparation=next((row['summary'] for row in artifacts
         if row['kind']==PASSIVE_PHOTON_PREPARED and row['binding_status']=='bound'),None)
+    passive_escape_energy=next((row['summary'] for row in artifacts
+        if row['kind']==PASSIVE_ESCAPE_ENERGY and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
     photon_chain_site_basis=next((row['summary'] for row in artifacts
@@ -3241,6 +3278,7 @@ def results(root, config):
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
     current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    current = passive_escape_energy or current
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3406,6 +3444,16 @@ def results(root, config):
             missing_material_energies=copy.deepcopy(passive['evaluation'].get('missing_material_energies', [])),
             full_selected_population_status='not_an_observed_event_analysis',
             source_inference_status='not_evaluated_prepared_physical_input_only')
+    if passive_escape_energy is not None:
+        summary.update(_pick(passive_escape_energy, ('execution_status', 'analysis_scope', 'outgoing_keV',
+            'terminal_recoil_keV', 'azimuth_points', 'known_points', 'unknown_indices', 'log_density_bounds',
+            'density_unit', 'quadrature_error', 'scope')))
+        summary.update(scientific_status=passive_escape_energy['status'], ratio_available=False,
+            covered_original_trigger_ids=[], modeled_original_trigger_ids=[],
+            missing_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            full_selected_population_status='not_an_observed_event_analysis',
+            source_inference_status='not_evaluated_fixed_recoil_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
         chain=chain_result
@@ -3652,6 +3700,7 @@ def results(root, config):
                 paired_log_moments=paired_log_moments,
                 photon_chain_preparation=photon_chain_preparation,
                 passive_photon_preparation=passive_photon_preparation,
+                passive_escape_energy=passive_escape_energy,
                 photon_chain_native=photon_chain_native,
                 photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,

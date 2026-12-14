@@ -41,6 +41,19 @@ distance. More seeds, modes or fit steps are not the next deliverable.
    required by step 2. Preserve M1/M2 and M6 deliveries, existing scientific
    records and the separate calibration and software releases.
 
+Step 1 is delivered locally. The modeled 26/31 subset admits the far field,
+and 30 remains unknown. Step 2 now includes directed escape and a separate
+fixed-recoil azimuth integral after one passive scatter. Both are saved.
+Next connect the final active recoil to the response and selection model
+across the competing terminal outcomes. Different recoil energies need
+different Ge signals. Reuse matching independent site responses only with
+verified linearity and exact geometry, clock and channel identity. A summed
+absorption waveform alone cannot supply the escape signal. A per-keV factor
+needs an energy measure before combining it with an absorption point mass.
+Carry pre-code evidence and original selection denominators in both lanes,
+including unknown terms. Do not fit the declared forward example to a
+measured trigger or choose a source from the geometric witnesses.
+
 ## One-time progress review and execution order — 2026-12-06
 
 PR130 is merged: source99df0fdc1a987b97f3eda8ed5cf1dfaf4a9d38d5,

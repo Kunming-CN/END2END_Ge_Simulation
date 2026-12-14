@@ -1321,6 +1321,23 @@ waveform cannot substitute for an escape response. Reopen using the passive
 roles above and the directed escape model. A known all-zero active recoil
 ledger retains its separate no-native-input status.
 
+For the same saved recoil, `gegi_passive_escape_energy.py` integrates the
+unobserved azimuth by periodic quadrature. Use a declaration of kind
+`gegi_passive_fixed_escape_energy_v1_declaration` with `directed_prepared`
+(ref and SHA256), the exact saved `outgoing_keV` and integer
+`azimuth_points`. The prepared ray supplies phase zero. The other rays
+rotate about the final incoming direction using the same energy and all
+material paths to the world boundary. The factor converting per steradian
+to per keV is 2π times the electron rest energy divided by outgoing energy
+squared, applied to the unattenuated density before averaging survival.
+Unknown survival contributes [0,1] with the original quadrature weight.
+The resulting bounds exclude discretization error. Register the saved result
+as `passive_escape_energy` with its directed source model and `stages: []`.
+
+```text
+python -B tools/gegi_passive_escape_energy.py --declaration EXIT_ENERGY_DECLARATION_JSON --output NEW_ENERGY_JSON
+```
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the

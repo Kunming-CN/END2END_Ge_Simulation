@@ -1,5 +1,21 @@
 # GeSignal current handoff
 
+## Fixed-recoil exit azimuth — 2026-12-14
+
+The separately declared fixed-recoil integral in `passive-escape-dec14/`
+is complete. `energy-declaration.json` SHA256
+3a3c4d8f7068ec77ea3bbed0a5c86f399c426518165a655b967f519780a35edc
+binds the directed result below. `energy.json` SHA256
+9aa8ed4bd3b96467c444a128f998c882ac857f7891e9796e843de9611faa64d2
+reopened as bound in Control under `declared-passive-exit-energy`.
+All 256 periodic nodes are known, including the reused phase-zero path.
+The mean survival to the world boundary is 0.4570321534 and the spatial
+and outgoing energy density is 5.266850052e−21 mm^−9 keV^−1 per emitted
+photon. The finite sum has no missing rays. Its quadrature error remains
+unmeasured. No new transport, rate initialization, native, ADC or noise work.
+Reuse this output without new angular orders. It supplies one energy density,
+not an energy integral, probability of detection or source localization.
+
 ## Directed escape after a passive scatter — 2026-12-14
 
 One new terminal outcome reused all three saved incident legs and the two
