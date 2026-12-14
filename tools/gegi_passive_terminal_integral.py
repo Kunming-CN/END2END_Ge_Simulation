@@ -33,7 +33,8 @@ def _logsum(terms):
 def _interval(node, width, conditional, m, selected, unknown):
     """Bounds complete unknown terms only, not integration or sampling error."""
     low, high = node['log_density_bounds']
-    W.require(all(math.isfinite(v) for v in (low, high)) and low <= high and
+    W.require(math.isfinite(high) and ((low is None and node['log_density_per_emitted_photon'] is None)
+              or (low is not None and math.isfinite(low) and low <= high)) and
               0 <= selected <= selected+unknown <= m and m > 0,
               'Keep the original density bounds, selected and unknown counts, and noise denominator.')
     pre = conditional['pre_evidence']
@@ -47,16 +48,16 @@ def _interval(node, width, conditional, m, selected, unknown):
     d = pre['log_scaled_evidence']
     W.require(math.isfinite(d), 'Keep the finite scaled evidence of every original pre frame.')
     scale = d if width is None else math.fsum([d, math.log(width)])
-    lo, hi = math.fsum([low, scale]), math.fsum([high, scale])
+    lo, hi = None if low is None else math.fsum([low, scale]), math.fsum([high, scale])
     uncertain = node['log_density_per_emitted_photon'] is None
     out.update(pre_available=True, log_scaled_pre_evidence=d)
     if conditional['status'] == 'completed':
         logp = conditional['log_probability']
         W.require(math.isfinite(logp) and logp <= 0., 'Expected the full conditional ADC log probability.')
-        out.update(log_numerator=[lo+logp, hi+logp], numerator_unknown=uncertain)
+        out.update(log_numerator=[None if lo is None else lo+logp, hi+logp], numerator_unknown=uncertain)
     else:
         out['log_numerator'] = [None, hi]
-    out.update(log_selection=[None if not selected else lo+math.log(selected/m),
+    out.update(log_selection=[None if not selected or lo is None else lo+math.log(selected/m),
                               None if not (selected+unknown) else hi+math.log((selected+unknown)/m)],
                selection_unknown=bool(unknown or (uncertain and selected)))
     return out

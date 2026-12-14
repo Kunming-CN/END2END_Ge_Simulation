@@ -1,4 +1,4 @@
-"""Declared independent 500keV site responses for complete-atom chain slots.
+"""Declared independent 500keV site responses for atom or measured incidence slots.
 
 Only collect starts one lazy existing cached-field native worker. Each stored
 group has one deposition, so its all34 signed signal is a genuine site basis;
@@ -22,6 +22,7 @@ W=native.W
 storage=native.storage
 KIND='gegi_photon_chain_site_basis_v1'
 DECLARATION_KIND=KIND+'_declaration'
+INCIDENT_KIND='gegi_measured_incident_site_basis_v1'
 PREPARATION_KIND='gegi_complete_atom_photon_chain_proposal_preparation_v1'
 BASIS_ENERGY_KEV=500.
 SCOPE=('Independent single-deposition native basis at every original finite site not excluded by an authenticated '
@@ -46,6 +47,90 @@ def sources(root):
             'tools/'+Path(__file__).name:W.sha(__file__)}
 
 
+def _node(positions, nodes, xyz, horizon, index, site_index, kind):
+    key=tuple(xyz)
+    if key not in positions:
+        ordinal=len(nodes)
+        positions[key]=ordinal
+        group={'event_id':ordinal,'group_id':0,'primary_time_ns':0.,'group_origin_time_ns':0.,
+            'horizon_ns':horizon,'site_basis_role':kind,'basis_node_index':ordinal,
+            'steps':[{'raw_row_index':0,'position_mm':deepcopy(xyz),'time_ns':0.,'energy_keV':BASIS_ENERGY_KEV}]}
+        nodes.append({'basis_node_index':ordinal,'position_mm':deepcopy(xyz),'group':group,
+            'input_sha256':storage.sha(storage.encoded(group)),'original_indices':[]})
+    ordinal=positions[key]
+    nodes[ordinal]['original_indices'].append({'sample_index':index,'site_index':site_index})
+    return ordinal
+
+
+def _incident_plan(root, decl, files, horizon):
+    """Index all ordered path terms, including physical zeros, without sampling."""
+    import gegi_study_artifacts as studies
+
+    def load(item):
+        return W.read(bound(root,item,files))
+
+    incidence=load(decl['preparation_result'])
+    stage=load(incidence['declaration'])
+    prepared=load(incidence['prepared'])
+    original=load(prepared['plan'])
+    config=original['configuration']
+    ids=config['selected_original_trigger_ids']
+    cfg=dict(original_trigger_ids=ids,source_model=config['source_model'],source_points=config['source_points'],
+             acquisition=dict(candidate_archive=original['archive']))
+    W.require(incidence['kind']==studies.INCIDENT_INPUTS and horizon==stage['horizon_ns'] and
+              decl['native_request']==stage['native_request'] and
+              studies._incident_identity(root,cfg,incidence,studies._reader(root))=='bound',
+              'Retain every measured path, original horizon, native request and source binding.')
+    request=load(stage['native_request'])
+    geometry=original['geometry_identity']['geometry']
+    contexts=[load(event['anchor']['full_context_prepared']) for event in original['events']]
+    identity=contexts[0]['native_response_identity']
+    W.require(all(ctx['native_response_identity']==identity for ctx in contexts) and
+              native.admission.native_response_identity(request,field_precision_bits=identity['field_precision_bits'])==identity and
+              identity['diffusion'] is False and identity['self_repulsion'] is False,
+              'All original contexts must use the same independent-carrier native identity.')
+    coordinates=native.bridge.coordinate_evidence({'bindings':{'geometry':geometry}},request)
+    W.require(coordinates['status']=='verified_exact_identity' and coordinates['positions_copied_without_transform'] is True,
+              'Use the proved identity between transport and drift positions.')
+    for key in ('authority','native_deposit_implementation','existing_transport_extractor'):
+        bound(root,coordinates[key],files)
+    positions,nodes,slots={},[],[]
+    for i,row in enumerate(incidence['terms']):
+        slot=dict(term=row,sites=[])
+        slots.append(slot)
+        if 'prepared' not in row:
+            continue
+        branch=load(row['prepared'])
+        if branch['status']!='known_chain_density' or not branch['native_input']['native_requestable']:
+            continue
+        history=branch['history']
+        inputs=branch['native_input']
+        group=inputs['group']
+        vertices=branch['active_vertices_mm']
+        offsets=history['clock']['interaction_offsets_ns']
+        W.require(branch['geometry']==geometry and branch['horizon_ns']==horizon and
+                  inputs['coordinate_evidence']==coordinates and inputs['clock']==history['clock'] and
+                  group['steps']==history['native_steps_transport_world_mm'] and
+                  group['event_id']==row['original_trigger_id'] and group['group_id']==i and
+                  len(vertices)==len(offsets)==3 and offsets[0]==0.,
+                  'Preserve active positions, order, original ID and the first-active clock.')
+        for j,xyz in enumerate(vertices):
+            W.require(len(xyz)==3 and all(math.isfinite(v) for v in xyz),'Require finite exact Ge coordinates.')
+            ordinal=_node(positions,nodes,xyz,horizon,i,j,INCIDENT_KIND)
+            slot['sites'].append(dict(site_index=j,position_mm=xyz,basis_node_index=ordinal))
+    W.require(len(nodes)>0,'No known incident path requires a native response.')
+    return dict(original_preparation_plan=incidence['plan'],geometry=geometry,slots=slots,nodes=nodes,
+                target_family=dict(source_model=config['source_model'],source_points=config['source_points'],
+                                   selected_original_trigger_ids=ids,site_count=3),
+                original_stratum_denominator=config['proposal']['count_per_event'],
+                native_response_identity=identity,coordinate_evidence=coordinates,
+                incident_draws=incidence['prepared'],source_plan=prepared['plan'],
+                incident_reader_sha256=W.sha(studies.__file__),
+                scope='Independent Ge site signals for the full incidence census. The per-ID draw count is unchanged. '
+                      'Term ordinals index paths, not independent observations. Only active vertices enter drift. '
+                      'No source estimate, ADC likelihood or selection factor.')
+
+
 def prepare(root,declaration_path,output):
     """Save all mappings and native groups; never start native or select atoms."""
     root,declaration_path,output=(Path(path).resolve() for path in (root,declaration_path,output))
@@ -54,28 +139,36 @@ def prepare(root,declaration_path,output):
               'Declare a new independent project-local site-basis output; preserve previous scientific files.')
     declared=binding(root,declaration_path);decl=W.read(declaration_path);files={declared['ref']:declared}
     horizon=decl['horizon_ns']
-    W.require(decl.get('kind')==DECLARATION_KIND and type(horizon) in (int,float) and math.isfinite(horizon) and horizon>0.,
-              'Bind a complete-atom preparation, its actual native request and an explicit positive finite native horizon.')
-    prepared=W.read(bound(root,decl['preparation_result'],files))
-    W.require(prepared['kind']==PREPARATION_KIND and prepared['status'] in
-              ('prepared_complete_atom_samples','unavailable_complete_atom_proposal_no_samples'),
-              'Use a real saved complete-current-original-atom preparation, not a fixed-selected-atom zero classification.')
-    original_plan=W.read(bound(root,prepared['plan'],files));configuration=original_plan['configuration']
-    original_decl=W.read(bound(root,prepared['declaration'],files));n=prepared['original_stratum_denominator']
-    W.require(original_plan['kind']==PREPARATION_KIND+'_plan' and original_plan['declaration']==prepared['declaration'] and
-              original_decl==configuration and type(n) is int and n>0 and prepared['declared_draw_count']==n and
-              decl['native_request']==configuration['native_request'],
-              'Keep the original complete denominator, actual preparation and unchanged native request.')
+    incident=decl.get('kind')==INCIDENT_KIND+'_declaration'
+    W.require((incident or decl.get('kind')==DECLARATION_KIND) and type(horizon) in (int,float)
+              and math.isfinite(horizon) and horizon>0.,'Declare the original preparation, request and positive horizon.')
     request_path=bound(root,decl['native_request'],files);request=W.read(request_path)
     W.require(request['event_id_policy']=='streaming_transport_driver_v1' and
               request['response_mode']=='native_signals_only_v1' and request['selection']['threads']==1 and
               request['numerics']['field_policy']=='reuse-only',
               'Use one existing streaming cached-field native-signals-only worker without a primary-count ceiling.')
-    geometry=configuration['geometry'];bound(root,geometry,files)
+    if incident:
+        details=_incident_plan(root,decl,files,horizon)
+        bound(root,details['geometry'],files)
+    else:
+        prepared=W.read(bound(root,decl['preparation_result'],files))
+        W.require(prepared['kind']==PREPARATION_KIND and prepared['status'] in
+                  ('prepared_complete_atom_samples','unavailable_complete_atom_proposal_no_samples'),
+                  'Use a real saved complete-current-original-atom preparation, not a fixed-selected-atom zero classification.')
+        original_plan=W.read(bound(root,prepared['plan'],files));configuration=original_plan['configuration']
+        original_decl=W.read(bound(root,prepared['declaration'],files));n=prepared['original_stratum_denominator']
+        W.require(original_plan['kind']==PREPARATION_KIND+'_plan' and original_plan['declaration']==prepared['declaration'] and
+                  original_decl==configuration and type(n) is int and n>0 and prepared['declared_draw_count']==n and
+                  decl['native_request']==configuration['native_request'],
+                  'Keep the original complete denominator, actual preparation and unchanged native request.')
+        geometry=configuration['geometry'];bound(root,geometry,files)
     model_binding={'ref':request['model_ref'],'sha256':request['model_sha256']};bound(root,model_binding,files)
     bound(root,{'ref':request['profile_ref'],'sha256':request['profile_sha256']},files)
     for name in native.admission.SHARED_NATIVE+native.admission.BOUNDARY_NATIVE+('Manifest.toml','Project.toml'):
         ref='simulation/'+name;bound(root,{'ref':ref,'sha256':request['source_sha256'][ref]},files)
+    if incident:
+        details['status']='prepared_site_basis_inputs'
+        return _save_plan(root,output,request_path,request,declared,decl,files,INCIDENT_KIND,details)
     available=prepared['status']=='prepared_complete_atom_samples'
     family=deepcopy(prepared['target_family']);site_count=family['vertex_count']
     W.require(type(site_count) is int and site_count>=2 and sorted(family['interaction_order'])==list(range(site_count)),
@@ -130,15 +223,7 @@ def prepare(root,declaration_path,output):
             for site_index in range(site_count):
                 xyz=free[3*site_index:3*site_index+3] if finite else None;node_index=None
                 if not all_zero and finite and coordinate_error is None:
-                    key=tuple(xyz)
-                    if key not in positions:
-                        node_index=len(nodes);positions[key]=node_index
-                        group={'event_id':node_index,'group_id':0,'primary_time_ns':0.,'group_origin_time_ns':0.,
-                            'horizon_ns':horizon,'site_basis_role':KIND,'basis_node_index':node_index,
-                            'steps':[{'raw_row_index':0,'position_mm':deepcopy(xyz),'time_ns':0.,'energy_keV':BASIS_ENERGY_KEV}]}
-                        nodes.append({'basis_node_index':node_index,'position_mm':deepcopy(xyz),'group':group,
-                            'input_sha256':storage.sha(storage.encoded(group)),'original_indices':[]})
-                    node_index=positions[key];nodes[node_index]['original_indices'].append({'sample_index':index,'site_index':site_index})
+                    node_index=_node(positions,nodes,xyz,horizon,index,site_index,KIND)
                 slot['sites'].append({'site_index':site_index,'physical_order_index':site_index,
                     'original_site_slot':family['interaction_order'][site_index],'position_mm':deepcopy(xyz),
                     'basis_node_index':node_index,'status':slot['status']})
@@ -146,40 +231,48 @@ def prepare(root,declaration_path,output):
     else:
         W.require(prepared['retained_sample_count']==0 and not prepared['records'],
                   'An unavailable proposal retains its original N without inventing continuous sites or zero waveforms.')
+    return _save_plan(root,output,request_path,request,declared,decl,files,KIND,
+        dict(status='prepared_site_basis_inputs' if available and coordinate_error is None else
+             'unavailable_prepared_proposal' if not available else 'unsupported_site_basis_coordinates',
+             original_preparation_plan=prepared['plan'],target_family=family,original_stratum_denominator=n,
+             retained_continuous_slots=len(slots),proposal_seed=prepared['proposal_seed'],atom_seed=prepared['atom_seed'],
+             onset_prior=prepared['onset_prior'],original_trigger_id=prepared['original_trigger_id'],
+             geometry=geometry,native_response_identity=identity,coordinate_evidence=coordinates,coordinate_error=coordinate_error,
+             slots=slots,nodes=nodes,original_selected_atom_target_or_score_reused=False,scope=SCOPE))
+
+
+def _save_plan(root,output,request_path,request,declared,decl,files,kind,details):
+    model_binding={'ref':request['model_ref'],'sha256':request['model_sha256']}
+    identity=details['native_response_identity']
     output.mkdir(parents=True,exist_ok=True)
     with (output/'native-request.json').open('xb') as stream:stream.write(request_path.read_bytes())
-    plan={'kind':KIND+'_plan','status':'prepared_site_basis_inputs' if available and coordinate_error is None else
-          'unavailable_prepared_proposal' if not available else 'unsupported_site_basis_coordinates',
-        'declaration':declared,'configuration':deepcopy(decl),'preparation_result':deepcopy(decl['preparation_result']),
-        'original_preparation_plan':deepcopy(prepared['plan']),'target_family':family,'original_stratum_denominator':n,
-        'retained_continuous_slots':len(slots),'proposal_seed':prepared['proposal_seed'],'atom_seed':prepared['atom_seed'],
-        'onset_prior':deepcopy(prepared['onset_prior']),'original_trigger_id':prepared['original_trigger_id'],
-        'native_request':binding(root,output/'native-request.json'),'original_native_request':deepcopy(decl['native_request']),
-        'geometry':deepcopy(geometry),'native_model':model_binding,'native_response_identity':identity,
-        'coordinate_evidence':coordinates,'coordinate_error':coordinate_error,'basis_energy_keV':BASIS_ENERGY_KEV,
-        'horizon_ns':horizon,'slots':slots,'nodes':nodes,
-        'linearity_contract':{'kind':KIND+'_independent_charge_energy_linearity','basis_energy_keV':BASIS_ENERGY_KEV,
+    plan={**details,'kind':kind+'_plan','declaration':declared,'configuration':decl,'preparation_result':decl['preparation_result'],
+        'native_request':binding(root,output/'native-request.json'),'original_native_request':decl['native_request'],
+        'native_model':model_binding,'basis_energy_keV':BASIS_ENERGY_KEV,'horizon_ns':decl['horizon_ns'],
+        'linearity_contract':{'kind':kind+'_independent_charge_energy_linearity','basis_energy_keV':BASIS_ENERGY_KEV,
             'native_diffusion':False,'native_self_repulsion':False,
             'native_deposit_implementation':{'ref':'simulation/gegi_response.jl',
                 'sha256':request['source_sha256']['simulation/gegi_response.jl']},
             'native_response_identity':deepcopy(identity),
-            'rule':'At the identical fixed position, scale the stored signed native response by E_deposit/500keV; apply each original atom-specific internal L/c and first onset only during later composition.',
+            'rule':'At the identical fixed position, scale the stored signed native response by E_deposit/500keV; apply each original path-specific internal L/c and first onset only during later composition.',
             'zero_energy_rule':'A zero-energy vertex remains in its energy/clock ledger but requires no drift or invented waveform.',
-            'failure_rule':'A positive-energy site with unavailable native response makes that atom response unknown; never substitute zero.',
+            'failure_rule':'A positive-energy site with unavailable native response makes that path response unknown; never substitute zero.',
             'source_to_first_flight_added':False,'energy_linearity_experimentally_validated':False},
         'deduplication_rule':'Exact saved finite position and identical native request only; every original index maps to the same successful or failed node.',
-        'original_selected_atom_target_or_score_reused':False,'input_bindings':list(files.values()),
-        'source_sha256':sources(root),'scope':SCOPE}
+        'input_bindings':list(files.values()),'source_sha256':sources(root)}
     save(output/'plan.json',plan)
-    return {'kind':KIND,'status':plan['status'],'plan':binding(root,output/'plan.json'),
-        'original_stratum_denominator':n,'retained_continuous_slots':len(slots),'declared_native_basis_nodes':len(nodes),'new_native':0}
+    return {'kind':kind,'status':plan['status'],'plan':binding(root,output/'plan.json'),
+        'original_stratum_denominator':plan['original_stratum_denominator'],
+        ('retained_continuous_slots' if kind==KIND else 'incident_terms'):len(plan['slots']),
+        'declared_native_basis_nodes':len(plan['nodes']),'new_native':0}
 
 
 def checked(root,output):
     root,output=Path(root).resolve(),Path(output).resolve()
     W.require(root==W.ROOT and output.is_relative_to(root/'.local') and output!=root/'.local',
               'Use this explicit project-local site-basis preparation.')
-    plan=W.read(output/'plan.json');W.require(plan['kind']==KIND+'_plan','Use the saved site-basis plan.')
+    plan=W.read(output/'plan.json')
+    W.require(plan['kind'] in (KIND+'_plan',INCIDENT_KIND+'_plan'),'Use the saved site-basis plan.')
     for item in plan['input_bindings']:bound(root,item)
     for ref,digest in plan['source_sha256'].items():bound(root,{'ref':ref,'sha256':digest})
     bound(root,plan['native_request'])
@@ -187,9 +280,10 @@ def checked(root,output):
 
 
 def request_stop(root,output):
-    root,output=Path(root).resolve(),Path(output).resolve();_,item=checked(root,output)
-    save(output/'STOP.json',{'kind':KIND+'_stop','plan':item})
-    return {'kind':KIND,'status':'stop_requested','plan':item}
+    root,output=Path(root).resolve(),Path(output).resolve();plan,item=checked(root,output)
+    kind=plan['kind'].removesuffix('_plan')
+    save(output/'STOP.json',{'kind':kind+'_stop','plan':item})
+    return {'kind':kind,'status':'stop_requested','plan':item}
 
 
 def _ready(plan,request,ready):
@@ -202,6 +296,7 @@ def _ready(plan,request,ready):
 def collect(root,output,*,resume=False,stop=None):
     """Resume committed successes/failures; process missing groups once, serially."""
     root,output=Path(root).resolve(),Path(output).resolve();plan,item=checked(root,output)
+    kind=plan['kind'].removesuffix('_plan')
     marker=output/'STOP.json';complete_path=output/'COMPLETE.json'
     if marker.exists():
         W.require(W.read(marker)['plan']==item,'The stop marker belongs to another site-basis plan.')
@@ -218,7 +313,7 @@ def collect(root,output,*,resume=False,stop=None):
             'request_sha256':plan['native_request']['sha256']},create=not path.exists())
         for node in plan['nodes']:
             if marker.exists() or (stop is not None and stop()):
-                return {'kind':KIND,'status':'stopped_at_native_group_boundary','plan':item,'completed_basis_nodes':len(records)}
+                return {'kind':kind,'status':'stopped_at_native_group_boundary','plan':item,'completed_basis_nodes':len(records)}
             group=node['group'];eid=group['event_id'];digest=node['input_sha256'];reused=store.has(eid,0,digest)
             if not reused:
                 if worker is None:
@@ -242,7 +337,7 @@ def collect(root,output,*,resume=False,stop=None):
                 'status':'available_site_basis' if qualified else 'unknown_site_basis','reused_saved_group':reused,
                 **({'native_error':event['error']} if 'error' in event else {}),
                 **({'qualification_error':error} if error is not None else {})}
-            records.append(record);W.write(output/'native-progress.json',{'kind':KIND+'_progress','plan':item,
+            records.append(record);W.write(output/'native-progress.json',{'kind':kind+'_progress','plan':item,
                 'records':records,'declared_basis_nodes':len(plan['nodes'])})
         expected=[(node['group']['event_id'],0) for node in plan['nodes']]
         W.require(list(store.keys())==expected,'Retain every declared basis node, including exact shared failures.')
@@ -253,7 +348,7 @@ def collect(root,output,*,resume=False,stop=None):
         if worker is not None:worker.close();worker=None
         artifacts={name:binding(root,output/name) for name in ('native.sqlite','native-ready.json','native-request.json','native-progress.json')
                    if (output/name).exists()}
-        value={'kind':KIND,'status':'completed_site_basis_collection' if plan['status']=='prepared_site_basis_inputs' else plan['status'],
+        value={'kind':kind,'status':'completed_site_basis_collection' if plan['status']=='prepared_site_basis_inputs' else plan['status'],
             'plan':item,'preparation_result':plan['preparation_result'],'original_stratum_denominator':plan['original_stratum_denominator'],
             'target_family':plan['target_family'],'slots':plan['slots'],'basis_records':records,'store_seal':seal,
             'native_store':binding(root,path),'native_request':plan['native_request'],
@@ -264,7 +359,7 @@ def collect(root,output,*,resume=False,stop=None):
             'native_unknown_basis_nodes':sum(not row['native_qualified'] for row in records),
             'newly_executed_native_groups':executed,'reused_saved_native_groups':sum(row['reused_saved_group'] for row in records),
             'native_started':started,'new_field_solve':False,'load_seconds':load_seconds,'elapsed_seconds':time.perf_counter()-began,
-            'new_transport':0,'new_target_evaluations':0,'new_adc_scores':0,'new_noise':0,'artifacts':artifacts,'scope':SCOPE}
+            'new_transport':0,'new_target_evaluations':0,'new_adc_scores':0,'new_noise':0,'artifacts':artifacts,'scope':plan['scope']}
         save(complete_path,value);return value
     except BaseException as error:
         with (output/'failures.jsonl').open('a',encoding='utf-8') as stream:
