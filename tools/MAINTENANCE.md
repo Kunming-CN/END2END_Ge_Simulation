@@ -1321,6 +1321,20 @@ waveform cannot substitute for an escape response. Reopen using the passive
 roles above and the directed escape model. A known all-zero active recoil
 ledger retains its separate no-native-input status.
 
+For uncollided incidence use the same explicit preparation interface
+with `passive_mm` set to JSON null **and** the distinct source model
+`uncollided_incidence_active_kn_absorption_chain` or
+`uncollided_incidence_active_kn_directed_escape_chain`. The direct model
+retains the complete material attenuation even along the first leg. Its
+first point is already active Ge at relative time zero. There is no
+passive interaction rate, volume element, recoil or negative time index.
+For N active vertices the density is per emitted photon per mm^(3N)
+before any outgoing angle or energy measure. Do not add spatial densities
+of different dimensions before integrating the extra vertex. Keep the
+older empirical first-atom model separate. The direct terminal response
+and integral use `uncollided_incidence_active_kn_competing_terminals`.
+For a single active vertex the incoming axis begins at the source.
+
 For the same saved recoil, `gegi_passive_escape_energy.py` integrates the
 unobserved azimuth by periodic quadrature. Use a declaration of kind
 `gegi_passive_fixed_escape_energy_v1_declaration` with `directed_prepared`

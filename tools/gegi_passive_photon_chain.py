@@ -1,4 +1,4 @@
-"""Nominal one-passive-Compton then ordered active-Ge absorption or escape.
+"""Nominal direct or once-scattered incidence followed by Ge absorption or escape.
 
 For vertices r_0 (Al/air) and r_1,...,r_N (Ge), N>=1, each incoming
 leg contributes exp(-sum_m mu_tot(m,E)*ell_m)/L**2. Multiply by 1/(4*pi),
@@ -7,6 +7,9 @@ and mu_photo at the terminal Ge vertex. Energies follow the existing
 canonical Compton relation. The measure is product_{k=0}^N d^3 r_k,
 with density mm**[-3*(N+1)] per emitted photon. There is no empirical
 Ge atom, energy Jacobian, chain-length/order prior or multiplicity factor.
+An explicit passive_mm=None omits r_0 and its scattering and volume
+factors. The source-to-first-Ge leg still attenuates in all materials.
+The resulting active-only spatial density has units mm**(-3*N).
 
 Initialized material total rates include competing processes; combining them
 with free-electron KN final states is an explicit nominal approximation, not
@@ -32,6 +35,12 @@ import gegi_physical_history_native as bridge
 
 KIND = 'gegi_nominal_passive_compton_active_absorption_chain_v1'
 ESCAPE_KIND = 'gegi_nominal_passive_compton_active_escape_chain_v1'
+DIRECT_KIND = 'gegi_nominal_unscattered_incidence_active_absorption_chain_v1'
+DIRECT_ESCAPE_KIND = 'gegi_nominal_unscattered_incidence_active_escape_chain_v1'
+DIRECT_SCOPE = ('Direct uncollided incidence with full material survival before the first '
+    'Ge interaction. Ordered local active deposits, nominal free-electron Klein-Nishina '
+    'scatters and either terminal photoabsorption or directed escape. No empirical first '
+    'atom, passive interaction, cascade, secondary transport or source inference.')
 ESCAPE_SCOPE = ('One passive Al/air scatter then N>=1 ordered active Ge scatters and '
     'an explicitly directed uncollided exit to the world boundary. A nominal '
     'free-electron Klein-Nishina submeasure with initialized material rates. '
@@ -53,26 +62,28 @@ REFERENCES = {
         'https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/electromagnetic/gamma_incident/compton/livermore_compton.html'}
 
 
-def _clock(lengths):
+def _clock(lengths, passive_count=1):
     """Separate source-emission flight from the active-only native clock."""
-    first_active = math.fsum(lengths[:2]) / bridge.C_MM_PER_NS
-    offsets = [math.fsum(lengths[2:i+2]) / bridge.C_MM_PER_NS
-               for i in range(len(lengths)-1)]
+    start = passive_count + 1
+    first_active = math.fsum(lengths[:start]) / bridge.C_MM_PER_NS
+    offsets = [math.fsum(lengths[start:i+start]) / bridge.C_MM_PER_NS
+               for i in range(len(lengths)-passive_count)]
+    prior = [lengths[0] / bridge.C_MM_PER_NS] if passive_count else []
     return {'clock': 'first_active_interaction_relative_ns',
         'interaction_offsets_ns': offsets,
-        'all_interaction_offsets_ns': [-lengths[1] / bridge.C_MM_PER_NS, *offsets],
+        'all_interaction_offsets_ns': ([-lengths[1] / bridge.C_MM_PER_NS] if passive_count else []) + offsets,
         'interaction_times_from_source_emission_ns':
-            [lengths[0] / bridge.C_MM_PER_NS,
-             *[first_active + offset for offset in offsets]],
-        'source_to_passive_flight_ns': lengths[0] / bridge.C_MM_PER_NS,
+            prior + [first_active + offset for offset in offsets],
+        'source_to_passive_flight_ns': prior[0] if prior else None,
         'source_to_first_active_flight_ns': first_active,
         'source_to_first_flight_ns': first_active,
-        'all_leg_lengths_mm': list(lengths), 'leg_lengths_mm': list(lengths[2:]),
+        'all_leg_lengths_mm': list(lengths), 'leg_lengths_mm': list(lengths[start:]),
         'speed_of_light_mm_per_ns': bridge.C_MM_PER_NS,
-        'onset_rule': 'The externally declared onset is the first ACTIVE interaction. '
+        'onset_rule': ('Direct incidence. Apply the first active onset once. Source flight stays separate.'
+            if not passive_count else 'The externally declared onset is the first ACTIVE interaction. '
             'Apply it once to active interaction_offsets_ns; source-to-passive and '
             'source-to-first-active flight remain separate source-emission bookkeeping. '
-            'The passive negative offset is never a native Ge deposit.'}
+            'The passive negative offset is never a native Ge deposit.')}
 
 
 def _set_branch(result, status, *, log_density=None, zero=False):
@@ -100,11 +111,14 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
     required exact material/energy pair is retained even when rates are absent.
     Vacuum attenuation is explicitly zero and needs no rate-table entry.
     """
-    source, passive = np.asarray(source_mm, float), np.asarray(passive_mm, float)
+    source = np.asarray(source_mm, float)
+    passive = None if passive_mm is None else np.asarray(passive_mm, float)
+    n_passive = int(passive is not None)
     active = np.asarray(active_vertices_mm, float)
-    if (source.shape != (3,) or passive.shape != (3,) or active.ndim != 2 or
+    if (source.shape != (3,) or active.ndim != 2 or
+        (n_passive and (passive.shape != (3,) or not np.isfinite(passive).all())) or
         active.shape[1:] != (3,) or len(active) < 1 or
-        not all(np.isfinite(item).all() for item in (source, passive, active)) or
+        not all(np.isfinite(item).all() for item in (source, active)) or
         type(incident_keV) not in (int, float) or not math.isfinite(incident_keV) or
         incident_keV <= 0 or not callable(rate_at) or type(rate_identity) is not dict):
         raise ValueError('Declare finite source/passive/active xyz, N>=1, positive photon energy and exact material rates')
@@ -112,7 +126,10 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
         geometry.identity.get('geometry') != rate_identity.get('geometry') or
         geometry.identity.get('geometry') is None):
         raise ValueError('Geometry paths and initialized rates must bind the same actual GDML')
-    points = np.vstack((passive, active))
+    points = np.vstack((passive, active)) if n_passive else active
+    absorption_kind = KIND if n_passive else DIRECT_KIND
+    escape_kind = ESCAPE_KIND if n_passive else DIRECT_ESCAPE_KIND
+    coordinates = ('product d3(passive) ' if n_passive else '') + 'product_i d3(active_i)'
     count = len(points)
     escape = escape_direction is not None
     branch = 'escape' if escape else 'absorption'
@@ -120,37 +137,37 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
         direction = np.asarray(escape_direction, float)
         if direction.shape != (3,) or not math.isclose(math.hypot(*direction), 1., rel_tol=0., abs_tol=1e-12):
             raise ValueError('Use a unit outgoing photon direction in canonical world coordinates.')
-    result = {'kind': ESCAPE_KIND if escape else KIND, 'branch': branch,
-        'source_mm': source.tolist(), 'passive_mm': passive.tolist(),
+    result = {'kind': escape_kind if escape else absorption_kind, 'branch': branch,
+        'source_mm': source.tolist(), 'passive_mm': passive.tolist() if n_passive else None,
         'active_vertices_mm': active.tolist(), 'vertices_mm': points.tolist(),
         'incident_keV': float(incident_keV), 'vertex_count': count,
-        'total_vertex_count': count, 'passive_vertex_count': 1,
+        'total_vertex_count': count, 'passive_vertex_count': n_passive,
         'active_vertex_count': len(active),
         'coordinate_frame': 'canonical_transport_world_mm',
         'geometry_identity': deepcopy(geometry.identity), 'rate_identity': deepcopy(rate_identity),
         'canonical_electron_rest_keV': photon.ELECTRON_REST_KEV,
-        'measure': {'coordinates': 'product d3(passive) product_i d3(active_i)',
+        'measure': {'coordinates': coordinates,
             'density_unit': 'mm^(-' + str(3*count) + ')',
             'normalization': 'per emitted photon, isotropic source 1/(4*pi)',
             'energy_measure': 'deterministic canonical Compton energies; terminal absorption',
             'extra_atom_energy_order_or_N_factors': False},
-        'declared_vertices': [{'vertex_index': i, 'active_vertex_index': None if i == 0 else i-1,
-            'role': 'passive' if i == 0 else 'active', 'position_mm': point.tolist()}
+        'declared_vertices': [{'vertex_index': i, 'active_vertex_index': None if i < n_passive else i-n_passive,
+            'role': 'passive' if i < n_passive else 'active', 'position_mm': point.tolist()}
             for i, point in enumerate(points)],
         'clock': None, branch+'_ledger': None, 'legs': [], 'compton_vertices': [],
         'terminal_photoelectric': None, 'required_material_energies': [],
         'missing_material_energies': [], 'material_energy_requirements_complete': False,
-        'scope': ESCAPE_SCOPE if escape else SCOPE, 'references': deepcopy(REFERENCES)}
+        'scope': (ESCAPE_SCOPE if escape else SCOPE) if n_passive else DIRECT_SCOPE, 'references': deepcopy(REFERENCES)}
     if escape:
         result['escape_direction'] = direction.tolist()
-        result['measure'].update(coordinates='product d3(passive) product_i d3(active_i) dOmega_exit',
+        result['measure'].update(coordinates=coordinates+' dOmega_exit',
             density_unit=f'mm^(-{3*count}) sr^(-1)',
             energy_measure='Deterministic Compton recoils at every vertex. Escape energy follows the outgoing angle.')
     prefix = saved_incidence
     if prefix is not None:
         # Only the incoming legs and preceding scatters are shared. Never
         # divide by the old absorption coefficient or reuse its last deposit.
-        if (not escape or prefix['kind'] != KIND or prefix['branch'] != 'absorption'
+        if (not escape or prefix['kind'] != absorption_kind or prefix['branch'] != 'absorption'
                 or prefix['status'] != 'computed' or not prefix['target_flags']['absorption']['is_known']
                 or any(prefix[k] != result[k] for k in ('source_mm', 'vertices_mm', 'incident_keV',
                                                         'coordinate_frame', 'canonical_electron_rest_keV'))
@@ -166,16 +183,16 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
         return _set_branch(result, 'zero_source_outside_declared_source_domain', zero=True)
     materials = deepcopy(prefix['vertex_materials']) if prefix else [geometry.material_at(point) for point in points]
     result['vertex_materials'] = materials
-    if materials[0] is not None and materials[0] not in ('G4_Al', 'G4_AIR'):
+    if n_passive and materials[0] is not None and materials[0] not in ('G4_Al', 'G4_AIR'):
         return _set_branch(result, 'zero_passive_vertex_not_Al_or_air', zero=True)
-    if any(material is not None and material != 'G4_Ge' for material in materials[1:]):
+    if any(material is not None and material != 'G4_Ge' for material in materials[n_passive:]):
         return _set_branch(result, 'zero_active_vertex_not_Ge', zero=True)
     previous_points = np.vstack((source, points[:-1]))
     lengths = prefix['clock']['all_leg_lengths_mm'] if prefix else [
         math.dist(a, b) for a, b in zip(previous_points, points, strict=True)]
     if any(not math.isfinite(length) or length <= 0 for length in lengths):
         return _set_branch(result, 'unknown_degenerate_or_nonfinite_leg')
-    clock = deepcopy(prefix['clock']) if prefix else _clock(lengths)
+    clock = deepcopy(prefix['clock']) if prefix else _clock(lengths, n_passive)
     if not all(math.isfinite(value) for value in
                [*clock['interaction_times_from_source_emission_ns'],
                 *clock['all_interaction_offsets_ns']]):
@@ -227,7 +244,8 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
             'time_from_source_emission_ns': clock['interaction_times_from_source_emission_ns'][i]}
             for i in range(count)],
         'incident_keV': float(incident_keV), 'escaped_photon_keV': 0.,
-        'passive_deposited_keV': deposits[0], 'active_deposited_keV': math.fsum(deposits[1:]),
+        'passive_deposited_keV': deposits[0] if n_passive else 0.,
+        'active_deposited_keV': math.fsum(deposits[n_passive:]),
         'total_deposited_keV': math.fsum(deposits),
         'energy_balance_residual_keV': math.fsum([*deposits, -incident_keV]),
         'energy_rule': 'Canonical recoil at every scatter, all incoming energy at terminal absorption. '
@@ -361,7 +379,9 @@ def evaluate(*, geometry, source_mm, passive_mm, active_vertices_mm,
 def canonical_history(evaluation, *, history_id, source_id):
     """Retain the full physical ledger; export only positive active Ge steps."""
     branch = evaluation.get('branch')
-    if ((branch, evaluation.get('kind')) not in (('absorption', KIND), ('escape', ESCAPE_KIND)) or
+    count = evaluation['passive_vertex_count']
+    pair = (KIND, ESCAPE_KIND) if count else (DIRECT_KIND, DIRECT_ESCAPE_KIND)
+    if (count not in (0, 1) or (branch, evaluation.get('kind')) not in (('absorption', pair[0]), ('escape', pair[1])) or
         type(history_id) is not str or not history_id or type(source_id) is not str or not source_id):
         raise ValueError('Use the declared passive-chain branch and explicit history/source identities')
     ledger = deepcopy(evaluation[branch+'_ledger'])
@@ -385,7 +405,7 @@ def canonical_history(evaluation, *, history_id, source_id):
     return {'kind': evaluation['kind']+'_history', 'history_id': history_id, 'source_id': source_id,
         'branch': branch, 'vertex_count': evaluation['vertex_count'],
         'total_vertex_count': evaluation['total_vertex_count'],
-        'active_vertex_count': evaluation['active_vertex_count'], 'passive_vertex_count': 1,
+        'active_vertex_count': evaluation['active_vertex_count'], 'passive_vertex_count': count,
         'incident_keV': evaluation['incident_keV'], 'source_mm': deepcopy(evaluation['source_mm']),
         'coordinate_frame': 'canonical_transport_world_mm',
         'geometry_identity': deepcopy(evaluation['geometry_identity']),
@@ -398,7 +418,7 @@ def canonical_history(evaluation, *, history_id, source_id):
         'ledger': ledger, 'clock': deepcopy(evaluation['clock']),
         'native_requestable': requestable,
         'native_steps_transport_world_mm': steps if requestable else [],
-        'zero_deposit_vertex_indices': zero_vertices, 'passive_excluded_vertex_indices': [0],
+        'zero_deposit_vertex_indices': zero_vertices, 'passive_excluded_vertex_indices': list(range(count)),
         'required_material_energies': deepcopy(evaluation['required_material_energies']),
         'missing_material_energies': deepcopy(evaluation['missing_material_energies']),
         'native_input_status': 'positive_active_deposit_steps_available' if requestable else
@@ -411,8 +431,10 @@ def canonical_history(evaluation, *, history_id, source_id):
 
 def native_group(history, *, event_id, horizon_ns, geometry_binding, native_request, group_id=0):
     """Use actual GDML/native coordinate proof, with the first ACTIVE at t=0."""
-    if ((history.get('branch'), history.get('kind')) not in
-        (('absorption', HISTORY_KIND), ('escape', ESCAPE_KIND+'_history')) or
+    count = history['passive_vertex_count']
+    pair = (KIND, ESCAPE_KIND) if count else (DIRECT_KIND, DIRECT_ESCAPE_KIND)
+    if (count not in (0, 1) or (history.get('branch'), history.get('kind')) not in
+        (('absorption', pair[0]+'_history'), ('escape', pair[1]+'_history')) or
         history.get('coordinate_frame') != 'canonical_transport_world_mm' or
         history['geometry_identity']['geometry'] != geometry_binding):
         raise ValueError('Bind the actual evaluated canonical geometry and passive-chain history')
@@ -423,11 +445,11 @@ def native_group(history, *, event_id, horizon_ns, geometry_binding, native_requ
     if clock is not None and clock['interaction_offsets_ns'][-1] > horizon_ns:
         raise ValueError('The declared native horizon omits an active vertex; do not truncate its flight clock')
     evidence = bridge.coordinate_evidence({'bindings': {'geometry': geometry_binding}}, native_request)
-    receipt = {'kind': NATIVE_KIND, 'history_id': history['history_id'],
+    receipt = {'kind': NATIVE_KIND if count else DIRECT_KIND+'_native_adapter', 'history_id': history['history_id'],
         'native_requestable': history['native_requestable'], 'status': history['native_input_status'],
         'coordinate_evidence': evidence, 'clock': deepcopy(clock),
         'zero_deposit_vertex_indices': deepcopy(history['zero_deposit_vertex_indices']),
-        'passive_excluded_vertex_indices': [0], 'group': None}
+        'passive_excluded_vertex_indices': list(range(count)), 'group': None}
     if not history['native_requestable']:
         return receipt
     receipt['group'] = {'event_id': event_id, 'group_id': group_id,

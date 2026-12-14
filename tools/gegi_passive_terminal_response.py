@@ -36,7 +36,8 @@ def sample(root, declaration, read):
         rows.append(dict(receipt=receipt, mean_V=values,
                          mean_json_sha256=None if mean is None else W.digest(values)))
     unknown = [i for i, n in enumerate(nodes) if n['log_density_per_emitted_photon'] is None]
-    return dict(kind=KIND, source_model=studies.PASSIVE_TERMINAL_MODEL, source_mm=parent['source_mm'],
+    model = studies.DIRECT_TERMINAL_MODEL if parent['passive_mm'] is None else studies.PASSIVE_TERMINAL_MODEL
+    return dict(kind=KIND, source_model=model, source_mm=parent['source_mm'],
         source_id=parent['source_id'], incident_keV=parent['incident_keV'], vertex_count=parent['vertex_count'],
         first_active_absolute_ns=onset, reference_time_ns=reference, sample_times_from_reference_ns=times,
         full_shape=[34, len(times)], channel_ids=[c['id'] for c in native['native_channels']],

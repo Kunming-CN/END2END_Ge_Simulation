@@ -86,6 +86,9 @@ PASSIVE_ESCAPE_ENERGY = 'gegi_passive_fixed_escape_energy_v1'
 PASSIVE_TERMINAL_RESPONSE = 'gegi_passive_terminal_response_v1'
 PASSIVE_TERMINAL_INTEGRAL = 'gegi_passive_terminal_integral_v1'
 PASSIVE_TERMINAL_MODEL = 'one_passive_compton_then_active_kn_competing_terminals'
+DIRECT_PHOTON_MODEL = 'uncollided_incidence_active_kn_absorption_chain'
+DIRECT_ESCAPE_MODEL = 'uncollided_incidence_active_kn_directed_escape_chain'
+DIRECT_TERMINAL_MODEL = 'uncollided_incidence_active_kn_competing_terminals'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -137,6 +140,15 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
+        *[dict(id=model, title='Uncollided incidence in Ge with '+title,
+               status='nominal_direct_active_chain_source_unresolved',
+               units=dict(positions='mm', energy='keV', time='ns'),
+               supported=['All traversed material attenuations before the first active interaction.',
+                          'Ordered Ge deposits, explicit first-active clock and nominal free-electron KN physics.'],
+               unsupported=['An empirical first atom, passive interaction, cascade or source localization.'])
+          for model, title in ((DIRECT_PHOTON_MODEL, 'terminal absorption'),
+                               (DIRECT_ESCAPE_MODEL, 'directed escape'),
+                               (DIRECT_TERMINAL_MODEL, 'competing terminals'))],
         dict(id=PASSIVE_TERMINAL_MODEL, title='Passive chain with competing absorption and escape responses',
              status='declared_terminal_quadrature_available_source_unresolved',
              units=dict(positions='mm', energy='keV', time='ns', voltage='V'),
@@ -461,7 +473,9 @@ def terminal_inputs(root, declaration, read):
         W.require(_identity(root, config, data, path, read) == 'bound', 'Unbound passive terminal input.')
         return data
 
-    check(primary, PASSIVE_PHOTON_NATIVE, PASSIVE_PHOTON_MODEL)
+    direct = parent['passive_mm'] is None
+    check(primary, PASSIVE_PHOTON_NATIVE, DIRECT_PHOTON_MODEL if direct else PASSIVE_PHOTON_MODEL)
+    escape_model = DIRECT_ESCAPE_MODEL if direct else PASSIVE_ESCAPE_MODEL
     history = parent['history']
     W.require(parent['branch'] == 'absorption' and parent['status'] == 'known_chain_density' and
               history['physical_branch_density']['status'] == 'computed',
@@ -479,9 +493,9 @@ def terminal_inputs(root, declaration, read):
     loga = history['physical_branch_density']['log_density_per_emitted_photon']
     results.append(node(primary, native, parent, None, loga, [loga, loga], unit))
     for spec in declaration['escape_nodes']:
-        esc = check(spec['native'], PASSIVE_PHOTON_NATIVE, PASSIVE_ESCAPE_MODEL)
+        esc = check(spec['native'], PASSIVE_PHOTON_NATIVE, escape_model)
         _, prepared = load(esc['prepared'], PASSIVE_PHOTON_PREPARED)
-        energy = check(spec['energy'], PASSIVE_ESCAPE_ENERGY, PASSIVE_ESCAPE_MODEL)
+        energy = check(spec['energy'], PASSIVE_ESCAPE_ENERGY, escape_model)
         W.require(prepared['incidence_prepared'] == native['prepared'] and
                   energy['directed_prepared'] == esc['prepared'] and
                   prepared['native_request'] == parent['native_request'] and
@@ -582,7 +596,8 @@ def _identity(root, config, value, path, read):
         _, declaration = read(value['declaration'])
         parent, native, nodes = terminal_inputs(root, declaration, read)
         times = declaration['sample_times_from_reference_ns']
-        W.require(config['source_model'] == value['source_model'] == PASSIVE_TERMINAL_MODEL and
+        expected_model = DIRECT_TERMINAL_MODEL if parent['passive_mm'] is None else PASSIVE_TERMINAL_MODEL
+        W.require(config['source_model'] == value['source_model'] == expected_model and
                   value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
                   all(value[k] == parent[k] for k in ('source_id', 'source_mm', 'incident_keV', 'vertex_count')) and
                   value['nodes'] == nodes and len(value['responses']) == len(nodes) and
@@ -1357,7 +1372,8 @@ def _identity(root, config, value, path, read):
         return 'bound'
     if kind == PHOTON_CHAIN_ADC:
         _,declaration=read(value['declaration']);tid=value['original_trigger_id']
-        W.require(config.get('source_model') in (PHOTON_CHAIN_MODEL, PASSIVE_PHOTON_MODEL, PASSIVE_ESCAPE_MODEL) and
+        W.require(config.get('source_model') in (PHOTON_CHAIN_MODEL, PASSIVE_PHOTON_MODEL, PASSIVE_ESCAPE_MODEL,
+                                               DIRECT_PHOTON_MODEL, DIRECT_ESCAPE_MODEL) and
                   declaration.get('kind')==PHOTON_CHAIN_ADC+'_declaration' and
                   all(value[key]==declaration[key] for key in ('original_trigger_id','full_context_prepared',
                       'native_complete','first_interaction_onset_absolute_ns','onset_support_ns',
@@ -1442,7 +1458,9 @@ def _identity(root, config, value, path, read):
         _, context = read(value['physical_context_experiment'])
         _, request = read(value['native_request'])
         branch = value['branch']
-        expected = {'absorption': PASSIVE_PHOTON_MODEL, 'escape': PASSIVE_ESCAPE_MODEL}
+        direct = value['passive_mm'] is None
+        expected = ({'absorption': DIRECT_PHOTON_MODEL, 'escape': DIRECT_ESCAPE_MODEL} if direct else
+                    {'absorption': PASSIVE_PHOTON_MODEL, 'escape': PASSIVE_ESCAPE_MODEL})
         W.require(branch in expected and config.get('source_model') == expected[branch] and
                   declaration.get('kind') == PASSIVE_PHOTON_PREPARED + '_declaration' and
                   value['source_model'] == declaration['source_model'] == expected[branch] and
@@ -1456,12 +1474,14 @@ def _identity(root, config, value, path, read):
                   value['geometry'] == context['physical_inputs']['geometry'] and
                   value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
                   value['native_model'] == {'ref': request['model_ref'], 'sha256': request['model_sha256']} and
-                  value['vertex_count'] == 1 + len(value['active_vertices_mm']),
+                  value['vertex_count'] == int(not direct) + len(value['active_vertices_mm']) and
+                  value['history']['passive_vertex_count'] == value['evaluation']['passive_vertex_count'] == int(not direct)
+                  and value['history']['passive_excluded_vertex_indices'] == ([] if direct else [0]),
                   'Bind the distinct nominal passive chain, complete geometry and exact material inputs.')
         if 'incidence_prepared' in declaration or 'incidence_prepared' in value:
             _, prior = read(value['incidence_prepared'])
             W.require(branch == 'escape' and declaration['incidence_prepared'] == value['incidence_prepared']
-                      and prior['kind'] == PASSIVE_PHOTON_PREPARED and prior['source_model'] == PASSIVE_PHOTON_MODEL
+                      and prior['kind'] == PASSIVE_PHOTON_PREPARED and prior['source_model'] == expected['absorption']
                       and prior['status'] == 'known_chain_density' and prior['branch'] == 'absorption'
                       and all(prior[k] == value[k] for k in ('source_id', 'source_mm', 'incident_keV', 'geometry',
                           'physical_context_experiment', 'active_vertices_mm', 'passive_mm'))

@@ -227,7 +227,7 @@ def run(declaration_path, output):
     read = studies._reader(root)
     _, spec = read(binding)
     path, terminal = read(spec['terminal_result'])
-    config = dict(source_model=studies.PASSIVE_TERMINAL_MODEL, source_points=[dict(source_mm=terminal['source_mm'])])
+    config = dict(source_model=terminal['source_model'], source_points=[dict(source_mm=terminal['source_mm'])])
     W.require(spec['kind'] == KIND+'_declaration' and spec['terminal_result']['sha256'] and
               terminal['kind'] == studies.PASSIVE_TERMINAL_RESPONSE and
               studies._identity(root, config, terminal, path, read) == 'bound',

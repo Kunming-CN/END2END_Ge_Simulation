@@ -1,5 +1,27 @@
 # GeSignal current handoff
 
+## Uncollided incidence — 2026-12-14
+
+Direct incidence now has distinct absorption, directed escape and
+competing terminal model identifiers. It retains all material attenuation
+and uses the first active point as index 0. This has no empirical first
+atom and no passive vertex or passive volume element.
+
+One forward input only was calculated under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/direct-incidence-dec14/`.
+Declaration SHA256
+87a44f3a126c982907f3c8e858000aa9f10e8bf485e1b947c97e6c2b1076bdc8.
+The original 1173.228 keV line at [−120,0,30] mm reaches [−10,0,0] mm
+without a preceding scatter. Air, Al, vacuum and Ge lengths are 62.32959,
+9.12140, 21.66333 and 20.90322 mm. Flight time is 0.380321584 ns to the
+first active interaction. The nominal direct photoelectric spatial density
+there is 8.208615e−10 mm^−3 per emitted photon. The only native input is
+1173.228 keV at index 0 and relative time 0 ns. Prepared SHA256
+f6d00f4c042d4be17251caa77c9cf0fe215be08b9e5519e2bffc801cf86804cf
+reopened as `declared-direct-photoabsorption`. Reuse the input without
+recalculation. No new rates, transport, native drift, ADC or noise. No
+measured assignment, direct escape or source integral was evaluated.
+
 ## Original ADC input and competing terminal integral — 2026-12-14
 
 The explicit terminal integral and Control reader are implemented. The

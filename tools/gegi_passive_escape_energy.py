@@ -66,13 +66,14 @@ def _logmean(logs, count):
 def marginal(prepared, paths, coefficients, count):
     W.require(type(count) is int and count >= 1, 'Declare a positive azimuth quadrature order.')
     ev = prepared['evaluation']
-    W.require(prepared['source_model'] == studies.PASSIVE_ESCAPE_MODEL and
+    W.require(prepared['source_model'] in (studies.PASSIVE_ESCAPE_MODEL, studies.DIRECT_ESCAPE_MODEL) and
               prepared['branch'] == 'escape' and ev['status'] == 'computed' and
               ev['target_flags']['escape']['is_known'] and ev['legs'][-1]['end_vertex_index'] is None and
               ev['legs'][-1]['log_inverse_square_per_mm2'] is None,
               'Use a known directed escape density and its sealed uncollided final leg.')
     vertices = np.asarray(ev['vertices_mm'], float)
-    axis = vertices[-1]-vertices[-2]
+    # For a direct single-site escape the source itself starts the final incident leg.
+    axis = vertices[-1]-np.asarray(ev['legs'][-2]['start_mm'], float)
     axis /= math.hypot(*axis)
     initial = np.asarray(ev['escape_direction'], float)
     initial /= math.hypot(*initial)
@@ -130,7 +131,7 @@ def run(declaration_path, output):
               set(declaration['directed_prepared']) == {'ref','sha256'} and declaration['directed_prepared']['sha256'],
               'Declare one fixed-energy exit quadrature bound to a sealed directed preparation.')
     path, prepared = read(declaration['directed_prepared'])
-    config = dict(source_model=studies.PASSIVE_ESCAPE_MODEL, source_points=[dict(source_mm=prepared['source_mm'])])
+    config = dict(source_model=prepared['source_model'], source_points=[dict(source_mm=prepared['source_mm'])])
     W.require(studies._identity(W.ROOT, config, prepared, path, read) == 'bound' and
               prepared['kind'] == studies.PASSIVE_PHOTON_PREPARED and
               declaration['outgoing_keV'] == prepared['history']['ledger']['escaped_photon_keV'],

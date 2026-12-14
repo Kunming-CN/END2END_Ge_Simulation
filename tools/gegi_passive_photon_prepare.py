@@ -1,4 +1,4 @@
-"""Prepare an explicitly declared passive-scatter photon chain, without transport.
+"""Prepare a declared direct or once-scattered photon chain, without transport.
 
 The original experiment supplies authenticated Ge coefficient tables, not an
 empirical first-scatter kernel for this distinct free-electron model. Missing
@@ -22,6 +22,8 @@ KIND = 'gegi_declared_passive_photon_chain_preparation_v1'
 DECLARATION_KIND = KIND + '_declaration'
 MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
 ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain'
+DIRECT_MODEL = 'uncollided_incidence_active_kn_absorption_chain'
+DIRECT_ESCAPE_MODEL = 'uncollided_incidence_active_kn_directed_escape_chain'
 SCOPE = ('One caller-declared isotropic photon, passive Al/air scatter and ordered '
     'active Ge chain ending in absorption. Initialized total interaction rates '
     'are combined with normalized unpolarized free-electron KN angles and local '
@@ -55,10 +57,13 @@ def prepare(root, declaration_path, output):
     declaration = W.read(bind(declaration_binding))
     branch = declaration.get('branch')
     escape = branch == 'escape'
+    direct = declaration['passive_mm'] is None
+    absorption_model = DIRECT_MODEL if direct else MODEL
+    escape_model = DIRECT_ESCAPE_MODEL if direct else ESCAPE_MODEL
     W.require(declaration.get('kind') == DECLARATION_KIND and
-        ((branch == 'absorption' and declaration.get('source_model') == MODEL
+        ((branch == 'absorption' and declaration.get('source_model') == absorption_model
           and 'escape_direction' not in declaration) or
-         (escape and declaration.get('source_model') == ESCAPE_MODEL and
+         (escape and declaration.get('source_model') == escape_model and
           type(declaration.get('escape_direction')) is list and len(declaration['escape_direction']) == 3
           and all(type(x) in (int, float) for x in declaration['escape_direction']))),
         'Declare absorption without an exit direction or directed escape with a unit world vector.')
@@ -88,7 +93,7 @@ def prepare(root, declaration_path, output):
     incidence = None
     if 'incidence_prepared' in declaration:
         prior = W.read(bind(declaration['incidence_prepared']))
-        W.require(escape and prior['kind'] == KIND and prior['source_model'] == MODEL
+        W.require(escape and prior['kind'] == KIND and prior['source_model'] == absorption_model
                   and prior['branch'] == 'absorption' and prior['status'] == 'known_chain_density'
                   and all(prior[key] == declaration[key] for key in ('geometry', 'source_id', 'source_mm',
                       'physical_context_experiment', 'incident_keV', 'passive_mm', 'active_vertices_mm'))
@@ -109,7 +114,8 @@ def prepare(root, declaration_path, output):
             group_id=declaration['group_id'], horizon_ns=declaration['horizon_ns'],
             geometry_binding=declaration['geometry'], native_request=request)
     except W.ControlError as error:
-        native = {'kind': chain.NATIVE_KIND, 'status': 'unsupported_native_coordinate_identity',
+        native = {'kind': chain.DIRECT_KIND+'_native_adapter' if direct else chain.NATIVE_KIND,
+                  'status': 'unsupported_native_coordinate_identity',
                   'reason': str(error), 'native_requestable': False, 'group': None}
     # Include the nested material table and actual geometry/model proof bindings.
     for item in contexts.flat_bindings(geometry.identity, rates.identity, native):
@@ -127,7 +133,7 @@ def prepare(root, declaration_path, output):
         'source_id': declaration['source_id'], 'incident_keV': declaration['incident_keV'],
         'passive_mm': deepcopy(declaration['passive_mm']),
         'active_vertices_mm': deepcopy(declaration['active_vertices_mm']),
-        'vertex_count': len(declaration['active_vertices_mm']) + 1, 'branch': branch,
+        'vertex_count': evaluation['vertex_count'], 'branch': branch,
         'physical_context_experiment': deepcopy(declaration['physical_context_experiment']),
         'ge_table_bindings': deepcopy(ge_tables), 'passive_rates': deepcopy(declaration['passive_rates']),
         'geometry': deepcopy(declaration['geometry']), 'geometry_identity': deepcopy(geometry.identity),
@@ -136,7 +142,7 @@ def prepare(root, declaration_path, output):
         'evaluation': evaluation, 'history': history, 'native_input': native,
         'input_bindings': list(bindings.values()), 'source_sha256': sources,
         'new_transport': 0, 'new_native': 0, 'new_adc': 0, 'new_random_draws': 0,
-        'scope': chain.ESCAPE_SCOPE if escape else SCOPE}
+        'scope': chain.DIRECT_SCOPE if direct else chain.ESCAPE_SCOPE if escape else SCOPE}
     if escape:
         result['escape_direction'] = deepcopy(declaration['escape_direction'])
     if incidence is not None:

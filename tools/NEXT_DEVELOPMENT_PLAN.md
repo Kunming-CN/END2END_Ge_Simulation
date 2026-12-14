@@ -57,9 +57,12 @@ Carry pre-code evidence and original selection denominators in both lanes,
 including unknown terms. Do not fit the declared forward example to a
 measured trigger or choose a source from the geometric witnesses.
 
-Next supply an incident-path integration rule driven by the measured
-contexts. It must cover active-only paths as well as the declared passive
-family, retain every source, line and order under the stated physical
+Direct and once-scattered incidence now use the same nominal material
+paths, rates and KN convention. Each has its own spatial measure. Only
+the separately declared direct single-site absorption input has been
+evaluated for the direct branch. Next supply an incident-path integration
+rule driven by the measured contexts. It must cover active-only paths
+as well as the declared passive family, retain every source, line and order under the stated physical
 measure, and leave missing rate or response terms unknown. Explicitly
 separate the emission time from the first-active time. A fixed-path
 factor is an integrand. Integrate before conditioning and retain original
