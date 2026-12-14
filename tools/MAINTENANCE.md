@@ -1416,6 +1416,42 @@ as `passive_terminal_integral` with the competing-terminal model, the same
 candidate archive and selected IDs. Only the declared ID contributes to
 that result. Neither a full group nor an independent-event model is implied.
 
+For measured three-site incidence run each stage separately with
+`python -B tools/gegi_incident_path_integral.py STAGE --declaration JSON --output LOCAL_PATH`.
+Use bound project references (`ref`, `sha256`). Declaration kinds below
+append the indicated suffix to `gegi_measured_incident_path_integral_v1`.
+
+* `prepare` (`_declaration`, new directory) needs the measured finite-N
+  initialization, original ID list and anchors, physical context, source
+  points and provenance, positive normalized single-photon line masses,
+  three active sites, direct/Al/air families, uniform time bounds relative
+  to the trigger for either source emission or first active arrival, and
+  proposal count, seed, position sigma, radial scale and mixture fraction.
+  Model `fixed_three_active_direct_and_once_scattered_kn` uses all saved
+  starts for numerical guidance. It assigns no physical mass to starts.
+  Sum over six orderings with reciprocal summed proposal density
+  1/sum(q(permuted positions)), retaining the original per-ID count.
+  Direct paths use d³r for each active point. A single passive scatter
+  additionally uses d³r at that vertex with its own proposal correction.
+  Exterior samples retain zero mass. The uniform time density cancels
+  its own proposal and source flight enters once.
+* `requirements` (`_requirements_declaration`, new JSON file) takes
+  `prepared` pointing to prepared.json and `passive_rates` receipts.
+  Initialize only explicitly declared missing energies separately.
+* `incidence` (`_incidence_declaration`, resumable directory) binds the
+  same `prepared`, `requirements`, all original and added `passive_rates`,
+  `native_request` and `horizon_ns`. Reopen COMPLETE.json in Control as
+  `measured_incident_inputs`. A ready absorption input has no ADC score.
+* `combine` (`_combination`) consumes `prepared` and a `factors` list
+  of distinct original `index` and bound terminal COMPLETE.json under
+  `terminal`. A missing factor remains unknown. Combine the pre-evidence
+  weighted ADC and selection lanes separately before their ratio.
+  Use `dependence=retain_dependence` for separate event factors. Only
+  `isolated_independent_photons` with the original `observation_partition`
+  and applicable isolation conditions permits the conditional product.
+  Reopen as `measured_incident_integral`. No calibrated source uncertainty
+  or physical independence is inferred by this operation.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the

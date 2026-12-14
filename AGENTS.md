@@ -5,7 +5,9 @@
 The owner resumed continuous development in the new window after the pause
 and authorized GitHub delivery. Use the latest PROGRESS.md and the December 14
 sequence atop tools/NEXT_DEVELOPMENT_PLAN.md. The single 20-minute reminder
-is read-only. Earlier supervisor ownership and schedule text are historical.
+continues local implementation and documentation only when idle. It may
+read sealed results but cannot launch calculations or publish changes.
+Earlier supervisor ownership and schedule text are historical.
 PR131 and the subsequent declared passive input and native response are
 complete. Preserve original IDs, unknowns and clocks, reuse sealed work, and
 keep geometric compatibility distinct from a calibrated source likelihood.
@@ -18,6 +20,13 @@ The separately declared 256-node azimuth sum, escape native group and
 two-branch analog readout are complete. Reuse their saved results and
 preserve the pending-file evidence. One fixed outgoing energy alone cannot
 supply an integral or identify a measured trigger.
+PR132 shipped the direct and passive terminal tools. The declared measured
+three-site incidence preparation for 26/30/31 is complete. Reuse all 216
+terms, 200 prepared paths, 16 physical zeros, 239 numerical starts and the
+exact material tables. Preserve the original 4 unresolved geometry entries
+alongside their corrected path lengths. Next use independent position bases
+for the shared Ge sites and keep terminal integration separate from incidence.
+No inferred multiplicity, trigger independence or calibrated source position.
 
 ## Current execution continuation — 2026-12-06
 
