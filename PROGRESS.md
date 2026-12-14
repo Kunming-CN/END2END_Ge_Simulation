@@ -1,5 +1,26 @@
 # GeSignal current handoff
 
+## Original ADC input and competing terminal integral — 2026-12-14
+
+The explicit terminal integral and Control reader are implemented. The
+read-only observation path loaded the actual archived 34×81 codes and 29
+pre frames of **each** of 26, 30 and 31. The saved parent-history plans
+under `m3-candidates-dec03/parent-history-model-dec05/c<ID>/plan.json`
+bind anchors 444132, 512880 and 520108, respectively. Their common channel
+and pre-frame reference is 31. Each window keeps its own observed codes,
+record and clock. The c30 plan SHA256 is
+7d672b747d5ca51ad35a3daadcf530aad8a09abff4817c40ca1f77b7109545d8.
+Only the saved observed-anchor decisions are reused. No new admission,
+score, noise, native group or selection was executed for these records.
+
+The score path has **not** run. It requires an independently specified
+incident path, first-active onset on that actual ADC clock, one matching
+absorption response, a declared partition of the full outgoing energy
+range and a matching azimuth result and response in every interval.
+The separate 167-point artificial forward example below cannot supply
+these inputs. Do not invent a physical assignment or width for it. M3
+source position, distance and uncertainty remain numerically unresolved.
+
 ## Competing terminal readout — 2026-12-14
 
 The fixed recoil required a different Ge group from absorption. Under

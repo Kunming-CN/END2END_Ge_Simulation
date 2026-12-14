@@ -45,8 +45,10 @@ Step 1 is delivered locally. The modeled 26/31 subset admits the far field,
 and 30 remains unknown. Step 2 now includes directed escape and a separate
 fixed-recoil azimuth integral after one passive scatter. Both are saved.
 The two sealed terminal responses have now been sampled on the same
-nominal readout clock. Next carry their distinct measures into an explicit
-outgoing-energy integral with the same selected observation in both lanes.
+nominal readout clock. An explicit outgoing-energy integral with the same
+selected observation in both lanes is implemented, without execution.
+The measured clock reader recovered each original 26/30/31 context from
+its own archive and saved admission. Keep 30 even without an M1 fit.
 Different recoil energies need different Ge signals. Reuse matching independent site responses only with
 verified linearity and exact geometry, clock and channel identity. A summed
 absorption waveform alone cannot supply the escape signal. A per-keV factor
@@ -54,6 +56,18 @@ needs an energy measure before combining it with an absorption point mass.
 Carry pre-code evidence and original selection denominators in both lanes,
 including unknown terms. Do not fit the declared forward example to a
 measured trigger or choose a source from the geometric witnesses.
+
+Next supply an incident-path integration rule driven by the measured
+contexts. It must cover active-only paths as well as the declared passive
+family, retain every source, line and order under the stated physical
+measure, and leave missing rate or response terms unknown. Explicitly
+separate the emission time from the first-active time. A fixed-path
+factor is an integrand. Integrate before conditioning and retain original
+trigger dependence unless a specific independent-event model is declared.
+Do not start a physical calculation until the input law and support
+are explicit. For M3 acceptance require a common multi-event position,
+distance and uncertainty or an explicit unavailable result with the
+responsible unknowns. M4 additionally requires independent source data.
 
 ## One-time progress review and execution order — 2026-12-06
 

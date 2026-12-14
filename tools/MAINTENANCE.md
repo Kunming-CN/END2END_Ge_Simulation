@@ -1356,6 +1356,52 @@ as `passive_terminal_response` with model
 python -B tools/gegi_passive_terminal_response.py --declaration TERMINAL_DECLARATION_JSON --output NEW_TERMINAL_JSON
 ```
 
+For one measured context, first bind `anchor_admission` by ref and SHA256 to
+the original full-context selection plan or the saved finite parent-history
+plan. Supply the exact `original_trigger_id`, `full_context_prepared` binding
+and `onset_support_ns`. The latter defines the pre-frame partition. It is
+not a source onset prior. The parent plan can refer to another ID for its
+native channels and cutoff. The selected ID always supplies its own codes,
+trigger time, acquisition baseline and observed anchor. No selection
+probability or source law from either earlier calculation is reused.
+
+```text
+python -B tools/gegi_passive_terminal_integral.py --declaration ANCHOR_JSON --clock-only
+```
+
+Use the resulting `reference_time_ns` and `sample_times_from_reference_ns`
+in a separately specified physical terminal calculation, with an explicit
+absolute first-active onset. The clock supplies no emission or vertex data.
+For the score command, extend the anchor declaration with kind
+`gegi_passive_terminal_integral_v1_declaration`, a bound `terminal_result`,
+`outgoing_edge_fractions`, `quadrature_orders`, `quadrature_log_tolerance`,
+`draws_per_node` and distinct uint64 `noise_seeds` in node order. Optionally
+set `noise_batch_size` (default 256). The first seed is for absorption.
+
+At incoming terminal energy E, map increasing edge fractions from 0 to 1
+linearly onto [E/(1+2E/(m_e c²)), E] using the model's canonical electron
+rest energy in keV. Every bin needs one explicit interior outgoing energy,
+its full azimuth result and matching native waveform. Each per-keV density
+is multiplied by its physical bin width once. Absorption has no bin width.
+This is a tagged Riemann sum with unmeasured integration error. Do not
+assign post hoc widths to the saved forward example.
+
+For each node with physical weight w and scaled pre evidence D, sum w D P
+for the full conditional ADC probability P and w D K/M for the fixed-anchor
+selection frequency. Divide after adding all nodes. Keep unknown decisions
+in M and retain missing D as unbounded. Empty sampled selection gives no
+ratio. Finite results retain unresolved numerical and source status.
+
+```text
+python -B tools/gegi_passive_terminal_integral.py --declaration TERMINAL_INTEGRAL_JSON --output NEW_LOCAL_DIRECTORY
+```
+
+The same command resumes the identical plan with saved per-node conditional
+factors, noise arrays and original-anchor decisions. Reopen COMPLETE.json
+as `passive_terminal_integral` with the competing-terminal model, the same
+candidate archive and selected IDs. Only the declared ID contributes to
+that result. Neither a full group nor an independent-event model is implied.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the
