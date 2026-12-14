@@ -2582,6 +2582,28 @@ plane and peak-contributor views; full-map range analysis remains unavailable
 for this subset. Plane compatibility weights and local position sensitivity are
 uncalibrated, not source probabilities or validated source-position intervals.
 
+For groups with at least two sealed interaction results and no legacy fits,
+the same range job also supports `gegi_common_source_range.py`. It binds the
+selected map, original acquisition and archive hashes, position nodes, ADC
+identities and the canonical external-source domain. Explicitly choose
+`measured_sum_absorption` or `declared_line_escape` with one or more allowed
+incident energies. Each event can satisfy the constraint with any of its
+positive nodes, orders and allowed lines. Weights remain provenance. A
+measured node with no kinematically admissible escape branch cannot be
+silently dropped. Missing geometry leaves the full group unavailable.
+
+For radius r, unit direction u and first vertex v, the sightline is parallel
+to u − v/r. Six normalized cube faces cover the sphere. Normalization on
+each face has derivative norm at most one. Thus the face half-diagonal plus
+|v| times the inverse-radius half-width bounds displacement from the central
+ray vector. The angle bound is asin(displacement / central length) when the
+ball misses the origin, otherwise π. Keep an interval only as compatible
+when a single direction and a branch per represented event satisfy the
+allowance throughout. Exclude only after eliminating every patch. Unresolved
+patches at the numerical limits stay undecided. The far-field limit uses
+1/r = 0 independently of the finite world. This floating-point geometric
+constraint does not estimate an ADC likelihood or a confidence interval.
+
 The separate `gegi-corrected-direct-calibration-v1` release supplies
 `gegi-direct-lattice.npz` for corrected 1,000-ns response at contact pairs
 15/29 and 15/30. It binds the unchanged corrected center asset

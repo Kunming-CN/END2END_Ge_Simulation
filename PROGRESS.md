@@ -1,5 +1,46 @@
 # GeSignal current handoff
 
+## Resumed development — 2026-12-14
+
+The owner resumed development after the pause below. This window owns the
+current work. The one-time audit and active order are at the top of
+`tools/NEXT_DEVELOPMENT_PLAN.md`. The existing 20-minute reminder is read-only.
+M3 now includes continuous common-source radial constraints with an explicit
+angular allowance, measured-sum absorption or declared two-scatter escape.
+The one new geometric calculation used the original 26/30/31 selected map,
+two Co-60 lines (1173.228, 1332.492 keV), ±5 degrees and [1,4500] mm covering
+the canonical external world. Declaration under
+`m3-candidates-dec03/common-source-range-dec14/declaration.json`, SHA256
+9e203e7bac59e039d1e4b03272dfb19d2490735c16de63e8cd507925d951484f.
+The result at `.local/gegi-candidate-runs/corrected-m3-5000-dec03/candidate-range-common-escape-dec14.json`
+has SHA256 0565271808b55e8b3dc74722a16da823a58dc6fa268cffa90d0a3c624766079b.
+Control reopened it with the same bindings. The 48 branches each for 26 and
+31 admit distances from 37.0334 to 4304.1040 mm and the far-field limit.
+36.2091–37.0334 and 4304.1040–4328.3950 mm are undecided. The upper edge
+reflects the finite world. ID 30 has unknown mass 1, so this is a subset
+constraint only. No calibrated interval, unique distance or source position
+follows. Full ADC inference remains numerically unresolved. No new transport,
+native, ADC, noise or random calls. Reuse this result without widening the
+search or tuning the tolerance. The pause record retains the previous inputs.
+
+## Owner pause — 2026-12-14
+
+The owner paused development and requested a separate project-use chat. The
+20-minute development automation is PAUSED; no scientific process or subagent
+is running, and this supervisor's ownership record is released in place.
+Latest publication is PR131/source25b86e91fbe9816c2c6ddb62e9cb5904ca705932,
+main095b2bd72cc9aa45cee406759ae42aaf6a8d23a0, runtime student-runtime-25b86e91fbe9.
+The independently declared passive-chain input and native response are complete
+under `.local/gegi-reconstruction-v1/m3-candidates-dec03/passive-photon-chain-dec07/`:
+prepared SHA256 aaa8f588c8ccd7ac0004d6223cd4a1f4c5229f441700202a05bd741bf8ba159e;
+native COMPLETE aec38042170e291ac3bac71520aee64d9f6f58095ddeea944aabf421a4717470.
+One new group qualified all34 channels in54.4425394s with0 new field solves,
+transport primaries, ADC factors or noise draws. Original missing-rate evidence
+and the two-energy/zero-primary coefficient initialization remain saved. No
+source accuracy or M3 convergence follows. Do not restart or recompute this work.
+Later resume must use this current state over the older delivery text below.
+
+
 ## Current delivery — 2026-12-07
 
 PR130 is merged: source99df0fdc1a987b97f3eda8ed5cf1dfaf4a9d38d5,

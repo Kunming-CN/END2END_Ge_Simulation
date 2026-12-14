@@ -1,5 +1,15 @@
 # Project working rules
 
+## Current owner update — 2026-12-14
+
+The owner resumed continuous development in the new window after the pause
+and authorized GitHub delivery. Use the latest PROGRESS.md and the December 14
+sequence atop tools/NEXT_DEVELOPMENT_PLAN.md. The single 20-minute reminder
+is read-only. Earlier supervisor ownership and schedule text are historical.
+PR131 and the subsequent declared passive input and native response are
+complete. Preserve original IDs, unknowns and clocks, reuse sealed work, and
+keep geometric compatibility distinct from a calibrated source likelihood.
+
 ## Current execution continuation — 2026-12-06
 
 The fixed all25 study, bounded-native correction, centered128-history experiment
