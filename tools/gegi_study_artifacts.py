@@ -83,6 +83,8 @@ PASSIVE_PHOTON_NATIVE = 'gegi_declared_passive_photon_chain_native_v1'
 PASSIVE_PHOTON_MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
 PASSIVE_ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain'
 PASSIVE_ESCAPE_ENERGY = 'gegi_passive_fixed_escape_energy_v1'
+PASSIVE_TERMINAL_RESPONSE = 'gegi_passive_terminal_response_v1'
+PASSIVE_TERMINAL_MODEL = 'one_passive_compton_then_active_kn_competing_terminals'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -125,6 +127,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_chain_native_energy_preparation': PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION,
                'photon_chain_native_energy': PHOTON_CHAIN_NATIVE_ENERGY,
                'passive_escape_energy': PASSIVE_ESCAPE_ENERGY,
+               'passive_terminal_response': PASSIVE_TERMINAL_RESPONSE,
                'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
                'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
@@ -132,6 +135,12 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
+        dict(id=PASSIVE_TERMINAL_MODEL, title='Passive chain with competing absorption and escape responses',
+             status='shared_clock_forward_readout_only',
+             units=dict(positions='mm', energy='keV', time='ns', voltage='V'),
+             supported=['One absorption and ordered fixed-energy escape responses on a common incident path.',
+                        'Separate spatial and spatial-per-energy densities with independent 34-channel means.'],
+             unsupported=['An observed trigger assignment, an implicit energy measure or source inference.']),
         dict(id=PASSIVE_ESCAPE_MODEL, title='Declared passive scatter followed by active Ge scatters and escape',
              status='nominal_physical_chain_preparation_available_no_source_inference',
              units=dict(positions='mm', energy='keV', time='ns', outgoing_solid_angle='sr'),
@@ -428,8 +437,90 @@ def _native_energy_preparation(root, config, value, read):
     return plan,model,source,basis,packet
 
 
+def terminal_inputs(root, declaration, read):
+    """Bind each competing terminal measure to its own native store on the same incident path."""
+    W.require(declaration['kind'] == PASSIVE_TERMINAL_RESPONSE+'_declaration' and
+              type(declaration['escape_nodes']) is list and declaration['escape_nodes'],
+              'Declare one absorption and at least one fixed-energy escape node.')
+    def load(item, kind):
+        W.require(set(item) == {'ref','sha256'} and item['sha256'], 'Bind each terminal input by ref and SHA256.')
+        path, data = read(item)
+        W.require(data['kind'] == kind, 'Unexpected terminal input kind.')
+        return path, data
+
+    primary = declaration['absorption_native']
+    _, native = load(primary, PASSIVE_PHOTON_NATIVE)
+    _, parent = load(native['prepared'], PASSIVE_PHOTON_PREPARED)
+    points = [dict(source_mm=parent['source_mm'])]
+    def check(item, kind, model):
+        path, data = load(item, kind)
+        config = dict(source_model=model, source_points=points)
+        W.require(_identity(root, config, data, path, read) == 'bound', 'Unbound passive terminal input.')
+        return data
+
+    check(primary, PASSIVE_PHOTON_NATIVE, PASSIVE_PHOTON_MODEL)
+    history = parent['history']
+    W.require(parent['branch'] == 'absorption' and parent['status'] == 'known_chain_density' and
+              history['physical_branch_density']['status'] == 'computed',
+              'Start from a known absorption density at the same final active vertex.')
+    unit = f"mm^(-{3*parent['vertex_count']})"
+    results = []
+    def node(item, data, prepared, energy_item, density, bounds, unit):
+        ledger = prepared['history']['ledger']
+        return dict(branch=prepared['branch'], native=item, prepared=data['prepared'],
+            history_id=prepared['history']['history_id'], energy_result=energy_item,
+            outgoing_keV=ledger['escaped_photon_keV'], terminal_recoil_keV=ledger['vertices'][-1]['deposited_energy_keV'],
+            active_deposited_keV=ledger['active_deposited_keV'], native_status=data['status'],
+            log_density_per_emitted_photon=density, log_density_bounds=bounds, density_unit=unit)
+
+    loga = history['physical_branch_density']['log_density_per_emitted_photon']
+    results.append(node(primary, native, parent, None, loga, [loga, loga], unit))
+    for spec in declaration['escape_nodes']:
+        esc = check(spec['native'], PASSIVE_PHOTON_NATIVE, PASSIVE_ESCAPE_MODEL)
+        _, prepared = load(esc['prepared'], PASSIVE_PHOTON_PREPARED)
+        energy = check(spec['energy'], PASSIVE_ESCAPE_ENERGY, PASSIVE_ESCAPE_MODEL)
+        W.require(prepared['incidence_prepared'] == native['prepared'] and
+                  energy['directed_prepared'] == esc['prepared'] and
+                  prepared['native_request'] == parent['native_request'] and
+                  esc['native_response_identity'] == native['native_response_identity'] and
+                  esc['native_channels'] == native['native_channels'] and
+                  all(prepared['history']['clock'][k] == v for k, v in history['clock'].items()) and
+                  energy['terminal_recoil_keV'] == prepared['history']['ledger']['vertices'][-1]['deposited_energy_keV']
+                  and energy['outgoing_keV'] > results[-1]['outgoing_keV'],
+                  'Retain the exact common incidence, clock, channel identity and distinct increasing outgoing energies.')
+        results.append(node(spec['native'], esc, prepared, spec['energy'], energy['log_density_per_emitted_photon'],
+                            energy['log_density_bounds'], energy['density_unit']))
+    return parent, native, results
+
+
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind == PASSIVE_TERMINAL_RESPONSE:
+        _, declaration = read(value['declaration'])
+        parent, native, nodes = terminal_inputs(root, declaration, read)
+        times = declaration['sample_times_from_reference_ns']
+        W.require(config['source_model'] == value['source_model'] == PASSIVE_TERMINAL_MODEL and
+                  value['source_mm'] in [row['source_mm'] for row in config['source_points']] and
+                  all(value[k] == parent[k] for k in ('source_id', 'source_mm', 'incident_keV', 'vertex_count')) and
+                  value['nodes'] == nodes and len(value['responses']) == len(nodes) and
+                  value['full_shape'] == [34, len(times)] and value['sample_times_from_reference_ns'] == times and
+                  all(value[k] == declaration[k] for k in ('reference_time_ns', 'first_active_absolute_ns')) and
+                  all(value[k] == 0 for k in ('new_transport', 'new_native', 'new_adc', 'new_noise')),
+                  'Keep the complete terminal roster, two distinct measures and common analog sample grid.')
+        for node, row in zip(nodes, value['responses']):
+            receipt, mean = row['receipt'], row['mean_V']
+            identity = receipt['identity']
+            W.require(identity['complete'] == node['native'] and identity['prepared'] == node['prepared'] and
+                      identity['channels'] == native['native_channels'] and
+                      identity['native_response_identity'] == native['native_response_identity'] and
+                      identity['sample_times_from_trigger_ns'] == times and
+                      identity['trigger_time_ns'] == declaration['reference_time_ns'] and
+                      identity['first_interaction_onset_absolute_ns'] == declaration['first_active_absolute_ns'] and
+                      (mean is None) == (receipt['status'] == 'unknown_chain_response') and
+                      (mean is None or (len(mean) == 34 and all(len(r) == len(times) for r in mean)
+                                        and W.digest(mean) == row['mean_json_sha256'])),
+                      'Keep each complete readout on its own branch with unknown responses explicit.')
+        return 'bound'
     if kind == PASSIVE_ESCAPE_ENERGY:
         _, declaration = read(value['declaration'])
         prepared_path, prepared = read(value['directed_prepared'])
@@ -2735,6 +2826,12 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind == PASSIVE_TERMINAL_RESPONSE:
+        result.update(_pick(value, ('declaration', 'source_model', 'source_id', 'incident_keV', 'vertex_count',
+            'first_active_absolute_ns', 'reference_time_ns', 'sample_times_from_reference_ns', 'full_shape',
+            'channel_ids', 'nodes', 'unknown_response_indices', 'unknown_density_indices', 'source_sha256')))
+        result.update(execution_status='completed_shared_clock_analog_sampling',
+                      analysis_scope='separate_terminal_responses_no_observed_event_inference')
     elif kind == PASSIVE_ESCAPE_ENERGY:
         result.update(_pick(value, ('declaration', 'directed_prepared', 'source_model', 'source_id',
             'incident_keV', 'vertex_count', 'history_id', 'outgoing_keV', 'terminal_recoil_keV',
@@ -3230,6 +3327,8 @@ def results(root, config):
         if row['kind']==PASSIVE_PHOTON_PREPARED and row['binding_status']=='bound'),None)
     passive_escape_energy=next((row['summary'] for row in artifacts
         if row['kind']==PASSIVE_ESCAPE_ENERGY and row['binding_status']=='bound'),None)
+    passive_terminal_response=next((row['summary'] for row in artifacts
+        if row['kind']==PASSIVE_TERMINAL_RESPONSE and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
     photon_chain_site_basis=next((row['summary'] for row in artifacts
@@ -3278,7 +3377,7 @@ def results(root, config):
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
     current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
-    current = passive_escape_energy or current
+    current = passive_terminal_response or passive_escape_energy or current
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3454,6 +3553,15 @@ def results(root, config):
             unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
             full_selected_population_status='not_an_observed_event_analysis',
             source_inference_status='not_evaluated_fixed_recoil_only')
+    if passive_terminal_response is not None:
+        summary.update(_pick(passive_terminal_response, ('execution_status', 'analysis_scope', 'nodes',
+            'full_shape', 'unknown_response_indices', 'unknown_density_indices', 'scope')))
+        summary.update(scientific_status=passive_terminal_response['status'], ratio_available=False,
+            covered_original_trigger_ids=[], modeled_original_trigger_ids=[],
+            missing_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            full_selected_population_status='not_an_observed_event_analysis',
+            source_inference_status='not_evaluated_forward_voltages_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
         chain=chain_result
@@ -3701,6 +3809,7 @@ def results(root, config):
                 photon_chain_preparation=photon_chain_preparation,
                 passive_photon_preparation=passive_photon_preparation,
                 passive_escape_energy=passive_escape_energy,
+                passive_terminal_response=passive_terminal_response,
                 photon_chain_native=photon_chain_native,
                 photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,

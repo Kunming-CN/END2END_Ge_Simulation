@@ -1338,6 +1338,24 @@ as `passive_escape_energy` with its directed source model and `stages: []`.
 python -B tools/gegi_passive_escape_energy.py --declaration EXIT_ENERGY_DECLARATION_JSON --output NEW_ENERGY_JSON
 ```
 
+To compare absorption and fixed-energy escape on a shared analog clock,
+use `gegi_passive_terminal_response_v1_declaration` with `absorption_native`
+and a nonempty `escape_nodes` array. Each node binds `native` (the matching
+COMPLETE.json) and `energy` (the azimuth result) by ref and SHA256. Use
+distinct increasing outgoing energies at the same saved incidence. Set
+`first_active_absolute_ns`, `reference_time_ns` and the full increasing
+`sample_times_from_reference_ns`. Both the source flight and the outgoing
+flight stay outside the active clock. Each response retains its separate
+receipt and 34-channel mean in volts, or an explicit unknown. Node 0 is
+absorption. All later nodes are differential in outgoing keV. No implicit
+bin widths or branch probabilities are assigned. Reopen the saved result
+as `passive_terminal_response` with model
+`one_passive_compton_then_active_kn_competing_terminals` and `stages: []`.
+
+```text
+python -B tools/gegi_passive_terminal_response.py --declaration TERMINAL_DECLARATION_JSON --output NEW_TERMINAL_JSON
+```
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the

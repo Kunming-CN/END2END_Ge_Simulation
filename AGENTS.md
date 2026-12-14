@@ -14,6 +14,10 @@ directed-escape preparation are now complete. Reuse both results and all
 original failures in PROGRESS.md. No additional direction, tolerance, seed,
 sample or iteration ladder. The directed outcome is per solid angle. It does
 not establish an angular integral or a measured-event classification.
+The separately declared 256-node azimuth sum, escape native group and
+two-branch analog readout are complete. Reuse their saved results and
+preserve the pending-file evidence. One fixed outgoing energy alone cannot
+supply an integral or identify a measured trigger.
 
 ## Current execution continuation — 2026-12-06
 

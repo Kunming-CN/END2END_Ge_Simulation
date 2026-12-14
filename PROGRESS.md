@@ -1,5 +1,30 @@
 # GeSignal current handoff
 
+## Competing terminal readout — 2026-12-14
+
+The fixed recoil required a different Ge group from absorption. Under
+`passive-escape-dec14/`, `native-declaration.json` SHA256
+6d899206e935e4b02a2b2b43b9bb3c5a816d0d290ff920596a17d8db8cc1199e
+bound one such group. Session 82225 exited 0 after 46.36555 s. All 34
+channels qualified, no new field solve, transport, ADC or noise. The sealed
+`native/COMPLETE.json` SHA256
+8696f1b406afb24b9c3c709c80363be2c6e2d1a0f835fc1a19ccc925772114b2
+reopened in Control as `declared-passive-exit-native`. Reuse this same
+group for every azimuth at this exact recoil, positions and timing.
+
+`terminal-declaration.json` SHA256
+8f35cf95e0ad3d2f84035446fa03099ca4803e3a21a17fa6960b1504c8709f0e
+specified the two sealed readouts on the nominal −320 to 3000 ns grid in
+20 ns steps relative to first active interaction. Both 34×167 voltages
+are available. The largest absolute difference is 24.754 mV at contact 11,
+200 ns (48.450 mV absorption versus 23.697 mV escape). The original fresh
+write failed at the final hard link (WinError 5). The complete synced
+pending bytes were linked without a second sampling operation. Preserve
+the pending evidence and `terminal.json` SHA256
+f54630e35996f48aab677d82323d410a1b91f0882bc4d448db4bbdae89c5e58c
+reopened as `declared-passive-terminals`. This compares forward means,
+with no measured trigger, outgoing-energy integral or selection ratio.
+
 ## Fixed-recoil exit azimuth — 2026-12-14
 
 The separately declared fixed-recoil integral in `passive-escape-dec14/`

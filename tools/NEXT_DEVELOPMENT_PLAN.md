@@ -44,9 +44,10 @@ distance. More seeds, modes or fit steps are not the next deliverable.
 Step 1 is delivered locally. The modeled 26/31 subset admits the far field,
 and 30 remains unknown. Step 2 now includes directed escape and a separate
 fixed-recoil azimuth integral after one passive scatter. Both are saved.
-Next connect the final active recoil to the response and selection model
-across the competing terminal outcomes. Different recoil energies need
-different Ge signals. Reuse matching independent site responses only with
+The two sealed terminal responses have now been sampled on the same
+nominal readout clock. Next carry their distinct measures into an explicit
+outgoing-energy integral with the same selected observation in both lanes.
+Different recoil energies need different Ge signals. Reuse matching independent site responses only with
 verified linearity and exact geometry, clock and channel identity. A summed
 absorption waveform alone cannot supply the escape signal. A per-keV factor
 needs an energy measure before combining it with an absorption point mass.
