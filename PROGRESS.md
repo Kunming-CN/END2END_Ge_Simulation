@@ -1,5 +1,29 @@
 # GeSignal current handoff
 
+## Directed escape after a passive scatter — 2026-12-14
+
+One new terminal outcome reused all three saved incident legs and the two
+preterminal Compton scatters from the sealed absorption preparation below.
+The fixed +z world exit has an outgoing solid-angle density, with no extra
+inverse-square factor at the world face. No observation was assigned.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/passive-escape-dec14/`
+preserve the first missing-rate result and `exact-key-recovery.json`. The
+initial unquoted numerical argument arrived as 274.368461282409 keV. That
+distinct rate table remains unused. The file-bound 274.3684612824095 keV
+key supplied the only missing energy for Ge, Al and air. Both initializations
+transported zero primaries. No interpolation, clamping or old calculation.
+
+The resulting `prepared.json` SHA256 is
+45ca0ece05be9651be7c0b0c81fc244e76c113bf32538b857e48a22f72590858.
+For 1173.228 keV the passive, active and escaping energies are 278.9157202791,
+619.9438184384 and 274.3684612824 keV, with −1.14e−13 keV closure residual.
+Exit optical depth 0.3287359917, full directed density 1.9449322186e−19
+mm^−9 sr^−1 per emitted photon. Control registered and reopened
+`declared-passive-directed-exit` as bound, with zero observed IDs and no
+new native, field, noise or ADC work. No angular integral or source accuracy
+is implied. Reuse the completed inputs. Never add this directional value
+directly to an absorption density or borrow the absorption waveform.
+
 ## Resumed development — 2026-12-14
 
 The owner resumed development after the pause below. This window owns the

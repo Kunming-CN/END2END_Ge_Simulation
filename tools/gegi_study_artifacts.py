@@ -81,6 +81,7 @@ PHOTON_CHAIN_MODEL = 'fixed_order_empirical_first_kn_single_photon_chain'
 PASSIVE_PHOTON_PREPARED = 'gegi_declared_passive_photon_chain_preparation_v1'
 PASSIVE_PHOTON_NATIVE = 'gegi_declared_passive_photon_chain_native_v1'
 PASSIVE_PHOTON_MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
+PASSIVE_ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain'
 POPULATION_IMPORTANCE_MODEL = 'finite_inventory_parent_population_joint_adc_importance'
 STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'native': 'gegi_candidate_latent_integral_v1',
@@ -129,6 +130,13 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
 def source_models():
     """Describe current model capabilities; selecting a label changes no inputs."""
     return [
+        dict(id=PASSIVE_ESCAPE_MODEL, title='Declared passive scatter followed by active Ge scatters and escape',
+             status='nominal_physical_chain_preparation_available_no_source_inference',
+             units=dict(positions='mm', energy='keV', time='ns', outgoing_solid_angle='sr'),
+             supported=['One Al or air scatter, ordered Ge Compton recoils and one declared outgoing unit vector.',
+                        'Survival through all materials to the world exit, with separate recoil and escape energy.',
+                        'Only positive active recoils enter the native group at the first active clock.'],
+             unsupported=['Integrated exit probability, additional passive scatters, cascades or source inference.']),
         dict(id=PASSIVE_PHOTON_MODEL, title='Declared passive scatter followed by active Ge absorption',
              status='nominal_physical_chain_preparation_available_no_source_inference',
              units=dict(positions='mm', energy='keV', time='ns'),
@@ -1148,7 +1156,7 @@ def _identity(root, config, value, path, read):
         return 'bound'
     if kind == PHOTON_CHAIN_ADC:
         _,declaration=read(value['declaration']);tid=value['original_trigger_id']
-        W.require(config.get('source_model') in (PHOTON_CHAIN_MODEL, PASSIVE_PHOTON_MODEL) and
+        W.require(config.get('source_model') in (PHOTON_CHAIN_MODEL, PASSIVE_PHOTON_MODEL, PASSIVE_ESCAPE_MODEL) and
                   declaration.get('kind')==PHOTON_CHAIN_ADC+'_declaration' and
                   all(value[key]==declaration[key] for key in ('original_trigger_id','full_context_prepared',
                       'native_complete','first_interaction_onset_absolute_ns','onset_support_ns',
@@ -1232,10 +1240,14 @@ def _identity(root, config, value, path, read):
         _, declaration = read(value['declaration'])
         _, context = read(value['physical_context_experiment'])
         _, request = read(value['native_request'])
-        W.require(config.get('source_model') == PASSIVE_PHOTON_MODEL and
+        branch = value['branch']
+        expected = {'absorption': PASSIVE_PHOTON_MODEL, 'escape': PASSIVE_ESCAPE_MODEL}
+        W.require(branch in expected and config.get('source_model') == expected[branch] and
                   declaration.get('kind') == PASSIVE_PHOTON_PREPARED + '_declaration' and
-                  value['source_model'] == declaration['source_model'] == PASSIVE_PHOTON_MODEL and
-                  value['branch'] == declaration['branch'] == 'absorption' and
+                  value['source_model'] == declaration['source_model'] == expected[branch] and
+                  branch == declaration['branch'] == value['history']['branch'] == value['evaluation']['branch'] and
+                  (branch != 'escape' or
+                   value['escape_direction'] == declaration['escape_direction'] == value['evaluation']['escape_direction']) and
                   all(value[key] == declaration[key] for key in ('source_mm', 'source_id', 'incident_keV',
                       'passive_mm', 'active_vertices_mm', 'physical_context_experiment', 'geometry',
                       'passive_rates', 'native_request', 'horizon_ns')) and
@@ -1245,19 +1257,30 @@ def _identity(root, config, value, path, read):
                   value['native_model'] == {'ref': request['model_ref'], 'sha256': request['model_sha256']} and
                   value['vertex_count'] == 1 + len(value['active_vertices_mm']),
                   'Bind the distinct nominal passive chain, complete geometry and exact material inputs.')
+        if 'incidence_prepared' in declaration or 'incidence_prepared' in value:
+            _, prior = read(value['incidence_prepared'])
+            W.require(branch == 'escape' and declaration['incidence_prepared'] == value['incidence_prepared']
+                      and prior['kind'] == PASSIVE_PHOTON_PREPARED and prior['source_model'] == PASSIVE_PHOTON_MODEL
+                      and prior['status'] == 'known_chain_density' and prior['branch'] == 'absorption'
+                      and all(prior[k] == value[k] for k in ('source_id', 'source_mm', 'incident_keV', 'geometry',
+                          'physical_context_experiment', 'active_vertices_mm', 'passive_mm'))
+                      and prior['evaluation']['legs'] == value['evaluation']['legs'][:-1]
+                      and prior['evaluation']['compton_vertices'] == value['evaluation']['compton_vertices'][:-1],
+                      'Retain the authenticated incoming path and scatters before the new terminal outcome.')
         for item in value['input_bindings']:
             _bound(root, item)
         history, native = value['history'], value['native_input']
         W.require(history['history_id'] == declaration['history_id'] and
                   history['source_id'] == value['source_id'] and
-                  history['physical_branch_density'] == value['evaluation']['absorption'] and
+                  history['physical_branch_density'] == value['evaluation'][branch] and
+                  history['ledger'] == value['evaluation'][branch+'_ledger'] and
                   history['status'] == value['status'],
                   'Preserve the passive/active physical ledger and unknown density state.')
         group = native['group']
         if group is not None:
             W.require(history['native_requestable'] and native['coordinate_evidence']['status'] == 'verified_exact_identity' and
                       group['event_id'] == declaration['event_id'] and group['group_id'] == declaration['group_id'] and
-                      group['horizon_ns'] == value['horizon_ns'] and
+                      group['horizon_ns'] == value['horizon_ns'] and group['branch'] == branch and
                       group['steps'] == history['native_steps_transport_world_mm'] and
                       group['physical_history_sha256'] == W.digest(history),
                       'Only the declared active Ge steps with actual coordinate proof enter native response.')
@@ -2672,7 +2695,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'newly_executed_native_groups','reused_saved_native_groups','native_started','new_field_solve',
             'load_seconds','elapsed_seconds','new_transport','new_noise','new_adc')))
         result.update(_pick(chain_prepared,('source_mm','source_id','source_model','incident_keV','vertex_count',
-            'ordered_vertices_mm','passive_mm','active_vertices_mm','branch','atom_index','history','native_input')))
+            'ordered_vertices_mm','passive_mm','active_vertices_mm','branch','escape_direction','atom_index','history','native_input')))
         result['execution_status']='completed_saved_chain_native_response'
         result['analysis_scope']='fixed_order_photon_chain_native_response_no_observed_adc_inference'
     elif kind == PHOTON_CHAIN_SITE_BASIS:
@@ -2687,7 +2710,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
     elif kind == PASSIVE_PHOTON_PREPARED:
         result.update(_pick(value, ('declaration', 'source_model', 'source_id', 'incident_keV', 'vertex_count',
-            'passive_mm', 'active_vertices_mm', 'branch', 'physical_context_experiment', 'ge_table_bindings',
+            'passive_mm', 'active_vertices_mm', 'branch', 'escape_direction', 'incidence_prepared',
+            'physical_context_experiment', 'ge_table_bindings',
             'passive_rates', 'geometry', 'geometry_identity', 'rate_identity', 'native_request', 'native_model',
             'horizon_ns', 'evaluation', 'history', 'native_input', 'input_bindings', 'source_sha256',
             'new_transport', 'new_native', 'new_adc', 'new_random_draws')))

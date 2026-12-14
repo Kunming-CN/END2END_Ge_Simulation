@@ -21,6 +21,7 @@ import scenario_workflow as W
 KIND = 'gegi_declared_passive_photon_chain_preparation_v1'
 DECLARATION_KIND = KIND + '_declaration'
 MODEL = 'one_passive_compton_then_active_kn_absorption_chain'
+ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain'
 SCOPE = ('One caller-declared isotropic photon, passive Al/air scatter and ordered '
     'active Ge chain ending in absorption. Initialized total interaction rates '
     'are combined with normalized unpolarized free-electron KN angles and local '
@@ -52,9 +53,15 @@ def prepare(root, declaration_path, output):
     declaration_binding = {'ref': declaration_path.relative_to(root).as_posix(),
                            'sha256': W.sha(declaration_path)}
     declaration = W.read(bind(declaration_binding))
+    branch = declaration.get('branch')
+    escape = branch == 'escape'
     W.require(declaration.get('kind') == DECLARATION_KIND and
-        declaration.get('source_model') == MODEL and declaration.get('branch') == 'absorption',
-        'Explicitly declare the separate nominal passive/active absorption model.')
+        ((branch == 'absorption' and declaration.get('source_model') == MODEL
+          and 'escape_direction' not in declaration) or
+         (escape and declaration.get('source_model') == ESCAPE_MODEL and
+          type(declaration.get('escape_direction')) is list and len(declaration['escape_direction']) == 3
+          and all(type(x) in (int, float) for x in declaration['escape_direction']))),
+        'Declare absorption without an exit direction or directed escape with a unit world vector.')
     W.require(all(type(declaration[key]) is str and declaration[key]
                   for key in ('source_id', 'history_id')),
               'Keep explicit source and physical-history identities.')
@@ -78,9 +85,23 @@ def prepare(root, declaration_path, output):
     geometry = geometry_module.CanonicalMaterialPaths(root, declaration['geometry'])
     rates = rates_module.ExactMaterialRates(root, geometry_binding=declaration['geometry'],
         passive_receipts=declaration['passive_rates'], ge_table_bindings=ge_tables)
+    incidence = None
+    if 'incidence_prepared' in declaration:
+        prior = W.read(bind(declaration['incidence_prepared']))
+        W.require(escape and prior['kind'] == KIND and prior['source_model'] == MODEL
+                  and prior['branch'] == 'absorption' and prior['status'] == 'known_chain_density'
+                  and all(prior[key] == declaration[key] for key in ('geometry', 'source_id', 'source_mm',
+                      'physical_context_experiment', 'incident_keV', 'passive_mm', 'active_vertices_mm'))
+                  and prior['history']['history_id'] != declaration['history_id']
+                  and prior['history']['ledger'] == prior['evaluation']['absorption_ledger'],
+                  'Bind a known absorption preparation at the same physical incidence and use a new history ID.')
+        for item in prior['input_bindings']:
+            bind(item)
+        incidence = prior['evaluation']
     evaluation = chain.evaluate(geometry=geometry, source_mm=declaration['source_mm'],
         passive_mm=declaration['passive_mm'], active_vertices_mm=declaration['active_vertices_mm'],
-        incident_keV=declaration['incident_keV'], rate_at=rates.rate_at, rate_identity=rates.identity)
+        incident_keV=declaration['incident_keV'], rate_at=rates.rate_at, rate_identity=rates.identity,
+        escape_direction=declaration.get('escape_direction'), saved_incidence=incidence)
     history = chain.canonical_history(evaluation, history_id=declaration['history_id'],
                                       source_id=declaration['source_id'])
     try:
@@ -102,11 +123,11 @@ def prepare(root, declaration_path, output):
     sources['transport/gegi_geometry.py'] = W.sha(root / 'transport/gegi_geometry.py')
     sources['tools/gegi_imaging.py'] = W.sha(root / 'tools/gegi_imaging.py')
     result = {'kind': KIND, 'status': history['status'], 'declaration': declaration_binding,
-        'source_model': MODEL, 'source_mm': deepcopy(declaration['source_mm']),
+        'source_model': declaration['source_model'], 'source_mm': deepcopy(declaration['source_mm']),
         'source_id': declaration['source_id'], 'incident_keV': declaration['incident_keV'],
         'passive_mm': deepcopy(declaration['passive_mm']),
         'active_vertices_mm': deepcopy(declaration['active_vertices_mm']),
-        'vertex_count': len(declaration['active_vertices_mm']) + 1, 'branch': 'absorption',
+        'vertex_count': len(declaration['active_vertices_mm']) + 1, 'branch': branch,
         'physical_context_experiment': deepcopy(declaration['physical_context_experiment']),
         'ge_table_bindings': deepcopy(ge_tables), 'passive_rates': deepcopy(declaration['passive_rates']),
         'geometry': deepcopy(declaration['geometry']), 'geometry_identity': deepcopy(geometry.identity),
@@ -114,7 +135,12 @@ def prepare(root, declaration_path, output):
         'native_model': model, 'horizon_ns': declaration['horizon_ns'],
         'evaluation': evaluation, 'history': history, 'native_input': native,
         'input_bindings': list(bindings.values()), 'source_sha256': sources,
-        'new_transport': 0, 'new_native': 0, 'new_adc': 0, 'new_random_draws': 0, 'scope': SCOPE}
+        'new_transport': 0, 'new_native': 0, 'new_adc': 0, 'new_random_draws': 0,
+        'scope': chain.ESCAPE_SCOPE if escape else SCOPE}
+    if escape:
+        result['escape_direction'] = deepcopy(declaration['escape_direction'])
+    if incidence is not None:
+        result['incidence_prepared'] = deepcopy(declaration['incidence_prepared'])
     W.require(W.sha(declaration_path) == declaration_binding['sha256'],
               'The declared physical chain changed during preparation.')
     output.parent.mkdir(parents=True, exist_ok=True)

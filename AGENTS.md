@@ -9,6 +9,11 @@ is read-only. Earlier supervisor ownership and schedule text are historical.
 PR131 and the subsequent declared passive input and native response are
 complete. Preserve original IDs, unknowns and clocks, reuse sealed work, and
 keep geometric compatibility distinct from a calibrated source likelihood.
+The 26/30/31 conditional geometric range and the separately declared passive
+directed-escape preparation are now complete. Reuse both results and all
+original failures in PROGRESS.md. No additional direction, tolerance, seed,
+sample or iteration ladder. The directed outcome is per solid angle. It does
+not establish an angular integral or a measured-event classification.
 
 ## Current execution continuation — 2026-12-06
 

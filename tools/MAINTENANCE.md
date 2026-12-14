@@ -1299,6 +1299,28 @@ active interaction offsets.
 The complete passive energy loss, all positions and the full flight clock stay
 in the physical ledger, while only active Ge deposits enter native drift.
 
+The same explicit preparation command accepts a distinct
+`source_model: one_passive_compton_then_active_kn_directed_escape_chain`
+with `branch: escape` and `escape_direction` as a three-component unit vector
+in the canonical world frame. The last active interaction now deposits only
+its Compton recoil. The outgoing photon must survive from there to the first
+world face through every traversed material. The exit endpoint is a boundary
+crossing, never an additional interaction. The resulting density is against
+the same spatial measure times outgoing solid angle, in
+`mm^(-3*(N+1)) sr^(-1)`. Multiply the terminal Compton rate by its normalized
+angular density and exit survival. There is no additional inverse-square
+factor at the boundary. The outgoing flight time stays outside native drift.
+Integrate over exit directions before comparing with a spatial absorption
+measure. A single directed density cannot be used as an escape probability.
+
+To reuse a known absorption path, also bind its `incidence_prepared` by
+reference and SHA256, preserve the complete input tables and source, and
+declare a different history ID. All original incident legs and preterminal
+scatters are read directly. The final absorption deposit and old native
+waveform cannot substitute for an escape response. Reopen using the passive
+roles above and the directed escape model. A known all-zero active recoil
+ledger retains its separate no-native-input status.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the
@@ -1320,6 +1342,9 @@ writes `gegi_initialized_chain_material_rates_v1` for Ge/Al/air with zero
 primaries. Without it, the old two-material/default-energy behavior remains.
 `--energies-keV E1 E2 ...` and `--energies-file FILE` are mutually exclusive;
 the file is UTF-8 whitespace-separated positive unique keV values.
+For exact computed energies use the file form with round-trip decimal text.
+An unquoted PowerShell number passed to an external program can lose digits.
+Keep a mismatched receipt separate and bind only the exact requested key.
 
 ```text
 python -B tools/gegi_passive_rates.py --geometry GDML --macro INITIALIZATION_MACRO --output NEW_RATE_ROOT --include-ge --energies-file MISSING_ENERGIES_FILE
@@ -1329,9 +1354,8 @@ python -B tools/gegi_passive_rates.py --geometry GDML --macro INITIALIZATION_MAC
 the declaration's `passive_rates` list retain all supplied receipts and Ge CSVs.
 Repeated material/energy rows must agree exactly; no interpolation, extrapolation
 or invented Ge coefficient fills a gap. Newly required Ge energies still need
-an explicitly initialized physical input. This passive prepare/collect/ADC path
-is implemented; no new passive-chain science or acceptance execution is claimed
-by this documentation.
+an explicitly initialized physical input. See PROGRESS.md for the distinct
+absorption and directed-escape executions.
 
 `gegi_photon_chain_embedding.exact_embedding(free_vector, vertex_count=N,
 branch=..., source_mm=..., incident_keV=..., atom_identity=...,
