@@ -1,5 +1,37 @@
 # GeSignal current handoff
 
+## Measured active-energy relaxation — 2026-12-14
+
+PR134 merged as 43fa178d7628aaff8cffafbead9c3096084f65e6, runtime
+student-runtime-b947071c46c1. Under the same incident-paths-dec14 folder,
+site-fit-declaration.json SHA256
+5643946ed9f5c4120aeda79a5ac55bfb6c10d472e12c9cfb52abc0bcc5bbe002
+binds the sealed phase calculation. Session 42496 exited 0. Each original
+34×81 window used 18 order/time fits. All 54 projected designs have
+rank three. No rail codes, failed fits, new native work, likelihoods,
+draws or selector calls. The 198/192/210 ordered comparisons retain
+exact absorption, both outgoing energies and continuous escape support.
+Result d63a86f15061855381e0d4fcfdb3a02107dea56eb4e5d666c5c3819934b8e76f
+reopened as measured-three-site-energies-dec14. Manifest
+96b259109c785fc317654873a0f379a01fd06f02b9bf6c8bf74688ca205df51c.
+
+Minimum projected RMS per original code, in units of 15.1608258 µV,
+within each event's retained positions, orders and clocks:
+
+| ID | Declared absorption or escape | Continuous escape alone | All three energies free |
+|---|---:|---:|---:|
+| 26 | 136.866 | 136.789 | 113.019 |
+| 30 | 309.770 | 318.508 | 306.721 |
+| 31 | 278.550 | 295.061 | 276.074 |
+
+Continuous escape alone excludes the discrete absorption alternative.
+The free fit relaxes energy closure and scattering constraints. Its best
+solutions for 30 and 31 put two and one energies at zero respectively.
+This does not identify physical multiplicity. The large residuals persist
+even after freeing the energies, so prioritize joint position and onset
+fitting. Do not run a denser recoil grid. Reuse this result and keep
+source inference numerically unresolved.
+
 ## Whole-period onset marginalization — 2026-12-14
 
 Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/incident-paths-dec14/`,

@@ -88,6 +88,7 @@ PASSIVE_TERMINAL_INTEGRAL = 'gegi_passive_terminal_integral_v1'
 INCIDENT_INTEGRAL = 'gegi_measured_incident_path_integral_v1'
 INCIDENT_INPUTS = INCIDENT_INTEGRAL+'_incidence'
 INCIDENT_PHASE = 'gegi_measured_incident_phase_v1'
+INCIDENT_SITE_FIT = 'gegi_measured_incident_site_fit_v1'
 INCIDENT_MODEL = 'fixed_three_active_direct_and_once_scattered_kn'
 PASSIVE_TERMINAL_MODEL = 'one_passive_compton_then_active_kn_competing_terminals'
 DIRECT_PHOTON_MODEL = 'uncollided_incidence_active_kn_absorption_chain'
@@ -140,6 +141,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'measured_incident_inputs': INCIDENT_INPUTS,
                'measured_incident_integral': INCIDENT_INTEGRAL,
                'measured_incident_phase': INCIDENT_PHASE,
+               'measured_incident_site_fit': INCIDENT_SITE_FIT,
                'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
                'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
@@ -543,6 +545,42 @@ def terminal_widths(spec, nodes, read):
 
 
 def _incident_identity(root, config, value, read):
+    if value['kind'] == INCIDENT_SITE_FIT:
+        _, declaration = read(value['declaration'])
+        _, parent = read(value['phase_result'])
+        _, scores = read(parent['scores'])
+        _, columns = read(scores['columns'])
+        _, site = read(value['site_basis'])
+        summary = value['summary']
+        fits = value['fits']
+        W.require(declaration['kind']==INCIDENT_SITE_FIT+'_declaration'
+                  and declaration['phase_result']==value['phase_result'] and parent['kind']==INCIDENT_PHASE
+                  and _incident_identity(root,config,parent,read)=='bound'
+                  and value['site_basis']==columns['site_basis'] and site['preparation_result']==columns['incidence']
+                  and [r['original_trigger_id'] for r in summary['events']]==config['original_trigger_ids']
+                  and summary['distinct_fits']==len(fits)
+                  and summary['new_native']==summary['new_adc_scores']==summary['new_draws']==summary['new_selector_calls']==0,
+                  'Bind the unmodified measured phase and independent site collection.')
+        for row,term,slot in zip(parent['rows'],value['terms'],site['slots'],strict=True):
+            W.require(term['index']==row['index']==slot['term']['index']
+                      and term['original_trigger_id']==row['original_trigger_id'] and term['original_status']==row['status'],
+                      'Retain every ordered energy comparison and every original unavailable path.')
+            if 'terminal' not in row:
+                W.require(not term['comparisons'],'No invented signal for an unavailable or zero term.')
+                continue
+            _, factor = read(row['terminal'])
+            timing = factor['bindings']
+            W.require([v['offset_periods'] for v in term['comparisons']]==timing['offsets'],
+                      'Keep all original onset offsets.')
+            for v in term['comparisons']:
+                g = fits[v['fit_index']]
+                W.require(g['fit_index']==v['fit_index'] and g['original_trigger_id']==row['original_trigger_id']
+                          and g['basis_nodes']==[p['basis_node_index'] for p in slot['sites']]
+                          and g['positions_mm']==[p['position_mm'] for p in slot['sites']]
+                          and g['first_active_absolute_ns']==slot['term']['first_active_absolute_ns']
+                            +v['offset_periods']*timing['period_ns'],
+                          'A voltage comparison refers to another site, order or clock.')
+        return 'bound'
     if value['kind'] == INCIDENT_PHASE:
         _, parent = read(value['original'])
         _, declaration = read(value['declaration'])
@@ -651,7 +689,7 @@ def _incident_identity(root, config, value, read):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
-    if kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE):
+    if kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT):
         return _incident_identity(root,config,value,read)
     if kind == PASSIVE_TERMINAL_INTEGRAL:
         _, spec = read(value['declaration'])
@@ -3051,6 +3089,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind == INCIDENT_SITE_FIT:
+        result.update(_pick(value, ('declaration','phase_result','site_basis','summary','fits')))
+        result.update(status=value['summary']['status'],execution_status='completed_incident_site_fit',
+                      analysis_scope='projected_voltage_metric_only_no_source_estimate')
     elif kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE):
         result.update(_pick(value, ('declaration', 'prepared', 'plan', 'summary', 'sources','dependence')))
         result.update(status=value['summary']['status'], execution_status='completed_incident_path_stage',
@@ -3565,7 +3607,7 @@ def results(root, config):
         if row['kind']==PASSIVE_TERMINAL_RESPONSE and row['binding_status']=='bound'),None)
     passive_terminal_integral=next((row['summary'] for row in artifacts
         if row['kind']==PASSIVE_TERMINAL_INTEGRAL and row['binding_status']=='bound'),None)
-    incident_paths=next((row['summary'] for kind in (INCIDENT_PHASE, INCIDENT_INTEGRAL, INCIDENT_INPUTS) for row in artifacts
+    incident_paths=next((row['summary'] for kind in (INCIDENT_SITE_FIT, INCIDENT_PHASE, INCIDENT_INTEGRAL, INCIDENT_INPUTS) for row in artifacts
         if row['kind']==kind and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
@@ -3817,7 +3859,7 @@ def results(root, config):
             incident_path_summary=copy.deepcopy(incident_paths['summary']),
             covered_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
             unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
-            source_inference_status='numerically_unresolved' if incident_paths['kind'] in (INCIDENT_INTEGRAL, INCIDENT_PHASE)
+            source_inference_status='numerically_unresolved' if incident_paths['kind'] in (INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT)
                 else 'not_evaluated_incident_inputs_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
