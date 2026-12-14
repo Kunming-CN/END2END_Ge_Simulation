@@ -31,8 +31,12 @@ complete. Keep the 14 original selections, including empty denominators
 for 26 and 30. Never replace an anchor with an adjacent simulated trigger.
 The three-period sum and Control reopening are also complete with no new
 draws. Reuse the original and summed results. All six event/source factors
-are finite only after the period sum, still numerically unresolved. Next
-provide the source-independent active-energy fit in the current plan.
+are finite only after the period sum, still numerically unresolved.
+The independent active-energy relaxation and Control reopening are also
+complete. Preserve all 54 fits and 600 comparisons. Even the best free
+energy RMS values remain 113–307 in nominal noise units. Next work on
+measured positions and first-active onset jointly under the current plan,
+without increasing quadrature, draw counts, fit budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
 
 ## Current execution continuation — 2026-12-06

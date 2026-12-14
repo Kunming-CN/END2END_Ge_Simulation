@@ -78,20 +78,27 @@ require a common multi-event position,
 distance and uncertainty or an explicit unavailable result with the
 responsible unknowns. M4 additionally requires independent source data.
 
-The next M3 operation should separate spatial mismatch from recoil-energy
-quadrature. At the saved three-site positions and clocks, provide a
-source-independent fit of the three active deposited energies against
-the full 34-channel observation. Use the independent site signals, the
-existing two-pole residual basis per channel and a single common energy
-vector across channels. Compare the best nonnegative fit to the prediction
-with the actual path energies on the same samples. Record rank, residual
-and unavailable contacts. Rail codes are censored data. Keep this continuous
-voltage metric separate from the exact ADC likelihood and selection.
-Reuse all orders, IDs and clocks. Do not draw new positions, extend the
-energy rule or choose a source from the residuals. If the residual is
-large even with free energies, focus the measured position and timing
-fit before trying to narrow the physical source range. The two declared
-source radii alone cannot supply a continuous distance interval.
+The source-independent energy relaxation is complete. Even after relaxing
+all three energies, the minimum residuals for 26/30/31 remain 113/307/276
+in nominal noise units. Extending the outgoing-energy rule cannot repair
+these fixed positions and clocks. Reuse the signed signals, all 54 fits,
+the 600 physical comparisons, the 239 measured starts and all old statuses.
+
+Next M3 step. Fit positions and first-active arrival to the measured
+waveform jointly, profiling the three nonnegative energies and both
+homogeneous poles per contact at each position/time point. Start with
+the existing bounded position and native derivative machinery. Use the
+known internal flight delays for every order, including their derivatives.
+Handle vanishing deposit amplitudes as active constraints. Do not count
+the unidentifiable coordinates of an inactive site as measured or replace
+an unavailable derivative by zero. Keep the original strip hypotheses,
+repeated cells, statuses, ID-specific ADC and archives. Expose a resumable
+measured-only preparation and a per-case result before any explicit new
+native calculation. Do not launch all starts, change fit budgets or
+feed source truth into initialization. Only the original physical forward
+model, full ADC and matching selection can supply later source likelihoods.
+The two declared source radii alone cannot supply a continuous distance
+interval. No position, distance or uncertainty claim follows from the fit.
 
 ## One-time progress review and execution order — 2026-12-06
 

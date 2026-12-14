@@ -1527,6 +1527,23 @@ adopt a nearby trigger. The translated terms share noise and spatial
 draws. Reopen phase COMPLETE.json as `measured_incident_phase`. No
 new independent histories or evidence of convergence follow.
 
+To compare the physical energies with a relaxed fit at the exact same
+sites, run `python -B tools/gegi_incident_site_fit.py --declaration FIT_JSON --output NEW_JSON`.
+Use kind `gegi_measured_incident_site_fit_v1_declaration` and bind
+`phase_result` to phase COMPLETE.json. Reopen the result in Control as
+`measured_incident_site_fit` with the same source points, IDs and archive.
+The fit builds one signed volts-per-keV column from each independent
+site. A shared nonnegative energy vector fits all 34 contacts. The
+two homogeneous residual poles are projected out separately for each
+contact. The scale combines the nominal electronic noise variance with
+the squared ADC step divided by twelve. A saturated code has a
+one-sided half-bin boundary with a nonnegative slack variable. Compare
+the original discrete terminal nodes, the continuous final Compton
+recoil alone and the three-energy relaxation. The last fit need not
+conserve photon energy. The output reports root mean square residual
+per original code, design rank and fit availability. No fit changes
+the event census, point density, ADC scores or selection.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the
