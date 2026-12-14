@@ -106,6 +106,11 @@ class BasisResponseReader(chain_response.ChainResponseReader):
         _need(source_model['identity']['native_response_identity'] == self.native_identity and
             source_model['original_trigger_id'] == self._source_observation['original_trigger_id'] == plan['original_trigger_id'],
             'The basis source must retain the actual original ADC/native identity, not a donor or another event with a reused ordinal.')
+        self._load_store(BASIS_KIND, prepared['retained_sample_count'])
+
+    def _load_store(self, basis_kind, slot_count):
+        """Check the independent charge model and sealed groups after validating the source-specific slots."""
+        plan, complete = self.plan, self.complete
         folder = W.safe_path(self.root, self.complete_binding['ref']).parent
         for name, item in complete['artifacts'].items():
             path = self._bound(item)
@@ -136,7 +141,7 @@ class BasisResponseReader(chain_response.ChainResponseReader):
             'Require identical original all34 channels, native arithmetic/model/field and saved readiness.')
         linearity = complete['linearity_contract']
         _need(plan['basis_energy_keV'] == linearity['basis_energy_keV'] == 500. and
-            linearity['kind'] == BASIS_KIND+'_independent_charge_energy_linearity' and
+            linearity['kind'] == basis_kind+'_independent_charge_energy_linearity' and
             linearity['native_response_identity'] == actual and
             linearity['native_diffusion'] is False and linearity['native_self_repulsion'] is False and
             actual['diffusion'] is False and actual['self_repulsion'] is False and
@@ -149,7 +154,7 @@ class BasisResponseReader(chain_response.ChainResponseReader):
             _need(plan['source_sha256'][ref] == W.sha(module.__file__),
                 'The saved nominal analog/ADC operator differs from this basis response: '+ref)
         nodes, records = plan['nodes'], complete['basis_records']
-        _need(len(nodes) == len(records) and len(plan['slots']) == prepared['retained_sample_count'],
+        _need(len(nodes) == len(records) and len(plan['slots']) == slot_count,
             'Keep every declared native basis node and every original continuous slot.')
         for index, (node, record) in enumerate(zip(nodes, records, strict=True)):
             group = node['group']; digest = storage.sha(storage.encoded(group))
@@ -158,7 +163,7 @@ class BasisResponseReader(chain_response.ChainResponseReader):
                 record['event_id'] == group['event_id'] == index and record['group_id'] == group['group_id'] == 0 and
                 record['basis_energy_keV'] == 500. and record['position_mm'] == node['position_mm'] and
                 record['original_indices'] == node['original_indices'] and
-                group['site_basis_role'] == BASIS_KIND and group['basis_node_index'] == index and
+                group['site_basis_role'] == basis_kind and group['basis_node_index'] == index and
                 group['primary_time_ns'] == group['group_origin_time_ns'] == 0. and
                 group['horizon_ns'] == plan['horizon_ns'] and
                 group['steps'] == [{'raw_row_index': 0, 'position_mm': node['position_mm'], 'time_ns': 0., 'energy_keV': 500.}],
@@ -480,11 +485,15 @@ class BasisResponseReader(chain_response.ChainResponseReader):
 
 class BasisChainHistoryContext:
     """Use the existing known-mean ADC engine with an identically zero trial."""
+    response_kind = KIND
+    scope = SCOPE
+    input_role = 'One original-atom chain composed from sealed independent site bases, including pre frames; extra trial is identically zero.'
+    residual_role = 'Residual homogeneous contribution only; excludes the complete atom-specific chain input.'
     def __init__(self, receipt, mean_V, context_metadata, *, onset_support_ns,
                  quadrature_orders=(12, 24, 48), quadrature_log_tolerance=1.e-6):
         import gegi_known_history_context as known
         import gegi_conditional_adc_selector as selector
-        W.require(receipt.get('kind') == KIND, 'Use the genuine independent-site-basis response receipt.')
+        W.require(receipt.get('kind') == self.response_kind, 'Use the genuine independent-site-basis response receipt.')
         identity = receipt['identity']; self.receipt = deepcopy(receipt); self.metadata = deepcopy(context_metadata)
         self.channels = deepcopy(identity['channels']); self.trigger_time_ns = identity['trigger_time_ns']
         W.require(_finite(self.trigger_time_ns), 'The real original trigger clock must be available before constructing an ADC context.')
@@ -507,16 +516,16 @@ class BasisChainHistoryContext:
         self._zero = np.zeros(self._engine.codes.shape); self._zero.setflags(write=False)
         self.contract = deepcopy(self._engine.contract); self.contract.pop('same_declared_background_contract')
         self.contract.update(kind=MEASUREMENT_KIND, chain_response_identity=deepcopy(identity),
-            chain_input_role='One original-atom chain composed from sealed independent site bases, including pre frames; extra trial is identically zero.',
+            chain_input_role=self.input_role,
             conditional_integral='Integral L(all original codes | same complete chain + residual poles) / integral L(pre codes | same complete chain + residual poles).',
             residual_state_measure='The existing flat two-pole residual measure in first-two-pre-time coordinates; no chain input is added to those coefficients twice.',
             partition_rule='onset_support_ns is the original pre/post partition, not an onset prior.',
             prior_rule='No physical density, atom/onset/N/order/source prior or population/library weight is inserted.',
-            implementation_contract_sha256=W.digest(self._engine.contract), scope=SCOPE)
+            implementation_contract_sha256=W.digest(self._engine.contract), scope=self.scope)
 
     def log_likelihood(self):
         result = self._engine.log_likelihood(self._zero); result.pop('same_declared_background_contract', None)
-        result.update(kind=KIND+'_conditional_probability', conditioning=deepcopy(self.contract), scope=SCOPE)
+        result.update(kind=self.response_kind+'_conditional_probability', conditioning=deepcopy(self.contract), scope=self.scope)
         if result['status'] == 'unknown_native_history':result['status'] = 'unknown_chain_response'
         result['pre_evidence'] = chain_response.pre_evidence(result)
         return result
@@ -524,7 +533,7 @@ class BasisChainHistoryContext:
     def draw(self, *, count, seed, batch_size=256):
         result = self._engine.draw(self._zero, count=count, seed=seed, batch_size=batch_size)
         result.pop('same_declared_background_contract', None)
-        result.update(kind=KIND+'_conditional_draws', conditioning=deepcopy(self.contract), scope=SCOPE)
-        result['pre_means_role'] = 'Residual homogeneous contribution only; excludes the complete atom-specific chain input.'
+        result.update(kind=self.response_kind+'_conditional_draws', conditioning=deepcopy(self.contract), scope=self.scope)
+        result['pre_means_role'] = self.residual_role
         if result['status'] == 'unknown_native_history':result['status'] = 'unknown_chain_response'
         return result

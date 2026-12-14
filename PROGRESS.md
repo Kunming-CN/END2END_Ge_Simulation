@@ -1,5 +1,83 @@
 # GeSignal current handoff
 
+## Whole-period onset marginalization — 2026-12-14
+
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/incident-paths-dec14/`,
+declaration 3859bb3c8a50cd295a867b808353240b53473eed9b4a5038123e59bb80787ed9
+conditions on the original within-period phase and sums the three 20 ns
+period indices in the declared 60 ns first-active interval, each with mass
+1/3. All 29 pre samples have zero trial signal. Keep the original pre
+integrals, residual posterior and noise realizations at their original
+absolute sample times. Only the analog signal changes. Include the
+original time contribution once. No shift of measured codes or anchors.
+
+Session 3679 exited 0. 1,200 additional complete conditional ADC scores
+and 4,800 additional decisions reused all 2,400 original draws. Across
+7,200 dependent uses, 2,388 passed (785/757/846 for 26/30/31), none
+unknown. No new random draws, drift, transport or exit rays. All 200
+path factors and all six source/event ratios are finite. Sixteen exterior
+zeros remain. Phase completion
+68eb91701803e80ced75f3daad46868c146e8f7bdb85f0b10bd6e8b2a5c61aff
+and the unshifted result reopened as measured-three-site-terminals-dec14
+in Control. Manifest 57cd6c59fe2ce6b9ab19ada5a754ff11a4524a2590f4aea31d629b27cba53203.
+
+The separate isolated single-photon model uses the original disjoint
+partition 92f06c5135b15f5de6fcc117bee29d6769f6d33df95aa1136d96dafd8897b604.
+Under that assumption only, conditional joint log ratios at source0 and
+source6 are −325569901.14760625 and −278824425.4642174. The first two
+events and the third favour opposite hypotheses in this finite calculation.
+One spatial draw per event, unresolved continuous phase and coarse energy
+and azimuth integration preclude source ranking. Position, distance and
+uncertainty remain unavailable. Preserve the original M1 failure for 30.
+No repeated runs, count or seed extensions. Next isolate the measured
+position fit from the energy constraint as specified in the current plan.
+
+## Measured competing terminal scores — 2026-12-14
+
+Score declaration af5be2d321c6fef3f35c7985749ecf67390fa6a60fb38b4e1d11bb88c22e687a.
+Session 84151 exited 0. Absorption once and two outgoing-energy nodes
+for each of 200 paths used all 3,200 escape rays and 600 complete
+conditional ADC scores. No unknown rays or scores. Four noise draws
+per node (2026121402000 + 3 × original term index + node index) gave
+14 selected, 2,386 rejected and zero unknown. No new native work or
+transport. Completion cb458f5bc3972aefc53142d0e19c4c981aed6e545cb7fbf1b04e8ea7230d21a0.
+
+Combination 0ceea0cf08bc1988fd5e9e27ab1902c747db7f2f7594944d165762273b097162
+produced integral.json
+8407857863aacc947084c41c71811b908a926530d7fb200bcdcd5324bc23f32d.
+The 14 selections all came from 31 (10 at source0 and 4 at source6).
+Both sources have empty sampled selection for 26 and 30. Their ratios
+are unavailable. Keep this unshifted calculation with no event product.
+The first 26 and 30 terms have simulated trigger starts two samples
+early in all 12 decisions each. The fixed anchor remains unchanged.
+
+## Independent site responses and measured terminal inputs — 2026-12-14
+
+PR133 merged as eccca4a7d9a03a77102e14a318cc2ae973f72945. Runtime
+student-runtime-6b2a2d781954. Continue in the incident-paths-dec14 folder
+below. The 200 absorption paths give 600 active-site uses at nine exact
+positions. No position matches a previous December 7 basis. The native
+request has diffusion and self-repulsion disabled. Each genuine independent
+500 keV basis at t=0 serves only its identical position.
+Site declaration dc95de997b3b02240b9a9382c64635f080ed037c8b1e173d6538ddecd267a585,
+plan 59c08e0325ad1a0b7da7954f4202b82589d2bffc17979b8838458d1280db041a.
+Session 26350 exited 0 after 50.9123 s including 37.0967 s loading.
+All nine groups qualified with 34 channels, no field solve or transport.
+Completion 9d9670c6ea1709f547f45a4194b3b08917e4fca198e11dc97bf9ca15b7903efb.
+
+Column declaration decce0c3afe808c199c4f719bb9d544eeb4cfaad06170edbe7fe1a0d29e4865b
+uses the actual per-ID 34×81 clock. Session 89274 exited 0 with 200
+fixed analog and last-site volts/keV pairs and all 16 exterior zeros.
+Completion 762ac961c639d4ab9876b9eadb2da8a7e28ec8ea89cc38980bc1dd795e664921.
+The fixed full kinematic outgoing-energy Gauss rule has two nodes with
+eight azimuths each. The 400 absent exact keys span 67.28651828080649
+to 356.28846061512354 keV. Rate declaration
+103c06398eabb3dc26443d3f5eecc09a8082a5df132c2c38c7371904e5778dfa
+produced three-material receipt
+8216b28b147fd2625cad140706e177d0324060d3d83005e32b6aa197f716b8f6
+with zero primaries. Preserve all input tables, terminals and original
+noise streams. No accuracy or quadrature error is established.
+
 ## Measured three-site incident paths — 2026-12-14
 
 PR132 merged as 6b6db971b1e0cd4a12fa436ddb1b50d156c9cf22 and shipped

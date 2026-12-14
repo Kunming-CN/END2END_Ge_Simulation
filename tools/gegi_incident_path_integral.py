@@ -323,10 +323,39 @@ def _terms(prepared, plan, spec, read):
                 j += 1
 
 
-def _checked_factor(read, item, key, event, path, spec, plan):
+def _checked_factor(read, item, key, event, path, spec, plan, prepared_item):
     """Join a fixed-path result only at its own clock, same incidence and original ADC window."""
     W.require(set(item) == {'ref','sha256'} and item['sha256'], 'Bind every supplied terminal integral.')
     file, result = read(item)
+    if result['kind'] == 'gegi_measured_incident_terminals_v1_factor':
+        bindings = result['bindings']
+        _, scoring = read(bindings['plan'])
+        _, declaration = read(scoring['declaration'])
+        _, columns = read(declaration['columns'])
+        _, incidence = read(columns['incidence'])
+        _, rule = read(columns['declaration'])
+        _, physical = read(result['physical'])
+        index = key['index']
+        source = incidence['terms'][index]
+        col = columns['rows'][index]
+        W.require(scoring['kind']=='gegi_measured_incident_terminals_v1_score_plan'
+                  and declaration['prepared']==columns['prepared']==incidence['prepared']==prepared_item
+                  and col['key']==bindings['key']==key and bindings['anchor']==event['anchor']
+                  and source['prepared']==bindings['prepared'] and col['columns']==bindings['columns']
+                  and source['first_active_absolute_ns']==bindings['first_active_absolute_ns']==path['first_active_absolute_ns']
+                  and physical['bindings']==bindings and len(physical['nodes'])==len(result['rows'])==rule['energy_order']+1,
+                  'Use each measured terminal factor only with its own proposal, ordered sites and original observation.')
+        shared.bound(W.ROOT, bindings['columns'])
+        for j,(node,row) in enumerate(zip(physical['nodes'],result['rows'],strict=True)):
+            request = row['bindings']
+            W.require(request['plan']==bindings['plan'] and request['columns']==bindings['columns']
+                      and request['physical']==result['physical'] and request['index']==index and request['node_index']==j
+                      and row['branch']==node['branch']==('absorption' if j==0 else 'escape')
+                      and row['width_keV']==node['width_keV'] and row['outgoing_keV']==node['outgoing_keV']
+                      and row['declared_draws']==declaration['draws_per_node']
+                      and request['noise_seed']==declaration['first_noise_seed']+index*len(result['rows'])+j,
+                      'Preserve each terminal measure, signal, seed and original noise denominator.')
+        return result['summary']
     model = studies.DIRECT_TERMINAL_MODEL if path['family'] == 'direct' else studies.PASSIVE_TERMINAL_MODEL
     config = dict(source_model=model, source_points=spec['source_points'],
                   original_trigger_ids=spec['selected_original_trigger_ids'],
@@ -391,6 +420,31 @@ def _joint(spec, plan, events, partition):
                 log_ratio=None if missing else math.fsum(v['log_ratio'] for v in events))
 
 
+def summarize_paths(spec, plan, rows, partition):
+    """Apply spatial and terminal weights to both lanes before the original event condition."""
+    results = []
+    for point in spec['source_points']:
+        events = []
+        for tid in spec['selected_original_trigger_ids']:
+            own = [v for v in rows if v['source_id'] == point['id'] and v['original_trigger_id'] == tid]
+            stats = terminal.summarize(own)
+            for name in ('numerator_unknown_indices','selection_unknown_indices','unbounded_pre_indices'):
+                stats[name] = [own[i]['index'] for i in stats[name]]
+            events.append(dict(original_trigger_id=tid, term_count=len(own), **stats))
+        results.append(dict(source=point, events=events, joint=_joint(spec, plan, events, partition)))
+    unavailable = {v['source']['id']:[dict(original_trigger_id=e['original_trigger_id'],reason=e['status'])
+                                      for e in v['events'] if not e['ratio_available']] for v in results}
+    reasons = {e['reason'] for group in unavailable.values() for e in group}
+    status = ('unavailable_empty_sampled_selection' if reasons=={'empty_sampled_selection'} else
+              'unavailable_missing_contributions' if reasons else 'numerically_unresolved')
+    summary = dict(unavailable_by_source=unavailable, status=status,
+        joint_status_by_source={r['source']['id']:r['joint']['status'] for r in results},
+        term_count=len(rows), supplied_factors=sum('terminal' in r for r in rows), original_draws_per_event=spec['proposal']['count_per_event'],
+        statuses=dict(Counter(v['status'] for v in rows)), source_position_mm=None, source_distance_mm=None,
+        uncertainty=None, selection_reused_from_other_target=False)
+    return results,summary
+
+
 def combine(declaration, output):
     read = studies._reader(W.ROOT)
     _, config = read(declaration)
@@ -403,28 +457,15 @@ def combine(declaration, output):
     items = {v['index']:v['terminal'] for v in config['factors']}
     W.require(len(items) == len(config['factors']) and all(type(i) is int and i >= 0 for i in items)
               and all(type(v) is dict for v in items.values()), 'Use distinct original line-term indices.')
-    results, rows = [], []
+    rows = []
     for key, event, path in _terms(prepared, plan, spec, read):
         item = items.pop(key['index'], None)
         W.require(item is None or path['status'] == 'pending_terminal',
                   'Do not attach a factor to a physical zero or an unresolved geometry.')
-        factor = _checked_factor(read,item,key,event,path,spec,plan) if item is not None else None
+        factor = _checked_factor(read,item,key,event,path,spec,plan,config['prepared']) if item is not None else None
         rows.append(_interval(key,path,item,factor))
     W.require(not items, 'A supplied terminal result has no matching original term.')
-    for point in spec['source_points']:
-        events = []
-        for tid in spec['selected_original_trigger_ids']:
-            own = [v for v in rows if v['source_id'] == point['id'] and v['original_trigger_id'] == tid]
-            stats = terminal.summarize(own)
-            for name in ('numerator_unknown_indices','selection_unknown_indices','unbounded_pre_indices'):
-                stats[name] = [own[i]['index'] for i in stats[name]]
-            events.append(dict(original_trigger_id=tid, term_count=len(own), **stats))
-        results.append(dict(source=point, events=events, joint=_joint(spec, plan, events, partition)))
-    summary = dict(status='unavailable_missing_contributions' if any(
-        not e['ratio_available'] for r in results for e in r['events']) else 'numerically_unresolved',
-        term_count=len(rows), supplied_factors=len(config['factors']), original_draws_per_event=spec['proposal']['count_per_event'],
-        statuses=dict(Counter(v['status'] for v in rows)), source_position_mm=None, source_distance_mm=None,
-        uncertainty=None, selection_reused_from_other_target=False)
+    results,summary = summarize_paths(spec,plan,rows,partition)
     shared.save(output, dict(kind=KIND, declaration=declaration, prepared=config['prepared'], rows=rows,
         sources=results, summary=summary, status=summary['status'], source_model=MODEL, dependence=config['dependence'],
         selected_original_trigger_ids=spec['selected_original_trigger_ids'], source_points=spec['source_points'],

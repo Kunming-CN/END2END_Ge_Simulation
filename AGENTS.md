@@ -24,8 +24,15 @@ PR132 shipped the direct and passive terminal tools. The declared measured
 three-site incidence preparation for 26/30/31 is complete. Reuse all 216
 terms, 200 prepared paths, 16 physical zeros, 239 numerical starts and the
 exact material tables. Preserve the original 4 unresolved geometry entries
-alongside their corrected path lengths. Next use independent position bases
-for the shared Ge sites and keep terminal integration separate from incidence.
+alongside their corrected path lengths. PR133 shipped the incident model.
+All nine exact Ge bases, 200 affine analog inputs, 400 new exit energy keys,
+600 conditional scores and 2,400 original conditional noise draws are now
+complete. Keep the 14 original selections, including empty denominators
+for 26 and 30. Never replace an anchor with an adjacent simulated trigger.
+The three-period sum and Control reopening are also complete with no new
+draws. Reuse the original and summed results. All six event/source factors
+are finite only after the period sum, still numerically unresolved. Next
+provide the source-independent active-energy fit in the current plan.
 No inferred multiplicity, trigger independence or calibrated source position.
 
 ## Current execution continuation — 2026-12-06

@@ -1452,6 +1452,81 @@ append the indicated suffix to `gegi_measured_incident_path_integral_v1`.
   Reopen as `measured_incident_integral`. No calibrated source uncertainty
   or physical independence is inferred by this operation.
 
+### Shared Ge signals and measured terminal integration
+
+Use a new local directory for each stage. Every declaration binds its
+inputs by reference and SHA256. Preserve old plans and all failed nodes.
+For a stopped calculation resume the same directory at its last saved
+boundary with identical sources and inputs.
+
+```text
+pvpython -B tools/gegi_photon_chain_site_basis.py prepare --declaration SITE_JSON --output BASIS_DIR
+pvpython -B tools/gegi_photon_chain_site_basis.py collect --output BASIS_DIR
+python -B tools/gegi_incident_terminal.py prepare --declaration COLUMNS_JSON --output COLUMNS_DIR
+python -B tools/gegi_incident_terminal.py score --declaration SCORE_JSON --output SCORE_DIR
+python -B tools/gegi_incident_path_integral.py combine --declaration COMBINE_JSON --output SUM_JSON
+python -B tools/gegi_incident_phase.py --declaration PHASE_JSON --output PHASE_DIR
+```
+
+Use the native Windows environment for the first two commands and the
+existing scientific Python environment for subsequent arithmetic.
+SITE_JSON kind `gegi_measured_incident_site_basis_v1_declaration`
+takes `preparation_result` (incidence COMPLETE.json), `native_request`
+and the original `horizon_ns`. The collector shares one cached-field
+worker. Use `stop` with the same output directory to request a group
+boundary stop and `collect --resume` to resume. The old complete-atom
+declaration remains separate. Site reuse requires exact coordinates and
+one native identity with diffusion and self-repulsion disabled. One real
+500 keV deposition at time zero supplies all 34 signed channels per site.
+Only the signal for that site scales by its own active deposit / 500 keV.
+Never decompose a summed native group. Keep failures attached to every
+affected path and all passive energy outside Ge drift.
+
+COLUMNS_JSON kind `gegi_measured_incident_terminals_v1_prepare_declaration`
+takes `site_basis` (basis COMPLETE.json), `energy_order` and
+`azimuth_points`. At the original absolute first-active clock plus
+each internal flight, the linear signal in volts is
+`fixed_V + terminal_recoil_keV * last_V_per_keV`. Keep all samples including
+the pre frames. Absorption deposits all remaining energy E. An escaping
+photon with energy u deposits E − u in the last interaction. The open
+energy interval is (E/(1+2E/m), E) with electron rest energy m in keV.
+Use Gauss–Legendre weights in keV and periodic equal azimuths. The angular
+density per steradian is converted with |d cos(theta)/du| = m/u². Replace
+the last photoelectric coefficient by the Compton coefficient and include
+exit attenuation to the world boundary. Unknown rays have survival in
+[0,1]. The absorption point mass has no energy width. The columns output
+lists new outgoing energies for the separately declared exact material
+initializer. Never substitute a neighbouring key.
+
+SCORE_JSON kind `gegi_measured_incident_terminals_v1_score_declaration`
+binds `columns` (columns COMPLETE.json), original `prepared` draws and
+extended `passive_rates`. Declare `first_noise_seed`, `draws_per_node`,
+`quadrature_orders` and `quadrature_log_tolerance`. The latter pair
+controls the residual-pole integration. Seed ordinals are
+`first_noise_seed + (energy_order + 1) * original_term_index + node_index`
+including reserved exterior indices. Apply the full nonlinear ADC and
+original-anchor selection separately to each complete signal. Transfer
+the exact `factors` and `prepared` entries of score COMPLETE.json to
+COMBINE_JSON together with the explicit dependence choice above. An
+empty sampled selection denominator makes the ratio unavailable.
+
+PHASE_JSON kind `gegi_measured_incident_phase_v1_declaration` binds
+`original` (SUM_JSON under retain_dependence), `scores` (score COMPLETE.json)
+and `prepared`. Declare `dependence` as above with an explicit original
+partition for the optional isolated-photon model. The per-event results
+are always retained. This consumer applies only to a uniform first-active
+onset spanning a whole number of ADC periods, with zero signal throughout
+the same original pre frames. Conditional on the sampled phase within a
+period, the whole-period index is discrete uniform. Include its original
+contribution exactly once and average all indices separately in each
+lane before division. Only the analog signal moves. Evaluate any exposed
+tail from the sealed pulses. Reuse the existing pre integrals, residual
+state and noise at each fixed sample, then quantize and evaluate the
+original anchor for changed signals. Never shift observed ADC codes or
+adopt a nearby trigger. The translated terms share noise and spatial
+draws. Reopen phase COMPLETE.json as `measured_incident_phase`. No
+new independent histories or evidence of convergence follow.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the

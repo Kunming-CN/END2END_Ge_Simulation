@@ -46,8 +46,8 @@ Step 1 is delivered locally. The modeled 26/31 subset admits the far field,
 and 30 remains unknown. Step 2 now includes directed escape and a separate
 fixed-recoil azimuth integral after one passive scatter. Both are saved.
 The two sealed terminal responses have now been sampled on the same
-nominal readout clock. An explicit outgoing-energy integral with the same
-selected observation in both lanes is implemented, without execution.
+nominal readout clock. The measured incident route below integrates outgoing
+energy with the same selected observation in both lanes.
 The measured clock reader recovered each original 26/30/31 context from
 its own archive and saved admission. Keep 30 even without an M1 fit.
 Different recoil energies need different Ge signals. Reuse matching independent site responses only with
@@ -64,16 +64,34 @@ shipped these tools. The new incident integration rule uses the measured
 26/30/31 contexts and all six orders under a declared three-active-site
 model. The one declared preparation produced 200 usable inputs and 16
 physical zeros. Keep the two sources, lines, clocks and original draws.
-Next collect the nine distinct independent Ge site signals once under
-the same linear native model. Use them for path-specific times and
-energies in the absorption and escaping branches. Integrate recoil
-energy with its own measure and retain every missing factor as unknown.
-The incident combiner is implemented but has no measured terminal scores
-yet. Integrate before conditioning and retain original trigger dependence
-unless a specific independent-event model is declared. A single draw
-per ID cannot estimate precision. For M3 acceptance require a common multi-event position,
+All nine independent native bases are complete. Preserve the 200
+fixed and per-keV voltage pairs. The two-node outgoing-energy integral
+with eight exit azimuths per energy and the absorption mass gave 600
+original ADC scores. Only 31 had nonempty sampled selection under the
+initial time draw. The 60 ns uniform first-active law contains exactly
+three 20 ns periods. The discrete period sum at the original phase is
+complete. It reused the saved noise without changing the measured anchor.
+All six source/event ratios are finite. Retain both lanes, original zeros
+and the separate isolated-photon assumption for the joint conditional example.
+A single draw per ID cannot estimate precision. For M3 acceptance
+require a common multi-event position,
 distance and uncertainty or an explicit unavailable result with the
 responsible unknowns. M4 additionally requires independent source data.
+
+The next M3 operation should separate spatial mismatch from recoil-energy
+quadrature. At the saved three-site positions and clocks, provide a
+source-independent fit of the three active deposited energies against
+the full 34-channel observation. Use the independent site signals, the
+existing two-pole residual basis per channel and a single common energy
+vector across channels. Compare the best nonnegative fit to the prediction
+with the actual path energies on the same samples. Record rank, residual
+and unavailable contacts. Rail codes are censored data. Keep this continuous
+voltage metric separate from the exact ADC likelihood and selection.
+Reuse all orders, IDs and clocks. Do not draw new positions, extend the
+energy rule or choose a source from the residuals. If the residual is
+large even with free energies, focus the measured position and timing
+fit before trying to narrow the physical source range. The two declared
+source radii alone cannot supply a continuous distance interval.
 
 ## One-time progress review and execution order — 2026-12-06
 
