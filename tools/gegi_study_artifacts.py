@@ -85,6 +85,9 @@ PASSIVE_ESCAPE_MODEL = 'one_passive_compton_then_active_kn_directed_escape_chain
 PASSIVE_ESCAPE_ENERGY = 'gegi_passive_fixed_escape_energy_v1'
 PASSIVE_TERMINAL_RESPONSE = 'gegi_passive_terminal_response_v1'
 PASSIVE_TERMINAL_INTEGRAL = 'gegi_passive_terminal_integral_v1'
+INCIDENT_INTEGRAL = 'gegi_measured_incident_path_integral_v1'
+INCIDENT_INPUTS = INCIDENT_INTEGRAL+'_incidence'
+INCIDENT_MODEL = 'fixed_three_active_direct_and_once_scattered_kn'
 PASSIVE_TERMINAL_MODEL = 'one_passive_compton_then_active_kn_competing_terminals'
 DIRECT_PHOTON_MODEL = 'uncollided_incidence_active_kn_absorption_chain'
 DIRECT_ESCAPE_MODEL = 'uncollided_incidence_active_kn_directed_escape_chain'
@@ -133,6 +136,8 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'passive_escape_energy': PASSIVE_ESCAPE_ENERGY,
                'passive_terminal_response': PASSIVE_TERMINAL_RESPONSE,
                'passive_terminal_integral': PASSIVE_TERMINAL_INTEGRAL,
+               'measured_incident_inputs': INCIDENT_INPUTS,
+               'measured_incident_integral': INCIDENT_INTEGRAL,
                'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
                'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
@@ -149,6 +154,12 @@ def source_models():
           for model, title in ((DIRECT_PHOTON_MODEL, 'terminal absorption'),
                                (DIRECT_ESCAPE_MODEL, 'directed escape'),
                                (DIRECT_TERMINAL_MODEL, 'competing terminals'))],
+        dict(id=INCIDENT_MODEL, title='Measured three-site direct and once-scattered incidence',
+             status='conditional_model_source_inference_unresolved',
+             units=dict(positions='mm', energy='keV', time='ns'),
+             supported=['All measured basins, six orders per draw and separate direct, Al and air terms.',
+                        'Conditional terminal factors use each original ADC clock. Unknown terms stay visible.'],
+             unsupported=['Inferred site count, implicit event independence, source accuracy or interval coverage.']),
         dict(id=PASSIVE_TERMINAL_MODEL, title='Passive chain with competing absorption and escape responses',
              status='declared_terminal_quadrature_available_source_unresolved',
              units=dict(positions='mm', energy='keV', time='ns', voltage='V'),
@@ -529,8 +540,83 @@ def terminal_widths(spec, nodes, read):
     return widths
 
 
+def _incident_identity(root, config, value, read):
+    _, prepared = read(value['prepared'])
+    _, plan = read(prepared['plan'])
+    _, spec = read(plan['declaration'])
+    _, stage = read(value['declaration'])
+    aggregate = value['kind'] == INCIDENT_INTEGRAL
+    ids = config['original_trigger_ids']
+    n = spec['proposal']['count_per_event']
+    W.require(prepared['kind'] == INCIDENT_INTEGRAL+'_prepared' and plan['kind'] == INCIDENT_INTEGRAL+'_plan' and
+              spec == plan['configuration'] and spec['source_model'] == config['source_model'] == INCIDENT_MODEL and
+              spec['site_count'] == 3 and spec['families'] == ['direct','G4_Al','G4_AIR'] and
+              plan['archive'] == config['acquisition']['candidate_archive'] and
+              spec['selected_original_trigger_ids'] == ids == [ev['original_trigger_id'] for ev in plan['events']] and
+              spec['source_points'] == config['source_points'] and len(prepared['samples']) == len(ids)*n and
+              stage['prepared'] == value['prepared'], 'Bind the original incidence law, ADC group and source roster.')
+    if aggregate:
+        W.require(stage['kind'] == INCIDENT_INTEGRAL+'_combination' and
+                  value['dependence'] == stage['dependence'] and value['selected_original_trigger_ids'] == ids and
+                  value['source_points'] == spec['source_points'] and
+                  [r['source'] for r in value['sources']] == spec['source_points'] and
+                  all([e['original_trigger_id'] for e in r['events']] == ids for r in value['sources']) and
+                  value['summary']['original_draws_per_event'] == n,
+                  'Keep all original events per source and the declared dependence assumption.')
+        if stage['dependence'] == 'isolated_independent_photons':
+            _bound(root, stage['observation_partition'])
+        factors = {entry['index']:entry['terminal'] for entry in stage['factors']}
+        rows = value['rows']
+    else:
+        _, execution = read(value['plan'])
+        _, inventory = read(stage['requirements'])
+        W.require(stage['kind'] == INCIDENT_INTEGRAL+'_incidence_declaration' and
+                  execution['declaration'] == value['declaration'] and inventory['prepared'] == value['prepared'] and
+                  value['summary']['new_native'] == value['summary']['new_adc'] == value['summary']['new_noise'] == 0,
+                  'Preserve the separate incidence preparation, inventory and execution plan.')
+        for item in stage['passive_rates']+[stage['native_request']]:
+            _bound(root, item)
+        rows = value['terms']
+    i = 0
+    for k, entry in enumerate(prepared['samples']):
+        _, draw = read(entry)
+        tid = ids[k//n]
+        W.require(draw['plan'] == prepared['plan'] and draw['sample_index'] == k%n and
+                  draw['original_trigger_id'] == tid and len(draw['paths']) == 18*len(spec['source_points']),
+                  'Keep every ordered direct, aluminium and air path within its original outer draw.')
+        for j, path in enumerate(draw['paths']):
+            for energy in spec['incident_lines_keV']:
+                row = rows[i]
+                W.require(row['index'] == i and row['original_trigger_id'] == tid and row['source_id'] == path['source_id'],
+                          'Retain the original path and line index.')
+                if aggregate:
+                    W.require(row['sample'] == entry and row['path_index'] == j and row['incident_keV'] == energy and
+                              row.get('terminal') == factors.pop(i,None), 'Preserve every bound fixed-path factor.')
+                    if 'terminal' in row:
+                        _bound(root,row['terminal'])
+                elif path['status'] == 'pending_terminal':
+                    branch = _document(_bound(root,row['prepared']))
+                    W.require(branch['kind'] == PASSIVE_PHOTON_PREPARED and branch['branch'] == 'absorption' and
+                              branch['status'] == row['status'] and branch['incident_keV'] == energy and
+                              branch['native_request'] == stage['native_request'] and
+                              branch['passive_rates'] == stage['passive_rates'] and
+                              all(branch[key] == path[key] for key in ('source_mm','source_id','passive_mm','active_vertices_mm'))
+                              and row['first_active_absolute_ns'] == path['first_active_absolute_ns'],
+                              'A saved incidence no longer matches its ordered path, clock or material table.')
+                else:
+                    W.require(row['status'] == path['status'] and 'prepared' not in row,
+                              'Preserve unsupported or zero slots without fabricated native inputs.')
+                i += 1
+    W.require(i == len(rows) == value['summary']['term_count'] and
+              dict(Counter(row['status'] for row in rows)) == value['summary']['statuses'] and
+              (not aggregate or not factors), 'Keep the complete incidence census including missing terms.')
+    return 'bound'
+
+
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL):
+        return _incident_identity(root,config,value,read)
     if kind == PASSIVE_TERMINAL_INTEGRAL:
         _, spec = read(value['declaration'])
         _, plan = read(value['plan'])
@@ -2929,6 +3015,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL):
+        result.update(_pick(value, ('declaration', 'prepared', 'plan', 'summary', 'sources','dependence')))
+        result.update(status=value['summary']['status'], execution_status='completed_incident_path_stage',
+                      analysis_scope='fixed_three_active_sites_source_inference_unresolved')
     elif kind == PASSIVE_TERMINAL_INTEGRAL:
         result.update(_pick(value, ('declaration', 'source_model', 'source_id', 'plan', 'terminal_result',
             'anchor_index', 'anchor_admission', 'summary', 'rows')))
@@ -3439,6 +3529,8 @@ def results(root, config):
         if row['kind']==PASSIVE_TERMINAL_RESPONSE and row['binding_status']=='bound'),None)
     passive_terminal_integral=next((row['summary'] for row in artifacts
         if row['kind']==PASSIVE_TERMINAL_INTEGRAL and row['binding_status']=='bound'),None)
+    incident_paths=next((row['summary'] for kind in (INCIDENT_INTEGRAL, INCIDENT_INPUTS) for row in artifacts
+        if row['kind']==kind and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
     photon_chain_site_basis=next((row['summary'] for row in artifacts
@@ -3487,7 +3579,7 @@ def results(root, config):
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
     current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
-    current = passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
+    current = incident_paths or passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3683,6 +3775,14 @@ def results(root, config):
             unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
             full_selected_population_status='single_fixed_incident_path_only',
             source_inference_status='numerically_unresolved')
+    if incident_paths is not None:
+        summary.update(_pick(incident_paths, ('execution_status','analysis_scope','scope')))
+        summary.update(scientific_status=incident_paths['status'], ratio_available=False,
+            incident_path_summary=copy.deepcopy(incident_paths['summary']),
+            covered_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            source_inference_status='numerically_unresolved' if incident_paths['kind'] == INCIDENT_INTEGRAL
+                else 'not_evaluated_incident_inputs_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
         chain=chain_result
@@ -3932,6 +4032,7 @@ def results(root, config):
                 passive_escape_energy=passive_escape_energy,
                 passive_terminal_response=passive_terminal_response,
                 passive_terminal_integral=passive_terminal_integral,
+                incident_paths=incident_paths,
                 photon_chain_native=photon_chain_native,
                 photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,

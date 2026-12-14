@@ -1,5 +1,40 @@
 # GeSignal current handoff
 
+## Measured three-site incident paths — 2026-12-14
+
+PR132 merged as 6b6db971b1e0cd4a12fa436ddb1b50d156c9cf22 and shipped
+student-runtime-bae9f4e0fd51. New inputs live under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/incident-paths-dec14/`.
+Reused all 92/72/75 saved starts for 26/30/31, each original 34×81
+readout and clock. One declared three-position draw per ID, seed
+2026121401, six orders, source0/source6 at [−120,0,0]/[−240,0,0] mm,
+direct, one Al or one air scatter, equal 1173.228/1332.492 keV photon
+masses, uniform first-active offset [−40,20] ns. Declaration SHA256
+481a9655b811249aeba9679b0a32a1e107e5407bbf94e68c0d570a589a1b94ce,
+prepared 9862de19372255883859796453acd6f833b2cb4b18a7d1ad1d167b6199520f38.
+
+Inventory f7de2617c13ddebd6307663df33a642718857ef13127fc674a892f75eb7a4f87
+retains 716 missing material/energy keys of 722, and four geometry
+unknowns. The separately initialized 528 energies used zero primaries.
+Receipt 525690651b915cd9bfce25c23aef596b5fff9311cc8f51202b62a7ff6ed05f7c.
+Original first-leg evidence
+a0a8ee19ef9d7021841c6ff214e2024acfb26b0de23d9762d1eb263727f63ca1
+shows cancellation after subtracting the long air path. Subtract Al
+and Ge directly from the inner envelope. Vacuum is now exactly 0 mm
+for 122/123 and 182/183 without changing tolerances.
+
+Incidence declaration 30625320a1f7c3d1f5e400fc05d64b68f1689a16b950cb12c237b1bc22aecf0a.
+Session 39600 exited 0. Completion
+3421dda762dd56b7394069e8a108ca27376fa68a0fc6aacf5924831606059a14
+reopened in Control as measured-three-site-incidence-dec14. Of 216
+terms, 200 have a known absorption density and native input, 14 are
+outside the specified material and 2 outside the world. No transport,
+drift, ADC or noise was run in this preparation. Nine distinct Ge
+positions have no exact match among the 32 sealed December 7 bases.
+Reuse every term without resampling. The combiner has no measured
+terminal results yet. Neither multiplicity, restoration of 30, trigger
+independence, quantitative position, distance nor uncertainty follows.
+
 ## Uncollided incidence — 2026-12-14
 
 Direct incidence now has distinct absorption, directed escape and

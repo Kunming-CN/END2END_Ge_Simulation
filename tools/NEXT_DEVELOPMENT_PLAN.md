@@ -3,7 +3,8 @@
 ## One-time direction review and active sequence — 2026-12-14
 
 The owner resumed development here after the pause. The single 20-minute
-reminder is read-only. Current ownership and worker state are local. The
+reminder continues local source and documentation work while idle, without
+starting science or remote delivery. Ownership and worker state are local. The
 December 6 sequence below records history, including since-completed work.
 PR131 shipped the one-passive-scatter model. Its separately declared input
 and 34-channel response are sealed. There is no measured trigger assignment
@@ -58,17 +59,19 @@ including unknown terms. Do not fit the declared forward example to a
 measured trigger or choose a source from the geometric witnesses.
 
 Direct and once-scattered incidence now use the same nominal material
-paths, rates and KN convention. Each has its own spatial measure. Only
-the separately declared direct single-site absorption input has been
-evaluated for the direct branch. Next supply an incident-path integration
-rule driven by the measured contexts. It must cover active-only paths
-as well as the declared passive family, retain every source, line and order under the stated physical
-measure, and leave missing rate or response terms unknown. Explicitly
-separate the emission time from the first-active time. A fixed-path
-factor is an integrand. Integrate before conditioning and retain original
-trigger dependence unless a specific independent-event model is declared.
-Do not start a physical calculation until the input law and support
-are explicit. For M3 acceptance require a common multi-event position,
+paths, rates and KN convention. Each has its own spatial measure. PR132
+shipped these tools. The new incident integration rule uses the measured
+26/30/31 contexts and all six orders under a declared three-active-site
+model. The one declared preparation produced 200 usable inputs and 16
+physical zeros. Keep the two sources, lines, clocks and original draws.
+Next collect the nine distinct independent Ge site signals once under
+the same linear native model. Use them for path-specific times and
+energies in the absorption and escaping branches. Integrate recoil
+energy with its own measure and retain every missing factor as unknown.
+The incident combiner is implemented but has no measured terminal scores
+yet. Integrate before conditioning and retain original trigger dependence
+unless a specific independent-event model is declared. A single draw
+per ID cannot estimate precision. For M3 acceptance require a common multi-event position,
 distance and uncertainty or an explicit unavailable result with the
 responsible unknowns. M4 additionally requires independent source data.
 

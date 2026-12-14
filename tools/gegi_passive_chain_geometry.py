@@ -198,7 +198,10 @@ class CanonicalMaterialPaths:
                         'outer_mm': outer, 'inner_mm': inner, 'unclipped_tube_mm': outer-inner})
                 surface |= self._surface_coincident(p, q, part, value)
             aluminium = math.fsum(result['part_paths_mm'].values()); air = length-envelope_length
-            vacuum = math.fsum((length, -air, -aluminium, -ge))
+            # The envelope is measured directly. Recovering it via length-air
+            # loses low bits when a long external ray ends in the outer wall.
+            # Keep negative residuals and the original independent balance test.
+            vacuum = math.fsum((envelope_length, -aluminium, -ge))
             result['paths_mm'] = {'G4_Ge': ge, 'G4_Al': aluminium, 'G4_AIR': air, 'vacuum': vacuum}
             if interval is not None:
                 a, b = p+interval[0]*delta, p+interval[1]*delta
