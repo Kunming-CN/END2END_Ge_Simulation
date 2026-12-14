@@ -743,8 +743,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/workflow/gegi-candidates/range':
                 fields = {'name', 'report_sha256', 'analysis_id', 'analysis_sha256',
                           'radius_min_mm', 'radius_max_mm', 'profile_background'}
-                if type(data) is not dict or set(data) != fields or self.server.workflow_controller is None:
-                    raise ValueError('Choose a saved full candidate map and numerical radial-search settings')
+                geometry = (fields - {'profile_background'}) | {'hypothesis', 'tolerance_deg', 'incident_energies_keV'}
+                if type(data) is not dict or set(data) not in (fields, geometry) or self.server.workflow_controller is None:
+                    raise ValueError('Choose a saved map and the corresponding distance settings')
                 return self.send_data(200, self.server.workflow_controller.gegi_candidates().run_range(**data))
             if self.path == '/api/workflow/gegi-candidates/start':
                 common = {'name', 'seed', 'activities_bq', 'positions_mm'}

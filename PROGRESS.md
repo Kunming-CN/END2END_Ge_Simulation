@@ -1,5 +1,154 @@
 # GeSignal current handoff
 
+## Uncollided incidence — 2026-12-14
+
+Direct incidence now has distinct absorption, directed escape and
+competing terminal model identifiers. It retains all material attenuation
+and uses the first active point as index 0. This has no empirical first
+atom and no passive vertex or passive volume element.
+
+One forward input only was calculated under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/direct-incidence-dec14/`.
+Declaration SHA256
+87a44f3a126c982907f3c8e858000aa9f10e8bf485e1b947c97e6c2b1076bdc8.
+The original 1173.228 keV line at [−120,0,30] mm reaches [−10,0,0] mm
+without a preceding scatter. Air, Al, vacuum and Ge lengths are 62.32959,
+9.12140, 21.66333 and 20.90322 mm. Flight time is 0.380321584 ns to the
+first active interaction. The nominal direct photoelectric spatial density
+there is 8.208615e−10 mm^−3 per emitted photon. The only native input is
+1173.228 keV at index 0 and relative time 0 ns. Prepared SHA256
+f6d00f4c042d4be17251caa77c9cf0fe215be08b9e5519e2bffc801cf86804cf
+reopened as `declared-direct-photoabsorption`. Reuse the input without
+recalculation. No new rates, transport, native drift, ADC or noise. No
+measured assignment, direct escape or source integral was evaluated.
+
+## Original ADC input and competing terminal integral — 2026-12-14
+
+The explicit terminal integral and Control reader are implemented. The
+read-only observation path loaded the actual archived 34×81 codes and 29
+pre frames of **each** of 26, 30 and 31. The saved parent-history plans
+under `m3-candidates-dec03/parent-history-model-dec05/c<ID>/plan.json`
+bind anchors 444132, 512880 and 520108, respectively. Their common channel
+and pre-frame reference is 31. Each window keeps its own observed codes,
+record and clock. The c30 plan SHA256 is
+7d672b747d5ca51ad35a3daadcf530aad8a09abff4817c40ca1f77b7109545d8.
+Only the saved observed-anchor decisions are reused. No new admission,
+score, noise, native group or selection was executed for these records.
+
+The score path has **not** run. It requires an independently specified
+incident path, first-active onset on that actual ADC clock, one matching
+absorption response, a declared partition of the full outgoing energy
+range and a matching azimuth result and response in every interval.
+The separate 167-point artificial forward example below cannot supply
+these inputs. Do not invent a physical assignment or width for it. M3
+source position, distance and uncertainty remain numerically unresolved.
+
+## Competing terminal readout — 2026-12-14
+
+The fixed recoil required a different Ge group from absorption. Under
+`passive-escape-dec14/`, `native-declaration.json` SHA256
+6d899206e935e4b02a2b2b43b9bb3c5a816d0d290ff920596a17d8db8cc1199e
+bound one such group. Session 82225 exited 0 after 46.36555 s. All 34
+channels qualified, no new field solve, transport, ADC or noise. The sealed
+`native/COMPLETE.json` SHA256
+8696f1b406afb24b9c3c709c80363be2c6e2d1a0f835fc1a19ccc925772114b2
+reopened in Control as `declared-passive-exit-native`. Reuse this same
+group for every azimuth at this exact recoil, positions and timing.
+
+`terminal-declaration.json` SHA256
+8f35cf95e0ad3d2f84035446fa03099ca4803e3a21a17fa6960b1504c8709f0e
+specified the two sealed readouts on the nominal −320 to 3000 ns grid in
+20 ns steps relative to first active interaction. Both 34×167 voltages
+are available. The largest absolute difference is 24.754 mV at contact 11,
+200 ns (48.450 mV absorption versus 23.697 mV escape). The original fresh
+write failed at the final hard link (WinError 5). The complete synced
+pending bytes were linked without a second sampling operation. Preserve
+the pending evidence and `terminal.json` SHA256
+f54630e35996f48aab677d82323d410a1b91f0882bc4d448db4bbdae89c5e58c
+reopened as `declared-passive-terminals`. This compares forward means,
+with no measured trigger, outgoing-energy integral or selection ratio.
+
+## Fixed-recoil exit azimuth — 2026-12-14
+
+The separately declared fixed-recoil integral in `passive-escape-dec14/`
+is complete. `energy-declaration.json` SHA256
+3a3c4d8f7068ec77ea3bbed0a5c86f399c426518165a655b967f519780a35edc
+binds the directed result below. `energy.json` SHA256
+9aa8ed4bd3b96467c444a128f998c882ac857f7891e9796e843de9611faa64d2
+reopened as bound in Control under `declared-passive-exit-energy`.
+All 256 periodic nodes are known, including the reused phase-zero path.
+The mean survival to the world boundary is 0.4570321534 and the spatial
+and outgoing energy density is 5.266850052e−21 mm^−9 keV^−1 per emitted
+photon. The finite sum has no missing rays. Its quadrature error remains
+unmeasured. No new transport, rate initialization, native, ADC or noise work.
+Reuse this output without new angular orders. It supplies one energy density,
+not an energy integral, probability of detection or source localization.
+
+## Directed escape after a passive scatter — 2026-12-14
+
+One new terminal outcome reused all three saved incident legs and the two
+preterminal Compton scatters from the sealed absorption preparation below.
+The fixed +z world exit has an outgoing solid-angle density, with no extra
+inverse-square factor at the world face. No observation was assigned.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/passive-escape-dec14/`
+preserve the first missing-rate result and `exact-key-recovery.json`. The
+initial unquoted numerical argument arrived as 274.368461282409 keV. That
+distinct rate table remains unused. The file-bound 274.3684612824095 keV
+key supplied the only missing energy for Ge, Al and air. Both initializations
+transported zero primaries. No interpolation, clamping or old calculation.
+
+The resulting `prepared.json` SHA256 is
+45ca0ece05be9651be7c0b0c81fc244e76c113bf32538b857e48a22f72590858.
+For 1173.228 keV the passive, active and escaping energies are 278.9157202791,
+619.9438184384 and 274.3684612824 keV, with −1.14e−13 keV closure residual.
+Exit optical depth 0.3287359917, full directed density 1.9449322186e−19
+mm^−9 sr^−1 per emitted photon. Control registered and reopened
+`declared-passive-directed-exit` as bound, with zero observed IDs and no
+new native, field, noise or ADC work. No angular integral or source accuracy
+is implied. Reuse the completed inputs. Never add this directional value
+directly to an absorption density or borrow the absorption waveform.
+
+## Resumed development — 2026-12-14
+
+The owner resumed development after the pause below. This window owns the
+current work. The one-time audit and active order are at the top of
+`tools/NEXT_DEVELOPMENT_PLAN.md`. The existing 20-minute reminder is read-only.
+M3 now includes continuous common-source radial constraints with an explicit
+angular allowance, measured-sum absorption or declared two-scatter escape.
+The one new geometric calculation used the original 26/30/31 selected map,
+two Co-60 lines (1173.228, 1332.492 keV), ±5 degrees and [1,4500] mm covering
+the canonical external world. Declaration under
+`m3-candidates-dec03/common-source-range-dec14/declaration.json`, SHA256
+9e203e7bac59e039d1e4b03272dfb19d2490735c16de63e8cd507925d951484f.
+The result at `.local/gegi-candidate-runs/corrected-m3-5000-dec03/candidate-range-common-escape-dec14.json`
+has SHA256 0565271808b55e8b3dc74722a16da823a58dc6fa268cffa90d0a3c624766079b.
+Control reopened it with the same bindings. The 48 branches each for 26 and
+31 admit distances from 37.0334 to 4304.1040 mm and the far-field limit.
+36.2091–37.0334 and 4304.1040–4328.3950 mm are undecided. The upper edge
+reflects the finite world. ID 30 has unknown mass 1, so this is a subset
+constraint only. No calibrated interval, unique distance or source position
+follows. Full ADC inference remains numerically unresolved. No new transport,
+native, ADC, noise or random calls. Reuse this result without widening the
+search or tuning the tolerance. The pause record retains the previous inputs.
+
+## Owner pause — 2026-12-14
+
+The owner paused development and requested a separate project-use chat. The
+20-minute development automation is PAUSED; no scientific process or subagent
+is running, and this supervisor's ownership record is released in place.
+Latest publication is PR131/source25b86e91fbe9816c2c6ddb62e9cb5904ca705932,
+main095b2bd72cc9aa45cee406759ae42aaf6a8d23a0, runtime student-runtime-25b86e91fbe9.
+The independently declared passive-chain input and native response are complete
+under `.local/gegi-reconstruction-v1/m3-candidates-dec03/passive-photon-chain-dec07/`:
+prepared SHA256 aaa8f588c8ccd7ac0004d6223cd4a1f4c5229f441700202a05bd741bf8ba159e;
+native COMPLETE aec38042170e291ac3bac71520aee64d9f6f58095ddeea944aabf421a4717470.
+One new group qualified all34 channels in54.4425394s with0 new field solves,
+transport primaries, ADC factors or noise draws. Original missing-rate evidence
+and the two-energy/zero-primary coefficient initialization remain saved. No
+source accuracy or M3 convergence follows. Do not restart or recompute this work.
+Later resume must use this current state over the older delivery text below.
+
+
 ## Current delivery — 2026-12-07
 
 PR130 is merged: source99df0fdc1a987b97f3eda8ed5cf1dfaf4a9d38d5,

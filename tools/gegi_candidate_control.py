@@ -54,6 +54,13 @@ def _finite(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
+def _selected_geometry(view):
+    analysis = view['candidate_analysis']
+    return (analysis['scope'] == 'explicit_selected_candidates'
+            and analysis.get('interaction_original_trigger_ids') == analysis['selected_original_trigger_ids']
+            and len(analysis['selected_original_trigger_ids']) >= 2)
+
+
 def _matching_analysis(view, recipe):
     if recipe.get('selected_original_trigger_ids') is not None:
         from gegi_candidate_subset import identity, SCOPE
@@ -674,7 +681,7 @@ class CandidateControl:
         _, report, digest = self._database(name, report_sha256)
         view = self._analysis_view(safe_path(self._directory(name), analysis_id), report, digest)
         W.require(view['analysis_sha256'] == analysis_sha256, 'Saved imaging changed. Reopen its saved result.')
-        if view['candidate_analysis']['scope'] == 'all_two_strip_candidates':
+        if view['candidate_analysis']['scope'] == 'all_two_strip_candidates' or _selected_geometry(view):
             view['range_options'] = sorted((row for row, _ in self._saved_ranges(name, view)),
                 key=lambda row: (not row['current_solver'], not row['profile_background'], -row['radial_points'], row['file']))
         return dict(name=name, report_sha256=digest, **view)
@@ -686,13 +693,36 @@ class CandidateControl:
     def _read_range(self, path, view):
         raw = path.read_bytes()
         result = json.loads(raw)
-        if (result.get('kind') != RANGE_KIND or result.get('status') != 'complete'
+        if (result.get('status') != 'complete'
                 or result.get('input_sha256') != view['analysis_sha256']
                 or result.get('input_bindings') != view['input_sha256']
-                or result.get('acquisition_selection') != view['selection']
-                or set(result.get('fits', {})) != set(RANGE_WINDOWS)):
+                or result.get('acquisition_selection') != view['selection']):
             raise ValueError('Range result is incomplete or belongs to a different saved image')
         sources = result['source_sha256']
+        stamp = sha256(raw).hexdigest()
+        model = result['model']
+        ref = path.relative_to(self.root).as_posix()
+        common = dict(range_id=W.digest({'candidate_range': ref}), range_sha256=stamp, file=path.name,
+                      radial_search_mm=model['radial_search_mm'])
+        if _selected_geometry(view):
+            import gegi_common_source_range as geom
+            ids = view['original_trigger_ids']
+            summary = result['geometry']
+            current = geom.sources()
+            if (result['kind'] != geom.KIND or summary['selected_original_trigger_ids'] != ids
+                    or result['interaction_result_bindings'] != view['candidate_analysis']['interaction_result_bindings']
+                    or [e['original_trigger_id'] for e in result['events']] != ids
+                    or [e['original_trigger_id'] for e in result['events'] if e['status'] == 'unknown']
+                       != summary['unknown_original_trigger_ids']
+                    or [e['original_trigger_id'] for e in result['events'] if e['status'] != 'unknown']
+                       != summary['modeled_original_trigger_ids']
+                    or set(current) != set(sources)
+                    or any(not re.fullmatch(r'[0-9a-f]{64}', value) for value in sources.values())):
+                raise ValueError('Common-source geometry does not match the selected interactions.')
+            return dict(**common, current_solver=sources == current, profile_background=False,
+                        radial_points=len(summary['bands']), common_model=model), result
+        if result.get('kind') != RANGE_KIND or set(result.get('fits', {})) != set(RANGE_WINDOWS):
+            raise ValueError('Expected a full-acquisition range result')
         if set(sources) != set(RANGE_SOURCES) or any(not re.fullmatch(r'[0-9a-f]{64}', value) for value in sources.values()):
             raise ValueError('Range result is missing solver source hashes')
         fit = result['fits']
@@ -706,11 +736,7 @@ class CandidateControl:
                     raise ValueError('Range result trigger census differs from its saved energy windows')
             elif row['status'] != 'insufficient_geometry_for_clock_halves' or row['selected_triggers'] != count:
                 raise ValueError('Range result status or trigger census differs from its saved energy windows')
-        stamp = sha256(raw).hexdigest()
-        model = result['model']
-        ref = path.relative_to(self.root).as_posix()
-        return dict(range_id=W.digest({'candidate_range': ref}), range_sha256=stamp, file=path.name,
-                    radial_search_mm=model['radial_search_mm'], radial_points=model['radial_points'],
+        return dict(**common, radial_points=model['radial_points'],
                     profile_background=model.get('background_profiling', False),
                     current_solver=sources == self._range_sources()), result
 
@@ -729,8 +755,9 @@ class CandidateControl:
         W.require(type(analysis_id) is str and MAP_NAME.fullmatch(analysis_id), 'Choose a saved candidate map.')
         _, report, digest = self._report(name, report_sha256)
         view = self._analysis_view(safe_path(self._directory(name), analysis_id), report, digest)
-        W.require(view['analysis_sha256'] == analysis_sha256 and view['candidate_analysis']['scope'] == 'all_two_strip_candidates',
-                  'Range analysis requires the opened full candidate map.')
+        W.require(view['analysis_sha256'] == analysis_sha256 and
+                  (view['candidate_analysis']['scope'] == 'all_two_strip_candidates' or _selected_geometry(view)),
+                  'Open a full map or a group with at least two sealed interaction results.')
         return view, digest
 
     def analysis_range(self, name, report_sha256, analysis_id, analysis_sha256, range_id, range_sha256):
@@ -741,7 +768,8 @@ class CandidateControl:
                             range_result=entry, result=result)
         raise ValueError('Choose an available saved range result bound to this map.')
 
-    def run_range(self, name, report_sha256, analysis_id, analysis_sha256, radius_min_mm, radius_max_mm, profile_background=False):
+    def run_range(self, name, report_sha256, analysis_id, analysis_sha256, radius_min_mm, radius_max_mm,
+                  profile_background=False, *, hypothesis=None, tolerance_deg=None, incident_energies_keV=None):
         W.require(_finite(radius_min_mm) and _finite(radius_max_mm) and 0 < radius_min_mm < radius_max_mm
                   and type(profile_background) is bool, 'Enter a positive increasing range search in mm.')
         view, digest = self._range_view(name, report_sha256, analysis_id, analysis_sha256)
@@ -750,6 +778,15 @@ class CandidateControl:
         recipe = dict(analysis_id=analysis_id, analysis_sha256=analysis_sha256,
                       report_sha256=digest, source_sha256=self._range_sources(),
                       radius_min_mm=radius_min_mm, radius_max_mm=radius_max_mm, profile_background=profile_background)
+        if _selected_geometry(view):
+            import gegi_common_source_range as geom
+            W.require(not profile_background, 'Geometric constraints have no fitted background fraction.')
+            recipe.update(common_model=geom.settings(radius_min_mm, radius_max_mm, tolerance_deg,
+                                                      hypothesis, incident_energies_keV),
+                          source_sha256=geom.sources())
+        else:
+            W.require(hypothesis is None and tolerance_deg is None and incident_energies_keV is None,
+                      'Choose a selected group of sealed interactions for common-source geometry.')
         with self.workflow._lock:
             for row, result in self._saved_ranges(name, view):
                 if row['current_solver'] and self._matching_range(result, recipe):
@@ -768,6 +805,9 @@ class CandidateControl:
     @staticmethod
     def _matching_range(result, recipe):
         model = result['model']
+        if 'common_model' in recipe:
+            return (result['source_sha256'] == recipe['source_sha256'] and
+                    result['input_sha256'] == recipe['analysis_sha256'] and model == recipe['common_model'])
         return (result['source_sha256'] == recipe['source_sha256']
                 and result['input_sha256'] == recipe['analysis_sha256']
                 and model.get('background_profiling', False) == recipe['profile_background']
@@ -937,6 +977,15 @@ class CandidateControl:
     @staticmethod
     def _analysis_arguments(analysis, kind, prefix):
         if kind == 'range':
+            if 'common_model' in analysis:
+                model = analysis['common_model']
+                argv = ['../tools/gegi_common_source_range.py', '--imaging', prefix+analysis['analysis_id'],
+                        '--imaging-sha256', analysis['analysis_sha256'], '--output', prefix+analysis['range_file'],
+                        '--radius-min-mm', str(analysis['radius_min_mm']), '--radius-max-mm', str(analysis['radius_max_mm']),
+                        '--hypothesis', model['hypothesis'], '--tolerance-deg', str(model['tolerance_deg'])]
+                if model['incident_energies_keV']:
+                    argv += ['--incident-keV', *map(str, model['incident_energies_keV'])]
+                return argv
             argv = ['../tools/gegi_candidate_range.py', '--imaging', prefix+analysis['analysis_id'],
                     '--output', prefix+analysis['range_file'], '--radius-min-mm', str(analysis['radius_min_mm']),
                     '--radius-max-mm', str(analysis['radius_max_mm'])]

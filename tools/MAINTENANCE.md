@@ -1299,6 +1299,123 @@ active interaction offsets.
 The complete passive energy loss, all positions and the full flight clock stay
 in the physical ledger, while only active Ge deposits enter native drift.
 
+The same explicit preparation command accepts a distinct
+`source_model: one_passive_compton_then_active_kn_directed_escape_chain`
+with `branch: escape` and `escape_direction` as a three-component unit vector
+in the canonical world frame. The last active interaction now deposits only
+its Compton recoil. The outgoing photon must survive from there to the first
+world face through every traversed material. The exit endpoint is a boundary
+crossing, never an additional interaction. The resulting density is against
+the same spatial measure times outgoing solid angle, in
+`mm^(-3*(N+1)) sr^(-1)`. Multiply the terminal Compton rate by its normalized
+angular density and exit survival. There is no additional inverse-square
+factor at the boundary. The outgoing flight time stays outside native drift.
+Integrate over exit directions before comparing with a spatial absorption
+measure. A single directed density cannot be used as an escape probability.
+
+To reuse a known absorption path, also bind its `incidence_prepared` by
+reference and SHA256, preserve the complete input tables and source, and
+declare a different history ID. All original incident legs and preterminal
+scatters are read directly. The final absorption deposit and old native
+waveform cannot substitute for an escape response. Reopen using the passive
+roles above and the directed escape model. A known all-zero active recoil
+ledger retains its separate no-native-input status.
+
+For uncollided incidence use the same explicit preparation interface
+with `passive_mm` set to JSON null **and** the distinct source model
+`uncollided_incidence_active_kn_absorption_chain` or
+`uncollided_incidence_active_kn_directed_escape_chain`. The direct model
+retains the complete material attenuation even along the first leg. Its
+first point is already active Ge at relative time zero. There is no
+passive interaction rate, volume element, recoil or negative time index.
+For N active vertices the density is per emitted photon per mm^(3N)
+before any outgoing angle or energy measure. Do not add spatial densities
+of different dimensions before integrating the extra vertex. Keep the
+older empirical first-atom model separate. The direct terminal response
+and integral use `uncollided_incidence_active_kn_competing_terminals`.
+For a single active vertex the incoming axis begins at the source.
+
+For the same saved recoil, `gegi_passive_escape_energy.py` integrates the
+unobserved azimuth by periodic quadrature. Use a declaration of kind
+`gegi_passive_fixed_escape_energy_v1_declaration` with `directed_prepared`
+(ref and SHA256), the exact saved `outgoing_keV` and integer
+`azimuth_points`. The prepared ray supplies phase zero. The other rays
+rotate about the final incoming direction using the same energy and all
+material paths to the world boundary. The factor converting per steradian
+to per keV is 2π times the electron rest energy divided by outgoing energy
+squared, applied to the unattenuated density before averaging survival.
+Unknown survival contributes [0,1] with the original quadrature weight.
+The resulting bounds exclude discretization error. Register the saved result
+as `passive_escape_energy` with its directed source model and `stages: []`.
+
+```text
+python -B tools/gegi_passive_escape_energy.py --declaration EXIT_ENERGY_DECLARATION_JSON --output NEW_ENERGY_JSON
+```
+
+To compare absorption and fixed-energy escape on a shared analog clock,
+use `gegi_passive_terminal_response_v1_declaration` with `absorption_native`
+and a nonempty `escape_nodes` array. Each node binds `native` (the matching
+COMPLETE.json) and `energy` (the azimuth result) by ref and SHA256. Use
+distinct increasing outgoing energies at the same saved incidence. Set
+`first_active_absolute_ns`, `reference_time_ns` and the full increasing
+`sample_times_from_reference_ns`. Both the source flight and the outgoing
+flight stay outside the active clock. Each response retains its separate
+receipt and 34-channel mean in volts, or an explicit unknown. Node 0 is
+absorption. All later nodes are differential in outgoing keV. No implicit
+bin widths or branch probabilities are assigned. Reopen the saved result
+as `passive_terminal_response` with model
+`one_passive_compton_then_active_kn_competing_terminals` and `stages: []`.
+
+```text
+python -B tools/gegi_passive_terminal_response.py --declaration TERMINAL_DECLARATION_JSON --output NEW_TERMINAL_JSON
+```
+
+For one measured context, first bind `anchor_admission` by ref and SHA256 to
+the original full-context selection plan or the saved finite parent-history
+plan. Supply the exact `original_trigger_id`, `full_context_prepared` binding
+and `onset_support_ns`. The latter defines the pre-frame partition. It is
+not a source onset prior. The parent plan can refer to another ID for its
+native channels and cutoff. The selected ID always supplies its own codes,
+trigger time, acquisition baseline and observed anchor. No selection
+probability or source law from either earlier calculation is reused.
+
+```text
+python -B tools/gegi_passive_terminal_integral.py --declaration ANCHOR_JSON --clock-only
+```
+
+Use the resulting `reference_time_ns` and `sample_times_from_reference_ns`
+in a separately specified physical terminal calculation, with an explicit
+absolute first-active onset. The clock supplies no emission or vertex data.
+For the score command, extend the anchor declaration with kind
+`gegi_passive_terminal_integral_v1_declaration`, a bound `terminal_result`,
+`outgoing_edge_fractions`, `quadrature_orders`, `quadrature_log_tolerance`,
+`draws_per_node` and distinct uint64 `noise_seeds` in node order. Optionally
+set `noise_batch_size` (default 256). The first seed is for absorption.
+
+At incoming terminal energy E, map increasing edge fractions from 0 to 1
+linearly onto [E/(1+2E/(m_e c²)), E] using the model's canonical electron
+rest energy in keV. Every bin needs one explicit interior outgoing energy,
+its full azimuth result and matching native waveform. Each per-keV density
+is multiplied by its physical bin width once. Absorption has no bin width.
+This is a tagged Riemann sum with unmeasured integration error. Do not
+assign post hoc widths to the saved forward example.
+
+For each node with physical weight w and scaled pre evidence D, sum w D P
+for the full conditional ADC probability P and w D K/M for the fixed-anchor
+selection frequency. Divide after adding all nodes. Keep unknown decisions
+in M and retain missing D as unbounded. Empty sampled selection gives no
+ratio. Finite results retain unresolved numerical and source status.
+
+```text
+python -B tools/gegi_passive_terminal_integral.py --declaration TERMINAL_INTEGRAL_JSON --output NEW_LOCAL_DIRECTORY
+```
+
+The same command resumes the identical plan with saved per-node conditional
+factors, noise arrays and original-anchor decisions. Reopen COMPLETE.json
+as `passive_terminal_integral` with the competing-terminal model, the same
+candidate archive and selected IDs. Only the declared ID contributes to
+that result. Neither a full group nor an independent-event model is implied.
+
 The per-emitted-photon spatial submeasure is against the product of d3r for
 the passive vertex and all N active vertices, with units `mm^(-3*(N+1))`.
 Material survival uses the
@@ -1320,6 +1437,9 @@ writes `gegi_initialized_chain_material_rates_v1` for Ge/Al/air with zero
 primaries. Without it, the old two-material/default-energy behavior remains.
 `--energies-keV E1 E2 ...` and `--energies-file FILE` are mutually exclusive;
 the file is UTF-8 whitespace-separated positive unique keV values.
+For exact computed energies use the file form with round-trip decimal text.
+An unquoted PowerShell number passed to an external program can lose digits.
+Keep a mismatched receipt separate and bind only the exact requested key.
 
 ```text
 python -B tools/gegi_passive_rates.py --geometry GDML --macro INITIALIZATION_MACRO --output NEW_RATE_ROOT --include-ge --energies-file MISSING_ENERGIES_FILE
@@ -1329,9 +1449,8 @@ python -B tools/gegi_passive_rates.py --geometry GDML --macro INITIALIZATION_MAC
 the declaration's `passive_rates` list retain all supplied receipts and Ge CSVs.
 Repeated material/energy rows must agree exactly; no interpolation, extrapolation
 or invented Ge coefficient fills a gap. Newly required Ge energies still need
-an explicitly initialized physical input. This passive prepare/collect/ADC path
-is implemented; no new passive-chain science or acceptance execution is claimed
-by this documentation.
+an explicitly initialized physical input. See PROGRESS.md for the distinct
+absorption and directed-escape executions.
 
 `gegi_photon_chain_embedding.exact_embedding(free_vector, vertex_count=N,
 branch=..., source_mm=..., incident_keV=..., atom_identity=...,
@@ -2581,6 +2700,28 @@ counts alongside the unchanged full source census. Control reuses its existing
 plane and peak-contributor views; full-map range analysis remains unavailable
 for this subset. Plane compatibility weights and local position sensitivity are
 uncalibrated, not source probabilities or validated source-position intervals.
+
+For groups with at least two sealed interaction results and no legacy fits,
+the same range job also supports `gegi_common_source_range.py`. It binds the
+selected map, original acquisition and archive hashes, position nodes, ADC
+identities and the canonical external-source domain. Explicitly choose
+`measured_sum_absorption` or `declared_line_escape` with one or more allowed
+incident energies. Each event can satisfy the constraint with any of its
+positive nodes, orders and allowed lines. Weights remain provenance. A
+measured node with no kinematically admissible escape branch cannot be
+silently dropped. Missing geometry leaves the full group unavailable.
+
+For radius r, unit direction u and first vertex v, the sightline is parallel
+to u − v/r. Six normalized cube faces cover the sphere. Normalization on
+each face has derivative norm at most one. Thus the face half-diagonal plus
+|v| times the inverse-radius half-width bounds displacement from the central
+ray vector. The angle bound is asin(displacement / central length) when the
+ball misses the origin, otherwise π. Keep an interval only as compatible
+when a single direction and a branch per represented event satisfy the
+allowance throughout. Exclude only after eliminating every patch. Unresolved
+patches at the numerical limits stay undecided. The far-field limit uses
+1/r = 0 independently of the finite world. This floating-point geometric
+constraint does not estimate an ADC likelihood or a confidence interval.
 
 The separate `gegi-corrected-direct-calibration-v1` release supplies
 `gegi-direct-lattice.npz` for corrected 1,000-ns response at contact pairs

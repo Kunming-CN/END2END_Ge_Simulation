@@ -138,7 +138,29 @@ class CanonicalMaterialPaths:
             return any(r > 0. and abs(radius-r) <= BOUNDARY_MM for r in (part['rmin_mm'], part['rmax_mm']))
         return False
 
+    def world_exit(self, start, direction):
+        """Trace from an interior vertex to the first world face along a unit ray."""
+        p, u = _point(start), _point(direction)
+        if p is None or u is None or not math.isclose(math.hypot(*u), 1., rel_tol=0., abs_tol=1e-12):
+            raise ValueError('Declare a finite vertex and a unit outgoing direction in world coordinates.')
+        if not self._world_inside(p):
+            return {'status': 'unknown_exit_origin', 'reason': 'The exit vertex is outside the open world.'}
+        width = self.world_half_width_mm
+        # Use the reciprocal distance so near-parallel components never
+        # require division by an arbitrarily small direction cosine.
+        inverse = [abs(float(v))/(width-math.copysign(1., v)*float(x))
+                   for x, v in zip(p, u, strict=True)]
+        first = max(inverse)
+        end = p+u/first
+        for i, value in enumerate(inverse):
+            if value == first:
+                end[i] = math.copysign(width, u[i])
+        return self._segment(p, end, world_exit=True)
+
     def segment(self, start, end):
+        return self._segment(start, end, world_exit=False)
+
+    def _segment(self, start, end, *, world_exit):
         """Partition a finite nonzero segment wholly inside the convex world box.
 
         Raw negative residuals and overlap evidence remain in unknown results.
@@ -150,8 +172,9 @@ class CanonicalMaterialPaths:
             'paths_mm': {material: None for material in MATERIALS}, 'reason': None,
             'start_mm': None if p is None else p.tolist(), 'end_mm': None if q is None else q.tolist(),
             'geometry': deepcopy(self.identity['geometry']), 'part_paths_mm': {}, 'overlaps': []}
-        if p is None or q is None or not self._world_inside(p) or not self._world_inside(q):
-            result['reason'] = 'Both finite endpoints must lie strictly inside the original world box.'
+        if (p is None or q is None or not self._world_inside(p) or
+                (float(np.max(np.abs(q))) != self.world_half_width_mm if world_exit else not self._world_inside(q))):
+            result['reason'] = 'Use interior endpoints except for the first world-face crossing of an escape ray.'
             return result
         delta = q-p; length = float(np.linalg.norm(delta)); result['length_mm'] = length
         if not math.isfinite(length) or length <= 0.:

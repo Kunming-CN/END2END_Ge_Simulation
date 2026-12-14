@@ -2423,7 +2423,7 @@ async function openCandidatePlane(){
         (used.lateral||0)+' two-site lateral fits, '+(used.partial_lateral||0)+' one-site lateral fits, and '+(used.center||0)+' center fits.','notice'));
       if(fallback.length)target.append(node('p','Lateral fallback · '+fallback.join(' · '),'muted'));
     }
-    const range=!partial?candidateRangePanel(reply,current):null;
+    const range=!partial||Array.isArray(reply.range_options)?candidateRangePanel(reply,current):null;
     if(range)target.append(range);
     function paint(){
       const showingShared=mapChoice?.value==='shared';
@@ -2503,13 +2503,14 @@ function candidateEventContributionTable(rows,current){
   section.append(table);return section;
 }
 function candidateRangePanel(map,current){
+  const common=map.candidate_analysis.scope==='explicit_selected_candidates';
   const region=node('section'),message=node('p','','notice'),output=node('div'),choices=node('select');
   const rangeOptions=new Map((map.range_options||[]).map(row=>[row.range_id,row]));
   const min=node('input'),max=node('input'),nuisance=node('input'),run=node('button','Run 3D range analysis'),open=node('button','Open saved range analysis');
   const binding={name:map.name,report_sha256:map.report_sha256,analysis_id:map.analysis_id,analysis_sha256:map.analysis_sha256};
   let loading=false,viewGeneration=0,lastStatus=null;
   message.setAttribute('role','status');message.setAttribute('aria-live','polite');
-  for(const [input,value] of [[min,'20'],[max,'10000']]){input.type='number';input.step='any';input.min='0';input.value=value;}
+  for(const [input,value] of [[min,common?'1':'20'],[max,common?'4500':'10000']]){input.type='number';input.step='any';input.min='0';input.value=value;}
   nuisance.type='checkbox';nuisance.style.cssText='display:inline;width:auto;min-height:0;margin-right:8px';
   const fields=node('div',undefined,'horizontal');
   for(const [text,input] of [['Minimum search distance · mm',min],['Maximum search distance · mm',max]]){
@@ -2518,13 +2519,31 @@ function candidateRangePanel(map,current){
   const nuisanceLabel=node('label');nuisanceLabel.append(nuisance,node('span','Also fit the uniform-angle background fraction'));
   const saved=node('label','Saved 3D range results');saved.append(choices);
   const actions=node('div',undefined,'actions');actions.append(open,run);
-  region.append(node('h4','Three-dimensional source range'),node('p','Fit directions on the full sphere and scan distance from detector origin (0, 0, 0) mm. The score profiles are uncalibrated.'),
-    saved,fields,nuisanceLabel,actions,message,output);
+  const hypothesis=node('select'),lines=node('input'),width=node('input');
+  if(common){
+    run.textContent='Find compatible distances';
+    for(const [key,label] of [['measured_sum_absorption','Full absorption at measured energy sum'],['declared_line_escape','Two scatters followed by escape']]){
+      const choice=node('option',label);choice.value=key;hypothesis.append(choice);
+    }
+    lines.placeholder='e.g. 1173.228, 1332.492';
+    width.type='number';width.step='any';width.min='0';width.max='180';width.value=String(map.model.angular_nuisance_sigma_deg);
+    const lineLabel=node('label','Allowed incident energies · keV, comma separated');lineLabel.append(lines);
+    hypothesis.onchange=()=>{lineLabel.hidden=hypothesis.value!=='declared_line_escape';};hypothesis.onchange();
+    for(const [label,input] of [['Interaction assumption',hypothesis],['Angular tolerance · degrees',width]]){
+      const field=node('label',label);field.append(input);fields.append(field);
+    }
+    region.append(node('h4','Common-source distance for selected interactions'),
+      node('p','Search all directions from the crystal centre, using the saved positions and both site orders. The angular tolerance is a geometric allowance. It has no calibrated confidence level.'),
+      saved,fields,lineLabel,actions,message,output);
+  }else{
+    region.append(node('h4','Three-dimensional source range'),node('p','Fit directions on the full sphere and scan distance from detector origin (0, 0, 0) mm. The score profiles are uncalibrated.'),
+      saved,fields,nuisanceLabel,actions,message,output);
+  }
   function refreshChoices(){
     const selected=choices.value;
     choices.replaceChildren();
     for(const row of rangeOptions.values()){
-      const text=row.file+' · '+row.radial_search_mm.join('–')+' mm'+(row.profile_background?' · Profiled background':'')+
+      const text=(row.common_model?commonAssumption(row.common_model):row.file)+' · '+row.radial_search_mm.join('–')+' mm'+(row.profile_background?' · Profiled background':'')+
         (row.current_solver?'':' · Archived solver');
       const option=node('option',text);option.value=row.range_id;choices.append(option);
     }
@@ -2541,7 +2560,7 @@ function candidateRangePanel(map,current){
       if(Object.keys(binding).some(key=>reply[key]!==binding[key])||reply.range_result.range_sha256!==entry.range_sha256||
         reply.range_result.range_id!==entry.range_id||reply.result.input_sha256!==map.analysis_sha256)throw Error('The range result belongs to a different saved map.');
       message.textContent=entry.current_solver?'Saved range analysis opened.':'Archived range analysis opened with its recorded solver version.';
-      output.append(renderCandidateRange(reply.result));
+      output.append(common?renderCommonRange(reply.result):renderCandidateRange(reply.result));
     }catch(error){if(current()&&generation===viewGeneration)message.textContent=error.message;}
   }
   choices.onchange=()=>{++viewGeneration;output.replaceChildren();open.disabled=!choices.value;};
@@ -2549,9 +2568,15 @@ function candidateRangePanel(map,current){
   run.onclick=async()=>{
     const low=Number(min.value),high=Number(max.value);
     if(!Number.isFinite(low)||!Number.isFinite(high)||low<=0||high<=low){message.textContent='Choose a positive increasing distance search.';return;}
+    const options=common?{hypothesis:hypothesis.value,tolerance_deg:Number(width.value),
+      incident_energies_keV:hypothesis.value==='declared_line_escape'?lines.value.split(',').map(Number):[]}:{profile_background:nuisance.checked===true};
+    if(common&&(!(options.tolerance_deg>0&&options.tolerance_deg<=180)||options.incident_energies_keV.some(x=>!Number.isFinite(x)||x<=0))){
+      message.textContent='Enter an angular tolerance above 0 and up to 180 degrees, and positive energies for escape.';return;
+    }
+    ++viewGeneration;output.replaceChildren();
     loading=true;run.disabled=true;message.textContent='Preparing range analysis from saved fits…';
     try{
-      const reply=await api('/api/workflow/gegi-candidates/range',{...binding,radius_min_mm:low,radius_max_mm:high,profile_background:nuisance.checked===true});
+      const reply=await api('/api/workflow/gegi-candidates/range',{...binding,radius_min_mm:low,radius_max_mm:high,...options});
       if(!current())return;
       if(reply.reused){rangeOptions.set(reply.range_id,reply);refreshChoices();choices.value=reply.range_id;await openResult(reply);}
       else await inspectCandidateJob(map.name);
@@ -2573,6 +2598,31 @@ function candidateRangePanel(map,current){
     }
   };
   candidateRangeRefresh(candidateJob);
+  return region;
+}
+function commonAssumption(model){
+  return (model.hypothesis==='declared_line_escape'?'Escape · '+model.incident_energies_keV.join(' / ')+' keV':'Measured-sum absorption')+
+    ' · ±'+model.tolerance_deg+'°';
+}
+function renderCommonRange(result){
+  const region=node('div'),g=result.geometry,table=node('table'),body=node('tbody'),head=node('thead'),labels=node('tr');
+  const ids=list=>list.length?list.join(', '):'none';
+  const state={compatible:'Compatible',excluded:'Excluded',undecided:'Undecided'};
+  region.append(node('h5',commonAssumption(result.model)),
+    node('p','Modeled triggers · '+ids(g.modeled_original_trigger_ids)+'. Missing geometry · '+ids(g.unknown_original_trigger_ids)+
+      '. Partial geometry · '+ids(g.partially_unknown_original_trigger_ids)+'.'));
+  if(g.full_group_status==='unavailable_missing_geometry')region.append(node('p','Full group unavailable. Distances refer only to the represented alternatives.','notice'));
+  if(!g.bands.length){region.append(node('p','At least two events with measured geometry are needed.'));return region;}
+  for(const label of ['Distance from centre (mm)','Common-source geometry'])labels.append(node('th',label));
+  head.append(labels);table.append(head,body);
+  for(const band of g.radial_summary){
+    const row=node('tr');row.append(node('td',band.radial_mm.map(v=>Number(v.toPrecision(6))).join(' – ')),node('td',state[band.status]));body.append(row);
+  }
+  region.append(table,node('p','Far-field limit · '+state[g.far_field.status]+'. '+(g.far_field.status==='compatible'?
+    'Distant sources remain possible under the angular constraint. ':'')+'The finite search ends at the chosen bounds or simulation boundary.'),
+    node('p','Every compatible distance has a matching direction. Undecided bands may contain solutions. These ranges do not give a unique position or a confidence interval.','muted'),
+    featureDetails('Example positions, matching orders and input details',{bands:g.bands,far_field:g.far_field,
+      events:result.events,model:result.model,domain:result.domain,input_bindings:result.input_bindings,source_sha256:result.source_sha256}));
   return region;
 }
 function renderCandidateRange(result){

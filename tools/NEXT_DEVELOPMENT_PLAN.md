@@ -1,10 +1,76 @@
 # GeSignal development plan
 
-The December5 owner request activates a20-minute development heartbeat in the
-current chat (a865f2b7-4c7e-4fc6-b446-d0c2e48867d1). It resumes the next concrete
-step below and continues executable authorized work after each milestone. Do not
-pause it merely after committing, merging or publishing; earlier no-recreation
-and pause-after-sync scheduling notes are superseded for this task only.
+## One-time direction review and active sequence — 2026-12-14
+
+The owner resumed development here after the pause. The single 20-minute
+reminder is read-only. Current ownership and worker state are local. The
+December 6 sequence below records history, including since-completed work.
+PR131 shipped the one-passive-scatter model. Its separately declared input
+and 34-channel response are sealed. There is no measured trigger assignment
+for that artificial forward path. Do not score it against an arbitrary ID.
+
+The 419-stage study covers 13 common modeled IDs out of 25. Its 23 failed
+comparisons out of 52 and the later single-history concentration (numerator
+ESS 1 even after summing all 21,734 atoms) rule out using the current estimates
+to rank sources reliably. Two source points cannot identify a continuous
+distance. More seeds, modes or fit steps are not the next deliverable.
+
+1. M3 geometry. From an explicit saved group of measured interactions, find
+   continuous detector-centred distance bands for a common external source.
+   Retain both site orders, positive position nodes and every original ID.
+   Admit the measured-sum absorption and separately declared two-scatter escape
+   assumptions explicitly. Bound all directions and the full interval between
+   distances. Return actual compatible paths, excluded and undecided bands,
+   a separate far-field comparison and full-group availability through
+   Control. Reuse the sealed 26/30/31 map once. Never infer probability or
+   accuracy from a nominal angular tolerance or promote the subset to all IDs.
+2. M3 physical inference. Use these finite-vertex constraints to distinguish
+   radial degeneracy from integration failure. If distant solutions remain,
+   retain open ranges. Supply a common physical history model for emission,
+   passive loss, active deposits and escape with a shared clock. Combine
+   complete histories before conditioning on original ADC codes and selection.
+   Keep support outside any guidance region and use the actual proposal
+   density. Do not use a geometric band as a physical cut. Report positions,
+   competing solutions and statistical uncertainty only for a stable applicable
+   estimator with independent numerical evidence and all needed event factors.
+3. M4. Score sealed reconstructions on independent source positions, recording
+   bias, wrong-source choices, unavailable cases, and coverage with original
+   denominators. Distinguish repeated noise from independent source cases.
+4. M5. Complete joint isotope, cascade, background and overlap inference on
+   the same readout. Advance a concrete blocking model term earlier where
+   required by step 2. Preserve M1/M2 and M6 deliveries, existing scientific
+   records and the separate calibration and software releases.
+
+Step 1 is delivered locally. The modeled 26/31 subset admits the far field,
+and 30 remains unknown. Step 2 now includes directed escape and a separate
+fixed-recoil azimuth integral after one passive scatter. Both are saved.
+The two sealed terminal responses have now been sampled on the same
+nominal readout clock. An explicit outgoing-energy integral with the same
+selected observation in both lanes is implemented, without execution.
+The measured clock reader recovered each original 26/30/31 context from
+its own archive and saved admission. Keep 30 even without an M1 fit.
+Different recoil energies need different Ge signals. Reuse matching independent site responses only with
+verified linearity and exact geometry, clock and channel identity. A summed
+absorption waveform alone cannot supply the escape signal. A per-keV factor
+needs an energy measure before combining it with an absorption point mass.
+Carry pre-code evidence and original selection denominators in both lanes,
+including unknown terms. Do not fit the declared forward example to a
+measured trigger or choose a source from the geometric witnesses.
+
+Direct and once-scattered incidence now use the same nominal material
+paths, rates and KN convention. Each has its own spatial measure. Only
+the separately declared direct single-site absorption input has been
+evaluated for the direct branch. Next supply an incident-path integration
+rule driven by the measured contexts. It must cover active-only paths
+as well as the declared passive family, retain every source, line and order under the stated physical
+measure, and leave missing rate or response terms unknown. Explicitly
+separate the emission time from the first-active time. A fixed-path
+factor is an integrand. Integrate before conditioning and retain original
+trigger dependence unless a specific independent-event model is declared.
+Do not start a physical calculation until the input law and support
+are explicit. For M3 acceptance require a common multi-event position,
+distance and uncertainty or an explicit unavailable result with the
+responsible unknowns. M4 additionally requires independent source data.
 
 ## One-time progress review and execution order — 2026-12-06
 
@@ -573,7 +639,7 @@ interaction reconstruction, direction and source-study preparation. Reuse these
 implementations; framework-first work must not indefinitely defer the remaining
 scientific capabilities.
 
-Follow the December6 execution order above. M3 remains scientifically unresolved.
+Follow the current sequence at the top. M3 remains scientifically unresolved.
 Display `numerically_unresolved`, `unknown` and unsupported states accurately.
 Numerical tails and a finite single-event distance are not prerequisites for
 other useful capabilities. Do not restart the completed direction review,
@@ -1039,11 +1105,8 @@ Keep work in the existing project and environments, retain scientific originals
 and unique failures, and use derivative outputs. No automatic large production,
 global package changes, extra reviewers or resets are authorized.
 
-The former GeGI reminder was deleted on December4; the owner explicitly
-activated the current20-minute heartbeat on December5, as identified at the top
-of this plan. Keep that one supervisor active; GitHub synchronization does not
-pause it. PLANAR3 reminder automation-2 remains paused. Do not create a duplicate
-reminder or competing supervisor. Continue executable core development and
+Keep one supervisor and the single reminder identified in local state.
+PLANAR3 reminder automation-2 remains paused. Continue executable core development and
 notify for substantive progress, an actual failure or a needed decision.
 
 ## Historical plans

@@ -1,5 +1,24 @@
 # Project working rules
 
+## Current owner update — 2026-12-14
+
+The owner resumed continuous development in the new window after the pause
+and authorized GitHub delivery. Use the latest PROGRESS.md and the December 14
+sequence atop tools/NEXT_DEVELOPMENT_PLAN.md. The single 20-minute reminder
+is read-only. Earlier supervisor ownership and schedule text are historical.
+PR131 and the subsequent declared passive input and native response are
+complete. Preserve original IDs, unknowns and clocks, reuse sealed work, and
+keep geometric compatibility distinct from a calibrated source likelihood.
+The 26/30/31 conditional geometric range and the separately declared passive
+directed-escape preparation are now complete. Reuse both results and all
+original failures in PROGRESS.md. No additional direction, tolerance, seed,
+sample or iteration ladder. The directed outcome is per solid angle. It does
+not establish an angular integral or a measured-event classification.
+The separately declared 256-node azimuth sum, escape native group and
+two-branch analog readout are complete. Reuse their saved results and
+preserve the pending-file evidence. One fixed outgoing energy alone cannot
+supply an integral or identify a measured trigger.
+
 ## Current execution continuation — 2026-12-06
 
 The fixed all25 study, bounded-native correction, centered128-history experiment
