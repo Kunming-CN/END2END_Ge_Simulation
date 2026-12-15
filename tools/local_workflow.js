@@ -4148,13 +4148,16 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',matched:'Cascade intervals · Matched barium background'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',matched:'Cascade intervals · Matched barium background'};
+let observationTemplates={};
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
   file.disabled=observationBusy||!observationReady;
   $('gegi-observation-method').disabled=file.disabled;
-  const stream=$('gegi-observation-method').value==='stream';
+  const method=$('gegi-observation-method').value;
+  const stream=['stream','prediction'].includes(method);
+  $('gegi-stream-template').textContent=stream?JSON.stringify(observationTemplates[method],null,2):'';
   $('gegi-stream-format').hidden=!stream;
   $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
   $('gegi-isolated-format').hidden=stream;
@@ -4184,7 +4187,7 @@ async function observationInventory(selected){
   extra.replaceChildren();
   observationExtensions(extra,v);
   observationReady=v.ready;
-  $('gegi-stream-template').textContent=v.stream_template?JSON.stringify(v.stream_template,null,2):'';
+  observationTemplates={stream:v.stream_template,prediction:v.prediction_template};
   if(v.blank){
     $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
     $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
@@ -4252,6 +4255,43 @@ function observationValidation(box,point,evidence){
   }
   box.append(node('p','Source coordinates were compared after the estimate was sealed. Positive range error means the estimate lies farther from the detector.','muted'));
 }
+function showPrediction(box,r,reply){
+  const fmt=sourceStudyNumber;
+  const status={open_observation:'Incomplete recording · Distance unavailable',supported:'Conditional distance ranges',
+    background_permitted:'Barium alone remains possible',outside_support:'Outside the training range · Distance unavailable',
+    undecided:'Unresolved projection',no_compatible_fit:'No compatible solution within the calibrated model'};
+  box.replaceChildren(node('h4',status[r.status]));
+  box.append(sourceStudyRows(['View','Committed triggers','Total triggers','Missing signal onsets (ns)'],
+    r.views.map((v,i)=>[['A','B−','B+'][i],v.committed,v.count??'Unknown',v.missing.map(m=>m.onset_ns).join(', ')||'—'])));
+  if(r.regions){
+    box.append(sourceStudyRangeTable(r.profiles,[['Whole records',r]]),
+      node('p','Only rates inside the training range of every view are evaluated. Undecided segments need additional support. A full range gives no distance resolution.'),
+      node('p','The cutoff uses rank '+r.rank+' of '+r.blocks+' simulated clock groups. Changes in response, activity or missing currents can affect retention. Experimental coverage is unknown.','muted'));
+    const interval=([lo,hi],scale=1)=>fmt(lo/scale)+' – '+(hi==null?'∞':fmt(hi/scale));
+    const rates=Object.entries(r.regions).flatMap(([ray,rows])=>rows.filter(v=>v.distance_mm).map(v=>
+      [ray,interval(v.distance_mm),interval(v.co_Bq,1000),interval(v.ba_initial_per_s),
+        v.unavailable_mean_upper.map(n=>n==null?'—':fmt(n)).join(' / ')]));
+    if(rates.length)box.append(sourceStudyDetails('Activity ranges within each segment',panel=>{
+      panel.append(node('p','Each column is projected separately. Endpoints need not occur together. The final column bounds the mean number of missing inputs under the response model.'),
+        sourceStudyRows(['Ray','Distance (mm)','Co (kBq)','Initial Ba decays/s','Missing inputs · A / B− / B+'],rates));
+    }));
+    box.append(sourceStudyDetails('Whole-record calibration',panel=>{
+      panel.append(sourceStudyRows(['View','Coordinate','Projection','Record SD','Calibration SD','Combined scale'],
+        r.projections.flatMap((v,j)=>v.coordinates.map((name,i)=>[['A','B−','B+'][j],name,fmt(v.projected[i]),
+          fmt(v.observation_sd[i]),fmt(v.calibration_sd[i]),fmt(v.scale[i])]))),
+        node('p','Values are in equivalent input counts. SD denotes standard deviation. The two spread estimates set the scale of the comparison.'));
+      r.projections.forEach((v,j)=>{if(v.outside.length)panel.append(node('p',['A','B−','B+'][j]+
+        ' · Reference conditions outside the training range retained in the ranking · '+v.outside.join(', '),'notice'));});
+    }));
+  }else box.append(node('p','Committed triggers give lower bounds. All three complete views are needed for a range.'));
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.validation)observationValidation(box,null,reply.validation);
+  box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+r.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,
+      prediction_sha256:r.prediction.sha256,solver_sha256:r.producer.sha256},null,2)));
+  }));
+}
 function showStreamObservation(box,r,reply){
   const fmt=sourceStudyNumber;
   const status={open_observation:'Incomplete recording · Distance unavailable',unidentified:'Position unresolved',
@@ -4291,6 +4331,7 @@ function showStreamObservation(box,r,reply){
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
   if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
+  if(reply.receipt.method==='prediction')return showPrediction(box,r,reply);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
     excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
   const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};

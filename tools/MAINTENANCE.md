@@ -4134,7 +4134,25 @@ centering at expected qualified inputs. This is a model-dependent
 prediction rule. Differences between donor banks, activities and
 interior geometry can violate exchangeability with new measurements.
 
-To use this calibration in Control, run
+For **Continuous readout · Whole-record prediction**, run
+`python tools/gegi_observation_control.py link-prediction --prediction RUN/prediction.json`.
+The matching continuous calibration and its inputs must remain installed.
+Use the calibrated template shown in Control. For command-line use,
+run `gegi_stream_prediction_region.py --prediction RUN/prediction.json
+--observation INPUT --output .local/three-view-prediction.json` in the
+transport environment. Each segment uses two nonnegative endpoint
+coefficients whose sum gives the relative cobalt activity. The second
+coefficient divided by that sum gives the fractional distance along
+the segment. A third coefficient scales the initial barium rate.
+All three views share these coefficients. Intersect the discrepancy
+bands with each view's training hull before projecting distances and
+rates. Keep a segment undecided if its only compatible rates are
+outside that hull. An open view leaves all intervals unavailable.
+An upper bound on expected missing inputs accompanies each retained
+segment. It does not reconstruct their signals. Use the usual holdout
+seal and score commands with a separate roster for this method.
+
+To use the original local fit in Control, run
 `python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
 In **Analyze a three-view observation**, select **Continuous readout ·
 Local fit** and expand the calibrated template. Use a separate JSON

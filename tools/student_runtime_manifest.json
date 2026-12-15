@@ -204,6 +204,7 @@
       "tools/gegi_stream_prefix.py",
       "tools/gegi_observed_stream_range.py",
       "tools/gegi_stream_prediction.py",
+      "tools/gegi_stream_prediction_region.py",
       "tools/gegi_pooled_pose_response.py",
       "tools/gegi_measured_pose_inference.py",
       "tools/gegi_interior_pose.py",

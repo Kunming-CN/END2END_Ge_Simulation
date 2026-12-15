@@ -8,6 +8,9 @@ clocks, 228 reserved rows on 57 clocks and all 19 three-view maxima.
 One reserved left-far mean is outside training support. Keep it in
 the scale comparison. No prior observation is an independent check
 of this calibration. Do not refit the previous matched observation.
+The predictive projection, Control import and interval scoring are
+ready. Use one prospective simulation under the fixed protocol.
+Never count an open recording as a miss or a full range as precision.
 
 The 194 missing carrier times in 13 original groups were recovered
 at the unchanged drift cap. Reuse unfinished-clock-dec15, the

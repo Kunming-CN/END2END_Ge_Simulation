@@ -14,7 +14,8 @@ PROFILE = '.local/gegi-saved-inputs/three-view.json'
 PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-paired.json',
             'cascade':'.local/gegi-saved-inputs/three-view-cascade.json',
             'matched':'.local/gegi-saved-inputs/three-view-matched.json',
-            'stream':'.local/gegi-saved-inputs/three-view-stream.json'}
+            'stream':'.local/gegi-saved-inputs/three-view-stream.json',
+            'prediction':'.local/gegi-saved-inputs/three-view-prediction.json'}
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -107,9 +108,18 @@ def link_cascade(path):
     preserve(safe_path(W.ROOT,PROFILES['cascade']),dict(kind=KIND+'_inputs',files=dict(limits=ref)))
 
 
-def link_stream(path):
+def link_stream(path,method='stream'):
     import gegi_observed_stream_range as stream
     ref = stream.bind(path)
+    files = {}
+    if method=='prediction':
+        files['prediction'] = ref
+        params = W.read(asset(W.ROOT,ref))
+        W.require(params['kind']=='gegi_stream_prediction_v1'
+                  and params['producer']==stream.bind(W.ROOT/'tools/gegi_stream_prediction.py'),
+                  'Use a matching whole-record prediction calibration.')
+        ref = params['calibration']
+    files['calibration'] = ref
     cal = W.read(asset(W.ROOT,ref))
     W.require(cal['kind']==stream.CALIBRATION and cal['producer']==stream.bind(W.ROOT/'tools/gegi_stream_mark_calibration.py'),
               'Use the matching full-duration continuous calibration.')
@@ -119,7 +129,7 @@ def link_stream(path):
     asset(W.ROOT,clock['matrix'])
     W.require(clock['matrix']==response['matrix'] and cal['live_ns']==clock['live_ns']
               and cal['exposure_ns']==clock['exposure_ns'],'Match the detector poses and continuous clocks.')
-    preserve(safe_path(W.ROOT,PROFILES['stream']),dict(kind=KIND+'_stream',files=dict(calibration=ref),
+    preserve(safe_path(W.ROOT,PROFILES[method]),dict(kind=KIND+'_'+method,files=files,
              template=stream.template(cal['prepared'])))
 
 
@@ -169,10 +179,11 @@ def options(root):
                 entry = W.read(receipt)
                 rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed'],
                                  method=entry.get('method','marginal')))
-    methods = [key for key in ('paired','cascade','marginal','stream','matched') if safe_path(root,PROFILES[key]).is_file()]
+    methods = [key for key in ('paired','cascade','marginal','stream','prediction','matched') if safe_path(root,PROFILES[key]).is_file()]
     reply = dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
-    if 'stream' in methods:
-        reply['stream_template'] = W.read(safe_path(root,PROFILES['stream']))['template']
+    for method in ('stream','prediction'):
+        if method in methods:
+            reply[method+'_template'] = W.read(safe_path(root,PROFILES[method]))['template']
     if 'matched' in methods:
         ref = W.read(safe_path(root,PROFILES['matched']))['files']['blank']
         path = safe_path(root,ref['ref'])
@@ -203,7 +214,7 @@ def analyze(studies,raw,method='marginal'):
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
     settings = W.read(profile)
     files = settings['files']
-    if method=='stream':
+    if method in ('stream','prediction'):
         import gegi_observed_stream_range as stream
         clean = stream.clean(raw,settings['template'])
     elif method=='matched':
@@ -260,7 +271,8 @@ def estimate(key,method='marginal'):
     root = W.ROOT
     folder = directory(root,key)
     files = W.read(safe_path(root,PROFILES[method]))['files']
-    required = {'cascade':('limits',),'stream':('calibration',),'matched':('limits','blank')}.get(method,INPUTS)
+    required = {'cascade':('limits',),'stream':('calibration',),'prediction':('calibration','prediction'),
+                'matched':('limits','blank')}.get(method,INPUTS)
     paths = {k:asset(root,files[k]) for k in required}
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
@@ -268,13 +280,18 @@ def estimate(key,method='marginal'):
     def complete(counts):
         W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
                 observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
-    if method=='stream':
-        import gegi_observed_stream_range as stream
+    if method in ('stream','prediction'):
         if not dest.exists():
-            W.write(dest,dict(stream.infer(files['calibration'],observed),id=key))
+            if method=='prediction':
+                from gegi_stream_prediction_region import infer
+                result = infer(files['prediction'],observed)
+            else:
+                from gegi_observed_stream_range import infer
+                result = infer(files['calibration'],observed)
+            W.write(dest,dict(result,id=key))
         report = W.read(dest)
         W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
-                  and report['calibration']==files['calibration'],'Resume the same continuous measurement.')
+                  and all(report[k]==files[k] for k in paths),'Resume the same continuous measurement.')
         return complete([v['committed'] for v in report['views']])
     import gegi_joint_position as joint
     import gegi_background_test as background
@@ -319,6 +336,7 @@ if __name__=='__main__':
         setup.add_argument('--'+field,type=Path,required=True)
     commands.add_parser('link-cascade').add_argument('--limits',type=Path,required=True)
     commands.add_parser('link-stream').add_argument('--calibration',type=Path,required=True)
+    commands.add_parser('link-prediction').add_argument('--prediction',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -330,6 +348,8 @@ if __name__=='__main__':
         link_cascade(args.limits)
     elif args.mode=='link-stream':
         link_stream(args.calibration)
+    elif args.mode=='link-prediction':
+        link_stream(args.prediction,'prediction')
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

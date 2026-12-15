@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Whole-record inversion and Control.** The separate prediction
+method shares the measured continuous template. All three training
+hulls constrain one common pair of rates. Both source rays retain
+all compatible segments and unresolved projections. The result
+includes the initial Ba rate and an upper bound on the mean number
+of unavailable inputs. The model conditions on qualified currents.
+In `continuous-uncertainty-dec15`, 60 synthetic centers retained
+their input rates and distances. Collapsing the bands for a purely
+algebraic check gave maximum error 2.85e-14 mm or less. High inputs
+were outside support and incompatible centers returned an empty set.
+Two artificial Control imports (open and outside support) preserved
+all unknowns, excluded duplicate observations from the unshared
+score and reopened unchanged. Both displays were checked. These
+checks provide no measured accuracy evidence.
+
 **Whole-record predictive calibration.** Under
 `continuous-uncertainty-dec15` declaration
 878799dcdd3873b2c70a46e270f8049672f2323bb00ade4dfe09770c11d9000b

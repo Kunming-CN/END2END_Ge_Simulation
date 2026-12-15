@@ -30,7 +30,18 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
-            if receipt.get('method')=='stream':
+            if receipt.get('method')=='prediction':
+                views = fit['views']
+                opened = any(v['count'] is None for v in views)
+                require(fit['kind']=='gegi_stream_prediction_region_v1' and len(views)==3
+                        and receipt['observed']==[v['committed'] for v in views]
+                        and opened==(fit['status']=='open_observation') and opened==('regions' not in fit),
+                        'Preserve the predictive intervals and all three continuous clocks.')
+                hashes = dict(calibration=fit['calibration']['sha256'],prediction=fit['prediction']['sha256'],
+                              estimator=fit['producer']['sha256'])
+                row.update(interval_only=True,prediction=fit['status'],views=views,
+                           decision=fit['status'],regions=fit.get('regions'),background='not_applied')
+            elif receipt.get('method')=='stream':
                 views = fit['views']
                 opened = any(v['count'] is None for v in views)
                 require(fit['kind']=='gegi_observed_stream_range_v1' and len(views)==3
@@ -64,7 +75,7 @@ def seal(roster,root=ROOT):
             require(version is None or version==hashes,'Keep analysis and calibration versions separate.')
             version = hashes
             row.update(result_sha256=receipt['result_sha256'])
-            if 'continuous' not in row:
+            if 'continuous' not in row and 'prediction' not in row:
                 row.update(decision=fit['decision'],regions=fit['region']['regions'])
         rows.append(row)
     uses = Counter(x for r in rows for x in r['exposures'])
@@ -115,6 +126,8 @@ def evaluate(row,xyz):
     if 'continuous' in row:
         item.update(continuous=row['continuous'],views=row['views'],
                     extrapolated=any(p['status']=='extrapolated' for p in peaks))
+    if 'prediction' in row:
+        item.update(prediction=row['prediction'],views=row['views'])
     if xyz is None:
         return dict(item,group='background')
     require(type(xyz) is list and len(xyz)==3 and all(type(x) in (int,float) and math.isfinite(x) for x in xyz),
@@ -131,7 +144,7 @@ def evaluate(row,xyz):
         best = peaks[0]
         item.update(wrong_side=best['side']!=side,error_mm=best['distance_mm']-distance,
                     position_error_mm=math.dist(xyz,best['source_mm']))
-    if 'continuous' in row:
+    if 'continuous' in row or row.get('prediction') in ('open_observation','outside_support','undecided'):
         return item
     regions = row['regions']
     radial = ranges(r for rows in regions.values() for r in rows)
@@ -196,6 +209,17 @@ def score(sealed,truth):
             'Provide one configured position or background designation for every sealed ID.')
     rows = [evaluate(r,labels[r['id']]) for r in data['cases']]
     unshared = [r for r in rows if not r['shared'] and not r['reused_result']]
+    if 'prediction' in (data['version_sha256'] or {}):
+        def predictive(cases):
+            counts = summary(cases)
+            return dict(outcomes=Counter(r.get('prediction','missing') for r in cases),
+                        **{k:counts[k] for k in ('total','on_support','off_support','background_only',
+                                                'position','distance','full_range')})
+        return dict(kind=KIND,sealed_sha256=sha(sealed),truth_sha256=sha(truth),rows=rows,
+                    all_cases=predictive(rows),unshared_cases=predictive(unshared),
+                    scope='Conditional retention within the whole-record calibration. Open recordings and '
+                          'unavailable projections remain unknown. Full ranges count as retained. '
+                          'These descriptive fractions do not establish distance precision or coverage.')
     if 'continuous' in (data['version_sha256'] or {}):
         return dict(kind=KIND,sealed_sha256=sha(sealed),truth_sha256=sha(truth),rows=rows,
                     all_cases=continuous_summary(rows),unshared_cases=continuous_summary(unshared),
