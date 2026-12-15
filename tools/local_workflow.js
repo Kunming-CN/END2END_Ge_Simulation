@@ -4315,7 +4315,17 @@ function showPrediction(box,r,reply){
       r.projections.forEach((v,j)=>{if(v.outside.length)panel.append(node('p',['A','B−','B+'][j]+
         ' · Reference conditions outside the training range retained in the ranking · '+v.outside.join(', '),'notice'));});
     }));
-  }else box.append(node('p','Committed triggers give lower bounds. All three complete views are needed for a range.'));
+  }else{
+    box.append(node('p','Committed triggers give lower bounds. The full three-view interval is unavailable.'));
+    const outer=r.completion_envelope;
+    if(outer){
+      const views=outer.complete_views.map(i=>['A','B−','B+'][i]).join(' / ');
+      box.append(node('h5','Limits from complete views · '+views),
+        sourceStudyRows(['Complete views','Ray','Still possible (mm)','Undecided (mm)','Width / modeled width (mm)'],
+          sourceStudyRangeRows(outer.profiles,views,outer)),
+        node('p','This calculation allows any missing record and keeps the training limits of all three views. Only the complete views constrain the measured response. Remaining distances may still be incompatible with a physical continuation. These limits are excluded from validation scores.','muted'));
+    }
+  }
   if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
   if(reply.validation)observationValidation(box,null,reply.validation);
   box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{

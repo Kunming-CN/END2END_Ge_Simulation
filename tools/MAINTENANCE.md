@@ -4147,7 +4147,14 @@ the segment. A third coefficient scales the initial barium rate.
 All three views share these coefficients. Intersect the discrepancy
 bands with each view's training hull before projecting distances and
 rates. Keep a segment undecided if its only compatible rates are
-outside that hull. An open view leaves all intervals unavailable.
+outside that hull. An open view leaves the full prediction unavailable.
+If at least one view is complete, a separate outer set drops the
+discrepancy inequalities of every open view. For any fitted mean
+an unrestricted missing projection can equal that mean. This
+elimination therefore retains every compatible full record, subject
+to the same input hulls. It ignores even the committed prefix in
+the discrepancy calculation. A retained distance need not have a
+physical continuation. The full prediction score stays unknown.
 An upper bound on expected missing inputs accompanies each retained
 segment. It does not reconstruct their signals. Use the usual holdout
 seal and score commands with a separate roster for this method.

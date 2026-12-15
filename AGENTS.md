@@ -12,6 +12,8 @@ The first prospective prediction is sealed as unavailable. A stopped
 at Co parent 91 with 29 committed triggers. Preserve both unfinished
 groups, the original 20/17 closed views and the M4 comparison of five
 analyses on four distinct signals. No replacement trial or refitting.
+For future incomplete inputs keep the separate complete-view outer
+set out of full-record scoring. No completion is imputed.
 
 The 194 missing carrier times in 13 original groups were recovered
 at the unchanged drift cap. Reuse unfinished-clock-dec15, the

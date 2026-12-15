@@ -31,9 +31,13 @@ def system(cal,params,centers,profile,a,b):
         x = np.zeros((len(p['scale']),3))
         x[0,2] = bg['known']
         x[idx,:2] = rates[:,0]
-        radius = params['threshold']*np.array(p['scale'])
-        lhs.extend([x,-x])
-        rhs.extend([radius+z,radius-z])
+        # An open view can have any full-record projection. Eliminating
+        # that vector drops its discrepancy constraints. All three input
+        # hulls still define the domain of the original complete model.
+        if z is not None:
+            radius = params['threshold']*np.array(p['scale'])
+            lhs.extend([x,-x])
+            rhs.extend([radius+z,radius-z])
         # The training support uses [Co, Ba] in input-count coordinates.
         edges = np.array(p['hull'][direction])
         hull.append(edges[:,:2]@x[[idx,0]])
@@ -105,10 +109,15 @@ def infer(reference,path):
     report = dict(kind=KIND,prediction=reference,calibration=params['calibration'],producer=bind(Path(__file__)),
                   observation_sha256=W.sha(path),views=summary,rank=params['rank'],blocks=len(params['scores']),
                   threshold=params['threshold'],reference_level=params['confidence'],scope=params['scope'])
-    if any(v['count'] is None for v in summary):
+    complete = [i for i,v in enumerate(summary) if v['count'] is not None]
+    if not complete:
         return dict(report,status='open_observation')
     centers,diagnostics = [],[]
     for pose,p,v in zip(cal['poses'],params['poses'],views,strict=True):
+        if v['count'] is None:
+            centers.append(None)
+            diagnostics.append(None)
+            continue
         marks = model.calibration.marks(v['cards'])
         z, = prediction.coordinates(p,pose,[marks],cal['scale_keV'])
         centers.append(z)
@@ -116,7 +125,14 @@ def infer(reference,path):
             'coordinates','observation_sd','calibration_sd','scale','outside','schedules')}))
     geometry = read(params['geometry'])
     profiles = {k:[dict(distance_mm=n['distance_mm']) for n in r['nodes']] for k,r in geometry['profiles'].items()}
-    return dict(report,projections=diagnostics,profiles=profiles,**invert(cal,params,geometry,centers))
+    bounds = invert(cal,params,geometry,centers)
+    if len(complete)<len(views):
+        outer = dict(bounds,complete_views=complete,profiles=profiles,projections=diagnostics,
+                     scope='Within the full training domain, every compatible completion lies inside '
+                           'this outer set. Open records contribute no discrepancy constraints. '
+                           'A remaining distance need not admit a physically possible completion.')
+        return dict(report,status='open_observation',completion_envelope=outer)
+    return dict(report,projections=diagnostics,profiles=profiles,**bounds)
 
 
 if __name__=='__main__':

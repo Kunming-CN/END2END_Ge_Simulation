@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Incomplete-view limits.** New predictive imports keep the full
+result unavailable when any view is open. A separate outer set
+eliminates the unrestricted coordinates of the open records and
+keeps all original input hulls. Training-only software fixtures
+in `continuous-uncertainty-dec15` used the first training trace of
+each pose. The complete, two-view and one-view calculations retained
+all 20 segments and allowed zero Co. Every distance and activity
+interval contained its counterpart before dropping a view. With no
+complete view the outer calculation is unavailable. Control import,
+reopening, scoring and display were checked in session 32432. No
+held-out data were processed or replaced.
+
 **First independent whole-record prediction.** In
 `prediction-holdout-dec15`, protocol
 bea9cd4225c0ace16a139dcbfc0e8e152c026559e665693fcf7020c2593110a9

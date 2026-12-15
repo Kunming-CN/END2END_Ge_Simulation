@@ -93,10 +93,12 @@ a local fit with a −10.7622 mm range error. End work on that case.
 The first independent whole-record prediction is sealed. A is open
 with two incomplete Co inputs. The full-window result stays unavailable.
 The five linked analyses on four exposure sets are now visible in
-Control. Do not add replacement trials. Next address incomplete views
-using the fixed whole-record model. Bound compatible distances for
-arbitrary missing records separately from full-view estimates and
-preserve all unresolved inputs. Keep the original
+Control. Do not add replacement trials. For new open recordings
+the complete views give an outer set separate from full-view
+estimates. Next determine whether the frozen predictive bands can
+separate the two rays and their radii at the modeled mean responses.
+Use the fixed reference rates and allow competing activities under
+the original hulls. No new draws or observation fits. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,
 preserve paired backgrounds, include every side and retain an explicit
