@@ -2893,6 +2893,20 @@ correction across lines. Report both sets separately. These methods
 require isolated events and known line blocks. They cannot assign
 sources in mixed acquisitions.
 
+For whole Co60 decays, use `gegi_decay_position.py --declaration INPUT
+--output DIRECTORY` in the transport environment. The declaration kind
+is `gegi_decay_position_v1_declaration`. Bind the original native-bound
+`reference_library`, its `reference_native` completion and `native_reference`
+full context. Give each additional entry in `cases` a distinct `id`,
+`source_mm` and `seed`. Use the same phase, noise, trigger profile,
+endpoint, mark and confidence as the isolated study. Pass the resulting
+batch.json to the parent history native prepare and collect stages.
+Run `gegi_decay_position_readout.py --declaration INPUT --native COMPLETE.json
+--output DIRECTORY` for the combined grid. The input unit is a complete
+initial decay. Its prompt products share one signal. Multiple time groups
+within one decay are unavailable in this isolated readout. Each parent
+contributes at most once and no line label enters either comparison.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

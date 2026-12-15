@@ -45,6 +45,34 @@ def save(path,value):
         with path.open('xb') as stream:stream.write(body)
 
 
+def _decay_batch(batch):
+    """Share one worker across whole-parent blocks with distinct local IDs."""
+    declared=W.read(bound(batch['declaration']))
+    old=W.read(bound(declared['reference_library']))
+    parents=[]
+    census={}
+    for case,ref in zip(declared['cases'],batch['blocks'],strict=True):
+        block=measure.load_measure(W.ROOT,ref)
+        name=block['library_id']
+        source=block['source_contract']
+        W.require(name==case['id'] and name not in census and source['id']==old['source_id']
+                  and source['position_global_mm']==case['source_mm'] and block['seed']==case['seed']
+                  and block['initial_parent_count']==old['initial_parent_count']
+                  and block['model_contract']==old['model_contract']
+                  and block['coordinate_transform']==old['coordinate_transform']
+                  and block['provenance']['transport_inputs']['geometry.gdml']['sha256']
+                  ==old['provenance']['transport_inputs']['geometry.gdml']['sha256'],
+                  'Keep every independent decay block on the declared detector.')
+        census[name]=block['census']
+        offset=len(parents)
+        for row in block['parents']:
+            event=row['transport_event']
+            event['transport_event_id']=event['event_id']
+            event['event_id']+=offset
+            parents.append(row)
+    return dict(parents=parents,census=census,initial_parent_count=len(parents)),old
+
+
 def prepare(output,library_binding,reference_full_binding):
     """Declare every original group and a field-reuse request, without a worker."""
     output=Path(output).resolve()
@@ -54,7 +82,11 @@ def prepare(output,library_binding,reference_full_binding):
     library=W.read(bound(library_binding))
     guided=library.get('kind')=='gegi_guided_cobalt_v1_native_batch'
     isolated=library.get('kind')=='gegi_isolated_line_response_v1_batch'
-    if isolated:
+    decay=library.get('kind')=='gegi_decay_position_v1_batch'
+    if decay:
+        W.require(library['native_reference']==reference_full_binding,'Use the original decay response.')
+        admitted,library=_decay_batch(library)
+    elif isolated:
         import gegi_isolated_line_response as lines
         W.require(library['native_reference']==reference_full_binding,'Keep the declared holdout response.')
         admitted,library=lines.native_batch(library)
@@ -122,6 +154,9 @@ def prepare(output,library_binding,reference_full_binding):
             zero_parent_policy='Keep all zeros with their original angular weights. No density is assigned by this worker.',
             scope='One store for the two complete weighted position libraries. Separate denominators and local parent IDs.')
         plan['source_sha256']['tools/gegi_guided_cobalt.py']=W.sha(cobalt.__file__)
+    if decay:
+        plan.update(decay_position_batch=True,
+                    scope='Independent whole-parent position blocks. Preserve each block denominator and all descendants.')
     if isolated:
         plan.update(isolated_line_batch=True,
             zero_parent_policy='Keep every zero in its original position and line denominator.',
@@ -204,7 +239,7 @@ def collect(output):
 def export(output,library_output):
     """Attach completed bindings in a new library; original records stay unchanged."""
     output,plan=checked(output,require_current_producers=False);library_output=Path(library_output).resolve()
-    W.require(not plan.get('importance_batch') and not plan.get('isolated_line_batch'),
+    W.require(not plan.get('importance_batch') and not plan.get('isolated_line_batch') and not plan.get('decay_position_batch'),
               'Keep distinct position measures separate from a uniform parent library.')
     W.require(library_output.is_relative_to(W.ROOT/'.local') and library_output!=bound(plan['library']),
               'Export a new project-local native-bound library; preserve the original source declaration.')

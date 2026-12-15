@@ -107,8 +107,10 @@ appropriate declared simulation. Avoid repeated proxy comparisons.
 The four-position isolated comparison is complete. Preserve its three
 unknowns. Exposure separates both radii, the conditional strip mark
 leaves both radii possible in every case. Do not tune the mark or
-rerun those blocks. Continue with complete parent decays on the
-acquisition geometry, without incident line labels in the decision.
+rerun those blocks. The complete Co60 comparison is also sealed.
+Reuse all 2,000 parents, 98 groups and 94 triggered parents. Both
+radii remain possible at unknown strength. Continue with the shared
+clock and full accepted-trigger observations of the mixed acquisition.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

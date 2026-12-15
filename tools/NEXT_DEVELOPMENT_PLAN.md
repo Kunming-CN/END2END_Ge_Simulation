@@ -220,16 +220,21 @@ The frozen X1–8 first-trigger mark conditional on the number of
 triggers retains both radii in every case. Keep both directions
 in the known-exposure results and all three original failures.
 
-Next remove the known incident line label. Use whole Co60 decays
-as the unit, with all photons and passive losses retained. Anchor
-the geometry to the existing 500-parent library at (40,0,40) mm.
-Reuse that library and its 41 native groups. Fill the missing
-reflected position and the two doubled-radius counterparts with
-independent whole-decay simulations, preserving the original parent
-count per position. Compare the same trigger and spatial observables
-on disjoint halves. This controlled geometry uses the configured
-position, so keep it separate from blind testing of the original mixed
-acquisition. No production acquisition or change of sample budget.
+Whole Co60 decays without incident line labels have now been compared.
+The original (40,0,40) mm, its reflection and both doubled-radius
+counterparts retain both radii conditional on triggering. The known
+exposure distinguishes the radii. Keep this controlled geometry
+separate from blind testing. Do not change strip cuts or sample sizes.
+
+Next use all four saved Co60 parent blocks with the fixed independent
+Cs137 library, the actual relative activities, initial empty daughter
+state and shared observation clock. The original 5,000-parent run has
+70 accepted triggers before the candidate filter. Preserve the original
+26/30/31 union and the remaining observations. Carry delayed groups,
+electronic overlap and finite observation endpoints through the same
+readout before comparing aggregate observations. Do not count quiet
+isolated responses as actual mixed triggers or use the true parent links.
+No production acquisition or new native group for a stored parent.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.

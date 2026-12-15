@@ -162,6 +162,8 @@
       "tools/gegi_two_cell_terminal.py",
       "tools/gegi_isolated_line_response.py",
       "tools/gegi_line_count_distance.py",
+      "tools/gegi_decay_position.py",
+      "tools/gegi_decay_position_readout.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",
       "tools/gegi_parent_onset_proposal.py",
