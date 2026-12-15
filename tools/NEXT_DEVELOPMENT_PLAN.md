@@ -516,6 +516,15 @@ intensity. Include silent probability in the per-parent calibration
 and unknowns in all limits. Compare independent cases without knowing
 the position during fitting. No extra exposures or replacement marks.
 
+The conservative categorical projection is complete. It retains all
+four points. Use the existing exact joint contact and energy marks in
+an extended Poisson likelihood with the finite simulated calibration as
+multinomial data. Estimate source and background activity together with
+the marked efficiencies. Preserve all empty calibration outcomes and
+use no pseudocounts or truth labels. A known-trigger fit can guide model
+development but cannot replace the all-completion outer sets. Keep any
+optimization limits, ambiguity and held-out position errors visible.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

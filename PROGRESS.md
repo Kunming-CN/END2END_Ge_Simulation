@@ -83,6 +83,22 @@ PR165 merged as 97591cfadf140e6f37d53482cf77ab7494b78066. Release
 student-runtime-a776befa84eb includes the nine waveform comparisons.
 PR166 merged as f5537e0c73a0dd85fd2af5f708578aced02e4e50. Release
 student-runtime-a9fbb6b3fe7e includes three-view pattern comparisons.
+PR167 merged as ae40107f610ed11a104c4dc2760d4a4713af1a59. Release
+student-runtime-f20522938d0f includes the isolated response matrix.
+
+**Joint response sets.** Under `parent-response-sets-dec14/` reuse
+declaration ab14ffad05143e4be427b8872de3de79b85427d7bd6af03c6cff45057f553644,
+execution/COMPLETE.json
+8a69fe8e367136479f6d987e1e4a127a23cbe909139a58104ce6d39ad9fe9b4e
+and reopened study 771ab7c68962d5040f453974e3f1e5c6a305d210ac574b08e660b5ee57137bdb.
+With five exclusive trigger classes plus the total, all four isolated
+cases retain all four positions and both 56.569 and 113.137 mm at 95%
+per case. All 16 projections completed. Individual lower rate bounds
+reach zero at the four reference positions. The two lower endpoints
+need not be achieved jointly. Within the earlier simultaneous calibration
+boxes five of six pairs admit identical categorical responses at equal
+activity. The exception is left near versus right far. This construction
+does not compare unequal strengths or the full electrode distribution.
 
 **Single-parent measured response matrix.** Under
 `single-parent-matrix-dec14/` reuse declaration

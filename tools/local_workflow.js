@@ -4302,6 +4302,19 @@ function sourceStudyMixedActivity(data){
           r.pair_ranks.filter(p=>p.rank===3).length+' / '+r.pair_ranks.length])),
       node('p','Rank uses the known empirical joint contact and energy frequencies across three poses. Finite calibration and detector response uncertainty can still leave several source positions possible.','muted'));
   }
+  if(data.parent_response_sets){
+    const g=data.parent_response_sets;
+    const interval=a=>a?a.map(x=>x==null?'unbounded':fmt(x/1000)).join(' to '):'Undecided';
+    panel.append(node('h4','Joint position and rate bounds from measured trigger classes'),
+      node('p',g.overlap+' of '+g.pairs+' position pairs admit identical categorical efficiencies inside the calibration bounds at equal source strength.'),
+      sourceStudyRows(['Simulated source (mm)','Retained radii (mm)','Retained positions','Solver unknowns','Contains source'],
+        g.cases.map(c=>[position(c.example),c.distances_mm.map(fmt).join(' or ')||'None',c.retained.length,
+          c.undecided.length,c.contains_reference?'Yes':'No'])),
+      sourceStudyRows(['Case','Possible source (mm)','Co-60 (kBq)','Initial Ba-137m (thousand decays/s)'],
+        g.cases.flatMap(c=>c.retained.map(k=>[c.case_id,position(k),interval(c.fits[k].cobalt_Bq),
+          interval(c.fits[k].initial_barium_mean_rate_per_s)]))),
+      node('p',fmt(100*g.confidence)+'% outer sets apply separately to each isolated case on this grid. Each rate interval is a projection. The endpoints need not hold jointly. Continuous pileup is outside this model.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
