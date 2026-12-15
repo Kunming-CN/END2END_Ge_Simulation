@@ -2,6 +2,36 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR181 merged as ec2bd9e290e371d2b11e6d1dac09230b4f8c84d4. Release
+student-runtime-3e3e2cd9871d includes the continuous source clock.
+Session 44699 completed measured Co block 8. The contact join through
+that block is complete. The single native worker remains active.
+
+**Controlled three-view continuous readout.** Under
+`continuous-pose-reference-dec15/`, declaration
+5991992df6abe3591b635caa4126ae999f8223dc2892b94473cb513e4220ed92,
+session 97797 completed execution/COMPLETE.json
+aada5c15a92380f5370c421e04f6afd1a8c5833af245945e9f9babfa69849f95.
+Session 25070 completed rank/COMPLETE.json
+4d9cc2f935868859beda1669153bb94de50dda118fa81826b3c8654d4c53c38a.
+Control reopened study
+88cf8f6ecd65b57ed7e6e6cf1dda489d9ea995a0d2e63a8d07dc903ac1ebf1eb.
+At 37000 Bq Co and 175193.88581432044 initial Ba decays/s, the 912
+references used 842 distinct readouts. Each replicate shares Ba and
+noise across candidate positions. Identical empty Co inputs share a
+trace. All 253 committed cards enter the joint time, contact and energy
+category comparison. Treat the five open horizons as fixed external
+cuts. Numerical failure times supply no location score.
+
+In left far, left near, right far, right near order, inclusive ranks
+out of 20 are (10,2,1,2), (1,1,2,1), (1,5,2,9), (11,6,14,3).
+Only rank 1 excludes. The only unique result located a left near
+example at right far, 113.137 instead of 56.569 mm. The other three
+retain both distances. No unique correct result, calibrated coverage
+or unknown-rate estimate. Training sets cross-minus-200 and cross-plus-160
+have zero currents out of 250 parents each. This does not imply zero
+physical interaction probability. Keep all original references.
+
 PR180 merged as 9c2c997f1b2b275703b3309febfc8d47beb26876. Release
 student-runtime-dd30e3463272 includes the independent measurement command.
 The Co response worker is still active. Blocks 0–7 have both the measured

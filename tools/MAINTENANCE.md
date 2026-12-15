@@ -3447,6 +3447,26 @@ Register `continuous_source_clock` with `inventory_pose_readout`,
 `continuous_spectra` and `single_parent_matrix`. Empty empirical
 failure support cannot justify predicting the observed failure time.
 
+`gegi_continuous_pose_reference.py --declaration INPUT --output RUN`
+generates the declared continuous references with the original
+currents. Each view and replicate stores one arrival schedule.
+Background arrivals and readout noise are shared across candidate
+positions. A reference without any Co current reuses the same full
+background acquisition. Leave the original open windows unfinalized.
+Resume an interruption with the same inputs and RUN.
+
+Once all views are complete, run `gegi_continuous_pose_rank.py
+--reference RUN/COMPLETE.json --output RESULT`. A card contributes
+one normalized vector of its constant term, energy category and
+contact indicators. Multiply the dot product by a triangular kernel
+in time with width equal to the view watermark plus one ADC period.
+Sum over every pair of cards and over the three views. The upper
+rank compares squared distances to the pooled mean of all twenty
+records, counting ties. Register `continuous_pose_rank` alongside
+`continuous_source_clock`. Interpret the comparison at the specified
+activities and externally imposed horizons. Detector failures and
+calibration error preclude a claim of physical interval coverage.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

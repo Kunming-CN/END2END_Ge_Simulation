@@ -2,6 +2,16 @@
 
 ## Continuous source inference — 2026-12-15
 
+The controlled three-view comparison below is complete. All four
+cases fail to identify a unique correct range. Two 250-parent training
+banks contain no currents. Reuse the existing correlated emission
+generator with angular guidance covering off-axis crystal projections
+and a full-sphere component. Preserve the original training halves,
+holdouts, clocks and unknown responses. Transport only new emission
+directions for these missing positions. Keep the full proposal weight
+per complete decay and the original parent denominator. Use a separate
+weighted calibration, leaving the controlled experiment sealed.
+
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
 continuous clock law for a physical three-view reference ensemble at

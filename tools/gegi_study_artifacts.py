@@ -94,6 +94,7 @@ COBALT_CONTACT_RESPONSE = 'gegi_cobalt_contact_response_v1'
 COBALT_DIRECT_PARENT = 'gegi_cobalt_direct_parent_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
+CONTINUOUS_POSE_RANK = 'gegi_continuous_pose_rank_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -234,6 +235,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'cobalt_direct_parent': COBALT_DIRECT_PARENT,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
+               'continuous_pose_rank': CONTINUOUS_POSE_RANK,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2863,6 +2865,16 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==CONTINUOUS_POSE_RANK:
+        _,clock=read(value['clock'])
+        _,batch=read(value['reference'])
+        W.require(value['clock']==batch['clock']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='continuous_source_clock'),None)
+            and value['positions_mm']==clock['positions_mm']
+            and {k for c in value['cases'] for k in c['views']}==set(clock['views'])
+            and all(f['denominator']==batch['replicates']+1 for c in value['cases'] for f in c['by_point'].values()),
+            'Keep the complete reference ensemble and measured clock at each pose.')
         return 'bound'
     if kind==CONTINUOUS_SOURCE_CLOCK:
         _,cfg=read(value['declaration'])
@@ -6006,6 +6018,11 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==CONTINUOUS_POSE_RANK:
+        cases=[dict(_pick(c,('case_id','views','retained','distances_mm','example','contains_example')),
+                    by_point={k:_pick(f,('upper_rank','denominator','retained')) for k,f in c['by_point'].items()})
+               for c in value['cases']]
+        return dict(result,cases=cases,**_pick(value,('co_Bq','ba_initial_per_s','confidence')))
     if kind==CONTINUOUS_SOURCE_CLOCK:
         views={k:dict(**_pick(r,('case_id','pose','observation')),
                       background=_pick(r['background'],('known','unavailable','no_missing')),
@@ -7677,6 +7694,8 @@ def results(root, config):
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SOURCE_CLOCK and r['binding_status']=='bound'),None)
+        mixed_activity['continuous_pose_rank']=next((r['summary'] for r in artifacts
+            if r['kind']==CONTINUOUS_POSE_RANK and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts

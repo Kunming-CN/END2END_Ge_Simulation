@@ -193,6 +193,8 @@
       "tools/gegi_pooled_pose_response.py",
       "tools/gegi_measured_pose_inference.py",
       "tools/gegi_continuous_source_clock.py",
+      "tools/gegi_continuous_pose_reference.py",
+      "tools/gegi_continuous_pose_rank.py",
       "tools/gegi_parent_response_sets.py",
       "tools/gegi_parent_mark_likelihood.py",
       "tools/gegi_spectral_calibration.py",
