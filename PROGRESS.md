@@ -2,6 +2,37 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**First independent matched observation.** In `matched-holdout-dec15`
+protocol 249aac5e6f8ec780aee82e09649b3613d952b7bcd5eb8c8edc33f4991caa3675
+and declaration 95775fb4c6adfe48d2d9b56a6163170a6e0fc01285c81c182c6935ea8697d7c4
+froze one new signal at source 71aaef236e82. Transport 60226
+gave 257/264/245 Co parents and 1184/1165/1205 initial Ba decays.
+Sessions 52419 and 49760 qualified all 15 Co and 77 Ba groups.
+Reduction 95899 gave 62/13/7 isolated first triggers, no unknowns.
+The independent control has 48/9/7 with two unknowns on A. Control
+saved 1942cc05 and sealed
+6e99276ebdfb45232a623e38c74faf06610650e970f56335ed5c7809e1908976.
+Both full rays and zero Co remain possible in all 20 segments.
+Score ccd612d00a0199b005d60464a21315ad5aab8a815da1f58a67194447a07980ba
+retains the true point but provides no distance resolution.
+
+**Same clocks, continuous electronics.** After the isolated seal
+and before comparison with truth, declaration
+33bee26e7dc8b23f4acda2e6d322f088610f9d6d8833e51883864ae6e35318e1
+bound the original 92 groups and three readout seeds. Session
+27136 recorded 60/13/8 accepted triggers on the 68/13/11 scheduled
+inputs. All three exposure windows closed. Control saved 74949288 and
+sealed a1b9abbc1fefcecd08138d3617cb5f3b909ffbfbdefcb864ba6c7eafdcd00c86
+using the separate 532-row continuous calibration. The blank is
+specific to the isolated method. Score
+0e23163fe033a20a88da2fe7da2ac0419c29c9f1ce0c409724d02f56c41bf85c
+gives right 78.5288 mm against right 89.2910 mm, signed error
+−10.7622 mm. All three fitted inputs are within their calibration
+hulls. The Co fit is 21.9604 kBq against 37 kBq. The initial Ba
+fit is 165750.3/s. Both validation reports reopened through Control.
+These are two analyses of one acquisition. No interval or empirical
+resolution follows from a single continuous estimate.
+
 **Joint independent background input.** Under `matched-ba-rates-dec15`
 declaration 9565f2777b185132ee66cb5891308797ce5b3c87b6db3183677d4c3b345eea4a
 bound the original interior-r54 Ba-only observation. All 71 readout

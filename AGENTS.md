@@ -30,6 +30,11 @@ The matched blank now uses the three interior-r54 Ba clocks. The
 left witness survives the finite blank bounds at a constructed scale.
 Reuse the blank only for new independent measurements with the same
 initial law and duration. Never rescore the observations that shared it.
+The first matched observation is sealed. Both analyses share all
+92 groups. Keep the 62/13/7 isolated full ranges and 60/13/8
+continuous local fit, including its −10.7622 mm error. No refit,
+new seed, exposure extension or second independent case from this
+recording. The continuous fit still needs a distance uncertainty model.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

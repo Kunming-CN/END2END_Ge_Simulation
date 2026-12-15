@@ -86,13 +86,19 @@ Exact-rate comparison under the final direct-pair calibration is
 complete. See tools/M3_SOURCE_LOCALIZATION.md for the left ambiguity
 and the right exclusion. The joint position interval now accepts
 a matched independent background observation. The existing blank
-allows the left example at 97.59–119.96 kBq. For the first prospective
-matched measurement use the existing holdout protocol, one new
-independent three-pose signal and the same initial inventory law.
-Declare the clocks before transport, seal the result before truth
-and keep unknowns, all intervals and any non-detection. No repetition
-or tuning. Preserve the blank's own exposure, clock, calibration
-uncertainty and missing marks. Keep any transfer
+allows the left example at 97.59–119.96 kBq. The first prospective
+matched measurement is complete. Its isolated interval retains both
+rays and zero Co. The same signal on the continuous clock returned
+a local fit with a −10.7622 mm range error. End work on that case.
+Next address uncertainty for new continuous three-view measurements.
+Use the original paired complete reference recordings as units.
+Separate finite response fluctuations from observation fluctuations,
+preserve paired backgrounds, include every side and retain an explicit
+unavailable outcome outside the supported model. Report no coverage
+without independent evidence. Never transfer isolated Poisson limits
+to overlapping triggers. No repetition or tuning. Preserve the
+blank's own exposure, clock, calibration uncertainty and missing marks.
+Keep any transfer
 of the initial Ba rate explicit. Neither configured rates nor
 previous calibration donors are independent background measurements.
 No tuning or re-evaluation of sealed observations.
