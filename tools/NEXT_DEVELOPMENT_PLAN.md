@@ -109,11 +109,11 @@ The eight-location link between measured spatial windows and Co
 line families is complete. The two-line fraction is a parent-level
 quantity. Parent histories, original photon steps and charge collection
 are complete. Two-cell geometry and reference errors are sealed.
-Next recover within-strip lateral information from the measured
-electrode windows. Check the available corrected lateral calibration
-against measured cells and the center hash. Use existing detector
-responses first. Keep unsupported cells explicit and retain all
-pairings. Separate measured inference from reference positions.
+The missing axial responses are complete across the 216 measured
+cells. Reuse the original 72 nodes and 2520 new responses. Apply
+the two axial corrections to the measured 34-channel windows with
+fixed original energies, onsets and depths. Retain all alternatives
+and assess only on the unchanged reference subset.
 No dense grid expansion or fit budget ladder.
 Keep multi-site energy, additional photons, merged contacts and
 unresolved origins. This is a calibration diagnostic only. Never pass

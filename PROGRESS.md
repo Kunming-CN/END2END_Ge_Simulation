@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Within-strip response.** The six previously calibrated crossings
+have both cells for three of the 3990 conditional measurements. There
+are 219 with one and 3768 with neither. The corrected bundle under
+`blind-position-dec01` matches the current center checksum.
+Declaration e9eb75862903297f143f8fed656d5e6b29d802c30563bbe727a34850d52e250f
+in `spatial-input-dec15/lateral` retains all 72 existing axial nodes.
+Plan 4adf7b747f88cf1443d2eccc75844fd0748fcf53c80c772fadaf57c4692f6121
+and session 8840 collected 2520 missing 34-contact responses in
+242.32 s. All qualified. Result
+bd12f3f563ad438100ee38010b22d89dae97ca57c5f0a448298319089cf6b54f
+matches the original corrected detector and field. Each of the
+210 additional cells uses four individual axial offsets of 0.4 pitch
+at −5, 0, 5 mm with 500 keV injection. No new field solve, particle
+transport or acquisition. Preserve original holdouts and other grids.
+
 **Measured geometry and photon origins.** In `spatial-input-dec15/origin-response`,
 declaration fcab5c2e90d7bf0a7d505b234a44e5d26e3a65c7d637cd755605593881e5c45e
 and session 59600 gave result

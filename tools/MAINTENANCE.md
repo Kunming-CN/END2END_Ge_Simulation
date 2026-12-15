@@ -4234,6 +4234,19 @@ Append `--origins RESULT` to the `--parallax` link command in
 `gegi_observation_evidence.py`. Control displays eight aggregate
 calibration summaries and keeps individual histories local.
 
+For the sparse lateral calibration use
+`python tools/gegi_spatial_lateral_native.py prepare --declaration INPUT`
+then the same command with `collect` in the existing native environment.
+Bind the measured sites, spatial archive, previous native completion,
+its plan and matching lateral calibration, missing group count and
+software in `gegi_spatial_lateral_native_v1_declaration`. Both axes use
+the original ±0.4 strip pitch, separately at −5, 0 and 5 mm, with
+500 keV injected at each point. Reuse original training nodes.
+The 34-contact collector reopens its original SQLite checkpoint.
+Keep the corrected field cache, boundaries, native identity and all
+unavailable endpoints. The six-cell bundle bound to a different
+center calibration cannot supply these corrections.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

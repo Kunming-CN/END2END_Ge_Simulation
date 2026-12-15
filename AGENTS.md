@@ -34,6 +34,10 @@ The origin-response result is sealed. Keep all 3986 outcomes, including
 2040 measured pairs with two consecutive photon origins. Only 1949
 of 3775 right-near parents have this reference. Geometry errors use
 the known order solely for calibration. Keep measurements independent.
+The missing 2520 axial responses in spatial-input-dec15/lateral/native
+are complete with all 34 channels. Keep the old 72 axes, corrected
+center, fixed field and every original observation. Do not repeat
+the injections or expand the grid.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
