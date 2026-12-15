@@ -93,6 +93,7 @@ COBALT_INCIDENCE = 'gegi_cobalt_incidence_v1'
 COBALT_CONTACT_RESPONSE = 'gegi_cobalt_contact_response_v1'
 COBALT_DIRECT_PARENT = 'gegi_cobalt_direct_parent_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
+CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -232,6 +233,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'cobalt_contact_response': COBALT_CONTACT_RESPONSE,
                'cobalt_direct_parent': COBALT_DIRECT_PARENT,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
+               'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2861,6 +2863,17 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==CONTINUOUS_SOURCE_CLOCK:
+        _,cfg=read(value['declaration'])
+        _,study=read(value['inventory'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        W.require(value['inventory']==cfg['inventory']==refs.get('inventory_pose_readout')
+            and value['matrix']==cfg['matrix']==refs.get('single_parent_matrix')
+            and cfg['spectra']==refs.get('continuous_spectra') and value['live_ns']==study['live_time_ns']
+            and value['views'].keys()==study['recordings'].keys()
+            and all(r['observation']['record']==study['recordings'][k]['record'] for k,r in value['views'].items()),
+            'Retain the original acquisition cutoffs, committed cards and independent calibration.')
         return 'bound'
     if kind==POOLED_POSE_RESPONSE:
         _,cfg=read(value['declaration'])
@@ -5993,6 +6006,12 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==CONTINUOUS_SOURCE_CLOCK:
+        views={k:dict(**_pick(r,('case_id','pose','observation')),
+                      background=_pick(r['background'],('known','unavailable','no_missing')),
+                      cobalt={p:_pick(t,('known','unavailable')) for p,t in r['cobalt'].items()})
+               for k,r in value['views'].items()}
+        return dict(result,views=views,**_pick(value,('exposure_ns','live_ns')))
     if kind==POOLED_POSE_RESPONSE:
         cases=[dict(_pick(c,('case_id','example','highest','retained','errors_mm','distances_mm','unknown')),
                     fits={k:dict(known=v['known'],region=_pick(v['region'],
@@ -7656,6 +7675,8 @@ def results(root, config):
             if r['kind']==COBALT_DIRECT_PARENT and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts
+            if r['kind']==CONTINUOUS_SOURCE_CLOCK and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts

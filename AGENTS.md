@@ -1,5 +1,15 @@
 # Project working rules
 
+## Current continuation — 2026-12-15
+
+Keep the Dec 14 ownership and automatic delivery rules. The live Co
+worker continues in the same directory. Consume each newly completed
+block with the existing measured readout and contact join. The continuous
+source clock is sealed. Reuse all 12 traces and the five unfinalized
+input watermarks. A quiet gap cannot erase the two analog pole states.
+Keep controlled continuous comparisons separate from independent
+unknown-activity inference. No restart of previous scientific runs.
+
 ## Current owner update — 2026-12-14
 
 The owner resumed continuous development in the new window after the pause

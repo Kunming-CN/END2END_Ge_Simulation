@@ -4467,6 +4467,22 @@ function sourceStudyMixedActivity(data){
           interval(f.region.initial_barium_mean_rate_per_s),f.region.status,f.known.status]))),
       node('p','Each region uses a '+fmt(100*g.confidence)+'% per-case construction. Transfer of measured efficiencies across poses is an assumption. The initial Ba rate is averaged over the exposure.','muted'));
   }
+  if(data.continuous_source_clock){
+    const g=data.continuous_source_clock,views=Object.values(g.views),select=node('select'),table=node('div');
+    for(const key of Object.keys(views[0].cobalt))select.add(new Option(position(key)+' mm',key));
+    select.setAttribute('aria-label','Candidate cobalt source position');
+    function showClock(){
+      table.replaceChildren(sourceStudyRows(['Case','Pose','State','Input until (ms)','ADC frames','Committed triggers','Mean Co starts','Mean Ba starts'],
+        views.map(v=>[v.case_id,['A','B−','B+'][v.pose],v.observation.open?'Open':'Complete',
+          (v.observation.watermark_ns/1e6).toFixed(6),v.observation.frames,v.observation.committed,
+          fmt(v.cobalt[select.value].known),fmt(v.background.known)])));
+    }
+    select.onchange=showClock;
+    panel.append(node('h4','Continuous readout by exposure'),
+      node('p','The live window includes the readout tail. An open record stops at its first unavailable current and retains the earlier trigger decisions. Choose a Co-60 position to compare expected current starts.'),
+      select,table,node('p','Current starts include only available detector responses. Several currents can overlap and produce a single trigger. Missing calculations carry no position score.','muted'));
+    showClock();
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
