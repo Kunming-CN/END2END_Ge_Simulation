@@ -177,6 +177,7 @@
       "tools/gegi_equal_time_location.py",
       "tools/gegi_continuous_pose_readout.py",
       "tools/gegi_marked_pose_likelihood.py",
+      "tools/gegi_count_stop_mixture.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",
       "tools/gegi_parent_onset_proposal.py",

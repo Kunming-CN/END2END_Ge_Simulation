@@ -355,6 +355,15 @@ over the uniform birth time and preserve all five missing current
 outcomes. Keep the fixed empirical likelihood separate from the
 finite-calibration bounds and original continuous readout.
 
+The count-stop likelihood is complete. The highest likelihood is at
+the wrong radius. Preserve it. Next evaluate the same model against
+the independent-mixed-cases-dec14 exposures under its isolated-parent
+assumption. Reuse all 20,000 births, their clocks and 161 saved native
+records. Only missing isolated readout marks require new calculation.
+Keep every unknown response, observation completion and shared
+calibration completion. Never relabel these as the previously unavailable
+continuous measurements or condition the fit on a case's configured point.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

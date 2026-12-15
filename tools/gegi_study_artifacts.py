@@ -79,6 +79,7 @@ THREE_POSE_LOCATION = 'gegi_three_pose_location_v1'
 EQUAL_TIME_LOCATION = 'gegi_equal_time_location_v1'
 CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
+COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -193,6 +194,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'equal_time_location': EQUAL_TIME_LOCATION,
                'continuous_pose_readout': CONTINUOUS_POSE_READOUT,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
+               'count_stop_mixture': COUNT_STOP_MIXTURE,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2724,6 +2726,21 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==COUNT_STOP_MIXTURE:
+        _,cfg=read(value['declaration'])
+        _,src=read(cfg['strip'])
+        _,marks=read(value['delayed'])
+        links={a.get('role'):_pick(a,('ref','sha256')) for a in config['artifacts']}
+        W.require(cfg['strip']==links.get('strip_activity_profile') and cfg['prompt']==links.get('prompt_mixed_position')
+                  and cfg['activity']==links.get('mixed_position_activity') and cfg['acquisition']==config['acquisition']['report']
+                  and marks['declaration']==value['declaration'] and marks['producer']==value['producer']
+                  and value['positions_mm']==src['positions_mm'] and value['summary'].keys()==src['positions_mm'].keys()
+                  and value['observed_counts'][0]==src['observed']['counts'][8]
+                  and sum(value['observed_counts'][:2])==len(src['cards'])
+                  and value['finite_positions']==src['finite_calibration']['retained']
+                  and value['status']=='fixed_bank_single_view_count_stop',
+                  'Bind the single-view likelihood to its actual clock, complete cards and reference responses.')
+        return 'bound'
     if kind==MARKED_POSE_LIKELIHOOD:
         _,cfg=read(value['declaration'])
         _,old=read(cfg['reference'])
@@ -5675,6 +5692,9 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==COUNT_STOP_MIXTURE:
+        return dict(result,completions=len(value['fits']),**_pick(value,('positions_mm','summary','maximizers',
+                    'observed_counts','clock','finite_positions','fixed_positions')))
     if kind==MARKED_POSE_LIKELIHOOD:
         return dict(result,**_pick(value,('positions_mm','confidence','exposure_seconds')),
                     cases=[_pick(r,('case_id','example','views','order_set','maximizers','by_position',
@@ -7235,6 +7255,8 @@ def results(root, config):
             if r['kind']==CONTINUOUS_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
+        mixed_activity['count_stop']=next((r['summary'] for r in artifacts
+            if r['kind']==COUNT_STOP_MIXTURE and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])

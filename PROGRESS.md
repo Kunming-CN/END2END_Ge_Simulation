@@ -53,6 +53,31 @@ PR150 merged as 828db9e70568a42df048b389e44f1d09c253a64f. The shared
 software release student-runtime-300a1e7fe4ae includes equal-time views.
 PR151 merged as af95e622933865ffeb8a498b7328b2fedb097ba5. The shared
 software release student-runtime-da9b28c00a50 includes continuous views.
+PR152 merged as 51c19158ad9b5d0d574d569a6316c15121141be4. The shared
+software release student-runtime-dcf94e3db1ba includes joint activity.
+
+**Original single-view count-stop mixture.** Session 85561 reused all
+70 accepted cards, 24 marked and 46 unmarked. The separate isolated
+Cs137 marks for parents 276105 and 279706 both trigger and hit X1–8.
+At delays 9,230,256.587 and 5,569,709.749 ns the uniform-birth eligibility
+weights are 0.5909772 and 0.7533639. Both are ineligible at the last
+birth. No transport or native recalculation. All 21 count completions
+of the five missing currents retain their original identities.
+
+The fixed empirical maximum incorrectly chooses right far in all 21.
+It fits Co60 at 139.788–139.891 kBq and Cs137 at 81.915–82.019 kBq.
+The configured right near has relative likelihood 0.8402–0.8532 and
+fits Co60 at 40.088–40.140 kBq. These ranges only span missing-current
+outcomes. The total rate comes from the separate saved timing fit.
+Both left-hand relative likelihoods are below 0.000036. Retain all four
+positions in the finite-calibration outer set. The isolated fixed-bank
+likelihood does not establish position or a confidence interval.
+Control reopened count-stop-mixture-dec14. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/count-stop-mixture-dec14/`,
+declaration.json 07952b40580c4c47d59b866112442c5624816c66eaf3c5ee0c1ce4a5f1c4fcbb.
+execution/delayed.json 74fc2a958dafd2c005be81dc7bc72e16de9b96360ad70a8df2a3591d340c7a35.
+execution/COMPLETE.json 8b69bc1b0a9374a42972c84c04cd202255daf909aeaaa04cdaa8ead0badff139.
+study.json 5ee522974067228e0ff681ac6727c21bc8274c96b3ea08bc68d38207dcb57f14.
 
 **Joint source activity and position profile.** Control reopened
 marked-poisson-location-dec14. The joint isolated-parent likelihood

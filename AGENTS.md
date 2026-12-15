@@ -145,6 +145,10 @@ mark and count data for joint unknown activity and position estimation.
 That joint fit is now sealed. Preserve the wrong left-near maximum,
 all original sets and all activity intervals. Return to the single-view
 mixed count-stop observation using its actual birth law and both isotopes.
+That fixed-bank fit is complete. It incorrectly chooses right far, with
+relative likelihood 0.8402–0.8532 for the configured right near point.
+Reuse both delayed marks and all 21 completions. Keep the original
+continuous readout distinct from isolated-parent held-out predictions.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
