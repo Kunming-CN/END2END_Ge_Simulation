@@ -16,6 +16,35 @@ PR136 merged as 98cf772229c4b50908be708e82c24ca3fed8b6da from
 that the existing correlated emission generator named in the manifest
 was excluded by the transport source allowlist. Include that source
 with the manifest. No calibration or scientific data are part of the ZIP.
+PR137 merged as 23fd6dc15692f22fa00e42baf5d4db79d04d60c7. The shared
+software release student-runtime-2727be631686 was published.
+
+**Independent known-fluence distance measurement.** Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/isolated-line-holdout-dec14/`
+the initial observer run (62914) recorded GPS rounding to 1173.23 and
+1332.49 keV. Retain that raw evidence. Double precision fixed the
+mono-photon generator. Session 44768 reused all four original seeds,
+geometry and observer. All 20,000 corrected first photon steps match
+1173.228 or 1332.492 keV. Use precise-complete.json only for analysis.
+At (0,0,120) and (0,0,240) mm, each line has 5,000 independent incident
+photons. Positive Ge counts are 29/49 and 13/13. Session 4608 ran all
+104 native groups in 79.94 s on existing fields, 103 qualified. Preserve
+front-120-line1 event 291 as step_limit. The 34-channel nominal isolated
+zero-noise readout found 102 triggers, one rejection and one unknown.
+
+The predeclared split uses the first 2,500 of each line per position for
+calibration and the remaining 2,500 for evaluation. Counts are 14/23
+(one unknown) and 4/6 for calibration, 15/24 and 9/7 held out. Inverting
+the two-sided line-specific Fisher tests with Bonferroni gives discrete
+95% sets {120 mm} and {240 mm}. The wrong-point adjusted p values are
+0.00277246 and 0.00646725–0.0101859 across possible unknown outcomes.
+Neither estimate uses the test label. Two successful simulated cases
+do not validate coverage or unknown-strength, noisy mixed-source inference.
+Keep the original 26/30/31 study separate. No production acquisition.
+declaration.json 8e30b05b8951bf8562b1034b1f41706cf21e5939ff16d3cbf1bfd4eb6ad82dae.
+precise-complete.json 036d07ea2fe24a3ce5a55f47a8dc89e41862a57fb67e87de33a0788d7ccfe548.
+native/COMPLETE.json a0ef457345530a6018bc0cdfe50a3e4dfd419c696d8b29bcbba95bae95f0f564.
+distance/COMPLETE.json 0346ad5f76fcad93adf731d5223e2c6ffb5e364794e037e21debd376953e4b7f.
 
 **M3 first-recoil response with electron motion.** Control reopened
 `measured-two-cell-recoil-dec14` with all 16 artifacts bound. Use

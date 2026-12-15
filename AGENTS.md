@@ -99,6 +99,11 @@ is a resolved additional reconstruction. The empirical first-recoil
 marginal is complete on all 2,208 terms. Retain the stored bin weights,
 all modes and stationary comparison. Continue with the conditional
 second-interaction response in the plan.
+The independent known-fluence two-position simulation also completed.
+Reuse all four precise blocks, 104 native groups and the two held-out
+decisions. The original rounded GPS energies are preserved separately.
+When the main scientific result needs missing physical inputs, run the
+appropriate declared simulation. Avoid repeated proxy comparisons.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
