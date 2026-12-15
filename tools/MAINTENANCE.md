@@ -3637,6 +3637,32 @@ It preserves the independent archive and initial Ba pools. Pair all
 seven guided responses by ordinal within each photon guide. Register
 `aligned_cobalt_response` alongside `matched_cross_response` in Control.
 
+Use `gegi_position_region.py export --source CAL.json --geometry GEOMETRY
+--guide GUIDE --output BOUNDS.json` with the derived aligned calibration,
+the measured-pose inference calibration and aligned angular declaration.
+Run `gegi_position_region.py infer --calibration BOUNDS.json --observation
+INPUT.json --output REGION.json` on the same isolated first triggers as
+the position estimator. The point estimator uses energy and contacts.
+The outer region uses the registered five exclusive outcome counts
+and the total. Each segment reports projections for Co activity in Bq,
+mean initial Ba deaths per second and distance in mm. A null upper
+rate denotes an unbounded projection. Keep every undecided segment.
+
+For angular calibration, each parent contributes its likelihood weight
+times an indicator divided by the weight cap. To bound its population
+mean p from below, integrate the product of (1−v)+v X/p over a
+Beta(1/2,1/2) variable v. At the true p, independence across parents
+and the arithmetic-geometric mean inequality bound the expected product
+by one even when the two guides have different means. Use the complement
+for the upper limit. Concentrating missing weight into the fewest
+possible parents minimizes the complement product at each v. The
+implementation expands this polynomial in the Bernstein basis. It needs
+no random draws. Archive and Ba use exact binomial limits, observed
+counts use Poisson limits, and all tails share the same error budget.
+Each linear program shares a column across poses within an amplitude.
+Normalizing the two endpoint amplitudes to sum to one gives the
+distance projection when zero Co has been excluded.
+
 For the paired interior study, `gegi_position_pair.py --inputs INPUTS
 --output RUN` reads the two new Co batches and their current stores.
 Keep each original view ID as a clock identifier. The position comes

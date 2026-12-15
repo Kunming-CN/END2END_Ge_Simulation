@@ -21,12 +21,14 @@ The left fit identifies the small aligned calibration columns as a
 major source of local variance. The three aligned columns now use
 the same 500 coupled emissions as the four cross positions in a
 separate, frozen calibration. Keep the independent right-near archive.
-Next address uncertainty over both rays and source strengths when
-the optimum lies on a boundary. A local derivative cannot resolve
-side changes or boundary solutions. Use measured inputs only,
-propagate calibration and observation sampling separately from
-missing outcomes, and preserve all prior point fits. M4 needs
-independent observations before any coverage claim.
+Simultaneous uncertainty over both rays and source strengths is
+implemented, including zero Co, boundaries and unresolved marks.
+Use the sealed position-region calibration for new observations.
+Check the separately recorded initial Ba inventory as a background
+control. Keep its earlier use in the mixed cases explicit. Assess
+new source positions independently of the calibration. Keep all
+prior point fits sealed. M4 needs independent observations before
+any coverage claim.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

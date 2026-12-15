@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Joint position and rate regions.** In `position-region-dec15`
+declaration eb70aef57557255ce3ebbf11c116565c874f554d10df84248906209c3897760f,
+calibration b2013d1d2b2d21b6c6a94add9b47f15d3eb7e589b2e216076a855526590ac474
+and algebra e1b4715f2c869a389f6bd1eaaf6c5b4f3ee4e732337aee574e3bc567cda36423
+are sealed. The original five exclusive categories and trigger total
+at eight Co locations, three Ba pools and three views give 168 tails
+at 0.05/168 each. The known proposal bounds each guided weight by two.
+The simultaneous construction allows dependence between the seven
+guided positions. The two-ray model uses the saved geometric factors.
+It relaxes equality of the calibration errors between endpoint
+amplitudes while sharing each physical column across all three poses.
+
+Both weighted tail polynomials agreed with a direct five-term expansion.
+Fixed means on both rays recovered the 56.569 and 113.137 mm endpoints,
+an 82.024 mm interior point and both specified rates. Empty observations
+retained all twenty segments at zero Co. These are algebraic checks only.
+The nominal 95% outer region assumes independent parent draws within
+each bank, isolated Poisson observations and fixed response interpolation.
+This provides no empirical coverage result or off-ray location.
+
 **Aligned response calibration.** Under `aligned-cobalt-dec15`,
 declaration 38430d8a174c0ac4e74e189ec4782195660fce0588a45f28bfde64e0b9efc646,
 prepared 2b6ae3ded38d1b4fe9b99881ee4a4e3d16f77d9c3266c87a056a016e93b7dc7c,
