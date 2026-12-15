@@ -211,6 +211,9 @@ Direct first-interaction maps for eight positions and four lines are
 sealed. The ideal equal-time pose shares are distinct from measured
 trigger fractions. Keep the old 662 keV archive electronics independent
 of the active whole-decay response and retain unknown signals.
+All 40 monoenergetic batches have a completed X contrast. Preserve the
+same-radius scope. A three-view line projection is exploratory and the
+conservative all-parent response sets remain in force.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

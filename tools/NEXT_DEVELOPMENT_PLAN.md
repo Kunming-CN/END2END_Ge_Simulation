@@ -553,6 +553,16 @@ probabilities, and actual transport. The two archives are at the same
 radius. They can test side discrimination only. Retain unclassified
 signals and compare the two sides without fitting their source labels.
 
+The fixed X contrast separated all 40 historical monoenergetic
+exposures. Reuse those results. For the four mixed three-view cases,
+use the already defined above-window marks for a geometric comparison
+of pose counts. Keep both cobalt lines and potential Ba leakage
+explicit. Permit unresolved parents to enter or miss the category.
+Keep all other measured classes and the conservative whole-parent
+regions intact. This exploratory projection assumes common per-line
+acceptance across views. It cannot establish that approximation,
+replace the full trigger model or measure coverage.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

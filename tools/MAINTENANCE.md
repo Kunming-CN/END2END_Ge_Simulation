@@ -3324,6 +3324,16 @@ position in detector coordinates. Register `first_interaction_map` with
 and the independent positive-deposit totals. Equal-exposure shares
 assume a constant photon emission rate across poses.
 
+`gegi_photon_strip_contrast.py --declaration INPUT --output RUN` reads
+the original monoenergetic scalar stores. Normalize each direct X
+marginal per first interaction. For strips 1–16 use (R−L)/(R+L) from
+the two near maps. Give the guard zero directional weight. Average
+over distinct collecting X contacts in the saved accepted readout.
+Each failed or flagged parent permits any score in [−1,1]. Completed
+rejections and silent photons have zero contribution. Original batch
+IDs and scores stay under RUN. Register `photon_strip_contrast` with
+`first_interaction_map`. This comparison uses historical electronics.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
