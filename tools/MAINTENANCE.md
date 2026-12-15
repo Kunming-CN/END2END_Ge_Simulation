@@ -3475,6 +3475,24 @@ three new Co transport seeds. Keep original view names and parent IDs
 inside the left output directory. Prepare only `LEFT/transport/co/batch.json`
 with the original native reference. Retain the right Ba plan for both views.
 
+For a new paired evaluation with both stream schedules prepared, run
+`gegi_paired_evaluation.py --schedule LEFT/stream/schedule.json --output RUN`
+in the transport environment. The schedule links the original right
+measurement, the weighted reference preparation and all four current
+plans. The command reports missing stores and runs the available steps.
+Resume with the same RUN after each native collection. Reuse this one
+directory for the whole evaluation to avoid creating separate copies
+with the individual commands below.
+
+The guided current store unlocks `clock`, `references`, `rank` and
+`calibration` under RUN. The right Co and Ba stores unlock `measurement`,
+`counts`, `marked` and `stream`. The last Co store adds `left-marked`
+and `left-stream` using the same Ba readout. The two stream fits in
+`range` and `left-range` require the completed calibration.
+`comparison/COMPLETE.json` holds the final paired result. An absent
+comparison means the evaluation is pending. A completed comparison
+can include missing positions.
+
 Prepare the left continuous order with `gegi_paired_stream.py --transport
 LEFT/transport/COMPLETE.json --co-plan LEFT/native-co/plan.json --output
 LEFT/stream`. After right readout use `--schedule LEFT/stream/schedule.json
