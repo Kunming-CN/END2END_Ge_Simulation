@@ -2,6 +2,28 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 joint continuous response.** In `m5-cs-activity-dec15/common`,
+protocol 9e93c8207312849bf5a9829af34cde378e1aa8520bdc1510a89d463547e494aa
+gave b21b1f39033e4433fff770ae9ec733fd09ad857b40ae29d9152883aedfa9e7e7.
+Kept original Co contributions including weighted additions,
+initial Ba and common noise. Nine paired training schedules
+changed, 67 were reused. Of 44 distinct electronic readouts
+34 added one other trigger and eight added one neither-ray
+trigger. Two exchanged an other for a neither-ray count at
+unchanged total. The 44 records share nine new Cs families.
+No inference of individual trigger identities.
+
+Timeline 424391c3d654f454636999222f619b443b87c08177737a5952acce0167319feb
+preserves all 2025 accepted triggers of the new traces. At the
+reference strengths the changes in weighted full-record mean
+counts ranged from 0.018444 to 0.263158. Verified 20 predictions,
+zero Co and off-reference handling. Reopened software fixture
+e138f3e5 and verified 15 settled predictions. The first fixture
+expectation of 20 missed that B-minus has no settled time.
+The original count and prefix results are unchanged. No decision
+threshold or independent evidence from the new training results.
+PR 213 merged at 2922446 and student-runtime-c2cf0a8ecd57 shipped.
+
 **M5 Cs-137 timing calibration.** In `m5-cs-activity-dec15/delays`,
 declaration 1113f56014ba49b260d6013a0466a68a17d232a00af09779720db452c1ff4a77
 fixed ten blocks of 10000 whole new families for each B view.

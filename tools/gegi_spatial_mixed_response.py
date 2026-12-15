@@ -190,6 +190,44 @@ def bank_response(index,paired,rates,clock,key,stop,co,ba,view,geometry):
                 calibration_covariance=covariance)
 
 
+def common_response(files,index,rates,paired,data,banks,views):
+    """Apply the frozen weights to the same clocks with new Cs currents, only at simulated rates."""
+    import gegi_cs_family_timeline as joint
+    import numpy as np
+    model = read(files['cs_common'])
+    W.require(model['kind']==joint.KIND and model['producer']==bind(Path(joint.__file__))
+              and model['timeline']==files['timeline'] and model['delays']==files['cs_delays']
+              and [model['co_Bq'],model['ba_initial_per_s']]==rates['rates_per_s'],
+              'Use matching Cs, Co and initial Ba reference times and rates.')
+    out = dict(cs_Bq=model['cs_Bq'],co_Bq=model['co_Bq'],counts=model['counts'],banks=[])
+    if (data['cs_equilibrium_Bq']!=model['cs_Bq'] or data['ba_initial_per_s']!=model['ba_initial_per_s']
+            or data['co_Bq'] not in (0,model['co_Bq'])):
+        return dict(out,status='different_rates')
+    for item in banks:
+        key,pose = item['key'],item['pose']
+        stop = math.ceil(views[pose]['stop_ns']/index['sample_period_ns'])
+        def totals(uid):
+            trace = model['updated'].get(uid,index['records'][uid])
+            return joint.times.counts(trace['entries'],stop)
+        hist = index['banks'][key]
+        base = np.array([totals(r['background']) for r in hist])
+        points = paired['points']
+        weights = rates['banks'][key]
+        rows = []
+        for j in range(1+len(points) if data['co_Bq'] else 1):
+            point = points[max(0,j-1)]
+            w = weights['nominal' if j else 'background'][point]
+            mixed = np.array([totals(r['mixed'][j-1]) for r in hist]) if j else base
+            value,_ = moments(base,mixed,w)
+            before = item['predictions'][j]['mean']
+            delta = [a-b for a,b in zip(value['mean'],before,strict=True)]
+            rows.append(dict(point=point if j else None,mean=value['mean'],delta=delta,
+                             record_sd=value['record_sd'],
+                             no_unknown=w['no_unknown_probability']*model['no_unknown'][pose]))
+        out['banks'].append(dict(key=key,pose=pose,predictions=rows))
+    return dict(out,status='reference_rates')
+
+
 def compare_prefix(model,data,views,paired):
     """A simultaneous reference check only at the two calibrated input strengths."""
     from gegi_spatial_prefix_calibration import maximum
@@ -267,6 +305,8 @@ def infer(files,path):
         actual['radial_response'] = files['radial_response']
     if 'cs_delays' in files:
         actual['cs_delays'] = files['cs_delays']
+        if 'cs_common' in files:
+            actual['cs_common'] = files['cs_common']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template,files)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -310,6 +350,8 @@ def infer(files,path):
                 if bank['pose']==i:
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
                                                data['ba_initial_per_s'],views[-1],geometry))
+    if 'cs_common' in files:
+        extra['cs_readout'] = common_response(files,index,rates,paired,data,banks,views)
     check = compare_prefix(calibration,data,views,paired) if calibration else None
     # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
     blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None

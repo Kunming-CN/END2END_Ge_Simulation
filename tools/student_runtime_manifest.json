@@ -190,6 +190,8 @@
       "tools/gegi_cs_delay_bank.py",
       "tools/gegi_cs_delay_response.py",
       "tools/gegi_cs_family_clock.py",
+      "tools/gegi_cs_family_readout.py",
+      "tools/gegi_cs_family_timeline.py",
       "tools/gegi_single_parent_matrix.py",
       "tools/gegi_first_interaction_map.py",
       "tools/gegi_photon_strip_contrast.py",

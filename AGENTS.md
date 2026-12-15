@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+Common readout in m5-cs-activity-dec15/common is complete. Keep
+all 44 changed traces, two changes with no net gain and 67 reused
+schedules. The new fixed-rate predictions have no calibrated
+decision threshold. Advance one independent paired check. No
+retuning or reuse of the earlier observations for this purpose.
+
 New Cs families in m5-cs-activity-dec15/delays are prepared.
 Reuse all 500000 parents and the original A currents. Preserve
 all six unknown responses. Keep the nine new families paired on

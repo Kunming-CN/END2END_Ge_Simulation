@@ -3687,6 +3687,20 @@ The excluded probability stays in the per-view law. The weighted
 Co additions, noise seed and initial Ba signals remain unchanged.
 Use all siblings in time order on the same electronic readout.
 
+For the three-source response run `gegi_cs_family_readout.py`
+with `--declaration FILE`. It saves distinct changed traces and
+reuses shared zero-Co controls and unchanged schedules. Index
+them with `gegi_cs_family_timeline.py --common COMPLETE.json
+--timeline ORIGINAL --output INDEX`, then use
+`gegi_observation_control.py link-cs-common --timeline INDEX`.
+On new equilibrium-Cs inputs at 185 kBq and zero or 37 kBq Co,
+Control reports the common-readout mean for each settled prefix.
+The change is relative to the original conditional prediction
+using identical weights. A view with no settled samples supplies
+no comparison. The availability probability covers the entire
+simulated record. Use the earlier reference thresholds only with
+their own model. A measured pattern has no simulated parent tag.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The
