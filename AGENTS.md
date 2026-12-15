@@ -2,10 +2,239 @@
 
 ## Current continuation — 2026-12-15
 
+The owner asks to avoid getting stuck on M3. End this optimization
+round after the measured radial Control integration. Do not claim
+validated accuracy. Proceed directly to M4 independent evidence
+with the unchanged estimators, then M5. Keep the original failures.
+
+All 40 training curves of radial counts are complete. Reuse
+the stored 1341 changes and paired schedules. Keep geometric
+set relations separate from source likelihood.
+
+Anonymous mixed-source exports preserve the signed intersections.
+Reuse the analytic fixture and current Control reader. Prior
+label-only crossings have unknown radii. Never impute them.
+
+Continuous training radii are linked to all 361 recordings.
+Keep all 2185 signed solutions on 547 triggers. No new fit or
+single-root choice. Leave prior label-only measurements unchanged.
+
+The joint count law has no repeated complete A-view outcomes
+across training clocks within any one hypothesis. End exact count
+matching. Preserve the signed radial solutions already stored for
+continuous records. Keep every crossing of one trigger together.
+
+All 57 reserved initial-Ba controls are now complete. Retain both
+calibrations and the common peak at tick 326927. Use the two
+references on new inputs only. Never add their discrepancies.
+
+The mixed reference clock maximum is complete at rank 19 of 19.
+Do not rescore prior observations or tune the reference. Use the
+same reserved clocks separately for the missing Ba-only comparison.
+Only 19 A-view background controls need electronic readout.
+
+The mixed forward method in Control is complete for new inputs.
+Only the unaltered training schedules enter predictions. Reserve
+equal-3 for simultaneous prefix calibration at the original rates.
+Do not repeat the endpoint observations or tune time points.
+
+The 361 training timelines and overlap fixture are complete in
+spatial-reference-windows-dec15/clock-patterns. Use original
+unfinalized input clocks and the declared context capacity for
+new measurements. Pending marks cannot be assumed quiet.
+
+The paired conditional rate transfer in spatial-reference-windows-dec15/
+transfer is sealed. Keep its support distinct from a measured
+interval. Missing-current probabilities describe the simulation
+library only. Never use missing-current times to identify sources.
+
+The 76 paired signed responses in spatial-reference-windows-dec15/paired
+are complete. Preserve dependence among the four positions, the Ba
+control and the two negative class changes. Do not invert the singular
+record covariance or interpret local activity derivatives as range.
+
+The 76 training background controls are complete. Use their paired
+mixed recordings with common noise for the response to adding Co.
+Keep negative changes and all 19 unchanged zero-Co rows.
+
+The marked arrival support for all training schedules is sealed.
+Use 19 current and 40 original background-only records for the
+paired Ba comparison. Only 17 equal-2-0 Ba readouts are absent.
+
+The continuous cone-pattern import, export and post-fit scoring
+are complete. The two software fixtures are outside science data.
+Keep previous cohort results sealed. For joint activities use the
+parent law on training schedules, never independent trigger counts.
+
+The whole-record angular calibration and the first open mixed
+projection are sealed. Preserve both full rays and the background
+solution. No new fit to these measurements. Reuse the calibration
+for the anonymous continuous measurement interface.
+
+All 2290 continuous conditional cone sets are sealed. Keep the 265
+other window outcomes and all 15402 triggers. Use the five pattern
+totals by complete recording. No isolated-event rate transfer.
+
+The continuous reference windows in spatial-reference-windows-dec15
+are complete. Keep the 133 schedule files, including 38 shared
+contexts, and the original training split. Do not re-extract.
+
+Control reopens the shared continuous acquisition beside its isolated
+angular observation. Keep measured positions and forward diagnostics
+separate. Reuse the sealed roster and paired schedules for spatial
+calibration. No complete acquisition replay or new seed.
+
+The mixed continuous two-pole site fits in spatial-mixed-clock-dec15
+are complete. Preserve all 67 measured rows, 50 conditional fits
+and 17 unavailable results. Do not refit or use simulated histories
+as strip positions. Near-tied starts do not add observations.
+
+The anonymous mixed ADC export and conditional forward check in
+spatial-mixed-clock-dec15 are complete. Keep all 66062 measured
+codes and the two open clocks. Only samples.json supplies measured
+input. No history, simulated orientation, true timing or parent
+assignment from the forward check can enter the reconstruction.
+
+The single-clock recorder is complete in spatial-mixed-clock-dec15.
+Reuse 43 and 1 committed contexts on the two open views and 23
+on the complete view. Preserve both pole states, all three missing
+inputs, all 67 ADC windows and the original checkpoints. These
+signals share the angular cohort. No replay or additional exposure.
+Keep the original continuous producers and held-out results intact.
+
+The single M4 angular measurement in angular-holdout-dec15 is
+complete, scored and reopened in Control. Keep 92 first triggers,
+three unknown currents, both right-far maxima and the full four
+point sets including zero Co. Count one exposure. No replacement
+or tuning. Use the existing streaming context for common readout
+work and preserve each open watermark. Keep isolated fits separate.
+
+The angular/endpoints response centers and paired measurement
+interface are sealed. Preserve 25 feasible outer solutions. Both
+near centers allow background alone. Positive Co at the transverse
+near centers depends on empirical zeros. Do not infer resolution,
+independent trials or a measured range from model means.
+
+The two-segment angular response is sealed in angular/response.
+Reuse 15 pose columns, 20015 intersections and all 686 tails.
+Keep the two measured models dependent. Intersection is a measured
+pattern and cannot by itself exclude any physical origin.
+
+The initial Ba offsets and common angular inputs in
+spatial-input-dec15/angular are complete. Keep all 11 columns,
+23800 known first triggers and unresolved masses. The 69126
+kinematic alternatives share 11521 modes. Never treat them as
+independent events or select a true order from calibration.
+
+The seven isolated spatial columns are complete in spatial-input-dec15.
+Reuse all 1081 verified first-trigger windows, the 33 masked ordinals
+and all original parent weights. Keep signal and truth inputs separate.
+The spatial-input-dec15/sites measurement is sealed. Keep all 372
+branches, 605 modes, 22 failed allocations and eight missing center
+cases. The 211 conditional positions have substantial ADC residuals.
+Do not count alternatives as independent observations.
+The right-near archive and all 12 initial Ba inventories are now
+complete in spatial-input-dec15/archive and background. Preserve
+3779 and 48 conditional positions, respectively. Keep every original
+failure and current unknown. The archived emission population is
+shared with the direct calibration.
+The six spatial comparisons in spatial-input-dec15/parallax are
+complete. Keep the centered and joint first-trigger distributions,
+parallel residual envelopes, every parent weight and all unassigned
+outcomes. Reversed columns are dependent. Finite spatial calibration
+and transfer are sealed. Keep the two off-diagonal Ba marks, the
+failed right identity and the distinct common splits. Each ray permits
+zero gain under these marginal bands. End the sign comparisons.
+Do not infer accuracy from total variation.
+The spatial-input-dec15/cascade link is complete across eight Co
+locations. Reuse the original two-line deposits and comparable parent
+IDs. The two-line flag cannot identify the photon of either cell.
+The 44 saved history components in spatial-input-dec15/histories
+cover all 3986 spatial calibration parents. Keep all 155226 positive
+steps, 8422 photon origins with recorded family energy and 123 cases
+with unassigned contributions. Ten active origins deposit no energy
+directly. Preserve the original 14 checkpoints and archive recovery.
+The origin-response result is sealed. Keep all 3986 outcomes, including
+2040 measured pairs with two consecutive photon origins. Only 1949
+of 3775 right-near parents have this reference. Geometry errors use
+the known order solely for calibration. Keep measurements independent.
+The missing 2520 axial responses in spatial-input-dec15/lateral/native
+are complete with all 34 channels. Keep the old 72 axes, corrected
+center, fixed field and every original observation. Do not repeat
+the injections or expand the grid.
+The measured within-strip fits and comparison in lateral/axes and
+lateral/comparison are complete. Reuse 37 parts, 11379 estimates,
+four earlier nonconvergences, two unresolved modes and all 2040
+paired calibration records. Preserve the right-far degradation and
+887 limits among 2039 scored pairs. Do not tune or switch defaults.
+
+The whole-record prediction calibration is sealed in
+continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
+clocks, 228 reserved rows on 57 clocks and all 19 three-view maxima.
+One reserved left-far mean is outside training support. Keep it in
+the scale comparison. No prior observation is an independent check
+of this calibration. Do not refit the previous matched observation.
+The first prospective prediction is sealed as unavailable. A stopped
+at Co parent 91 with 29 committed triggers. Preserve both unfinished
+groups, the original 20/17 closed views and the M4 comparison of five
+analyses on four distinct signals. No replacement trial or refitting.
+For future incomplete inputs keep the separate complete-view outer
+set out of full-record scoring. No completion is imputed.
+The free-rate center projection is complete. At reference rates all
+nominal centers permit the entire correct ray under the current bands.
+Reuse the 440 projections. End variations on this estimator.
+
+The 194 missing carrier times in 13 original groups were recovered
+at the unchanged drift cap. Reuse unfinished-clock-dec15, the
+saved native arrays and the original unfinalized checkpoints. A
+common interior charge knot cannot support a terminal decay tail.
+Seven distinct open records now have 349 additional verified frames
+and one additional committed card in equal-4-2. Keep all seven open
+and the original recordings unchanged. Neither Cs clock spans the
+missing part of the count-stop test. Leave its result intact.
+The seven extensions are linked in Control. Use the established
+continuous three-view measurement interface for new input. Retain
+its full clock, missing onsets, guard records and unknown energies.
+The continuous three-view Control import is linked and tested with
+two software fixtures. Keep these out of scientific validation.
+Use the distinct continuous method when recording validation
+outcomes. Open records have no full-time position estimate.
+Continuous M4 scoring keeps extrapolations separate. Do not use
+its point residuals as distance intervals or rescore prior cases.
+Reuse the two anonymous continuous exports. For the exact-rate
+question retain one shared response across poses and both hypotheses,
+all five categories, the simultaneous limits and paired differences.
+The exact endpoint question is sealed. Left equality with free rates
+is possible within the current isolated bounds. Right equality is
+excluded. Use independent background evidence for the remaining
+ambiguity. Do not treat configured Ba activity as measured data.
+The matched blank now uses the three interior-r54 Ba clocks. The
+left witness survives the finite blank bounds at a constructed scale.
+Reuse the blank only for new independent measurements with the same
+initial law and duration. Never rescore the observations that shared it.
+The first matched observation is sealed. Both analyses share all
+92 groups. Keep the 62/13/7 isolated full ranges and 60/13/8
+continuous local fit, including its −10.7622 mm error. No refit,
+new seed, exposure extension or second independent case from this
+recording. The continuous fit still needs a distance uncertainty model.
+
+The independent cascade holdout and its continuous recording are
+sealed in Control. Retain 79/15/25 isolated first triggers, one
+unknown, both full rays, zero-Co support and the open A record.
+No further comparisons on this observation. Use the saved signals
+to address missing-current handling without changing the drift budget.
+
+The 1341 direct-pair transports and 134 double deposits are sealed.
+Keep ancestry outside the measured estimator. The 724 groups and
+isolated readout are complete. Reuse 617 zeros, 700 triggers, 15
+quiet responses, nine step limits, 381 complementary triggers and
+the 308-tail allocation. Keep common archive identities. Use the
+new simultaneous calibration only on new isolated measurements.
+
 Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the
 300,000 original parents and keep the 397 unresolved currents.
-The native lease was released. Continue the serial queue from state.
+The native lease was released. All four queued current stores are sealed.
 The continuous source clock is sealed. Reuse all 12 traces and the five unfinalized
 input watermarks. A quiet gap cannot erase the two analog pole states.
 Keep controlled continuous comparisons separate from independent
@@ -26,10 +255,9 @@ The geometry alone does not measure an event or locate the source.
 The isolated two-ray profile is complete. All four simultaneous
 regions allow a zero-Co solution. Preserve the two known-only maxima
 and two unavailable cases. Advance independent range inputs.
-The interior 54 mm per axis Co and initial Ba transports are now
-complete. Preserve the fresh observations and their clocks. Collect
-the prepared 25 and 71 groups serially after the archive and the
-121 guided inputs. The measured fit uses only combined counts.
+Both 54 mm per axis observations are complete. Reuse the 25 and 24
+Co responses and the 71 shared Ba inputs. Retain the wrong side for the
+left marked estimate and both unconstrained count sets.
 The isolated three-count information calculation is sealed. Its
 local precision bounds assume exact geometry and finite background
 calibration. Preserve the independent exposure for actual inference.
@@ -42,9 +270,82 @@ Keep independent mixed observations outside this calibration.
 The full-clock calibration has all 532 entries and 15,415 accepted
 cards. Reuse the same paired records and five open
 watermarks. Never supply isolated step contacts as continuous cards.
-The paired left Co transport is complete and its 24 groups follow
-the queued 121/25/71. Retain the existing right Ba inputs, current
-store, isolated rows and continuous noise seeds for both cases.
+Both full-window continuous results are unavailable at view A.
+Keep the Ba step limits 829 and 920, both checkpoints and all
+committed cards. The conditional open-prefix comparison is complete.
+Reuse all 152 A reference prefixes and both unmodified B views.
+Both estimates are on the right. Preserve the wrong-side result
+and all alternative solutions. No new draws or fit adjustments.
+The matched four-position calibration is complete. Keep the original
+121 and complementary 143 guided groups, the 500 shared decay ordinals
+and the three unknown currents. Use joint calibration errors within
+each guide and independent observations for new position estimates.
+The eight-column isolated estimator and the new paired (±66,0,66) mm
+observation are sealed. Both known-only sides matched. Retain the
+right boundary and both full radial projections. No refit of either
+interior pair. Preserve the two new unknowns and all shared Ba records.
+The aligned Co calibration is sealed. Use its seven coupled positions,
+independent right-near archive and unchanged Ba pools on future inputs.
+Preserve guided parents 496 and 130 as step limits. Do not reclassify
+the original paired results as validation of this newer calibration.
+The simultaneous two-ray region and the midpoint controls are complete.
+Retain the Ba-only false positive point optimum, both 84.853 mm cases,
+the right boundary, all zero-Co solutions and the three unknown signals.
+The three examples share Ba and cannot establish conditional coverage.
+Keep detection and localization decisions separate. No case refits.
+The conditional Ba test and its Co-only controls are complete. Keep
+the two far rejections and both near non-rejections. Use the saved
+reference on future isolated inputs. No score or threshold tuning.
+Control accepts independent three-view measurements. Keep truth
+outside the measured files. The saved adapter fixture is software
+evidence only. The M4 adapter scores sealed estimates against separate
+truth without fitting. Keep all failures and shared exposures.
+The shared-column category equality check is sealed. Preserve the
+left-endpoint witness and right conflict. Its worst-case bound is
+conditional on the saved marginal response set. Keep the original
+calibration unchanged when exploiting paired trigger information.
+The 42 guided differences and separate paired projection are complete.
+Use the new joint allocation for the paired method. Preserve the old
+Control profile and all results. No new position or threshold scan.
+Paired bounds are now linked separately in Control. Preserve both
+methods and reopen by saved ID. The independent M4 observation is
+now sealed and scored. Preserve its 23 Co and 95 Ba signals, including
+Ba step limit 269 in B-plus. Retain the full range and separate
+background rejection. No new draws or refit. Reuse these signals
+for the declared continuous measurement of the same exposure.
+The full continuous result is unavailable with B-plus open at
+77205 frames. A and B-minus remain complete. Never finalize the
+missing onset or assign a full-window count from its two cards.
+The matching conditional B-plus prefix is sealed. Keep all 228 rows
+and 199 stored traces. Do not repeat, tune or count a second trial.
+Reopen the linked independent score and continuous comparison in
+Control. Never put source truth into the measurement or estimation.
+The original 5000-birth mixed acquisition is consolidated in
+single-acquisition-outcome-dec15. Preserve the 70 trigger IDs,
+25 candidates, 12 missing energies, separate conditional models and
+unavailable source-specific estimates. The last-birth interval is
+only for total activity. Keep all original analyses sealed.
+The M5 common-readout fraction result is sealed. All 4617 new
+readouts, 76 reused signals and four columns are complete. Keep
+all 19 paired clocks, both activity assignments and the first
+missing Cs threshold. Retain the unresolved suffix without
+simulating the 12574 non-decisive signals.
+Do not treat the first missing threshold as a measured fraction.
+The left-near column and mixed-line-support-dec15 are sealed.
+Use the two Cs line parents, all 95 other early parents and 19
+clocks without assigning line identity to any recorded trigger.
+Keep a pre-existing Ba inventory separate from this empty start.
+The matched equilibrium line prediction and right-far fraction
+column are complete. Keep all 4764 initial deaths distinct from
+new parents. Do not reinterpret the measured trigger archive.
+The right-near archive contains 499 whole parents with both lines.
+Keep the 16 unknown responses. Preserve the separate small banks.
+The post-seal line-validation study is complete. Never use its
+simulated 5 Cs and 67 Co groups to fit or label measured cards.
+The seven paired line-response columns are sealed. Reuse all 412
+positive groups and the 500 shared emission ordinals. Keep left-far
+parents 490 and 496 and all original unknowns. A double intersection
+is a transport sampling stratum only, never a detector response.
 
 ## Current owner update — 2026-12-14
 

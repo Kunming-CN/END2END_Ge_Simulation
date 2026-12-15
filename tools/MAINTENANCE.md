@@ -2976,6 +2976,28 @@ full count from below. Inverting the original 19-reference rank over all
 integer extensions can exclude positions. A surviving integer pair is
 only an algebraic witness. It need not be physically achievable.
 
+For native groups with unresolved paths but all 34 stored currents,
+use `python tools/gegi_unfinished_clock.py --declaration INPUT`.
+Bind the complete native stores, one matching field request and the
+declared numbers of groups and carriers. The existing Julia project
+recovers timestamps only for unfinished carriers. A surface step
+may be shorter than the requested step. Check every stored endpoint
+and use the last strictly interior local knot before applying the
+deposit delay. The summed grid is usable only while every carrier
+has interpolation support. A group with no stored signals stays
+unavailable. Never replace a failed terminal status with a contact.
+
+Use `python tools/gegi_unfinished_readout.py --declaration INPUT` with
+the completed clock record, each open view and its original stores.
+Each extension starts at the next saved ADC sample. The earliest
+of the supported knot, next input or live end bounds the extension.
+The result retains new codes and committed cards alongside the original
+checkpoint. Never finalize this prefix or add it as a separate exposure.
+Run `python tools/gegi_observation_evidence.py --extensions COMPLETE.json`
+on this readout extension to link it to Control. Open the three-view
+panel for the full list. Reopening a saved observation shows only
+the rows matching its linked continuous records. Raw codes remain local.
+
 Use `gegi_mixed_position_activity.py --declaration INPUT --output DIRECTORY`
 in the analysis environment to compare both assignments of the existing
 activity magnitudes. The `gegi_mixed_position_activity_v1_declaration`
@@ -3456,6 +3478,163 @@ Allowing separate Co calibration scales at the two ends gives a
 conservative outer interval. Retain any undecided segment and its
 solver status. The bounds apply only within the modeled rays.
 
+### Single-view position and activity outcome
+
+For the original mixed count-stop observation, use
+`python tools/gegi_single_acquisition.py --declaration DECLARATION.json
+--output FOLDER` with local paths. Register the resulting study.json
+in Source studies. The declaration identifies the acquisition, archive,
+single-view cards and seven existing analyses. The assembly preserves
+all original trigger IDs and checks the parent clock separately from
+the recorded live time. It reads saved results without running a fit.
+Only the simulated last birth with known parent count supplies the
+total-activity interval. Keep the conditional two-position signal
+inputs distinct from the four-position count and spectrum models.
+
+### Continuous isotope fraction on one readout
+
+For the forward line calculation use
+`python tools/gegi_common_line_support.py --declaration INPUT` with
+the original acquisition, single outcome, mixed plan, Cs and Co libraries,
+prompt response, activity assignments and confidence. Register COMPLETE.json
+as `common_line_support` alongside `single_acquisition_outcome` in a study.
+An emission must have the recorded radioactive-decay creator, original
+line energy and a descendant with positive Ge deposition before the end.
+This allows passive interactions and partial energy deposits. Use the first
+such step per parent. For two lines of a single cascade use the later of
+the two first steps. Keep source and electronic identification separate.
+
+For delay d, live time L and last birth T, a uniform birth has exposure
+weight max(0, min(1, (L−d)/T)). The final birth contributes only for
+d < L−T. Combine the first N−1 exchangeable labels with that single
+last parent. The joint no-hit probability uses the sum of disjoint
+per-parent isotope probabilities. For a conservative finite-library
+upper limit, take the one-sided exact binomial limit for all parents
+that could contribute if born at zero, then allow all N births this
+full window. This assumes independent transport parents at fixed
+geometry. It does not bound detector systematics or identify a card.
+
+For an independent initial stock at the same coordinates run
+`python tools/gegi_common_inventory_support.py --declaration INPUT`.
+Bind the line result, original initial-inventory batch and native
+completion, pinned inventory source and confidence. Register the
+generated study.json to compare the two nuclear initial conditions.
+The exposure ends at the original parent stop, followed by the same
+electronics tail. For each mark with first deposit delay d, integrate
+the stock decay intensity through min(T, L−d) if positive. Divide by
+all matched initial deaths including zeros. The additional daughter
+deaths are independent of new parents and are outside the count stop.
+The lower bound uses definite line deposits with d shorter than the
+tail. Its confidence is separate from that of the empty-start bound.
+
+For the independent matched Co archive use
+`python tools/gegi_common_cascade_support.py --declaration INPUT`.
+Bind the line prediction, measured archive, position key and confidence.
+The emission tracks and per-track deposited energies identify two
+distinct contributing line photons in a single decay. Only parents
+whose last Ge step fits inside the tail contribute to the lower bound.
+The original small response libraries remain fixed.
+
+For the paired calibration use `python tools/gegi_paired_cascade_response.py
+--declaration INPUT` with the aligned and cross calibrations, their
+three transport results, the matched cascade result and the contact
+archive. The compact deposits omit intermediate track parents. The
+reader follows the original track tables to the transported primary
+and the corresponding nuclear photon. It keeps the full group,
+original mark, absolute proposal weight divided by the parent count
+and all quiet and unavailable outcomes. The covariance is in position
+order, then variable order, centering each alternating guide separately.
+The independent archive covariance is stored separately.
+
+For the conditional direct-pair input, run
+`python tools/gegi_direct_pair_stratum.py --declaration INPUT`
+with the paired calibration, incidence archive, geometry and
+matched position templates. Then use `gegi_direct_pair_transport.py`
+with `prepare`, `propagate` and `export` in that order, each with
+the local declaration directory. Both unattenuated line rays must
+cross the crystal. Translate whole emission trees, keeping momenta
+and times. Each selected parent carries K/(N m) with K eligible
+in N emitted and m selected. Keep all other paths in the original
+proposal with their original weights and denominator. The native
+batch uses the existing guided transport interface. A pair of
+intersections does not imply two deposits or two triggers.
+
+`python tools/gegi_direct_pair_support.py --declaration INPUT`
+uses the exported transport and the original position-region
+calibration. It joins the two emitted roots to the deposited energy
+of their descendants and checks energy closure. Split the tail
+budget over membership and conditional double deposits across
+positions. These bounds apply to simulated direct contributions.
+Keep this classification separate from all measured inputs.
+
+`python tools/gegi_direct_pair_complement.py --declaration INPUT`
+uses the support file and original calibration. Set contributions of
+eligible guide parents to zero, keeping all 500 original ordinals.
+Recompute simultaneous limits for that complement, the unchanged
+reference pools and the direct membership probabilities. The two
+pieces share one error budget with each other and the three views.
+Conditional response intervals are still required before inference.
+
+After the native worker closes its store, bind the completion, plan
+and complement in a local declaration. Run
+`python tools/gegi_direct_pair_response.py export --declaration INPUT`.
+The exporter resumes one saved mark per physical parent and keeps
+zero, rejected and incomplete parents distinct. For each measured
+category, multiply conditional limits by the corresponding endpoints
+of the membership interval and add the complementary limits. In a
+trigger contrast, subtract the upper direct term of the second
+position from the lower direct term of the first. This respects
+shared archive emissions without treating positions as independent.
+
+Use `python tools/gegi_direct_pair_response.py infer --calibration
+CALIBRATION --observation MEASUREMENT --output OUTPUT` on an independent
+isolated three-view observation in the measured mark format. The
+calibration contains no line ancestry. It returns simultaneous
+regions for position and rates conditional on the fixed two rays
+and geometry. Keep the previous point estimator and its sealed
+observations separate from this calibration.
+
+After the full measured region is sealed, run
+`python tools/gegi_common_line_validation.py --declaration INPUT
+--region REGION --cascade CASCADE`. The optional cascade file is
+displayed alongside the comparison. The scorer reads complete transport
+streams bound to the original acquisition database. It checks the
+entire group ledger including delayed groups. It never infers trigger
+ancestry from nearby signals. Register the new study.json separately.
+Keep truth in validation only, outside the measurement and estimator.
+
+In the existing Linux analysis environment run
+`python tools/gegi_common_readout_fraction.py --declaration INPUT --output FOLDER`.
+The declaration binds the single-view result, prompt mixed response and
+activity comparison, with domain [0,1] for the Cs fraction of total activity.
+The stored clocks give one uniform per whole parent. At equality the
+parent is still Co. Only arrivals inside the recording can change a signal.
+The plan keeps the noise seed, onset, ordinal, bank index and missing
+group identity. A suffix of Co groups and a prefix of Cs groups in
+threshold order identify each distinct input for a fixed clock and position.
+Once all Co groups have disappeared, all positions share that input.
+
+Use `python tools/gegi_fraction_readout.py --execution EXECUTION` for the
+outer set. The execution binds the plan, first missing threshold, counts
+of needed, reused and deferred signals, and worker count. Each worker
+inherits read-only currents. The parent alone commits responses to SQLite.
+Resume with the same command after the process has exited, only if
+readout.json is absent. The saved whole-parent counters refer to the
+representative upper endpoint. Only the digitized response is shared
+within each cell. Keep every earlier response file in place.
+Above the first missing Cs threshold the original test cannot exclude
+a point. Keep this suffix unresolved without computing the remaining
+reference rows. The threshold is a property of the coupled simulation.
+
+Run `python tools/gegi_fraction_region.py --execution EXECUTION` in
+the same environment to collect complete position columns. It only
+reads the response database. A column is saved once and matched to
+its original counts on subsequent calls. After readout.json has been
+sealed, collect the remaining columns and register study.json in
+Source studies. The calculation sweeps shared thresholds in reverse,
+uses the saved rank for each original complete assignment and keeps
+the missing suffix distinct from both retention and exclusion.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`
@@ -3467,6 +3646,54 @@ and local detector frames. Each isotope has a separate batch in
 `TRANSPORT/co` or `TRANSPORT/ba`. Prepare each with the existing
 `gegi_parent_history_native.py` and the common native reference.
 Collect them serially after any active worker has finished.
+
+Reduce the two native stores with `gegi_interior_measurement.py
+--transport TRANSPORT/COMPLETE.json --co-native CO/COMPLETE.json
+--ba-native BA/COMPLETE.json --output MEASURED`. Export the anonymous
+first triggers with `gegi_observation_export.py --measurement
+MEASURED/COMPLETE.json --output .local/observation.json` in the
+transport environment. The export checks all three views against the
+saved category counts and orders triggers by measured fields alone.
+Keep the original stores and measured records for provenance.
+Import only the exported JSON in Control. Use the preselected paired
+method and seal the holdout roster before consulting source coordinates.
+The continuous readout of these same signals is a dependent measurement.
+
+If a complete continuous fit has status `open_observation`, use
+`gegi_stream_prefix.py --declaration DECLARATION --output PREFIX`
+for a separate conditional comparison. The declaration binds the
+full result, calibration, recording and affected code. Its `horizons`
+map uses the zero-based pose index, the first missing onset in ns and
+the number of processed frames in the saved open checkpoint. Retain
+the closed views verbatim. Each affected pose reuses its scheduled
+pulses, importance masses and noise at the same right-open sample
+boundary. Empty Co prefixes share one background trace per schedule.
+Only the number of cards emitted before this boundary enters the
+conditional fit. The saved full duration count remains unknown.
+
+To view a scored observation with its validation, run
+`gegi_observation_evidence.py --sealed SEALED.json --scores SCORES.json
+--case CASE_ID` in the transport environment. If a continuous prefix is
+available, supply `--measurement MEASURED/COMPLETE.json --prefix
+PREFIX/COMPLETE.json` at the same time. The link checks result hashes,
+the combined measurement and the common transport and current stores.
+It writes only a local reference beside the unchanged receipt.
+Reopening a saved analysis displays the comparison. An upload never
+reads source labels or the validation link.
+
+For measured continuous imports use a separate roster with the same
+`gegi_observation_holdout.py seal` and `score` commands. Link its
+scores with `--sealed`, `--scores` and `--case` alone. Both the
+full and unshared reports count all outcomes. For sources on the
+modeled rays a unique fit gives a signed range error. Extrapolations
+have their own denominator. An open recording never contributes a
+zero residual. The continuous model supplies no interval coverage.
+
+For a scored interval-only case with a full-clock analysis, use
+`--measurement MEASURED/COMPLETE.json --continuous RANGE/COMPLETE.json`.
+The continuous comparison reports committed counts and unknown
+totals for open views. A complete continuous fit uses its own
+calibration. Both displays refer to one set of exposures.
 
 For the paired left position, use `gegi_paired_interior.py --declaration
 PAIR --output LEFT/transport`. The declaration binds the original right
@@ -3526,6 +3753,47 @@ undecided and outside the reported retained width. If zero Co is
 allowed, both full modeled rays remain possible. The limits apply
 to the isolated count model only.
 
+Use `gegi_paired_prefix.py --declaration INPUT --output RUN` for
+the separate conditional comparison when both A recordings stop
+at the same first missing input and both B views are complete.
+INPUT binds the paired comparison, assembled calibration, producers
+and the recorded open horizon in ns and frames. Only the original
+A schedules enter the unfinalized readout. Keep the existing noise
+and all B inputs. The fitted statistic uses the number of cards already
+committed by that cutoff. The final A counts remain unknown.
+Register `paired_prefix` with `paired_range_comparison` in Control.
+The comparison holds the missing-input time fixed and cannot calibrate
+coverage or extend either trace past that time.
+
+For the two off-axis calibration banks, run
+`gegi_weighted_contact_response.py --declaration INPUT --output RUN`.
+Bind the attached weighted clock, original isolated template and
+producers. The 34 contact entries use contact ID minus one. The
+envelopes allocate unresolved weight to either outcome. They omit
+sampling error and preserve the shared emission sample.
+
+`gegi_position_mark_response.py --declaration INPUT --output RUN`
+uses the original training halves, replacing the right near column
+with the independent archive and the two empty columns with measured
+guided responses. INPUT binds these three records and the two pairs
+of local positions. Register `position_mark_response` with the
+original `marked_pose_range` and `archive_cobalt_marks` records.
+
+The saved Gram matrix is in the explicit position order and uses
+absolute mass per parent. Compare columns after dividing by the
+direct interaction probability or, separately, by known trigger mass.
+The latter estimates the conditional mark distribution. Sampling RMS
+uses the trace of the estimated covariance, with a ratio linearization
+for conditional shape. The alternating photon guides remain separate
+strata. Unresolved marks contribute a separate triangle-inequality
+envelope. The two comparisons share off-axis emissions.
+
+Use `gegi_matched_cross_response.py --declaration INPUT --output RUN`
+to add the two complementary current banks to the two measured banks.
+Control shows trigger counts and paired response differences. Each
+position uses the full parent denominator. The covariance traces
+pair all four positions by decay ordinal within each photon guide.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use
@@ -3577,6 +3845,225 @@ first trigger. Entries contain `first_step_contacts` (unique IDs 1–34),
 (string array). Keep the original isolated standard readout at zero
 phase without added noise. Continuous cards require a different model.
 
+To use separate responses at all eight local positions, export
+`gegi_position_mark_range.py --matched RUN/COMPLETE.json --output CAL.json`
+from the four-position calibration. Run `gegi_position_mark_range.py
+--calibration CAL.json --observation INPUT.json --output RESULT.json`
+with the same observation format. Store all outputs under `.local/`.
+Each node interpolates the two measured endpoint responses per direct
+interaction and applies its own geometric factor. The local derivative
+shares each physical response across poses and combines guided parent
+influences before estimating within-guide variance. The missing-parent
+envelope uses the ratio of missing to known mass for each active
+column and pose. It does not include sampling or interpolation error.
+
+Use `gegi_aligned_cobalt_response.py --declaration INPUT --output RUN`
+for the three aligned training positions. The derived
+`RUN/calibration.json` works directly with `gegi_position_mark_range.py`.
+It preserves the independent archive and initial Ba pools. Pair all
+seven guided responses by ordinal within each photon guide. Register
+`aligned_cobalt_response` alongside `matched_cross_response` in Control.
+
+Use `gegi_position_region.py export --source CAL.json --geometry GEOMETRY
+--guide GUIDE --output BOUNDS.json` with the derived aligned calibration,
+the measured-pose inference calibration and aligned angular declaration.
+Run `gegi_position_region.py infer --calibration BOUNDS.json --observation
+INPUT.json --output REGION.json` on the same isolated first triggers as
+the position estimator. The point estimator uses energy and contacts.
+The outer region uses the registered five exclusive outcome counts
+and the total. Each segment reports projections for Co activity in Bq,
+mean initial Ba deaths per second and distance in mm. A null upper
+rate denotes an unbounded projection. Keep every undecided segment.
+
+For angular calibration, each parent contributes its likelihood weight
+times an indicator divided by the weight cap. To bound its population
+mean p from below, integrate the product of (1−v)+v X/p over a
+Beta(1/2,1/2) variable v. At the true p, independence across parents
+and the arithmetic-geometric mean inequality bound the expected product
+by one even when the two guides have different means. Use the complement
+for the upper limit. Concentrating missing weight into the fewest
+possible parents minimizes the complement product at each v. The
+implementation expands this polynomial in the Bernstein basis. It needs
+no random draws. Archive and Ba use exact binomial limits, observed
+counts use Poisson limits, and all tails share the same error budget.
+Each linear program shares a column across poses within an amplitude.
+Normalizing the two endpoint amplitudes to sum to one gives the
+distance projection when zero Co has been excluded.
+
+For Control, place the matching three files under `.local/` and run
+`python tools/gegi_observation_control.py link --calibration CAL.json
+--limits BOUNDS.json --reference REFERENCE.json` from the project root.
+This records the installed files and their digests in
+`.local/gegi-saved-inputs/three-view.json`. Under Saved analyses →
+Source studies → Analyze a three-view observation, import the isolated
+JSON shown there. The existing transport environment runs both analyses
+on the same measured fields. The local record in `.local/gegi-observations/`
+uses the measurement and three calibration digests as its key. Changes
+to file names and truth labels leave the result unchanged. Reopening
+uses the original observation and result digests, even without the
+calibration installed. Calibration and observations stay outside the
+student software archive.
+
+To enable paired trigger bounds, run the same `link` command using
+the exported paired calibration in place of BOUNDS.json. Keep CAL.json
+and REFERENCE.json unchanged. The paired calibration binds its original
+limits by digest. Control installs a separate
+`.local/gegi-saved-inputs/three-view-paired.json` and offers the paired
+method first. Choose the method before importing an observation. The
+saved result uses the digest of its own limits and retains the original
+choice. A record created before this selector uses marginal bounds.
+
+For the combined direct-pair calibration run
+`python tools/gegi_observation_control.py link-cascade --limits CALIBRATION`
+with the file exported by `gegi_direct_pair_response.py`. Choose
+**Cobalt cascade intervals** for an independent isolated measurement.
+The saved result uses the cleaned observation and one calibration
+digest. This method gives distance and activity regions, including
+any zero-Co solution. The other methods keep their own marked point
+fit and separate background test. Each method reopens its own results.
+
+For independent position validation, fix the case IDs and exposure
+identities before fitting. Use the original clocks of all components,
+including shared background. Fill in the analysis IDs after fitting.
+The roster is a JSON array such as
+`[{"id":"run1","exposures":["co1","ba1"],"observation":"<64 hex ID>"}]`.
+For an unavailable result use `"observation":null` and a nonempty
+`"failure"` reason. Before opening the truth file, run
+`python tools/gegi_observation_holdout.py seal --roster ROSTER.json
+--output .local/sealed.json`. Then run
+`python tools/gegi_observation_holdout.py score --sealed .local/sealed.json
+--truth TRUTH.json --output .local/scores.json`. Supply one truth
+entry per ID, e.g. `{"run1":[60,0,60]}` in mm, or null for Ba alone.
+The commands use saved results and never run the estimator.
+
+Read `all_cases` first. `unshared_cases` omits every member of a
+shared exposure or repeated result group. Unique point errors are
+conditional on a returned point. Position containment needs the
+correct ray, distance containment uses the union across both rays.
+Unresolved segments and missing results enter the fraction bounds.
+Full ranges have their own count. A retained radius need not indicate
+a detection or a useful constraint on distance. The exposure IDs
+cannot certify that observations are independent of training.
+
+For **Cobalt cascade intervals** the scorer records `interval_only`
+and `not_applied` for the point and separate background test.
+Read position retention, distance retention and full-range counts.
+Keep an unavailable measurement in the denominator as a separate
+case. Seal each method and calibration version separately.
+
+Run `python tools/gegi_category_identifiability.py --limits BOUNDS.json
+--output .local/equality.json` to check near and far endpoints at
+equal source activities. At each endpoint the normalized geometry
+cancels. In each view tie together all response columns that must
+match, then merge groups sharing a column. Within each group the
+intersection of every category interval must be nonempty, and its
+attainable sum must meet the common trigger interval at a positive
+probability. The output stores exact rational witnesses or interval
+conflicts. A witness gives identical Poisson count laws at both
+distances. By the triangle inequality at least one of the two mean
+absolute radial errors is at least half their separation. This
+worst-case statement concerns the saved category bounds only.
+
+For the direct-pair calibration with unknown source and background
+intensities use `python tools/gegi_cascade_endpoint_rates.py
+--declaration INPUT` in the transport environment. The declaration
+links the frozen calibration and specifies `co_near`, `co_far` and
+`ba_near` as strings `1`, `1/2` and `1`. Compare the two aligned
+views that exchange the endpoints. The analytic exclusion permits
+any positive cobalt ratio. Else seek one common calibration at the
+declared ratio, verifying every probability, difference and rate by
+exact arithmetic. Failure to construct a witness leaves the case
+undecided. See [the derivation](M3_SOURCE_LOCALIZATION.md).
+
+To add an independent initial barium measurement, use the transport
+environment and run `python tools/gegi_matched_background.py
+--declaration INPUT` in the project root. The local declaration
+has kind `gegi_matched_background_v1_declaration`, references
+(`ref`, `sha256`) for the direct-pair `calibration` and isolated
+`background` observation, three distinct `blank_exposures` in
+A, B-minus, B-plus order, and `transfer` set to
+`equal_initial_barium_law_and_exposure`. If a native measurement
+is supplied, also bind its clocks, inventory and measured records.
+Then run `python tools/gegi_observation_control.py link-blank
+--blank RUN/COMPLETE.json` and select the matched barium option.
+Include the same `transfer` and a list of `signal_exposures` with
+the new isolated observation. Keep the blank and signal independent,
+with the same duration, poses, detector, calibration and initial
+inventory distribution. A changing background needs a different
+transfer model. Never use a component extracted from the signal itself.
+
+The joint solver leaves the 272 calibration tails at 1/6160 and
+shares the 36 observation tails between signal and blank, giving
+72 tails at 1/12320. Each pose has one common vector of expected
+Ba trigger counts in both measurements. Use the per-category and
+total constraints jointly. The standalone Ba interval alone discards
+information. The validation roster lists the signal clocks. The
+scorer appends the three blank clocks to track shared observations.
+
+For a separate paired projection use the existing scientific Python
+environment. Run `gegi_paired_trigger_difference.py --source CAL.json
+--limits BOUNDS.json --output DIFF.json`, then
+`gegi_paired_trigger_region.py export --source CAL.json --limits
+BOUNDS.json --differences DIFF.json --output PAIRED.json`. Supply
+local paths. For new isolated data run `gegi_paired_trigger_region.py
+infer --calibration PAIRED.json --observation INPUT.json --output
+RESULT.json`. Retain the original Control profile alongside it.
+
+For each pair let D be the normalized trigger-weight difference
+multiplied by the parent denominator. For independent ordinals and
+weight cap C, the expected product of C+D is bounded by the nth
+power of C plus the average expected difference, by the arithmetic
+and geometric mean inequality. Invert Markov's inequality using
+the lower product after unresolved outcomes. A common tail of
+1/4200 covers 42 ordered contrasts and 168 marginal tails together
+at nominal 95%. A bound on p(X)−p(Y) becomes linear after multiplying
+both sides by the same nonnegative endpoint amplitude. Only columns
+active together in that amplitude are linked. The region remains
+an outer projection for the two isolated rays.
+
+For one combined measurement run `gegi_joint_position.py --calibration
+CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
+Pass the derived aligned calibration, its matching simultaneous bounds
+and the original three-view isolated observation format. Read
+`decision` before interpreting `point`. If `zero_co_permitted` is true,
+the marked minimum cannot establish a cobalt position. The complete
+segment and activity projections are under `region`.
+
+Use `gegi_background_test.py export --calibration CAL.json --limits
+BOUNDS.json --output REFERENCE.json` to bind the initial Ba reference.
+For a new isolated measurement run `gegi_background_test.py infer
+--calibration CAL.json --reference REFERENCE.json --observation INPUT.json
+--output TEST.json`. The two samples need equal exposure at all poses
+within each sample. Their overall activities can differ. The observed
+sample must be independent of the reference and Co ordering. The
+two-sample Kolmogorov–Smirnov statistic uses the registered pose
+order, then the mean similarity to the Co training distributions.
+All known score cutoffs contribute. The algorithm bounds the tail
+over the unknown outcomes and counts ordered label paths exactly.
+The resulting decision concerns the specified background law alone.
+A rejection does not establish a particular source or distance.
+
+Use `gegi_background_controls.py --declaration INPUT --output RUN`
+for the archived Co-only exposures. It joins the original trigger
+records and reconstructed energies by parent and waveform digest.
+Register `background_controls` alongside `aligned_cobalt_response`.
+The original location estimates stay separate from this test.
+
+For the symmetry comparison use `gegi_midpoint.py --inputs INPUTS
+--output RUN`. The first case comes from the separately saved Ba
+store. The other two add newly transported Co at symmetric detector
+coordinates. They share all Ba records. The program binds each
+measured fit before checking the configured activities and location
+together. Register `midpoint` alongside `aligned_cobalt_response`.
+
+For the paired interior study, `gegi_position_pair.py --inputs INPUTS
+--output RUN` reads the two new Co batches and their current stores.
+Keep each original view ID as a clock identifier. The position comes
+from the declared world coordinates and the detector transform. The
+original Ba rows are shared through their saved references. The fit
+uses the combined observation before comparison with truth. Register
+`position_pair` alongside `matched_cross_response` in Control.
+
 For the interior comparison, replace `--observation` with `--count-fit
 RESULT/COMPLETE.json` and specify an output directory. This exports the
 combined observations without truth labels. Register `measured_mark_range`
@@ -3625,6 +4112,536 @@ electronics, background location, pose transforms and recording duration.
 Run `gegi_observed_stream_range.py --calibration RUN/COMPLETE.json
 --observation INPUT --output .local/three-view-result.json`. No Co
 truth coordinate, parent list or source activity goes into the fit.
+
+For measured spatial inputs from the seven isolated direct-pair
+columns, use `python tools/gegi_spatial_inputs.py --declaration INPUT`
+in the transport environment. Bind the isolated response, matching
+template, center calibration and software in a local
+`gegi_spatial_inputs_v1_declaration`. The complementary parents belong
+to three different native databases. Their weights in the emission
+ledger are importance multipliers. Divide by the original sample
+count to recover the stored mass of each parent. Direct-stratum
+weights already include membership and sampling. Preserve the
+excluded guided IDs and the original archive ordinals.
+
+Each column retains the first-trigger strip readings and the 34 by 29
+signed ADC window from −80 to +480 ns. The full ADC digest, first
+trigger time, contacts and energy must reproduce the original entry
+before a window is saved. Use `window_volts` to decode an entry. The
+seven donor columns exclude the independent archive, mixed readouts
+and background. No new drift, particle transport or acquisition runs.
+
+Run `python tools/gegi_spatial_sites.py --declaration INPUT` for a
+separate local `gegi_spatial_sites_v1_declaration` with the completed
+measurement reference, corrected center calibration, incident energies
+in keV and software hashes. The existing M1 strip-energy checks precede
+the joint all-channel waveform fit. The two lateral coordinates use
+the strip centers. Depth and common onset vary. Retain every pairing,
+sampled alternative, boundary and residual. Both orders are conditional
+on a single photon under either measured-sum absorption or two scatters
+and escape. The same parent can supply many alternatives and its mass
+must only enter the denominator once.
+
+Use `python tools/gegi_spatial_archive.py --declaration INPUT` with
+`gegi_spatial_archive_v1_declaration`, the measured sites, archived
+marks and software hashes. Each original block gets one checkpoint.
+Run `python tools/gegi_spatial_background.py --declaration INPUT`
+with `gegi_spatial_background_v1_declaration`, the same sites, the
+source calibration and software hashes. Keep all initial Ba donors on
+their own exposure clocks. Both commands recover only absent eligible
+two-cell windows and verify the full original ADC digest before fitting.
+Keep each parent once even if it admits multiple orders or lines.
+The background receives the same photon hypotheses as cobalt, without
+using the known simulated isotope to decide which interaction occurred.
+
+Run `python tools/gegi_spatial_parallax.py --declaration INPUT` with
+`gegi_spatial_parallax_v1_declaration` linking sites, archive,
+background, scope and software hashes. This compares both endpoints
+for each registered world ray at each pose. The parallel limit follows
+the world ray through the detector rotation. The first-trigger mark
+is the sign of the difference between absolute angular residuals for
+every conditional cone. Retain the interval of differences and the
+parallel comparison. No RMS cut or selection of orders is applied.
+Keep each input population in its original normalization. Pool initial
+Ba donors by deaths at each pose. Compare centered and joint marks
+with total variation among known isolated cobalt first triggers.
+Run `python tools/gegi_observation_evidence.py --parallax COMPLETE.json`
+to link the result once. Control reopens six summary rows without
+sending the per-parent projections to the browser. For each center
+class the gain is the smaller sum of positive or negative absolute
+mass differences after splitting by vertex. Scale known contributions
+by total possible triggers, subtract the opposite unknown fraction
+from each sign sum and clip at zero to obtain the displayed lower
+bound. This allows arbitrary missing currents at fixed calibration.
+
+For finite calibration, run `python tools/gegi_spatial_calibration.py
+--declaration INPUT` with a `gegi_spatial_calibration_v1_declaration`
+binding the parallax result, original confidence and software hashes.
+The bands use per-parent outcomes including unknown assignments, the
+existing bounded-weight method for the guided complement and binomial
+limits for direct conditional, archived and initial Ba samples.
+A union bound covers all indicated spatial cells in this comparison.
+Keep membership and centered rates fixed for the example. Test one
+shared conditional distribution for each detector-local aligned
+geometry and the observed identity at the offset view. If the offset
+identity fails, retain its transitions. Run
+`python tools/gegi_spatial_transfer.py --declaration INPUT` with
+`gegi_spatial_transfer_v1_declaration` binding the calibration,
+confidence, original tail and software. It uses exact fractions of the
+stored numbers to intersect conditional distributions per center
+class on the incomplete side. No change to any calibrated interval.
+Use `--parallax STUDY --transfer RESULT` together in
+`gegi_observation_evidence.py` to display both. The result concerns
+separate rays and this statistic alone.
+
+Run `python tools/gegi_spatial_cascade.py --declaration INPUT` with
+a local `gegi_spatial_cascade_v1_declaration` binding the original
+parallax result and software hashes. This joins comparable parent
+IDs to original two-line deposits after all measurement choices have
+been frozen. It uses each local response only once and preserves the
+population weights. Keep the calibration-only origin labels outside
+inference. A deposit from each line family does not identify the
+photon that contributed to a given strip or the number of vertices.
+
+Use `python tools/gegi_spatial_history.py --declaration INPUT` with
+`gegi_spatial_history_v1_declaration`, the sealed cascade join and
+the software references. This is a calibration step in the transport
+environment. Each component and original archive block has its own
+checkpoint. Keep the block-local parent, track IDs, Ge STEP row IDs,
+time in ns and energy in keV. Convert original local meters to mm.
+The old Co decay_photons inventory also contains secondary photons.
+Only radioactive decay photons or their guided primary equivalents
+start families. Save all original primary photon Ge steps. A direct
+photon deposit belongs to its own row. For descendants use the first
+child of the original photon and require a unique compatible Ge post
+position within the existing 1e-6 mm tolerance, after the step starts.
+Unlinked energy remains explicit. A family can include a secondary
+photon that transports energy away from the origin. Per-step terminal
+contacts record where charge is collected. Neither a photon chord nor
+the number of charged-particle steps establishes a scatter count.
+
+Run `python tools/gegi_spatial_response.py --declaration INPUT` with
+`gegi_spatial_response_v1_declaration`, the histories, scope and
+software hashes. Account for all measured comparable parents. For
+the geometry diagnostic require two consecutive photon steps, known
+secondary creation processes, complete attribution, separate unsplit
+charge collection and a fitted matching cell pair. Compare opening
+angles with the archived local source and its alternate. Use the
+original waveform optimum once, retaining alternate modes. The order
+and branch are simulation references. This comparison does not test
+energy error, topology inference or an experimental range interval.
+Append `--origins RESULT` to the `--parallax` link command in
+`gegi_observation_evidence.py`. Control displays eight aggregate
+calibration summaries and keeps individual histories local.
+
+For the sparse lateral calibration use
+`python tools/gegi_spatial_lateral_native.py prepare --declaration INPUT`
+then the same command with `collect` in the existing native environment.
+Bind the measured sites, spatial archive, previous native completion,
+its plan and matching lateral calibration, missing group count and
+software in `gegi_spatial_lateral_native_v1_declaration`. Both axes use
+the original ±0.4 strip pitch, separately at −5, 0 and 5 mm, with
+500 keV injected at each point. Reuse original training nodes.
+The 34-contact collector reopens its original SQLite checkpoint.
+Keep the corrected field cache, boundaries, native identity and all
+unavailable endpoints. The six-cell bundle bound to a different
+center calibration cannot supply these corrections.
+
+Use `python tools/gegi_spatial_axes.py --declaration INPUT` with
+`gegi_spatial_axes_v1_declaration`, native plan, native completion,
+scope and software. For each original measurement mode, interpolate
+the positive and negative axial corrections linearly in depth.
+Superpose the voltage increments at the original energy and onset.
+There is no mixed X–Y term. The four offsets have 16 sign combinations.
+Each gives one bounded linear least-squares problem on all 34 channels.
+Orthogonal projection preserves the minimizer. Store every result,
+active bound, rank and original mode. Keep an unresolved outcome if
+a branch fails. The measured stage never uses source or order labels.
+
+Run `python tools/gegi_spatial_axis_result.py --declaration INPUT`
+with `gegi_spatial_axis_result_v1_declaration`, axes result, original
+reference, scope and software. Compare the original reference optimum
+with its correction and keep other modes. Report medians with original
+weights on common pairs and retain unavailable pairs in the counts.
+Link the comparison with `--axes RESULT` alongside the matching
+`--parallax`, `--origins` and optional `--transfer` in
+`gegi_observation_evidence.py`. The Control panel reports both changes
+in angle error and the number of fits reaching a displacement limit.
+
+Run `gegi_spatial_inventory_axes.py --declaration INPUT` with
+`gegi_spatial_inventory_axes_v1_declaration`, axes, background, scope
+and software. It applies the signed displacement model to the initial
+Ba first triggers pooled within each pose. Run
+`gegi_spatial_angular.py --declaration INPUT` with
+`gegi_spatial_angular_v1_declaration`, inventory_axes, scope and software.
+The 11 columns retain pairings, onsets, energy branches and weights.
+For each mode, `residuals(mark,point,model)` yields opening minus
+nominal scatter in degrees using local mm. Use `parallel=True` with
+a local vector toward the source for the far-field limit. A null
+residual retains an unavailable alternative. Both position models
+share triggers and must be analyzed separately.
+
+Run `gegi_spatial_crossings.py --declaration INPUT` with
+`gegi_spatial_crossings_v1_declaration`, angular, confidence, scope
+and software. For each pose the same two world segments are used
+for all possible Co and Ba columns. The signed cone equation along
+the segment has at most one internal extremum of the cosine. Split
+there, solve each monotone part and keep each radius in mm. Count the
+union over alternatives once per first trigger. A complete set missing
+both segments is distinct from unavailable geometry. Calibration
+uses the original direct membership, conditional and complementary
+probabilities and pooled Ba inventory. Both models share a simultaneous
+allocation with three reserved future measured views.
+
+Use `gegi_spatial_endpoint.py --declaration INPUT` with
+`gegi_spatial_endpoint_v1_declaration`, calibration (crossings),
+software, scope and either clock (model means) or observation.
+An observation has kind `gegi_spatial_endpoint_v1_observation`,
+calibration_sha256, seconds per view and views in A, B-minus, B-plus
+order. Each view supplies an unknown count and a patterns array.
+Append `patterns(cal,pose,mark)` once per known isolated first trigger
+using the matching angular measurement, including other triggers.
+Each entry carries center and transverse labels. Both analyses
+share the same data. Keep their results separate.
+
+The profile uses the fraction of expected known triggers due to Co.
+Its concave log likelihood includes both rate boundaries. The scale
+matches the total observed count. A cell with zero nominal support
+is kept explicitly. Only the separate projection uses finite calibration,
+unknown currents and, for observations, Poisson mean limits. A feasible
+rate interval with upper Co bound zero admits only background. The
+known-only optimum cannot override a background-compatible region.
+Each point uses its measured efficiency. No interpolation is assumed.
+
+To display response centers, add `--angular RESULT` to the matching
+`gegi_observation_evidence.py --parallax STUDY` command. Control lists
+positions with positive Co separately from the Ba-only explanation
+and identifies zero-mean categories by pose.
+
+Run `gegi_spatial_observation.py --declaration INPUT` with
+`gegi_spatial_observation_v1_declaration`, measurement (isolated),
+calibration (crossings), software and scope. This checks the original
+electronics, first-trigger digests and anonymous census. It applies
+the same energy and position code to eligible windows, retaining
+other triggers and unresolved currents separately. Pass only the
+saved `observation.json` as the observation in the endpoint declaration.
+Local `COMPLETE.json` preserves the measurement link and alternatives.
+
+The existing `gegi_interior_pose.py` transport accepts a separate
+`gegi_spatial_endpoint_transport_v1_declaration` for an independent
+endpoint measurement. Supply angular (the measured crossing response),
+endpoint (its exact roster key) and protocol with the same calibration,
+endpoint, views and Ba transport seed. Keep the original detector,
+exposure and view transformations. The original interior mode continues
+to require a source between knots.
+
+After sealing the independent fits, run `gegi_spatial_score.py
+--estimates FIT --export EXPORT --output SCORE` with both COMPLETE
+files and a fresh local destination. Supply `--angular-score SCORE`
+beside `--angular RESULT --parallax STUDY` in the observation
+evidence linker. Control shows the common exposure once, reports
+each nominal fit and distinguishes the positive-Co positions from
+background-only compatibility. No truth enters the fit.
+
+When a separate mixed readout uses these same native inputs, add
+`--mixed-windows POSITIONS --mixed-response FORWARD` to the score
+link command. Both are COMPLETE files. Control verifies the common
+cohort, clocks, sample identity and recorded IDs. The continuous
+panel separates incomplete counts, conditional crystal coordinates
+and the response check based on simulated current histories.
+
+For new continuous measurements use
+`gegi_spatial_stream.Windows(channels, observe=existing_callback)`
+as the streaming readout context callback. Call `snapshot(stats)`
+after finalization. At a missing input use `snapshot(stats, checkpoint)`
+and keep the unfinalized readout checkpoint. Resume with
+`Windows.restore(channels, snapshot, checkpoint, observe=existing_callback)`.
+Context spans are half-open ADC sample intervals. Shared digital samples
+link the corresponding IDs. The short signed window may be unavailable
+even when the trigger itself was accepted.
+
+For a new three-view mixed readout include both
+`gegi_spatial_recording.py` and `gegi_spatial_stream.py` in the
+interior stream declaration inputs. Use the existing
+`gegi_interior_stream.py --declaration INPUT --output PLAN`.
+Run `gegi_spatial_recording.py --schedule PLAN/schedule.json
+--co-native CO --ba-native BA --output OUT` with both native
+completion files. The three view records carry the original cards
+and the spatial windows from one digitizer per view. The view
+summary distinguishes committed prefixes from complete counts.
+Keep each open checkpoint together with its linked spatial snapshot.
+
+Export `gegi_spatial_samples.py --recording COMPLETE --output FILE`
+from a continuous capture. Only anonymous measured fields are included.
+Each view stores signed little-endian frames in time-major order
+along with the original sample indices, event spans and overlap links.
+`unpack(view)` returns absolute times in ns and a contact-by-time
+matrix. It verifies every window digest, including shared frames.
+
+Use `gegi_spatial_window_response.py --declaration INPUT` with
+`gegi_spatial_window_response_v1_declaration`, recording, samples,
+scope and software for a separate history-assisted forward check.
+`response(view,components,live_ns)` accepts prepared native pulses
+with onset in ns and scale, including all prior tails. The log mass
+uses the existing quantized Gaussian bins on the unique retained
+sample times. The event-dependent window selection and unrecorded
+parts of the stream are outside this score.
+
+Run `gegi_spatial_stream_positions.py --declaration INPUT` on the
+anonymous samples alone. Use `gegi_spatial_stream_positions_v1_declaration`
+with samples, center, lines_keV, native_channels, native_response_identity,
+software and scope. The fit profiles both homogeneous voltage decays
+from the full residual at each trial depth and onset. It keeps the
+measured slow energies and all qualified pairings. A shared digital
+context, clipped window or missing center stays unresolved. No
+assumption of independent triggers is needed for the local fit.
+Additional active currents are outside the single-onset model.
+
+For historical continuous calibration cards only,
+`gegi_spatial_reference_windows.py --declaration INPUT` accepts
+`gegi_spatial_reference_windows_v1_declaration` with split (the
+original stream prediction declaration), software and scope.
+It computes the missing local ADC support at stored two-cell trigger
+times. Both poles include all prior qualified currents. The four
+positions share the same original per-channel noise sequence.
+All saved card fields must agree. Each completed schedule is
+resumable and contains one window set per distinct recording.
+
+Run `gegi_spatial_stream_angles.py --declaration INPUT` with
+`gegi_spatial_stream_angles_v1_declaration`, windows, segments
+(the spatial crossings file), center, lines_keV, software and scope.
+Each saved schedule maps its unique recording hashes to measured
+position fits, conditional crossings and five whole-record totals.
+The first four patterns distinguish neither segment, left, right
+and both. Other includes every accepted trigger without a complete
+measured cone set. Keep the counts together on their original clock.
+
+Run `gegi_spatial_stream_prediction.py --declaration INPUT` with
+`gegi_spatial_stream_prediction_v1_declaration`, angles, prediction
+(the original continuous prediction), software and scope. This fits
+the five totals jointly to the original complete-record design and
+uses the same schedule split, deletion rule and projection support.
+For an observation supply `gegi_spatial_stream_prediction_v1_observation_declaration`,
+positions, prediction (the new spatial calibration) and scope.
+Link the resulting COMPLETE file with `--mixed-prediction FILE`
+beside the two mixed readout arguments. Unfinished views display
+their original confirmed counts but supply no full-view discrepancy.
+
+For a new unlabeled continuous observation, link the fitted spatial
+model with `gegi_observation_control.py link-spatial --prediction MODEL`.
+Export `gegi_spatial_stream_control.py --prediction MODEL --positions
+POSITIONS --output FILE` from a matching measured continuous site fit.
+Choose Continuous readout · Cone patterns in Control and import FILE.
+The template keeps the model identity, poses, clocks and initial
+Ba position. Provide one ordered card per accepted trigger with id,
+trigger_time_ns and pattern (neither, left, right, both or other).
+An open view includes its first input watermark in missing. The
+full count stays unknown. Keep the exposure identities together
+when sealing a holdout for post-fit scoring.
+
+Use `gegi_spatial_activity.py --declaration INPUT` with
+`gegi_spatial_activity_v1_declaration`, prediction (angular), split
+(the original continuous prediction declaration), software and scope.
+For each species with qualified mean m, arrival count n and rate
+ratio s, the weight is exp(m(1-s)) times s to the power n.
+At zero rate only n=0 has positive weight. A null log weight
+means zero mass. The second moment is exp(m(s-1)^2). Keep the
+no-missing probability apart from the known-input likelihood.
+The result uses training schedules only and keeps every paired row.
+
+Use `gegi_spatial_paired_background.py --declaration INPUT` for
+a paired zero-Co training response. The declaration kind is
+`gegi_spatial_paired_background_v1_declaration` with activity,
+original, base_clock, software, expected origin counts and scope.
+The original schedules supply all Ba arrivals and the same digital
+noise. Existing controls take priority, followed by the original
+empty Co columns before weighted corrections. Only an absent
+control receives a new readout. Keep its angular totals attached
+to the original paired schedule.
+
+Use `gegi_spatial_paired_response.py --declaration INPUT` with
+`gegi_spatial_paired_response_v1_declaration`, activity, background,
+software and scope. The 25 entries of a schedule are the five Ba
+totals followed by four vectors of mixed minus Ba counts, in the
+reported point order. Each covariance uses 19 full schedules.
+The derivative vector is ordered by the blank log Ba response, the
+four mixed log Co responses and the four mixed log Ba responses.
+The Poisson score applies to arrivals. Independence makes the Ba-only
+term drop from the Co derivative. No uniform activity transfer or
+independent trigger process follows from this derivative.
+
+Use `gegi_spatial_rate_transfer.py --declaration INPUT` with
+`gegi_spatial_rate_transfer_v1_declaration`, paired, software and
+scope. The positive-count Co law has conditional mean
+m / (1 - exp(-m)). Check this and the Ba input mean against the
+training hull. The zero-count branch uses every Ba control.
+`estimate` returns each branch's schedule masses, effective
+schedule counts, support and a separate unknown-input probability.
+These are self-normalized finite-bank estimates at fixed positions.
+Do not use the weights as independent observations or interpret an
+interpolation domain as a measured activity interval.
+
+Use `gegi_spatial_clock_patterns.py --declaration INPUT` with
+`gegi_spatial_clock_patterns_v1_declaration`, transfer, software,
+context_limit and scope. The timeline stores one accepted trigger
+per row as ADC index, trigger ID and category index. An open
+measurement must use standard zero phase and the same context
+bound. The settled pivot cutoff leaves room for the current
+context, one possible overlapping context and the quiet and fast
+filters. All later entries remain pending for this comparison.
+Completed views use the whole live time.
+
+Install the training timeline with `gegi_observation_control.py
+link-mixed --timeline TIMELINE`. Choose Continuous readout · Mixed
+source response in Control. Use the displayed measured card template
+or run `gegi_spatial_mixed_response.py --timeline TIMELINE --positions
+POSITIONS --co-Bq RATE --ba-initial-per-s RATE --output FILE`.
+Enter rates in decays/s, using initial Ba before decay. Keep the
+matching geometry, 20 ns sampling at phase zero and 4096-frame
+context bound. Include every accepted card in chronological order.
+The first missing input limits the comparison. The input remains
+open and later committed IDs are saved. The model reuses whole
+training histories and a paired schedule jackknife. Inspect each
+inventory separately. A requested response outside the empirical
+input hull is labeled extrapolated. No source is chosen.
+
+For a simultaneous check on all settled times, install the matching
+reserved result with `gegi_observation_control.py link-prefix --prefix
+RESULT`. Keep the exact rates from the input template. Changed rates
+still give forward predictions but skip the fixed-rate comparison.
+A comparison row describes a count difference in one inventory.
+It cannot identify a location or give a calibrated range interval.
+
+Add the matched zero-Co reference with `gegi_observation_control.py
+link-ba-clock --clock RESULT` after linking the mixed comparison.
+The background row holds the supplied initial Ba rate fixed and
+sets Co to zero. Only the original Ba rate has this calibration.
+The two comparisons reuse clocks. Never combine them as independent
+tests or use a simulated control as an observed background.
+The reference table shows all hypotheses by view. A partial view
+uses only its settled interval. Open the cumulative count details
+to see the two B-plus inventories when the table reports disagreement.
+Each inventory shows the empirical mass of matching all five counts,
+the number of contributing schedules, and the total mass of outcomes
+seen on only one schedule. A paired schedule counts once per outcome.
+The count law is conditional on the modeled currents. A training
+zero cannot eliminate a source.
+
+For continuous training data, `gegi_spatial_radial_records.py`
+joins the saved cone intersections to the timeline by trigger ID.
+Use the linked timeline for all accepted triggers, including other
+and neither. The radial index contains only finite crossings. Its
+bounds count whole triggers whose solutions are entirely or partly
+within a closed interval in world mm before an exclusive ADC tick.
+The mixed-source exporter automatically includes `intersections`
+on each measured card. Control displays the accepted solutions by
+trigger ID in Measured cone crossings by trigger. Each item retains
+its mode, order, ray and one or two radii, or a coincident segment.
+Older cards keep their label without inferred radii. Pending cards
+retain their solutions in the input only.
+`gegi_spatial_radial_response.py` supplies the expected cumulative
+counts on each ray. Each threshold is a world radius in mm.
+The two values count triggers with all finite solutions inside
+the requested segment or at least one solution inside it.
+They describe geometry, without estimating source uncertainty.
+After installing the mixed timeline, use `gegi_observation_control.py
+link-radial --response RESULT`. Each bank then provides the observed
+and expected cumulative counts for each source and ray. An older
+label contributes a range up to the last possible radius. Open
+views use the same settled cutoff in both columns.
+
+For a separate whole-record prediction calibration use
+`python tools/gegi_stream_prediction.py --declaration INPUT` in
+the transport environment. Bind the original continuous calibration,
+geometry, clock, software, replicate count and confidence setting.
+Reserve the last common complete cohort for the ranking step.
+Each schedule supplies four dependent positions. Keep all four
+together, including shared traces. Only training schedules determine
+the fitted kernel slopes, intercept, hulls and scales.
+
+Project the signal onto the fitted response directions to express
+the measured marks in input-count coordinates. The observation
+scale is the largest within-cell standard deviation of entire
+recordings. The calibration scale is the largest jackknife standard
+deviation of the fitted mean over the training hull. Each deletion
+removes one schedule and refits the projection. Combine the scales
+in quadrature to standardize the discrepancies. Rank one maximum
+per replicate across all reserved poses, positions and coordinates,
+centering at expected qualified inputs. This is a model-dependent
+prediction rule. Differences between donor banks, activities and
+interior geometry can violate exchangeability with new measurements.
+
+For **Continuous readout · Whole-record prediction**, run
+`python tools/gegi_observation_control.py link-prediction --prediction RUN/prediction.json`.
+The matching continuous calibration and its inputs must remain installed.
+Use the calibrated template shown in Control. For command-line use,
+run `gegi_stream_prediction_region.py --prediction RUN/prediction.json
+--observation INPUT --output .local/three-view-prediction.json` in the
+transport environment. Each segment uses two nonnegative endpoint
+coefficients whose sum gives the relative cobalt activity. The second
+coefficient divided by that sum gives the fractional distance along
+the segment. A third coefficient scales the initial barium rate.
+All three views share these coefficients. Intersect the discrepancy
+bands with each view's training hull before projecting distances and
+rates. Keep a segment undecided if its only compatible rates are
+outside that hull. An open view leaves the full prediction unavailable.
+If at least one view is complete, a separate outer set drops the
+discrepancy inequalities of every open view. For any fitted mean
+an unrestricted missing projection can equal that mean. This
+elimination therefore retains every compatible full record, subject
+to the same input hulls. It ignores even the committed prefix in
+the discrepancy calculation. A retained distance need not have a
+physical continuation. The full prediction score stays unknown.
+An upper bound on expected missing inputs accompanies each retained
+segment. It does not reconstruct their signals. Use the usual holdout
+seal and score commands with a separate roster for this method.
+
+For the modeled centers only, run
+`python tools/gegi_stream_prediction_support.py --declaration INPUT`
+in the transport environment. The declaration binds the prediction
+file, implementation hashes and scope. Output `support.json` gives
+the span of each projected input at the nominal activities. A single
+rate pair explaining every knot pair is sufficient for full ambiguity.
+Its absence alone cannot establish resolution. Rates are free to
+differ between competing hypotheses in the actual interval calculation.
+
+Then run the same script with `--profile --declaration PROFILE`.
+Bind `centers` to the previous support file and include the current
+software hashes and scope. The two source rates are now independent
+between candidate knots. At each knot the two cobalt columns coincide.
+Use one cobalt amplitude, one initial barium amplitude and the fractional
+coordinate of the true model center along its segment. The constraints
+are linear. Project both ends of the feasible fraction and intersect
+over all candidate knots on a ray. With positive cobalt at adjacent
+knots, convex combinations of endpoint solutions sweep every intermediate
+distance in amplitude coordinates. Zero cobalt permits the whole ray.
+`profiled.json` reports ranges of **true center distances** that keep
+every candidate on the specified ray. This is a property of the fixed
+model bands. No experimental observations are used.
+
+To use the original local fit in Control, run
+`python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
+In **Analyze a three-view observation**, select **Continuous readout ·
+Local fit** and expand the calibrated template. Use a separate JSON
+file per observation. An open view reports the committed count with
+unknown total. Complete measurements use the same estimator as the
+command above. The display preserves tied solutions, the zero-cobalt
+case and any extrapolation beyond the calibration. No distance
+interval is available for this local response model.
+
+Open **Compare saved results against held-out source positions** to
+read linked scores without running a fit. Equal sets of signal exposure
+IDs occupy one group even when one method also uses a separate blank.
+Overlap between groups includes background IDs. Missing links to
+validation data are listed separately. The table covers linked records
+only. Use the sealed roster and its score for the full denominator.
+
+For a saved `gegi_interior_stream_v1` recording use
+`python tools/gegi_observation_export.py --recording STREAM/COMPLETE.json
+--calibration RUN/COMPLETE.json --output .local/observed-stream.json`.
+This exports every accepted card and all missing onset times under
+the original detector poses. It performs no inference. Keep a separate
+record of the original exposure IDs for any prospective validation.
 
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.

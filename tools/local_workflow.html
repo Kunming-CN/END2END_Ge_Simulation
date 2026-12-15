@@ -384,7 +384,7 @@
     .dual-pixel-map {
       margin-top:16px
     }
-    .dual-pixel-scroll {
+    .dual-pixel-scroll, #gegi-observation-report {
       max-width:100%;
       overflow-x:auto;
       margin:10px 0
@@ -1308,6 +1308,79 @@
           <summary id="gegi-studies-title">Source studies</summary>
           <p>Prepare a new source study, reuse prepared inputs, or reopen saved results.</p>
           <p id="gegi-study-context" class="muted">Open a GeGI acquisition above to inspect its candidates and saved interactions.</p>
+          <details id="gegi-observations">
+            <summary>Analyze a three-view observation</summary>
+            <p>Choose the model that matches how the three views were recorded. Isolated measurements use first triggers. Continuous measurements use every accepted trigger on the original clock.</p>
+            <div class="horizontal">
+              <label>Observation JSON
+                <input id="gegi-observation-file" type="file" accept=".json,application/json">
+              </label>
+              <label>Model for a new analysis
+                <select id="gegi-observation-method" disabled></select>
+              </label>
+              <label>Saved observations
+                <select id="gegi-observation-list"><option value="">Choose a result</option></select>
+              </label>
+            </div>
+            <div class="actions">
+              <button type="button" id="gegi-observation-analyze" disabled>Analyze observation</button>
+              <button type="button" id="gegi-observation-reopen" disabled>Open saved result</button>
+            </div>
+            <p id="gegi-observation-status" class="notice" role="status" aria-live="polite"></p>
+            <div id="gegi-open-readouts"></div>
+            <details id="gegi-spatial" hidden>
+              <summary>How much does the interaction position help distinguish two ranges?</summary>
+              <div id="gegi-spatial-rows"></div>
+            </details>
+            <details id="gegi-held-out">
+              <summary>Compare saved results against held-out source positions</summary>
+              <div id="gegi-held-out-rows"></div>
+            </details>
+            <details id="gegi-matched-format" hidden>
+              <summary>Matched barium background · Additional fields</summary>
+              <p>Use an independent isolated measurement with the same detector poses, exposure duration and initial barium population law as the linked blank. Include all signal clock IDs. Keep the IDs of the blank separate.</p>
+              <p id="gegi-blank-clocks"></p>
+              <p>Use the isolated JSON format below. Set its seconds field to the value below, include the transfer condition and replace the example IDs with your own.</p>
+              <pre id="gegi-blank-template"></pre>
+            </details>
+            <details id="gegi-stream-format" hidden>
+              <summary>Continuous readout · Copy the calibrated JSON template</summary>
+              <p>Keep the exposure, live time, poses and initial barium position from this template. Set each status to <code>completed</code> or <code>open</code>. For an open view, list the missing signal onset times in ns under <code>missing</code>. Leave that list empty for a completed view.</p>
+              <pre id="gegi-stream-template"></pre>
+              <div id="gegi-spatial-card" hidden>
+                <p>Use one measured cone pattern per accepted trigger. Include every trigger in clock order. Choose <code>neither</code>, <code>left</code>, <code>right</code> or <code>both</code> for the segments crossed by any retained cone. Use <code>other</code> when a full cone set is unavailable. Preserve the first missing input time in every open view.</p>
+                <pre>{"id": 1, "trigger_time_ns": 20000, "pattern": "other"}</pre>
+                <p>Use the continuous site fits and the matching template for the selected method. The cone pattern method uses <code>gegi_spatial_stream_control.py</code> to export full-view inputs.</p>
+                <p id="gegi-mixed-card" hidden>For mixed source response use <code>gegi_spatial_mixed_response.py</code>. Supply the Co activity in Bq and initial Ba rate in decays per second. Keep the detector timing and context capacity unchanged. Open views use only the settled part of the recorded interval. This method compares predicted counts and cannot determine source distance.</p>
+              </div>
+              <div id="gegi-energy-card">
+              <p>Include all accepted triggers under <code>cards</code> in time order, including noncandidates and guard collection. Use null when the measured energy is unavailable. This example shows one card.</p>
+              <pre>{"id": 1, "trigger_time_ns": 20000, "energy_keV": null,
+ "event_energy_flags": ["guard_collection", "required_slow_energy_unavailable"],
+ "guard_contact_ids": [17], "x_collecting_strips": [3], "y_collecting_strips": [22]}</pre>
+              <p>Use the calibrated continuous electronics in all three views. An open view leaves the full-duration estimate unavailable. The local fit gives point estimates. Whole-record prediction gives conditional distance and activity ranges within the training data. Neither method establishes experimental coverage.</p>
+              </div>
+            </details>
+            <details id="gegi-isolated-format">
+              <summary>Isolated first triggers · Geometry and JSON format</summary>
+              <p>Cobalt cascade intervals give allowed distance and activity ranges. The paired and marginal methods also share a point estimate and a barium-only test. Paired bounds use the same calibration decays across positions.</p>
+              <p>Use the calibrated GeGI detector with standard isolated readout, zero phase and no added noise. Positions A, B− and B+ in mm are (0, 0, 0), (−120, 0, 120) and (120, 0, 120). Rotate the two B views 180° about Y. The initial barium position is (−40, 0, 40) mm.</p>
+              <p>Supply a common exposure in seconds. Include every known first trigger, with contact IDs 1–34 and energy in keV or null. Count unresolved parents separately. Continuous readout cards require their own acquisition model.</p>
+              <pre>{
+  "kind": "gegi_measured_mark_range_v1_observation",
+  "seconds": 0.01,
+  "views": {
+    "a": {"unknown": 0, "triggers": [
+      {"first_step_contacts": [3, 22], "energy_keV": 510.4, "guard": false, "energy_flags": []}
+    ]},
+    "b_minus": {"unknown": 0, "triggers": []},
+    "b_plus": {"unknown": 1, "triggers": []}
+  }
+}</pre>
+              <p class="muted">This example shows the file format only. Control saves the measured fields locally. File names and source labels do not enter the fit.</p>
+            </details>
+            <div id="gegi-observation-report"></div>
+          </details>
           <details>
             <summary>Prepare a new source study</summary>
             <label for="gegi-study-preparation-name">

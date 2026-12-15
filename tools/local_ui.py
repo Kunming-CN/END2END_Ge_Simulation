@@ -15,7 +15,7 @@ import threading
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
-from local_ui_jobs import BASE, Controller, ControlError, decode_json
+from local_ui_jobs import BASE, JSON_BYTES, Controller, ControlError, decode_json
 from local_ui_gamma_jobs import GammaController
 from local_ui_scenarios import checked_scenarios
 from local_ui_workflow_jobs import WorkflowController
@@ -327,6 +327,19 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Invalid recycle-bin inventory request')
                 return self.send_data(200, self.server.workflow_controller.run_trash().snapshot())
+            if parts.path == '/api/workflow/gegi-studies/observations/comparisons':
+                from gegi_observation_evidence import comparisons
+                if parts.query or parts.fragment or self.server.workflow_controller is None:
+                    raise ValueError('Choose the held-out observation comparison route')
+                return self.send_data(200,comparisons(self.server.workflow_controller.root))
+            if parts.path == '/api/workflow/gegi-studies/observations':
+                from gegi_observation_evidence import options,reopen
+                query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
+                if parts.fragment or self.server.workflow_controller is None or (query and
+                        (set(query)!={'id'} or len(query['id'])!=1)):
+                    raise ValueError('Select a saved three-view observation')
+                root=self.server.workflow_controller.root
+                return self.send_data(200,reopen(root,query['id'][0]) if query else options(root))
             if parts.path == '/api/workflow/gegi-studies/options':
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Choose the source-study inventory route')
@@ -652,9 +665,19 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Transfer-Encoding'):
                 raise ValueError('Chunked requests are not supported')
             size = int(self.headers.get('Content-Length', '-1'))
-            if not 1 <= size <= 4096:
-                raise ValueError('Request size must be 1..4096 bytes')
+            route = '/api/workflow/gegi-studies/observations'
+            observation = self.path in (route,route+'/paired',route+'/cascade',route+'/stream',
+                                        route+'/prediction',route+'/spatial',route+'/mixed',route+'/matched')
+            limit = JSON_BYTES if observation else 4096
+            if not 1 <= size <= limit:
+                raise ValueError(f'Request size must be 1..{limit} bytes')
             data = decode_json(self.rfile.read(size).decode('utf-8'))
+            if observation:
+                from gegi_observation_control import analyze
+                if self.server.workflow_controller is None:
+                    raise ValueError('Workflow control is unavailable')
+                method = 'marginal' if self.path==route else self.path.rsplit('/',1)[1]
+                return self.send_data(200,analyze(self.server.workflow_controller.gegi_studies(),data,method))
             if self.path in ('/api/workflow/trash', '/api/workflow/trash/restore', '/api/workflow/trash/empty'):
                 if type(data) is not dict or self.server.workflow_controller is None:
                     raise ValueError('Choose a run or an existing recycle-bin entry')

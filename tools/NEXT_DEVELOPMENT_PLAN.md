@@ -2,6 +2,179 @@
 
 ## Continuous source inference — 2026-12-15
 
+The first M4 comparison is complete. Keep the five linked rows on
+four distinct sets and the two angular estimates on their single
+separate observation. All three completed range
+interval outputs keep the full domain. Do not pool their coverage
+or rerun them. Next carry the frozen outcomes into the M4 report
+for new cases, distinguishing a retained full domain from an
+informative interval, an unavailable estimate and a miss. Use the
+existing scorer and exposure IDs. No repeat fits or new M3 tuning.
+Then continue M5 joint-source interpretation on one readout.
+
+The paired interior evaluation and common prefix are sealed. Both
+count regions permit the full range. Isolated marks and the conditional
+continuous fit both select the wrong side for the left position.
+Preserve both full-duration failures and all 152 open reference traces.
+End fit variations on these two examples. The independent comparison
+of measured contacts across positions is complete. The differences
+are comparable to sampling variation. Preserve the eight-position
+response and the coupled off-axis emissions. All four matched cross
+columns are now complete. The right-hand response differs more when
+the trigger rate is included. The joint three-pose range and activity
+estimator now uses all eight local columns and the paired guided
+influences. The measured interface and algebraic checks are complete.
+Both new 93.338 mm positions returned the correct side on known
+signals. The right fit hit the distance limit and neither missing-input
+envelope excludes any radius. End comparisons on both interior pairs.
+The left fit identifies the small aligned calibration columns as a
+major source of local variance. The three aligned columns now use
+the same 500 coupled emissions as the four cross positions in a
+separate, frozen calibration. Keep the independent right-near archive.
+Simultaneous uncertainty over both rays and source strengths is
+implemented, including zero Co, boundaries and unresolved marks.
+Use the sealed position-region calibration for new observations.
+The initial Ba control and two midpoint observations are complete.
+All three allow background alone. Even the Ba-only point optimum
+reports a nonzero Co rate. Retain every fit and region as recorded.
+The fixed background-only test rejected the Ba law in the two
+far Co-only controls but missed both near cases. Stop the comparison
+sequence. Preserve the frozen models for independent evidence.
+Control now accepts unlabeled isolated three-view observations and
+returns joint position, activity and background results. Its software
+fixture is separate from science data. M4 now scores sealed estimates
+against separate position truth. Preserve missed sides, non-detections,
+uninformative ranges and unknowns in the denominator. Exact category
+rates can coincide on the left under the saved marginal limits.
+The coupled calibration excludes that equality with a common
+1/4200 allocation across 210 tails. The paired Control path is
+complete. The single independent M4 measurement has been scored.
+Its unique known-trigger fit chose the correct side and missed by
++12.370 mm. The paired region preserves both full rays. Keep the
+background rejection separate. The continuous recording of the
+same clocks is complete with B-plus open and full-window inference
+unavailable. The conditional B-plus prefix uses the measured
+unfinalized horizon with all 228 original rows and a +18.878 mm
+error. This dependent recording adds no independent trial. Linked
+validation is available when reopening the original saved result.
+End variations on this observation. The original single-view mixed
+acquisition now has an explicit unavailable position and distance
+outcome with all measured IDs and responsible unknowns in Control.
+Keep its simulated parent-count timing interval separate from
+individual source estimates. The M5 common readout now has an exact
+partition in the Cs fraction, conditional on the original clocks.
+All 4617 new signals and four columns are sealed and reopened.
+Retain the missing suffix as unresolved. Keep disjoint intervals and the
+pure-Cs case with no Co location. Do not rescore old cases or add
+a position scan.
+The original whole-parent line support is now complete. New Cs
+decays seldom contribute a 661.7 keV line deposit during this clock.
+The matched initial Ba prediction is complete. Keep it separate
+from the original empty inventory, clock and measured data.
+The separate simulation comparison is complete. Keep the measured
+estimate unchanged. No assignment from proximity. The paired
+whole-parent cascade response is complete. Six of seven guided
+positions have no observed double contribution. The stratum in
+which both emitted line rays intersect the Ge volume is now
+transported. All seven positions have double deposits. Preserve
+the conditional support and the sparse off-axis limits. The native
+plan, isolated readout, paired complement and combined simultaneous
+calibration are complete. Control imports and reopens the new
+interval method. The interval-only scoring interface is complete.
+The one prospective cascade observation retained both entire rays
+and permitted background alone. Its continuous A record is open.
+End comparisons on this case. The common charge intervals and
+seven open readout extensions are complete. Reuse all original
+recordings. Control now links all seven extensions to their saved
+measurements. Independent continuous observations can now be imported
+and fit in Control. Keep their clock, calibration and results separate
+from isolated first triggers. The M4 measurement scorer preserves
+open views, ties, extrapolations and zero-Co outcomes for continuous
+imports. Anonymous continuous export is complete. Reuse saved records without
+refitting. Keep shared measurements out of independent denominators.
+Exact-rate comparison under the final direct-pair calibration is
+complete. See tools/M3_SOURCE_LOCALIZATION.md for the left ambiguity
+and the right exclusion. The joint position interval now accepts
+a matched independent background observation. The existing blank
+allows the left example at 97.59–119.96 kBq. The first prospective
+matched measurement is complete. Its isolated interval retains both
+rays and zero Co. The same signal on the continuous clock returned
+a local fit with a −10.7622 mm range error. End work on that case.
+The first independent whole-record prediction is sealed. A is open
+with two incomplete Co inputs. The full-window result stays unavailable.
+The five linked analyses on four exposure sets are now visible in
+Control. Do not add replacement trials. For new open recordings
+the complete views give an outer set separate from full-view
+estimates. With free activities every nominal modeled center retains
+the whole correct ray under the frozen bands. End work on this
+estimator. All 1081 isolated calibration windows are now available.
+The 211 conditional two-cell results retain joint alternatives for
+paired faces, orders and finite vertices. The remaining right-near
+and initial Ba columns are sealed. The finite-vertex comparison is
+complete on all six ray and pose combinations. Finite calibration
+allows the vertex sign to add no information separately on either
+ray. Keep all 172 bands, the two Ba transitions and the right
+identity failure. Stop sign, count and spectrum variations.
+The eight-location link between measured spatial windows and Co
+line families is complete. The two-line fraction is a parent-level
+quantity. Parent histories, original photon steps and charge collection
+are complete. Two-cell geometry and reference errors are sealed.
+The missing axial responses are complete across the 216 measured
+cells. Both angular models and the four exact
+endpoint centers are sealed. No endpoint gives a unique localization
+under the current calibration bands including background alone.
+End variations on these signals. Control reopens all eight
+angular comparisons. The single M4 angular observation is
+sealed and scored. Both models picked right far on the same 92 known
+first triggers. All four positions and background alone survive the
+uncertainty calculation. End this endpoint sequence. Do not apply
+the isolated model to a continuous trigger stream.
+
+To avoid getting stuck, end this M3 implementation round here.
+Control exposes
+the geometry and measured responses. Unknown-activity location,
+range and calibrated uncertainty remain scientifically unresolved.
+Proceed directly to M4 independent evaluation. Use the current
+observation holdout workflow and sealed pre-truth fits. Account
+for actual distinct exposures, partial views, missing results,
+ties, background-only compatibility and full-distance regions.
+Keep angular, isolated and continuous estimators separate. A
+linked analysis on the same signal is not a new independent trial.
+No repeat signal acquisition, replacement seeds, fitting changes
+or renewed M3 comparison ladder. Continue with M5 afterward.
+Do not
+replay the full calibration, refit old
+observations or treat accepted triggers as independent parents.
+Keep the old 26/30/31 and 47/62 evidence unchanged. Preserve parallel
+support without assigning an extrapolated rate.
+The reference subset, cell
+order and simulated interaction locations cannot enter as observed
+fields. Reuse the original and transverse modes. No sign, RMS or
+count selection, no re-fit of the previous held-out acquisitions.
+No dense grid expansion or fit budget ladder.
+Keep multi-site energy, additional photons, merged contacts and
+unresolved origins. This is a calibration diagnostic only. Never pass
+an observed event's simulated history into reconstruction or use it
+to pick an order. Target the missing spatial response likelihood.
+Keep original response masses, far-field limit and unknowns.
+Do not rerun the previous 26/30/31 or 47/62 analyses. Keep the original
+paired complete reference recordings as units.
+Separate finite response fluctuations from observation fluctuations,
+preserve paired backgrounds, include every side and retain an explicit
+unavailable outcome outside the supported model. Report no coverage
+without independent evidence. Never transfer isolated Poisson limits
+to overlapping triggers. No repetition or tuning. Preserve the
+blank's own exposure, clock, calibration uncertainty and missing marks.
+Keep any transfer
+of the initial Ba rate explicit. Neither configured rates nor
+previous calibration donors are independent background measurements.
+No tuning or re-evaluation of sealed observations.
+Preserve all unknown tails and native failures.
+Do not increase the drift budget or repeat the acquisitions.
+Keep the original
+seven paired columns and independent archive intact. Do not
+change the sealed estimator or use observed truth as calibration.
+
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
 candidate sets unchanged. Keep the original clocks and failures.

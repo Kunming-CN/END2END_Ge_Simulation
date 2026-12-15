@@ -101,6 +101,13 @@ INTERIOR_MEASUREMENT = 'gegi_interior_pose_v1_result'
 INTERIOR_STREAM = 'gegi_interior_stream_v1'
 STREAM_MARK_RANGE = 'gegi_stream_mark_range_v1'
 PAIRED_RANGE_COMPARISON = 'gegi_paired_range_comparison_v1'
+PAIRED_PREFIX = 'gegi_paired_prefix_v1'
+POSITION_MARK_RESPONSE = 'gegi_position_mark_response_v1'
+MATCHED_CROSS_RESPONSE = 'gegi_matched_cross_response_v1'
+POSITION_PAIR = 'gegi_position_pair_v1'
+ALIGNED_COBALT_RESPONSE = 'gegi_aligned_cobalt_response_v1'
+MIDPOINT = 'gegi_midpoint_v1'
+BACKGROUND_CONTROLS = 'gegi_background_controls_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -116,6 +123,12 @@ STRIP_PULSES = 'gegi_strip_pulses_v1'
 THREE_VIEW_PATTERNS = 'gegi_three_view_strip_patterns_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
+SINGLE_OUTCOME = 'gegi_single_acquisition_outcome_v1'
+READOUT_REGION = 'gegi_common_readout_region_v1'
+LINE_SUPPORT = 'gegi_common_line_support_v1'
+INVENTORY_SUPPORT = 'gegi_common_inventory_support_v1'
+LINE_VALIDATION = 'gegi_common_line_validation_v1'
+CASCADE_SUPPORT = 'gegi_common_cascade_support_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
@@ -253,6 +266,13 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'interior_stream': INTERIOR_STREAM,
                'stream_mark_range': STREAM_MARK_RANGE,
                'paired_range_comparison': PAIRED_RANGE_COMPARISON,
+               'paired_prefix': PAIRED_PREFIX,
+               'position_mark_response': POSITION_MARK_RESPONSE,
+               'matched_cross_response': MATCHED_CROSS_RESPONSE,
+               'position_pair': POSITION_PAIR,
+               'aligned_cobalt_response': ALIGNED_COBALT_RESPONSE,
+               'midpoint': MIDPOINT,
+               'background_controls': BACKGROUND_CONTROLS,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -268,6 +288,12 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'three_view_strip_patterns': THREE_VIEW_PATTERNS,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
+               'single_acquisition_outcome': SINGLE_OUTCOME,
+               'common_readout_region': READOUT_REGION,
+               'common_line_support': LINE_SUPPORT,
+               'common_inventory_support': INVENTORY_SUPPORT,
+               'common_line_validation': LINE_VALIDATION,
+               'common_cascade_support': CASCADE_SUPPORT,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
@@ -2800,6 +2826,102 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==CASCADE_SUPPORT:
+        _,cfg=read(value['declaration'])
+        _,archive=read(cfg['archive'])
+        _,lines=read(cfg['line_support'])
+        data=value['support']
+        W.require(cfg['line_support']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                             if a.get('role')=='common_line_support'),None)
+                  and archive['source_mm']==data['position_mm'] and data['parents']==sum(b['parents'] for b in value['blocks'])
+                  and data['two_lines']==sum(len(b['rows']) for b in value['blocks'])
+                  and data['original']==lines['support']['co_law'][cfg['position']]['cascade']['capable'],
+                  'Keep the matched archive separate from the smaller empirical estimator.')
+        return 'bound'
+    if kind==LINE_VALIDATION:
+        _,cfg=read(value['declaration'])
+        _,region=read(value['region'])
+        _,report=read(cfg['acquisition'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')}
+        comparison=value['comparison']
+        totals=comparison['by_source'].values()
+        W.require(cfg['single']==refs['single_acquisition_outcome']==region['single']
+                  and cfg['line_support']==refs['common_line_support'] and value['region']==refs['common_readout_region']
+                  and cfg['execution']==region['execution'] and cfg['acquisition']==config['acquisition']['report']
+                  and cfg['archive']==config['acquisition']['candidate_archive']
+                  and comparison['status']=='simulation_truth_only'
+                  and sum(v['parents'] for v in totals)==report['source']['initial_parents']
+                  and sum(v['active_groups'] for v in totals)==report['source']['complete_native_groups']
+                  and sum(v['delayed_groups'] for v in totals)==report['source']['delayed_groups_after_acquisition'],
+                  'Display simulated truth separately alongside the matching sealed result.')
+        return 'bound'
+    if kind==INVENTORY_SUPPORT:
+        _,cfg=read(value['declaration'])
+        _,lines=read(cfg['line_support'])
+        _,batch=read(cfg['batch'])
+        _,native=read(cfg['native'])
+        _,clock=read(batch['schedule'])
+        data=value['support']
+        views=[v for v in clock['views'].values() if v['start']['contract']['position_global_mm']==data['position_mm']]
+        W.require(cfg['line_support']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                             if a.get('role')=='common_line_support'),None)
+                  and read(native['plan'])[1]['library']==cfg['batch']
+                  and data['deaths']==sum(len(v['births_ns']) for v in views)
+                  and data['positive']==len(value['first_delays_ns'])
+                  and data['assignments'].keys()==lines['support']['assignments'].keys(),
+                  'Keep the matched initial inventory separate from the observed recording.')
+        return 'bound'
+    if kind==LINE_SUPPORT:
+        _,cfg=read(value['declaration'])
+        _,plan=read(cfg['plan'])
+        _,single=read(cfg['single'])
+        _,report=read(cfg['acquisition'])
+        data=value['support']
+        W.require(cfg['single']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                        if a.get('role')=='single_acquisition_outcome'),None)
+                  and cfg['acquisition']==config['acquisition']['report']
+                  and data['live_ns']==report['live_time_ns']
+                  and data['last_birth_ns']==data['live_ns']-report['identity']['readout_tail_ns']
+                  and data['n']==report['source']['initial_parents']
+                  and data['references']==len(value['paired'])==len(plan['clocks'])
+                  and data['co_law'].keys()==plan['positions_mm'].keys()==single['outcome']['positions_mm'].keys()
+                  and {k:v['fraction'] for k,v in data['assignments'].items()}==plan['anchors'],
+                  'Keep the forward line contributions with their original clock, whole-parent banks and positions.')
+        return 'bound'
+    if kind==READOUT_REGION:
+        _,execution=read(value['execution'])
+        _,plan=read(execution['plan'])
+        _,decl=read(plan['declaration'])
+        _,done=read(value['readout'])
+        read(done['store'],binary=True)
+        result=value['outcome']
+        single=next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                     if a.get('role')=='single_acquisition_outcome'),None)
+        W.require(single==decl['single']==value['single'] and done['execution']==value['execution']
+                  and result['positions_mm']==plan['positions_mm']==read(single)[1]['outcome']['positions_mm']
+                  and result['columns'].keys()==value['columns'].keys()==plan['positions_mm'].keys()
+                  and result['observations']==plan['counts'] and result['new']==done['completed']==execution['needed']
+                  and result['reused']==done['reused']==execution['reused']
+                  and result['complete_through']==execution['complete_through']==result['unresolved'][0]['level']
+                  and result['references']==len(plan['clocks'])==19 and result['pure_cs']['cobalt_position_mm'] is None,
+                  'Keep the fraction analysis with its original recording, paired clocks and unresolved signals.')
+        for k,item in value['columns'].items():
+            _,record=read(item)
+            column=result['columns'][k]
+            W.require(record['key']==k and record['execution']==value['execution']
+                      and record['bands']==column['bands'] and record['ranks'][0][1]==column['pure_co_rank']
+                      and record['ranks'][-1][0]==result['complete_through'] and len(record['ranks'])==column['cells'],
+                      'Use the saved intervals and count ranks at this position.')
+        return 'bound'
+    if kind==SINGLE_OUTCOME:
+        from gegi_single_acquisition import assemble
+        _,cfg=read(value['declaration'])
+        W.require(cfg['archive']==config['acquisition']['candidate_archive']
+                  and cfg['acquisition']==config['acquisition']['report']
+                  and value['outcome']['candidate_ids']==config['original_trigger_ids']
+                  and value['outcome']==assemble(cfg,lambda ref:read(ref)[1]),
+                  'Keep the original acquisition, measured IDs and sealed model outcomes.')
+        return 'bound'
     if kind==THREE_VIEW_PATTERNS:
         _,cfg=read(value['declaration'])
         _,spectra=read(value['spectra'])
@@ -2987,6 +3109,125 @@ def _identity(root, config, value, path, read):
                   and [len(v['triggers']) for v in views]==value['profile']['observed']==[sum(c[:-1]) for c in count['counts']]
                   and [v['unknown'] for v in views]==value['profile']['unknown']==[c[-1] for c in count['counts']],
                   'Compare marked and count estimates from the same isolated exposure.')
+        return 'bound'
+    if kind==BACKGROUND_CONTROLS:
+        _,cfg=read(value['declaration'])
+        _,ref=read(value['reference'])
+        _,matrix=read(cfg['matrix'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,aligned=read(refs['aligned_cobalt_response'])
+        W.require(value['reference']==cfg['reference'] and value['calibration']==ref['calibration']==aligned['calibration']
+                  and [c['case_id'] for c in value['cases']]==[c['case_id'] for c in matrix['cases']],
+                  'Preserve the original exposures and the separate finite Ba reference.')
+        for c in value['cases']:
+            _,obs=read(c['observation'])
+            test=c['result']
+            views=[obs['views'][k] for k in ('a','b_minus','b_plus')]
+            W.require(test['observation_sha256']==c['observation']['sha256'] and test['producer']==ref['producer']
+                      and test['observed']==[len(v['triggers']) for v in views]
+                      and test['unknown']==[v['unknown'] for v in views],'Keep every positive control record.')
+        return 'bound'
+    if kind==MIDPOINT:
+        _,inputs=read(value['inputs'])
+        _,cfg=read(inputs['declaration'])
+        _,cal=read(value['region'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,aligned=read(refs['aligned_cobalt_response'])
+        W.require(cal['source']==value['calibration']==cfg['calibration']==aligned['calibration']
+                  and cfg['region']==value['region'] and [c['side'] for c in value['cases']]==[None,'left','right'],
+                  'Keep the three registered controls with the frozen response and joint bounds.')
+        for c in value['cases']:
+            _,fit=read(c['estimate'])
+            _,obs=read(c['observation'])
+            views=[obs['views'][k] for k in ('a','b_minus','b_plus')]
+            W.require(fit['observation']==c['observation'] and c['source_mm']==cfg['source_mm'].get(c['side'])
+                      and c['point']==_pick(fit['point'],('observed','unknown','best','status'))
+                      and c['region']==_pick(fit['region'],('status','regions','confidence'))
+                      and c['point']['observed']==[len(v['triggers']) for v in views]
+                      and c['point']['unknown']==[v['unknown'] for v in views],
+                      'Keep the measured view records, both rays and all boundary outcomes.')
+        return 'bound'
+    if kind==ALIGNED_COBALT_RESPONSE:
+        _,cfg=read(value['declaration'])
+        _,cal=read(value['calibration'])
+        _,base=read(value['baseline'])
+        required={k for k,c in base['columns'].items() if c['source']=='pilot'}
+        W.require(cfg['baseline']==value['baseline'] and cal['aligned']==value['declaration']
+                  and cfg['native']==value['native'] and required==value['columns'].keys()==value['records'].keys()
+                  and cal['matched']==base['matched']==value['matched']==next((_pick(a,('ref','sha256'))
+                      for a in config['artifacts'] if a['role']=='matched_cross_response'),None),
+                  'Keep the original matched calibration and the three derived columns.')
+        for k,v in value['columns'].items():
+            W.require(v['triggers']==len(cal['columns'][k]['marks']) and cal['columns'][k]['source']=='guided'
+                      and v['parents']==cal['columns'][k]['n']==v['zeros']+len(value['records'][k]),
+                      'Keep the complete aligned parent counts.')
+        return 'bound'
+    if kind==POSITION_PAIR:
+        _,inputs=read(value['inputs'])
+        _,cfg=read(inputs['declaration'])
+        _,cal=read(value['calibration'])
+        W.require(value['calibration']==cfg['calibration'] and [c['side'] for c in value['cases']]==['left','right']
+                  and cal['matched']==value['matched']==next((_pick(a,('ref','sha256'))
+                  for a in config['artifacts'] if a['role']=='matched_cross_response'),None),
+                  'Use the original matched calibration with the declared pair.')
+        for c in value['cases']:
+            _,fit=read(c['fit'])
+            _,obs=read(c['observation'])
+            views=[obs['views'][k] for k in ('a','b_minus','b_plus')]
+            W.require(cfg['source_mm'][c['side']]==c['source_mm'] and fit['observation']==c['observation']
+                      and fit['calibration']==value['calibration'] and fit['best']==c['best']
+                      and fit.get('completion')==c['completion'] and fit['status']==c['status']
+                      and fit['observed']==c['observed']==[len(v['triggers']) for v in views]
+                      and fit['unknown']==c['unknown']==[v['unknown'] for v in views],
+                      'Keep the paired measured outcomes and both position fits.')
+        return 'bound'
+    if kind==MATCHED_CROSS_RESPONSE:
+        _,cfg=read(value['declaration'])
+        _,original=read(value['response'])
+        W.require(cfg['response']==value['response']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a['role']=='position_mark_response'),None)
+            and cfg['native']==value['native'] and set(value['order'])==value['columns'].keys()==value['banks'].keys()
+            and cfg['pairs']==[[r['first'],r['second']] for r in value['contrasts']],
+            'Use the original response with its matched cross-position observations.')
+        for key,row in value['columns'].items():
+            W.require(row['position_mm']==original['columns'][key]['position_mm']
+                      and row['parents']==row['zeros']+len(value['banks'][key]),
+                      'Preserve the local coordinates and the full calibration denominator.')
+        return 'bound'
+    if kind==POSITION_MARK_RESPONSE:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,cfg=read(value['declaration'])
+        _,control=read(refs['marked_pose_range'])
+        _,cal=read(cfg['calibration'])
+        _,guided=read(cfg['guided'])
+        _,archive=read(cfg['archive'])
+        W.require(cfg['calibration']==control['calibration'] and cfg['archive']==refs.get('archive_cobalt_marks')
+                  and set(value['order'])==value['columns'].keys()==cal['positions'].keys()
+                  and [[r['anchor'],r['target']] for r in value['comparisons']]==cfg['pairs'],
+                  'Use the original calibration positions and paired comparisons.')
+        for key,c in value['columns'].items():
+            expected=(archive['column']['n'] if key==archive['position'] else
+                      guided['banks'][key]['parents'] if key in guided['banks'] else cal['train'][key]['n'])
+            W.require(c['parents']==expected and c['position_mm']==cal['positions'][key]
+                      and c['offset']==cal['offsets'][key],'Keep the entire local calibration denominator.')
+        return 'bound'
+    if kind==PAIRED_PREFIX:
+        _,cfg=read(value['declaration'])
+        _,pair=read(value['comparison'])
+        _,cal=read(value['calibration'])
+        W.require(value['comparison']==cfg['comparison']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a['role']=='paired_range_comparison'),None)
+            and value['calibration']==cfg['calibration'] and value['horizon']==cfg['horizon']
+            and value['horizon']['open'] and len(value['prefix']['records'])==len(cal['poses'][0]['rows']),
+            'Keep the common open horizon and every original A reference.')
+        for side in ('left','right'):
+            row=value['results'][side]
+            _,full=read(row['original'])
+            W.require(row['original']==pair[side]['continuous_fit'] and full['status']=='open_observation'
+                      and full['calibration']==value['calibration'] and row['views']==full['views']
+                      and row['truth_mm']==pair[side]['truth_mm'] and row['views'][0]['count'] is None
+                      and min(x['onset_ns'] for x in row['views'][0]['missing'])==value['horizon']['watermark_ns'],
+                      'Keep the original open counts separate from the conditional fit.')
         return 'bound'
     if kind==PAIRED_RANGE_COMPARISON:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6205,6 +6446,12 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind in (SINGLE_OUTCOME,READOUT_REGION):
+        return dict(result,**value['outcome'])
+    if kind in (LINE_SUPPORT,INVENTORY_SUPPORT,CASCADE_SUPPORT):
+        return dict(result,**value['support'])
+    if kind==LINE_VALIDATION:
+        return dict(result,**value['comparison'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
     if kind==CONTINUOUS_RATE_PROFILE:
@@ -6240,6 +6487,24 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,errors=value['errors'],**_pick(value['profile'],('best','observed','unknown','completion')))
     if kind==STREAM_MARK_RANGE:
         return dict(result,**_pick(value,('errors','best','views','segments')))
+    if kind==MATCHED_CROSS_RESPONSE:
+        return dict(result,**_pick(value,('order','columns','contrasts')))
+    if kind==ALIGNED_COBALT_RESPONSE:
+        return dict(result,columns=value['columns'])
+    if kind==MIDPOINT:
+        return dict(result,cases=[_pick(c,('side','source_mm','co_Bq','mean_ba_per_s','point','region','errors',
+                                           'joint_retained')) for c in value['cases']])
+    if kind==BACKGROUND_CONTROLS:
+        return dict(result,cases=[dict(source_mm=c['source_mm'],**_pick(c['result'],
+            ('observed','unknown','p_upper','alpha','decision'))) for c in value['cases']])
+    if kind==POSITION_PAIR:
+        return dict(result,cases=[_pick(c,('side','distance_mm','observed','unknown','status','best','errors','completion'))
+                                  for c in value['cases']])
+    if kind==POSITION_MARK_RESPONSE:
+        return dict(result,**_pick(value,('order','columns','comparisons')))
+    if kind==PAIRED_PREFIX:
+        cases={k:_pick(v,('views','best','status','truth_mm','errors')) for k,v in value['results'].items()}
+        return dict(result,cases=cases,horizon=value['horizon'],references=len(value['prefix']['records']))
     if kind==PAIRED_RANGE_COMPARISON:
         return dict(result,**_pick(value,('left','right','comparisons')))
     if kind==INTERIOR_STREAM:
@@ -7940,6 +8205,20 @@ def results(root, config):
             if r['kind']==STREAM_MARK_RANGE and r['binding_status']=='bound'),None)
         mixed_activity['paired_range_comparison']=next((r['summary'] for r in artifacts
             if r['kind']==PAIRED_RANGE_COMPARISON and r['binding_status']=='bound'),None)
+        mixed_activity['paired_prefix']=next((r['summary'] for r in artifacts
+            if r['kind']==PAIRED_PREFIX and r['binding_status']=='bound'),None)
+        mixed_activity['position_mark_response']=next((r['summary'] for r in artifacts
+            if r['kind']==POSITION_MARK_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['matched_cross_response']=next((r['summary'] for r in artifacts
+            if r['kind']==MATCHED_CROSS_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['position_pair']=next((r['summary'] for r in artifacts
+            if r['kind']==POSITION_PAIR and r['binding_status']=='bound'),None)
+        mixed_activity['aligned_cobalt_response']=next((r['summary'] for r in artifacts
+            if r['kind']==ALIGNED_COBALT_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['midpoint']=next((r['summary'] for r in artifacts
+            if r['kind']==MIDPOINT and r['binding_status']=='bound'),None)
+        mixed_activity['background_controls']=next((r['summary'] for r in artifacts
+            if r['kind']==BACKGROUND_CONTROLS and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts
@@ -7975,7 +8254,27 @@ def results(root, config):
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
+    single=next((r['summary'] for r in artifacts if r['kind']==SINGLE_OUTCOME and r['binding_status']=='bound'),None)
+    line_validation=next((r['summary'] for r in artifacts if r['kind']==LINE_VALIDATION and r['binding_status']=='bound'),None)
+    if single:
+        support=next((r['summary'] for r in artifacts if r['kind']==LINE_SUPPORT and r['binding_status']=='bound'),None)
+        if support:
+            single=dict(single,line_support=support)
+        inventory=next((r['summary'] for r in artifacts if r['kind']==INVENTORY_SUPPORT and r['binding_status']=='bound'),None)
+        if inventory:
+            single=dict(single,inventory_support=inventory)
+        cascade=next((r['summary'] for r in artifacts if r['kind']==CASCADE_SUPPORT and r['binding_status']=='bound'),None)
+        if cascade:
+            single=dict(single,cascade_support=cascade)
+        region=next((r['summary'] for r in artifacts if r['kind']==READOUT_REGION and r['binding_status']=='bound'),None)
+        if region:
+            single=dict(single,readout_fraction=region)
+        summary.update(scientific_status=single['status'],source_inference_status=single['status'],
+                       execution_status='completed_common_readout_region' if region else 'completed_single_acquisition_outcome',
+                       ratio_available=False,
+                       unresolved_original_trigger_ids=single['candidate_ids'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
+                single_acquisition_outcome=single,common_line_validation=line_validation,
                 mixed_position_activity=mixed_activity,
                 empty_start_positions=paired_positions,
                 population_empty_start=empty_start,

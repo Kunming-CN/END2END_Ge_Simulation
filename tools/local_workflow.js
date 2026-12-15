@@ -4147,6 +4147,690 @@ function sourceStudyRangeTable(profiles,reports){
   return sourceStudyRows(['Observation','Ray','Retained (mm)','Undecided (mm)','Retained / modeled width (mm)'],
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
+const observationRoute='/api/workflow/gegi-studies/observations';
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',spatial:'Continuous readout · Cone patterns',mixed:'Continuous readout · Mixed source response',matched:'Cascade intervals · Matched barium background'};
+let observationTemplates={};
+let observationBusy=false,observationReady=false;
+function observationControls(){
+  const file=$('gegi-observation-file'),list=$('gegi-observation-list');
+  file.disabled=observationBusy||!observationReady;
+  $('gegi-observation-method').disabled=file.disabled;
+  const method=$('gegi-observation-method').value;
+  const patterns=['spatial','mixed'].includes(method);
+  const stream=['stream','prediction'].includes(method)||patterns;
+  $('gegi-spatial-card').hidden=!patterns;
+  $('gegi-mixed-card').hidden=method!=='mixed';
+  $('gegi-energy-card').hidden=patterns;
+  $('gegi-stream-template').textContent=stream?JSON.stringify(observationTemplates[method],null,2):'';
+  $('gegi-stream-format').hidden=!stream;
+  $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
+  $('gegi-isolated-format').hidden=stream;
+  list.disabled=observationBusy;
+  $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
+  $('gegi-observation-reopen').disabled=observationBusy||!list.value;
+}
+function observationExtensions(box,reply){
+  if(reply.extensions_error)box.append(node('p',reply.extensions_error,'notice'));
+  const rows=reply.extensions;
+  if(!rows?.length)return;
+  const frames=rows.reduce((n,x)=>n+x.frames,0);
+  box.append(sourceStudyDetails('Open continuous recordings · '+frames+' additional ADC frames',panel=>{
+    panel.append(node('p','Each row continues a saved recording. Counts are lower bounds. The original estimates and validation cases are unchanged.'),
+      sourceStudyRows(['Recording','Extra time (ns)','Frames','Previously committed','Now committed','Total triggers'],
+        rows.map(x=>[x.key,sourceStudyNumber(x.stop_ns-x.onset_ns),x.frames,x.previous,x.committed,'Unknown'])));
+    for(const x of rows)for(const card of x.added){
+      const energy=card.energy_keV==null?'Energy unavailable':sourceStudyNumber(card.energy_keV)+' keV';
+      const flags=card.event_energy_flags.map(f=>f.replaceAll('_',' ')).join(', ');
+      panel.append(node('p',x.key+' · Trigger '+card.id+' at '+card.trigger_time_ns+' ns · '+energy+(flags?' ('+flags+')':'')));
+    }
+  }));
+}
+function showObservationComparisons(panel,data){
+  const fmt=sourceStudyNumber;
+  const retained=v=>v==null?'Undecided':v?'Retained':'Excluded';
+  const rows=[];
+  data.groups.forEach((g,i)=>g.rows.forEach(v=>{
+    const status=v.status.replaceAll('_',' ');
+    const side=v.group==='on_support'?v.side+' · '+fmt(v.distance_mm):v.group.replaceAll('_',' ');
+    const error=v.error_mm==null?'—':(v.error_mm>0?'+':'')+fmt(v.error_mm)+(v.wrong_side?' · Wrong side':'');
+    const hasRange=v.method!=='stream'&&v.group==='on_support';
+    const span=v.radial_width_mm;
+    const width=v.full_range?'Full range':span?(span[0]===span[1]?fmt(span[0]):fmt(span[0])+' – '+fmt(span[1])):'—';
+    const related=v.related==='open_with_prefix'?'Continuous view open · Prefix only':v.related?'Continuous · '+v.related.replaceAll('_',' '):'';
+    rows.push([String(i+1)+(g.overlap||v.shared?' · Shared':''),v.case,observationMethods[v.method],side,status,error,
+      hasRange?retained(v.position_retained)+' / '+retained(v.distance_retained):'—',width,related||'—']);
+  }));
+  panel.replaceChildren(node('p',data.groups.length+' distinct signal exposure sets · '+rows.length+' saved analyses'));
+  if(rows.length){
+    panel.append(sourceStudyRows(['Exposure set','Case','Model','True side · mm','Outcome','Range error (mm)',
+      'Position / distance','Retained width (mm)','Same exposure'],rows));
+    panel.append(node('p','Rows with the same signal clocks share one exposure set. The Shared label flags overlap between sets, including background measurements, or a repeated result. Positive errors place the source farther away. A full range gives no distance resolution. Width bounds include undecided segments in the upper value.'),
+      node('p','Only linked results are shown. Different models and repeated exposures cannot be pooled into one accuracy or coverage figure.','muted'));
+  }
+  if(data.unavailable.length)panel.append(node('p','Validation links unavailable for '+data.unavailable.map(k=>k.slice(0,8)).join(', '),'notice'));
+}
+async function observationComparisons(){
+  if(!$('gegi-held-out').open)return;
+  const panel=$('gegi-held-out-rows');
+  panel.replaceChildren(node('p','Reading sealed comparisons…'));
+  try{showObservationComparisons(panel,await api(observationRoute+'/comparisons'));}
+  catch(e){panel.replaceChildren(node('p',e.message,'notice'));}
+}
+function showSpatialOrigins(rows){
+  const total=key=>rows.reduce((n,r)=>n+(r.counts[key]??0),0);
+  const n=rows.reduce((n,r)=>n+r.parents,0);
+  const degrees=x=>x==null?'Unavailable':x.toFixed(2)+'°';
+  const positions=r=>r.source_mm.join(', ')+' → '+r.alternate_mm.join(', ');
+  return sourceStudyDetails('How accurately do two fitted cells represent photon interactions?',panel=>{
+    panel.append(node('p',n+' comparable calibration records · '+total('paired_geometry')+' with two successive photon interactions and separate collecting cells. Each local source is counted once. The counts describe this calibration sample.'),
+      sourceStudyRows(['Other outcomes','Records'],[
+        ['Incomplete attribution',total('incomplete_ancestry')],['Several photons',total('multiple_photons')],
+        ['One interaction origin',total('single_origin')],['More than two origins',total('multiple_origins')],
+        ['Nonconsecutive steps or a gap',total('nonconsecutive_or_gap')],['Charge split across cells',total('split_collection')],
+        ['Other or unavailable',n-['paired_geometry','incomplete_ancestry','multiple_photons','single_origin','multiple_origins','nonconsecutive_or_gap','split_collection'].reduce((a,k)=>a+total(k),0)]]),
+      node('p','Endpoints are detector-local coordinates in mm. Shift is the change in opening angle between source endpoints at fixed interaction points. Error is the change from fitting those points at the original source. The remaining columns isolate the strip centers with true depth and the fitted depth with true lateral coordinates.'),
+      sourceStudyRows(['Source → alternate (mm)','Paired / total','Weighted share','Shift','Error','Centers only','Depth only'],
+        rows.map(r=>[positions(r),(r.counts.paired_geometry??0)+' / '+r.parents,(100*r.fraction).toFixed(2)+'%',
+          ...['lever_deg','error_deg','fixed_xy_error_deg','fitted_z_error_deg'].map(k=>degrees(r.medians[k]))])),
+      node('p','Angles are weighted medians for the paired subset. The simulation supplies the reference order and cells for this diagnostic. The estimates omit order ambiguity and energy error. These values cannot establish distance accuracy.'));
+    if(rows.every(r=>r.transverse)){
+      const summary=rows.map(r=>r.transverse);
+      const sum=f=>summary.reduce((a,v)=>a+f(v),0);
+      panel.append(node('h4','Within-strip reconstruction'),
+        node('p','The fit uses all 34 voltage traces and keeps the measured energies, depths and onset fixed. Each transverse coordinate can move by up to 40% of a strip pitch. The two axes use separate responses, with no joint correction.'),
+        node('p',sum(v=>v.estimated)+' of '+sum(v=>v.n)+' reference pairs estimated · '+
+          sum(v=>v.counts.improved??0)+' smaller errors · '+sum(v=>v.counts.worse??0)+' larger · '+
+          sum(v=>v.counts.equal??0)+' unchanged · '+sum(v=>v.n-v.estimated)+' unavailable. '+
+          sum(v=>v.boundary)+' reached a displacement limit and remain in the comparison.'),
+        sourceStudyRows(['Source (mm)','Estimated / paired','At limit','Shift','Center error','Within-strip error','Improved share'],
+          rows.map(r=>{
+            const t=r.transverse,m=t.medians;
+            return [r.source_mm.join(', '),t.estimated+' / '+t.n,t.boundary,degrees(m.shift_deg),
+              degrees(m.before_deg),degrees(m.after_deg),t.estimated_mass?(100*(t.mass.improved??0)/t.estimated_mass).toFixed(2)+'%':'Unavailable'];
+          })),
+        node('p','Each row compares the same estimated pairs before and after correction. The share uses the original calibration weights. Smaller angular errors on this subset do not measure source localization on independent data.'));
+    }
+  });
+}
+function showAngularCenters(result){
+  const {rows,points,counts}=result;
+  const point=i=>points[i].side+' '+points[i].distance_mm.toFixed(2)+' mm';
+  const view=['A','B−','B+'];
+  return sourceStudyDetails('Can the measured cones separate the four source positions?',panel=>{
+    panel.append(node('p','Calibration means with no counting fluctuations · '+(1000*result.seconds).toFixed(3)+' ms per view · '+
+      (result.co_Bq/1000).toFixed(2)+' kBq of Co-60 · '+Math.round(result.mean_ba_per_s)+' initial Ba decays/s averaged over each view.'),
+      node('p',counts.triggers+' known isolated first triggers · '+counts.center+' complete cone sets at strip centers · '+
+        counts.transverse+' within strips. Each trigger contributes once. We keep intersections with either segment, both or neither, and incomplete geometry.'),
+      sourceStudyRows(['Reconstruction','Model input','Possible positions with positive Co','Ba alone','Zero mean cells'],rows.map(r=>[
+        r.model==='center'?'Strip centers':'Within strips',point(r.source),
+        r.undecided?'Unresolved':r.positive.map(point).join(' · ')||'None',
+        r.background?'Allowed':r.undecided?'Unresolved':'Excluded',
+        r.empty_cells.map(([j,label])=>view[j]+' / '+label).join(', ')||'None'])),
+      node('p','Both rates vary inside the '+(100*result.confidence).toFixed(0)+'% simultaneous calibration bounds. If Ba alone fits, these data cannot establish a Co position. A zero in a finite calibration sample can make a position appear unique.'),
+      node('p','Both reconstructions share the same measurements. These comparisons use exact model means. Distance errors require independent observations.'));
+    if(result.validation){
+      const v=result.validation;
+      const n=v.rows[0].counts.map(list=>list.reduce((a,b)=>a+b,0));
+      const name=r=>r.model==='center'?'Strip centers':'Within strips';
+      const candidate=f=>f.error_mm==null?'No Co location':point(f.point)+' ('+(f.error_mm>0?'+':'')+f.error_mm.toFixed(2)+' mm)';
+      const rates=f=>f.co_Bq==null?'Undetermined':(f.co_Bq/1000).toFixed(2)+' / '+(f.mean_ba_per_s/1000).toFixed(2);
+      panel.append(node('h4','Independent simulation · one shared exposure'),
+        node('p','Source revealed after both estimates were saved · '+point(v.source)+'. Known first triggers in A, B− and B+ · '+n.join(' / ')+'. Unknown currents · '+v.rows[0].unknown.join(' / ')+'.'),
+        sourceStudyRows(['Method','Nominal position (signed range error)','Co / Ba (thousand decays/s)','Positive Co allowed at','Ba alone','True endpoint allowed'],
+          v.rows.map(r=>[name(r),r.best.map(candidate).join(' · ')||'No nominal support',r.best.map(rates).join(' · ')||'Unavailable',
+            r.undecided?'Unresolved':r.positive.map(point).join(' · ')||'None',
+            r.background?'Allowed':r.undecided?'Unresolved':'Excluded',r.retains==null?'Unresolved':r.retains?'Yes':'No'])),
+        node('p','The nominal fit uses known triggers only. The allowed positions include finite calibration, unknown currents and counting fluctuations. One exposure cannot measure accuracy or interval coverage.'),
+        sourceStudyRows(['Method','Pose','Neither','Left only','Right only','Both','Other'],
+          v.rows.flatMap(r=>r.counts.map((cells,j)=>[name(r),view[j],...cells]))));
+    }
+  });
+}
+function showMixedWindows(result){
+  const {rows,median_rms_V:medians}=result;
+  const view=['A','B−','B+'];
+  const ms=ns=>(ns/1e6).toFixed(3)+' ms';
+  const rms=v=>v==null?'Unavailable':(v*1e6).toFixed(2)+' µV';
+  const reason=Object.entries(result.unavailable).map(([k,n])=>n+' '+k.replaceAll('_',' ')).join(' · ');
+  return sourceStudyDetails('Mixed Co and Ba on a continuous clock',panel=>{
+    panel.append(node('p','Same decays as the isolated angular observation · '+ms(result.exposure_ns)+' exposure per view · '+ms(result.live_ns)+' including the readout tail. An open view ends before the first missing current. Its full count remains unknown.'),
+      sourceStudyRows(['Pose','Readout through','Confirmed triggers','Full count','Rejected rises','Missing currents'],
+        rows.map((r,i)=>[view[i],ms(r.stop_ns)+(r.status==='open'?' · open':' · complete'),r.committed,r.count??'Unknown',r.rejected,r.missing])),
+      node('h4','Interaction positions from measured waveforms'),
+      sourceStudyRows(['Pose','One cell','Two cells','Unavailable','Fits at a limit'],
+        rows.map((r,i)=>[view[i],r.single,r.double,r.other,r.boundary])),
+      node('p','Each fit allows two residual voltages per contact. Median waveform RMS over fitted allocations · one cell '+rms(medians[0])+' · two cells '+rms(medians[1])+' · nominal noise '+rms(result.sigma_V)+'. The fits estimate interaction sites inside the crystal. Source distance remains unresolved.'));
+    if(reason)panel.append(node('p','Unavailable · '+reason+'.'));
+    if(result.prediction){
+      const p=result.prediction;
+      const names=p.complete.map(i=>view[i]).join(' / ');
+      panel.append(node('h4','Source distance from continuous records'),
+        node('p','For each confirmed trigger, the measured cones may intersect neither candidate segment, one segment or both. Other includes every trigger without a complete cone set. The model uses all five totals together.'),
+        sourceStudyRows(['Pose','Neither','Left only','Right only','Both','Other'],p.counts.map((values,i)=>[view[i],...values])));
+      if(p.regions){
+        panel.append(node('p',p.complete.length<3?'Full three-view estimate unavailable. Only '+names+' constrains the outer range. The two-ray model still requires calibration support in every view. A retained distance may have no physical completion.':'All three views contribute to the range calculation.'),
+          sourceStudyRangeTable(p.profiles,[[names,p]]),
+          node('p',(p.background?'Ba alone remains possible. ':'')+'The comparison uses rank '+p.rank+' of '+p.blocks+' reserved groups and a maximum standardized discrepancy of '+p.threshold.toFixed(3)+'. Reference positions outside the training domain in A, B− and B+ · '+p.outside.join(' / ')+'. These limits have no independent coverage measurement.'));
+      }else panel.append(node('p','All three views are incomplete. No full-record estimate is available.'));
+    }
+    panel.append(node('h4','Separate check using the simulated current history'),
+      sourceStudyRows(['Pose','Unique samples','Earlier voltage above one code','Prediction RMS'],
+        rows.map((r,i)=>[view[i],r.codes,r.carried,rms(r.history_rms_V)])),
+      node('p','This check includes all earlier currents on the same clock. It uses simulation information withheld from the fits. These readings add no independent trial.'));
+  });
+}
+function showSpatialCalibration(reply){
+  const section=$('gegi-spatial'),box=$('gegi-spatial-rows');
+  const rows=reply.spatial;
+  section.hidden=!reply.spatial_error&&!rows?.length;
+  box.replaceChildren();
+  if(reply.spatial_error)box.append(node('p',reply.spatial_error,'notice'));
+  if(!rows?.length)return;
+  const pct=value=>(100*(value??0)).toFixed(3)+'%';
+  const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
+  const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
+  if(reply.spatial_angular)box.append(showAngularCenters(reply.spatial_angular));
+  if(reply.spatial_mixed)box.append(showMixedWindows(reply.spatial_mixed));
+  if(reply.spatial_origins?.length)box.append(showSpatialOrigins(reply.spatial_origins));
+  const cal=reply.spatial_calibration;
+  if(cal){
+    const result=side=>cal.possible[side]?'Zero gain allowed':'Inconclusive';
+    box.append(node('h4','Finite calibration · '+(100*cal.confidence).toFixed(1)+'% simultaneous bounds'),
+      node('p','Left ray · '+result('left')+'. Right ray · '+result('right')+'.'),
+      node('p','Each ray is checked separately. Zero gain is possible if the same vertex distribution can follow each center judgment for near cobalt, far cobalt and initial barium. This check is specific to the recorded categories.'),
+      node('h4','Fixed calibration sample'));
+  }
+  box.append(node('p','Known ray · '+ranges.join(' versus ')+'. Each row compares two cobalt calibrations, conditional on a known isolated first trigger. The same decay can supply several alternatives but contributes its weight only once.'),
+    node('p','Total variation measures separation between the two distributions. Zero means they coincide. The joint column adds the fitted vertex to the detector-center comparison. The last column gives a lower bound on that gain when unresolved currents can produce any outcome.'),
+    sourceStudyRows(['Ray and pose','Center','Joint','Gain','Gain floor'],
+      rows.map(r=>[label(r),pct(r.center),pct(r.joint),pct(r.added),pct(r.gain_floor)])),
+    node('p','These results share calibration data. Sampling error, mixed signals and continuous trigger overlap are outside this comparison. The gain does not measure distance accuracy.'),
+    sourceStudyDetails('Which endpoint has the smaller angular residual?',panel=>{
+      panel.append(node('p','A preference requires every retained cone to agree. Ties and opposing orders stay ambiguous. Unavailable includes triggers without a complete geometry. The same rule applies to initial barium.'),
+        sourceStudyRows(['Ray and pose','Calibration','Triggers','Near','Far','Ambiguous','Unavailable'],
+          rows.flatMap(r=>['near','far','background'].map((key,i)=>{
+            const p=r.vertex[key];
+            return [label(r),['Near Co','Far Co','Initial Ba'][i],r.triggers[i],pct(p.near),pct(p.far),pct(p.ambiguous),pct(p.unavailable)];
+          }))));
+    }));
+}
+async function observationInventory(selected){
+  const v=await api(observationRoute);
+  const extra=$('gegi-open-readouts');
+  extra.replaceChildren();
+  observationExtensions(extra,v);
+  showSpatialCalibration(v);
+  if($('gegi-held-out').open)observationComparisons();
+  observationReady=v.ready;
+  observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
+  if(v.blank){
+    $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
+    $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
+      signal_exposures:['signal-A','signal-B-minus','signal-B-plus']},null,2);
+  }
+  const method=$('gegi-observation-method'),previous=method.value;
+  options(method.id,v.methods.map(id=>({id,label:observationMethods[id]})));
+  if(v.methods.includes(previous))method.value=previous;
+  options('gegi-observation-list',[{id:'',label:'Choose a result'},...v.saved.map(x=>({id:x.id,
+    label:new Date(x.created).toLocaleString()+' · '+observationMethods[x.method]+' · '+x.observed.join(' / ')+' · '+x.id.slice(0,8)}))]);
+  if(selected)$('gegi-observation-list').value=selected;
+  if(!selected)$('gegi-observation-status').textContent=v.ready?
+    'Calibration linked. Choose a JSON file up to 2 MiB or open a saved result.':
+    'New observations need the separate three-view calibration. Saved results can still be opened.';
+}
+function observationValidation(box,point,evidence){
+  const row=evidence.case,stream=evidence.stream,fmt=sourceStudyNumber;
+  const signed=x=>x==null?'—':(x>0?'+':'')+fmt(x);
+  const distance=x=>x==null?'—':fmt(x);
+  box.append(node('h5','Held-out comparison · '+row.id));
+  if(row.group==='background'){
+    box.append(node('p','Only the initial barium background was present. A cobalt position error is undefined.'));
+    return;
+  }
+  if(row.group==='off_support'){
+    box.append(node('p','The configured position falls outside the two calibrated rays.'));
+    return;
+  }
+  if(row.point==='interval_only'){
+    const status=v=>v==null?'Undecided':v?'Retained':'Excluded';
+    box.append(sourceStudyRows(['Configured side','Distance (mm)','Position','Distance on either ray'],
+      [[row.side,fmt(row.distance_mm),status(row.position_retained),status(row.distance_retained)]]));
+    if(row.full_range)box.append(node('p','Every modeled distance remains possible. This observation gives no distance resolution.'));
+    const clock=evidence.continuous;
+    if(clock){
+      const counts=clock.counts.map((n,i)=>n==null?clock.committed[i]+' committed, total unknown':n);
+      box.append(node('p','Continuous readout of the same exposure · A / B− / B+ · '+counts.join(' / ')));
+      if(clock.choices.length)box.append(sourceStudyRows(['Continuous fit','Side','Distance (mm)','Range error (mm)','Position error (mm)'],
+        clock.choices.map(v=>[v.status.replaceAll('_',' '),v.side,fmt(v.distance_mm),signed(v.distance_error_mm),fmt(v.position_error_mm)])));
+      else box.append(node('p',clock.status==='open_observation'?
+        'An incomplete electrode signal leaves the full continuous distance unavailable.':
+        'Continuous estimate · '+clock.status.replaceAll('_',' ')));
+      box.append(node('p','Both readouts use the same simulated decays and count as one validation case.','muted'));
+    }
+    return;
+  }
+  const best=point.best.length===1?point.best[0]:null;
+  const rows=[['Configured source',row.side,fmt(row.distance_mm),'—','—'],
+    ['Isolated first triggers',best?.source_mm?best.side:row.point,distance(best?.distance_mm),
+      signed(row.error_mm),distance(row.position_error_mm)]];
+  if(stream){
+    rows.push(['Full continuous record','Unavailable','—','—','—']);
+    for(const v of stream.choices)rows.push(['Continuous prefix · '+v.status.replaceAll('_',' '),v.side,
+      distance(v.distance_mm),signed(v.error_mm),distance(v.position_error_mm)]);
+    if(!stream.choices.length)rows.push(['Continuous prefix',stream.status.replaceAll('_',' '),'—','—','—']);
+  }
+  box.append(sourceStudyRows(['Measurement','Side','Range (mm)','Signed range error (mm)','Position error (mm)'],rows));
+  if(row.full_range)box.append(node('p','The isolated interval retains the entire modeled distance range. It gives no distance resolution in this case.'));
+  if(stream){
+    const ends=Object.entries(stream.horizons).map(([i,h])=>['A','B−','B+'][i]+' at '+fmt(h.watermark_ns/1e6)+' ms').join(', ');
+    const reason=stream.missing_status.map(s=>s==='step_limit'?'charge drift reached its step limit':s.replaceAll('_',' ')).join(', ');
+    box.append(node('p','The continuous recording stopped early for '+ends+' ('+reason+'). Recorded trigger counts for A / B− / B+ are '+
+      stream.counts.map((n,i)=>n==null?stream.committed[i]+' committed, total unknown':n).join(' / ')+
+      '. The prefix estimate uses only the available signal. Both readouts share this one exposure.','muted'));
+  }
+  box.append(node('p','Source coordinates were compared after the estimate was sealed. Positive range error means the estimate lies farther from the detector.','muted'));
+}
+function showPrediction(box,r,reply){
+  const fmt=sourceStudyNumber;
+  const status={open_observation:'Incomplete recording · Distance unavailable',supported:'Conditional distance ranges',
+    background_permitted:'Barium alone remains possible',outside_support:'Outside the training range · Distance unavailable',
+    undecided:'Unresolved projection',no_compatible_fit:'No compatible solution within the calibrated model'};
+  box.replaceChildren(node('h4',status[r.status]));
+  box.append(sourceStudyRows(['View','Committed triggers','Total triggers','Missing signal onsets (ns)'],
+    r.views.map((v,i)=>[['A','B−','B+'][i],v.committed,v.count??'Unknown',v.missing.map(m=>m.onset_ns).join(', ')||'—'])));
+  if(r.labels){
+    box.append(node('h5','Measured cone patterns · confirmed triggers'),
+      sourceStudyRows(['View','Neither','Left only','Right only','Both','Other'],
+        r.views.map((v,j)=>[['A','B−','B+'][j],...v.patterns])),
+      node('p','Each accepted trigger enters one column. The model compares complete records. Open counts are lower bounds.'));
+  }
+  if(r.regions){
+    box.append(sourceStudyRangeTable(r.profiles,[['Whole records',r]]),
+      node('p','Only rates inside the training range of every view are evaluated. Undecided segments need additional support. A full range gives no distance resolution.'),
+      node('p','The cutoff uses rank '+r.rank+' of '+r.blocks+' simulated clock groups. Changes in response, activity or missing currents can affect retention. Experimental coverage is unknown.','muted'));
+    const interval=([lo,hi],scale=1)=>fmt(lo/scale)+' – '+(hi==null?'∞':fmt(hi/scale));
+    const rates=Object.entries(r.regions).flatMap(([ray,rows])=>rows.filter(v=>v.distance_mm).map(v=>
+      [ray,interval(v.distance_mm),interval(v.co_Bq,1000),interval(v.ba_initial_per_s),
+        v.unavailable_mean_upper.map(n=>n==null?'—':fmt(n)).join(' / ')]));
+    if(rates.length)box.append(sourceStudyDetails('Activity ranges within each segment',panel=>{
+      panel.append(node('p','Each column is projected separately. Endpoints need not occur together. The final column bounds the mean number of missing inputs under the response model.'),
+        sourceStudyRows(['Ray','Distance (mm)','Co (kBq)','Initial Ba decays/s','Missing inputs · A / B− / B+'],rates));
+    }));
+    box.append(sourceStudyDetails('Whole-record calibration',panel=>{
+      panel.append(sourceStudyRows(['View','Coordinate','Projection','Record SD','Calibration SD','Combined scale'],
+        r.projections.flatMap((v,j)=>v.coordinates.map((name,i)=>[['A','B−','B+'][j],name,fmt(v.projected[i]),
+          fmt(v.observation_sd[i]),fmt(v.calibration_sd[i]),fmt(v.scale[i])]))),
+        node('p','Values are in equivalent input counts. SD denotes standard deviation. The two spread estimates set the scale of the comparison.'));
+      r.projections.forEach((v,j)=>{if(v.outside.length)panel.append(node('p',['A','B−','B+'][j]+
+        ' · Reference conditions outside the training range retained in the ranking · '+v.outside.join(', '),'notice'));});
+    }));
+  }else{
+    box.append(node('p','Committed triggers give lower bounds. The full three-view interval is unavailable.'));
+    const outer=r.completion_envelope;
+    if(outer){
+      const views=outer.complete_views.map(i=>['A','B−','B+'][i]).join(' / ');
+      box.append(node('h5','Limits from complete views · '+views),
+        sourceStudyRows(['Complete views','Ray','Still possible (mm)','Undecided (mm)','Width / modeled width (mm)'],
+          sourceStudyRangeRows(outer.profiles,views,outer)),
+        node('p','This calculation allows any missing record and keeps the training limits of all three views. Only the complete views constrain the measured response. Remaining distances may still be incompatible with a physical continuation. These limits are excluded from validation scores.','muted'));
+    }
+  }
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.validation)observationValidation(box,null,reply.validation);
+  box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+r.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,
+      prediction_sha256:r.prediction.sha256,solver_sha256:r.producer.sha256},null,2)));
+  }));
+}
+function showStreamObservation(box,r,reply){
+  const fmt=sourceStudyNumber;
+  const status={open_observation:'Incomplete recording · Distance unavailable',unidentified:'Position unresolved',
+    extrapolated:'Extrapolation beyond the calibration',local_fit:'Local continuous fit',ambiguous:'Multiple minima',
+    no_cobalt:'Zero fitted cobalt activity · Distance unavailable'};
+  box.replaceChildren(node('h4',status[r.status]||'Continuous readout'));
+  box.append(sourceStudyRows(['View','Committed triggers','Total triggers','Missing signal onsets (ns)'],
+    r.views.map((v,i)=>[['A','B−','B+'][i],v.committed,v.count??'Unknown',v.missing.map(m=>m.onset_ns).join(', ')||'—'])));
+  if(r.best.length){
+    box.append(sourceStudyRows(['Result','Side','Source x, y, z (mm)','Distance (mm)','Co (Bq)','Initial Ba decays/s'],
+      r.best.map(v=>[status[v.status],v.source_mm?v.side:'—',v.source_mm?.map(fmt).join(', ')??'—',
+        fmt(v.distance_mm),fmt(v.co_Bq),fmt(v.ba_initial_per_s)])));
+    if(r.best.some(v=>v.status==='extrapolated'))box.append(node('p','The fitted input rates for at least one view fall outside the calibrated range. Treat extrapolated distances as unresolved.','notice'));
+    box.append(node('p','The three views share the same fitted rates. This local response model has no calibrated distance interval.','muted'));
+  }else if(r.status==='open_observation'){
+    box.append(node('p','A missing signal interrupts at least one view. Committed triggers give lower bounds. The fit needs all three full recordings.'));
+  }
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.validation){
+    const row=reply.validation.case;
+    box.append(node('h5','Held-out comparison · '+row.id));
+    if(row.group==='background')box.append(node('p','Barium only. No cobalt distance was configured.'));
+    else if(row.group==='off_support')box.append(node('p','The source is outside the two modeled rays.'));
+    else{
+      box.append(sourceStudyRows(['Configured side','Distance (mm)','Signed range error (mm)','Position error (mm)'],
+        [[row.side,fmt(row.distance_mm),fmt(row.error_mm),fmt(row.position_error_mm)]]));
+      if(row.error_mm==null)box.append(node('p','This case has no unique distance estimate and stays in the validation count.'));
+      else box.append(node('p',(row.extrapolated?'This error is reported separately for extrapolation. ':'')+
+        'A positive range error places the fitted source farther from the detector.'));
+    }
+  }
+  box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+r.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,solver_sha256:r.solver.sha256},null,2)));
+  }));
+}
+function showMixedResponse(box,r){
+  const names=['A','B−','B+'],head=['Neither','Left only','Right only','Both','Other'];
+  const fmt=v=>v==null?'—':v.toFixed(2);
+  const source=k=>k==='initial_ba'?'Ba alone':'Co at ('+r.positions_mm[k].join(', ')+') mm';
+  box.replaceChildren(node('h4','Mixed source response at supplied activities'),
+    node('p','Co · '+fmt(r.co_Bq/1000)+' kBq · Initial Ba · '+fmt(r.ba_initial_per_s/1000)+' thousand decays/s. Each row uses the same clocks for the observation and the calibration. These are forward predictions. No source position is selected.'),
+    sourceStudyRows(['View','Input limit (ms)','Compared through (ms)','Committed','Pending',...head],r.views.map((v,i)=>[
+      names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
+    node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
+  if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){
+    box.append(sourceStudyDetails('Measured cone crossings by trigger',panel=>{
+      const rows=[];
+      r.views.forEach((view,i)=>{
+        for(const card of view.radial||[]){
+          for(const hit of card.intersections){
+            const x=hit.interval_mm||hit.roots_mm;
+            rows.push([names[i],card.id,fmt(card.trigger_time_ns/1e3),hit.mode_index,hit.order_index,hit.side,
+              x.map(v=>String(v)).join(hit.interval_mm?' to ':', ')]);
+          }
+        }
+        for(const id of view.missing_radial_ids||[])rows.push([names[i],id,'—','—','—','—','Label only']);
+      });
+      panel.append(node('p','Radii are measured from the world origin. Rows with the same view and trigger ID are alternatives for one trigger. The crossings describe geometry. They cannot establish the source distance.'),
+        sourceStudyRows(['View','ID','Time (µs)','Mode','Order','Ray','World radii (mm)'],rows));
+    }));
+  }
+  if(r.prefix_check||r.ba_clock_check){
+    const byView=(point,pose)=>{
+      const check=point==='initial_ba'?r.ba_clock_check:r.prefix_check;
+      if(!check)return 'No reference';
+      if(check.status==='different_rates')return 'Rate differs';
+      const view=r.views[pose];
+      if(!view.stop_ns)return 'No settled time';
+      const rows=check.rows.filter(v=>v.pose===pose&&v.point===point);
+      if(!rows.length)return 'No reference';
+      const count=rows.filter(v=>v.within).length;
+      const label=count===rows.length?'Within limit':count===0?'Outside limit':'Banks disagree';
+      return view.status==='open'?label+' (partial)':label;
+    };
+    box.append(node('h5','Reference comparisons by view'),
+      sourceStudyRows(['Source',...names],r.points.map(point=>[source(point),...names.map((_,pose)=>byView(point,pose))])),
+      node('p','Each cell compares the same settled time interval. Both B+ banks must agree for a shared result. The rows share noise and background. They cannot be counted as independent tests. Distance at unknown activity remains undetermined.'));
+  }
+  for(const [check,blank] of [[r.prefix_check,false],[r.ba_clock_check,true]]){
+    if(check?.status==='different_rates'){
+      const model=blank?'The Ba-only comparison':'The mixed comparison';
+      const co=blank?'':fmt(check.reference_rates[0]/1000)+' kBq of Co and ';
+      box.append(node('p',model+' is available only at '+co+check.reference_rates[1]+' initial Ba decays/s.'));
+    }
+    if(check?.status!=='compared')continue;
+    const title=blank?'Cumulative counts with Ba alone':'Cumulative counts at the reference activities';
+    box.append(sourceStudyDetails(title,panel=>{
+      const meaning=blank?'This comparison sets Co to zero at the same initial Ba rate.':'This comparison uses the supplied Co and initial Ba rates.';
+      panel.append(node('p',meaning+' Each row shows the largest absolute difference in cumulative triggers across the five classes and all settled times. Rank '+check.rank+' of '+check.groups+' reserved clock groups gives a reference limit of '+fmt(check.threshold)+' triggers. Training and reserved inventories differ. A match cannot establish a source position.'),
+        sourceStudyRows(['Calibration bank','Source','Largest difference','Time (ms)','Class','Within limit'],check.rows.map(v=>[
+          names[v.pose]+' · '+v.bank,source(v.point),fmt(v.value),v.tick==null?'—':fmt(v.tick*r.sample_period_ns/1e6),
+          v.category==null?'—':head[v.category],v.within?'Yes':'No'])));
+    }));
+  }
+  for(const bank of r.banks){
+    box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
+      const data=bank.predictions,observed=r.views[bank.pose].patterns;
+      const means=data.map((v,i)=>[source(r.points[i]),v.status.replaceAll('_',' '),...(v.mean||head.map(()=>null)).map(fmt)]);
+      if(data.some(v=>v.radii)){
+        const observedCount=([lo,hi])=>lo===hi?String(lo):lo+'–'+hi;
+        panel.append(node('p','Cumulative trigger counts from the near endpoint through each radius. Contained means every finite solution lies in the segment. Intersecting means at least one does. Count ranges reflect missing radii. Expected counts use the same settled interval and supplied activities.'));
+        data.forEach((v,i)=>{
+          if(!v.radii)return;
+          for(const [ray,rows] of Object.entries(v.radii)){
+            panel.append(sourceStudyDetails(source(r.points[i])+' · '+ray+' ray · '+v.status,detail=>{
+              detail.append(sourceStudyRows(['Radius (mm)','Contained','Expected contained','Intersecting','Expected intersecting'],
+                rows.map(q=>[String(q.radius_mm),observedCount(q.contained.observed),fmt(q.contained.expected),
+                  observedCount(q.intersects.observed),fmt(q.intersects.expected)])));
+            }));
+          }
+        });
+      }
+      if(data.every(v=>v.record_support)){
+        const percent=x=>x==null?'—':(100*x).toFixed(2)+'%';
+        panel.append(node('p','A match requires all five observed counts on this view. A schedule counts once even if its Ba and mixed totals coincide. Unseen combinations can still occur. A single matching schedule cannot establish a source likelihood.'),
+          sourceStudyRows(['Source','Matching schedules','Empirical mass','Mass from single schedules'],data.map((v,i)=>{
+            const a=v.record_support;
+            return [source(r.points[i]),a.schedules==null?'Unavailable':String(a.schedules),percent(a.empirical_mass),percent(a.one_schedule_mass)];
+          })));
+      }
+      panel.append(sourceStudyRows(['Source','Support',...head],[['Observed','Settled',...observed],...means]),
+        node('p','The record spread describes variation across modeled measurements. The calibration standard error uses paired schedule deletion. Neither is a distance error.'),
+        sourceStudyRows(['Source','Spread',...head],data.flatMap((v,i)=>[
+          [source(r.points[i]),'Record SD',...(v.record_sd||head.map(()=>null)).map(fmt)],
+          [source(r.points[i]),'Calibration SE',...(v.calibration_se||head.map(()=>null)).map(fmt)]])));
+    }));
+  }
+}
+function showObservation(reply){
+  const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
+  if(reply.receipt.method==='mixed')return showMixedResponse(box,r);
+  if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
+  if(['prediction','spatial'].includes(reply.receipt.method))return showPrediction(box,r,reply);
+  const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
+    excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
+  const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};
+  box.replaceChildren(node('h4',headings[r.decision.status]||'Position unresolved'));
+  const metrics=[['Exposure per view',fmt(1000*b.seconds)+' ms'],['Known triggers · A / B− / B+',reply.receipt.observed.join(' / ')],
+    ['Unresolved parents',b.observations.map(v=>v.unknown).join(' / ')]];
+  if(t)metrics.push(['Barium-only test',test[t.decision]]);
+  box.append(featureMetrics(metrics));
+  if(b.blank){
+    const blank=b.blank;
+    box.append(node('h5','Independent barium background'),
+      sourceStudyRows(['View','Blank exposure','Known triggers','Unresolved parents'],
+        blank.counts.map((v,i)=>[['A','B−','B+'][i],blank.exposures[i],Object.values(v.marks).reduce((x,y)=>x+y,0),v.unknown])),
+      node('p','The two recordings share the same expected barium contribution in each view. The interval includes counting uncertainty in the blank.','muted'));
+    if(blank.projection.mean_ba_per_s)box.append(node('p','Blank alone · Mean initial Ba decays/s · '+
+      blank.projection.mean_ba_per_s.map(fmt).join(' – ')));
+  }
+  if(r.decision.zero_co_permitted)box.append(node('p','The joint region includes zero cobalt activity.'+
+    (p?' A fitted point can appear even when no cobalt is present.':'')));
+  if(!t)box.append(node('p','This calibration accounts for both cobalt photons in the same decay. It reports joint distance and activity intervals using measured trigger categories.'));
+  else if(t.decision!=='unavailable')box.append(node('p','The separate background test has an upper p-value of '+fmt(t.p_upper)+
+    ' at the '+fmt(100*t.alpha)+'% level. A rejection alone does not identify a source or give a distance.','muted'));
+  else box.append(node('p','Too few known triggers for a background comparison.','muted'));
+  const method=observationMethods[reply.receipt.method||'marginal'];
+  box.append(node('h5',fmt(b.confidence*100)+'% nominal outer region · '+method),
+    sourceStudyRangeTable(r.profiles,[['Measured',b]]),
+    node('p','These ranges allow for finite calibration, observation noise from counting statistics and unknown signals within the two modeled rays. Other directions and distances are outside this model.','muted'));
+  if(p){
+    box.append(node('h5','Best fit using known triggers'));
+    if(!p.best.length)box.append(node('p','The fit could not distinguish the input responses.'));
+    else box.append(sourceStudyRows(['Side','XYZ (mm)','Distance (mm)','Co (kBq)','Mean Ba (thousand/s)','Local SD (mm)'],
+      p.best.map(x=>[x.source_mm?x.side:'No cobalt',x.source_mm?x.source_mm.map(fmt).join(', '):'—',
+        x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
+        x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
+    box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
+  }
+  if(reply.validation)observationValidation(box,p,reply.validation);
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.extensions?.length||reply.extensions_error)observationExtensions(box,reply);
+  const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
+  box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{
+    panel.append(node('p','Co and Ba bounds are separate projections. Their extremes need not occur together.'),
+      sourceStudyRows(['Ray','Segment (mm)','Retained (mm)','Co (kBq)','Mean Ba (thousand/s)'],
+        Object.entries(b.regions).flatMap(([side,rows])=>rows.map(x=>[side,span(x.segment_mm,1),
+          x.distance_mm?span(x.distance_mm,1):x.status,span(x.co_Bq,1000),span(x.mean_ba_per_s,1000)]))));
+  }),sourceStudyDetails('Saved analysis and input identities',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+reply.receipt.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration_sha256,
+      region_sha256:r.region_sha256,background_sha256:r.blank_sha256??r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
+  }));
+}
+async function openObservation(upload){
+  if(observationBusy)return;
+  const info=$('gegi-observation-status');
+  observationBusy=true;observationControls();
+  $('gegi-observation-report').replaceChildren();
+  info.textContent=upload?'Analyzing the three measured views…':'Opening the saved observation…';
+  try{
+    let reply;
+    if(upload){
+      const file=$('gegi-observation-file').files[0];
+      if(!file||file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
+      const method=$('gegi-observation-method').value;
+      const route=observationRoute+(method==='marginal'?'':'/'+method);
+      const response=await fetch(route,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
+      reply=await response.json();
+      if(!response.ok)throw Error(reply.error||'Could not analyze this observation.');
+    }else reply=await api(observationRoute+'?id='+encodeURIComponent($('gegi-observation-list').value));
+    showObservation(reply);
+    info.textContent='Saved result · '+new Date(reply.receipt.created).toLocaleString()+' · '+reply.receipt.id.slice(0,8);
+    if(upload)await observationInventory(reply.receipt.id);
+  }catch(error){info.textContent=error.message;}
+  finally{observationBusy=false;observationControls();}
+}
+function sourceStudyCascadeSupport(r){
+  const panel=node('section'),fmt=sourceStudyNumber;
+  panel.append(node('h5','Independent cobalt calibration at ('+r.position_mm.map(fmt).join(', ')+') mm'),
+    node('p','Both cobalt lines deposited energy in '+r.two_lines+' of '+r.parents+' archived decays. The original library at this position contained '+
+      r.original+' such decays out of '+r.original_parents+'. The four-position estimate still uses the original libraries.'),
+    sourceStudyRows(['Cs share','Chance of at least one two-line decay in the recording','One-sided '+fmt(100*r.confidence)+'% lower bound'],
+      Object.values(r.assignments).map(a=>[fmt(100*a.cs_fraction)+'%',fmt(100*a.empirical)+'%',fmt(100*a.lower)+'%'])),
+    node('p','The bound uses decays that fit within the electronics tail. In the separate isolated readout, '+
+      (r.isolated.triggered||0)+' triggered, '+(r.isolated.quiet||0)+' were quiet and '+(r.isolated.unknown||0)+
+      ' were incomplete. Two gamma lines in one decay need not produce two triggers.'));
+  return panel;
+}
+function sourceStudyLineValidation(r){
+  const panel=node('section'),fmt=sourceStudyNumber;
+  const labels={cs137_point_decay_v1:'Cesium-137',co60_point_decay_v1:'Cobalt-60'};
+  const decision={unresolved_reference:'unresolved due to incomplete references',excluded:'excluded',retained:'retained'};
+  panel.append(node('h4','Simulation truth after the estimate was sealed'),
+    node('p','The simulated input had '+fmt(100*r.configured_fraction)+'% cesium activity and cobalt at ('+
+      r.configured_mm.map(fmt).join(', ')+') mm. The sealed test left this combination '+decision[r.configured_decision]+
+      '. These inputs are separate from the measured estimate.'),
+    sourceStudyRows(['Source','All decays','Zero deposits','Groups after recording','Groups in recording','Decays with a line deposit','Unresolved ancestry'],
+      Object.entries(r.by_source).map(([k,v])=>[labels[k],v.parents,v.zero,v.delayed_groups,v.active_groups,v.line_parents,v.unknown_ancestry].map(String))),
+    node('p','The comparison covers all '+r.blocks+' simulation blocks. It counts energy deposits inside the recording, including partial energy loss. '+
+      'It does not label any recorded trigger or provide another independent measurement.'));
+  return panel;
+}
+function sourceStudyInventorySupport(r,lines){
+  const panel=node('section'),fmt=sourceStudyNumber,rows=Object.entries(r.assignments);
+  panel.append(node('h5','Separate prediction with initial barium-137m'),
+    node('p','The original recording started with no daughter nuclei. This comparison assumes nuclear equilibrium before the clock starts at ('+
+      r.position_mm.map(fmt).join(', ')+') mm. It uses '+r.deaths+' initial barium decays, including '+(r.deaths-r.positive)+' with zero germanium energy.'),
+    sourceStudyRows(['Cs activity (kBq)','Mean line parents · empty start','Mean line parents · initial Ba only','Mean line parents · combined'],
+      rows.map(([key,a])=>[fmt(a.cs_activity_Bq/1000),fmt(lines.assignments[key].cs.line.mean),fmt(a.initial_means.line),fmt(a.combined_mean)])),
+    node('p','Each entry counts distinct decays with a line contribution to the crystal before readout. Several decays may overlap. '+
+      'The prediction does not replace the recorded data or count accepted triggers.'),
+    sourceStudyDetails('Initial inventory and current availability',section=>{
+      section.append(node('p','The mean isomer lifetime is '+fmt(r.lifetime_ns/1e9)+' s. '+r.early_line+' decays in the matched library gave a line deposit within the tail duration. '+
+        'The one-sided '+fmt(r.confidence*100)+'% lower bound uses only these prompt deposits. The missing-current probability concerns initial Ba alone.'),
+        sourceStudyRows(['Cs activity (kBq)','Expected initial decays','Lower bound on mean line parents','Chance of an incomplete current'],
+          rows.map(([,a])=>[fmt(a.cs_activity_Bq/1000),fmt(a.expected_deaths),fmt(a.initial_mean_lower),fmt(100*a.missing_current_at_least_one)+'%'])));
+    }));
+  return panel;
+}
+function sourceStudyLineSupport(r,positions){
+  const panel=node('section'),pct=x=>Number((100*x).toPrecision(5))+'%';
+  const rows=Object.values(r.assignments),fmt=sourceStudyNumber;
+  panel.append(node('h5','Can both isotopes contribute gamma lines?'),
+    node('p','The simulated source starts with no daughter nuclei. Of '+r.cs_parents+' cesium parents, '+
+      r.cs_law.any.capable+' could deposit energy in germanium during '+fmt(r.live_ns/1e6)+
+      ' ms if born at the start. Only '+r.cs_law.line.capable+' had a deposit traced to the 661.7 keV line.'),
+    sourceStudyRows(['Cs activity share','Any Cs deposit','At least one Cs line parent','Two or more Cs line parents'],
+      rows.map(a=>[pct(a.fraction),pct(a.cs.any.at_least_one),pct(a.cs.line.at_least_one),pct(a.cs.line.at_least_two)])),
+    node('p','These probabilities describe the whole recording before charge collection. A partial energy deposit counts. '+
+      'No observed trigger has been assigned to an isotope.'),
+    sourceStudyDetails('Finite calibration and joint line support',section=>{
+      section.append(node('p','A one-sided '+pct(r.confidence)+' binomial upper limit allows for finite Cs calibration. '+
+        'It gives every new cesium parent the entire recording window. The cobalt cascade column counts decays with deposits from both emitted lines. '+
+        'A zero in a finite library still permits a physical contribution.'),
+        sourceStudyRows(['Cs share','Upper limit for one or more Cs line parents','Upper limit for two or more'],
+          rows.map(a=>[pct(a.fraction),pct(a.cap_one),pct(a.cap_two)])),
+        sourceStudyRows(['Cs share','Co XYZ (mm)','Both isotopes contribute lines','Paired clocks with both','Co cascade parents in library'],
+          rows.flatMap(a=>Object.entries(a.positions).map(([id,v])=>[pct(a.fraction),'('+positions[id].map(fmt).join(', ')+')',
+            pct(v.both_sources),v.paired_both+' / '+r.references,r.co_law[id].cascade.capable+' / '+r.co_parents[id]]))));
+    }));
+  return panel;
+}
+function sourceStudyReadoutFraction(r){
+  const panel=node('section'),pct=x=>Number((100*x).toPrecision(8))+'%';
+  const xyz=id=>'('+r.positions_mm[id].map(sourceStudyNumber).join(', ')+')';
+  const band=b=>(b.include_lower?'[':'(')+pct(b.lower)+', '+pct(b.upper)+']';
+  const columns=Object.entries(r.columns);
+  const retained=c=>c.bands.filter(b=>b.status==='retained').map(band).join(' or ')||'None';
+  panel.append(node('h5','Cesium share of total activity on the shared readout'),
+    node('p','Each cobalt position uses the same '+r.references+' reference clocks. The recorded strip mark splits the accepted cards into '+
+      r.observations.join(' and ')+'. All references are complete through '+pct(r.complete_through)+' cesium.'),
+    sourceStudyRows(['Co XYZ (mm)','Pure cobalt','Cs share retained in the complete range','Intervals evaluated'],
+      columns.map(([id,c])=>[xyz(id),c.pure_co_rank===1?'Excluded':'Retained',retained(c),String(c.cells)])),
+    node('p','Above '+pct(r.complete_through)+' at least one reference has a missing current. All positions remain unresolved there. '+
+      'This boundary describes the simulation inputs. It does not estimate the isotope ratio. At 100% cesium there is no cobalt source to locate.'),
+    sourceStudyDetails('Exact fraction boundaries and missing inputs',section=>{
+      section.append(node('p','The lower endpoint is open except for the first interval. Each upper endpoint is included. '+
+        'Fractions use the original empirical libraries and clocks. The rank test uses '+r.new+' new readouts and '+r.reused+' saved readouts.'),
+        sourceStudyRows(['Co XYZ (mm)','Cs fraction of total activity','Decision'],
+          columns.flatMap(([id,c])=>c.bands.map(b=>[xyz(id),(b.include_lower?'[':'(')+b.lower+', '+b.upper+']',b.status]))),
+        sourceStudyRows(['Reference index','Parent ordinal','Missing above Cs fraction','Reason'],
+          r.unresolved.map(m=>[String(m.index),String(m.ordinal),String(m.level),m.reason.at(-1).replaceAll('_',' ')])));
+    }));
+  return panel;
+}
+function sourceStudySingleOutcome(data){
+  const panel=node('section'),fmt=sourceStudyNumber,clock=data.total_activity;
+  const rate=x=>fmt(x/1000),xyz=v=>'('+v.map(fmt).join(', ')+')';
+  const positions=keys=>keys.map(k=>xyz(data.positions_mm[k])).join(' or ')||'None';
+  panel.append(node('h4','Single-view result · position unavailable'),
+    featureMetrics([['All trigger cards',data.trigger_ids.length],['Candidates',data.candidate_ids.length],
+      ['Without energy',data.without_energy_ids.length],['Total activity',rate(clock.mle_Bq)+' kBq']]),
+    node('p','The '+fmt(clock.confidence*100)+'% timing interval for total activity is '+
+      clock.interval_Bq.map(rate).join(' – ')+' kBq. It uses '+clock.parent_count+' simulated parent decays and the last birth at '+
+      fmt(clock.last_birth_s*1000)+' ms. The recorded trigger count alone cannot provide this estimate.'),
+    node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
+    ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
+    ...(data.line_support?[sourceStudyLineSupport(data.line_support,data.positions_mm)]:[]),
+    ...(data.inventory_support?[sourceStudyInventorySupport(data.inventory_support,data.line_support)]:[]),
+    ...(data.cascade_support?[sourceStudyCascadeSupport(data.cascade_support)]:[]),
+    node('h5','Competing cobalt positions'),
+    sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
+      ['Isolated counts · fixed response',positions(data.isolated.maximizers)],
+      ...Object.values(data.spectral).map(a=>['Continuous spectrum · Cs / Co '+a.rates_Bq.map(rate).join(' / ')+' kBq',positions(a.closest)])
+    ]),
+    node('p','Accounting for finite calibration retains '+data.finite_positions.length+' of '+
+      Object.keys(data.positions_mm).length+' positions. The isolated model missed the distance in '+
+      data.holdout.filter(x=>x.radius==='wrong_for_all').length+' of '+data.holdout.length+
+      ' independent comparisons. Scores from these different models cannot be combined.'),
+    sourceStudyDetails('Count model and independent comparisons',section=>{
+      section.append(node('p',data.isolated.completions+' possible completions cover '+data.isolated.missing+
+        ' unresolved reference signals. The relative likelihoods below assume fixed empirical responses.'),
+        sourceStudyRows(['Co XYZ (mm)','Relative likelihood','Retained with finite calibration'],
+          Object.entries(data.isolated.profiles).map(([id,m])=>[positions([id]),m.relative_likelihood.map(fmt).join(' – '),
+            data.finite_positions.includes(id)?'Yes':'No'])),
+        sourceStudyRows(['Independent case','Configured XYZ (mm)','Preferred XYZ (mm)','Distance decision'],
+          data.holdout.map(h=>[h.case_id,positions([h.configured]),positions(h.maximizers),h.radius.replaceAll('_',' ')])));
+    }),
+    sourceStudyDetails('Conditional signals and geometry',section=>{
+      const c=data.conditional,g=data.geometry;
+      section.append(node('p','For original IDs '+c.ids.join(', ')+', the two separate signal hypotheses have unresolved parent responses and too few effective samples to rank them.'),
+        sourceStudyRows(['Conditional XYZ (mm)','Numerator effective samples','Selection effective samples','Unresolved parents'],
+          c.attempts.map(a=>[xyz(a.source_mm),fmt(a.numerator_ess),fmt(a.selection_ess),a.unknown_native_parents.join(', ')])),
+        node('p','For original IDs '+g.ids.join(', ')+', geometric compatibility retains parallel incidence. The best grouped residuals are '+
+          g.ids.map(id=>fmt(g.min_group_rms[id])).join(' and ')+' in nominal noise units. These paths do not measure distance.'),
+        sourceStudyRows(['Ray direction','Compatible tested bands (mm)','Parallel incidence'],
+          g.rays.map(r=>[xyz(r.unit),r.common_mm.map(v=>v.map(fmt).join(' – ')).join(' or ')||'None',r.parallel?'Compatible':'Excluded'])));
+    }),
+    sourceStudyDetails('Original trigger IDs',section=>{
+      section.append(node('p','Candidates include signals with missing energy. Every original card stays in the analysis.'),
+        sourceStudyRows(['Selection','Original IDs'],[['All',data.trigger_ids.join(', ')],['Candidates',data.candidate_ids.join(', ')],
+          ['Without energy',data.without_energy_ids.join(', ')]]));
+    }));
+  return panel;
+}
 function sourceStudyMixedActivity(data){
   const panel=node('section'),fmt=sourceStudyNumber,obs=data.observed,clock=data.clock;
   const position=id=>'('+data.positions_mm[id].map(fmt).join(', ')+')';
@@ -4618,6 +5302,108 @@ function sourceStudyMixedActivity(data){
         node('p','The first column identifies the true side. Each ray uses the same simultaneous limits. A full width leaves the entire modeled distance possible. Undecided segments remain open and are shown separately.','muted'));
     }
   }
+  for(const g of [data.position_mark_response,data.matched_cross_response].filter(Boolean)){
+    const coords=k=>g.columns[k].position_mm.map(fmt).join(', ');
+    const span=r=>r[0]===r[1]?fmt(r[0]):r.map(fmt).join(' – ');
+    const paired=!!g.contrasts;
+    panel.append(node('h4',paired?'Matched off-axis cobalt responses':'Isolated cobalt calibration by incident position'),
+      sourceStudyRows(['Local XYZ (mm)','Input','Parents','Known triggers',paired?'Unknown':'Effective triggers','Trigger mass (%)'],
+        g.order.map(k=>{
+          const c=g.columns[k];
+          return [coords(k),c.source||'guided',c.parents,c.triggers,paired?c.unknown:fmt(c.effective_triggers),span([100*c.mass,100*(c.mass+c.missing)])];
+        })),
+      node('p',paired?'Each row uses the same original emissions. Sampling fluctuations account for pairing by decay and for both photon guides.':
+        'The first comparison scales measured energy and contacts by the direct interaction probability. The second compares the distribution among known triggers. Angle and distance both change.'),
+      sourceStudyRows(['From XYZ (mm)','To XYZ (mm)','Comparison','Difference','With missing signals','Sampling RMS'],
+        (g.contrasts||g.comparisons).flatMap(pair=>['response','shape'].map(key=>{
+          const v=pair[key];
+          return [coords(pair.first||pair.anchor),coords(pair.second||pair.target),key==='response'?'Per direct interaction':'Given a trigger',
+            fmt(v.distance),span(v.completion),fmt(v.sampling_rms)];
+        }))),
+      node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));
+  }
+  if(data.background_controls){
+    const cases=data.background_controls.cases;
+    panel.append(node('h4','Initial barium compatibility on cobalt-only controls'),
+      sourceStudyRows(['Configured XYZ (mm)','Known triggers','Unknown','Upper p-value','Background test'],
+        cases.map(c=>[c.source_mm.map(fmt).join(', '),c.observed.join(' / '),c.unknown.join(' / '),
+          c.p_upper.toPrecision(4),c.decision.replaceAll('_',' ')])),
+      node('p','Each control is evaluated at the '+fmt(100*cases[0].alpha)+'% level. They share one reference. Rejecting the barium model does not identify an isotope or determine distance.','muted'));
+  }
+  if(data.midpoint){
+    const cases=data.midpoint.cases,rows=[],reports=[],rates=[];
+    const intervals=(group,key)=>{
+      if(group.some(v=>v.status==='undecided'))return 'Undecided';
+      const spans=group.filter(v=>v[key]).map(v=>[v[key][0],v[key][1]??Infinity]).sort((a,b)=>a[0]-b[0]);
+      const parts=[];
+      for(const [lo,hi] of spans){
+        const last=parts.at(-1);
+        if(last&&lo<=last[1])last[1]=Math.max(last[1],hi);
+        else parts.push([lo,hi]);
+      }
+      return parts.map(([a,b])=>fmt(a/1000)+' – '+(b===Infinity?'∞':fmt(b/1000))).join(' or ')||'None';
+    };
+    for(const c of cases){
+      const label=c.side?c.side+' · '+fmt(Math.hypot(...c.source_mm))+' mm':'Ba only',p=c.point;
+      reports.push([label,c.region]);
+      const best=p.best.map(v=>v.source_mm?v.side+' · '+fmt(v.distance_mm)+' mm':'No cobalt').join(' or ');
+      const outcome=c.region.status==='background_permitted'?'No Co location established':c.region.status.replaceAll('_',' ');
+      rows.push([label,p.observed.join(' / '),p.unknown.join(' / '),best||p.status.replaceAll('_',' '),
+        outcome,c.joint_retained==null?'Undecided':c.joint_retained?'Yes':'No']);
+      for(const [ray,group] of Object.entries(c.region.regions)){
+        rates.push([label,ray,intervals(group,'co_Bq'),intervals(group,'mean_ba_per_s')]);
+      }
+    }
+    panel.append(node('h4','Joint position and activity regions'),
+      node('p','A best fit can assign a cobalt position even for barium alone. If background alone remains possible, no cobalt location is established. The joint check tests both configured rates and the source position when present.'),
+      sourceStudyRows(['Observation','Triggers','Unknown','Known fit','Outer region','Joint inputs retained'],rows),
+      sourceStudyRangeTable(data.pose_range_response.profiles,reports),
+      sourceStudyRows(['Observation','Ray','Co (kBq)','Mean Ba (thousand/s)'],rates),
+      node('p',fmt(100*cases[0].region.confidence)+'% nominal simultaneous bounds for isolated observations within the two-ray model. Rates are separate projections. All cases share the same barium signals and do not measure coverage.','muted'));
+  }
+  if(data.aligned_cobalt_response){
+    panel.append(node('h4','Aligned cobalt calibration with shared emissions'),
+      sourceStudyRows(['Local XYZ (mm)','Pilot triggers','Guided parents','Known triggers','Effective triggers','Unknown','Trigger mass (%)'],
+        Object.values(data.aligned_cobalt_response.columns).map(c=>[c.position_mm.map(fmt).join(', '),c.prior_triggers,
+          c.parents,c.triggers,fmt(c.effective_triggers),c.unknown,c.missing?[100*c.mass,100*(c.mass+c.missing)].map(fmt).join(' – '):fmt(100*c.mass)])),
+      node('p','This calibration pairs the three aligned locations with the four off-axis locations by decay. The independent right-near archive is unchanged. The earlier position fits use the original pilot columns.','muted'));
+  }
+  if(data.position_pair){
+    const rows=[];
+    for(const c of data.position_pair.cases){
+      const origin=c.side+' · '+fmt(c.distance_mm);
+      const inputs=[origin,c.observed.join(' / '),c.unknown.join(' / ')];
+      const segments=c.completion?.retained;
+      const kept=segments?['left','right'].map(side=>segments.filter(r=>r.side===side).length).join(' / '):'—';
+      if(!c.best.length)rows.push([...inputs,c.status,'—','—','—','—',kept]);
+      c.best.forEach((fit,i)=>{
+        const err=c.errors[i];
+        rows.push([...inputs,fit.source_mm?fit.side+' · '+fmt(fit.distance_mm):'No cobalt',
+          fmt(err?.distance_error_mm),fmt(err?.position_error_mm),fmt(fit.co_Bq),fmt(fit.local?.sd_mm),kept]);
+      });
+    }
+    panel.append(node('h4','Paired positions with eight calibrated detector responses'),
+      sourceStudyRows(['Truth (mm)','Triggers','Unknown','Known fit (mm)','Range error (mm)','Position error (mm)',
+        'Co (Bq)','Local SD (mm)','Segments left / right'],rows),
+      node('p','The three views use isolated first triggers. The two positions share clocks and barium signals. Local errors condition on the chosen segment. Retained segments account for unresolved signals alone.','muted'));
+  }
+  if(data.paired_prefix){
+    const g=data.paired_prefix,rows=[];
+    for(const [side,c] of Object.entries(g.cases)){
+      const counts=c.views.map(v=>v.committed).join(' / ');
+      if(!c.best.length)rows.push([side,counts,c.status,'—','—','—','—']);
+      c.best.forEach((fit,i)=>{
+        const err=c.errors[i];
+        rows.push([side,counts,fit.status.replaceAll('_',' ')+(c.best.length>1?' · tied':''),
+          fit.source_mm?fit.side+' · '+fmt(fit.distance_mm):'—',fmt(err?.radial_mm),fmt(err?.position_mm),fmt(fit.co_Bq)]);
+      });
+    }
+    panel.append(node('h4','Conditional fit before the missing input'),
+      node('p','View A stops at '+fmt(g.horizon.watermark_ns/1e6)+' ms for both observations and all '+
+        g.references+' calibration entries. Only committed cards enter. Both B views keep their full clocks.'),
+      sourceStudyRows(['True side','Cards A / B− / B+','Status','Ray and range (mm)','Range error (mm)','Position error (mm)','Co (Bq)'],rows),
+      node('p','The full counts at A remain unknown. The fit holds the cutoff fixed. Extrapolated rates lie outside the simulated calibration support.','muted'));
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),
@@ -4844,6 +5630,8 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
+      ...(reply.single_acquisition_outcome?[sourceStudySingleOutcome(reply.single_acquisition_outcome)]:[]),
+      ...(reply.common_line_validation?[sourceStudyLineValidation(reply.common_line_validation)]:[]),
       ...(reply.mixed_position_activity?[sourceStudyMixedActivity(reply.mixed_position_activity)]:[]),
       ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions,reply.two_cell_terminal)]:[]),
       ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),
@@ -5767,6 +6555,27 @@ async function loadCandidateEvent(){
 function openSourceStudies(){openRunList();if($('gegi-studies').open)void refreshSourceStudies();else $('gegi-studies').open=true;$('gegi-studies').focus();$('gegi-studies').scrollIntoView({behavior:'smooth'});}
 $('gegi-studies').ontoggle=()=>{if($('gegi-studies').open&&!sourceStudyBusy)void refreshSourceStudies();};
 $('gegi-study-from-candidates').onclick=openSourceStudies;
+$('gegi-observations').ontoggle=async()=>{
+  if(!$('gegi-observations').open||observationBusy)return;
+  observationBusy=true;observationControls();
+  try{await observationInventory($('gegi-observation-list').value);}
+  catch(error){$('gegi-observation-status').textContent=error.message;}
+  finally{observationBusy=false;observationControls();}
+};
+function selectObservation(upload){
+  if(upload)$('gegi-observation-list').value='';
+  else $('gegi-observation-file').value='';
+  $('gegi-observation-report').replaceChildren();
+  $('gegi-observation-status').textContent=upload?($('gegi-observation-file').files.length?'Use Analyze observation to process the selected file.':'Choose the matching observation JSON file.'):
+    'Use Open saved result to view the selected analysis.';
+  observationControls();
+}
+$('gegi-observation-file').onchange=()=>selectObservation(true);
+$('gegi-held-out').ontoggle=observationComparisons;
+$('gegi-observation-method').onchange=()=>selectObservation(true);
+$('gegi-observation-list').onchange=()=>selectObservation(false);
+$('gegi-observation-analyze').onclick=()=>openObservation(true);
+$('gegi-observation-reopen').onclick=()=>openObservation(false);
 $('gegi-study-refresh').onclick=refreshSourceStudies;
 $('gegi-study-register').onclick=()=>registerSourceStudy();
 $('gegi-study-holdout').onclick=()=>registerSourceStudy(true);

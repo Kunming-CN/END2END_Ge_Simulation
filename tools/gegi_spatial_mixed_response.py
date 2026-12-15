@@ -1,0 +1,306 @@
+"""Forward prediction for the settled portion of a measured continuous three-pose recording."""
+from __future__ import annotations
+
+import argparse
+import math
+from pathlib import Path
+
+import gegi_spatial_stream_control as spatial
+from gegi_observation_control import W,asset,preserve
+from gegi_observed_stream_range import NAMES,bind,read
+
+KIND = 'gegi_spatial_mixed_response_v1'
+
+
+def linked(timeline):
+    """Resolve the original model rather than choosing a second geometry or arrival law."""
+    index = W.read(asset(W.ROOT,timeline))
+    ref = read(index['declaration'])['transfer']
+    transfer = W.read(asset(W.ROOT,ref))
+    source = read(transfer['declaration'])['paired']
+    paired = W.read(asset(W.ROOT,source))
+    activity = read(read(paired['declaration'])['activity'])
+    prediction = read(activity['declaration'])['prediction']
+    files = dict(timeline=timeline,transfer=ref,paired=source,prediction=prediction,
+                 calibration=read(prediction)['calibration'])
+    template = spatial.template(files)
+    W.require(index['kind']=='gegi_spatial_clock_patterns_v1' and transfer['labels']==index['labels']==template['labels']
+              and index['live_ns']==template['live_time_ns'] and index['exposure_ns']==template['exposure_ns'],
+              'Use the linked continuous observation clock and pattern labels.')
+    template.update(kind=KIND+'_input',timeline_sha256=timeline['sha256'],
+                    sample_period_ns=index['sample_period_ns'],phase_ns=0,context_limit=index['context_limit'],
+                    co_Bq=transfer['rates_per_s'][0],ba_initial_per_s=transfer['rates_per_s'][1])
+    return files,template
+
+
+def clean_hits(hits,label,segments):
+    """Keep measured geometric alternatives only. A missing list is different from a measured empty set."""
+    W.require(isinstance(hits,list),'Supply a list of measured cone intersections.')
+    result = []
+    seen = set()
+    for hit in hits:
+        W.require(isinstance(hit,dict) and hit.get('side') in ('left','right') and
+                  all(type(hit.get(k)) is int and hit[k]>=0 for k in ('mode_index','order_index')),
+                  'Keep the measured mode, ordering and ray for each intersection.')
+        key = hit['side'],hit['mode_index'],hit['order_index']
+        W.require(key not in seen and ('interval_mm' in hit)!=('roots_mm' in hit),
+                  'Keep both roots of a cone on one ray together.')
+        seen.add(key)
+        field = 'interval_mm' if 'interval_mm' in hit else 'roots_mm'
+        xs = hit[field]
+        limits = segments[hit['side']]['radius_mm']
+        W.require(isinstance(xs,list) and 1<=len(xs)<=2
+                  and all(type(x) in (int,float) and limits[0]<=x<=limits[1] for x in xs)
+                  and xs==sorted(xs) and (field!='interval_mm' or xs==limits),
+                  'Keep ordered world radii in mm within the installed segment.')
+        result.append(dict(side=key[0],mode_index=key[1],order_index=key[2],**{field:xs}))
+    sides = {'left','right'} if label=='both' else {label} if label in ('left','right') else set()
+    W.require({h['side'] for h in result}==sides,'Keep all measured sides of the original trigger.')
+    return result
+
+
+def clean(raw,template,files=None):
+    W.require(isinstance(raw,dict) and all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf
+              for k in ('co_Bq','ba_initial_per_s')),'Give nonnegative finite Co and initial Ba rates in decays/s.')
+    expected = dict(template,co_Bq=raw['co_Bq'],ba_initial_per_s=raw['ba_initial_per_s'])
+    data = spatial.clean(raw,expected)
+    segments = None
+    for j,name in enumerate(NAMES):
+        cards = data['views'][name]['cards']
+        for card,source in zip(cards,raw['views'][name]['cards'],strict=True):
+            if 'intersections' in source:
+                if segments is None:
+                    W.require(files and files['prediction']['sha256']==expected['prediction_sha256'],
+                              'Use the installed continuous prediction geometry.')
+                    model = W.read(asset(W.ROOT,files['prediction']))
+                    segments = W.read(asset(W.ROOT,model['segments']))['segments']
+                card['intersections'] = clean_hits(source['intersections'],card['pattern'],segments[j])
+    W.require(all(c['trigger_time_ns']%expected['sample_period_ns']==0 for v in data['views'].values()
+                  for c in v['cards']),'Use the calibrated zero-phase ADC clock.')
+    return data
+
+
+def moments(base,mixed,w):
+    """Full-record fluctuations and the effect of deleting one *paired* calibration schedule."""
+    import numpy as np
+    if w['mean'] is None:
+        return dict(status=w['status']),None
+    mean = np.zeros(5)
+    second = np.zeros((5,5))
+    leave = np.zeros_like(base,dtype=float)
+    available = True
+    for key,x in [('background_weights',base),('mixed_weights',mixed)]:
+        coeff = np.asarray(w[key])
+        mass = coeff.sum()
+        if not mass:
+            continue
+        contribution = coeff@x
+        mean += contribution
+        second += (x.T*coeff)@x
+        # The arrival probability of each stratum stays fixed. Only its conditional
+        # training distribution changes when a paired schedule is removed.
+        denominator = mass-coeff
+        if np.any(denominator<=0):
+            available = False
+        else:
+            leave += mass*(contribution-coeff[:,None]*x)/denominator[:,None]
+    covariance = second-np.outer(mean,mean)
+    return dict(status=w['status'],mean=mean.tolist(),record_covariance=covariance.tolist(),
+                record_sd=np.sqrt(np.maximum(np.diag(covariance),0)).tolist(),
+                background_effective_schedules=w['background_effective_schedules'],
+                positive_effective_schedules=w['positive_effective_schedules']),leave if available else None
+
+
+def radial_comparison(view,model,side,limits,step):
+    """Compare two cumulative set counts on their exact common changes, including label-only bounds."""
+    from collections import Counter
+    from gegi_spatial_radial_response import steps
+    counts = Counter()
+    for ray,radius,kind in steps(view['radial'],math.ceil(view['stop_ns']/step)):
+        if ray==side:
+            counts[radius,kind] += 1
+    total = view['patterns'][spatial.LABELS.index(side)]
+    both = view['patterns'][spatial.LABELS.index('both')]
+    unknown = dict(contained=total,intersects=total+both)
+    for (_,kind),n in counts.items():
+        unknown[kind] -= n
+    knots = {v['radius_mm']:v for v in model}
+    values = []
+    current = dict(contained=0,intersects=0)
+    predicted = dict(contained=0.,intersects=0.)
+    for radius in sorted(set(limits)|set(knots)|{r for r,_ in counts}):
+        predicted = knots.get(radius,predicted)
+        row = dict(radius_mm=radius)
+        for kind in current:
+            current[kind] += counts[radius,kind]
+            hi = current[kind]+unknown[kind]
+            lo = hi if radius==limits[1] else current[kind]
+            row[kind] = dict(observed=[lo,hi],expected=predicted[kind])
+        values.append(row)
+    return values
+
+
+def bank_response(index,paired,rates,clock,key,stop,co,ba,view,geometry):
+    import gegi_spatial_record_law as records
+    import numpy as np
+    import gegi_spatial_clock_patterns as times
+    bank = paired['banks'][key]
+    calibration_view = clock['views'][key]
+    points = paired['points']
+    history = index['banks'][key]
+    def totals(uid):
+        return times.counts(index['records'][uid]['entries'],stop)
+    base = np.asarray([totals(r['background']) for r in history])
+    mixed = np.asarray([[totals(uid) for uid in r['mixed']] for r in history])
+    support = rates['banks'][key]['support']
+    law = times.transfer.estimate(bank,calibration_view,points,support,co,ba)
+    blank = times.transfer.estimate(bank,calibration_view,points,support,0.,ba)[points[0]]
+    results,leave = [],[]
+    for j,weights in enumerate([blank,*[law[k] for k in points]]):
+        signal = mixed[:,max(0,j-1)]
+        item,deleted = moments(base,signal,weights)
+        # Reuse the full-schedule arrival weights, checking the mean over the settled interval only.
+        item['record_support'] = records.match(base,signal,dict(weights,mean=item.get('mean')),view['patterns'])
+        if geometry and weights['mean'] is not None:
+            import gegi_spatial_radial_response as response
+            model,archive,segments = geometry
+            point = points[j-1] if j else 'initial_ba'
+            if stop==times.horizon(index['live_ns']) and [co if j else model['rates_per_s'][0],ba]==model['rates_per_s']:
+                curves = model['banks'][key][point]
+            else:
+                curves = response.curves(archive['records'],history,max(0,j-1),weights,stop)
+            item['radii'] = {side:radial_comparison(view,curve,side,segments[bank['pose']][side]['radius_mm'],
+                                                   index['sample_period_ns']) for side,curve in curves.items()}
+        results.append(item)
+        leave.append(deleted)
+    covariance = None
+    if all(x is not None for x in leave):
+        a = np.column_stack(leave)
+        a -= a.mean(axis=0)
+        cov = ((len(a)-1)/len(a))*(a.T@a)
+        covariance = cov.tolist()
+        for item,sd in zip(results,np.sqrt(np.diag(cov)).reshape(len(results),5),strict=True):
+            item['calibration_se'] = sd.tolist()
+    return dict(key=key,pose=bank['pose'],schedules=len(history),predictions=results,
+                calibration_covariance=covariance)
+
+
+def compare_prefix(model,data,views,paired):
+    """A simultaneous reference check only at the two calibrated input strengths."""
+    from gegi_spatial_prefix_calibration import maximum
+    report = dict(status='different_rates',rank=model['rank'],groups=len(model['scores']),
+                  reference_rates=model['rates_per_s'],threshold=model['threshold'])
+    if model['rates_per_s']!=[data['co_Bq'],data['ba_initial_per_s']]:
+        return report
+    rows = []
+    step = data['sample_period_ns']
+    for j,(name,view) in enumerate(zip(NAMES,views,strict=True)):
+        if view['stop_ns']<=0:
+            continue
+        entries = [(round(c['trigger_time_ns']/step),c['id'],model['labels'].index(c['pattern']))
+                   for c in data['views'][name]['cards']]
+        stop = math.ceil(view['stop_ns']/step)
+        for key,bank in model['curves'].items():
+            if paired['banks'][key]['pose']!=j:
+                continue
+            for point,curve in bank.items():
+                r = maximum(curve,entries,stop)
+                rows.append(dict(r,pose=j,bank=key,point=point,within=r['value']<=model['threshold']))
+    return dict(report,status='compared' if rows else 'no_settled_support',rows=rows)
+
+
+def infer(files,path):
+    import gegi_spatial_record_law as records
+    import gegi_spatial_clock_patterns as times
+    actual,template = linked(files['timeline'])
+    calibration = None
+    if 'prefix' in files:
+        import gegi_spatial_prefix_calibration as prefix
+        calibration = read(files['prefix'])
+        W.require(calibration['kind']==prefix.KIND and calibration['timeline']==files['timeline']
+                  and calibration['producer']==bind(Path(prefix.__file__)) and calibration['labels']==template['labels'],
+                  'Keep the simultaneous clock calibration attached to its original timelines.')
+        actual['prefix'] = files['prefix']
+    background = None
+    if 'ba_clock' in files:
+        import gegi_spatial_background_clock as ba_clock
+        background = read(files['ba_clock'])
+        W.require(background['kind']==ba_clock.KIND and background['producer']==bind(Path(ba_clock.__file__))
+                  and background['mixed']==actual.get('prefix') and background['timeline']==files['timeline']
+                  and background['rates_per_s']==[0.,template['ba_initial_per_s']],
+                  'Use the pure Ba reference on its original paired schedules.')
+        actual['ba_clock'] = files['ba_clock']
+    geometry = None
+    if 'radial_response' in files:
+        import gegi_spatial_radial_response as response
+        model = read(files['radial_response'])
+        archive = read(model['radial'])
+        W.require(model['kind']==response.KIND and model['producer']==bind(Path(response.__file__))
+                  and archive['producer']==bind(Path(response.radial.__file__)) and archive['timeline']==files['timeline']
+                  and archive['segments']==read(files['prediction'])['segments'],'Use the matching measured radii.')
+        geometry = model,archive,read(archive['segments'])['segments']
+        actual['radial_response'] = files['radial_response']
+    W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
+    data = clean(W.read(path),template,files)
+    index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
+    W.require(index['producer']==bind(Path(times.__file__)) and index['context_limit']==times.LIMIT
+              and index['sample_period_ns']==times.DT and rates['producer']==bind(Path(times.transfer.__file__)),
+              'Use the original ADC clock and conditional transfer.')
+    clock = read(paired['clock'])
+    views,banks = [],[]
+    for i,name in enumerate(NAMES):
+        v = data['views'][name]
+        watermark = min(v['missing'],default=None)
+        stop = times.horizon(data['live_time_ns'],watermark)
+        settled = [0]*len(data['labels'])
+        pending,radial,missing_geometry = [],[],[]
+        for card in v['cards']:
+            if card['trigger_time_ns']<stop*times.DT:
+                settled[data['labels'].index(card['pattern'])] += 1
+                if card.get('intersections'):
+                    radial.append(dict(card,tick=round(card['trigger_time_ns']/times.DT)))
+                elif card['pattern'] in ('left','right','both'):
+                    missing_geometry.append(card['id'])
+            else:
+                pending.append(card['id'])
+        views.append(dict(status=v['status'],committed=len(v['cards']),patterns=settled,pending_ids=pending,
+                          stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark,
+                          radial=radial,missing_radial_ids=missing_geometry))
+        if stop:
+            for key,bank in paired['banks'].items():
+                if bank['pose']==i:
+                    banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
+                                               data['ba_initial_per_s'],views[-1],geometry))
+    check = compare_prefix(calibration,data,views,paired) if calibration else None
+    # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
+    blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None
+    return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
+                record_law=bind(Path(records.__file__)),prefix_check=check,ba_clock_check=blank,
+                sample_period_ns=data['sample_period_ns'],
+                labels=data['labels'],co_Bq=data['co_Bq'],ba_initial_per_s=data['ba_initial_per_s'],banks=banks,
+                points=['initial_ba',*paired['points']],positions_mm=paired['positions_mm'],
+                scope='Conditional forward response at supplied rates. Open views only use settled pivots. '
+                      'No source selection, distance interval or experimental validation.')
+
+
+def export(timeline,positions,co,ba):
+    files,template = linked(timeline)
+    data = spatial.export(files,positions,include_intersections=True)
+    inputs = read(read(read(positions)['declaration'])['samples'])
+    W.require(inputs['sample_period_ns']==template['sample_period_ns']
+              and all(v['phase_ns']==template['phase_ns'] for v in inputs['views'].values()),
+              'Keep the original zero phase and ADC period.')
+    return clean(dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba),template,files)
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--timeline',type=Path,required=True)
+    parser.add_argument('--positions',type=Path,required=True)
+    parser.add_argument('--co-Bq',dest='co',type=float,required=True)
+    parser.add_argument('--ba-initial-per-s',dest='ba',type=float,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    args = parser.parse_args()
+    path = args.output.resolve()
+    W.require(path.is_relative_to(W.ROOT/'.local') and not path.exists(),'Use a fresh local export path.')
+    preserve(path,export(bind(args.timeline),bind(args.positions),args.co,args.ba))

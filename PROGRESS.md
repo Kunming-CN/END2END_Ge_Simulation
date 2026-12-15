@@ -2,6 +2,1610 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 independent evidence.** Reopened the saved comparison and
+matched its five linked rows to four distinct signal exposure
+sets. There are no unavailable links or shared clocks across
+these four sets. The matched and continuous estimates use the
+same signal. The paired point error is +12.37013394 mm and the
+continuous local error is -10.76215468 mm on a different case.
+Paired, cascade and matched intervals retain the whole range
+and admit background alone. The prediction observation is open.
+The two angular estimates share one separate signal and retain
+all four endpoints and zero Co. These are different methods.
+No pooled error or coverage was calculated. The exact score
+links are retained in the current local holdout comparison.
+
+**M3 implementation handoff to M4.** The radial comparison is
+available on new continuous inputs. The first software check
+caught the calibration view shadowing the measured view. The
+corrected Control example bf8a1a41 under
+`spatial-reference-windows-dec15/clock-patterns/radial/response/control`
+retains the initial error log. Its two-sided trigger enters each
+ray once at sqrt(7200) mm. The other A trigger is pending. The
+old B-plus label admits zero to one trigger before the endpoint
+and exactly one there. All 30 ray endpoints across the three
+available banks and five hypotheses recover the expected class
+counts. The stored result reopened and rendered. This concludes
+the current software round. Unknown-strength distance remains
+unresolved. Further tuning on the same data has low priority.
+Advance independent M4 evidence and retain unavailable
+results and original shared exposures.
+
+**Paired radial count response.** In
+`spatial-reference-windows-dec15/clock-patterns/radial/response`
+declaration fd6a7a3e2c4ea0afa2ba94e745152a681ac9a7bac07b2369aa84c68f08d74ddf
+gave b52db5cd36ace657dac8bb5134ab5096a50ad48fefd631ec8c7a6e31439c3644.
+The four banks, five hypotheses and two rays give 40 profiles at
+the nominal strengths and zero Co. A trigger intersects once at
+its first solution on each ray. Only a single-sided trigger can
+be fully contained, at its last radius. Both counts recover the
+original five-category means at the ends of all segments.
+Directly counting every alternative at each of the 1341 changes
+gave a maximum absolute discrepancy of 1.34e-15 counts or less.
+These curves describe measured cone geometry on training records.
+They do not establish the true distance of any trigger or source.
+
+**Measured cone export and Control.** The synthetic two-site
+fixture in `spatial-reference-windows-dec15/clock-patterns/radial/control`
+uses a 662 keV sum, sites (0,5,0) and (0,12,0) mm, and a scatter
+cosine 5/85. Both signed crossings returned 84.85281374238572 mm,
+matching sqrt(7200). The standard pattern export is unchanged.
+The mixed export retained both solutions. Local Control example
+7111515f kept the first trigger and its two solutions, left the
+second trigger pending, and preserved the B-plus label without
+inventing a radius. Additional source coordinates did not enter
+the stored measurement. The local API, renderer and reopening
+passed. This is a deterministic software check only.
+
+**Continuous radial geometry.** In
+`spatial-reference-windows-dec15/clock-patterns/radial` declaration
+1dfb7cfdb542142e07bf39b7f42b0cd51d261850f00b7740198a87ec0cb113f2
+produced 0730475b31eea88e93d5d4c63c04d619f781a6dbccc0c9b4a8327cb56e5258c6.
+The 361 distinct training histories have 8292 other and 809 neither
+triggers. Of 547 with finite crossings, 186 reach only the left
+ray, 224 only the right and 137 both. The 2140 cone and ray pairs
+give 2185 solutions including 45 double roots. The 76 paired
+background controls contain 64 of the 547 crossing triggers.
+Full-ray exclusive and inclusive counts agreed for every recording.
+For each trigger with a crossing, the span across all stored radii
+has median 0.000192738 mm and maximum 50.4035 mm. Of the 547, 527
+have more than one numerically distinct radius. This includes
+near-identical fitted alternatives. Neither the span nor the number
+of roots measures distance uncertainty. No held sample was read.
+
+**Finite whole-record response.** In
+`spatial-reference-windows-dec15/clock-patterns/record-law` declaration
+b0bd9ecc60ab4b12f2eecc2281349810aae37e302d9a2c4d5a92d131df2373a0
+produced 0629f8eae7976a13ac2c66ee08cdec2f35cdde7c4c8451238281077dc67cd54c.
+At A the background has 19 distinct five-count outcomes. The
+left far, left near, right far and right near laws have 36, 38,
+38 and 38 respectively. Every one of those outcomes occurs on
+only one paired schedule within that law. These are conditional
+empirical masses, not physical likelihoods. The first synthetic
+check exposed a comparison of partial data to a full-clock mean.
+The correction uses the mean on the same settled interval while
+keeping the original arrival weights. Fixture e37168a7 verified
+all 15 masses and schedule counts by direct summation, including
+absent, single and repeated outcomes. Retain its first error log.
+No held record or former measurement was rescored.
+
+**Control reference table.** The new view groups the original
+paired evidence across A, B-minus and B-plus. The stored synthetic
+case c2a651d3 rendered with A partial, B-minus unavailable and B-plus
+complete. In-memory renderer checks covered missing calibrations,
+changed strengths, conflicting B-plus banks and older receipts.
+No additional inference, signal simulation or scoring was performed.
+
+**Background clock at zero Co.** Declaration
+deda864dfee2c39731c1f8491a66887464b6fd88a47fc9371239f096ceab0c4d
+and session 63384 in `spatial-reference-windows-dec15/clock-patterns/background`
+produced 9e4477428047d2cb220cab83c35134db5dedb1da93934adc83d400b18bf65684.
+The 57 reserved controls reused eight existing and 30 original
+recordings. The missing 19 A records used the original background
+and noise with no Co input. They accounted for 985 of 1304 accepted
+triggers. There were no rejected rises. All 19 group maxima were in
+the A other class. The maximum of 28.105263157895187 triggers
+occurred in replicate 16, tick 326927, equal-2-0. Direct raw summation
+gave 23 versus 51.105263157895. The mixed and blank maxima share
+a schedule and noise, so they cannot be counted independently.
+Control fixture c2a651d3 gave 12 mixed and three blank rows for
+the same settled support. The empty view supplied neither. Saving,
+reopening and rendering with the two distinct references passed.
+
+**Simultaneous trigger count comparison.** Under
+`spatial-reference-windows-dec15/clock-patterns/reserved`, declaration
+783d1b0f232f0ed689ae5b054c1213128ca3ee3c9651149d9cc15fd8c13f84dd
+and session 33904 produced
+b0a48c3c12ce41a6389f9e1c962ef8c1d2eb3d36f64769c542c7a76033c33ec2.
+The 19 paired groups all reached their greatest discrepancy in
+the other class. Rank 19 was 30.842101061026383 triggers at tick
+326927 in replicate 16, A, left near. Direct summation gave
+34 versus 64.842101061026 in equal-2-0. This uses the original
+37 kBq and initial Ba rate only. Different inventories prevent a
+coverage claim. The Control example 88f86991 matched the original
+template and produced twelve rows on two views. Example ef166438
+supplied a rounded rate and correctly skipped this comparison.
+The first test incorrectly expected that rounded value to match.
+The test renderer needed an explicit UTF-8 read on Windows.
+Both saved examples reopened and the renderer passed. No original
+observations were rescored.
+
+**Measured mixed response in Control.** Profile
+46d9ac284167bad634b4b889baf669eaeb8af9c909038c3ed1680e7a0dbdae88
+uses the sealed paired training timelines. In
+`spatial-reference-windows-dec15/clock-patterns/control`, synthetic
+case 2fc67e05 supplied one complete view, one with two committed
+triggers but only one settled and one with no settled support.
+The local API, stored measurements, separate inventory results,
+renderer and reopening passed. Complete-view means agreed with
+the sealed model to within 1e-12 counts. The recorded spreads
+and paired calibration standard errors remain separate. The
+fixture is outside measured observations. Forward predictions
+at given rates have no inferred source position to score.
+
+**Continuous training timelines.** In
+`spatial-reference-windows-dec15/clock-patterns` declaration
+85f049dd8a9b8263b87332268942764cc205203b52e42d64e390de3e5db41760
+and session 21768 produced
+a7c7dcd887b78328524ad2d70f8b5c94fa25849091dca4f55d8a9e48907e3159.
+The 361 distinct complete recordings have 9648 accepted triggers,
+none rejected. Every five-category total reassembled by sample
+time and ID. The largest recorded context was 100 frames. The
+open-clock rule uses the declared 4096-frame capacity, independent
+of this observed maximum. In the deterministic overlap fixture
+the open 220000 ns checkpoint contained four committed contexts.
+The three before exclusive pivot 2803 retained their original
+hashes and overlap flags after the six-context final readout.
+No old signal was replayed or rescored.
+
+**Continuous activity transfer.** In `spatial-reference-windows-dec15/transfer`,
+declaration 26e90adaee960964b1ba97827ad9291fc1d1fbda2c364b55e8b9d501b9c5c9c1
+produced a7a38f050b902db628816632c076aab8de27821d12b0d12c767f7b8d0407d208.
+The empty-Co stratum uses every paired Ba control. Conditional
+positive-Co records preserve all five measured categories together.
+The nominal and zero-Co mixture identities passed in all 16 cells.
+At initial Ba 175193.8858/s the common interpolation sections in
+kBq are 20.413–55.454 left far, 20.951–53.851 left near,
+22.037–46.392 right far and 22.765–47.136 right near.
+These are training input domains. They give no inferred activity.
+The probability that no unqualified parent arrives on all three
+independent equal-2 clocks is 0.18136 left near and 0.19401 at the
+other positions at reference rates. These are conditional simulation
+bank calculations. They do not measure physical efficiency.
+
+**Joint response with a shared initial inventory.** In
+`spatial-reference-windows-dec15/paired` declaration
+ca5e95c2645faeecff25597220b390508a0b9a29f953879989d9f9f00e351e94
+gave 628d6ddc27fa2b6c5860551a6a432cc425840e734a59ed970bfdb0e6e57129cc.
+The 76 schedules provide one Ba vector and four signed changes
+each. Adding the common vector back reproduced every mixed record
+and all cross-position covariances. In equal-2-0, replicates 0
+(left near) and 13 (left far), one trigger at an unchanged time
+went from neither segment to other. Total counts went from 71 to
+85 and 61 to 64. No schedule lost total counts. All 19 zero-Co
+rows retained zero change. Trigger times do not label a true photon.
+At 37 kBq Co and initial Ba 175193.8858/s the local derivatives
+use covariance with qualified arrival counts. Each jackknife deletion
+removes the entire schedule. The training banks are separate and
+these derivatives do not provide interval coverage.
+
+**Pure initial Ba on the same clock.** In `spatial-reference-windows-dec15/background`
+declaration 3ba3704fae21f2dc74c7b15959e55d9400a920815a9956ad480f673badccffc2
+and session 12127 produced
+5cc95e9ee4c1840368196dca8497406d3e815f11ca8b192672e5f6da73fc6e82.
+Of 76 paired training controls, 19 reused their measured windows
+and 40 recovered missing windows from the pre-update pure Ba records.
+Only the 17 missing equal-2-0 controls needed their first readout.
+All used existing currents, original timing and identical noise.
+Across 1534 accepted triggers there were 217 conditional cone sets.
+Joint counts (neither, left, right, both, other) were
+(153,35,16,13,1317). All 19 zero-Co reference rows matched exactly.
+Of 304 paired rows, 31 had unchanged totals in every category.
+Neither four positions nor identical background histories count
+as independent replicates. For equal-2-0 and equal-2-1, the parent
+model gives no-unknown-current probabilities of 0.5152 and 0.3766
+at the initial Ba reference rate. These controls condition on
+qualified currents. They are not independent background measurements.
+
+**Activity transfer.** In `spatial-reference-windows-dec15/activity`,
+declaration df2af59584332c88be2e4c0d8ea8e89cee14d8ba4ff7ce8c9b815993f5c7d007
+and session 49246 gave
+054573ab1a71d402cd00f72c19f0f7273e7c3bd21fa92cf3fb104f79285568c2.
+The qualified parent likelihood ratio is one at nominal rates.
+At zero Co only 19/304 rows retain nonzero weights, on 19 of 76
+training schedules. At zero initial Ba only 8 rows on two schedules
+retain mass. Zero observed inputs do not imply zero physical rates.
+The no-missing probability remains separate from the conditional
+weights. Pre-update records add 40 reusable pure Ba traces. Only
+17 schedules lack the pure Ba control. The 228 reserved rows stay
+outside these training calculations.
+
+**Anonymous continuous angular input.** Control profile
+68aab2aac338c258bc3073c90301bc51206ec978db3effe09fb7e44bb3cda654
+links the sealed whole-record spatial model. In
+`spatial-reference-windows-dec15/control`, the measured export
+preserved the input watermark and rejected no accepted triggers
+on the software fixture. The first fixture script referenced an
+incorrect helper for the post-check after saving the closed result.
+The corrected alias reused the saved result. HTTP, retrieval,
+rendering and scoring checks passed for closed 4a2a64f1 and open
+5b4889a2. Truth labels were stripped before inference. Duplicate
+inputs returned existing results unchanged and shared clocks
+did not enter the independent count. Both test cases were archived
+outside the measured observation folder. No new physical result.
+
+**Continuous spatial projection.** In `spatial-reference-windows-dec15/prediction`
+declaration e02b347f73b988df697cca4e6cc0c4083e0dc6fd9f777b01470b2137566aa52b
+produced fed094929373e19c92b787401a96a5a0f395005fae75da6935867f4903248c8a.
+The original design and schedule deletion used five pattern totals
+per complete recording. Reserved rank 19/19 gave 3.081980727871.
+A left-far reference mean remains outside training support.
+The 19 groups were previously used. They provide no new evidence
+of coverage for different activities, real hardware or missing inputs.
+
+In `spatial-mixed-clock-dec15/response` declaration
+8ee700a1b8958f4ffee96d69c35aa6d2e41750a7a82be26ce5da3da631389625
+produced eaa99eb061db41675d1bfdb1f67119b62a015874dcdf486e36f11adef072518f.
+The confirmed vectors (neither, left, right, both, other) are
+(5,0,0,0,38), (0,0,1,0,0) and (4,1,1,0,17). Only B-plus is
+complete. Eliminating both unknown full-view responses while
+retaining all training domains leaves 56.5685 to 113.1371 mm on
+both sides. Ba alone remains possible. No estimate, coverage or
+physical completion is implied. The Control API and rendering
+reopened all counts and all 20 full segments under the saved
+link f2c584860bf46428e7fec1ec4fb807bc5c870cb9b3892214147e7fab6d63888c.
+
+**Continuous calibration geometry.** In `spatial-reference-windows-dec15/angles`,
+declaration d69ea1fd242c81ce53e85678a77c825ee6f2f7afe8677082407a029f473aaab2
+and session 61163 produced
+b98047207c00e5afb939596d5a34e26268fdad9f722ebb8164cb0e522e925621.
+The two-pole measured fit returned 2290 conditional cone sets,
+210 failed allocations, 17 incomplete alternatives and 38 overlapping
+contexts. Of the 2290, 1333 have no intersection with either finite
+source segment, 301 intersect only left, 436 only right and 220
+both. The remaining 13112 of 15402 triggers belong to other, including
+the 265 unresolved candidate windows. Every distinct recording is
+kept whole. No photon identity or unique source follows from a hit.
+
+**Sparse continuous calibration.** In `spatial-reference-windows-dec15`
+the synthetic check recovered all five original context hashes,
+measured values, overlaps and clipped final window. Declaration
+df454215542d5497976648a79f12c26bff12760f030fdf602ff9086ce5386e30
+and session 65901 produced
+e96e48364334e946134a8ef5dd05ade9255ef81bfb29fff2429186234c630ec3.
+All 2555 two-cell contexts matched the original stored trigger
+fields exactly. The original calibration did not save their raw
+bytes. Recovery used 892172 local support frames with the original
+preamble, paired ADC noise stream and both pole histories, without
+repeating transport, drift or the complete readouts. Across the
+531 distinct closed recordings 15402 triggers were accepted and
+none rejected. Keep the 38 shared contexts, the shared empty Co
+recording, 304 training rows and all 228 reserved rows. No new
+independent comparison follows.
+
+**Control mixed readout.** Saved link
+97938f1dfa9a87e46dadd35af3604083a55b20018c27ca276626c6a99243b943
+matches the same original Co and initial Ba native responses and
+angular cohort. Local HTTP and renderer checks under
+`spatial-mixed-clock-dec15` reopened 43/1/23 committed triggers,
+two unknown full counts, 38/12 measured single/double fits,
+15 boundary solutions and 17 unavailable windows. The history
+comparison has its own columns. No additional independent trial.
+
+**Measured continuous positions.** In `spatial-mixed-clock-dec15/positions`,
+declaration e0aa47c12a80e76af40d7aa594c1f39fe40335cc90219f248bd21adce1721b01
+and session 73178 produced
+1e9f7426b3fff5479ab47870743f391fdc4ac2d2da431b1aa10156057c31ef77.
+The measured samples alone gave 31/1/18 conditional strip-center
+fits in A/B-minus/B-plus. Each contact has 29 samples and two free
+signed pole states (50000 and 20 ns). Orthogonal projection agreed
+with explicit subtraction for every saved mode. This removes tails
+of finished currents only. The 38 singles and 12 doubles had median
+projected RMS over the original samples of 111.35 and 208.98
+microvolts. Nominal noise is 15 microvolts. Fifteen best fits hit
+depth limits. Keep all 100 alternate starts and six incompatible
+branches including both for A 15. There are 14 unqualified energies,
+one larger topology, one failed allocation and one missing center
+(A 40, cell 2/31). The fitted positions are conditional crystal
+coordinates. They give no calibrated source error or photon labels.
+
+**Continuous sample response.** In `spatial-mixed-clock-dec15`,
+anonymous samples 42d28653a5f0b06540e134b055ef4877c32eed11c55b3f40732be2ec673ad0c6
+give 1247/29/667 distinct ADC frames with 34 contacts per frame.
+All 67 windows reproduced their original signed bytes. In `forward`,
+declaration 895edfabdd4ec45f3dd03f083a94d59ccc722e6e674d64dc26784c249d9d5a49
+and session 27856 gave
+49201b354493a9dfa0df13201aae3d40c92ef376ce68e88e79f55261d4dc4818.
+The sealed histories use 46/1/23 groups before each view's horizon.
+On the retained frames both pole calculations agree within
+2.78e-17 V. Of 66062 codes, 10759 receive a contribution greater
+in magnitude than one LSB from currents already ended at the first
+sample of the connected span. Carried RMS is 4.512/0/3.412 mV.
+The full predicted voltage differs from the measured codes by
+15.172/14.797/15.132 microvolts RMS. No rail codes. The known
+history is used solely to check the forward model. No selection
+normalizer, source probability or location estimate follows.
+
+**Continuous mixed capture.** In `spatial-mixed-clock-dec15` declaration
+a3f7a08d5a07f500c56d7e8bb7d01a1ca574e51be5033da259f3fefd1264b500,
+schedule 98d0aadc59809aa7a6a32af2eae83318ffd4ead396e00b32050e86758896af1e,
+readout 5757c77539259bc12947136fec49568e9120ff27ca7491ee934a74ed80382ad3.
+The new recorder matched the original cards, ADC digests and full
+checkpoints on complete and interrupted synthetic inputs. The first
+continuous readout of the angular cohort reuses 23 Co and 76 initial
+Ba native groups. It is the same exposure as the isolated result.
+No transport, drift or past continuous recording was repeated.
+
+A has 43 committed triggers before the 6153118.754794 ns watermark.
+B-minus has one before 389716.264857 ns and another missing current
+at 2056271.379121 ns. B-plus completed with 23 triggers in
+6766756.756757 ns. All 67 signed windows were captured. The measured
+contexts do not overlap here. Two analog pole states still connect
+separated windows. Both open views have unknown full counts.
+
+**Mixed waveform input.** The streaming observer in
+`gegi_spatial_stream.py` uses the measured context callback.
+The software fixture in `spatial-input-dec15/stream/check.py`
+saved four committed triggers at the open 40000 ns watermark and
+resumed at 7 ns phase. The first three contexts overlap. At 70000 ns
+five triggers were present. Four complete 34-channel windows matched
+the saved-window reader exactly. The fifth extended past live time.
+This was a deterministic software check only. No existing exposure
+was replayed. Integration with future mixed readouts remains open.
+
+**M4 angular result.** Under `angular-holdout-dec15` native sessions
+70870 and 19745 gave 23/23 Co and 73/76 initial Ba responses.
+The original Ba groups at events 1101, 1296 and 1571 stopped at
+the drift limit. Measurement 53518 gave 52/17/23 known triggers
+and 1/2/0 unknown currents. Export 70731 produced anonymous input
+6cb96b61cd5a13e506d74155b339b259f406ee249f5fe851bfcae62a4a62b8d1.
+Of 17 eligible windows, 16 had complete angles. Both estimates
+were sealed in `fit/COMPLETE.json` at
+0599761d49dac4d53cdde6c1e354ed1c348639a1bdbcdceb2824f3a9b2e1c9d1
+before joining truth in `scores.json`
+701430a569e31a1afc06193133b4cbc8edf7b74fd4c56d83656ffeeaf1a5d264.
+
+Both nominal fits picked right far at [80,0,80] mm (113.1371 mm),
+the configured point. Co estimates were 41.778 and 43.150 kBq
+against 37 kBq. Both near points have zero nominal support for
+the transverse observations. Both outer projections retain every
+point at positive Co and allow background alone. Conditional on
+right far, both Co projections cover 0 to 94.808 kBq. This is one
+discrete endpoint case with shared data. It provides no estimate
+of resolution or coverage. Local HTTP and scripted Control checks
+reopened both fits and all counts. No further endpoint draws.
+
+**M4 angular simulation.** One prospective isolated measurement
+in `angular-holdout-dec15`. Fixed the software and endpoint selection
+with protocol 29f34d72f3e8030c0bcec366e2eb755f4dc7017e716ab9e817c18bfb251276c1
+and declaration 17c2107cdb3d29cdaaa9317a103b927f8724ab2e1590e12456963a0b715ff444.
+Session 61618 produced transport
+0707df30a99e4d50fde7f5524c06e5b6311b20bdddb1c53653c9b28e5d4130a8.
+A, B-minus and B-plus have 249/231/230 Co parents and 1224/1211/1193
+initial Ba deaths. 23 and 76 groups have positive deposits. Both
+native plans are prepared. Preserve the 687 and 3552 physical zeros.
+The endpoint declaration uses the original acquisition law and the
+new signed angular calibration. Earlier off-grid declarations retain
+their own source identity and separate non-knot condition.
+
+**Angular export.** `gegi_spatial_observation.py` recovers anonymous
+two-cell windows from isolated measurements. Session 47589 tested
+the fitted and encoded stages with a synthetic 34-contact window
+from cells (3,23) and (4,29) in the existing six-cell bundle.
+Three fitted modes gave one paired neither mark. The fixture kept
+another trigger without geometry, an unknown and an empty view.
+This does not exercise the independent native-store reader.
+
+**Angular Control display.** The saved local link
+`spatial-angular-endpoints.json` matches the original parallax inputs.
+Local HTTP retrieval and scripted rendering verified all eight sets
+of positive-Co positions, both empty cells and separate background
+decisions. Control receives aggregate model results only.
+
+**Angular likelihood.** `spatial-input-dec15/angular/endpoints`,
+declaration f14d4153c3134877c2d351817dd11a3c3176ecdf400b89cb8f8df778dc2bbbb0,
+result ea2c57d87f95bf39822c2d6c12be20f44533c8388b5c435b4d31aeff302c3efe.
+Use 37 kBq and the integrated mean Ba rate 175191.206546/s over
+6.756756757 ms per view. These are exact model means. The nominal
+two-rate profiles recover their inputs. Including calibration bounds
+with both rates free, left far retains left far, left near and right
+near for centers and both left endpoints for transverse. Right far
+retains right far and left near in both. Either near center admits
+Ba alone for both models. With positive Co, the transverse near means
+keep only the generating point under the exact empirical zero cells.
+The zeros are B-plus right-only for left near and B-minus left-only
+for right near. No observed exclusion follows. All 25 feasible
+witnesses were checked against all rate bounds and exact means
+(maximum cell discrepancy 1.12e-16). Paired and empty software
+fixtures, the unknown count and repeated alternatives were verified.
+No old measurement was scored.
+
+**Joint angular response.** Under `spatial-input-dec15/angular/response`,
+declaration 715592eb28f9ecff0baf4a7f0ec3beeef3140b82dc777ec628953ece6f93e7cc
+and session 63683 gave
+d5c04be9bc2b15d9307280062f99aafca1bac1ed0bf6d6aca5b8c83b94c0a05b.
+All 15 pose columns are sealed. A signed cone meets neither finite
+segment, one side or both, with other triggers kept separately.
+The 20015 roots across both models and all views include 167 cases
+of two roots for a single cone and segment. Maximum angle mismatch
+was 2.36e-11 degrees on reopening. Tangency and false opposite-cone
+checks also passed. At pose A the centered right-near archive has
+232 left-only, 804 right-only, 140 both and 2599 neither among 3775
+usable records. Another 18637 lack complete angles. The 397 unresolved
+currents remain in the bounds. Nominal masses vanish in 15 of 150
+cells. Keep all upper limits. The 95% simultaneous allocation uses
+686 tails at 1/13720, including one future three-view measurement.
+No inference from treating crossings or repeated poses as independent.
+
+**Measured cone inputs.** Under `spatial-input-dec15/angular/initial`,
+declaration 593bc32f09625fad2d337b04d61aa053bf30f5ce11c676a575373832fa92a422
+and session 45471 gave
+e5f63251ec81548d4400b51f600e06beed84e98181bd3ad7c0a6edcdc83fba7c.
+The existing axial responses covered 136 modes in 48 initial Ba parents.
+In `angular` declaration
+97e1c49ffb87826d1f5fd85fa12e71db747fe7a99aba64073df038f2432ca71d
+and session 90656 gave
+c4d425635a2cc136a35e82b20a1e9b517f2a2d6372a9fdc8b29c42da809f098a.
+All 23800 known isolated triggers are represented across eight Co
+columns and three pooled Ba views. 5421 have detailed records and
+18379 remain in linked other-trigger totals. Of 69126 energy and
+order combinations on 11521 modes, 48274 passed nominal kinematics.
+Four parents have incomplete center modes and five have incomplete
+transverse modes. Usable sets number 4034 and 4033. Session 91322
+checked all detailed identities and waveform hashes, 48208 centered
+finite residuals against prior cones and 48196 transverse parallel
+residuals by independent vector angles. No truth selection or new data.
+
+**Within-strip fits.** Under `spatial-input-dec15/lateral/axes`,
+declaration 5ae160ac0099958bb86b21f06f99c72bd2c61c0408c108aeac6811de25cd8035
+and session 89493 gave
+614738c8adccdd547ff480d9fac8c8db9685771da9af2c67aa03b0777e0361cc.
+The original 34-channel residual was checked before solving four
+bounded transverse offsets. All 3990 parents are retained in 37 parts.
+Of 11385 original mode entries, four were unconverged and two have
+unresolved linear systems. All 11379 estimates were verified across
+the 16 signs and physical bounds. 4765 reached a displacement limit.
+No truth, energy, depth or onset adjustment entered these fits.
+
+In `lateral/comparison` declaration
+97cca02fc083d45f4740d973e86cc6cae911e4ffffefc7f3998a9d75f2d8bcd3
+and result 0b38a489aff0f189f846c1a184b25f88f5417c036d9073f84eafccc7ffcac92e
+retain the original 2040 reference pairs. The measured optimum gives
+1180 smaller and 859 larger geometric angle errors, one unavailable
+at cross-plus-160 and 887 at a limit. Weighted medians in degrees
+before to after are 6.258 to 1.741 left near, 12.741 to 2.556 left far,
+7.228 to 5.570 right near and 3.005 to 8.161 right far. Right far
+has only 19 pairs and its weighted median waveform RMS decreased
+from 38.38 to 21.76 ADC codes despite worse geometric error. Keep
+both results. These are matched reference geometries, not blind
+range estimates. Local HTTP and scripted Control display verified
+all eight results. No dense grid, additional exposures or tuning.
+
+**Within-strip response.** The six previously calibrated crossings
+have both cells for three of the 3990 conditional measurements. There
+are 219 with one and 3768 with neither. The corrected bundle under
+`blind-position-dec01` matches the current center checksum.
+Declaration e9eb75862903297f143f8fed656d5e6b29d802c30563bbe727a34850d52e250f
+in `spatial-input-dec15/lateral` retains all 72 existing axial nodes.
+Plan 4adf7b747f88cf1443d2eccc75844fd0748fcf53c80c772fadaf57c4692f6121
+and session 8840 collected 2520 missing 34-contact responses in
+242.32 s. All qualified. Result
+bd12f3f563ad438100ee38010b22d89dae97ca57c5f0a448298319089cf6b54f
+matches the original corrected detector and field. Each of the
+210 additional cells uses four individual axial offsets of 0.4 pitch
+at −5, 0, 5 mm with 500 keV injection. No new field solve, particle
+transport or acquisition. Preserve original holdouts and other grids.
+
+**Measured geometry and photon origins.** In `spatial-input-dec15/origin-response`,
+declaration fcab5c2e90d7bf0a7d505b234a44e5d26e3a65c7d637cd755605593881e5c45e
+and session 59600 gave result
+a5ffee1451347a3126c84e6ae45b107ae3a8ec73734315e3ac17e37a98ae53bf.
+Of 3986 comparable parents, 2040 have a matched pair of consecutive
+photon origins. There are 851 with more than two origins, 564 with
+one, 197 with multiple contributing photons, 123 incomplete, 119
+split collections and 92 nonconsecutive or gapped. These are raw
+calibration counts. Left near/far, right near/far have 21/51, 22/62,
+1949/3775 and 19/46 paired parents respectively. Weighted medians for
+the right-near subset give a 6.472 degree change between the two
+source endpoints and a 7.228 degree absolute geometric error. Fixed
+lateral coordinates alone give 5.687 degrees and fitted depths alone
+2.332 degrees. These separate medians do not add. All reference angles
+and shifts checked with independent vector cross products. Control
+reopened all eight summaries over local HTTP and in scripted rendering.
+Use known order and cell labels for calibration only. No source error
+or independently measured resolution follows.
+
+**Photon histories and terminal charge.** In `spatial-input-dec15/histories`,
+declaration 11e83a40da36f9e70405a61ab8e39dd421ee5c9ac6927a79404c5a9a8f1ebb0b
+and session 63012 closed all 14 paired components. The first archive
+block stopped because the historical decay_photons field also includes
+secondary photons. Recovery
+69b0feacc4fe4d96b4aefa12c1aa832ad7af92f9019f5a39adfc937c888d4282
+and session 49789 retained the original checkpoints, verified all
+photon IDs and processes and used RadioactiveDecay for archive roots.
+Result 62ea74d19f1dc28a750dfd569952fb9eeb46ee06fc1e936d12932eba249f0faf
+covers 3986 comparable parents. All 155226 positive Ge steps checked
+against the input, family energy and actual terminal contact rows.
+Of 8422 original photon steps contributing energy via their families,
+ten have no local photon deposit. Preserve all other chords and the
+123 parents with unassigned contributions. No new transport or drift.
+A parent, a deposit, an interaction origin and a collector pair are
+different objects. Never use simulated origins as measurement input.
+
+**Frozen spatial records and both cobalt lines.** Declaration
+aaccf7a7cbc465364bcd0998d86c372047017b36dc84b954c65ccdb2f4aa6aaf
+in `spatial-input-dec15/cascade` gave result
+993b7f046453bb9413b87f02de75cc4473446adc4dc2c6d6256133f9284c624f.
+The join used only calibration, after measurement and angle comparison.
+There are no unknown track categories in the direct or guided ledgers.
+At left near/far and right near/far the two-line contributions among
+comparable parents are 8/51, 23/62, 164/3775 and 7/46. With the
+original weights these are 2.244%, 1.624%, 4.344% and 0.557%.
+Cross minus 160/200 and plus 160/200 give 2/13, 0/19, 0/6 and
+1/14 with weighted fractions 0.662%, 0, 0 and 0.448%. These are
+finite calibration estimates only. In the right-near archive 483 of
+22412 first triggers have both line families depositing in Ge and 16
+additional two-line cases have unresolved currents. No cell assignment
+or single-photon purity follows. Preserve all original histories.
+
+**Finite spatial calibration.** In `spatial-input-dec15/parallax/calibration`
+declaration 2c6a68a3db2c7180cdbd1d3fab3fecaf992052e69aa480a650ca3fb5760f6c67
+and result 32a6bd06191eb0e7e34243e0584f0939e5a574c9a64a59d63552aa70c3c88dfe
+retain 172 marginal bands, 344 tails at 1/6880 for the spatial
+analysis alone. The left allows a common split. The right cross-pose
+identity failed on two initial Ba marks, ambiguous to far and near
+to ambiguous. Preserve this failure. In `transfer`, declaration
+e121b3288156591d222f10ac53c6db6e5bb50bc81af936a1da931f8a65b8b1a7
+and result b26c8cf81fdb1f1c38de82f0c8cfcaa61b41373813a7f8dfc7da3a9cd063a17d
+use exactly those bands and retain the left construction. A separate
+common transition for each right cross-pose center class also works.
+All 172 cells and all unchanged center totals checked. Both known rays
+separately admit zero extra information from this vertex sign in the
+outer sets, including initial Ba. No joint two-ray, energy-resolved
+or continuous waveform equivalence follows. Control reopens the
+result with its fixed-sample comparison. The scripted display test
+initially misdecoded the separator in its copied fixture. The UTF-8
+fixture verified both conclusions, six views and 18 distributions.
+
+**Finite-vertex parallax.** In `spatial-input-dec15/parallax` the first
+declaration b9c805500c2eb7c92bc76ffc774ba4a0dbc1d5ee17730c6a32a84d0242466bcb
+stopped before any cone comparison. The direct count covers only one
+stratum. Declaration a797b849303a994c9b6a3358a20c0de092a5237cdd12ec6cf50a500db0e2d6ce
+checks that count and uses the combined first-trigger count with
+unchanged mass. Result
+5faa233ac2db10041b732963644d07fecf86ecb3b1f11252d6cf3b8972eaa25b
+compares nominal near and far responses at each side and pose. At A
+the centered to joint total variations are 0.133228 to 0.143175
+on the left and 0.018433 to 0.020713 on the right. The added separation
+is at least 0.009523 and 0.001715 under arbitrary missing currents
+at fixed calibration. Reversed columns give the same comparison.
+Both cross-pose gains are zero. Control links the local result via
+`.local/gegi-saved-inputs/spatial-response.json`. Local HTTP and
+scripted display checks reopened six comparisons and 18 distributions.
+No sampling error, continuous inference or held-out error is measured.
+
+**Right-near archive and initial barium.** In `spatial-input-dec15`,
+archive declaration ea6621a51ae3c0d22687df99efa6223ed900a15358c3b27ead9d83aa2021d9b9
+and session 87730 processed all 30 original Co blocks. Result
+ef112a7eb04216a264c1e5684e180fd6397d590a10afe3a21076e6a8e1932cfc
+keeps 300000 parents, 276662 zeros, 529 quiet and 397 unknown.
+Of 22412 first triggers, 4286 candidates gave 3779 conditional
+positions, 425 allocation failures and 82 incomplete fits.
+Background declaration
+6a06fceb9c31c5169900e8fff7da5ff9fb4e3a10e842705a85400a3ac72d4783
+and session 86427 used those same rules on all 12 initial inventories.
+Result f7f9932764508911cd905aebd3acdfe0da787a56cf3914765564aa4071c67796
+keeps 14328 deaths, 13993 zeros, 23 quiet, five unknown and 307 first
+triggers. Of 54 candidates, 48 yielded conditional positions, five
+failed allocation and one was incomplete. Preserve all non-candidates
+and the original ADC identities. These are isolated calibration inputs.
+
+**Measured two-cell alternatives.** In `spatial-input-dec15/sites`
+declaration 5d35ff7b94827758103143520cbe0bafa11b712ec31b6cee3974bd7658dad589
+and session 29471 used the 216 corrected centers and both original
+Co line energies. Result
+6211ab36aa57059c8df5cf98ba7e2cbb756a146557247bbcd820635c62f125fe
+preserves the 1081 first triggers. Among 241 distinct or shared
+two-cell candidates, 211 gave conditional positions, 22 failed
+allocation and eight require missing centers. Of 372 branches
+153 failed energy checks. The missing cells are (13,33) and (14,19)
+twice each plus (4,18), (3,32), (2,31) and (13,18) once each.
+All 605 fitted modes include both orders. Verified unit axes and
+vertices for 885 measured-sum and 1604 escape cones. The per-branch
+best RMS over all ADC codes was 3.81–170.20, median 51.78 codes.
+The lateral coordinates are fixed strip centers. No single-photon
+assignment, independent sample count or source position follows.
+
+**Measured isolated spatial inputs.** In `spatial-input-dec15`
+declaration f07c7f72eca6ae5cf913c41a85a4df3ee3a46d97aa36f972f0af491e9760a465
+stopped in 55228 before the first checkpoint. The ledger's importance
+multiplier requires division by 500 to match the saved parent mass.
+Session 73093 retained cross-minus-160 before the two earlier cross
+stores were located through the original off-axis clock. Declaration
+189199c5a09e63044dcc01a1d1d25a998292f447f14b6c1ce4060fdf9c1ef342
+and session 37055 reused the first column. Result
+30dd4a334bbfa06f3a1a9439c2246766fa6b79fa44c35009ca8175cf4a7407bc
+contains all seven direct and complementary columns. All 1081 first
+triggers matched the complete ADC digests. Their 34 by 29 short
+windows also decoded and matched. Preserve 3692 silent, 23 quiet,
+12 unknown and 33 masked entries. Of 821 qualified records, 131 have
+two strips on each face, 110 have one shared face, 484 have one strip
+per face and 96 have higher multiplicity. No new particle or drift run.
+
+**Free-rate range ambiguity.** The same center calculation with
+different feasible rates per candidate is sealed. Declaration
+60177b37d3c9e0719ed55a90835fe8ff12e7a9cf4d5d89fef3b9f68d8418ebe4
+and result 6271d291aace6e04e29b543a3a8b5c3234f771f745ced904fc3a0f050ea1aefe
+are under `continuous-uncertainty-dec15/centers`. For every nominal
+source on either ray the full correct ray survives. Both entire rays
+survive for true distances 56.5685–111.1320 mm on the left and
+60.3884–103.5693 mm on the right. The 20 by 22 projection retained
+435 nonempty intervals and five empty ones. An independent check
+of 870 ends, 6090 coordinate residuals and the hulls found a maximum
+standardized discrepancy of 2.50165408425336 and a maximum numerical
+hull excess of 7.11e-15. Left nominal strengths alone span 2.2741
+scales. The right solutions at all same-ray endpoints have positive
+Co. Right far admits right near at 43.1105 kBq and 166744.89 initial
+Ba decays/s. All statements concern the calibrated mean model at
+fixed band width. No measurement was refit and no physical resolution
+or required exposure follows. End that comparison.
+
+**Continuous model centers.** In `continuous-uncertainty-dec15/centers`
+declaration c95760e9a69c8dc603e628e77d4269dbec2a0616967e5bf8a8b8596bb3c11118
+fixed the 37 kBq and initial 175193.8858/s reference strengths, the
+22 knots and the original seven coordinates. All nominal response
+centers satisfy their training hulls. The largest coordinate span is
+3.440111 scales at B-plus against 2.501654 allowed. No single pair
+of strengths explains every center at every candidate. This stronger
+condition differs from the actual free-rate problem. Result
+d2cbd598ea3be069f8501146d5ed6e5f6c0a07d7de24e31b0bb475fd37e4641a.
+
+**Incomplete-view limits.** New predictive imports keep the full
+result unavailable when any view is open. A separate outer set
+eliminates the unrestricted coordinates of the open records and
+keeps all original input hulls. Training-only software fixtures
+in `continuous-uncertainty-dec15` used the first training trace of
+each pose. The complete, two-view and one-view calculations retained
+all 20 segments and allowed zero Co. Every distance and activity
+interval contained its counterpart before dropping a view. With no
+complete view the outer calculation is unavailable. Control import,
+reopening, scoring and display were checked in session 32432. No
+held-out data were processed or replaced.
+
+**First independent whole-record prediction.** In
+`prediction-holdout-dec15`, protocol
+bea9cd4225c0ace16a139dcbfc0e8e152c026559e665693fcf7020c2593110a9
+and declaration a04d517670874e6321ceb78b45866765914b76dc3372b55004d72373f2c13fda
+fixed one signal and its noise at source a10f7a0552f0. Session 61442
+transported 245/223/252 Co parents and 1145/1207/1180 initial Ba
+decays. Native sessions 35121 and 65584 qualified 24/26 and 81/81
+groups. At A the unresolved Co parents 91 and 110 reached the step
+limit at 27 electron endpoints on y = 45, z = 5.5 mm and 13 hole
+endpoints at z = 5.447–5.500 mm respectively. No contact was assigned.
+The 69/21/17 schedule was saved before a state-file sharing error.
+The pending state was verified and installed without replay.
+Session 74277 left A open at 2584138.907 ns with 29 committed
+triggers. The second missing onset was 2955926.896 ns. B-minus
+and B-plus closed at 20 and 17. Control sealed 8ba27a70 as open
+(3807400e1762b27c56d86eb7e4fcf76d75584ca3054f9d5f916b296f0cc7130a)
+before reading truth, right 97.676315 mm. Score
+710866932bb2d40ab5d9a08e67cb8adcd6a736722e625a02ffe87fc0af12b7bd
+counts one unknown and no hits or misses. No distance is estimated.
+Reopened and displayed through Control. No replacement sample.
+
+**M4 comparisons.** Control grouped five scored analyses by four
+distinct signal exposure sets. The two matched results share one
+signal even though only one uses a separate blank. The earlier
+paired and cascade continuous records are open. Their linked results
+stay with the original signals. The comparison request and rendering
+were checked without changing saved records or invoking a fit.
+
+**Whole-record inversion and Control.** The separate prediction
+method shares the measured continuous template. All three training
+hulls constrain one common pair of rates. Both source rays retain
+all compatible segments and unresolved projections. The result
+includes the initial Ba rate and an upper bound on the mean number
+of unavailable inputs. The model conditions on qualified currents.
+In `continuous-uncertainty-dec15`, 60 synthetic centers retained
+their input rates and distances. Collapsing the bands for a purely
+algebraic check gave maximum error 2.85e-14 mm or less. High inputs
+were outside support and incompatible centers returned an empty set.
+Two artificial Control imports (open and outside support) preserved
+all unknowns, excluded duplicate observations from the unshared
+score and reopened unchanged. Both displays were checked. These
+checks provide no measured accuracy evidence.
+
+**Whole-record predictive calibration.** Under
+`continuous-uncertainty-dec15` declaration
+878799dcdd3873b2c70a46e270f8049672f2323bb00ade4dfe09770c11d9000b
+the 532 reference rows cover 531 distinct recordings on 133 schedules.
+The shared empty-input recording stays within one schedule. Training
+uses 19/19/38 schedules at A/B-minus/B-plus, totaling 304 rows.
+The last complete cohort equal-3 provides the other 228 rows in
+19 three-view blocks. The maximum standardized error is 2.5016540843
+at order 19. Retain the outside-hull A left-far mean. Prediction
+a4287ed73f1105bfb433c57f39add658956d9d04eeafd00eae812af31deaa033
+keeps the whole-exposure and delete-schedule calibration scales
+separate. Direct kernel sums checked all 57 pose maxima to within
+8.35e-12 and confirmed 133 distinct noise seeds (verification
+224f04a43845aac5075b37b5c503c78f0e22481b7e17c1d3c5f1a227020ea454).
+The reference ensemble was used previously. No claim of independent
+coverage, transfer across activities or new measurement follows.
+
+**First independent matched observation.** In `matched-holdout-dec15`
+protocol 249aac5e6f8ec780aee82e09649b3613d952b7bcd5eb8c8edc33f4991caa3675
+and declaration 95775fb4c6adfe48d2d9b56a6163170a6e0fc01285c81c182c6935ea8697d7c4
+froze one new signal at source 71aaef236e82. Transport 60226
+gave 257/264/245 Co parents and 1184/1165/1205 initial Ba decays.
+Sessions 52419 and 49760 qualified all 15 Co and 77 Ba groups.
+Reduction 95899 gave 62/13/7 isolated first triggers, no unknowns.
+The independent control has 48/9/7 with two unknowns on A. Control
+saved 1942cc05 and sealed
+6e99276ebdfb45232a623e38c74faf06610650e970f56335ed5c7809e1908976.
+Both full rays and zero Co remain possible in all 20 segments.
+Score ccd612d00a0199b005d60464a21315ad5aab8a815da1f58a67194447a07980ba
+retains the true point but provides no distance resolution.
+
+**Same clocks, continuous electronics.** After the isolated seal
+and before comparison with truth, declaration
+33bee26e7dc8b23f4acda2e6d322f088610f9d6d8833e51883864ae6e35318e1
+bound the original 92 groups and three readout seeds. Session
+27136 recorded 60/13/8 accepted triggers on the 68/13/11 scheduled
+inputs. All three exposure windows closed. Control saved 74949288 and
+sealed a1b9abbc1fefcecd08138d3617cb5f3b909ffbfbdefcb864ba6c7eafdcd00c86
+using the separate 532-row continuous calibration. The blank is
+specific to the isolated method. Score
+0e23163fe033a20a88da2fe7da2ac0419c29c9f1ce0c409724d02f56c41bf85c
+gives right 78.5288 mm against right 89.2910 mm, signed error
+−10.7622 mm. All three fitted inputs are within their calibration
+hulls. The Co fit is 21.9604 kBq against 37 kBq. The initial Ba
+fit is 165750.3/s. Both validation reports reopened through Control.
+These are two analyses of one acquisition. No interval or empirical
+resolution follows from a single continuous estimate.
+
+**Joint independent background input.** Under `matched-ba-rates-dec15`
+declaration 9565f2777b185132ee66cb5891308797ce5b3c87b6db3183677d4c3b345eea4a
+bound the original interior-r54 Ba-only observation. All 71 readout
+records matched, preserving 48/9/7 triggers and 2/0/0 unknowns at
+6.7567567568 ms per pose. Blank
+1f4334becf46a24d36a9c449d1ac1f30a9d29654c5c0f65ef74a87b49494647d
+projects to 61,690.05–310,006.33 mean decays/s. Algebraic elimination
+reproduced both endpoints. Place the 36 original measurement tails
+equally across primary and blank measurements with the same mean
+Ba counts for each pose. Control's separate matched option and the
+holdout roster preserve shared blank identities. Upload, saved reopen,
+render and an empty joint region were verified on an artificial signal.
+Use only for new measurements disjoint from these three Ba clocks.
+
+**Remaining ambiguity.** Declaration
+1a2a4eb9a2d41f5564d1e1f79789785248c30222cda3e105f275c72004e0a706
+bound the left witness and blank. Result
+5343a74fa06dcfe6ba8c46048eea79e3c21ad36c2e899a62cd26903eaaf28e10
+intersects all 36 measured blank intervals for a common near Co
+scale of 97,594.78–119,962.77 Bq. Inserting the midpoint into the
+two sets of 210 joint inequalities gave maximum excess 1.43e-14
+counts or less (262fb9c6cd72cd1e4b7a96104f3c2a22477cb5effc9816dafd317cbb907cc85d).
+This tests equality of the primary rates with finite blank limits.
+Blank expectations differ. The constructed scale is not the 37 kBq
+case. No historical estimate was recomputed.
+
+**Exact endpoint rates with both strengths free.** In
+`cascade-endpoint-rates-dec15`, declaration
+980be35a10ccc1acc9bb2e405cc0a93808bff732895ff9d3e83666a6c1b406af
+precedes result 85378cb8148e777e926d5b4d299e76cbb3489c58f1cc85acb99c36393294cde8.
+An independent decimal and rational check
+bac134b1022bde67855d57d2b4b385bb25571d9659a625fd8cc1b38cdbbaf1d5
+verified all 66 intervals, 42 differences and 15 identical left
+rates at 56.5685 and 113.1371 mm. Near Co and Ba (1,1) and far
+(0.5,2.56446105) use one shared response. In this outer set the
+worst-case mean absolute distance error of a point estimator is
+at least 28.2843 mm. Equality requires a Ba difference of at least
+0.387728 times the sum of Co strengths. On the right equality
+would require an above fraction at most 0.118149 against a calibrated
+minimum of 0.390052. See tools/M3_SOURCE_LOCALIZATION.md. Applies
+only to the isolated five-category model. No acquired cases entered
+this check and no physical resolution was estimated.
+
+**Anonymous continuous export.** The original paired and cascade
+readouts yielded 72/33/2 and 46/15/25 committed cards in
+`observation-control-dec15/stream`. The final paired view and first
+cascade view remain open. All 193 cards and missing onsets matched
+field by field, including 133 noncandidates, 34 guard records and 38
+unknown energies. These categories overlap. No source coordinates,
+parent labels or new fits were used in the comparison.
+
+**Continuous verification outcomes.** The M4 scorer now accepts
+saved continuous imports as a separate method. It reports errors
+for unique local estimates and extrapolations separately. A software
+roster with an open case, a zero-Co case, a repeated open case and a
+missing result retained four rows, two unshared, with no error mean.
+Two additional artificial point errors were checked algebraically,
+alongside tied and unidentified cases. Both isolated fixture regions
+retain their earlier counts. No archived observation was refit or
+rescored. No continuous interval coverage is available.
+
+**Measured continuous import.** Control now accepts independent
+three-view trigger records against the existing 532-row response
+0309a5698966373646fcd618c89c348ba9d04308d58d03e867fe63ae96cad4e8.
+It exposes the calibrated template, strips truth labels before
+storage, and uses the original continuous solver. Two software
+fixtures under `observation-control-dec15/stream` passed local HTTP
+upload, reopen, exact reuse and display. The open fixture retained
+its 50,000 ns missing onset. The closed fixture returned zero cobalt.
+The renderer separately displayed tied and extrapolated positions.
+These artificial inputs are outside the measurement inventory and
+supply no new distance or validation result.
+
+**Open recordings in Control.** The three-view panel links all seven
+original checkpoints to their extensions. The local HTTP route and
+renderer reopened the two validation cases separately, each with its
+own 50 extra frames and unchanged receipt, result and committed count.
+The additional trigger belongs to the older mixed record equal-4-2.
+No newly committed card enters a sealed estimate.
+
+**Open readout extension.** In `unfinished-clock-dec15/readout`,
+declaration 8543121f650b86af87796ccdf94e817dd90e4d4ebc3e817ae2b05dc32fb25729
+bound seven distinct original checkpoints. Result
+bb2fd2a2d929768715484843d70df0f322eb7654023bf4b693af5aaef7f5fb86
+adds 349 frames before their respective limits. An independent
+piecewise-current solution with the saved two-pole carry and channel
+noise matched all 11,866 ADC codes exactly (verification
+f20cfe85c590e30da0f74fe7addddfd8c86207740e336b33956dc15a8c8b1523).
+Only equal-4-2 added a committed candidate, ID 2 at 1,841,240 ns,
+before the 1,841,247.527 ns arrival. Guard collection and an unsettled
+slow plateau leave its energy unknown. All seven records remain open.
+For the separate original 22,552,158.191 ns measurement the two Cs
+inputs at 80,359.098 and 2,116,419.358 ns add at most 644 and 999 ns
+of support. Neither completes a reference. No fraction decision changed.
+
+**Unfinished carrier times.** Under `unfinished-clock-dec15`,
+declaration b4d4e024d005afb752e58b11fd3338757e4133b62780abd0623f5d269df44270
+and plan f6dc092da2eb15ddd3bbeada8bf4d546e9ff9020b1a831425ba35c6858c5a149
+preceded session 52052. Only unresolved species were propagated
+to recover their missing times with the existing field samples
+and drift settings. All 194 matched the saved position, step count,
+species and contact status. Completion
+7836554fa6899f19f93f51cf358c12799b9dcc75281c780e7fbae5e539400ff4
+retains 11 step limits and two stops without contact. The first
+two independent incomplete Ba groups support 998 ns each. The
+five inventory and one equal-time Co groups support 998–999 ns.
+The five original early Cs groups support 999, 44, 644, 998 and
+998 ns in event order. No field solve, transport, new electrode
+response or completed carrier was needed. No tail is qualified.
+
+**Common-clock validation on that same exposure.** The predeclared
+continuous branch of `cascade-holdout-dec15` used declaration
+8c467767fb08a6c0571562b6ae547ecdc777c0fe67e7d761bd142f4f52c22efd
+and 87/16/26 scheduled groups. Session 15088 recorded
+f3281266c493e3a023fa43ae426f2ec600168bd10ebc6b10adce99ef1191b037.
+A has 46 committed triggers and an unknown total after initial
+Ba parent 758 at 4474135.498 ns. B-minus and B-plus closed with
+15 and 25. Result 30196faef71a6d83275da3713e67278c9e6618418193e435458da5a381905408
+keeps the full-clock distance unavailable. Link
+c986a04a7c131e9bd543ad40d01ac059da326084dead3f48355d4addd2d5bd52
+reopened in Control. The rendered comparison uses the saved
+estimate and the shared transport and current stores.
+
+**Prospective cascade observation.** Source
+11da500822ec5d97e0b699f74163b6877e55d824 was frozen before
+protocol bb81faea852b48f6c7ad13a6080a37d5bd5e70fd6777f1a74bd8424ac6ba43b1
+and declaration f19b1904fff77610df08bbfbbc1bb69e0c3933c84046497ae7de60f6470b6113
+in `cascade-holdout-dec15`. Session 51118 transported 264/259/259
+Co and 1160/1227/1228 independent initial Ba parents at the same
+6.75675676 ms per view. Sessions 23994 and 15144 qualified all
+22 Co and 106 of 107 Ba responses. Preserve A Ba parent 758
+at the original step limit. Session 42916 measured these groups.
+The label-free observation 8102ad45b4f4e4d13b7fe8c0ebb9d9bce5e9c7b18f951c1d7b923d66b4333fd6
+has 79/15/25 known first triggers and 1/0/0 unknown. Control saved
+3d57070c40b115e5a012138b4677b5582c5a1f77a6df892731479200117c2f32.
+
+Seal 61085b972540b26d9c8e9d2a622a86d274747824f0da779df57b33820b0820a7
+preceded comparison 53587001ba3138670aefc82782cf0cc3b6f56521b7d7f81d94f06483ce388511.
+The true right-hand range was 98.6506 mm. Both rays retained all
+56.569–113.137 mm and every segment permitted background alone.
+This is one non-detection. The full range contains the source
+without resolving it. There is no point error or measured coverage
+rate. End this comparison without changing the calibration or run.
+
+**M4 interval-only validation.** The scorer seals and reopens a
+cascade region without requiring a point or a separate Ba test.
+The local software example and an explicitly missing case gave
+one retained full range and one unknown, both in the denominator.
+The first fixture put its saved validation links outside the
+expected private directory. Corrected the fixture paths and
+verified the saved comparison, display and both older result
+formats. No scientific observation entered these checks.
+
+**Control cascade intervals.** Linked the measured three-view
+profile 30c23c664b9224764b32a1f315b9391e831acb1df463614ffe4f5392f349b04c.
+The software example in `direct-pair-stratum-dec15/isolated/ui-fixture`
+has receipt 0779f9d8a60b1e0474df61a1622769907e3d3c48a9e5f2306dc8880d8002a223
+and result 21b649890684bef5ba45d21d07de92b8f5d8e62607642c50658d4d1342edaf83.
+The single-file profile now keys the result by the installed
+limits. The initial comparison assumed the formatted command-line
+input and canonical Control file had identical bytes. Each digest
+matches its own file. The parsed measurements and all region fields
+agree. Saved reuse preserved file times. The new region-only report
+and both older reports rendered in the scripted display check.
+
+**Isolated direct-pair response.** Native session 45238 closed after
+680.13 s with 715 qualified groups and nine step limits, global
+events 13, 23, 39, 251, 422, 424, 804, 1241 and 1320. Completion
+b3ef2e5e85c7eb761a2394d98343669aaaa4c86f788e2c7ac2ebb92bf31bbb30
+uses the original fields. In `direct-pair-stratum-dec15/isolated`,
+design 029ae75492d2e0440035dd9a65cd63711b762e2571e58957b4d3fedb753221f7
+and declaration d1ffa2961daec8b3b0c28ca5b25922827dc7eeb9486830c00594ed413003fd03
+preceded session 63789. It reduced every group, with 700 first
+triggers, 15 quiet groups and nine unknown outcomes. Among 134
+two-line deposits, 131 triggered and three are unknown. Preserve
+the 617 zeros and all 381 known complementary triggers.
+
+Result a1a707f2eb5c0cc01e0dfb8ecb9de3778c3c91675373b4b2934e898051f5cc3b
+produced calibration b393b34a5d2700fd0a846fc364789d98f787fca3b06c95a4995de17b2a13cf1d.
+Under the single 95% simultaneous construction the left-near
+minus left-far trigger probability per Co decay has lower bound
+0.0216790033. The two marginal bands still overlap. This contrast
+alone cannot separate source activity and range. Only measured
+first-trigger categories enter the new inference. The software
+fixture retained the unresolved input, zero Co and both rays
+over 20 segments. No held-out data were scored.
+
+**Paired guide complement.** Declaration
+7bba3eee3af03e5cbb4820f6396979d1123674182112d57b1c356e9bbc515fa0
+gave 2035689a482fd9fc134511ba5eb3ea497bc84eae1576f2a87f46ebc6b2581408
+in `direct-pair-stratum-dec15/complement.json`. The original
+500 ordinals per position carry 381 known first triggers outside
+the mask. Unresolved masses remain at cross-plus-160 and
+cross-plus-200. The simultaneous 95% construction allocates
+1/6160 per tail across 308 tails, including the 42 directed
+contrasts, membership, conditional categories, archive, Ba and
+future observation. Add the new conditional measured contributions
+before applying any of these contrasts to an observation.
+
+**Direct double deposits.** Under `direct-pair-stratum-dec15`,
+declaration 6f0cf4bf544f04fa7edceea32fd3f871753a209d02192354cf91f94663011033
+precedes support 8f5da7789aad30c8e2507e85ca3ddb9daa9f9b05b587401b7e388d77c6ac7c37.
+All 724 positive groups close in Ge energy and track ancestry.
+The two line photons both deposit in 3, 7, 7, 2, 39, 30 and 46
+parents in the transport order below. There are 134 such responses
+over seven positions with shared emissions. Left near has direct
+mass 0.00139698 with simultaneous 95% limits [0.0008133, 0.0022201].
+Left far has 0.00015333 with [0.00008399, 0.00025974]. These limits
+cover only direct-pair deposits under the per-position independent
+decay model. No double deposit was observed in the complementary
+guide sample. Its physical probability is still open. No trigger
+or measured-source assignment follows from simulated ancestry.
+
+**Direct-pair transport.** The new calibration in
+`direct-pair-stratum-dec15` uses declaration
+b0bcad2438c41e61fafcaa622645e0d3a55eed00b724d96a6e00e9d87b39ceb0.
+Of 300000 emitted decays, both straight line rays cross Ge in
+7, 33, 35, 10, 5373, 366 and 390 cases at cross-minus-200,
+cross-plus-160, cross-minus-160, cross-plus-200, left near,
+right far and left far. The original guides have 1, 2, 2, 0,
+13, 4 and 11 such parents. Partition
+c08a0597a671064d1e5e03aadda466a7fd4326dfaf8ca39e83774e019fc255c2
+selects the first min(500,K) eligible parents in archive order.
+Session 63659 prepared their exact prompt particles. Session 9987
+transported all 1341 decays and 78506 exported the result
+bbc99b9b2b1835a071d7235f05c9931a59a873a48a8abe652d87318328cd44ad.
+There are 617 zeros and 724 positive groups. Native session 45238
+started on plan 853397087dc6ceb35736379e4fd68fa4b140ceb49b0b90bc92bc251887b14209.
+Keep shared emission identities including those of the original
+right-near archive. No change to its detector histories.
+
+**Joint paired cascade calibration.** Declaration
+dfa3ef33d216ce40f11920067ade5ee7eb7f1d0ce6b33d32fc81ed6e50fc3d45
+in `paired-cascade-response-dec15` precedes result
+6c4301059ef3d217e69aeac1cb878d5a0f904759e4bde0aa086ad346a23130ed.
+Session 29847 joined all 412 positive groups to their actual
+primary tracks and saved marks across seven positions with the
+same 500 emissions each. Energy closes with no missing ancestry.
+Only left far has double-line contributions, parents 490 and 496,
+both triggered, combined unnormalized mass 0.000526027986824.
+The other six empirical zeros do not rule out physical cascades.
+Keep missing currents, both alternating proposal strata, the joint
+21-variable covariance and the separate 300000-parent archive.
+
+**Post-seal simulation comparison.** Declaration
+9eaafdc73534bd43645e63f8f2af038340868d875fc8d0d4bb74a18543e11067
+preceded the final readout. Only after sealing and reopening the
+estimate, the separate comparison read the 100 bound transport
+streams. Result ba59fea11360c988fe84cd1af2b942c9efb1568e51aaa01c38b3da4783ad52a8
+reopened in Control as `line-validation` with separate truth and
+measured displays. Of 4146 simulated Cs parents, 3935 were silent,
+206 groups came too late and five contributed in time. None of the
+five was a descendant of the 661.7 keV line. Of 854 Co parents,
+787 were silent and 67 contributed in time, 34 from the first line
+and 33 from the second. No double-line parent occurred in this one
+realization. These are 72 input groups for 70 qualified cards.
+There is no assignment to individual triggers. The configured
+right-near point at 5/6 remains unresolved. Keep this result out
+of fitting and calibration. It supplies no independent coverage case.
+
+**Complete common readout.** Session 34628 exited normally at
+11:17 UTC. All 4617 new responses and 76 prior signals are bound
+by readout 23d417c58021b4750a8c94644dae1221b4e6cdcaa7c98ce9d61bc0bdbceebae5.
+Result e57a07039558a443ad6d24f1146c88bb95a278193298d58e437a16b282edb509
+reopened as `common-readout-fraction-dec15` with all four columns.
+The 1931 right-near cells were excluded over the complete domain.
+Only right far retains a band there. Above 0.2509671958447153
+all four points remain unresolved. In particular the original
+Cs fraction of 5/6 is unresolved, with no measured position or
+distance. The pure-Cs case has no Co location.
+
+**Independent Co cascade support.** Under
+`common-readout-fraction-dec15/cascade-support`, declaration
+f834a20b9e11ccd52a9745c4a88aaf900e0126c6152234afbdcdf352a1c6c5d3
+gave result 1dc852176e3d1f423e2b618fe8476e7ea0d326e4e30992d341bb869dde785c49.
+At (40,0,40) mm, both Co line photons contributed Ge energy in
+499 of 300000 archived decays, compared with zero of 500 in the
+frozen small library. The last positive step in each of the 499
+fits even in the original tail. The saved isolated responses have
+483 triggers and 16 unknown outcomes. For the original activity
+assignment, the archive predicts a 75.0002% chance of at least one
+such parent, with a one-sided 95% lower limit of 72.3596%. The
+exchanged assignment gives 99.9027% and 99.8392%. This is a separate
+forward prediction. Neither the position estimator nor its denominator
+was changed. Never infer two measured triggers from the two photons.
+
+**Initial barium at the original geometry.** The separate study in
+`common-readout-fraction-dec15/inventory-support` uses declaration
+5122fb2755be6b0e1a26faf8ac3678df5fd5fa7c2522d4812b89552f793f92d9.
+Result 78cbbfab8839165ad72d9480345fde005dd2d45c2e1535dcb33659b90b571632
+and manifest eb62eab62fb3bb262dc17fa30f1bfa420bcfe39fd69ec5d566254ecf0a5d6b5b
+reopened in Control. The display check now uses the actual six-digit
+format for the mean lifetime of 220.9055 s. Four matching A views
+at (−40,0,40) mm supply 4764 independent initial deaths, 258 with
+positive deposits and 228 with prompt 661.7 keV line contributions.
+Keep all zeros and the two incomplete currents.
+
+At 185 kBq Cs, the equilibrium stock predicts 3949.047 initial deaths
+through the original last birth and a mean of 188.997 line parents
+depositing before the end. The one-sided 95% lower bound on this mean
+is 169.309 under the fixed transport law. At 37 kBq the corresponding
+means are 789.809 deaths and 37.799 line parents with lower bound
+33.862. Probabilities of an incomplete initial current are 80.95%
+and 28.22%. This prediction leaves the original empty start unchanged.
+It neither simulates readout nor establishes a measured peak count.
+
+The right-far fraction column is complete at
+1c86feeaeb7ac5655420922125318b04d6f5a93fa7667e42613dccf9da4a728d.
+Its 489 cells retain (0.14665590263746897,0.2509671958447153]
+within the complete range. The higher suffix stays unresolved.
+
+**Shared clock and line ancestry.** In
+`common-readout-fraction-dec15/line-support`, declaration
+43f78dfc48f2291d84bb0735015aec2586194a3b64a9b2ef7c785480a34cd475
+gave result 81049af7583bb256f0a4c6789567a7eabc22420aed584eb72d39a228b72e2ec9.
+Control registered and reopened `mixed-line-support-dec15`.
+The renderer showed both assignments, upper limits, all four Co
+positions and the shared clocks. The 97 early Cs parents include
+95 without line ancestry and two with line deposits. Parent 276105
+first deposits at 9.230257 ms with 245.608932 keV total and 279706
+at 5.569710 ms with 661.657283 keV total. Neither can arrive after
+the fixed last birth within the 10 µs tail. The 19 paired reference
+clocks contain no such Cs contribution at any fraction. No parent
+in the four 500-decay Co banks deposits via both lines. These zeros
+describe the finite histories only.
+
+At the configured Cs/Co rates of 185/37 kBq, the empirical chance
+of any Cs Ge deposit is 73.77%. At least one Cs line parent gives
+1.84945% and two or more give 0.0172054%. The corresponding one-sided
+95% conservative upper bounds for line contributions are 8.37277%
+and 0.360661%, assuming independent transport parents. With swapped
+rates the empirical line probabilities are 0.372657% and 0.000695093%.
+These are pre-readout predictions with empty initial daughters. No
+trigger assignment, photopeak efficiency or source distance follows.
+
+The second completed fraction column, left near, is sealed as
+6c47bc032a5ad2925b9964be06432cca0b496f74be1ac62a5238129562a55b47.
+All 1819 joint cells through the first missing threshold were excluded.
+Both left positions remain unresolved above it. The worker continues.
+
+**First complete M5 column.** The running common readout has
+sealed left far in `common-readout-fraction-dec15/column-0.json`
+83a45e37a4ba26c04113bf79804450112c647ac99dff4c703f96952cdbdfc48f.
+All 382 joint cells over [0,0.2509671958447153] have rank 1 of 20.
+The exchanged assignment uses its archived decision. At larger Cs
+fractions the position remains possible because the references
+are incomplete. Preserve ordinal 20 in replicate 9 (no contact)
+and ordinal 477 in replicate 3 (step limit). No position decision
+follows across the full domain. Keep the original finite libraries.
+
+The collector handles tied switches and endpoint equality on a
+software example. The Control renderer showed the first complete
+column, both missing thresholds and the standalone acquisition.
+After the worker exits with readout.json, collect the remaining
+columns and reopen the complete study over HTTP. The complete
+region and that final registration remain pending.
+
+**M5 original common-readout fraction.** In
+`common-readout-fraction-dec15`, declaration
+9408b08ac3edd98e2ce8465663ede3ca62eca42925208bbc363efa2416c34689
+and plan 4b88fc6165bd833dbd9a331fd74d387d27e4d0a3781ef1b7872c476aa40ce822
+reuse the original 19 paired clocks and whole-parent banks.
+All 152 archived comparisons match, including eight unavailable.
+There are 18733 individual clock cells and 18676 distinct inputs,
+with 144 reusable, 1341 incomplete and 17191 other signals.
+The paired Cs thresholds at 0.2509671958447153 and 0.41319470284414306
+in replicates 9 and 3 admit unknown currents strictly above each
+threshold. A missing reference prevents exclusion under the original
+test. This limits evaluation, without measuring the isotope fraction.
+
+Execution c9d6b910619a572fca166430843a338ddd3c0baa29ce57b313a96e36b4fe59fd
+uses 76 old and 4617 new signals up through the first threshold.
+The 12574 remaining known inputs cannot change the outer projection.
+The five-worker job started at 10:50 UTC with one SQLite writer and
+committed its first complete responses. Check the live session and
+readout.json before any recovery. No final projection yet.
+
+**Original mixed single-view outcome in Control.** Open the saved
+`single-acquisition-outcome-dec15` study. Declaration
+81b6c42ebcd6f99bbf4d5c94bd1684fb77b86109d6001158c2ac7a7ac78196dd
+binds seven sealed analyses and the original report and archive.
+Result 69030aea1b73d4aac903fc25746da72a521ae590a3542680f1e7571ca1003e9d
+and manifest eb8775060040a7d15ed791a0e4eb12482c3c2b736120f7de33cf54f4d13a6cbc
+reopened through the local HTTP service. The renderer check included
+the timing interval, four independent cases, both conditional ID
+groups and the position-unavailable status.
+
+All 70 original cards agree in ID, candidate flag and energy.
+Keep the 25 candidates and 12 missing energies. The simulated 5000th
+birth at 22.542158 ms gives total activity 221.807 kBq with a 95%
+interval of 215.701–227.997 kBq. The electronics tail adds 10 µs.
+The fixed response count model prefers right far, both spectral
+assignments prefer the left and finite calibration leaves all four
+points. Both far holdouts miss the radius. The 26/30/31 conditional
+signals have effective sample sizes of one. The separate 47/62
+geometric solutions include parallel incidence. Neither position,
+distance, radial interval nor source-specific activity is established.
+No archived calculation was repeated.
+
+**Linked validation in Control.** Under Saved analyses → Source studies
+→ Analyze a three-view observation, reopen the paired 75/33/6 result
+with ID starting 354aa004. Its separate validation link
+c9ebb3e17efa69bffa4b608fa9034ece64da0ff5fee8b9311a9b46eeb941f4ca
+binds the sealed holdout and the matching continuous prefix. An actual
+local HTTP reopen and a scripted renderer check confirmed both signed
+errors, the missing count and full-window failure. The original
+measurement, estimate and receipt are unchanged. The independent
+position label appears only in the previously scored comparison.
+
+**Conditional continuous comparison.** The same independent case
+has a separate result under `paired-holdout-dec15/continuous/prefix`.
+Declaration cc574d8a3de356b3e19c7b7ca2fc0832b43df1790d4bdf8a8d4e8c244fdc2d91
+uses the first missing onset. Session 8368 produced
+7e20c8da41d105e7c07095c5f74d4b84eea3a6553fdae26da8ed4cb4440d9022.
+All 228 B-plus reference rows use the original schedules, weights
+and noise. Shared empty Co prefixes reduce storage to 199 traces.
+All 537 reference cards matched the corresponding committed prefix
+of their original stream. The complete A and B-minus calibrations
+are unchanged. The full B-plus count remains unknown.
+
+Comparison 12622ce0310c6524713aa9b60fce71b3e51134f9e265dc69d853392513bc8d55
+retains the unique local fit at 97.017 mm left, +18.878 mm radial
+error with 75.151 kBq Co and 196375 initial Ba decays/s. Its
+predicted means fall inside the three reference supports. Treat
+this as conditional on the observed interruption, with possible
+selection effects. No calibrated interval or second trial follows.
+
+**Continuous measurement of the same independent case.** Under
+`paired-holdout-dec15/continuous` declaration
+732aab14d8144953c04f975a6deb503422f6e6913ff16630c4ed49a5d3a1213e
+preceded the isolated fit. Schedule
+1686806e0f402ba63a7e18b0177847ef3002fbcdbe51eea8d483be7048be39fd
+preserves all 75/36/7 groups. Session 26775 produced recording
+2b3772e334033b5809d7bc841d776ad228cfd55dc0677232cf061321a4637933.
+A and B-minus closed with 72 and 33 trigger cards. B-plus has two
+committed cards and an unknown total. The first missing signal is
+Ba parent 269 at 1544082.2810157852 ns, 77205 processed frames.
+Full-window result
+e44929daead67718c67a6df3b57dd5f44c1f856dd7aab11019d0d62eb88e3df1
+is unavailable. Preserve the open checkpoint and original signals.
+
+**Prospective paired M4 measurement.** The estimator at
+9da701554b18730ba569e79f8324ed8a7e169779 was fixed before transport.
+In `paired-holdout-dec15` the protocol
+34f54751726f4a9132fb7ba6eec92823691fd1b1fd7bbf5264eb49dfb318a6fb
+and declaration 40eafd1de6e471bb62541d7505ba8dc31dbd503f5ac56cd108d34fdb76ab4f1b
+fix a single interior position and separate clocks using a reproducible
+digest of the source revision. The original 37 kBq, 6.75675676 ms
+per view, initial inventory and detector are unchanged. Session 19446
+produced 261/224/227 Co and 1200/1239/1181 Ba parents. Transport
+7fa8dbb4410839990b1842e25fd3f069e5d27afe524ba3f4597cbc2986ff0afd
+retains every zero. Sessions 2618 and 44293 used the saved field
+and qualified 23/23 Co and 94/95 Ba groups. A missing local state
+binding was restored on the running Co session without restarting.
+Ba B-plus parent 269 reached the step limit. Native receipts
+82ff87476a000916a46f4c74343ea599c0ee820a016672c8e01692f1c8c0f008
+and e6fee3d2ac2c3576cfbe6fc4457b2c811f5d2cec203c3da9b230bb216b609f3a
+retain all groups. Isolated reduction 56788 and the new canonical
+export give 75/33/6 known first triggers and 0/0/1 unknown.
+
+Control analyzed only the measured input
+4cf8483f9f4328d6e38196f894cbc33f26acf1b9780e3ed9102c1686af618a06.
+Reopen 354aa004fa30a00efccda9c72ea992c74a56f5771b58f07bce9b92ada841743b.
+Seal 7f1e4ef1f356038d5dc2d34c8fde94bed29dfe42ac10de364d3b18b354554625
+precedes truth comparison
+72e275381c26eac72cd34e167ea682c549ee9c013e35069480fae871ca994aa7.
+The true position (−55.253,0,55.253) mm has range 78.140 mm.
+The known-trigger minimum (−64,0,64) mm is a segment boundary at
+90.510 mm with +12.370 mm radial error and fitted Co 66.257 kBq.
+All twenty segments allow background alone in the joint region.
+The separate conditional Ba test rejects with upper p = 0.0424422.
+These statistical procedures use different measured summaries and
+error allocations. Neither the rejection nor full-range retention
+establishes source identity, resolution or empirical coverage.
+
+**Paired projection in Control.** The separate linked profile
+54d4e41711c1ae83c52d052a52f85137a4e728332c36f00ffa0b2be7a7c15ce1
+uses the paired region with the existing aligned calibration and
+initial Ba reference. In `paired-control-dec15` software receipt
+5a3258ac154c75c17933a4891b84c76ceee1fabdf6ee2d2703e796087d6b4c9d
+and result a7a3d404ed6db57d8070e3156bd889ccefff86ed6a18811cd39e26040d67a5f5
+record a local Control import and saved reopen. The original fixture
+was read in place. Point estimates and the background result matched
+exactly. The observation and reference digests agreed while region
+and result IDs differed. Both report variants displayed their actual
+method in a scripted rendering check. All scientific cases stayed sealed.
+
+**Paired trigger constraints.** Under `paired-trigger-difference-dec15`
+declaration fdc4a62e336ec02707d5a2ea1a18e010b9a8df4846b692cc7d837e224cad81ba,
+differences 423267f5eab41a92c07100d69d903be0541c1cbc6292515a7aac95150a7c8aad,
+calibration 3ba4a71ab226e29a236bae3cdabe1d55da0e45a0447eba56a235cdf59aae2348
+and algebra 761c97b0619338aceda7af5ec5723d9ff4dbc60ea26d5d98e386fdb8ddc2acd1
+are sealed. The same 500 coupled guided decays at seven locations
+give 42 one-sided trigger differences. The 168 marginal tails
+were recomputed at the common 1/4200 allocation. All unknown mass
+is included. The left near minus far probability has bounds
+[0.0202497, 0.127602] under this independent-ordinal model.
+
+At unit Co amplitude and zero Ba, the exact left equality witness
+was feasible at each endpoint under the reallocated marginals alone.
+Adding the paired constraints excluded it at each endpoint. Each
+of the 20 segment models admits positive Co with free observations.
+Empty input still permits zero Co on both rays. This is a structural
+gain within the model. It supplies no held-out distance error or
+experimental coverage. No prior observation was refit. The new
+paired CLI uses a separate calibration from the Control default.
+
+**Exact-rate ambiguity of the five-category calibration.** Under
+`category-identifiability-dec15`, declaration
+fac3bab9701207e3dd31ba06ffb65c3297bd0fcccf70f85c3078b551adf11f9d
+and analysis c6ff6706cc1c5a8141126df19ab08af8c919de0d6f96d1410ef511bf4604bad8
+use the frozen simultaneous bounds and one shared response per
+column. Equal, strictly positive Co activity and unchanged Ba can
+give exactly the same 15 isolated category rates at the left
+56.569 and 113.137 mm endpoints. The common trigger intervals for
+the two required column groups are [0.041310, 0.058343] and
+[0.003334, 0.044292]. Exact rational probabilities satisfy every
+category and trigger bound and reproduce the same three rows.
+Within this allowed response set, the worst-case mean absolute
+distance error is at least 28.284 mm at any exposure. On the right
+the trigger intervals miss by 0.0106444, and for all four endpoints
+by 0.0301117. These conflicts rule out this equality at equal rates
+only. No measured resolution, detailed contact bound or conclusion
+about a real detector follows.
+
+**Separate truth for three-view validation.** The holdout adapter
+seals a declared list of results and unavailable records before
+reading a distinct truth file. It retains point errors, missing
+outcomes, both radial and spatial containment, full-width bands,
+Ba-only decisions and shared exposures. Under
+`observation-control-dec15/holdout`, synthetic seal
+370d71008495daa60461d03fa6f64eb98fd5ab3797db85fe1ee1947e832df3e3
+and report feb84a271399bfe78e07a713d5847ce278999e42b97f27fc29a23859ebbe8d8e
+exercise one saved software fixture with artificial labels and two
+explicit failures. The mirror example has zero radial error and
+160 mm spatial error. Opposite-ray containment, disjoint intervals,
+undecided bands and ties were checked separately. No new independent
+experimental or simulated cases entered the scientific denominator.
+
+**Three-view measurement in Control.** Under Saved analyses →
+Source studies → Analyze a three-view observation, the existing joint
+position and conditional Ba routines now use the same isolated marks.
+The installed three-file profile has digest
+ab9f257d0f48777b9f09d4e21a4bb7d614093ddebfe7b9e954609338b15e98a2.
+Results reopen by measurement and calibration content. Both rays,
+the zero-Co possibility, activity bounds and background decision
+stay distinct from the known-signal optimum.
+
+In `observation-control-dec15` the local HTTP check used synthetic
+counts 1/1/0 with 0/0/1 unknown and one guard with missing energy.
+It stripped labels, rejected repeated contacts and reopened the saved
+analysis through both routes without rewriting the files. Receipt
+879ad2adb6316b1b2d72155eb64aa8e1a53eaf92461c1950f4e34c8d6806b8ce
+stays with the isolated UI fixture outside the observation list.
+The report renderer displayed both rays and both decisions in a
+scripted DOM check. The first profile write failed on a synced-drive
+hard link. The adapter now creates new inputs exclusively and verifies
+their contents. No archived observation was rescored. These checks
+provide no additional evidence of measurement accuracy.
+
+**Archived Co-only positive controls.** The background test was frozen
+at d70e9c2b6c804e6dfcc3be4338d0d0ba01b6dfae. Under
+`background-controls-dec15` declaration
+30d803c22ac8227e12dbf1bd7b5dc8b1bdc78b8bba4b485237a02c4de9821587,
+execution/COMPLETE.json
+57d7584d01fa6c89932497ce5c4ae0e5bae1097d229d2893988e82ba39a4e970
+and reopened Control study
+b763adc1ae133c72b48c8e5d083468002cf57b0470a189460b395b4976e8702c
+retain all twelve independent Co exposures, 3,003 initial parents
+and the one unresolved record. The observed marks came from the
+original Co-only readout, separate from the Ba donors with the same
+pose IDs. No earlier position estimate or mixed case was recomputed.
+
+The left far, left near, right far and right near controls have
+16/34/19/23 known triggers. At the fixed 5% level, upper p-values
+6.10204e-6, 0.346188, 1.19902e-8 and 0.988037 reject the specified
+Ba law for the two far cases only. Keep both near non-rejections.
+These controls share a calibration. No general sensitivity, isotope
+identification, range resolution or coverage follows.
+
+**Conditional test for initial Ba alone.** In `background-test-dec15`
+declaration 921933752098c23a529dce05de00e3efca01c004068aede85ac0db8acbd37353,
+reference 544a2f7e238ceb9541f0a0ad59e9bda7e52f23242ac38a015ddf9d8d4d4694ba
+and verification e969cf50645a278f98d6a9cbf9139059bfa1f5dd0151852a81820ba0151d21bd
+are sealed. The twelve equal-duration Ba clocks give 238/56/13 known
+first marks and 2/3/0 unknowns. Order by pose and then mean measured
+kernel similarity to the eight Co columns, each normalized by its
+own trigger mass before averaging. Condition on the sample totals.
+Under the fixed-position Ba model, the unknown activity cancels if
+each sample has equal exposure and stable inventory law across poses.
+The maximum difference of empirical cumulative distributions uses
+exact label path counts. Ties and unresolved assignments can only
+increase the reported upper p-value relative to a completed test.
+The small numerical check matched all 35 and 252 label paths and
+bounded 64 completions. The empty check initially used the wrong
+local path helper. After correction it returned unavailable.
+No previous paired observations entered the construction.
+
+**Ba control and symmetric midpoint observations.** The simultaneous
+estimator was frozen at 3d6348eb2fb230608bf34054b7d81cbd1fd4b1ac.
+Under `position-midpoint-dec15` declaration
+361e8a08e2a650e3f7912e120bda7ba0f6d79a90aa7428bdb105fb7ec7534c04
+binds the separate initial Ba store and new (±60,0,60) mm positions.
+Each is at the geometric midpoint of A and its same-side displaced
+pose. Keep the original r54 clock IDs and 250/244/246 parent schedules.
+Sessions 8279 and 50172 generated 12/12/2 and 8/2/11 positive Co
+parents. Sessions 10355 and 56409 qualified 46 of 47 native groups.
+Right A parent 143 reached the step limit. The same two unresolved
+Ba records 829 and 920 remain in all cases. Session 35576 consumed
+inputs 237bdfa490cc646f8cb3db993608c768631fc926d325fc2dddf1d8c90a8bf154.
+Control reopened study
+232dceb6747cb338600c267859bc745586385b60fb3971d554dc5a7d908d7b99
+and execution/COMPLETE.json
+041b8221b3243af312bd7827adb9b43ef03eef94464a130d380bc66c3d78fd81.
+
+The complete Ba-only measurement has 48/9/7 known first triggers.
+Its known-mark optimum assigns 25.216 kBq of Co at 69.035 mm right
+despite zero Co input. Never infer detection from this optimum.
+With 37 kBq of Co at 84.853 mm, the left 60/21/9 and right 54/11/18
+triggers yield known-mark minima at 73.539 mm left (−11.314 mm)
+and 113.137 mm right (+28.284 mm, boundary). Their fitted Co rates
+are 70.047 and 30.033 kBq. The simultaneous outer program admits
+the configured position and both rates jointly for each case,
+including the exposure-averaged initial Ba rate 175191.207/s.
+It also permits zero Co and every modeled distance on both rays
+for all three observations. These are shared comparisons, with one
+Ba sample and common clocks. They cannot establish coverage.
+
+**Joint position and rate regions.** In `position-region-dec15`
+declaration eb70aef57557255ce3ebbf11c116565c874f554d10df84248906209c3897760f,
+calibration b2013d1d2b2d21b6c6a94add9b47f15d3eb7e589b2e216076a855526590ac474
+and algebra e1b4715f2c869a389f6bd1eaaf6c5b4f3ee4e732337aee574e3bc567cda36423
+are sealed. The original five exclusive categories and trigger total
+at eight Co locations, three Ba pools and three views give 168 tails
+at 0.05/168 each. The known proposal bounds each guided weight by two.
+The simultaneous construction allows dependence between the seven
+guided positions. The two-ray model uses the saved geometric factors.
+It relaxes equality of the calibration errors between endpoint
+amplitudes while sharing each physical column across all three poses.
+
+Both weighted tail polynomials agreed with a direct five-term expansion.
+Fixed means on both rays recovered the 56.569 and 113.137 mm endpoints,
+an 82.024 mm interior point and both specified rates. Empty observations
+retained all twenty segments at zero Co. These are algebraic checks only.
+The nominal 95% outer region assumes independent parent draws within
+each bank, isolated Poisson observations and fixed response interpolation.
+This provides no empirical coverage result or off-ray location.
+
+**Aligned response calibration.** Under `aligned-cobalt-dec15`,
+declaration 38430d8a174c0ac4e74e189ec4782195660fce0588a45f28bfde64e0b9efc646,
+prepared 2b6ae3ded38d1b4fe9b99881ee4a4e3d16f77d9c3266c87a056a016e93b7dc7c,
+transport d28b7e6b73620631e334e82019a56531a24822ac0987d12e133f5c3eae5cd2ac,
+native plan 87c62da06ed4640b9538c016404203373bac7f5f391243b930932ea8893b2cfd
+and completion 289628338d96bd2ceac7789aac56e8ca0ee76a49ba3961366f7cfbb0cf1573e4
+bind the three matched training locations. Session 93458 qualified
+146 of 148 groups. Retain right-far parent 496 and left-far parent
+130 as step limits. Session 70772 used measurement declaration
+64638c05347b91fc39eca55b33198aabd023ada903c812673c05a35788cced8f.
+Control reopened study
+f8a7f9afd8a9b0f80f2530f8244d52acc75ffd0fb81dbae5d4cbda8db9d692f2
+with execution/COMPLETE.json
+39e144b404b9c62bb2adb56d33dd931e3e49d65f8684707c4d7fee86127487c6
+and execution/calibration.json
+48f23ecc2e018d42fcbd43262edb562ac902d40a93ed2deea2ae9df3aa561679.
+
+Left near, right far and left far have 448/447/457 zero deposits
+and 52/49/42 known first triggers. The weighted effective sizes
+are 45.37/47.54/39.87. Each uses the same 500 decay ordinals and
+alternating photon guides as the four off-axis positions. The
+trigger masses including missing-only bounds are 0.0873593,
+0.0225638–0.0228216 and 0.0186086–0.0188768. The independent
+right-near archive, four cross columns and Ba pools were unchanged.
+An explicit seven-position covariance contraction agreed with the
+paired influence sum on both rays to relative tolerance 1e-12
+(`paired-influence.json`
+175bebdfe68f48db80ec3b35e8d3d105b1e9e4d90930da27bf0cbc4422d15bb1).
+This is a calibration update. Neither interior pair was refitted.
+
+**Paired 93.338 mm verification.** The eight-column estimator was
+frozen at a0f12f00ace50ee6059aaac59d99f36521ec67b5 before transport.
+Under `position-pair-66-dec15`, declaration
+6c808e23ce21453e7bafa4b065cdea0b1e18ff443b186bf49c13a88ac6713cab
+reflects the 54 mm axis coordinate through the 60 mm midpoint.
+The new world positions are (±66,0,66) mm. The r54 view names refer
+to the original clocks. The manually prepared schedules bind the
+existing decay-position transport, per-view seeds and 250/244/246
+Co parents per case. Session 90957 generated 8/17/2 positive groups
+on the left. Session 92187 generated 4/1/13 on the right. Native
+sessions 8745 and 28169 reused the saved fields. On the left A
+parent 160 stopped without contact and B− parent 38 reached the
+step limit. The other 43 currents qualified. Keep the two original
+Ba failures 829 and 920 on view A for both cases.
+
+Session 70654 used inputs
+cc904ace5be9c01d9891e8aee820b611e0e7d401cb21bd464f119ba05a5266bc.
+Control reopened study
+08f486e120a5fa136ae0084eaeedff12e3f0b8d5d1c158deca4d9aa9966c6fa3
+with execution/COMPLETE.json
+fa528a32209b113bdea5f9f168f684a983e69a711b91d3756176e2c4154e048b.
+At 37 kBq Co and 6.75676 ms per view, left and right produced
+55/25/9 and 52/10/20 known first triggers. Unknowns were 3/1/0
+and 2/0/0. Both known-only minima chose the correct side. The left
+fit returned 95.008 mm (+1.670 mm), 63.824 kBq and local SD 17.716 mm.
+Contributions to local variance in mm² were 146.48 observation,
+150.66 pilot calibration, 15.75 Ba and 0.97 guided calibration.
+The right fit reached the upper boundary 113.137 mm (+19.799 mm)
+and 34.276 kBq. No interior SD applies there. Missing-parent outer
+sets retain all 20 segments on the left case and all 10 right-ray
+segments on the right case. Neither excludes any modeled radius.
+The examples share clocks and Ba, with transport seeds coupled to
+earlier examples. No independent precision or coverage estimate.
+
+**Position-specific isolated estimator.** `position-mark-range-dec15`
+declaration eb5104d9df17adbad254fba85be1aae302dd3c5e1748593060796ec75c8f351f,
+calibration 13726bc6c303899f7fa3899db75f933e62728f8395c47fab2a7bc3000fa61a4d,
+algebra bca2a396ac03727d8807ef348f0873184ccf409cec64471d9621f96e19140809.
+The frozen measured-input estimator uses four coupled off-axis columns,
+the independent 300,000-parent right-near archive, three training halves
+and the three initial Ba pools. The aligned left-far, left-near and
+right-far columns have just 3, 15 and 6 triggers. Treat their sampling
+errors explicitly. Local errors condition on the chosen ray, segment
+and geometric calibration. Unresolved-parent bounds are separate.
+All twelve endpoint mappings and the paired Gram matrix matched.
+Zero triggers kept all twenty segments. On each ray an algebraic
+forward mean with weights 2, 3, 4 inverted to those weights within
+1e-9. These checks used no measured test data and imply no resolution.
+
+**Four matched off-axis responses.** Under `paired-cross-calibration-dec15`
+the new (−160,0,80) and (+200,0,40) mm simulations reuse all 500 donor
+decays and both alternating photon guides. Declaration
+d3c83f90d8dfcaaa5164c685752fc8f31ee73656e6c63e7a9d0ae31b2f27be2b,
+prepared 200e9163ee562c796d40f924308ff085a10a3140324a8670eb2e16bf55bfc032,
+transport 13804b838bff7e4593e686907e271664d8d1320db6482d02637104428b2c0a7f,
+native plan 96e4b05f3a0c654ed12e06f6b6820df6606fb00be1a39e6713703317d622e97b
+and native completion
+5cfda32fd6ffe905fea868242a1e0e0055b4370ba1eddfb1b4703e081d2f20ec
+bind 52 and 91 groups. Session 30289 collected 142 qualified currents.
+Parent 411 at +200 reached the step limit. Session 31092 used measurement
+declaration 6d0122c3854dc7b3e82ce929e8dc0e22578d7d6e832f1c8b10c821bdb60ca2e8
+and reused both original measured banks. Control reopened study
+7163e43a9827039d38416c78c74d4bc8d00d3cb1eed9a492f4442a00a37cfda2
+with execution/COMPLETE.json
+656ffe296e8ce7d7575207edceffe33833e445646688441d9eea418b44318fa2.
+
+In order −160, −200, +160, +200 the counts of zero deposits are
+448/431/448/409, measured triggers 50/69/47/90 and unknown currents
+0/0/2/1. The weighted trigger masses per initial parent are
+0.00695350, 0.00419421, 0.00652990–0.00679974 and 0.00548851–0.00554901.
+The ranges cover missing currents only. The four columns share parent
+ordinals. Centering within each guide preserves the paired covariance.
+Both original bank diagonals agree with the separate calculation.
+Left and right within-side response differences per direct interaction
+are 0.11256 and 0.29626 with sampling RMS 0.15393 and 0.15963.
+For shape given a trigger these become 0.11366 and 0.08731 with RMS
+0.10669 and 0.10613. These dimensionless comparisons provide calibration
+inputs only. Angle and distance change together. No source fit or
+interval coverage follows from them.
+
+**Energy and contact response by position.** `position-mark-response-dec15`
+declaration a5f1292d51484bc0b6180f1697e05e7f687ca009e3c693ff876e2a2edb8b5dc6,
+execution/COMPLETE.json
+0539ffd0d2239a37d9b9ba42dec040e078d671297c18bd908543a72380835820
+and study.json
+4c94f71410b4ec804e9c4ffe5241f8755334cfaf1d0f8bcb1362b0c43895046e
+are sealed. Control reopened the eight-position Gram matrix summary.
+The aligned near anchors and the two guided banks use the original
+measured marks, geometry factors, importance weights and silent parents.
+No reserved or mixed observation was fitted.
+
+Per direct interaction probability the left/right response differences
+are 0.18429/0.13043, with estimated sampling RMS 0.24036/0.13262.
+Given a trigger the shape differences are 0.17063/0.10474 versus
+0.17111/0.08996. The missing marks alone allow 0.04765–0.16183 on
+the right for shape. These dimensionless differences are comparable
+to sampling variation. They cannot isolate angle from distance or
+establish a cause for the wrong side. Keep the shared donor identities.
+The other two cross positions have only three and two training marks.
+
+**Off-axis isolated contacts.** Session 37123 read the saved 121
+guided currents without new transport, fields or noise. Under
+`weighted-contacts-dec15`, declaration
+12cd655a9fc64368e5950d89150d62d0962444b3973c9e28fdf97616626c257e
+and execution/COMPLETE.json
+6da5a98217b30bfc73da92fae833526123217acc0d98a9215246b2a3cb1c19ba
+bind both 500-parent banks. Cross-minus-200 has 431 zeros and
+69 known triggers. Cross-plus-160 has 448 zeros, 47 known triggers,
+three quiet parents with deposits and two unknowns. The estimated
+trigger masses are 0.00419421 and 0.00652990–0.00679974. The latter
+range only reflects missing currents. Keep all 34 contact envelopes,
+raw parent weights and the dependence between positions. Neither
+position entered a new source fit.
+
+**Common open prefix.** Under `paired-prefix-dec15`, declaration
+e9a94284826699d278f6e3bd34d3c09d4b8e680711f3d355e9c5fa8cd349f991
+binds the first missing A input at 4726160.199874219 ns (236309
+sample frames). Session 83287 used the 152 existing A reference
+schedules and noise at this unfinalized cutoff. All 7211 committed
+cards match prefixes of their original traces. The 380 B entries
+and both complete B observations are unchanged.
+
+Holding this cutoff fixed places both sources on the right. For
+the left truth the estimate is 64.67535 mm and 28.13547 kBq, with
+−11.69218 mm radial error and 100.07448 mm position error. The
+best left alternative has score gap 4.38404 and paired simulation
+standard error 2.91983. For the right truth the estimate is
+82.61168 mm and 61.00340 kBq, with +6.24414 mm radial error. Both
+winning fits are inside local reference support. Neither estimate
+recovers the missing tail or establishes precision. The full counts
+at A remain unknown. Keep both wrong-side results. Control reopened
+execution/COMPLETE.json
+1985de7689cb9adedef873af8d36c031fc8e640ccfd9ba89c17deeafb093037f
+via study.json
+3f120c8508acda4f7706a948f83a42f5abd960954a0ab928ae59db3106a07c94.
+
+PR204 merged as ef16a486d9dc06d16c834d929d42f1e101ce99c2.
+
+**Paired interior positions.** Sessions 23881, 74633 and 78188
+completed the right Co (25/25 qualified), shared Ba (69/71) and
+left Co (24/24) stores. Sessions 51554 and 70875 applied the frozen
+fits. Under `paired-evaluation-dec15`, comparison/COMPLETE.json
+4001612b689d2d1735c72e50d7c040730fd61020808032134db65e800fb54cd2
+and study.json
+cfcfc691769d78b20f64f2e50ca9b303bf2b7491b0148c465722ba7679ec3675
+are complete. Control reopened the comparison.
+
+Truth is (±54, 0, 54) mm, radius 76.36753 mm, Co activity 37 kBq.
+Isolated known trigger counts are 64/15/8 left and 60/10/18 right,
+with two unknown Ba parents at A for both. Counts select the correct
+side with radii 67.88225 and 91.64480 mm. Both 95% simultaneous sets
+admit zero Co and both full rays. Energy and step contacts place
+both sources on the right at 85.52068 and 82.30457 mm. The left
+three-dimensional error is 114.65507 mm despite a radial error of
+only +9.15314 mm. The right error is +5.93704 mm. The marked Co
+estimates are 18.699 and 67.170 kBq. The missing-mark envelopes
+retain 20 and 10 segments. The two examples share background and
+birth times and cannot measure coverage.
+
+Both full continuous fits are unavailable. Initial Ba parents 829
+and 920 at A reached the drift step limit. The first missing onset
+at 4726160.199874219 ns leaves 46 left and 43 right committed cards
+with an open clock. The B− and B+ counts are 15/8 and 10/18.
+Retain the original continuous inputs, both checkpoints and all fits.
+
 PR203 merged as 31f3e7818f40a5a34a6e731decc9d82b4aec043c.
 
 **Weighted continuous response.** Session 94915 completed 121 guided
