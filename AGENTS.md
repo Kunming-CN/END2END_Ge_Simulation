@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The 76 paired signed responses in spatial-reference-windows-dec15/paired
+are complete. Preserve dependence among the four positions, the Ba
+control and the two negative class changes. Do not invert the singular
+record covariance or interpret local activity derivatives as range.
+
 The 76 training background controls are complete. Use their paired
 mixed recordings with common noise for the response to adding Co.
 Keep negative changes and all 19 unchanged zero-Co rows.

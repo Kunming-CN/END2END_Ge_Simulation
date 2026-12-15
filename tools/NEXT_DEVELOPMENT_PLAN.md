@@ -120,18 +120,17 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-All 76 training schedules now have the paired background response.
-Reuse 19 existing, 40 original and 17 new Ba-only records. The same
-measured cone categories occur with Ba alone. Next incorporate this
-zero-Co response into the joint continuous activity model using
-the signed change when cobalt is added to the same Ba and electronics
-history. Use the complete schedule as the statistical unit. Preserve
-cross-position covariance and separate variations of inventory banks.
-Account for possible loss of a measured category under overlap. Do
-not subtract an independent Poisson background from trigger counts.
-Retain unknown-current probabilities, zero input mass, training
-support and the original reserved split. No new measurement or
-refit of the sealed observations.
+All 76 paired schedules and four inventory banks now have
+signed Co responses, full joint record covariance and local log
+activity derivatives. Reuse the two losses of angular information
+and all 19 no-Co checks. The 25-component sample covariance has
+at most 18 independent directions per bank. Do not invert it.
+Next connect the paired zero-Co control and signed changes to
+joint activity transfer using the qualified parent likelihoods.
+Preserve shared Ba, actual missing-current probabilities, empirical
+support and the four distinct training banks. No trigger Poisson
+likelihood or independent uncertainty for the four positions.
+Retain the reserved split and all earlier observations unchanged.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

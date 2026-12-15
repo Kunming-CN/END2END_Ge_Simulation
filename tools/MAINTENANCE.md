@@ -4459,6 +4459,17 @@ empty Co columns before weighted corrections. Only an absent
 control receives a new readout. Keep its angular totals attached
 to the original paired schedule.
 
+Use `gegi_spatial_paired_response.py --declaration INPUT` with
+`gegi_spatial_paired_response_v1_declaration`, activity, background,
+software and scope. The 25 entries of a schedule are the five Ba
+totals followed by four vectors of mixed minus Ba counts, in the
+reported point order. Each covariance uses 19 full schedules.
+The derivative vector is ordered by the blank log Ba response, the
+four mixed log Co responses and the four mixed log Ba responses.
+The Poisson score applies to arrivals. Independence makes the Ba-only
+term drop from the Co derivative. No uniform activity transfer or
+independent trigger process follows from this derivative.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Joint response with a shared initial inventory.** In
+`spatial-reference-windows-dec15/paired` declaration
+ca5e95c2645faeecff25597220b390508a0b9a29f953879989d9f9f00e351e94
+gave 628d6ddc27fa2b6c5860551a6a432cc425840e734a59ed970bfdb0e6e57129cc.
+The 76 schedules provide one Ba vector and four signed changes
+each. Adding the common vector back reproduced every mixed record
+and all cross-position covariances. In equal-2-0, replicates 0
+(left near) and 13 (left far), one trigger at an unchanged time
+went from neither segment to other. Total counts went from 71 to
+85 and 61 to 64. No schedule lost total counts. All 19 zero-Co
+rows retained zero change. Trigger times do not label a true photon.
+At 37 kBq Co and initial Ba 175193.8858/s the local derivatives
+use covariance with qualified arrival counts. Each jackknife deletion
+removes the entire schedule. The training banks are separate and
+these derivatives do not provide interval coverage.
+
 **Pure initial Ba on the same clock.** In `spatial-reference-windows-dec15/background`
 declaration 3ba3704fae21f2dc74c7b15959e55d9400a920815a9956ad480f673badccffc2
 and session 12127 produced
