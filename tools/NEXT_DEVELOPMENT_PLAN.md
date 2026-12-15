@@ -62,11 +62,15 @@ decays seldom contribute a 661.7 keV line deposit during this clock.
 The matched initial Ba prediction is complete. Keep it separate
 from the original empty inventory, clock and measured data.
 The separate simulation comparison is complete. Keep the measured
-estimate unchanged. No assignment from proximity. Next use the
-whole-parent cascade response from the matching right-near archive
-and the existing guided position libraries. Preserve the paired
-emission weights and unknowns. Do not swap one response column
-into the sealed estimator or use observed truth as calibration.
+estimate unchanged. No assignment from proximity. The paired
+whole-parent cascade response is complete. Six of seven guided
+positions have no observed double contribution. Next isolate the
+stratum in which both emitted line rays intersect the Ge volume.
+Use the existing independent emission population for that stratum,
+transport only missing responses and retain the paired calibration
+for its complement including scattered photons. Keep the original
+seven paired columns and independent archive intact. Do not
+change the sealed estimator or use observed truth as calibration.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

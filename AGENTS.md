@@ -113,6 +113,10 @@ The right-near archive contains 499 whole parents with both lines.
 Keep the 16 unknown responses. Preserve the separate small banks.
 The post-seal line-validation study is complete. Never use its
 simulated 5 Cs and 67 Co groups to fit or label measured cards.
+The seven paired line-response columns are sealed. Reuse all 412
+positive groups and the 500 shared emission ordinals. Keep left-far
+parents 490 and 496 and all original unknowns. A double intersection
+is a transport sampling stratum only, never a detector response.
 
 ## Current owner update — 2026-12-14
 

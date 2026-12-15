@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Joint paired cascade calibration.** Declaration
+dfa3ef33d216ce40f11920067ade5ee7eb7f1d0ce6b33d32fc81ed6e50fc3d45
+in `paired-cascade-response-dec15` precedes result
+6c4301059ef3d217e69aeac1cb878d5a0f904759e4bde0aa086ad346a23130ed.
+Session 29847 joined all 412 positive groups to their actual
+primary tracks and saved marks across seven positions with the
+same 500 emissions each. Energy closes with no missing ancestry.
+Only left far has double-line contributions, parents 490 and 496,
+both triggered, combined unnormalized mass 0.000526027986824.
+The other six empirical zeros do not rule out physical cascades.
+Keep missing currents, both alternating proposal strata, the joint
+21-variable covariance and the separate 300000-parent archive.
+
 **Post-seal simulation comparison.** Declaration
 9eaafdc73534bd43645e63f8f2af038340868d875fc8d0d4bb74a18543e11067
 preceded the final readout. Only after sealing and reopening the

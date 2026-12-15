@@ -3513,6 +3513,17 @@ distinct contributing line photons in a single decay. Only parents
 whose last Ge step fits inside the tail contribute to the lower bound.
 The original small response libraries remain fixed.
 
+For the paired calibration use `python tools/gegi_paired_cascade_response.py
+--declaration INPUT` with the aligned and cross calibrations, their
+three transport results, the matched cascade result and the contact
+archive. The compact deposits omit intermediate track parents. The
+reader follows the original track tables to the transported primary
+and the corresponding nuclear photon. It keeps the full group,
+original mark, absolute proposal weight divided by the parent count
+and all quiet and unavailable outcomes. The covariance is in position
+order, then variable order, centering each alternating guide separately.
+The independent archive covariance is stored separately.
+
 After the full measured region is sealed, run
 `python tools/gegi_common_line_validation.py --declaration INPUT
 --region REGION --cascade CASCADE`. The optional cascade file is
