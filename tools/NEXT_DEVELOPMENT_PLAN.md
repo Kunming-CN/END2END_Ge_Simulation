@@ -2,23 +2,23 @@
 
 ## Continuous source inference — 2026-12-15
 
-The portable three-view workflow is complete through existing
-34-contact samples, conditional positions, measured patterns and
-both activity analyses. End this round of student workflow work.
-Keep the sealed first independent activity comparison, including
-its open clocks, lower zero-Co residual and boundary outcome.
-Neither source identification nor distance precision is established.
+The portable sample-to-activity workflow and endpoint investigation
+are complete. The edge/corner cases were outside the contacts.
+The analytical diagnostic now matches actual surface projection.
+Preserve the original limits and both incomplete clocks. End
+endpoint work. Do not infer collection or change sealed results.
 
-The concrete physical input gap in the independent comparison is
-the lost current at A Ba ordinal 1036 and B-minus Ba ordinal 253.
-Use the original native endpoint and field records to establish
-whether either stop reflects a correctable transport or readout
-defect for future measurements. Reuse existing endpoint analyses
-and the prior common charge limits. Do not repeat the measurement,
-extend its exposure, alter the drift cap, assign a terminal charge,
-or refit the sealed case. Fix only a demonstrable defect. If the
-records only confirm the known physical limit, keep the limitation
-and end that investigation. No parameter or seed scan.
+One input provenance gap remains for newly exported samples.
+The anonymous sample format currently keeps only pose names,
+even when the original setup declares translations and rotations.
+Carry the declared detector poses and rotations through new
+anonymous measurements and check them against the linked
+calibration before fitting. Use acquisition metadata alone.
+Never reconstruct the detector pose from true source coordinates
+or insert calibration defaults into a historical measurement.
+Preserve legacy input compatibility with its documented geometry
+assumption. Use software examples only and leave sealed inputs
+unchanged. No additional interface or model variations.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
