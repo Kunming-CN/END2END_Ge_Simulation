@@ -34,13 +34,36 @@ def _normal_logq(x, means, sigma):
     return logsum(terms.tolist())-math.log(len(means))-d.shape[1]*math.log(sigma*math.sqrt(math.tau))
 
 
-def _active(rng, means, config):
+def _profile_component(guides,means,config):
+    """Keep unmeasured coordinates at the broad scale, even in the fitted component."""
+    law=config.get('measured_component')
+    if law is None:
+        return None
+    indices=[i for i,g in enumerate(guides) if 'profile' in g]
+    W.require(indices,'Each event needs an explicit measured guide for this mixture.')
+    widths=np.full((len(indices),3,1),config['position_sigma_mm'],dtype=float)
+    for k,i in enumerate(indices):
+        slots=guides[i]['profile'].get('active_slots',[0,1,2])
+        widths[k,slots,0]=law['position_sigma_mm']
+    normalizers=3.*np.log(widths[:,:,0]).sum(axis=1)+4.5*math.log(math.tau)
+    return indices,means[indices],widths,normalizers,law['mass']
+
+
+def _active(rng, means, config, component=None):
     """An untruncated position mixture plus a radial component near adjacent sites."""
     sigma, length, alpha = (config[k] for k in ('position_sigma_mm', 'radial_scale_mm', 'radial_fraction'))
-    index = int(rng.integers(len(means)))
-    radial = rng.random() < alpha
+    focused=component is not None and rng.random()<component[-1]
+    if focused:
+        choice=int(rng.integers(len(component[0])))
+        index=component[0][choice]
+        radial=False
+    else:
+        index = int(rng.integers(len(means)))
+        radial = rng.random() < alpha
     x = means[index].copy()
-    if radial:
+    if focused:
+        x += rng.standard_normal((3,3))*component[2][choice]
+    elif radial:
         x[0] += rng.normal(0., sigma, 3)
         for i in (1, 2):
             direction = rng.standard_normal(3)
@@ -61,11 +84,23 @@ def _active(rng, means, config):
         guided = math.log1p(-alpha)+_normal_logq(y, means, sigma)
         rays = math.log(alpha)+_normal_logq(y[0], means[:, 0], sigma)
         rays += math.fsum(-r/length-math.log(4.*math.pi*length)-2.*math.log(r) for r in distances)
-        logs.append(logsum([guided, rays]))
+        broad=logsum([guided,rays])
+        if component is not None:
+            # Every permutation needs the full mixture density, including
+            # components that did not generate this draw.
+            _,centres,widths,normalizers,mass=component
+            delta=(centres-y)/widths
+            terms=-.5*np.sum(delta*delta,axis=(1,2))-normalizers
+            fitted=logsum(terms.tolist())-math.log(len(centres))
+            broad=logsum([math.log1p(-mass)+broad,math.log(mass)+fitted])
+        logs.append(broad)
     # E_q sum_perm f(perm X)/sum_perm q(perm X) = integral f(x) dx.
     # This sum already covers the entire ordered coordinate space once.
-    return dict(points_mm=x.tolist(), guide_index=index, radial=bool(radial),
+    result=dict(points_mm=x.tolist(), guide_index=index, radial=bool(radial),
                 order_logq_per_mm9=logs, log_order_sum_q_per_mm9=logsum(logs))
+    if component is not None:
+        result['drawn_from_measured_component']=bool(focused)
+    return result
 
 
 def _aluminium(rng, parts):
@@ -152,6 +187,8 @@ def _events(spec, read):
     W.require(plan['candidate_archive'] == archive and [v['original_trigger_id'] for v in events] == ids,
               'Bind the same ordered original ADC group to the measured initialization.')
     calibration = plan['center_calibration_identity']
+    rosters, guidance = studies.incident_guides(W.ROOT, spec, read, plan, events)
+    resolved = []
     for ev, anchor in zip(events, spec['anchors'], strict=True):
         obs, _, times, files = terminal.observation(anchor)
         saved = ev['observation']['full_context_identity']
@@ -165,17 +202,13 @@ def _events(spec, read):
                   calibration['native_response_identity'] == obs['native_response_identity'],
                   'The original ADC codes, record, sample clock and native calibration must agree.')
         group, = [g for g in ev['groups'] if g['summary']['site_count'] == 3]
-        guides = [dict(hypothesis_index=h['hypothesis']['hypothesis_index'], alternative_index=i,
-                       positions_mm=a['positions_mm'])
-                  for h in group['hypotheses'] for i, a in enumerate(h['initialization']['alternatives'])]
-        W.require(len(guides) == group['summary']['alternative_count'] > 0,
-                  'Require the full measured guide set. Never silently drop a missing event.')
-        yield dict(original_trigger_id=ev['original_trigger_id'], anchor=anchor, archive=archive,
+        resolved.append(dict(original_trigger_id=ev['original_trigger_id'], anchor=anchor, archive=archive,
                    observation_inputs=list(files.values()), trigger_time_ns=obs['trigger_time_ns'],
                    anchor_index=obs['anchor_index'], pre_indices=obs['pre_indices'], full_shape=obs['full_shape'],
                    sample_times_from_reference_ns=times.tolist(), archive_adc_sha256=saved['archive_adc_sha256'],
                    archive_record_sha256=saved['archive_record_sha256'], center_group=group['result'],
-                   unknown_hypotheses=group['summary']['unknown_hypothesis_count'], guides=guides)
+                   unknown_hypotheses=group['summary']['unknown_hypothesis_count'], guides=rosters[ev['original_trigger_id']]))
+    return resolved, guidance
 
 
 def _validate(spec):
@@ -199,15 +232,23 @@ def _validate(spec):
               all(positive(config[k]) for k in ('position_sigma_mm','radial_scale_mm','radial_fraction')) and
               config['radial_fraction'] < 1.,
               'Explicitly declare the sources, normalized photon masses, time law and full-support spatial proposal.')
+    if 'measured_component' in config:
+        law=config['measured_component']
+        W.require(set(law)=={'mass','position_sigma_mm'} and positive(law['mass']) and law['mass']<1.
+                  and positive(law['position_sigma_mm']) and {r['original_trigger_id'] for r in
+                      spec.get('measured_position_guides',[])}==set(spec['selected_original_trigger_ids']),
+                  'Declare a measured mixture mass in (0,1), its scale in mm and measured guides for all selected triggers.')
 
 
 def _draw(event, spec, geometry, index):
     config = spec['proposal']
+    W.require(all(g['positions_mm'] is not None for g in event['guides']),
+              'Do not sample a partial mixture or replace a missing profile with its center.')
     rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence(
         config['seed'], spawn_key=(event['original_trigger_id'], index))))
     means = np.asarray([g['positions_mm'] for g in event['guides']], dtype=float)
     W.require(means.shape == (len(means), 3, 3) and np.isfinite(means).all(), 'Keep all measured three-site positions.')
-    proposal = _active(rng, means, config)
+    proposal = _active(rng, means, config, _profile_component(event['guides'],means,config))
     time = rng.uniform(*spec['uniform_time_from_trigger_ns'])
     paths = []
     for source in spec['source_points']:
@@ -242,6 +283,8 @@ def prepare(declaration, output):
         saved = W.read(complete)
         W.require(shared.read(root, saved['plan'])['declaration'] == declaration,
                   'Preserve a different completed incident-path preparation.')
+        if 'measured_position_guides' in spec:
+            _inputs(shared.binding(root,complete),read)
         return saved['summary']
     W.require(plan_path.exists() or not output.exists() or not any(output.iterdir()),
               'Choose a fresh output folder or resume the same declared plan.')
@@ -249,16 +292,28 @@ def prepare(declaration, output):
     geometry = CanonicalMaterialPaths(root, experiment['physical_inputs']['geometry'])
     W.require(all(geometry.source_admissible(s['source_mm']) for s in spec['source_points']),
               'Every declared source must be inside the canonical external source domain.')
-    if not plan_path.exists():
-        events = list(_events(spec, read))
+    resuming = plan_path.exists()
+    if not resuming:
+        events, guidance = _events(spec, read)
+        if guidance is not None and guidance['unavailable_count']:
+            summary = dict(status='unavailable_measured_guidance',original_ids=spec['selected_original_trigger_ids'],
+                guide_counts=[len(e['guides']) for e in events],position_guidance=guidance,active_draws=0,
+                source_inference_status='not_evaluated',new_transport=0,new_native=0,new_adc=0,new_noise=0)
+            shared.save(output/'UNAVAILABLE.json',dict(kind=KIND+'_unavailable',declaration=declaration,
+                        events=events,summary=summary,source_sha256=sources))
+            return summary
         plan = dict(kind=KIND+'_plan', declaration=declaration, configuration=spec, source_sha256=sources,
                     numpy_version=np.__version__, events=events, geometry_identity=geometry.identity,
                     archive=events[0]['archive'], native_started=False, new_adc=0, new_noise=0)
+        if guidance is not None:
+            plan['position_guidance'] = guidance
         shared.save(plan_path, plan)
     plan = W.read(plan_path)
     W.require(plan['declaration'] == declaration and plan['configuration'] == spec and
               plan['source_sha256'] == sources and plan['numpy_version'] == np.__version__ and
               plan['geometry_identity'] == geometry.identity, 'Resume the same incidence law and generator.')
+    if resuming:
+        studies.check_incident_guides(root,spec,plan,read)
     item = shared.binding(root, plan_path)
     packets, counts = [], Counter()
     for event in plan['events']:
@@ -277,6 +332,8 @@ def prepare(declaration, output):
         paths_by_status=dict(counts), total_line_terms=sum(counts.values())*len(spec['incident_lines_keV']),
         pending_line_terms=counts['pending_terminal']*len(spec['incident_lines_keV']),
         source_inference_status='not_evaluated', new_transport=0, new_native=0, new_adc=0, new_noise=0)
+    if 'position_guidance' in plan:
+        summary['position_guidance'] = plan['position_guidance']
     shared.save(complete, dict(kind=KIND+'_prepared', status=summary['status'], plan=item, samples=packets,
         summary=summary, scope='One declared active count. The same ordered coordinates feed both lines. '
         'The time proposal equals the declared uniform law with unit shift Jacobian. All unknowns and zeros remain. '
@@ -296,6 +353,9 @@ def _inputs(item, read):
               [r['original_trigger_id'] for r in plan['events']] == spec['selected_original_trigger_ids'] and
               len(prepared['samples']) == len(plan['events'])*count,
               'Retain every original trigger and its declared outer denominator.')
+    studies.check_incident_guides(W.ROOT,spec,plan,read)
+    W.require(prepared['summary'].get('position_guidance')==plan.get('position_guidance'),
+              'Retain the original measured guidance receipt with the prepared paths.')
     return prepared, plan, spec
 
 
@@ -442,6 +502,8 @@ def summarize_paths(spec, plan, rows, partition):
         term_count=len(rows), supplied_factors=sum('terminal' in r for r in rows), original_draws_per_event=spec['proposal']['count_per_event'],
         statuses=dict(Counter(v['status'] for v in rows)), source_position_mm=None, source_distance_mm=None,
         uncertainty=None, selection_reused_from_other_target=False)
+    if 'position_guidance' in plan:
+        summary['position_guidance'] = plan['position_guidance']
     return results,summary
 
 
@@ -601,6 +663,8 @@ def incidence(declaration, output):
                    statuses=dict(Counter(r['status'] for r in rows)),
                    native_inputs_ready=sum(r.get('native_input_status') == 'native_group_ready_proven_canonical_identity_frame'
                                            for r in rows), new_native=0, new_transport=0, new_noise=0, new_adc=0)
+    if 'position_guidance' in plan:
+        summary['position_guidance'] = plan['position_guidance']
     shared.save(final,dict(kind=KIND+'_incidence', declaration=declaration, prepared=config['prepared'],
         plan=receipt, terms=rows, summary=summary, scope='Nominal absorption densities and terminal incidence only. '
         'No prior on site count, fitted assignments, escape integration or selected-source inference.'))

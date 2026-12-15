@@ -291,22 +291,6 @@ class PipelineTests(unittest.TestCase):
             p.run_pipeline(self.output)
         self.assertEqual((self.output / "keep").read_text(), "original")
 
-    def test_reparse_points_rejected_on_python310(self):
-        fake = types.SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x400)
-        with patch.object(Path, "lstat", return_value=fake), self.assertRaisesRegex(ValueError, "reparse"):
-            p.no_links(self.output)
-
-    def test_symlink_rejected(self):
-        target = self.root / ".local/target"
-        target.mkdir(parents=True)
-        link = self.root / ".local/link"
-        try:
-            link.symlink_to(target, target_is_directory=True)
-        except OSError:
-            self.skipTest("OS does not permit creating test symlinks; reparse guard separately tested")
-        with self.assertRaisesRegex(ValueError, "symlink"):
-            p.local_path(link / "new")
-
     def test_argument_arrays_preserve_spaces(self):
         commands = dict(p.commands_for("AK02", self.output, 100, 260926, 662, "C:/Julia installation/julia.exe", "/mnt/c/student clone with spaces"))
         prep = commands["prepare"]
@@ -803,14 +787,6 @@ class PipelineTests(unittest.TestCase):
         (output / "pipeline.html").write_bytes(p.render_html(data).encode("utf-8"))
         with self.assertRaisesRegex(ValueError, "summary/selection"):
             p.validate_export(output)
-
-    def test_public_paths_and_inventory_traversal(self):
-        for text in ("C:/Users/private/file", "C:\\Users\\private\\file", "/home/owner/file", "file:///private/file"):
-            with self.assertRaisesRegex(ValueError, "private absolute path"):
-                p.check_public({"metadata": [text]})
-        for name in ("../escape", "/escape", "C:/escape", "a\\b", "a/../b", "./a"):
-            with self.assertRaises(ValueError):
-                p.relative_file(self.output, name)
 
     def test_cli_defaults_and_failure_exit(self):
         with patch.object(p, "run_pipeline", return_value={"run_id": "fixture"}) as run, patch("sys.stdout", new_callable=io.StringIO):

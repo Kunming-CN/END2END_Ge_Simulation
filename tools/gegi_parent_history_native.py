@@ -51,7 +51,14 @@ def prepare(output,library_binding,reference_full_binding):
     W.require(output.is_relative_to(W.ROOT/'.local') and output!=W.ROOT/'.local' and
               not (output/'plan.json').exists() and not (output/'native-request.json').exists(),
               'Use a new project-local complete-parent native root.')
-    admitted=measure.load_measure(W.ROOT,library_binding);library=W.read(bound(library_binding))
+    library=W.read(bound(library_binding))
+    guided=library.get('kind')=='gegi_guided_cobalt_v1_native_batch'
+    if guided:
+        import gegi_guided_cobalt as cobalt
+        W.require(library['native_reference']==reference_full_binding,'Use the declared detector reference.')
+        admitted,library=cobalt.native_batch(library)
+    else:
+        admitted=measure.load_measure(W.ROOT,library_binding)
     reference_path=bound(reference_full_binding);reference=W.read(reference_path)
     W.require(reference.get('kind')=='gegi_full_context_latent_integral_v1',
               'Bind the existing full-context native identity used by the target ADC model.')
@@ -105,6 +112,11 @@ def prepare(output,library_binding,reference_full_binding):
         'zero_parent_policy':'Retain every zero parent and its positive 1/N mass; no native group is launched for zero input.',
         'scope':'All original parent groups without a site-count cut, energy/time/position change or source relocation. This new response calculation uses existing fields, not old native outputs.',
         'native_started':False}
+    if guided:
+        plan.update(importance_batch=True,
+            zero_parent_policy='Keep all zeros with their original angular weights. No density is assigned by this worker.',
+            scope='One store for the two complete weighted position libraries. Separate denominators and local parent IDs.')
+        plan['source_sha256']['tools/gegi_guided_cobalt.py']=W.sha(cobalt.__file__)
     save(output/'plan.json',plan)
     return {'kind':KIND,'status':'prepared_not_collected','plan':binding(output/'plan.json'),
         'initial_parent_count':admitted['initial_parent_count'],'groups':len(groups),'census':admitted['census'],
@@ -182,6 +194,7 @@ def collect(output):
 def export(output,library_output):
     """Attach completed bindings in a new library; original records stay unchanged."""
     output,plan=checked(output,require_current_producers=False);library_output=Path(library_output).resolve()
+    W.require(not plan.get('importance_batch'),'Keep the guided position measures separate from a uniform parent library.')
     W.require(library_output.is_relative_to(W.ROOT/'.local') and library_output!=bound(plan['library']),
               'Export a new project-local native-bound library; preserve the original source declaration.')
     complete=W.read(output/'COMPLETE.json')

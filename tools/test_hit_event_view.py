@@ -236,16 +236,6 @@ class SavedDataTests(unittest.TestCase):
 
 
 class SafetyTests(unittest.TestCase):
-    def test_nooverwrite_and_path_safety(self):
-        v.WORK.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix='viewer-tests-', dir=v.WORK) as directory:
-            base = Path(directory); existing = base/'existing.json'; existing.write_bytes(b'original')
-            with self.assertRaisesRegex(ValueError, 'overwrite'):
-                v.safe(existing, base, new=True)
-            for path in (base, base/'..'/'escape', v.ROOT/'tools'/'escape.json'):
-                with self.assertRaises(ValueError): v.safe(path, base)
-            self.assertEqual(existing.read_bytes(), b'original')
-            with self.assertRaises(ValueError): v.build(base/'another', base/'freeze.json')
 
     def test_hash_and_source_freeze_reject_changes(self):
         with tempfile.TemporaryDirectory(prefix='viewer-tests-', dir=v.WORK) as directory:

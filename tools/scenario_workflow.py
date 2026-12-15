@@ -406,16 +406,13 @@ def _resolve(config, *, root=ROOT, validate_settings=settings_check, pin_reader=
 
 
 def check(config, *, root=ROOT, validate_settings=settings_check, pin_reader=None,
-          runtime_reader=runtime_identity, portable_reader=portable_check, allow_existing=False,
-          bootstrap_source=False):
+          runtime_reader=runtime_identity, portable_reader=portable_check, allow_existing=False):
     """Legacy restrictions stay exact; generic decay sources use their own contract."""
     if type(config) is dict and config.get('source') not in (CS,GAMMA):
         import decay_workflow as D
         if D.is_source(config.get('source'),ROOT):
             return D.check(config,root=root,validate_settings=validate_settings,pin_reader=pin_reader,
-                runtime_reader=runtime_reader,portable_reader=portable_reader,allow_existing=allow_existing,
-                bootstrap_source=bootstrap_source)
-    require(not bootstrap_source,'Source bootstrap applies only to a registered shared decay preset.')
+                runtime_reader=runtime_reader,portable_reader=portable_reader,allow_existing=allow_existing)
     return _resolve(config,root=root,validate_settings=validate_settings,pin_reader=pin_reader,
                     runtime_reader=runtime_reader,portable_reader=portable_reader,allow_existing=allow_existing)
 
@@ -447,11 +444,10 @@ def admit_preview(plan, *, root=ROOT, **readers):
     return actual
 
 
-def admit(plan,root=ROOT,*,resume=False,bootstrap_source=False):
+def admit(plan,root=ROOT,*,resume=False):
     if type(plan) is dict and type(plan.get('resolved')) is dict and 'decay_source_contract' in plan['resolved']:
         from decay_workflow import admit as decay_admit
-        return decay_admit(plan,root,resume=resume,bootstrap_source=bootstrap_source)
-    require(not bootstrap_source,'Source bootstrap applies only to a registered shared decay preset.')
+        return decay_admit(plan,root,resume=resume)
     require(type(plan) is dict and set(plan)=={'kind','status','science_calls','resolved','configuration_sha256'}
             and plan['kind']==KIND and plan['status']=='checked_configuration' and plan['science_calls']==0,
             'Unsupported checked plan.')
@@ -468,13 +464,11 @@ def catalog(root=ROOT):
     registry=read(Path(root)/'scenarios/detector-capabilities.json')
     capabilities={d['model_id']:d for d in registry['detectors']}
     from decay_workflow import source_catalog
-    from batch_execution import ANGULAR_EXECUTION_READY
-    sources=source_catalog(root)
+    sources=source_catalog(root,registry)
     # Angle support is additive to the admitted isotope identities. Check binds
     # the effective pose; preparation independently checks native solids.
     for source in sources:
         source['source_angle']={'enabled':source['available'] and source['id']!=GAMMA,
-            'nonzero_execution_ready':source['available'] and source['id']!=GAMMA and ANGULAR_EXECUTION_READY,
             'min_deg':-30,'max_deg':30,'version':'source_capsule_angular_pose_v1',
             'convention':'Degrees from global +y toward +x around global z at x=0,y=1.473 mm; engineering placement'}
         if source['id']==GAMMA:
@@ -1032,17 +1026,17 @@ def result_page(directory,receipt):
     (directory/'index.html').write_text(body,encoding='utf-8')
 
 
-def execute(plan, *, root=ROOT, resume=False, executor=command,dispatch_id=None,continuation=False,bootstrap_source=False,workflow=None):
+def execute(plan, *, root=ROOT, resume=False, executor=command,dispatch_id=None,continuation=False,workflow=None):
     require(not (resume and continuation),'A derivative is a new root, not failed-stage Resume.')
     if workflow is None:
-        plan=admit(plan,root,resume=resume,bootstrap_source=bootstrap_source)
+        plan=admit(plan,root,resume=resume)
         kind=KIND;stage_validator=validate_stage
     else:
         # Only the maintained explicit catalog adapter may supply hooks. This
         # is not a user-loaded plugin or a relaxation of legacy v1 admission.
         import catalog_workflow as catalog_adapter
         import gegi_workflow as gegi_adapter
-        require(workflow in (catalog_adapter,gegi_adapter) and not continuation and not bootstrap_source,'Unsupported workflow adapter.')
+        require(workflow in (catalog_adapter,gegi_adapter) and not continuation,'Unsupported workflow adapter.')
         plan=workflow.admit(plan,root,resume=resume);kind=workflow.KIND;stage_validator=workflow.validate_stage
     resolved=plan['resolved'];s=resolved['selection'];directory=run_path(s['name'],root)
     with execution_lease(root):
@@ -1164,15 +1158,13 @@ def inspect(name,root=ROOT):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('catalog','check','preview-batches','run','continue','resume','inspect','stop','finalize-results','check-catalog','run-catalog','resume-catalog','inspect-catalog','check-gegi','run-gegi','resume-gegi','inspect-gegi','stop-gegi','check-batches','run-batches','resume-batches','inspect-batches','stop-batches'))
-    p.add_argument('--config');p.add_argument('--plan');p.add_argument('--name');p.add_argument('--dispatch-id',help=argparse.SUPPRESS);p.add_argument('--acceptance',help=argparse.SUPPRESS);p.add_argument('--bootstrap-source',action='store_true',help='Explicit CLI-only first source acceptance; does not enable the browser.');a=p.parse_args(argv)
-    require(not a.bootstrap_source or a.action in ('check','run','resume'),'Source bootstrap is only available for explicit CLI Check, Run or Resume.')
-    require(not a.acceptance or a.action=='check-batches','Acceptance-only batch cap is available only for an explicit bounded batch Check.')
+    p.add_argument('--config');p.add_argument('--plan');p.add_argument('--name');p.add_argument('--dispatch-id',help=argparse.SUPPRESS);a=p.parse_args(argv)
     if a.action in ('check-batches','run-batches','resume-batches','inspect-batches','stop-batches'):
         import batch_execution as E
         if a.action=='check-batches':
             require(a.config,'--config is required.');config=read(Path(a.config))
             if type(config) is dict and 'kind' in config:config=preview_request(config)
-            value=E.check(config,acceptance=read(Path(a.acceptance)) if a.acceptance else None)
+            value=E.check(config)
         elif a.action=='run-batches':require(a.plan,'--plan from Check is required.');value=E.execute(read(Path(a.plan)),dispatch_id=a.dispatch_id)
         elif a.action=='resume-batches':require(a.name,'--name is required.');value=E.execute(read(run_path(a.name)/'resolved-config.json'),resume=True,dispatch_id=a.dispatch_id)
         elif a.action=='inspect-batches':require(a.name,'--name is required.');value=E.inspect(a.name)
@@ -1191,12 +1183,12 @@ def main(argv=None):
         elif a.action=='resume-catalog':require(a.name,'--name is required.');value=C.execute(read(run_path(a.name)/'resolved-config.json'),resume=True,dispatch_id=a.dispatch_id)
         else:require(a.name,'--name is required.');value=C.inspect(a.name)
     elif a.action=='catalog': value=catalog()
-    elif a.action=='check': require(a.config,'--config is required.');value=check(read(Path(a.config)),bootstrap_source=a.bootstrap_source)
+    elif a.action=='check': require(a.config,'--config is required.');value=check(read(Path(a.config)))
     elif a.action=='preview-batches': require(a.config,'--config is required.');value=preview(preview_request(read(Path(a.config))))
-    elif a.action=='run': require(a.plan,'--plan from Check is required.');value=execute(read(Path(a.plan)),dispatch_id=a.dispatch_id,bootstrap_source=a.bootstrap_source)
+    elif a.action=='run': require(a.plan,'--plan from Check is required.');value=execute(read(Path(a.plan)),dispatch_id=a.dispatch_id)
     elif a.action=='continue': require(a.plan,'--plan from verified prefix is required.');value=execute(read(Path(a.plan)),dispatch_id=a.dispatch_id,continuation=True)
     elif a.action=='resume':
-        require(a.name,'--name is required.');d=run_path(a.name);value=execute(read(d/'resolved-config.json'),resume=True,dispatch_id=a.dispatch_id,bootstrap_source=a.bootstrap_source)
+        require(a.name,'--name is required.');d=run_path(a.name);value=execute(read(d/'resolved-config.json'),resume=True,dispatch_id=a.dispatch_id)
     elif a.action=='inspect': require(a.name,'--name is required.');value=inspect(a.name)
     elif a.action=='finalize-results':
         require(a.name,'--name is required.')

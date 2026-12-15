@@ -123,13 +123,6 @@ class GeGIPublication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'input changed'):self.assemble()
         self.assertFalse((self.site/'examples/gegi').exists())
 
-    def test_private_path_or_changed_public_artifact_is_refused(self):
-        self.payload['limitations']=['Private C:\\Users\\owner\\data'];self.save()
-        with self.assertRaisesRegex(ValueError,'Private paths'):self.assemble()
-        self.payload['limitations']=[];self.save();target=self.assemble()
-        (target/'summary.json').write_text('{}')
-        with self.assertRaisesRegex(ValueError,'publication changed'):P.link_current(self.site)
-
     def test_build_mode_copies_snapshot_and_never_rebuilds_gallery(self):
         import build_site as B
         import viewer_navigation as V

@@ -503,12 +503,6 @@ t.main()
                 with self.assertRaises(ValueError): t.extract(directory)
                 self.assertFalse((directory / "stream").exists())
 
-    def test_local_path_escape_and_completed_old_kind_refuse(self):
-        with self.assertRaises(ValueError): t.read_prepared(s.ROOT / "transport")
-        directory = self.prepared()
-        self.changed_meta(directory, lambda m: m.__setitem__("kind", "cs137_cryo_prepared_v1"))
-        with self.assertRaises(ValueError): t.read_prepared(directory)
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

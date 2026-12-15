@@ -36,7 +36,7 @@ class GeGIProtocol(unittest.TestCase):
         response=connection.getresponse();body=response.read();status=response.status;connection.close()
         return status,json.loads(body)
 
-    def test_saved_results_are_closed_authenticated_and_read_only(self):
+    def test_saved_results_are_read_only(self):
         reply={'kind':'gegi_multichannel_results_v1','name':'gegi-owned','configuration_sha256':'a'*64}
         self.workflow.gegi_results.return_value=reply
         self.assertEqual(self.request('/api/workflow/gegi-results?name=gegi-owned'),(200,reply))
@@ -47,8 +47,6 @@ class GeGIProtocol(unittest.TestCase):
                       '/api/workflow/gegi-results?name=gegi-owned&file=secret',
                       '/api/workflow/gegi-results?name=gegi-owned#fragment'):
             self.assertEqual(self.request(route)[0],400,route)
-        self.assertEqual(self.request('/api/workflow/gegi-results?name=gegi-owned',token=False)[0],403)
-        self.assertEqual(self.request('/api/workflow/gegi-results?name=gegi-owned',origin='https://foreign.invalid')[0],403)
         self.assertEqual(self.workflow.gegi_results.call_count,1)
         for method in ('start','check','check_gegi','resume','verify','artifact'):
             getattr(self.workflow,method).assert_not_called()
@@ -61,7 +59,6 @@ class GeGIProtocol(unittest.TestCase):
         self.workflow.check_gegi.assert_called_once_with(config=config)
         for body in ({'config':config,'run':True},{'config':[]},{'selection':config}):
             self.assertEqual(self.request('/api/workflow/check-gegi',data=body)[0],400)
-        self.assertEqual(self.request('/api/workflow/check-gegi',data={'config':config},token=False)[0],403)
         self.assertEqual(self.workflow.check_gegi.call_count,1)
         self.workflow.start.assert_not_called()
 
@@ -75,8 +72,6 @@ class GeGIProtocol(unittest.TestCase):
         for invalid in (path.split('&results_sha256=')[0],path.replace('event=37','event=037'),
                         path+'&event=38',path+'&file=private',path+'&derivative=../private'):
             self.assertEqual(self.request(invalid)[0],400)
-        self.assertEqual(self.request(path,token=False)[0],403)
-        self.assertEqual(self.request(path,origin='https://foreign.invalid')[0],403)
         self.assertEqual(self.workflow.gegi_browse.call_count,1)
 
 

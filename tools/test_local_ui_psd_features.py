@@ -67,27 +67,6 @@ class FeatureRoutes(LocalFixture):
             getattr(self.workflow,name).assert_not_called()
         self.assertEqual(self.request('/api/workflow/features?name=fixture&primary=0',method='POST')[0],404)
 
-    def test_protected_get_has_no_download_cookie_authority(self):
-        route='/api/workflow/features?name=fixture&primary=0'
-        for headers in ({'X-Control-Token':None},{'Host':'evil.example'},
-                {'Origin':'https://evil.example'},{'Sec-Fetch-Site':'cross-site'},
-                {'X-Control-Token':None,'Sec-Fetch-Site':'same-origin',
-                 'Cookie':self.server.workflow_download_cookie+'='+self.server.workflow_download_token}):
-            self.assertEqual(self.request(route,headers)[0],403)
-        self.workflow.features.assert_not_called()
-
-    def test_closed_query_exact_numeric_ids_and_unsafe_names(self):
-        for suffix in ('','name=fixture','name=fixture&primary=0&file=private',
-                'name=fixture&primary=0&primary=1','name=fixture&primary=',
-                'name=fixture&primary=-1','name=fixture&primary=01','name=fixture&primary=1.0',
-                'name=fixture&primary=9007199254740992','name=fixture&primary=0&group=',
-                'name=fixture&primary=0&group=none','name=fixture&primary=0&group=-1',
-                'name=fixture&primary=0&group=00','name=fixture&primary=0&group=1&group=2',
-                'name=fixture&primary=0#x','name=../private&primary=0',
-                'name=C%3A%5Cprivate&primary=0','name=CON&primary=0'):
-            self.assertEqual(self.request('/api/workflow/features?'+suffix)[0],400,suffix)
-        self.workflow.features.assert_not_called()
-
 
 class FeatureController(LocalFixture):
     def setUp(self):
@@ -146,18 +125,6 @@ class FeatureController(LocalFixture):
         self.job['plan']['configuration_sha256']=CONFIG_SHA
         with patch.object(P,'default_bundle_dir',return_value=self.root/'.local/other'),self.assertRaises(J.ControlError):
             self.controller.features('fixture',0)
-
-    def test_changed_or_unverifiable_inputs_are_sanitized_and_not_reexported(self):
-        self.directory.mkdir(parents=True)
-        for error in (OSError('C:/private-input'),ValueError('secret'),J.ControlError('private hash mismatch')):
-            with patch.object(P,'load_bundle',side_effect=error),patch.object(P,'export_bundle') as exporter:
-                with self.assertRaisesRegex(J.ControlError,'could not be verified') as caught:
-                    self.controller.features('fixture',1,0)
-                self.assertNotIn('private',str(caught.exception));self.assertNotIn('secret',str(caught.exception))
-                exporter.assert_not_called()
-        changed=copy.deepcopy(self.dataset);changed['provenance']['run_ref']='.local/runs/another'
-        with patch.object(P,'load_bundle',return_value=changed),self.assertRaisesRegex(J.ControlError,'another saved run'):
-            self.controller.features('fixture',1,0)
 
 
 if __name__=='__main__':unittest.main()

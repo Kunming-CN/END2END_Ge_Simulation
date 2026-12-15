@@ -35,6 +35,10 @@ def sha256(path):
 
 def build_observer(directory):
     """Build into a new local directory, preserving the original RNG CLI and logs."""
+    return build_remage_extension(directory, SOURCE, 'gegi-photon-step-remage', 'gegi_photon_step_observer_build_v1')
+
+
+def build_remage_extension(directory, source_file, name, kind):
     directory = Path(directory).resolve()
     prefix = Path(sys.prefix).resolve()
     compiler = shutil.which(os.environ.get('CXX', 'c++'))
@@ -44,19 +48,19 @@ def build_observer(directory):
              for name in ('--cflags', '--libs')}
     directory.mkdir(parents=True, exist_ok=False)
     source = directory/'main.cc'
-    shutil.copyfile(SOURCE, source)
-    executable = directory/'gegi-photon-step-remage'
+    shutil.copyfile(source_file, source)
+    executable = directory/name
     command = [compiler, *flags['--cflags'], '-std=c++17', '-O2', '-I'+str(prefix/'include/remage'),
                str(source), '-L'+str(prefix/'lib'), '-Wl,-rpath,'+str(prefix/'lib'),
                '-lremage', *flags['--libs'], '-o', str(executable)]
     begun = time.perf_counter()
-    receipt = dict(kind='gegi_photon_step_observer_build_v1', status='failed', command=command, source_sha256=sha256(source))
+    receipt = dict(kind=kind, status='failed', command=command, source_sha256=sha256(source))
     try:
         with (directory/'build.log').open('x', encoding='utf-8') as log:
             result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False)
         receipt['returncode'] = result.returncode
         if result.returncode != 0:
-            raise RuntimeError('Observer build failed. See build.log.')
+            raise RuntimeError(f'{name} build failed. See build.log.')
         receipt.update(status='complete', executable_sha256=sha256(executable))
     finally:
         receipt['elapsed_seconds'] = time.perf_counter()-begun

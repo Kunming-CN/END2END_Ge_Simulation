@@ -3,8 +3,11 @@
 ## One-time direction review and active sequence — 2026-12-14
 
 The owner resumed development here after the pause. The single 20-minute
-reminder continues local source and documentation work while idle, without
-starting science or remote delivery. Ownership and worker state are local. The
+reminder recovers interrupted local work. Within an activation continue
+directly to the next core task. The owner explicitly authorizes science.
+Use original inputs and existing checkpoints, preserve sealed results,
+and avoid parameter ladders. Automatically commit, push and merge each
+completed stage to GitHub during continuous development. The
 December 6 sequence below records history, including since-completed work.
 PR131 shipped the one-passive-scatter model. Its separately declared input
 and 34-channel response are sealed. There is no measured trigger assignment
@@ -84,21 +87,329 @@ in nominal noise units. Extending the outgoing-energy rule cannot repair
 these fixed positions and clocks. Reuse the signed signals, all 54 fits,
 the 600 physical comparisons, the 239 measured starts and all old statuses.
 
-Next M3 step. Fit positions and first-active arrival to the measured
-waveform jointly, profiling the three nonnegative energies and both
-homogeneous poles per contact at each position/time point. Start with
-the existing bounded position and native derivative machinery. Use the
-known internal flight delays for every order, including their derivatives.
-Handle vanishing deposit amplitudes as active constraints. Do not count
-the unidentifiable coordinates of an inactive site as measured or replace
-an unavailable derivative by zero. Keep the original strip hypotheses,
-repeated cells, statuses, ID-specific ADC and archives. Expose a resumable
-measured-only preparation and a per-case result before any explicit new
-native calculation. Do not launch all starts, change fit budgets or
-feed source truth into initialization. Only the original physical forward
-model, full ADC and matching selection can supply later source likelihoods.
-The two declared source radii alone cannot supply a continuous distance
-interval. No position, distance or uncertainty claim follows from the fit.
+The single-case measured position and first-active arrival fit is
+implemented locally. The first execution targets original 30, the largest
+remaining residual with free energies. It profiles three nonnegative energies
+and both homogeneous poles per contact, differentiates internal flight
+delays and holds inactive site coordinates. Keep the original hypotheses,
+repeated cells, statuses, ID-specific ADC and archives. Missing derivatives
+remain unknown. Keep the original fit budget. Do not sweep the starts.
+
+The optional measured profile input to a physical chain fit is also
+implemented locally and unexecuted. It transfers eligible positions and
+first arrival with the same original ID, slots and clock. It retains the
+sealed native nodes for exact reuse. The physical line, source, atom,
+branch and any free last deposit remain explicit. Held sites and failures
+give an unavailable start. No fallback or implicit physical assignment.
+
+The measured spatial proposal and its Control binding are implemented
+locally. Each requested update retains the original guide
+index, center and status. It maps flight order back to the original slots
+without matching strip pairs. The entire mixture enters each of the six
+permutation densities. Missing or ineligible updates leave the whole
+request unavailable before any draw. The time law stays independent.
+For a partial numerical guide only, explicitly name the positive original
+slots. Each remaining slot keeps its original centre. A held site cannot
+become a measured physical coordinate or a physical chain start.
+Never use profiled energies, residuals or derivatives as physical evidence.
+
+The three declared measured profiles and guide construction are complete.
+Reuse the full 92/72/75 guide rosters from PROGRESS. An optional explicit
+measured component now shares the proposal with the complete broad mixture.
+Keep the full density at each of the six orders. No new draws yet.
+
+The two fixed sources admit essentially the same best waveform residuals
+with a passive scatter. Control reopens all 20 paired incoming densities
+at the conditional energy extrema. Preserve these results and the original
+seven length failures. Follow the physical measure from here. At each
+ordered position use the energies entering and leaving the first Ge site
+as the two coordinates of the once-scattered branch. Integrate the upstream
+azimuth over Al and air with its geometric Jacobian. Use a normalized
+proposal covering both complete Compton intervals. The measured modes
+can guide these coordinates but carry no mass. Keep the direct branch
+discrete at fixed sites. Apply subsequent transport, absorption mass,
+continuous escape, original readout and fixed-anchor selection to the
+same physical terms. Preserve the full spatial proposal and original
+time law. Do not turn the 20 ratios into source odds or fit the ratios.
+The unit-square energy map, terminal integration and measured selection
+are complete on the original spatial samples. Reuse all 144 pairs
+and 72 direct terms. The angular transform replaces passive-volume
+sampling. The two input radii are both outside the configured acquisition
+radius. The acquisition mixes two sources. Neither a common true position
+nor a source assignment is available for the group. Carry the same two
+candidate positions into complete-parent Co60 transport with fixed Cs137
+and no initial daughters. Keep all delayed products of new Cs parents.
+Shared seeds across different positions give coupled libraries and cannot
+supply independent numerical confirmation. No new production acquisition.
+
+Both transports and the paired empty-start calculation are complete.
+The original 240 mm library has no positive Ge deposit. The subsequent
+whole-decay angular proposal, both transports, 240 native groups and
+eight weighted population rows are complete. Keep the two native
+unknowns and all zeros. Both distances now give signals. None begins
+inside the three original readout windows. The old Palm guides placed
+parents near all three anchors in p1, p2 and p3, but their marks mapped
+to zero in the new banks. Further angular refinements will not resolve
+the time and mark mismatch.
+
+The conditional mark proposal and position-specific selection are
+complete. Ten guided Co arrivals per position cover the three windows.
+Preserve the original full histories, normalized p/q and marginal Palm
+corrections, complete proposal support and missing native mass. ESS 1
+in both lanes still precludes a spatial comparison. No more mark tuning.
+
+The three saved measured profiles now give a two-cell escape hypothesis
+with all 64 line/order triples. Reuse all 26 nominal external intersections
+and the local noise propagation from the saved terminal derivatives.
+The far field remains compatible at 5 degrees. The measured profiles
+stopped at their step limits and have residuals beyond nominal noise.
+Local sensitivity cannot select among distinct branches.
+
+The differential two-cell escape response is complete at all 26
+intersections. Reuse all 312 terms and 18 new material energies.
+It retains both lines and both orders at every position. Keep physical
+zeros separate from unavailable rates. The cell totals and centroid
+covariance supply conditional response guidance only.
+The saved intersections supply starting coordinates only. Do not use their
+frequency, generating branch, inverse variance or truth proximity as a
+source prior. Keep support beyond them. Separate this conditional response
+from the joint original ADC and selection model, which still needs a
+stable integration across source assignments for the mixed acquisition.
+
+The two-cell voltage operator and all 312 conditional recoil curves
+are complete. Preserve the original four native sites and the two new
+centroids. Even unrestricted energies at the six fixed orders leave
+residuals of 4.81–12.45 in nominal noise units. Do not add source
+points or refine a fixed-geometry extremum to repair that mismatch.
+
+The shared-clock response and local projection are complete. None of the
+24 background windows retained earlier native current. Homogeneous tails
+do change the raw samples. They cannot explain the projected residual.
+The original M1 two-site responses give a much lower residual at the
+original coordinates, preserving incompatible 30. All 23 nominal
+positions share two fixed pulse patterns. Their fixed injections, ADC
+and physical transfer are complete. Keep every branch and the source
+volume derivative. The same ADC response can have different material
+transmission. No position prior, physical assignment or independence
+follows. No new geometry search, variation of the solver or sample ladder.
+
+The finite-clock partition and two-pole conditional moments are complete.
+The joint retention lower bounds at the fixed additions keep every
+other history in the complement. Do not apply these bounds to other
+signals or replace the original +1.83257 estimate. The separate
+finite/parallel predictions on the remaining 22 IDs are complete using
+both lines, both orders, absorption and continuous escape. None supplies
+an additional resolved fit. Retain the 11 missing cases. The observed
+free-electron mismatch at fixed sites cannot select a source.
+
+The empirical Ge first-recoil marginal is complete at the 23 fixed
+directions and their parallel limits. Keep all conditional bin weights,
+both electron models, both orders and the 22 additional records.
+The finite versus parallel comparison changes under electron motion.
+The first-energy marginal alone cannot identify the distance.
+
+Next include the second energy on the same ordered quadratics. Recover
+the original conditional energy atoms from their kernel, cosine and
+stored bin weights. Reuse the full measured covariance including the
+off-diagonal term. Compute the discrete absorption response at the
+remaining photon energy and the continuous second Compton response
+over its physical recoil support. Use the existing normalized energy
+law and integrate in measured residual coordinates to resolve narrow
+peaks. Keep the two outcomes separate unless their physical transfer
+and relative masses are available. Keep angular density and missing
+support explicit. No geometry search, kernel training or count ladder.
+Avoid confusing a conditional energy density with a position posterior,
+full readout probability or source-dependent selection.
+
+The saved common-source output, paired numerical errors and Control action
+are implemented and the old period-sum derivation is complete in Control.
+Each hypothesis keeps all IDs and
+its distance from the crystal centre. The two estimators share samples.
+Neither is an independent repeat of the other. The current one draw per
+ID cannot supply a sampling error. The two declared radii cannot identify
+continuous distance. Keep the actual group unresolved and unranked.
+
+The M3 conditional finite source branch is implemented locally, including
+the explicit Control action. It has not run. Require the complete
+original group, an applicable joint model and compatible independent
+saved numerical evidence. Reuse the existing source comparison criteria
+and retain all failures. Never manufacture a second result or run a
+replicate. If using finite prior masses, require their explicit meaning
+conditional on selection of this group and apply them once per common
+source. Keep competing positions, equal distances and their probability
+mass together. A finite model cannot establish continuous distance or
+experimental coverage. Numerical checks share the fixed terminal rule
+and cannot assess its systematic error. The current data have no such declaration or
+independent evidence. Preserve an explicit unavailable outcome. No old
+calculation, prior choice, count, seed or budget change follows.
+
+The M4 scoring path for held-out finite-source estimates is implemented
+locally and unexecuted. Freeze the case list and support before estimation.
+Bind truth from each original acquisition after sealing all estimates,
+including failures. Separate replays, unresolved choices, off-support
+positions and mixed-position acquisitions. No held-out case is currently
+declared. Never substitute the old six-cell interaction study or assign
+26/30/31 to one of the two configured positions using nearby records.
+
+M5 joint rate support is implemented locally and unexecuted. It requires
+a saved population with the corresponding nuclear and emission families
+already present. It separates the rate units, retains the Cs-linked Ba
+inventory and both weighted lanes, and uses signed-log grid comparisons.
+Keep the complete and zero-marginal historical results unchanged. No
+background rate, new target, independent case or calculation is declared.
+
+The optional external-rate marginal is implemented locally and unexecuted,
+including the Control entry and saved-result reader. It treats uncertain
+external photon rates as a nuisance parameter. Require an explicit discrete law before observing
+the group and the same complete external rate support at each nuclear
+activity vector. Combine the weighted numerator and selection separately
+within each saved population before division. Preserve all grid points,
+unknown terms and shared-population covariance. No inferred background,
+automatic execution or change to an old profile.
+
+The local M3/M5 position comparison on a complete shared readout is
+implemented and unexecuted. The isolated-photon product does not cover
+cascades and overlaps. Bind each declared candidate position of one source
+family to its own saved whole-population result on the same original ADC
+union. Match target rates, initial state, detector and all other source
+families. Keep the separate initial Ba library tied to any moved Cs source.
+Retain unavailable alternatives and independent numerical evidence. Never
+move an existing waveform, treat coexisting families as alternative positions,
+multiply per-event ratios, supply implicit priors or launch calculations.
+The saved-study action, optional manifest and designated-family M4
+holdout now share this result. All pre frames remain observed. Require
+a prior conditional on joint anchor acceptance only. No second position
+of the same physical family is supplied by the existing two-source case.
+
+The local implementation now retains shared population and noise streams
+within a declared paired integration, disjoint across numerical checks.
+The projected-selection rate reader binds the saved stable error and
+admitted cell to the same full or zero-marginal activity grid. Never
+repeat the baseline or combine selections from different populations.
+Optional unknown source strength uses one explicit common pre-selection
+law over every rate vector, with no automatic grid or prior.
+
+Both position consumers propagate primary paired influences to numerical
+errors in mm, separate from the conditional covariance. M4 scores central
+distance intervals, discrete sets, achieved probability and missing returns
+over all originals. Optional sampling bounds require independent originals
+and a frozen confidence level. These changes are local and unexecuted.
+No eligible finite model, independent holdout or quantitative source
+position has been established. Reuse the existing sealed studies.
+
+The optional complete-library first-order errors, joint finite rate sets
+and designated-parent activity errors and containment on held-out
+acquisitions are implemented locally, including explicit Control scoring.
+See tools/MAINTENANCE.md for the assumptions. Keep the primary
+readout and the independent integration distinct. Retain unresolved rates
+separately from position availability. Keep the streamlined build and
+delivery workflow and omit routine reviews and security test suites.
+
+The local consumers now propagate shared population and library errors
+to rates, isotope activity shares and fixed-region probabilities. The
+joint activity sets retain complete nuclear vectors with their candidate
+positions or distances after summing over external photon rates. The
+shared readout supports a declared group of isotopes at one location with
+individually bound histories. M4 separates distance choices from position
+choices, retains ambiguous assignments and can compare the
+two integrations on the same original cases. These additions have not
+run. No independent coverage data or new source estimate is available.
+
+M5 can optionally summarize positive deposits from complete histories
+in the original sample spans and in the group. Retain repeated marks,
+delayed daughters and overlapping windows. This local implementation
+uses both saved integrations and optional shared library errors. It
+does not classify observed triggers or establish waveform overlap.
+
+The local finite models now distinguish prior odds from observational
+evidence for competing positions and pooled radii. Both integrations
+retain mean positions, radii and their numerical errors in mm. M4
+retains the true-position, radial and conditional activity log scores.
+M5 separates acceptance from readout at each position and over uncertain
+positions on the original rate grid. No new calculation, holdout, prior
+or source choice.
+
+The four mean errors retain their signed covariance within each
+integration and the separate shared libraries. M4 projects it onto
+nonzero held-out displacements. M5 separates the two registered cobalt
+line contributions by parent occurrence. Optional readout timing uses
+the original sample columns, drift spans and aggregate voltage alone.
+No trigger attribution, amplitude decomposition or new scientific run.
+
+The isolated-photon finite model now retains joint emission-line,
+incidence and terminal probabilities for both integrations. Whole-group
+passive scatter and escape use a common position before marginalization.
+This local path requires independent numerical evidence. Leave 26/30/31
+unresolved. The parent model now accepts an explicitly supplied location
+for rate inference. Keep the activity and emission units separate and
+compare complete rate vectors before pooling the external background.
+The declared vectors and pooled parent alternatives are now connected
+to the shared readout and M4. Known geometry can also use fixed rate
+models for deposit and timing information. Retain each source family
+and distinguish overlapping groups of one occurrence from distinct
+occurrences. No new evidence or independent case has been acquired.
+
+M3/M5 now allow explicit zero-intensity limits for fixed nuclear and
+photon backgrounds, and for any parent at known geometry. Keep all positive
+points and the pre-selection rate law. Preserve both full and
+zero-marginal counting measures and each original denominator.
+Use the existing joint posterior for background-conditional location
+and distance differences. Keep the marginalized spatial estimates
+when grouping holdouts by other active isotopes.
+M4 now scores variable parent activities at known geometry and across
+spatial estimates. Preserve fixed parents and their coordinates in
+both branches. Compare each switchable family for repeated isotopes
+separately from the combined isotope. Keep unassigned cases.
+The shared population now separates zero rate, positive rate without
+a deposit and positive rate with a deposit. Condition on a positive
+rate only after combining positions. When timing is available, match
+drifting histories to positive steps through the original trigger time.
+The isolated-photon group now compares positions and distances for
+all direct versus any passive incidence and all absorbed versus any
+escape. Keep the two partitions separate and the same original draws
+within each comparison. Neither state supplies a measured event label.
+Joint group paths now distinguish both processes on a single photon
+from groups in which they occur exclusively on different photons.
+Retain the within-position joint distribution through selection,
+readout and any conditional source comparison.
+Delayed new-Cs descendants can be paired with earlier direct branches
+in strictly separated sample spans using the occurrence ID. Keep
+initial inventories independent. These local capabilities have not run.
+M4 retains signed sides of distance misses and scores issued intervals
+against the frozen prior. M5 conditions shared-parent probabilities
+on identified line pairs or ordered Cs and Ba signals. Preserve every
+unresolved cobalt ancestry and unavailable conditioning denominator.
+Preserve the original log factors alongside the centered contrasts.
+Only the isolated-photon design has independent per-trigger streams.
+For shared readouts restore each site's population offsets before
+comparing positions. The radial holdout pools existing cases and
+position-specific simultaneous bounds without adding observations.
+Keep the within-radius spread separate from the variation of the
+conditional centres and the physical spread of distances. The M4
+comparison uses returned posterior variance and squared errors on
+the same held-out cases. No measured calibration follows.
+Rate columns now keep separate offsets in the selection and readout
+lanes. Cobalt drift pairs require one shared trigger sample. The
+position and activity cross moments and held-out error products now
+use the original finite grid. Preserve the original rate units,
+complete position support and the distinction between known and
+inferred coordinates.
+Joint location and activity choices use pooled photon settings.
+Holdouts retain unresolved combinations and the simultaneous
+comparison family fixed by the declared grid. Designated source
+deposits and original drift groups can condition the same locations.
+The optional family voltage products are recorded during future
+explicit response sums only. Keep all earlier summed responses and
+never rerun them for an optional voltage output.
+The deposited energy by family uses the full original mark libraries,
+including zeros, with distinct window and union accounting. The same
+energy now follows saved photon branch and daughter ancestry. Keep
+missing line attribution separate and retain total energy. Isolated
+photons share one location when combining lines and energy budgets.
+The population model now retains nuclear totals within each complete
+vector, plus within-vector and between-vector location spread. Compare
+sealed conditional centres with marginal locations only after matching
+the true activity vector. Do not condition the blind estimate on truth.
 
 ## One-time progress review and execution order — 2026-12-06
 

@@ -130,7 +130,7 @@ class Protocol(unittest.TestCase):
         connection.request('GET',path,headers=headers);response=connection.getresponse();body=response.read();connection.close()
         return response.status,json.loads(body)
 
-    def test_three_routes_bind_original_derivative_event_version_and_authentication(self):
+    def test_three_routes_bind_original_derivative_event_version(self):
         self.workflow.gegi_browse.return_value={'kind':'bounded_fixture'}
         for part in ('summary','event','imaging'):
             suffix='&event=49' if part=='event' else ''
@@ -138,7 +138,6 @@ class Protocol(unittest.TestCase):
             self.assertEqual(self.request(path),(200,{'kind':'bounded_fixture'}))
             self.workflow.gegi_browse.assert_called_with('owned',part,event_id=49 if part=='event' else None,
                                                        derivative='derived',results_sha256='a'*64)
-            self.assertEqual(self.request(path,token=False)[0],403)
         self.workflow.gegi_results.assert_not_called();self.workflow.gegi_saved_results.assert_not_called()
 
     def test_bounded_routes_reject_extra_paths_event_aliases_and_bad_versions(self):

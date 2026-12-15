@@ -1,14 +1,10 @@
-# EXPERIMENTAL tiny NEW native-charge group checkpoints (M5b slice)
+# Native charge checkpoints for a fixed cohort
 
-This EXPERIMENTAL fixed-cohort, private-input maintainer CLI generates
-**new SSD native signed charge**, with durable
-group commits. It uses existing immutable radiation deposits and checked field
-cache bytes. It does not import previously calculated charge. Electronics,
-calibration and full end-to-end M5b integration remain pending. Actual SSD host
-acceptance and coordinator reviews are required after the implementation freeze.
-Existing public/legacy one-shot and M5a commands are unchanged.
+This command generates new signed SSD charge from saved radiation deposits
+and cached fields. Each group has its own checkpoint. For a workflow that also
+includes electronics and calibration, see [native readout](NATIVE_READOUT_INTEGRATION.md).
 
-From the project root on the owner's existing Windows computer:
+From the project root on the configured Windows computer,
 
 ```powershell
 $pv = 'C:\Program Files\ParaView 6.1.1\bin\pvpython.exe'
@@ -18,12 +14,8 @@ $pv = 'C:\Program Files\ParaView 6.1.1\bin\pvpython.exe'
 & $pv --no-mpi --disable-registry -B tools/native_group_checkpoints.py --name=tiny-native-v1 --resume
 ```
 
-If the terminal's Julia alias does not start the pinned runtime, `JULIA_EXE`
-may select the **already-installed pinned Julia 1.13.0 executable** for the
-current terminal and its children only. Use the coordinator's recorded runtime
-path, then restore the prior terminal value after the command. Do not change
-PATH, global package settings or installed environments. The selected runtime
-still must pass the existing probe, hashes and resume equality gates.
+If the terminal's Julia alias points elsewhere, set `JULIA_EXE` in the current
+terminal to your installed Julia 1.13.0 executable. Resume uses the recorded runtime.
 
 The declared AK02 cohort is original primaries **0, 2594, 3950**: three selected
 primaries, one true zero, two nonzero groups and 91 retained deposition rows.
@@ -99,22 +91,4 @@ is no automatic retry or permission change.
 
 Bounded limits: at most eight selected primaries, four groups, 100 raw rows,
 500,000 full charge samples/group, 4 MiB JSON, 600 s worker and 4 MiB child output.
-The experimental interface exposes only the stated cohort, not arbitrary selection,
-physics or cache overrides. It needs existing private inputs; this is not a
-fresh-machine setup route. No new environment, daemon, database, GUI or website
-export is added.
-Ordinary orchestration entry, readout and calibration integration remain the NEXT
-M5b task; this lifecycle fix does not add them.
-
-Source-only fixture tests explicitly mock native physics. The separate opt-in
-host harness generates one new tiny uninterrupted reference and one new driver-
-death/resumed output, with identical seeds/backend. It compares every signed
-native numeric value, support, identity, flag and error/null exactly, excluding
-only native runtime seconds. It also checks immutable-file hash/size/mtime reuse,
-one actual group-ready event per group/output and completed no-write behavior.
-Death injection belongs only to the test harness; product code has no validation
-bypass. See the local implementation `HANDOFF.md` for frozen commands and status.
-The host test harness defaults to the immutable original `FREEZE.json`. A
-distinct corrected candidate can use `--source-freeze=PROJECT_RELATIVE_JSON`
-under the implementation evidence root; the complete source inventory and every
-hash must match before host work. Previous freezes and failed attempts remain.
+The command uses the stated private inputs and fixed cohort.

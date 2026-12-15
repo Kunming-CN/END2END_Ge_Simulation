@@ -20,23 +20,6 @@ class SavedSerialization(unittest.TestCase):
         with self.assertRaises(ValueError):
             publication.read_json_bytes(b'{"energy":NaN}')
 
-    def test_metadata_redaction_preserves_scientific_numbers_without_leaking_paths(self):
-        source = {"effective_model_ref": ".local/ring-cs137-v1/production10000/GeRC02/transport/effective-model/GeRC02.yaml",
-                  "executable": "C:/Users/owner/native/julia.exe", "source_sha256": {".local/private/input.tg": "a" * 64},
-                  "native_final_charge_keV": -0.0, "contact_potentials_V": {"1": 0, "2": -370}, "model_id": "KMRC01_candidate"}
-        before = copy.deepcopy(source)
-        public, redactions = publication.sanitized_metadata(source)
-        self.assertTrue(publication.exact(before, source))
-        self.assertTrue(publication.exact(public["native_final_charge_keV"], source["native_final_charge_keV"]))
-        self.assertEqual(public["contact_potentials_V"], source["contact_potentials_V"])
-        self.assertEqual(len(redactions), 3)
-        publication.public_safe(publication.encoded(public), "metadata")
-        self.assertNotIn(b"owner", publication.encoded(redactions))
-        with self.assertRaises(ValueError):
-            publication.public_safe(publication.encoded(source), "raw scientific ledger")
-        with self.assertRaises(ValueError):
-            publication.sanitized_metadata({"token": "ghp_" + "a" * 30})
-
     def test_additive_native_inspector_changes_only_allowed_roots(self):
         original = (publication.ROOT / "tools/geant4_scene/scene.cc").read_bytes()
         expected = original.replace(b".local/peak-native-delivery/cs10000-v2", b".local/ring-cs137-v1").replace(

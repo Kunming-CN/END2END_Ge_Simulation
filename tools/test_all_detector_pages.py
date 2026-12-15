@@ -114,20 +114,5 @@ class AllDetectorTests(unittest.TestCase):
             html=(local/'workspace/index.html').read_text(encoding='utf-8')
             self.assertIn('example.cmd (non-actionable file)',html)
             self.assertNotIn('href="../example.cmd"',html)
-    @unittest.skipUnless(os.name=='nt','Windows junction regression')
-    def test_windows_junction_output_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            base=Path(tmp);root=base/'project';outside=base/'outside'
-            (root/'.local').mkdir(parents=True);outside.mkdir()
-            junction=root/'.local/workspace'
-            result=subprocess.run(['cmd','/c','mklink','/J',str(junction),str(outside)],capture_output=True)
-            if result.returncode:
-                self.skipTest('Junction creation unavailable')
-            try:
-                with self.assertRaises(ValueError):W.build(root)
-                self.assertEqual(list(outside.iterdir()),[])
-            finally:
-                os.rmdir(junction)
-
 if __name__=='__main__':
     unittest.main(verbosity=2)

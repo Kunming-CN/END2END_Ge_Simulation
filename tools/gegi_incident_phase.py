@@ -205,6 +205,7 @@ def run(declaration, output):
               and cfg['dependence'] in ('retain_dependence','isolated_independent_photons')
               and baseline['dependence']==combined['dependence']=='retain_dependence'
               and baseline['prepared']==scores['prepared']==columns['prepared']==incoming['prepared']==cfg['prepared']
+              and baseline['summary'].get('position_guidance')==incoming['summary'].get('position_guidance')==plan.get('position_guidance')
               and scores['kind']==measured.KIND and combined['factors']==scores['factors']
               and scores['plan']['sha256'] and score_plan['numpy_version']==np.__version__,
               'Require the complete declared terminal scores and the same unconditioned group of original IDs.')

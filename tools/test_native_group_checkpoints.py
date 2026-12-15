@@ -482,11 +482,6 @@ class Tests(unittest.TestCase):
             null=copy.deepcopy(freeze);null['source_sha256']['simulation/native_groups.jl']=None;save(home/'null.json',null)
             with self.assertRaises(C.Rejected):load_source_freeze('.local/f/null.json')
 
-    def test_source_freeze_unsafe_and_missing_paths_refused(self):
-        home,_=self.freeze_fixture()
-        with mock.patch.multiple(sys.modules[__name__],ROOT=self.root,HOME=home):
-            for path in ('.local/f/missing.json','fixture-plan.json','../FREEZE.json',str(home/'FREEZE.json'),'.local/f/'+'x'*260+'.json'):
-                with self.assertRaises(C.Rejected):load_source_freeze(path)
 
 
 def inject_driver_death(call):

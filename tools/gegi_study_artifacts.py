@@ -5,8 +5,10 @@ import copy
 from collections import Counter
 import gzip
 import hashlib
+from itertools import combinations
 import json
 import math
+import struct
 from pathlib import Path
 
 import scenario_workflow as W
@@ -15,6 +17,7 @@ from gegi_source_comparison import KIND as SOURCE_COMPARISON, legacy_summary, ph
 KIND = 'gegi_source_study_v1'
 COMPARISON = 'gegi_fixed_modeled_pair_two_point_comparison_v1'
 HOLDOUT = 'gegi_six_cell_interaction_holdout_completion_v1'
+SOURCE_HOLDOUT = 'gegi_source_position_holdout_v1'
 NORMALIZATION = 'gegi_finite_conditional_normalization_diagnostic_v1'
 SOURCE_NATIVE = 'gegi_source_constrained_native_proposal_v1'
 SOURCE_NATIVE_SHAPES = 'gegi_source_native_continuous_shapes_v1'
@@ -39,6 +42,9 @@ POPULATION_IMPORTANCE_INTEGRAL = 'gegi_population_importance_integral_v1'
 POPULATION_SELECTION_REFINEMENT = 'gegi_saved_population_selection_refinement_v1'
 POPULATION_ACTIVITY_PROFILE = 'gegi_saved_population_activity_profile_v1'
 POPULATION_ZERO_MARGINAL = 'gegi_saved_population_zero_marginal_profile_v1'
+POPULATION_RATE_SELECTION = 'gegi_saved_population_rate_selection_v1'
+POPULATION_EMPTY_START = 'gegi_population_empty_start_v1'
+EMPTY_START_POSITIONS = 'gegi_empty_start_positions_v1'
 POPULATION_OBSERVED_CELL = 'gegi_saved_population_observed_cell_v1'
 POPULATION_NOISE_FACTORIZATION = 'gegi_saved_population_noise_factorization_v1'
 POPULATION_ANCHOR_OWNERSHIP = 'gegi_saved_population_anchor_ownership_certificates_v1'
@@ -50,6 +56,20 @@ PHOTON_CHAIN_NATIVE = 'gegi_ordered_photon_chain_native_v1'
 PHOTON_CHAIN_SITE_BASIS = 'gegi_photon_chain_site_basis_v1'
 PHOTON_CHAIN_ADC = 'gegi_fixed_photon_chain_adc_factor_v1'
 PHOTON_CHAIN_FIT = 'gegi_declared_photon_chain_fit_v1'
+MEASURED_POSITION = 'gegi_measured_position_onset_fit_v1'
+CLUSTER_CONES = 'gegi_measured_cluster_cones_v1'
+CLUSTER_SENSITIVITY = 'gegi_clustered_source_sensitivity_v1'
+CLUSTER_RESPONSE = 'gegi_clustered_escape_response_v1'
+CLUSTER_READOUT = 'gegi_clustered_readout_v1'
+CLUSTER_HISTORY = 'gegi_clustered_history_v1'
+CLUSTER_LINEAR = 'gegi_clustered_linear_response_v1'
+TWO_CELL_UNION = 'gegi_measured_two_cell_union_v1'
+TWO_CELL_ADC = 'gegi_measured_two_cell_adc_v1'
+TWO_CELL_TRANSFER = 'gegi_two_cell_transfer_v1'
+QUIET_CLOCK = 'gegi_quiet_clock_v1'
+QUIET_TRIGGER = 'gegi_quiet_trigger_v1'
+TWO_CELL_PREDICTIONS = 'gegi_two_cell_predictions_v1'
+TWO_CELL_RECOIL = 'gegi_two_cell_recoil_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -89,6 +109,17 @@ INCIDENT_INTEGRAL = 'gegi_measured_incident_path_integral_v1'
 INCIDENT_INPUTS = INCIDENT_INTEGRAL+'_incidence'
 INCIDENT_PHASE = 'gegi_measured_incident_phase_v1'
 INCIDENT_SITE_FIT = 'gegi_measured_incident_site_fit_v1'
+INCIDENT_ENERGY_PROFILE = 'gegi_measured_incident_energy_profile_v1'
+INCIDENT_PASSIVE_WITNESS = 'gegi_incident_passive_witness_v1'
+INCIDENT_PASSIVE_TRANSFER = 'gegi_measured_passive_transfer_v1'
+INCIDENT_ENERGY_INTEGRAL = 'gegi_energy_incidence_integral_v1'
+INCIDENT_SOURCE = 'gegi_measured_incident_common_source_v1'
+INCIDENT_FINITE_SOURCE = 'gegi_measured_incident_finite_source_v1'
+POPULATION_POSITION = 'gegi_joint_population_source_position_v1'
+KNOWN_SITE = 'conditional_joint_population_at_known_position_only'
+MISSING_SITE = 'unavailable_joint_population_at_known_position'
+KNOWN_RATES = 'conditional_discrete_rates_at_known_position_only'
+POPULATION_POSITION_MODEL = 'designated_family_joint_population_position'
 INCIDENT_MODEL = 'fixed_three_active_direct_and_once_scattered_kn'
 PASSIVE_TERMINAL_MODEL = 'one_passive_compton_then_active_kn_competing_terminals'
 DIRECT_PHOTON_MODEL = 'uncollided_incidence_active_kn_absorption_chain'
@@ -116,6 +147,9 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'parent_arrival_diagnostic': PARENT_ARRIVAL_RESULT,
                'population_activity_profile': POPULATION_ACTIVITY_PROFILE,
                'population_zero_marginal': POPULATION_ZERO_MARGINAL,
+               'population_rate_selection': POPULATION_RATE_SELECTION,
+               'population_empty_start': POPULATION_EMPTY_START,
+               'empty_start_positions': EMPTY_START_POSITIONS,
                'population_observed_cell': POPULATION_OBSERVED_CELL,
                'population_noise_factorization': POPULATION_NOISE_FACTORIZATION,
                'population_anchor_ownership': POPULATION_ANCHOR_OWNERSHIP,
@@ -127,6 +161,20 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_chain_site_basis': PHOTON_CHAIN_SITE_BASIS,
                'photon_chain_adc': PHOTON_CHAIN_ADC,
                'photon_chain_fit': PHOTON_CHAIN_FIT,
+               'measured_position_onset': MEASURED_POSITION,
+               'clustered_source_geometry': CLUSTER_CONES,
+               'clustered_source_sensitivity': CLUSTER_SENSITIVITY,
+               'clustered_escape_response': CLUSTER_RESPONSE,
+               'clustered_readout': CLUSTER_READOUT,
+               'clustered_history': CLUSTER_HISTORY,
+               'clustered_linear': CLUSTER_LINEAR,
+               'two_cell_union': TWO_CELL_UNION,
+               'two_cell_adc': TWO_CELL_ADC,
+               'two_cell_transfer': TWO_CELL_TRANSFER,
+               'quiet_clock': QUIET_CLOCK,
+               'quiet_trigger': QUIET_TRIGGER,
+               'two_cell_predictions': TWO_CELL_PREDICTIONS,
+               'two_cell_recoil': TWO_CELL_RECOIL,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -142,6 +190,14 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'measured_incident_integral': INCIDENT_INTEGRAL,
                'measured_incident_phase': INCIDENT_PHASE,
                'measured_incident_site_fit': INCIDENT_SITE_FIT,
+               'measured_incident_energy_profile': INCIDENT_ENERGY_PROFILE,
+               'measured_incident_passive_witness': INCIDENT_PASSIVE_WITNESS,
+               'measured_passive_transfer': INCIDENT_PASSIVE_TRANSFER,
+               'measured_energy_incidence': INCIDENT_ENERGY_INTEGRAL,
+               'measured_incident_common_source': INCIDENT_SOURCE,
+               'measured_incident_finite_source': INCIDENT_FINITE_SOURCE,
+               'joint_population_source_position': POPULATION_POSITION,
+               'source_position_holdout': SOURCE_HOLDOUT,
                'passive_photon_preparation': PASSIVE_PHOTON_PREPARED,
                'passive_photon_native': PASSIVE_PHOTON_NATIVE}
 
@@ -162,7 +218,9 @@ def source_models():
              status='conditional_model_source_inference_unresolved',
              units=dict(positions='mm', energy='keV', time='ns'),
              supported=['All measured basins, six orders per draw and separate direct, Al and air terms.',
-                        'Conditional terminal factors use each original ADC clock. Unknown terms stay visible.'],
+                        'Conditional terminal factors use each original ADC clock. Unknown terms stay visible.',
+                        'Common-source hypotheses retain detector-relative distances and paired numerical error status.',
+                        'Explicit finite support permits conditional inference with a selected-group prior and independent numerical evidence.'],
              unsupported=['Inferred site count, implicit event independence, source accuracy or interval coverage.']),
         dict(id=PASSIVE_TERMINAL_MODEL, title='Passive chain with competing absorption and escape responses',
              status='declared_terminal_quadrature_available_source_unresolved',
@@ -259,17 +317,30 @@ def source_models():
              unsupported=['A Poisson arrival/activity law, multiple-parent overlap or a joint event likelihood.',
                           'Mixing arrival-prior results through the fixed-onset source-mixture entry or interpreting guidance as a physical time prior.',
                           'Continuous source accuracy, finite-library physics precision or calibrated uncertainty coverage.']),
+        dict(id=POPULATION_POSITION_MODEL, title='Source location and rates on a joint population readout',
+             status='requires_separate_position_libraries_and_independent_saved_evidence',
+             units=dict(positions='world mm',activity='Bq',external_emission='photons/s',time='ns'),
+             supported=['Compare one family or a declared group of isotopes at separately simulated common positions.',
+                        'Infer rates at one independently supplied location with an explicit rate prior.',
+                        'Keep the Cs-linked Ba inventory with its parent and all other locations fixed.',
+                        'Report joint position and activity sets on the original readout and optional model deposit coincidences.',
+                        'Retain missing alternatives, complete population denominators and unresolved numerical comparisons.'],
+             unsupported=['Repositioning a waveform, assigning measured triggers to histories or assuming trigger independence.',
+                          'Continuous position or distance coverage and calibrated source precision.']),
         dict(id=POPULATION_IMPORTANCE_MODEL, title='Joint finite-population importance model',
              status='finite_importance_inference_numerically_unresolved',
-             units=dict(positions='mm', time='ns', activity='Bq', parent_mark_mass='1 / all original library roots'),
+             units=dict(positions='mm', time='ns', activity='Bq',external_emission='photons/s',
+                        parent_mark_mass='1 / all original library roots'),
              supported=['Declared complete Cs/Co parent populations and separate initial Ba inventory with their original source libraries, clocks and zero marks.',
                         'One quiet-start ADC union for the full selected original-ID group and shared finite-anchor selection.',
                         'Fresh full-support Palm importance proposals and saved paired-population numerator/selection arithmetic, with unknown contributions and MCSE.',
                         'Explicit finite activity grids from saved complete populations, with associated initial inventory, zero marks and shared-sample numerical covariance retained.',
+                        'Separate monoenergetic photon rates on a joint target that already includes the complete background libraries.',
                         'Saved zero-mark Poisson marginalization when the complete proposal and ADC factor admit that exact factorization; all zero census and nonzero unknowns remain bound.',
                         'Saved observed-ADC-cell selection decomposition only after the original fixed anchors explicitly admit the original code union.',
                         'Conditional noise products over disjoint ADC components using distinct saved noise rows, retaining complete populations as the independent outer units.'],
-             unsupported=['Resolved source position/distance, calibrated source probabilities or uncertainty coverage.',
+             unsupported=['Adding an absent photon source by reweighting an isotope-only calculation.',
+                          'Resolved source position/distance, calibrated source probabilities or uncertainty coverage.',
                           'Treating shared inner noise draws as independent populations or multiplying old event conditional ratios.',
                           'Whole-acquisition baseline estimation or stationary electronic history, and nonlinear carrier interactions across separate families.']),
         dict(id='joint_cs137_co60_acquisition', title='Joint Cs-137 / Co-60 acquisition',
@@ -307,9 +378,15 @@ def _bound(root, binding):
 
 
 def _reader(root):
-    """Reuse explicitly referenced documents during one registration boundary."""
+    """Reuse documents and sealed binary bindings within one study read."""
     documents = {}
-    def read(binding):
+    files = {}
+    def read(binding, *, binary=False):
+        if binary:
+            key = (binding['ref'], binding['sha256'])
+            if key not in files:
+                files[key] = _bound(root, binding)
+            return files[key]
         key = (binding['ref'], binding.get('sha256'))
         if key not in documents:
             path = _bound(root, binding) if binding.get('sha256') else W.safe_path(root, binding['ref'])
@@ -371,6 +448,169 @@ def _chain_initialization(root, value, read):
                   'The center projection and separately bound complete ADC belong to the same original trigger.')
         events.append(dict(original_trigger_id=event['original_trigger_id'],observation=observation,groups=groups))
     return plan,result,events
+
+
+def _measured_profile(item, read, *, active_slots=None):
+    """Read sealed numerical coordinates independently of any physical branch or source."""
+    W.require(set(item)=={'ref','sha256'} and item['sha256'],'Bind the measured completion by reference and SHA256.')
+    _,complete=read(item)
+    W.require(complete['kind']==MEASURED_POSITION and complete['status']=='completed_measured_profile_unresolved',
+              'The position and onset input must be a completed measured profile.')
+    _,plan=read(complete['plan'])
+    _,doc=read(complete['result'])
+    _,checkpoint=read(doc['checkpoint'])
+    state=doc['result']
+    config=plan['configuration']
+    tid=config['original_trigger_id']
+    order=config['interaction_order']
+    anchor=config['anchor']
+    clock=plan['clock_contract']
+    init=plan['initialization_source']
+    obs=plan['observation_identity']
+    W.require(plan['kind']==MEASURED_POSITION+'_plan' and config['kind']==MEASURED_POSITION+'_declaration'
+              and doc['kind']==MEASURED_POSITION+'_result' and checkpoint['kind']==MEASURED_POSITION+'_checkpoint'
+              and state['kind']==MEASURED_POSITION and state['phase']=='finished'
+              and doc['plan']==checkpoint['plan']==state['plan']==complete['plan']
+              and checkpoint['solver_state']==state and complete['result']==complete['artifacts']['result.json']
+              and complete['artifacts']['checkpoint.json']==doc['checkpoint']
+              and complete['artifacts']['accepted-arrays']==checkpoint['arrays']
+              and complete['optimization_status']==state['optimization_status'] and complete['energy_face']==state['energy_face']
+              and complete['source_posterior_computed'] is False and doc['exact_adc_likelihood_computed'] is False,
+              'Use the sealed result, final checkpoint and accepted arrays for this measured case.')
+    W.require(type(tid) is int and tid==complete['original_trigger_id']==anchor['original_trigger_id']
+              ==obs['original_trigger_id']==clock['original_trigger_id'] and tid in init['selected_original_trigger_ids']
+              and config['vertex_count']==complete['vertex_count']==3
+              and all(type(i) is int for i in order) and sorted(order)==[0,1,2]
+              and config['native_request']['sha256']==plan['native_request']['sha256']
+              and plan['native_response_identity']==obs['native_response_identity']
+              and plan['native_channels']==obs['native_channels']
+              and anchor['full_context_prepared']==obs['full_context_prepared']
+              and clock==doc['clock_contract']==complete['clock_contract'] and clock['external_origin']=='original_trigger'
+              and clock['source_to_first_flight_added'] is False and clock['trigger_time_ns']==obs['trigger_time_ns']
+              and clock['first_active_onset_unit']=='ns' and clock['onset_prior_applied'] is False,
+              'Keep the measured ID, complete ordered slots, detector, anchor and original trigger clock.')
+    point=state['accepted_free_vector']
+    available=state['accepted_response_status']=='available'
+    onset=point[-1] if available else None
+    absolute=clock['trigger_time_ns']+onset if available else None
+    W.require(len(point)==10 and all(type(v) in (int,float) and math.isfinite(v) for v in point)
+              and hashlib.sha256(struct.pack('<10d',*point)).hexdigest()==state['current_arrays_sha256']['free_vector']
+              and complete['accepted_first_interaction_onset_relative_ns']==doc['accepted_first_interaction_onset_relative_ns']==onset
+              and complete['accepted_first_interaction_onset_absolute_ns']==doc['accepted_first_interaction_onset_absolute_ns']==absolute,
+              'Use the original first active arrival relative to this trigger without adding flight time.')
+    face=state['energy_face']
+    stop=state['optimization_status']
+    reason=None
+    if not available or state['native_failure'] is not None:
+        reason=stop
+    elif face['status']!='regular_energy_face' or face['rank']!=3:
+        reason=face['status']
+    elif active_slots is None and (face['held_sites'] or face['positive_sites']!=[0,1,2]):
+        reason='inactive_site_coordinates_held'
+    elif active_slots is not None and sorted(order[j] for j in face['positive_sites'])!=active_slots:
+        reason='requested_slots_do_not_match_active_sites'
+    elif stop not in ('stopped_local_face_stationary_unresolved','stopped_small_step_unresolved',
+                      'stopped_no_decrease_unresolved','stopped_max_steps_unresolved'):
+        reason=stop
+    else:
+        energy=state['accepted_energies_keV']
+        W.require(len(energy)==3 and all(math.isfinite(v) and v>=0. for v in energy)
+                  and [j for j,v in enumerate(energy) if v>0.]==face['positive_sites']
+                  and [j for j,v in enumerate(energy) if v==0.]==face['held_sites']
+                  and plan['rail_codes']==0 and state['current_arrays_sha256']['residual'] is not None,
+                  'Only positive-energy slots can supply measured coordinates.')
+    source=dict(completion=item,
+                plan=complete['plan'],result=complete['result'],checkpoint=doc['checkpoint'],arrays=checkpoint['arrays'],
+                original_trigger_id=tid,anchor=anchor,initialization_source=init,optimization_status=stop,
+                accepted_response_status=state['accepted_response_status'],accepted_steps=state['accepted_steps'],
+                native_failure=state['native_failure'],linearization_pending=state['linearization_pending'],
+                energy_face_status=None if face is None else face['status'],held_sites=None if face is None else face['held_sites'])
+    return source,plan,point if reason is None else None,reason
+
+
+def measured_chain_start(declaration, read):
+    """Read a completed measured profile as positional guidance for one declared chain."""
+    spec=declaration['saved_position_onset']
+    branch=declaration['branch']
+    order=declaration['interaction_order']
+    tid=declaration['original_trigger_id']
+    escape=branch=='escape'
+    W.require(not {'cells','start_free_vector','saved_initialization'}.intersection(declaration)
+              and type(spec) is dict and set(spec)==({'completion','last_deposit_keV'} if escape else {'completion'})
+              and branch in ('absorption','escape') and type(tid) is int and declaration['vertex_count']==3
+              and all(type(i) is int for i in order) and sorted(order)==[0,1,2],
+              'Bind one measured completion, its physical order and a separate last deposit for escape only.')
+    if escape:
+        last=spec['last_deposit_keV']
+        W.require(type(last) in (float,int) and math.isfinite(last) and last>0.,
+                  'The escape branch requires an independently declared positive last Ge deposit in keV.')
+    source,plan,point,reason=_measured_profile(spec['completion'],read)
+    config=plan['configuration']
+    W.require(tid==source['original_trigger_id'] and order==config['interaction_order']
+              and config['geometry']==declaration['geometry']
+              and config['native_request']['sha256']==declaration['native_request']['sha256']
+              and declaration['full_context_prepared']==source['anchor']['full_context_prepared']
+              and declaration['onset_support_ns']==source['anchor']['onset_support_ns'],
+              'Keep the measured ID, ordered slots, detector and original trigger clock.')
+    # The physical fitter takes coordinates in flight order, unlike the incident proposal.
+    start=None if point is None else point[:9]+([last] if escape else [])+[point[-1]]
+    mapping=dict(status='numerical_initialization_only' if reason is None else 'unavailable_measured_start',
+                 reason=reason,vertex_count=3,interaction_order=order,branch=branch,
+                 cells=config['cells'],start_free_vector=start)
+    source.update(kind=PHOTON_CHAIN_FIT+'_saved_position_onset',mapping=mapping,
+                  scope='Ordered positions and relative first arrival only. No profile energy, derivative, score or source probability is transferred.')
+    return source,plan
+
+
+def _position_start_identity(root,config,raw,plan,read):
+    """Recover the same numerical start and distinguish a shared native reference from its actual ADC."""
+    source,profile=measured_chain_start(raw,read)
+    path,complete=read(source['completion'])
+    W.require(_identity(root,config,complete,path,read)=='bound' and source==plan['initialization_source']
+              and source['mapping']['status']=='numerical_initialization_only'
+              and all(source[key] in plan['input_bindings'] for key in ('completion','plan','result','checkpoint','arrays'))
+              and profile['observed_volts_sha256']==plan['observed_volts_sha256']
+              and profile['sample_times_ns']==plan['sample_times_ns']
+              and profile['sigma_V']==plan['sigma_V'] and profile['injection_energy_keV']==plan['injection_energy_keV'],
+              'Keep the original measured profile, numerical stop and complete ADC evidence with this physical fit.')
+    anchor=source['anchor']
+    _,admission=read(anchor['anchor_admission'])
+    obs=profile['observation_identity']
+    event=admission['selection_event']
+    W.require(anchor['anchor_admission'] in plan['input_bindings']
+              and admission['original_trigger_id']==obs['original_trigger_id']
+              and event['kind']=='fixed_original_trigger_anchor' and event['original_observed_passes'] is True
+              and event['anchor_index']==obs['anchor_index'],
+              'The measured initialization must preserve admission of the same original anchor.')
+    if admission['kind']=='gegi_full_context_anchor_selection_mass_v1':
+        W.require(plan['observation_identity']==obs and admission['measurement_contract']==obs['original_measurement_contract'],
+                  'Keep the direct original-context observation unchanged.')
+        return False
+    W.require(admission['kind']=='gegi_finite_parent_history_evaluation_v1',
+              'Use a saved original-anchor admission with a known observation contract.')
+    _,hypothesis=read(source['initialization_source']['hypothesis'])
+    _,center=read(hypothesis['observation'])
+    full=center['full_context_identity']
+    target=admission['common_target']
+    saved=target['observation']
+    frames=target['conditioning_frame_definition']
+    _,reference=read(anchor['full_context_prepared'])
+    channel_plan=admission['original_native_channel_plan']
+    expected=dict(obs,native_plan=channel_plan,sample_times_from_trigger_ns_sha256=full['sample_times_from_trigger_ns_sha256'])
+    W.require(plan['observation_identity']==expected and admission['common_target_sha256']==W.digest(target)
+              and channel_plan in reference['input_bindings'] and channel_plan in plan['input_bindings']
+              and saved['reference']==obs['reference']==admission['observation_reference']
+              and saved['reference']['original_trigger_id']==reference['original_trigger_id']
+              and saved['full_context_prepared']==admission['full_context_prepared']==anchor['full_context_prepared']
+              and saved['observed']==obs['observed']==admission['observed'] and saved['observed'] in plan['input_bindings']
+              and all(saved[key]==obs[key] for key in ('archive','original_trigger_id','trigger_time_ns',
+                  'original_archive_adc_sha256','original_archive_record_sha256','full_shape','selected_original_trigger_ids'))
+              and saved['sample_time_from_trigger_ns']==obs['sample_times_from_trigger_ns']==plan['sample_times_ns']
+              and frames['pre_indices']==obs['pre_indices'] and frames['onset_support_ns']==anchor['onset_support_ns']
+              and target['selection_event']==event and target['native_channels']==obs['native_channels']
+              and target['native_response_identity']==obs['native_response_identity'],
+              'Use the reference only for detector provenance. The actual event supplies all codes, times and pre frames.')
+    return True
 
 
 def _native_energy_preparation(root, config, value, read):
@@ -544,7 +784,674 @@ def terminal_widths(spec, nodes, read):
     return widths
 
 
+def _incident_profile(root,read,spec,request,center_plan,event,anchor,group,choice):
+    """Map an ordered measured point back to the original three numerical slots."""
+    item=request['completion']
+    if item is None:
+        return None,dict(completion=None,reason='missing_measured_completion')
+    slots=request.get('active_slots')
+    try:
+        source,profile,point,reason=_measured_profile(item,read,active_slots=slots)
+        _bound(root,source['arrays'])
+        _,decl=read(profile['declaration'])
+    except FileNotFoundError as exc:
+        return None,dict(completion=item,reason='missing_measured_input',
+                         missing_ref=Path(exc.filename).relative_to(root).as_posix())
+    _,experiment=read(spec['physical_context_experiment'])
+    init=source['initialization_source']
+    selected=dict(hypothesis_result=request['hypothesis_result'],alternative_index=request['alternative_index'])
+    order=decl['interaction_order']
+    start=[v for slot in order for v in choice['positions_mm'][slot]]+[choice['onset_relative_to_trigger_ns']]
+    saved=event['observation']['full_context_identity']
+    obs=profile['observation_identity']
+    calibration=center_plan['center_calibration_identity']
+    times=profile['sample_times_ns']
+    W.require(source['original_trigger_id']==event['original_trigger_id']==request['original_trigger_id']
+              and source['anchor']==anchor and decl['initialization']==spec['initialization']
+              and init['selected_original_trigger_ids']==spec['selected_original_trigger_ids']
+              and init['group']==group['result'] and init['hypothesis']==selected['hypothesis_result']
+              and init['alternative_index']==selected['alternative_index'] and decl['saved_initialization']==selected
+              and profile['configuration']==dict(decl,cells=choice['cells'],start_free_vector=start,vertex_count=3)
+              and profile['observation']==event['observation']['arrays']
+              and obs['archive']==center_plan['candidate_archive'] and obs['trigger_time_ns']==saved['trigger_time_ns']
+              and obs['original_archive_adc_sha256']==saved['archive_adc_sha256']
+              and obs['original_archive_record_sha256']==saved['archive_record_sha256']
+              and obs['full_shape']==saved['full_shape']==[34,len(times)] and obs['sample_times_from_trigger_ns']==times
+              and hashlib.sha256(struct.pack(f'<{len(times)}d',*times)).hexdigest()==saved['sample_times_from_trigger_ns_sha256']
+              and obs['native_channels']==calibration['channels']
+              and obs['native_response_identity']==calibration['native_response_identity']
+              and decl['geometry']==experiment['physical_inputs']['geometry']
+              and profile['coordinate_evidence']['status']=='verified_exact_identity'
+              and profile['coordinate_evidence']['positions_copied_without_transform'] is True,
+              'Bind this exact measured start, slot assignment, original ADC, detector frame and clock.')
+    receipt=dict(completion=item,reason=reason,interaction_order=order,
+                 **{k:source[k] for k in ('optimization_status','accepted_response_status','accepted_steps',
+                     'linearization_pending','energy_face_status','held_sites','native_failure')})
+    if slots is not None:
+        receipt.update(active_slots=slots,center_only_slots=[j for j in range(3) if j not in slots])
+    if point is None:
+        return None,receipt
+    # order[j] is a slot index, not a strip pair. Repeated cells stay distinct.
+    positions=list(choice['positions_mm'])
+    for j,slot in enumerate(order):
+        if slots is None or slot in slots:
+            positions[slot]=point[3*j:3*j+3]
+    return positions,receipt
+
+
+def incident_guides(root,spec,read,center_plan,events):
+    """Retain one equally weighted component per original alternative, in its saved order."""
+    requests={}
+    if 'measured_position_guides' in spec:
+        declared=spec['measured_position_guides']
+        W.require(type(declared) is list and declared,'Explicitly list each requested measured position update.')
+        for req in declared:
+            W.require(set(req)-{'active_slots'}=={'original_trigger_id','hypothesis_result','alternative_index','completion'}
+                      and type(req['original_trigger_id']) is int and type(req['alternative_index']) is int
+                      and req['alternative_index']>=0 and set(req['hypothesis_result'])=={'ref','sha256'},
+                      'Use a bound hypothesis, its original ID, a zero-based alternative and a measured completion.')
+            if 'active_slots' in req:
+                slots=req['active_slots']
+                W.require(type(slots) is list and 0<len(slots)<3 and all(type(j) is int and 0<=j<3 for j in slots)
+                          and slots==sorted(set(slots)),'Name the positive original slots for a partial numerical guide.')
+            key=(req['original_trigger_id'],req['hypothesis_result']['ref'],req['alternative_index'])
+            W.require(key not in requests,'An alternative can have only one declared position update.')
+            requests[key]=req
+    rosters={}
+    updates=[]
+    for event,anchor in zip(events,spec['anchors'],strict=True):
+        tid=event['original_trigger_id']
+        group,=[g for g in event['groups'] if g['summary']['site_count']==3]
+        guides=[]
+        for row,h in zip(group['summary']['hypotheses'],group['hypotheses'],strict=True):
+            index=h['hypothesis']['hypothesis_index']
+            for i,choice in enumerate(h['initialization']['alternatives']):
+                guide=dict(hypothesis_index=index,alternative_index=i,positions_mm=choice['positions_mm'])
+                req=requests.pop((tid,row['result']['ref'],i),None)
+                if req is not None:
+                    W.require(req['hypothesis_result']==row['result'] and choice['cells']==h['hypothesis']['cells'],
+                              'Keep the original hypothesis hash and the complete strip-slot assignment.')
+                    positions,receipt=_incident_profile(root,read,spec,req,center_plan,event,anchor,group,choice)
+                    guide.update(center_positions_mm=choice['positions_mm'],positions_mm=positions,profile=receipt)
+                    updates.append(dict(original_trigger_id=tid,guide_index=len(guides),hypothesis_index=index,
+                                        alternative_index=i,completion=receipt['completion'],reason=receipt['reason'],
+                                        optimization_status=receipt.get('optimization_status')))
+                    if 'active_slots' in req:
+                        updates[-1]['active_slots']=req['active_slots']
+                guides.append(guide)
+        W.require(tid==anchor['original_trigger_id'] and tid not in rosters and
+                  len(guides)==group['summary']['alternative_count']>0,
+                  'Require the full measured guide set for every original ID.')
+        rosters[tid]=guides
+    W.require(not requests and list(rosters)==spec['selected_original_trigger_ids'],
+              'Every requested guide must match one saved alternative in this original group.')
+    if not updates:
+        return rosters,None
+    unavailable=[v for v in updates if v['reason'] is not None]
+    summary=dict(status='unavailable_measured_guidance' if unavailable else 'measured_positions_only',
+                 unavailable_count=len(unavailable),updates=updates,
+                 scope='Only spatial proposal means change. The full uniform mixture, six permutations and independent time law remain.')
+    if 'measured_component' in spec['proposal']:
+        summary.update(measured_component=spec['proposal']['measured_component'],
+                       scope='Full spatial mixture over all six permutations. Only measured slots use the fitted component scale. The time law is unchanged.')
+    return rosters,summary
+
+
+def check_incident_guides(root,spec,plan,read):
+    """Reopen the actual mixture without drawing, evaluating q or calling the native solver."""
+    if 'measured_position_guides' not in spec:
+        W.require('position_guidance' not in plan and all('profile' not in g for e in plan['events'] for g in e['guides']),
+                  'A center-only declaration cannot acquire measured profile updates.')
+        return
+    _,complete=read(spec['initialization'])
+    center,_,events=_chain_initialization(root,complete,read)
+    rosters,summary=incident_guides(root,spec,read,center,events)
+    W.require(summary==plan['position_guidance'] and summary['unavailable_count']==0
+              and center['candidate_archive']==plan['archive'] and complete['selected_original_trigger_ids']==list(rosters)
+              and [e['original_trigger_id'] for e in plan['events']]==list(rosters)
+              and all(e['guides']==rosters[e['original_trigger_id']] and e['anchor']==a
+                      and e['archive_adc_sha256']==raw['observation']['full_context_identity']['archive_adc_sha256']
+                      and e['archive_record_sha256']==raw['observation']['full_context_identity']['archive_record_sha256']
+                      and e['trigger_time_ns']==raw['observation']['full_context_identity']['trigger_time_ns']
+                      for e,a,raw in zip(plan['events'],spec['anchors'],events,strict=True)),
+              'Preserve the complete position proposal and every requested measured update on reopening.')
+
+
+def incident_profile_inputs(root,read,cfg):
+    """Keep original slot identities. Centre-only slots remain explicit geometry hypotheses."""
+    _,guide=read(cfg['position_guide'])
+    _,inputs=read(guide['inputs'])
+    _,base=read(inputs['basis_declaration'])
+    spec=dict(base,measured_position_guides=inputs['measured_position_guides'])
+    events=guide['events']
+    W.require(cfg['kind']==INCIDENT_ENERGY_PROFILE+'_declaration' and base['source_model']==INCIDENT_MODEL
+              and base['time_reference']=='first_active' and cfg['selected_original_trigger_ids']==base['selected_original_trigger_ids']
+              and guide['active_draws']==0 and cfg['clock']=='saved_first_active_relative_ns',
+              'Use one fixed measured coordinate hypothesis per original trigger on its own clock.')
+    check_incident_guides(root,spec,dict(guide,archive=events[0]['archive']),read)
+    choices=[]
+    for event,entry in zip(events,cfg['cases'],strict=True):
+        index=entry['guide_index']
+        W.require(entry['original_trigger_id']==event['original_trigger_id'] and type(index) is int
+                  and 0<=index<len(event['guides']),'Bind each ordered original ID and guide index.')
+        choice=event['guides'][index]
+        profile=choice['profile']
+        W.require(profile['completion']==entry['completion'] and not profile['reason']
+                  and profile.get('center_only_slots',[])==entry['hypothetical_center_slots'],
+                  'Declare each held slot explicitly as a hypothetical centre only.')
+        choices.append(choice)
+    return events,spec,choices
+
+
+def incident_source_inputs(root,phase_item,read,config=None):
+    """Authenticate the two saved estimators and the detector frame without running a producer."""
+    W.require(set(phase_item)=={'ref','sha256'} and phase_item['sha256'],'Bind a sealed incident phase result.')
+    _,phase=read(phase_item)
+    W.require(phase['kind']==INCIDENT_PHASE,'Use a period-summed result with its bound original integral.')
+    _,original=read(phase['original'])
+    _,prepared=read(phase['prepared'])
+    _,plan=read(prepared['plan'])
+    spec=plan['configuration']
+    ids=spec['selected_original_trigger_ids']
+    points=spec['source_points']
+    if config is None:
+        config=dict(original_trigger_ids=ids,source_points=points,source_model=spec['source_model'],
+                    acquisition=dict(candidate_archive=plan['archive']))
+    W.require(_incident_identity(root,config,phase,read)=='bound'
+              and phase['source_model']==original['source_model']==INCIDENT_MODEL
+              and spec['time_reference']=='first_active' and phase['summary']['original_outer_count_unchanged'] is True
+              and phase['summary']['old_noise_reused'] is True and len(set(ids))==len(ids)>0
+              and len({p['id'] for p in points})==len(points)>0,
+              'Preserve the same ADC group, incident model, source roster and original numerical draws.')
+    geometry=plan['geometry_identity']
+    _,asset=read(geometry['asset'])
+    _bound(root,geometry['geometry'])
+    origin=geometry['coordinate_transform']['translation_global_mm']
+    W.require(geometry['coordinate_frame']=='canonical_transport_world_mm' and geometry['length_unit']=='mm'
+              and geometry['canonical_gdml_sha256']==geometry['geometry']['sha256']
+              and asset['coordinate_convention'].startswith('Canonical crystal centre is global origin')
+              and origin==[0,0,0] and all(len(p['source_mm'])==3 and all(type(v) in (int,float) and math.isfinite(v)
+                    for v in p['source_mm']) for p in points),
+              'Require the declared world coordinates in mm and the bound crystal centre.')
+    if 'source_grid_origin' in spec:
+        _bound(root,spec['source_grid_origin'])
+    identity=dict(original=phase['original'],phase_result=phase_item,prepared=phase['prepared'],plan=prepared['plan'],
+                  archive=plan['archive'],selected_original_trigger_ids=ids,source_model=INCIDENT_MODEL,
+                  source_points=points,source_grid_origin=spec.get('source_grid_origin'),
+                  coordinate_frame=geometry['coordinate_frame'],crystal_center_mm=origin,geometry=geometry['geometry'],
+                  detector_asset=geometry['asset'],original_draws_per_event=spec['proposal']['count_per_event'],
+                  position_guidance=plan.get('position_guidance'))
+    return identity,plan,prepared,dict(original=original,period_sum=phase)
+
+
+def _incident_source_identity(root,config,value,read):
+    identity,_,_,stages=incident_source_inputs(root,value['inputs']['phase_result'],read,config)
+    ids=identity['selected_original_trigger_ids']
+    n=identity['original_draws_per_event']
+    summary=value['summary']
+    terms={}
+    for r in stages['original']['rows']:
+        terms.setdefault((r['source_id'],r['original_trigger_id'],r['sample_index']),[]).append(r['index'])
+    W.require(identity==value['inputs'] and value['status']==summary['status']=='numerically_unresolved'
+              and [row['source'] for row in value['hypotheses']]==identity['source_points']
+              and summary['original_draws_per_event']==n and summary['original_ids']==ids
+              and summary['tested_distances_mm']==sorted({h['distance_from_crystal_center_mm'] for h in value['hypotheses']})
+              and summary['position_guidance']==identity['position_guidance']
+              and summary['joint_status_by_estimator']=={label:{row['source']['id']:row['joint']['status']
+                  for row in parent['sources']} for label,parent in stages.items()}
+              and all(summary[k] is None for k in ('source_position_mm','source_distance_mm','uncertainty'))
+              and summary['ranked'] is False and summary['uncertainty_status']=='unavailable'
+              and all(value[k]==0 for k in ('new_native','new_transport','new_adc','new_draws','new_selection')),
+              'Keep the tested source coordinates separate from any inferred position or statistical interval.')
+    for index,h in enumerate(value['hypotheses']):
+        W.require(h['distance_from_crystal_center_mm']==math.dist(h['source']['source_mm'],identity['crystal_center_mm']),
+                  'Use the original crystal-centred distance in mm.')
+        for label,parent in stages.items():
+            saved=parent['sources'][index]
+            data=h[label]
+            W.require(data['dependence']==parent['dependence'] and data['joint']==saved['joint']
+                      and data['events']==saved['events'] and [e['original_trigger_id'] for e in data['events']]==ids
+                      and [e['original_trigger_id'] for e in data['paired_errors']]==ids
+                      and ((n>1 and saved['joint']['log_ratio'] is not None) or
+                           (data['joint_error']['log_ratio_mcse'] is None and data['joint_error']['ln_log_ratio_mcse'] is None)),
+                      'Keep each saved original and period-summed event, dependence status and joint result.')
+            for error,event in zip(data['paired_errors'],data['events'],strict=True):
+                W.require(error['population_count']==n and len(error['outer_terms'])==n
+                          and [v['sample_index'] for v in error['outer_terms']]==list(range(n))
+                          and all(v['term_indices']==terms[h['source']['id'],event['original_trigger_id'],v['sample_index']]
+                                  for v in error['outer_terms'])
+                          and sum(len(v['term_indices']) for v in error['outer_terms'])==event['term_count']
+                          and ((n>1 and event['ratio_available']) or error['first_order_log_ratio_mcse'] is None),
+                          'Retain the original outer denominator and missing error status.')
+    for (a,b),pair in zip(combinations(value['hypotheses'],2),value['paired_source_contrasts'],strict=True):
+        W.require(pair['source_ids']==[a['source']['id'],b['source']['id']],'Preserve the declared source pair order.')
+        for label in stages:
+            row=pair[label]
+            error=row['numerical_error']
+            x,y=a[label]['joint']['log_ratio'],b[label]['joint']['log_ratio']
+            available=error['status']=='empirical_first_order_only'
+            W.require([e['original_trigger_id'] for e in row['event_errors']]==ids
+                      and all(e['population_count']==n for e in row['event_errors'])
+                      and (not available or (n>1 and x is not None and y is not None
+                           and all(e['status']=='available_first_order_empirical_log_moment' for e in row['event_errors'])))
+                      and row['conditional_log_difference']==(x-y if available else None)
+                      and (available or (error['log_ratio_mcse'] is None and error['ln_log_ratio_mcse'] is None)),
+                      'Require paired event evidence before exposing a numerical source contrast.')
+    return 'bound'
+
+
+def _finite_source_identity(root,config,value,read):
+    """Bind the two saved runs and the complete discrete support without deriving a posterior on reopen."""
+    _,decl=read(value['declaration'])
+    W.require(value['kind']==INCIDENT_FINITE_SOURCE and decl['kind']==INCIDENT_FINITE_SOURCE+'_declaration'
+              and decl['primary']==value['primary'] and decl['independent_check']==value['independent_check']
+              and all(value[k]==0 for k in ('new_native','new_transport','new_adc','new_draws','new_selection')),
+              'Keep the original finite source declaration and existing evidence only.')
+    report=value['summary']
+    checks=value['checks']
+    inputs=value['inputs']
+    points=inputs['source_points']
+    ids=inputs['selected_original_trigger_ids']
+    eligible=value['status']=='conditional_finite_source_only'
+    W.require(value['status']==report['status'] and report['original_ids']==ids and report['ranked'] is False
+              and report['quadrature_bias']=='unassessed_fixed_rule' and report['calibrated_coverage'] is False
+              and report['unresolved_pairs']==[c['source_ids'] for c in checks['contrasts'] if not c['separated']],
+              'Retain every original event and the actual conditional model status.')
+    for lane in ('primary','independent_check'):
+        item=decl[lane]
+        if item is None:
+            W.require(lane=='independent_check' and checks[lane] is None and not eligible,
+                      'An unavailable independent check cannot support a posterior.')
+            continue
+        _,run=read(item)
+        _,phase=read(run['inputs']['phase_result'])
+        _,plan=read(run['inputs']['plan'])
+        _,scores=read(phase['scores'])
+        _,noise=read(scores['declaration'])
+        _,columns=read(scores['columns'])
+        _,rule=read(columns['declaration'])
+        start=noise['first_noise_seed']
+        streams=checks[lane]['streams']
+        W.require(run['kind']==INCIDENT_SOURCE and _incident_source_identity(root,config if lane=='primary' else None,run,read)=='bound'
+                  and all(checks[lane][k]==run['inputs'][k] for k in ('phase_result','prepared','plan'))
+                  and checks[lane]['scores']==phase['scores'] and streams['outer_seed']==plan['configuration']['proposal']['seed']
+                  and streams['outer_count']==run['inputs']['original_draws_per_event']
+                  and streams['draws_per_node']==noise['draws_per_node']
+                  and streams['noise_seed_range']==[start,start+(rule['energy_order']+1)*len(phase['rows'])]
+                  and (lane!='primary' or run['inputs']==inputs),
+                  'Each estimate must come from the exact bound common-source evidence.')
+        if eligible:
+            W.require(all(run['inputs'][k]==inputs[k] for k in ('source_model','source_points','selected_original_trigger_ids',
+                      'archive','geometry','crystal_center_mm','detector_asset')) and run['inputs']['original_draws_per_event']>1
+                      and all(h['period_sum']['dependence']=='isolated_independent_photons'
+                              and h['period_sum']['joint']['log_ratio'] is not None
+                              and h['period_sum']['joint_error']['status']=='empirical_first_order_only'
+                              and all(e['ratio_available'] and not e['unbounded_pre_indices']
+                                      and not e['numerator_unknown_indices'] and not e['selection_unknown_indices']
+                                      for e in h['period_sum']['events']) for h in run['hypotheses']),
+                      'A quantitative result requires both complete joint models on the same support.')
+    if not eligible:
+        W.require(value['status']=='unavailable_finite_source' and report['reasons']
+                  and report['uncertainty_status']=='unavailable'
+                  and all(report[k] is None for k in ('source_position_mm','source_distance_mm','uncertainty','distance_distribution')),
+                  'An unsupported finite model cannot supply a position or interval.')
+        return 'bound'
+    left,right=checks['primary'],checks['independent_check']
+    a,b=left['streams'],right['streams']
+    lo,hi=a['noise_seed_range']
+    low,high=b['noise_seed_range']
+    W.require(checks['same_target'] is True and checks['disjoint_streams'] is True
+              and left['target_sha256']==right['target_sha256'] and a['outer_seed']!=b['outer_seed']
+              and (hi<=low or high<=lo) and all(left[k]['sha256']!=right[k]['sha256'] for k in ('phase_result','prepared','scores'))
+              and [e['source_id'] for e in checks['joint']]==[p['id'] for p in points]
+              and [(e['source_id'],e['original_trigger_id']) for e in checks['events']]==[(p['id'],i) for p in points for i in ids]
+              and [c['source_ids'] for c in checks['contrasts']]==[[p['id'],q['id']] for p,q in combinations(points,2)]
+              and all(e['within_two_mcse'] and e['mcse_at_most_one'] for group in ('events','joint','contrasts') for e in checks[group]),
+              'Preserve the disjoint numerical streams and all source, event and paired contrast checks.')
+    if 'contrast_reference_id' in checks:
+        ref=points[0]['id']
+        W.require(checks['contrast_reference_id']==ref and all(
+            [event['original_trigger_id'] for event in c[lane]]==ids
+            for c in checks['contrasts'] if c['source_ids'][0]==ref for lane in ('primary_events','check_events')),
+            'Use one reference position with both complete original trigger rosters.')
+        parts=report['uncertainty']['numerical_integration']['mean_comparison']['trigger_components']
+        for lane,design in (('primary',a),('independent_check',b)):
+            if parts[lane] is not None:
+                W.require([(r['original_trigger_id'],r['draw_count']) for r in parts[lane]]
+                          ==[(tid,design['outer_count']) for tid in ids],
+                          'Keep contributions on their original independent trigger streams.')
+    paths=report.get('incident_paths')
+    if paths:
+        _,source_plan=read(inputs['plan'])
+        law=source_plan['configuration']
+        energies=law['incident_lines_keV']
+        W.require([e['original_trigger_id'] for e in paths['events']]==ids
+                  and [(l['incident_keV'],l['mass']) for l in paths['emitted_lines']]
+                  ==list(zip(energies,law['line_masses'],strict=True)),
+                  'Keep the original triggers and the declared mixture per emitted photon.')
+        def recover_position(location,rows,field,yes,no):
+            if location.get('status')!='conditional_on_group_path':
+                return
+            on,off=(location[state]['positions'] for state in ('present','absent'))
+            W.require(all(x['id']==y['id']==p['id'] and x['source_mm']==y['source_mm']==p['source_mm']
+                          and math.isclose(math.exp(yes+x[field])+math.exp(no+y[field]),math.exp(p[field]),
+                                           rel_tol=0.,abs_tol=1.e-12)
+                          for x,y,p in zip(on,off,rows,strict=True)),
+                      'Mix the two alternatives back to the same position distribution.')
+        partition=paths.get('group_paths')
+        lines=paths.get('group_lines')
+        if lines:
+            W.require(len(ids)>1 and len(energies)>1 and [r['incident_keV'] for r in lines['uniform']]==energies,
+                      'Keep the original emission lines in the whole-group partition.')
+        if partition is not None:
+            names={'direct_absorbed','passive_only','escape_only','same_photon'}
+            if len(ids)>1:
+                names.add('distinct_photons_only')
+            W.require(set(partition)==names,'Keep the group paths allowed by the original photon count.')
+        for lane,field in (('primary','log_probability'),('independent_check','independent_log_probability')):
+            if paths['events'][0].get('energy'):
+                records=[e['energy'][lane]['components'] for e in paths['events']]
+                if len(ids)>1:
+                    group=paths['group_energy'][lane]['components']
+                    W.require(all(math.isclose(math.fsum(r[k][stage] for r in records),group[k][stage],
+                                              rel_tol=1.e-11,abs_tol=1.e-10)
+                                  for k in group for stage in ('after_selection','after_readout')),
+                              'Keep the energy of each original trigger in the group total.')
+                for record in records:
+                    for stage in ('after_selection','after_readout'):
+                        total=math.fsum(record[k][stage] for k in ('active_deposited_keV','passive_deposited_keV','outgoing_keV'))
+                        W.require(math.isclose(record['incident_keV'][stage],total,rel_tol=1.e-11,abs_tol=1.e-10),
+                                  'Retain passive recoil and escaped energy alongside active Ge deposits.')
+            if lines:
+                contrast=lines['mixed']
+                recover_position(contrast['locations'],value['positions'],field,*contrast[lane]['readout_log_masses'])
+                for stage in ('selection_log_masses','readout_log_masses'):
+                    terms=[r['estimate'][lane][stage][0] for r in lines['uniform']]
+                    terms.append(contrast[lane][stage][0])
+                    W.require(math.isclose(math.fsum(math.exp(x) for x in terms if x is not None),
+                                          1.,abs_tol=1.e-12,rel_tol=0.),'Keep every single-line and mixed-line group.')
+            for key in ('at_least_one_passive','at_least_one_escape','passive_and_escape'):
+                if key in paths:
+                    pair=paths[key]
+                    recover_position(pair.get('locations',{}),value['positions'],field,*pair[lane]['readout_log_masses'])
+            if partition is None:
+                continue
+            both=paths['passive_and_escape']
+            for stage in ('selection_log_masses','readout_log_masses'):
+                def probability(row):
+                    z=row[lane][stage][0]
+                    return math.exp(z) if z is not None else 0.
+                mass={key:probability(row) for key,row in partition.items()}
+                together=mass['same_photon']+mass.get('distinct_photons_only',0.)
+                share=both.get('same_given_both',{}).get(lane)
+                if share and share['status']=='conditional_empirical_only':
+                    term=share[stage.removesuffix('_log_masses')]
+                    W.require(math.isclose(together*math.exp(term['log_probability']),mass['same_photon'],
+                                           rel_tol=0.,abs_tol=1.e-12),
+                              'The conditional shared-photon probability uses all groups with both processes.')
+                W.require(all(math.isclose(x,y,rel_tol=0.,abs_tol=1.e-12) for x,y in (
+                          (math.fsum(mass.values()),1.),(together,probability(both)),
+                          (together+mass['passive_only'],probability(paths['at_least_one_passive'])),
+                          (together+mass['escape_only'],probability(paths['at_least_one_escape'])))),
+                          'The exclusive photon paths must reproduce the joint and both marginal masses.')
+            if both.get('photon_locations',{}).get('status')=='conditional_on_group_path':
+                total=both[lane]['readout_log_masses'][0]
+                within=[partition[k][lane]['readout_log_masses'][0]-total for k in ('same_photon','distinct_photons_only')]
+                recover_position(both['photon_locations'],both['locations']['present']['positions'],field,*within)
+        for event in paths['events']:
+            families,terminals=event['paths'],event['terminals']
+            joint={(c['family'],c['terminal']):c['estimate'] for c in event['joint']}
+            W.require(set(families)=={'direct','G4_Al','G4_AIR'} and set(terminals)=={'absorption','escape'}
+                      and [l['incident_keV'] for l in event['lines']]==(energies if len(energies)>1 else [])
+                      and all([(c['family'],c['terminal']) for c in l['joint']]==list(joint) for l in event['lines'])
+                      and len(event['joint'])==6 and set(joint)=={(f,b) for f in families for b in terminals},
+                      'Keep each incident path and terminal branch together once.')
+            for lane in ('primary','independent_check'):
+                for stage in ('selection_log_masses','readout_log_masses'):
+                    def mass(item):
+                        z=item[lane][stage][0]
+                        return 0. if z is None else math.exp(z)
+                    cells={key:mass(item) for key,item in joint.items()}
+                    def close(x,y):
+                        return math.isclose(x,y,rel_tol=0.,abs_tol=1.e-14)
+                    W.require(close(math.fsum(cells.values()),1.)
+                              and all(close(mass(item),math.fsum(v for k,v in cells.items() if name in k))
+                                      for name,item in (*families.items(),*terminals.items())),
+                              'Retain both marginals of the same conditional path distribution.')
+                    if event['lines']:
+                        by_line=[[mass(c['estimate']) for c in line['joint']] for line in event['lines']]
+                        W.require(all(close(math.fsum(row),mass(line['estimate']))
+                                      for row,line in zip(by_line,event['lines'],strict=True))
+                                  and all(close(math.fsum(col),v)
+                                          for col,v in zip(zip(*by_line,strict=True),cells.values(),strict=True)),
+                                  'Sum the joint line and path probabilities over the original emission support.')
+    return _discrete_identity(value,decl['conditioned_prior'],'exhaustive_positions_given_selected_group_and_pre_frames')
+
+
+def distance_distribution(rows,*,include_prior=False):
+    """Group the positions by radius once, in the declared position order."""
+    groups={}
+    for row in rows:
+        groups.setdefault(row['distance_mm'],[]).append(row)
+    result=[]
+    for d,group in sorted(groups.items()):
+        p=math.fsum(r['probability'] for r in group)
+        row=dict(distance_mm=d,ids=[r['id'] for r in group],probability=p)
+        if include_prior:
+            mass=math.fsum(r['prior_mass'] for r in group)
+            row.update(prior_mass=mass,log_probability_change=math.log(p)-math.log(mass) if len(groups)>1 else 0.)
+        result.append(row)
+    return result
+
+
+def position_comparison(rows,contrasts):
+    """Use direct contrasts with the primary mode, without transitive decisions."""
+    points={p['id']:p for p in rows}
+    top=max(rows,key=lambda p:p['log_probability'])
+    ref=top['id']
+    pairs=[]
+    for c in contrasts:
+        left,right=c['source_ids']
+        if ref not in (left,right):
+            continue
+        other=points[right if ref==left else left]
+        sign=1. if ref==left else -1.
+        a=top['log_probability']-other['log_probability']
+        b=(top['independent_log_probability']-other['independent_log_probability']
+           if 'independent_log_probability' in top else a+sign*c['log_check_minus_primary'])
+        prior=math.log(top['prior_mass'])-math.log(other['prior_mass'])
+        ea,eb=c['primary_mcse'],c['check_mcse']
+        pairs.append(dict(alternative_id=other['id'],primary_log_odds=a,check_log_odds=b,
+                          prior_log_odds=prior,observation_log_change=a-prior,primary_mcse=ea,check_mcse=eb,
+                          separated=a>2.*ea and b>2.*eb))
+    unresolved=[c['alternative_id'] for c in pairs if not c['separated']]
+    return dict(reference_id=ref,status='undecided' if unresolved else 'separated',
+                competing_ids=unresolved,contrasts=pairs)
+
+
+def radial_status(radii,contrasts):
+    if len(radii)==1:
+        return 'fixed'
+    top=max(r['probability'] for r in radii)
+    unique=sum(r['probability']==top for r in radii)==1
+    return 'separated' if unique and all(c['separated'] for c in contrasts) else 'undecided'
+
+
+def _mean_error_identity(error,constant,field):
+    status=error['status']
+    se=error[field]
+    logse=error['ln_'+field]
+    if constant:
+        valid=status=='constant_on_declared_support' and se==0. and logse is None
+    elif status=='first_order_empirical_only':
+        valid=se is not None and math.isfinite(se) and se>0. and math.isfinite(logse)
+    elif status in ('linear_underflow','linear_overflow'):
+        valid=se is None and logse is not None and math.isfinite(logse)
+    else:
+        valid=status=='unavailable_zero_empirical_variance' and se is None and logse is None
+    W.require(valid,'Keep unavailable sampling errors distinct from a mean fixed by the support.')
+
+
+def _discrete_identity(value,prior,kind):
+    inputs=value['inputs']
+    points=inputs['source_points']
+    report=value['summary']
+    rows=value['positions']
+    W.require(not report['reasons'] and report['uncertainty_status']=='conditional_discrete_posterior_only'
+              and prior['kind']==kind
+              and 0.<report['uncertainty']['credible_mass']==prior['credible_mass']<=1.
+              and math.isclose(math.fsum(m['mass'] for m in prior['points']),1.,rel_tol=0.,abs_tol=1.e-14)
+              and len(rows)==len(points)==len(prior['points']) and len(points)>1
+              and len({tuple(p['source_mm']) for p in points})==len(points)
+              and all(r['id']==p['id']==m['id'] and r['source_mm']==p['source_mm']==m['source_mm']
+                      and r['prior_mass']==m['mass']>0. and r['probability']>0.
+                      and r['distance_mm']==math.dist(p['source_mm'],inputs['crystal_center_mm'])
+                      for r,p,m in zip(rows,points,prior['points'],strict=True))
+              and math.isclose(math.fsum(r['probability'] for r in rows),1.,rel_tol=0.,abs_tol=1.e-14)
+              and report['distance_distribution']==distance_distribution(rows,include_prior='log_probability_change' in rows[0]),
+              'Bind the complete position law and the probability of each radius.')
+    radii=report['distance_distribution']
+    if 'position_comparison' in report:
+        W.require(report['position_comparison']==position_comparison(rows,value['checks']['contrasts']),
+                  'Keep position choices tied to the same prior and both paired integrations.')
+    interval=report['uncertainty'].get('distance_interval_mm')
+    numerical=report['uncertainty'].get('numerical_integration')
+    if numerical is not None:
+        ids=[r['id'] for r in rows]
+        incident=value['kind']==INCIDENT_FINITE_SOURCE
+        coupling='shared_positions_within_original_trigger' if incident else value['checks']['numerical_coupling']
+        def expected_streams(lane):
+            if incident:
+                count=value['checks'][lane]['streams']['outer_count']
+                return [dict(stream=tid,source_ids=ids,original_count=count) for tid in inputs['selected_original_trigger_ids']]
+            if coupling=='paired_by_population':
+                return [dict(stream='joint_population',source_ids=ids,original_count=value['hypotheses'][0][lane]['population_count'])]
+            return [dict(stream=h['source']['id'],source_ids=[h['source']['id']],original_count=h[lane]['population_count'])
+                    for h in value['hypotheses']]
+        W.require(numerical['kind']=='primary_posterior_mean_integration_error'
+                  and numerical['coupling']==coupling and numerical['streams']==expected_streams('primary')
+                  and numerical['reference_id']==max(rows,key=lambda r:r['log_probability'])['id']
+                  and set(numerical['coordinates'])=={'x','y','z','distance'},
+                  'Retain the actual primary numerical groups and the four distinct posterior means.')
+        for k,name in enumerate(('x','y','z','distance')):
+            constant=len({(*r['source_mm'],r['distance_mm'])[k] for r in rows})==1
+            _mean_error_identity(numerical['coordinates'][name],constant,'mcse_mm')
+            second=numerical.get('mean_comparison',{}).get('coordinates')
+            if second:
+                item=second[name]
+                W.require(item['primary_mm']==[*report['source_position_mm'],report['source_distance_mm']][k]
+                          and item['difference_mm']==item['independent_mm']-item['primary_mm'],
+                          'Keep the two position estimates and their signed difference in world mm.')
+                _mean_error_identity(item['independent_error'],constant,'mcse_mm')
+        for lane in (numerical,numerical.get('mean_comparison'),report.get('forward_library_error')):
+            if lane and 'mean_covariance' in lane:
+                pairs=lane['mean_covariance']
+                W.require([p['axes'] for p in pairs]==[list(k) for k in combinations(('x','y','z','distance'),2)]
+                          and all((p['sign'] in (-1,1))==(p['ln_abs_covariance_mm2'] is not None)
+                                  and (p['correlation'] is None or -1.<=p['correlation']<=1.) for p in pairs),
+                          'Keep all six signed cross terms of the coordinate and radius means.')
+        comparison=numerical.get('distance_comparison')
+        if comparison:
+            ref=max(radii,key=lambda r:r['probability'])['distance_mm']
+            support=[r['distance_mm'] for r in radii]
+            W.require(comparison['reference_mm']==ref and comparison['independent_streams']==expected_streams('independent_check')
+                      and comparison['status']==radial_status(radii,comparison['contrasts'])
+                      and [c['alternative_mm'] for c in comparison['contrasts']]==[d for d in support if d!=ref],
+                      'Bind both numerical runs to the original radii and sample counts.')
+            for lane in (comparison['primary'],comparison['independent_check'],
+                         (report.get('forward_library_error') or {}).get('distance_errors',[])):
+                if not lane:
+                    continue
+                W.require([r['distance_mm'] for r in lane]==support,'Keep each radius in its original units and order.')
+                for item,radius in zip(lane,radii,strict=True):
+                    W.require([m['id'] for m in item['positions']]==radius['ids'],'Keep the directions at their original radius.')
+                    for member in item['positions']:
+                        _mean_error_identity(member['log_probability_error'],False,'standard_error')
+                        _mean_error_identity(member['within_radius_error'],len(radius['ids'])==1,'standard_error')
+                        if 'log_odds_error' in member:
+                            _mean_error_identity(member['log_odds_error'],False,'standard_error')
+                    _mean_error_identity(item['log_probability_error'],len(support)==1,'standard_error')
+                    if item['distance_mm']!=ref:
+                        _mean_error_identity(item['log_odds_error'],False,'standard_error')
+    if interval is not None:
+        a,b=interval['lower_mm'],interval['upper_mm']
+        by_radius={r['distance_mm']:r['probability'] for r in radii}
+        tail=(1.-prior['credible_mass'])/2.
+        W.require(interval['kind']=='central_discrete_distance_interval' and a in by_radius and b in by_radius and a<=b
+                  and interval['mass']==math.fsum(p for d,p in by_radius.items() if a<=d<=b)
+                  and interval['lower_tail_mass']==math.fsum(p for d,p in by_radius.items() if d<a)<=tail
+                  and interval['upper_tail_mass']==math.fsum(p for d,p in by_radius.items() if d>b)<=tail
+                  and math.fsum(p for d,p in by_radius.items() if d<=a)>=tail-1.e-14
+                  and math.fsum(p for d,p in by_radius.items() if d>=b)>=tail-1.e-14,
+                  'Keep the central distance bounds on the actual support and both omitted tails.')
+    for key,field,group in (('position_set','id',rows),('distance_set_mm','distance_mm',radii)):
+        credible=report['uncertainty'][key]
+        selected=[r for r in group if r[field] in credible['values']]
+        W.require(selected and credible['values']==[r[field] for r in selected]
+                  and math.fsum(r['probability'] for r in selected)==credible['mass']
+                  and credible['mass']>=prior['credible_mass']-1.e-14,
+                  'Preserve each discrete credible set and the original mass it covers.')
+    for error in (numerical,report.get('forward_library_error')):
+        if error and 'region_mass_errors' in error:
+            regions=report['uncertainty']
+            full=dict(position_set=len(regions['position_set']['values'])==len(rows),
+                      distance_set_mm=len(regions['distance_set_mm']['values'])==len(radii),
+                      distance_interval_mm=(interval['lower_mm']==radii[0]['distance_mm']
+                                            and interval['upper_mm']==radii[-1]['distance_mm']))
+            for key,fixed in full.items():
+                item=error['region_mass_errors'][key]
+                W.require(item['mass']==regions[key]['mass'],'Keep each error with its own region probability.')
+                _mean_error_identity(item,fixed,'standard_error')
+    return 'bound'
+
+
 def _incident_identity(root, config, value, read):
+    if value['kind']==INCIDENT_ENERGY_INTEGRAL:
+        _,cfg=read(value['declaration'])
+        _,plan=read(value['plan'])
+        _,prepared=read(cfg['inputs'])
+        _,prep=read(prepared['declaration'])
+        _,phase=read(value['phase'])
+        ids=config['original_trigger_ids']
+        sm=value['summary']
+        W.require(cfg['kind']==INCIDENT_ENERGY_INTEGRAL+'_declaration' and plan['declaration']==value['declaration']
+                  and prepared['kind']==INCIDENT_ENERGY_INTEGRAL+'_inputs' and prepared['phase']==prep['phase']==value['phase']
+                  and phase['kind']==INCIDENT_PHASE and _incident_identity(root,config,phase,read)=='bound'
+                  and cfg['passive_rates']==plan['rate_identity']['passive_receipts']
+                  and prep['geometry']==plan['geometry']['geometry']==plan['rate_identity']['geometry']
+                  and value['source_model']==phase['source_model'] and value['dependence']==phase['dependence']
+                  and value['source_points']==phase['source_points']==[p['source'] for p in value['sources']]
+                  and value['selected_original_trigger_ids']==ids==prep['selected_original_trigger_ids']
+                  and all([e['original_trigger_id'] for e in p['events']]==ids for p in value['sources'])
+                  and sm['original_draws_per_event']==phase['summary']['original_draws_per_event']
+                  and sm['new_noise']==sm['new_native']==sm['new_spatial_draws']==0 and sm['source_ranking_available'] is False,
+                  'Keep the original measured population, clocks, conditional model and material tables.')
+        for item in plan['rate_identity']['input_bindings']:
+            read(item,binary=True)
+        rows=value['rows']
+        direct=[r for r in phase['rows'] if r['family']=='direct']
+        offset=len(direct)
+        W.require(rows[:offset]==[dict(r,index=i,direct_index=r['index']) for i,r in enumerate(direct)]
+                  and offset==sm['counts']['direct_reused'] and len(rows)==sm['term_count']==offset*(1+cfg['energy_order']**2),
+                  'Retain every direct term once and every energy pair in its own measure.')
+        for group in prepared['groups']:
+            for k in range(len(group['pairs'])):
+                evidence=rows[offset]['evidence']
+                read(evidence,binary=True)
+                for index in group['direct_indices']:
+                    ref=phase['rows'][index]
+                    r=rows[offset]
+                    W.require((r['group'],r['pair'],r['index'],r['direct_index'])==(group['index'],k,offset,index)
+                              and r['evidence']==evidence and r['family']=='upstream_energy'
+                              and all(r[f]==ref[f] for f in ('sample','sample_index','order','incident_keV','original_trigger_id','source_id')),
+                              'Keep each shared readout with its own original order, line and source.')
+                    offset+=1
+        W.require(offset==len(rows),'Keep all energy pairs, including empty angular support.')
+        return 'bound'
+    if value['kind']==INCIDENT_FINITE_SOURCE:
+        return _finite_source_identity(root,config,value,read)
+    if value['kind']==INCIDENT_SOURCE:
+        return _incident_source_identity(root,config,value,read)
     if value['kind'] == INCIDENT_SITE_FIT:
         _, declaration = read(value['declaration'])
         _, parent = read(value['phase_result'])
@@ -556,6 +1463,7 @@ def _incident_identity(root, config, value, read):
         W.require(declaration['kind']==INCIDENT_SITE_FIT+'_declaration'
                   and declaration['phase_result']==value['phase_result'] and parent['kind']==INCIDENT_PHASE
                   and _incident_identity(root,config,parent,read)=='bound'
+                  and summary.get('position_guidance')==parent['summary'].get('position_guidance')
                   and value['site_basis']==columns['site_basis'] and site['preparation_result']==columns['incidence']
                   and [r['original_trigger_id'] for r in summary['events']]==config['original_trigger_ids']
                   and summary['distinct_fits']==len(fits)
@@ -588,6 +1496,7 @@ def _incident_identity(root, config, value, read):
         _, execution = read(value['plan'])
         W.require(parent['kind']==INCIDENT_INTEGRAL and _incident_identity(root,config,parent,read)=='bound'
                   and declaration['kind']==INCIDENT_PHASE+'_declaration'
+                  and value['summary'].get('position_guidance')==parent['summary'].get('position_guidance')
                   and declaration['original']==value['original'] and declaration['scores']==value['scores']
                   and declaration['prepared']==scores['prepared']==value['prepared']==parent['prepared']
                   and execution['declaration']==value['declaration'] and execution['score_plan']==scores['plan']
@@ -613,7 +1522,7 @@ def _incident_identity(root, config, value, read):
                 W.require(factor['kind']==INCIDENT_PHASE+'_factor' and bind['source']==old['terminal']
                           and bind['index']==old['index'] and bind['plan']==value['plan'] and 0 in bind['offsets'],
                           'The period sum must include the original terminal factor.')
-                _bound(root,factor['evidence'])
+                read(factor['evidence'],binary=True)
         return 'bound'
     _, prepared = read(value['prepared'])
     _, plan = read(prepared['plan'])
@@ -629,6 +1538,9 @@ def _incident_identity(root, config, value, read):
               spec['selected_original_trigger_ids'] == ids == [ev['original_trigger_id'] for ev in plan['events']] and
               spec['source_points'] == config['source_points'] and len(prepared['samples']) == len(ids)*n and
               stage['prepared'] == value['prepared'], 'Bind the original incidence law, ADC group and source roster.')
+    check_incident_guides(root,spec,plan,read)
+    W.require(value['summary'].get('position_guidance')==prepared['summary'].get('position_guidance')==plan.get('position_guidance'),
+              'Preserve each measured proposal update and its originating numerical status.')
     if aggregate:
         W.require(stage['kind'] == INCIDENT_INTEGRAL+'_combination' and
                   value['dependence'] == stage['dependence'] and value['selected_original_trigger_ids'] == ids and
@@ -658,6 +1570,11 @@ def _incident_identity(root, config, value, read):
         W.require(draw['plan'] == prepared['plan'] and draw['sample_index'] == k%n and
                   draw['original_trigger_id'] == tid and len(draw['paths']) == 18*len(spec['source_points']),
                   'Keep every ordered direct, aluminium and air path within its original outer draw.')
+        if 'position_guidance' in plan and draw['proposal'] is not None:
+            proposal=draw['proposal']
+            W.require(0<=proposal['guide_index']<len(plan['events'][k//n]['guides'])
+                      and len(proposal['order_logq_per_mm9'])==6 and proposal['log_order_sum_q_per_mm9'] is not None,
+                      'Keep the original component index and all six permutation densities for a guided draw.')
         for j, path in enumerate(draw['paths']):
             for energy in spec['incident_lines_keV']:
                 row = rows[i]
@@ -687,9 +1604,1389 @@ def _incident_identity(root, config, value, read):
     return 'bound'
 
 
+def _holdout_acquisition(root,item,read):
+    """The acquisition source configuration supplies truth only after estimation."""
+    W.require(set(item)=={'ref','sha256'} and item['sha256'],'Bind the original acquisition report by digest.')
+    path,report=read(item)
+    identity=report['identity']
+    cfg=identity['source_config']
+    adc=report['readout']['adc_digest']
+    W.require(report['kind']=='gegi_candidate_acquisition_v1' and report['status']=='completed'
+              and report['verification']['status']=='verified_exact' and identity['kind']=='gegi_streaming_acquisition_v1'
+              and cfg['kind']=='gegi_streaming_source_config_v1' and adc['kind']=='gegi_fixed_adc_block_chain_v1'
+              and adc['chain_sha256'] and cfg['acquisition_id']
+              and all(type(cfg[k]) is int for k in ('seed','clock_seed')),
+              'Use an original completed streaming acquisition with the recorded parent, clock and ADC identities.')
+    archive=dict(ref=(path.parent/'compton-candidates.sqlite').relative_to(root).as_posix(),
+                 sha256=report['artifacts']['compton-candidates.sqlite']['sha256'])
+    read(archive,binary=True)
+    sources=cfg['sources']
+    W.require(sources and all(type(s['activity_Bq']) in (float,int) and math.isfinite(s['activity_Bq'])
+              and s['activity_Bq']>=0 and len(s['position_global_mm'])==3
+              and all(type(x) in (float,int) and math.isfinite(x) for x in s['position_global_mm']) for s in sources),
+              'Keep the original activities and three-dimensional world coordinates in mm.')
+    # Do not infer a unique emitting parent from a nearby input-group link.
+    # Include configured initial daughters even if their parent activity is zero.
+    initial=cfg['initial_state'].get('initial_daughter_populations',{})
+    active=[s for s in sources if s['activity_Bq']>0 or initial]
+    positions={tuple(s['position_global_mm']) for s in active}
+    return dict(acquisition_id=cfg['acquisition_id'],archive=archive,adc_chain_sha256=adc['chain_sha256'],
+                transport_seed=cfg['seed'],clock_seed=cfg['clock_seed'],
+                source_history_sha256=W.digest({k:v for k,v in cfg.items() if k!='acquisition_id'}),
+                sources=sources,truth_position_mm=list(next(iter(positions))) if len(positions)==1 else None,
+                truth_status='one_configured_position' if len(positions)==1 else 'no_unique_configured_position')
+
+
+def moving_families(family_id,companions):
+    """Keep distinct parent families at one declared position on the same readout."""
+    group={family_id:None}
+    W.require(type(companions) is list,'List the source families sharing this location.')
+    for child in companions:
+        W.require(type(child) is dict and set(child)=={'family_id','source_id'}
+                  and type(child['family_id']) is str and child['family_id'].strip()
+                  and child['family_id'] not in group
+                  and child['source_id'] in ('cs137_point_decay_v1','co60_point_decay_v1'),
+                  'Name each additional parent once with its acquisition isotope.')
+        group[child['family_id']]=child['source_id']
+    return group
+
+
+def _moving_truth(sources,group,fixed):
+    """Use configured nuclei only. The fitted grid never supplies a truth location."""
+    active=Counter((s['id'],tuple(s['position_global_mm'])) for s in sources
+                   if s['activity_Bq']>0 and s['id'] in group.values())
+    backgrounds=Counter(fixed.values())
+    # The same isotope can occur at several sites. If fixed families can
+    # account for all its occurrences, no designated position is certified.
+    if active<=backgrounds:
+        return None
+    matches=[]
+    for position in {xyz for _,xyz in active}:
+        moving=Counter((isotope,position) for isotope in group.values())
+        if moving<=active and active-moving<=backgrounds:
+            matches.append(position)
+    return list(matches[0]) if len(matches)==1 else None
+
+
+def source_holdout_inputs(root,declaration,read):
+    """Bind a predeclared roster to a complete ordered vector of sealed outcomes."""
+    W.require(set(declaration)=={'ref','sha256'} and declaration['sha256'],'Bind the sealed holdout declaration.')
+    _,spec=read(declaration)
+    W.require(spec.get('kind')==SOURCE_HOLDOUT+'_declaration' and spec.get('estimates_sealed_before_truth') is True
+              and spec.get('roster',{}).get('sha256'),'Choose a holdout declaration with sealed estimates and failures.')
+    _,roster=read(spec['roster'])
+    cases=roster['cases']
+    prior=roster['conditioned_prior']
+    site=roster.get('known_position')
+    designated=roster.get('designated_source')
+    companions=roster.get('co_located_sources',[])
+    fixed={}
+    confidence=roster.get('coverage_confidence')
+    if confidence is not None:
+        W.require(type(confidence) in (int,float) and 0.<confidence<1.
+                  and roster.get('independent_acquisitions_given_frozen_protocol') is True,
+                  'Sampling bounds require an explicit confidence level and independent fixed-protocol acquisitions.')
+    W.require(designated is not None or (roster.get('joint_rate_prior') is None and not companions and not roster.get('fixed_parents')),
+              'A population rate law and shared location require a designated source on the joint readout.')
+    if designated is not None:
+        W.require(type(designated) is dict and set(designated)=={'family_id','source_id'}
+                  and type(designated['family_id']) is str and designated['family_id'].strip()
+                  and designated['source_id'] in ('cs137_point_decay_v1','co60_point_decay_v1'),
+                  'Freeze one named population family and its acquisition isotope before unblinding.')
+        group=moving_families(designated['family_id'],companions)
+        group[designated['family_id']]=designated['source_id']
+        for f in roster.get('fixed_parents',[]):
+            key=f['family_id']
+            W.require(set(f)=={'family_id','source_id','source_mm'} and type(key) is str and key.strip()
+                      and key not in group and key not in fixed
+                      and f['source_id'] in ('cs137_point_decay_v1','co60_point_decay_v1')
+                      and len(f['source_mm'])==3 and all(type(x) in (float,int) and math.isfinite(x) for x in f['source_mm']),
+                      'Freeze each fixed nuclear family once with its isotope and world coordinates in mm.')
+            fixed[key]=(f['source_id'],tuple(f['source_mm']))
+    prior_kind=('exhaustive_positions_given_joint_anchor_selection' if designated is not None else
+                'exhaustive_positions_given_selected_group_and_pre_frames')
+    if site is not None:
+        W.require(designated and prior is None and set(site)=={'position_id','source_mm','credible_mass'}
+                  and type(site['position_id']) is str and site['position_id'].strip()
+                  and len(site['source_mm'])==3 and all(type(x) in (int,float) and math.isfinite(x) for x in site['source_mm'])
+                  and type(site['credible_mass']) in (float,int) and 0.<site['credible_mass']<=1.
+                  and roster.get('joint_rate_prior'),'Freeze the known location and rate law independently of truth.')
+        points=[dict(id=site['position_id'],source_mm=site['source_mm'])]
+        law=roster['joint_rate_prior']
+        components=law['components']
+        support=[_pick(p,('id','source_activities_Bq','photon_rates')) for p in components if 'base_rate_id' not in p]
+        _joint_rate_law(law,support,None,moving=())
+        order=[p['source_id'] for p in components[0]['source_activities_Bq']]
+        W.require(len(order)==len(set(order)) and set(order)==set(group)|set(fixed) and all(
+                  [r['source_id'] for r in p['source_activities_Bq']]==order
+                  and all(r['activity_Bq']>0 for r in p['source_activities_Bq']) for p in support),
+                  'Keep all known parent locations and the same family order throughout the rate grid.')
+    else:
+        points=prior['points']
+        W.require(prior['kind']==prior_kind and type(prior['credible_mass']) in (float,int)
+                  and 0.<prior['credible_mass']<=1. and len(points)>1
+                  and len({r['id'] for r in points})==len({tuple(r['source_mm']) for r in points})==len(points)
+                  and all(len(r['source_mm'])==3 and all(type(x) in (int,float) and math.isfinite(x) for x in r['source_mm'])
+                          and type(r['mass']) in (int,float) and 0.<r['mass']<=1. for r in points)
+                  and math.isclose(math.fsum(r['mass'] for r in points),1.,rel_tol=0.,abs_tol=1.e-14),
+                  'Freeze one normalized conditional prior and coordinate roster before scoring.')
+    W.require(roster['kind']==SOURCE_HOLDOUT+'_roster' and roster['held_out_from_development'] is True
+              and roster['coordinate_frame']=='canonical_transport_world_mm' and roster['crystal_center_mm']==[0,0,0]
+              and cases and [c['case_id'] for c in cases]==[r['case_id'] for r in spec['outcomes']]
+              and all(type(c['case_id']) is str and c['case_id'].strip() for c in cases)
+              and len({c['case_id'] for c in cases})==len(cases),
+              'Keep one original outcome per held-out case, including every unavailable reconstruction.')
+    keys=('acquisition_id','adc_chain_sha256','transport_seed','clock_seed')
+    used={k:set() for k in (*keys,'archive_sha256')}
+    def reserve(acq,development=False):
+        for k in used:
+            token=acq[k] if k in keys else acq['archive']['sha256']
+            W.require(development or token not in used[k],
+                      'Shared acquisition, history, clock or readout cannot count as an independent case: '+k)
+            used[k].add(token)
+    for item in roster['development_acquisitions']:
+        reserve(_holdout_acquisition(root,item,read),True)
+    originals={}
+    records=[]
+    forward_seeds={}
+    for case,outcome in zip(cases,spec['outcomes'],strict=True):
+        ids=case['selected_original_trigger_ids']
+        W.require(type(ids) is list and all(type(i) is int and i>0 for i in ids) and len(ids)==len(set(ids)),
+                  'Preserve the original selected group for every case.')
+        acq=_holdout_acquisition(root,case['acquisition'],read)
+        repeat=case['repeat_of']
+        if repeat is None:
+            reserve(acq)
+            originals[case['case_id']]=acq
+        else:
+            W.require(repeat in originals and originals[repeat]['source_history_sha256']==acq['source_history_sha256'],
+                      'Identify each repeated history by its preceding original acquisition.')
+        binding=outcome['finite_source']
+        reason=outcome['unavailable_reason']
+        result=None
+        if binding is None:
+            W.require(type(reason) is str and reason.strip(),'Retain each missing reconstruction and its reason.')
+        else:
+            W.require(reason is None and binding['sha256'],'Bind the exact saved estimate, even if unavailable.')
+            _,result=read(binding)
+            if designated is None:
+                W.require(result['kind']==INCIDENT_FINITE_SOURCE and _finite_source_identity(root,None,result,read)=='bound',
+                          'An isolated-photon holdout requires its own sealed finite-source result.')
+            else:
+                W.require(result['kind']==POPULATION_POSITION
+                          and result['inputs'].get('known_position')==(_pick(site,('position_id','credible_mass')) if site else None)
+                          and _population_position_identity(root,None,result,read)=='bound'
+                          and result['inputs']['family_id']==designated['family_id']
+                          and result['inputs'].get('co_located_sources',[])==companions
+                          and result['inputs'].get('joint_rate_prior')==roster.get('joint_rate_prior'),
+                          'Only a sealed comparison of the designated family can score a joint population holdout.')
+                for hypothesis in result['hypotheses']:
+                    for lane in ('primary','independent_check'):
+                        record=hypothesis[lane]
+                        if record['status']=='missing':
+                            continue
+                        _,population=read(record['binding']['result'])
+                        for family in population['source_families']:
+                            _,library=read(family['library'])
+                            seed=library.get('seed')
+                            if type(seed) is int:
+                                forward_seeds.setdefault(seed,{})[family['library']['sha256']]=family['library']
+                            else:
+                                unknown=acq.setdefault('unidentified_forward_streams',[])
+                                if family['library'] not in unknown:
+                                    unknown.append(family['library'])
+                        matches={r['id']:r['source_id'] for r in record['physical_sources']
+                                 if r['id'] in group and r['unit']=='activity_Bq'
+                                 and r['source_mm']==hypothesis['source']['source_mm']}
+                        W.require(matches==group,'Keep the declared parent isotopes at their common position.')
+                        if fixed:
+                            others={s['id']:(s['source_id'],tuple(s['source_mm'])) for s in record['physical_sources']
+                                    if s['unit']=='activity_Bq' and s['id'] not in group}
+                            W.require(others==fixed,'Each fixed parent must retain its declared position in both integrations.')
+            _,model=read(result['declaration'])
+            x=result['inputs']
+            W.require(x['archive']==acq['archive'] and x['selected_original_trigger_ids']==ids
+                      and x['coordinate_frame']==roster['coordinate_frame'] and x['crystal_center_mm']==roster['crystal_center_mm']
+                      and [(p['id'],p['source_mm']) for p in x['source_points']]==[(p['id'],p['source_mm']) for p in points]
+                      and (model['conditioned_prior']==prior or
+                           (model['conditioned_prior'] is None and result['status'] in ('unavailable_finite_source','unavailable_joint_position'))),
+                      'Preserve this case’s acquisition, original IDs, detector frame, support and prior.')
+        if designated is not None and site is None:
+            # Truth is the position of the designated source in the acquisition.
+            # No trigger, track or energy is associated to that source here.
+            position=_moving_truth(acq['sources'],group,fixed)
+            common=position is not None
+            acq.update(designated_source=designated,whole_acquisition_truth_status=acq['truth_status'],
+                       truth_status='one_active_designated_source' if common else 'no_unique_active_designated_source',
+                       truth_position_mm=position)
+            if companions:
+                acq.update(co_located_sources=companions,
+                           truth_status='common_designated_position' if common else 'no_unique_common_position')
+        records.append((dict(case,**acq,finite_source=binding,unavailable_reason=reason),result))
+    W.require(originals,'Declare at least one independent original case.')
+    # A library used for any case can contain the same simulation history
+    # as another held-out acquisition. Preserve the report and withhold its
+    # independence claim when the original transport stream is ambiguous.
+    for item,_ in records:
+        overlaps=forward_seeds.get(item['transport_seed'])
+        if overlaps:
+            item['forward_library_seed_overlap']=list(overlaps.values())
+    return spec['roster'],roster,records
+
+
+def parent_activity_fractions(items):
+    """Normalize original parent rates once per physical vector, preserving ties."""
+    from fractions import Fraction
+    totals={}
+    for isotope,value in items:
+        if value>0:
+            totals[isotope]=totals.get(isotope,0)+Fraction(value)
+    total=sum(totals.values())
+    shares={key:float(x/total) for key,x in totals.items()}
+    if len(shares)>1 and any(not 0.<x<1. for x in shares.values()):
+        return None
+    return shares
+
+
+def rate_coordinates(components,families):
+    """Read rates in physical units and form parent-activity shares per vector."""
+    axes=[]
+    for group,unit in (('source_activities_Bq','activity_Bq'),('photon_rates','emitted_photons_per_second')):
+        for i,source in enumerate(components[0][group]):
+            meta=dict(source_id=source['source_id'],unit=unit,energy_keV=source.get('energy_keV'))
+            axes.append((meta,[r[group][i][unit] for r in components]))
+    owners={f['family_id']:f['source_id'] for f in families if f['family_kind']=='new_parent'}
+    groups={}
+    for i,a in enumerate(components[0]['source_activities_Bq']):
+        groups.setdefault(owners[a['source_id']],[]).append(i)
+    if len(groups)<2:
+        return axes,'single_or_no_parent_isotope'
+    # Initial daughters already follow their associated parent. Photons/s,
+    # detected-event counts and daughter inventories never enter this sum.
+    rows=[parent_activity_fractions((owners[s['source_id']],s['activity_Bq'])
+                                            for s in c['source_activities_Bq']) for c in components]
+    if any(row is None for row in rows):
+        return axes,'fraction_outside_numeric_range'
+    if not all(rows):
+        return axes,'undefined_share_without_active_parent'
+    for isotope,indices in groups.items():
+        meta=dict(source_id=isotope,unit='parent_activity_fraction',
+                  family_ids=[components[0]['source_activities_Bq'][i]['source_id'] for i in indices])
+        axes.append((meta,[r.get(isotope,0.) for r in rows]))
+    return axes,'conditional_parent_activity_shares'
+
+
+def pooled_activity_axes(components,owners):
+    """Sum nuclear activities inside each rate vector, excluding inventories and external photons."""
+    ids=[s['source_id'] for s in components[0]['source_activities_Bq']]
+    if len(ids)<2 or set(ids)!=set(owners):
+        return []
+    groups={}
+    for index,key in enumerate(ids):
+        groups.setdefault(owners[key],[]).append(index)
+    if len(groups)>1:
+        groups[None]=list(range(len(ids)))
+    totals=[]
+    for isotope,indices in groups.items():
+        if len(indices)<2:
+            continue
+        meta=dict(source_id=isotope,family_ids=[ids[i] for i in indices],unit='activity_Bq',aggregate=True)
+        totals.append((meta,[math.fsum(c['source_activities_Bq'][i]['activity_Bq'] for i in indices)
+                             for c in components]))
+    return totals
+
+
+def rate_outputs(strength):
+    return strength['sources']+strength['isotope_shares']+strength.get('activity_totals',[])
+
+
+def rate_marginal(components,joint):
+    """Sum the position axis once for every declared rate vector."""
+    columns={c['id']:[] for c in components}
+    for cell in joint:
+        columns[cell['rate_id']].append(cell['probability'])
+    return [dict(id=c['id'],prior_mass=c['mass'],probability=math.fsum(columns[c['id']])) for c in components]
+
+
+def parent_presence_axes(ids,isotopes,support):
+    """One axis per optional isotope and one per switchable repeated-isotope family."""
+    for isotope in dict.fromkeys(isotopes):
+        indices=[i for i,k in enumerate(isotopes) if k==isotope]
+        axes=[('presence_'+isotope,indices)]
+        if len(indices)>1:
+            axes.extend(('family_presence_'+ids[i],[i]) for i in indices)
+        for name,group in axes:
+            on=[any(vector[i]>0 for i in group) for vector in support]
+            if any(on) and not all(on):
+                yield name,on
+
+
+def rate_blocks(marginal,composition,components):
+    ids=[r['id'] for r in marginal]
+    blocks={'complete_rates':[[key] for key in ids]}
+    def split(name,present):
+        if 0<len(present)<len(ids):
+            blocks[name]=[[key for key in ids if (key in present)==active] for active in (False,True)]
+    if composition:
+        grid=composition['distribution']
+        if 1<len(grid)<len(ids):
+            blocks['parent_activities']=[r['component_ids'] for r in grid]
+        for name,on in parent_presence_axes(composition['family_ids'],composition['isotope_ids'],[r['value'] for r in grid]):
+            split(name,{key for row,active in zip(grid,on,strict=True) if active for key in row['component_ids']})
+    for i,photon in enumerate(components[0]['photon_rates']):
+        split('emission_'+photon['source_id'],{c['id'] for c in components
+              if c['photon_rates'][i]['emitted_photons_per_second']>0.})
+    return blocks
+
+
+def parent_activity_grid(axes,marginal,families):
+    """Group the same ordered parent vector across external photon settings."""
+    nuclear=[(meta['source_id'],v) for meta,v in axes if meta['unit']=='activity_Bq']
+    if not nuclear:
+        return None
+    owners={f['family_id']:f['source_id'] for f in families if f['family_kind']=='new_parent'}
+    names,columns=zip(*nuclear,strict=True)
+    groups={}
+    for vector,entry in zip(zip(*columns,strict=True),marginal,strict=True):
+        groups.setdefault(vector,[]).append(entry)
+    return dict(family_ids=list(names),isotope_ids=[owners[k] for k in names],
+                distribution=[dict(value=list(v),component_ids=[e['id'] for e in entries],
+                                   probability=math.fsum(e['probability'] for e in entries))
+                              for v,entries in groups.items()])
+
+
+def spatial_coverage_targets(roster):
+    """Determine the comparison family from the frozen design alone."""
+    targets=['position','distance','distance_interval']
+    law=roster.get('joint_rate_prior')
+    if law:
+        vectors={tuple(s['activity_Bq'] for s in c['source_activities_Bq']) for c in law['components']}
+        if len(vectors)>1:
+            targets.append('position_activity')
+            radii={math.dist(p['source_mm'],roster['crystal_center_mm']) for p in roster['conditioned_prior']['points']}
+            if len(radii)>1:
+                targets.append('distance_activity')
+            if len(law['components'][0]['source_activities_Bq'])>1:
+                targets.append('joint_activity')
+    return targets
+
+
+def _choice_identity(choice):
+    vectors=choice['vectors']
+    top=choice['reference_index']
+    return (top==max(range(len(vectors)),key=lambda i:vectors[i]['probability'])
+            and [r['alternative_index'] for r in choice['contrasts']]==[i for i in range(len(vectors)) if i!=top]
+            and choice['competing_indices']==[r['alternative_index'] for r in choice['contrasts'] if not r['separated']])
+
+
+def spatial_activity_cells(joint,vectors,field):
+    groups={}
+    for cell in joint:
+        key=(cell[field],*vectors[cell['rate_id']])
+        groups.setdefault(key,[]).append(cell)
+    return groups
+
+
+def population_rate_support(profile):
+    """Keep the physical units, not just scale factors relative to unspecified rates."""
+    return [dict(id=p['id'],
+                 source_activities_Bq=[_pick(r,('source_id','activity_Bq')) for r in p['source_activities_Bq']],
+                 photon_rates=[_pick(r,('source_id','energy_keV','emitted_photons_per_second')) for r in p.get('photon_rates',[])])
+            for p in profile['points']]
+
+
+def inactive_sources(row):
+    return [r['source_id'] for group,unit in (('source_activities_Bq','activity_Bq'),
+            ('photon_rates','emitted_photons_per_second')) for r in row[group]
+            if type(r[unit]) in (int,float) and r[unit]==0.]
+
+
+def inactive_rate_vector(base,key,inactive):
+    """Switch off explicit families while retaining all other physical rates."""
+    parents=base['source_activities_Bq']
+    photons=base['photon_rates']
+    W.require(type(inactive) is list and inactive and all(type(s) is str for s in inactive)
+              and len(set(inactive))==len(inactive) and set(inactive)<={r['source_id'] for r in parents+photons},
+              'Select distinct parent or external photon families to switch off.')
+    return dict(base,id=key,base_rate_id=base['id'],
+                source_activities_Bq=[dict(r,activity_Bq=0.) if r['source_id'] in inactive else r for r in parents],
+                photon_rates=[dict(r,emitted_photons_per_second=0.) if r['source_id'] in inactive else r for r in photons])
+
+
+def _joint_rate_law(prior,support,existing,*,moving):
+    W.require(type(prior) is dict and set(prior)=={'kind','components'}
+              and prior['kind']=='common_joint_rate_prior_before_anchor_selection'
+              and type(prior['components']) is list and len(prior['components'])>=max(2,len(support)),
+              'Supply the common pre-selection law over the complete saved grid.')
+    original={p['id']:p for p in support}
+    points=list(support)
+    added={}
+    for row in prior['components'][len(support):]:
+        base=original[row['base_rate_id']]
+        inactive=inactive_sources(row)
+        W.require(set(inactive).isdisjoint(moving),
+                  'Keep the sources being localized active at every candidate position.')
+        point=inactive_rate_vector(base,row['id'],inactive)
+        nuclear=tuple(s['activity_Bq'] for s in point['source_activities_Bq'])
+        photons=tuple(s['emitted_photons_per_second'] for s in point['photon_rates'])
+        group=added.setdefault(nuclear,{})
+        W.require(photons not in group,'Include a distinct physical vector for each zero-activity alternative.')
+        group[photons]=point['id']
+        points.append(point)
+    weights={}
+    for row,point in zip(prior['components'],points,strict=True):
+        W.require(type(row) is dict and set(row)==set(point)|{'mass'}
+                  and type(row['id']) is str and row['id'].strip()
+                  and all(row[k]==v for k,v in point.items()) and type(row['mass']) in (int,float)
+                  and 0.<row['mass']<=1. and row['id'] not in weights,
+                  'Give the same ordered activities in Bq, photon rates, energies and positive masses at every position.')
+        weights[row['id']]=row['mass']
+    W.require(math.isclose(math.fsum(weights.values()),1.,rel_tol=0.,abs_tol=1.e-14),
+              'Declare normalized masses without omitting any rate hypothesis.')
+    if existing is not None:
+        groups=[target['component_ids'] for target in existing['points']]
+        external=[tuple(s['emitted_photons_per_second'] for s in original[k]['photon_rates']) for k in groups[0]]
+        for entries in added.values():
+            W.require(set(entries)==set(external),'Retain every external rate for each zero-activity alternative.')
+            groups.append([entries[key] for key in external])
+        for ids in groups:
+            group=[weights[k] for k in ids]
+            total=math.fsum(group)
+            W.require(all(math.isclose(w/total,c['mass'],rel_tol=1.e-12,abs_tol=0.)
+                          for w,c in zip(group,existing['prior']['components'],strict=True)),
+                      'The conditional external-rate law must retain the existing pre-observation prior exactly once.')
+
+
+def population_known_position(decl):
+    """A fixed physical coordinate is supplied independently of the readout."""
+    if 'known_position' not in decl:
+        return None
+    site=decl['known_position']
+    estimate=decl.get('joint_rate_prior') is not None
+    W.require(type(site) is dict and set(site)==({'position_id','credible_mass'} if estimate else {'position_id'})
+              and len(decl['positions'])==1 and site['position_id']==decl['positions'][0]['id']
+              and (type(site['credible_mass']) in (int,float) and 0.<site['credible_mass']<=1. if estimate
+                   else decl.get('deposit_coincidences') or decl.get('readout_timing'))
+              and decl['conditioned_prior'] is None
+              and decl.get('numerical_coupling','disjoint')=='disjoint',
+              'Choose one known position. Supply a rate grid and credible mass or request saved history information.')
+    return site
+
+
+def deposit_families(families):
+    """Separate occurrences of a new source and its initial inventory."""
+    return [dict(family_kind=f['family_kind'],family_id=f['family_id'],source_id=f['source_id'],
+                 associated_cs_source_id=f['specification'].get('associated_cs_source_id'),
+                 alone=f'only_family_{i}',shared=f'with_family_{i}',all_windows=f'family_in_all_windows_{i}')
+            for i,f in enumerate(families)]
+
+
+def deposit_windows(observation):
+    clock=observation['shared_clock_and_adc_operator']
+    phase,period=clock['adc_phase_ns'],clock['sample_period_ns']
+    return [(e['first_sample_index']*period+phase,(e['stop_sample_index']-1)*period+phase)
+            for e in observation['events']]
+
+
+def population_position_inputs(root,config,binding,read):
+    """Resolve declared alternatives, never look for missing studies or infer a family from truth."""
+    def sealed(item):
+        W.require(type(item) is dict and set(item)=={'ref','sha256'} and item['sha256'],
+                  'Bind every saved joint population input by file and digest.')
+        return read(item)
+    _,decl=sealed(binding)
+    W.require(decl['kind']==POPULATION_POSITION+'_declaration' and
+              set(decl)-{'numerical_coupling','joint_rate_prior','library_sampling_law','co_located_sources',
+                         'deposit_coincidences','readout_timing','known_position'}==
+                  {'kind','family_id','observation','positions','anchor_admission','conditioned_prior'}
+              and all(type(decl.get(k,False)) is bool for k in ('deposit_coincidences','readout_timing'))
+              and decl.get('library_sampling_law') in (None,'independent_uniform_complete_mark_libraries')
+              and decl.get('numerical_coupling','disjoint') in ('disjoint','paired_by_population')
+              and type(decl['family_id']) is str and decl['family_id'].strip(),
+              'Name one physical source family and its complete original observation.')
+    group=moving_families(decl['family_id'],decl.get('co_located_sources',[]))
+    _,obs=sealed(decl['observation'])
+    ids=obs['selected_original_trigger_ids']
+    W.require(obs['kind']=='gegi_original_adc_union_observation_v1' and obs['status']=='available_original_adc_union'
+              and not obs['unavailable_original_trigger_ids'] and len(set(ids))==len(ids)>0
+              and [e['original_trigger_id'] for e in obs['events']]==ids
+              and obs['electronic_initial_state']['kind']=='quiet_zero_at_t0',
+              'Keep the full, deduplicated quiet-start ADC union and all original anchor IDs.')
+    read(obs['archive'],binary=True)
+    slots=decl['positions']
+    W.require(decl.get('joint_rate_prior') is None or any(
+                  'result' in slot[lane] for slot in slots for lane in ('primary','independent_check')),
+              'A joint rate prior requires at least one complete saved grid.')
+    points=[_pick(p,('id','source_mm')) for p in slots]
+    W.require(type(slots) is list and slots and all(set(p)=={'id','source_mm','primary','independent_check'}
+              and type(p['id']) is str and p['id'].strip() and type(p['source_mm']) is list and len(p['source_mm'])==3
+              and all(type(x) in (int,float) and math.isfinite(x) for x in p['source_mm']) for p in slots)
+              and len({p['id'] for p in points})==len({tuple(p['source_mm']) for p in points})==len(points),
+              'List each distinct source hypothesis and XYZ coordinate in world mm once.')
+    population_known_position(decl)
+    if config is not None:
+        W.require(config['source_model']==POPULATION_POSITION_MODEL and config['source_points']==points
+                  and config['original_trigger_ids']==ids and _archive_identity(config,{'candidate_archive':obs['archive']}),
+                  'Keep the declared position alternatives separate from the simultaneous physical sources.')
+    cache={}
+    def population(item,allowed):
+        path,result=sealed(item)
+        W.require(result['kind'] in allowed and result['observation']==decl['observation']
+                  and result['archive']==obs['archive'] and result['selected_original_trigger_ids']==ids,
+                  'Each result must describe this same ADC union with all original IDs.')
+        if path not in cache:
+            physical=[dict(id=r['family_id'],source_mm=r['source_position_global_mm'])
+                      for r in result['source_families'] if r['family_kind']=='new_parent']
+            model=dict(source_model=POPULATION_IMPORTANCE_MODEL,source_points=physical,original_trigger_ids=ids,
+                       acquisition=dict(candidate_archive=obs['archive']))
+            W.require(_identity(root,model,result,path,read)=='bound','Use a bound whole-population result.')
+            cache[path]=result
+        return result
+    admission=None if decl['anchor_admission'] is None else population(decl['anchor_admission'],(POPULATION_OBSERVED_CELL,))
+    evidence=[]
+    for p in slots:
+        lanes={}
+        for lane in ('primary','independent_check'):
+            spec=p[lane]
+            if set(spec)=={'unavailable_reason'}:
+                W.require(type(spec['unavailable_reason']) is str and spec['unavailable_reason'].strip(),
+                          'Preserve the reason for each missing whole-population calculation.')
+                lanes[lane]=None
+                continue
+            integrate=decl.get('joint_rate_prior') is not None
+            W.require((set(spec)=={'result','integrate_rates'} and spec['integrate_rates'] is True) if integrate else
+                      set(spec) in ({'result'},{'result','rate_point_id'},{'result','background_marginal_id'}),
+                      'Use one common joint rate prior for all lanes, or select explicit fixed results.')
+            profile=len(spec)==2
+            result=population(spec['result'],(POPULATION_ACTIVITY_PROFILE,POPULATION_ZERO_MARGINAL,POPULATION_RATE_SELECTION) if profile else
+                              (POPULATION_IMPORTANCE_INTEGRAL,POPULATION_SELECTION_REFINEMENT,POPULATION_PROJECTED_NOISE,PAIRED_LOG_MOMENTS))
+            families=result['source_families']
+            named=[f for f in families if f['family_kind']=='new_parent' and f['family_id'] in group]
+            W.require(len(named)==len(group) and {f['family_id'] for f in named}==set(group)
+                      and all(f['source_position_global_mm']==p['source_mm']
+                              and group[f['family_id']] in (None,f['source_id'])
+                              and (len(group)==1 or 'activity_Bq' in f['specification']) for f in named),
+                      'Each moving parent needs its own forward library at this exact position.')
+            data=result
+            moment=data.get('numerical_error')
+            streams=result
+            if profile:
+                _,streams=sealed(result['stable_selection'] if result['kind']==POPULATION_RATE_SELECTION else result['source_refinement'])
+            if integrate:
+                _joint_rate_law(decl['joint_rate_prior'],population_rate_support(result),result.get('background_marginal'),
+                                moving=() if 'known_position' in decl else group)
+                # The original all-one point provides the unchanged population
+                # order. Only the explicit position command forms the mixture.
+                data=result['points'][result['baseline_grid_index']]
+                moment=None
+            elif profile:
+                marginal='background_marginal_id' in spec
+                grid=result['background_marginal'] if marginal else result
+                key=spec['background_marginal_id'] if marginal else spec['rate_point_id']
+                matches=[(i,row) for i,row in enumerate(grid['points']) if row['id']==key]
+                W.require(len(matches)==1,'Choose a recorded rate point without dropping other background components.')
+                index,data=matches[0]
+                moments=grid['grid_pair_covariance'].get('paired_moments')
+                moment=moments[index] if moments else data.get('numerical_error')
+            W.require(data['population_count']==streams['population_count']==len(data['rows']) and
+                      [r['id'] for r in data['rows']]==[r['id'] for r in streams['rows']],
+                      'The selected estimate must retain the complete original population order.')
+            libraries=[]
+            for family in families:
+                _,lib=sealed(family['library'])
+                W.require(lib['source_position_global_mm']==lib['source_contract']['position_global_mm']==family['source_position_global_mm']
+                          and lib['source_contract']['id']==family['source_id']
+                          and lib['role']=='independently_declared_forward_source_library'
+                          and lib['selection']=='all_initial_source_parents_before_detector_readout'
+                          and lib['initial_parent_count']==family['initial_mark_count']>0,
+                          'Keep all complete marks at their original positions, including zeros and failures.')
+                read(lib['records'],binary=True)
+                libraries.append(lib)
+            lanes[lane]=(result,data,moment,streams,libraries)
+        evidence.append(lanes)
+    return decl,obs,points,admission,evidence
+
+
+def population_ratio_terms(profile,estimate,moment):
+    """Return signed log terms on the absolute population scale before comparing sites."""
+    relative=moment.get('relative_log_ratio_terms')
+    if relative is not None:
+        # Grid differences within a site omit both baseline peaks. Across
+        # sites their difference matters, including for a rate mixture.
+        baseline=profile['points'][profile['baseline_grid_index']]['rows']
+        def peak(key):
+            return max(r[key] for r in baseline if r[key] is not None)
+        return [peak('log_weighted_numerator'),-peak('log_weighted_selection'),*relative]
+    if moment.get('normalization'):
+        norm=moment['normalization']
+        return [sign*norm[lane][key] for lane,sign in (('numerator',1),('denominator',-1))
+                for key in ('max_log_row','ln_relative_sum')]
+    # Historical unshifted results have only the original lane estimates.
+    return [estimate['numerator']['log_known_estimate'],-estimate['selection']['log_known_estimate']]
+
+
+def _population_position_identity(root,config,value,read):
+    decl,obs,points,admission,evidence=population_position_inputs(root,config,value['declaration'],read)
+    report=value['summary']
+    checks=value['checks']
+    inputs=value['inputs']
+    site=decl.get('known_position')
+    eligible=value['status']==(KNOWN_SITE if site else 'conditional_joint_population_position_only')
+    if site:
+        W.require(inputs.get('known_position')==site and value['positions']==[]
+                  and report['uncertainty_status']=='known_coordinate_input'
+                  and all(report[k] is None for k in ('source_position_mm','source_distance_mm','distance_distribution','uncertainty')),
+                  'Known geometry supplies no inferred position, spatial region or coverage measurement.')
+    else:
+        W.require('known_position' not in inputs,'The location mode must match the declaration.')
+    requested=decl.get('deposit_coincidences',False)
+    timing=decl.get('readout_timing',False)
+    W.require(inputs.get('deposit_coincidences',False)==requested and inputs.get('readout_timing',False)==timing
+              and (requested or timing)==('deposit_coincidences' in report),
+              'Retain the declared scope of the complete-history readout.')
+    if requested or timing:
+        events=report['deposit_coincidences']
+        timing_status=events.get('readout_timing',{}).get('status')
+        missing=timing and not requested and timing_status=='unavailable_saved_response'
+        ids=obs['selected_original_trigger_ids'] if eligible and not missing else []
+        expected='unavailable_saved_response' if missing else 'saved_history_diagnostic_only'
+        if not eligible:
+            expected='unavailable_population_evidence' if site else 'unavailable_position'
+        W.require(events['status']==expected and events.get('include_deposits',True)==requested
+                  and ('readout_timing' in events)==timing
+                  and events['original_trigger_ids']==obs['selected_original_trigger_ids']
+                  and events['numerical_coupling']==checks['numerical_coupling']
+                  and [w['original_trigger_id'] for w in events['windows']]==ids
+                  and events.get('group',{}).get('original_trigger_ids',[])==(ids if len(ids)>1 else []),
+                  'Deposit histories must keep the whole original observation and its unresolved status.')
+        def partition(block,names):
+            for lane in ('primary','independent_check'):
+                parts=[block['features'][k][lane]['support_by_position'] for k in names]
+                W.require(all(sum(p['matching_rows'] for p in group)==group[0]['positive_rows']
+                              for group in zip(*parts,strict=True)),
+                          'Count every contributing population once in each declared partition.')
+        def conditional_pair(block,key,matched):
+            for lane in ('primary','independent_check'):
+                row=block['features'][key][lane]
+                d=row['log_condition_probability']
+                q=row['log_probability']
+                terms=[block['features'][name][lane]['log_probability'] for name in matched]
+                W.require((d is not None or row['probability'] is None)
+                          and math.isclose(0. if q is None else math.exp(d+q),
+                                           math.fsum(math.exp(x) for x in terms if x is not None),
+                                           rel_tol=0.,abs_tol=1.e-12),
+                          'Recover the shared-parent mass from the actual coincidence denominator.')
+        if timing_status=='saved_sample_timing_only':
+            columns=events['readout_timing']['anchor_columns']
+            signals=events['readout_timing'].get('voltage_products',{})
+            if 'blocks' in signals:
+                families=evidence[0]['primary'][0]['source_families']
+                W.require(signals['families']==[[f['family_kind'],f['family_id']] for f in families]
+                          and [b['original_trigger_id'] for b in signals['blocks']]==ids+([None] if len(ids)>1 else []),
+                          'Retain the declared voltage families, original windows and unique sample union.')
+            W.require(events['readout_timing']['sample_count']==len(obs['union_sample_indices'])
+                      and [obs['union_sample_indices'][k] for k in columns]==[event['anchor_index'] for event in obs['events']],
+                      'Retain the original integer anchors and the deduplicated union clock.')
+            for block in events['windows']:
+                partition(block,events['readout_timing']['anchor_states'])
+                if 'drift_start_states' in events['readout_timing']:
+                    partition(block,events['readout_timing']['drift_start_states'])
+            if 'drift_deposit_states' in events['readout_timing']:
+                W.require(requested and events['readout_timing']['trigger_times_ns']==[e['trigger_time_ns'] for e in obs['events']],
+                          'Use the original trigger times for the same-occurrence comparison.')
+                for block in events['windows']:
+                    partition(block,events['readout_timing']['drift_deposit_states'])
+        if 'deposit_families' in events:
+            roster=events['deposit_families']
+            W.require(requested and all(roster==deposit_families(e[0]['source_families'])
+                      for lanes in evidence for e in lanes.values()),'Retain each physical family on both integrations.')
+            for block in events['windows']+([events['group']] if 'group' in events else []):
+                partition(block,['no_deposit','multiple_deposit_families',*(r['alone'] for r in roster)])
+        if 'designated_families' in events:
+            owners=moving_families(decl['family_id'],decl.get('co_located_sources',[]))
+            blocks=events['windows']+([events['group']] if 'group' in events else [])
+            W.require(requested and events['designated_families']==list(owners)
+                      and all('designated_source_deposit' in b['features'] for b in blocks)
+                      and ('designated_locations' in events)==(site is None),
+                      'Use the same designated group across the whole observation and keep known locations fixed.')
+        for section in ('designated_locations','pair_locations'):
+            for name,location in events.get(section,{}).items():
+                if 'present_minus_absent' not in location:
+                    continue
+                complete=events.get('group',events['windows'][-1])
+                W.require(site is None and complete['features'][name]['status']=='conditional_empirical_only'
+                          and all([(p['id'],p['source_mm']) for p in location[k]['positions']]==
+                                  [(p['id'],p['source_mm']) for p in points] for k in ('absent','present')),
+                          'Both deposit states must retain the full spatial support.')
+        for rate in events.get('rate_deposits',[]):
+            if 'inactive' not in rate:
+                continue
+            # A population can have support under both rates. The exclusive
+            # states partition probability, never the raw supporting row counts.
+            for block in events['windows']+([events['group']] if 'group' in events else []):
+                states=[rate['inactive'],block['features'][rate['active_without_deposit']],
+                        block['features'][rate['feature']]]
+                for lane in ('primary','independent_check'):
+                    mass=math.fsum(math.exp(r[lane]['log_probability']) for r in states if r[lane]['log_probability'] is not None)
+                    W.require(math.isclose(mass,1.,abs_tol=1.e-12,rel_tol=0.),
+                              'Keep zero rate, active without a deposit and active with deposits on one measure.')
+        if 'cesium' in events:
+            cs=events['cesium']
+            spans=deposit_windows(obs)
+            first_end=min(hi for _,hi in spans)
+            later=[i for i,(lo,_) in enumerate(spans) if first_end<lo]
+            later.sort(key=lambda i:spans[i][0])
+            W.require(requested and cs['source_id']=='cs137_point_decay_v1'
+                      and all(any(f['source_id']==cs['source_id'] for f in e[0]['source_families'])
+                              for lanes in evidence for e in lanes.values())
+                      and [tuple(w['sample_span_ns']) for w in events['windows']]==spans
+                      and cs['later_trigger_ids']==[ids[i] for i in later]
+                      and bool(cs['ordered_links'])==bool(later),
+                      'Keep Cs-137 links on the original strictly separated sample spans.')
+            if 'conditional_pair' in cs:
+                for block in [*(events['windows'][i] for i in later),events['group']]:
+                    conditional_pair(block,cs['conditional_pair'],['cs_then_ba_same_occurrence'])
+        pair=events.get('cobalt_line_pair')
+        if pair and pair.get('lines'):
+            contracts=[lib['source_contract'] for lanes in evidence for lane in lanes.values()
+                       for lib in lane[4] if lib['source_contract']['id']==pair['source_id']]
+            W.require(contracts and pair['source_id']=='co60_point_decay_v1'
+                      and all(c['diagnostic_lines']==pair['lines'] for c in contracts),
+                      'Use the same cobalt birth-energy windows throughout the position comparison.')
+            for block in events['windows']+([events['group']] if 'group' in events else []):
+                partition(block,pair['patterns'])
+                if 'conditional_pair' in pair:
+                    conditional_pair(block,pair['conditional_pair'],['same_parent_only','same_and_different_parents'])
+        for block in events['windows']+([events['group']] if 'group' in events else []):
+            energy=block.get('deposited_energy',[])
+            if not energy:
+                continue
+            families=evidence[0]['primary'][0]['source_families']
+            W.require(requested and [r['family_id'] for r in energy if r['family_kind']!='total']
+                      ==[f['family_id'] for f in families],'Keep the original energy contributions in family order.')
+            for item in energy:
+                pieces=energy[:-1] if item['family_kind']=='total' else item.get('branches',{}).values()
+                if not pieces:
+                    continue
+                for lane in ('primary','independent_check'):
+                    values=[r[lane]['mean_keV'] for r in pieces]
+                    total=item[lane]['mean_keV']
+                    if total is not None and None not in values:
+                        W.require(math.isclose(math.fsum(values),total,rel_tol=1.e-11,abs_tol=1.e-12),
+                                  'Use disjoint branch energies and count each family once in the total.')
+    assumption=decl.get('library_sampling_law')
+    W.require(inputs.get('library_sampling_law')==assumption and
+              ('forward_library_error' in report)==(assumption is not None),
+              'Only an explicitly declared independent library design supports sampling error propagation.')
+    if assumption:
+        error=report['forward_library_error']
+        W.require(error['kind']=='finite_library_first_order_mean_error','Keep library uncertainty separate.')
+        if error['status']=='unavailable':
+            W.require(error['reason'] and not error['streams'] and error['coordinates'] is None,
+                      'Do not fill an unavailable library error.')
+        else:
+            W.require(eligible and error['status']=='conditional_empirical_library_error_only'
+                      and error['law']==assumption and error['coupling']=='shared_forward_libraries'
+                      and (error['coordinates'] is None if site else set(error['coordinates'])=={'x','y','z','distance'}),
+                      'Report only conditional first-order empirical errors for a supported position.')
+            groups={}
+            for point,lanes in zip(points,evidence,strict=True):
+                for f in lanes['primary'][0]['source_families']:
+                    sha=f['library']['sha256']
+                    entry=groups.setdefault(sha,dict(stream=sha,source_ids=[],original_count=f['initial_mark_count']))
+                    if point['id'] not in entry['source_ids']:
+                        entry['source_ids'].append(point['id'])
+            W.require(error['streams']==list(groups.values()),
+                      'Keep each complete mark library once with every position to which it contributes.')
+    law=decl.get('joint_rate_prior')
+    if law is not None:
+        strength=report['joint_strength']
+        grid=[r['id'] for r in law['components']]
+        names=[p['id'] for p in points]
+        W.require([r['position_id'] for r in strength['checks']]==(names if eligible else []),
+                  'Check the conditional rate law at every numerically eligible position.')
+        for row in strength['checks']:
+            W.require([r['rate_id'] for r in row['components']]==grid
+                      and [r['rate_ids'] for r in row['contrasts']]==[list(t) for t in combinations(grid,2)]
+                      and row['qualified']==all(r['qualified'] for r in row['components']+row['contrasts'])
+                      and all(not r['qualified'] or (r['within_two_mcse'] and r['mcse_at_most_one'])
+                              for r in row['components']+row['contrasts'])
+                      and all(not r['qualified'] or min(r['primary_ess'],r['check_ess'])>1. for r in row['components']),
+                      'Keep each numerical check and contrast within the common source-rate law.')
+        if strength['status']==(KNOWN_RATES if site else 'conditional_discrete_position_and_rates_only'):
+            joint=strength['joint']
+            marginal=strength['marginal']
+            expected=[(s['source_id'],unit,s.get('energy_keV')) for group,unit in (
+                ('source_activities_Bq','activity_Bq'),('photon_rates','emitted_photons_per_second'))
+                for s in law['components'][0][group]]
+            W.require(eligible and strength['reason'] is None and all(r['qualified'] for r in strength['checks'])
+                      and [(r['source_id'],r['unit'],r['energy_keV']) for r in strength['sources']]==expected
+                      and [(r['position_id'],r['rate_id']) for r in joint]==[(name,k) for name in names for k in grid]
+                      and all(0.<r['probability']<=1. for r in joint)
+                      and marginal==rate_marginal(law['components'],joint),'Retain every position, rate and unit.')
+            if 'share_status' in strength:
+                families=evidence[0]['primary'][0]['source_families']
+                axes,status=rate_coordinates(law['components'],families)
+                W.require(status==strength['share_status'],'Keep the declared parent activity measure.')
+                model=strength.get('joint_parent_activities_Bq')
+                if 'rate_choices' in strength:
+                    choices=strength['rate_choices']
+                    by_id={r['id']:r for r in marginal}
+                    for name,blocks in rate_blocks(marginal,model,law['components']).items():
+                        if name.startswith('family_presence_') and name not in choices:
+                            continue  # Previously sealed grids contain only pooled isotope choices.
+                        selected=choices[name]
+                        vectors=selected['vectors']
+                        W.require(_choice_identity(selected) and [r['component_ids'] for r in vectors]==blocks
+                                  and all(r[k]==math.fsum(by_id[i][k] for i in r['component_ids'])
+                                          for r in vectors for k in ('probability','prior_mass')),
+                                  'Retain every rate vector and unresolved comparison, including the pooled photon rates.')
+                if model:
+                    expected=parent_activity_grid(axes,marginal,families)
+                    W.require(expected and all(model[k]==v for k,v in expected.items()),
+                              'Keep joint parent vectors in the original family and isotope order.')
+                    if 'spatial_spread' in model:
+                        centres=model['spatial_spread']['conditional']
+                        W.require(not site and [r['value'] for r in centres]==[v['value'] for v in expected['distribution']]
+                                  and all(math.isclose(r['primary']['probability'],v['probability'],rel_tol=1.e-13)
+                                          for r,v in zip(centres,expected['distribution'],strict=True)),
+                                  'Conditional positions must use the complete parent vectors and their pooled masses.')
+                    for name,field in (('position_set','position_id'),('distance_set_mm','distance_mm')):
+                        choice=model.get(name,{}).get('choice')
+                        if choice:
+                            by_rate={k:r['value'] for r in model['distribution'] for k in r['component_ids']}
+                            cells=spatial_activity_cells(joint,by_rate,field)
+                            W.require(not site and _choice_identity(choice)
+                                      and [(tuple(v['value']),v['probability']) for v in choice['vectors']]
+                                          ==[(key,math.fsum(c['probability'] for c in rows)) for key,rows in cells.items()],
+                                      'Keep the full joint support after pooling photon rates and tied distances.')
+                    if 'updates_by_position' in model:
+                        support=[v['value'] for v in model['distribution']]
+                        sites=model['updates_by_position']
+                        positions=names
+                        if 'position_marginal_update' in model:
+                            sites=[*sites,model['position_marginal_update']]
+                            positions=[*names,None]
+                        for name,update in zip(positions,sites,strict=True):
+                            vectors=update['vectors']
+                            laws=('selected_log_probability','posterior_log_probability',
+                                  'independent_selected_log_probability','independent_posterior_log_probability')
+                            W.require(update['position_id']==name and [v['value'] for v in vectors]==support
+                                      and update['qualified']==all(v[k]['qualified'] for v in vectors for k in ('selection','readout'))
+                                      and all(math.isclose(math.fsum(math.exp(v[key]) for v in vectors),1.,abs_tol=1.e-14,rel_tol=0.)
+                                              for key in laws),
+                                      'Keep both complete activity laws at the same position before looking up truth.')
+                            for key,field in (('position_set','id'),('distance_set_mm','distance_mm')):
+                                if key in vectors[0]:
+                                    coords=list(dict.fromkeys(p[field] for p in value['positions']))
+                                    W.require(name is None and all([c['coordinate'] for c in v[key]]==coords and
+                                              all(math.isclose(math.fsum(math.exp(c[lane]) for c in v[key]),
+                                                              math.exp(v[lane]),abs_tol=1.e-14,rel_tol=0.) for lane in laws)
+                                              for v in vectors),'Spatial activity masses must recover each complete vector.')
+                if 'activity_totals' in strength:
+                    owners={f['family_id']:f['source_id'] for f in families if f['family_kind']=='new_parent'}
+                    axes.extend(pooled_activity_axes(law['components'],owners))
+                for source,(meta,values) in zip(rate_outputs(strength),axes,strict=True):
+                    support=set(values)
+                    W.require(all(source[k]==v for k,v in meta.items()),'Retain source identities and rate units.')
+                    W.require([r['value'] for r in source['distribution']]==sorted(support)
+                              and ('forward_library_error' in source)==bool(assumption),
+                              'Keep the physical rate support and declared library design.')
+                    outputs=[(source,len(support)==1)]
+                    if 'spatial_covariance' in source:
+                        cross=source['spatial_covariance']
+                        W.require(not site and len(support)>1 and set(cross)=={'x','y','z','distance'}
+                                  and cross['distance']['primary']['covariance']==source['covariance_with_distance_in_rate_unit_mm'],
+                                  'Joint coordinate moments require a variable rate and a spatial estimate.')
+                        for i,name in enumerate(('x','y','z','distance')):
+                            fixed=len({p['distance_mm'] if i==3 else p['source_mm'][i] for p in value['positions']})==1
+                            outputs.append((cross[name],fixed))
+                            if 'independent_check' in cross[name]:
+                                _mean_error_identity(cross[name]['independent_error'],fixed,'standard_error')
+                    region=source['credible_set']
+                    if region:
+                        outputs.append((region,set(region['values'])==support))
+                    for output,fixed in outputs:
+                        _mean_error_identity(output['numerical_integration'],fixed,'standard_error')
+                        if not assumption:
+                            continue
+                        lib_error=output['forward_library_error']
+                        if report['forward_library_error']['status']=='unavailable':
+                            W.require(lib_error['status']=='unavailable' and lib_error['standard_error'] is None
+                                      and lib_error['reason']==report['forward_library_error']['reason'],
+                                      'Keep the original library uncertainty limitation.')
+                        else:
+                            _mean_error_identity(lib_error,fixed,'standard_error')
+            locations=[dict(distance_mm=math.dist(points[0]['source_mm'],[0,0,0]),probability=1.)] if site else value['positions']
+            for i,position in enumerate(locations):
+                cells=joint[i*len(grid):(i+1)*len(grid)]
+                W.require(all(r['distance_mm']==position['distance_mm'] and r['probability']==math.exp(r['log_probability'])
+                              for r in cells) and math.isclose(math.fsum(r['conditional_on_position'] for r in cells),
+                              1.,abs_tol=1.e-14,rel_tol=0.) and math.isclose(math.fsum(r['probability'] for r in cells),
+                              position['probability'],abs_tol=1.e-14,rel_tol=0.),
+                          'Summing over rates must reproduce the original position probabilities.')
+        else:
+            W.require(strength['status']=='unavailable_joint_rates' and strength['reason']
+                      and not any(strength[k] for k in ('joint','marginal','sources')),
+                      'Keep unresolved source strengths unavailable, including all numerically failed alternatives.')
+    else:
+        W.require('joint_strength' not in report,'No rate posterior without an explicit common rate law.')
+    paired=decl.get('numerical_coupling','disjoint')=='paired_by_population'
+    group=moving_families(decl['family_id'],decl.get('co_located_sources',[]))
+    W.require(inputs['source_model']==POPULATION_POSITION_MODEL and inputs['archive']==obs['archive']
+              and inputs.get('co_located_sources',[])==decl.get('co_located_sources',[])
+              and inputs.get('joint_rate_prior')==decl.get('joint_rate_prior')
+              and inputs['observation']==decl['observation'] and inputs['anchor_admission']==decl['anchor_admission']
+              and inputs['selected_original_trigger_ids']==obs['selected_original_trigger_ids']==report['original_ids']
+              and inputs['family_id']==decl['family_id']==report['family_id'] and inputs['source_points']==points
+              and checks['numerical_coupling']==decl.get('numerical_coupling','disjoint')
+              and inputs['coordinate_frame']=='canonical_transport_world_mm' and inputs['crystal_center_mm']==[0,0,0]
+              and report['status']==value['status'] and report['calibrated_coverage'] is False and report['ranked'] is False
+              and [r['source'] for r in value['hypotheses']]==points
+              and [r['source_id'] for r in checks['joint']]==[p['id'] for p in points]
+              and [r['source_ids'] for r in checks['contrasts']]==[[a['id'],b['id']] for a,b in combinations(points,2)]
+              and report['unresolved_pairs']==[c['source_ids'] for c in checks['contrasts'] if not c['separated']]
+              and all(value[k]==0 for k in ('new_population_draws','new_noise','new_native','new_transport','new_scores','new_selector_evaluations')),
+              'Keep one source, one observation, every declared alternative and each joint comparison.')
+    designs=set()
+    seeds=set()
+    layout={}
+    rosters=set()
+    histories=set()
+    for row,slot,lanes in zip(value['hypotheses'],decl['positions'],evidence,strict=True):
+        W.require(row['distance_from_crystal_center_mm']==math.dist(row['source']['source_mm'],inputs['crystal_center_mm']),
+                  'Retain the original detector-centred distance for each tested position.')
+        for key,source in lanes.items():
+            saved=row[key]
+            W.require(saved['binding']==slot[key],'Retain primary and numerical check in declared order.')
+            if source is None:
+                W.require(not eligible and saved['status']=='missing' and saved['log_ratio'] is None and saved['mcse'] is None,
+                          'A missing source alternative cannot yield a quantitative estimate.')
+                continue
+            record,estimate,error,streams,libs=source
+            if decl.get('joint_rate_prior') is not None:
+                estimate=saved['rate_marginal']
+                error=estimate['numerical_error']
+                ids=[r['id'] for r in streams['rows']]
+                unknown=list(dict.fromkeys(estimate['numerator']['unknown_population_ids']+
+                                           estimate['selection']['unknown_population_ids']))
+                W.require(estimate['joint_rate_prior']==decl['joint_rate_prior']==saved['rates']['joint_rate_prior']
+                          and estimate['component_ids']==[p['id'] for p in decl['joint_rate_prior']['components']]
+                          and estimate['population_count']==error['population_count']==len(ids)
+                          and [r['id'] for r in estimate['rows']]==[r['id'] for r in estimate['population_rows']]==ids
+                          and all(math.isfinite(r['log_mixture_density_ratio']) for r in estimate['population_rows'])
+                          and all(p[k]['unknown_population_ids']==estimate[k]['unknown_population_ids']
+                                  for p in record['points'] for k in ('numerator','selection'))
+                          and error['unknown_population_ids']==unknown
+                          and estimate['unknown_contributions_present']==bool(unknown)
+                          and ('rows' not in error or [r['row_ordinal'] for r in error['rows']]==list(range(len(ids)))),
+                          'Retain the whole rate prior, all shared populations and their signed influences.')
+            else:
+                W.require('rate_marginal' not in saved,'A fixed rate lane cannot carry an undeclared mixture.')
+            physical=[dict(id=f['family_id'],source_id=f['source_id'],source_mm=f['source_position_global_mm'],
+                           unit='emitted_photons_per_second' if f['source_id']=='gegi_mono_gamma_v1' else 'activity_Bq',
+                           baseline_rate=f['specification'].get('activity_Bq',f['specification'].get('emitted_photons_per_second')))
+                      for f in record['source_families'] if f['family_kind']=='new_parent']
+            rows=streams['rows']
+            ids=[r['id'] for r in rows]
+            expected=[r['population_seed'] for r in rows]+[r.get('new_noise_seed',r.get('noise_seed')) for r in rows]
+            diag=estimate['conditional_diagnostic']
+            W.require(saved['kind']==record['kind'] and saved['target_population']==record['target_population']
+                      and saved['physical_sources']==physical
+                      and saved['population_count']==len(ids) and saved['population_ids']==ids and saved['seeds']==expected
+                      and saved['roster_sha256']==[r['population_roster']['sha256'] for r in rows]
+                      and saved['numerator']==estimate['numerator'] and saved['selection']==estimate['selection']
+                      and saved['log_ratio']==diag['log_ratio_known_part']
+                      and saved['unknown_completion_bounds']==[diag['log_unknown_envelope_lower'],diag['log_unknown_envelope_upper']]
+                      and saved['mcse']==(error or {}).get('first_order_log_ratio_mcse')
+                      and saved['noise_draws_per_population']==record['noise_draws_per_population'],
+                      'Keep both saved means, unknown bounds, samples and numerical errors at the same position.')
+            moving=[(f,l) for f,l in zip(record['source_families'],libs,strict=True)
+                    if (f['family_id'] if f['family_kind']=='new_parent' else f['specification']['associated_cs_source_id']) in group]
+            W.require(len(saved['moving_libraries'])==len(moving)>0
+                      and all(m['library']==f['library'] and m['records']==lib['records'] and m['family_id']==f['family_id']
+                              and m['position_mm']==lib['source_position_global_mm']==slot['source_mm']
+                              and m['truth']==lib['provenance']['transport_inputs']['truth.lh5']
+                              and m['initial_mark_count']==lib['initial_parent_count']
+                              for m,(f,lib) in zip(saved['moving_libraries'],moving,strict=True)),
+                      'Keep the source and associated inventory at their own forward-simulated position.')
+            if eligible:
+                if 'log_ratio_terms' in saved:
+                    W.require(saved['log_ratio_terms']==population_ratio_terms(record,estimate,error),
+                              'Keep both position-specific baseline peaks with the signed rate terms.')
+                if paired and key in layout:
+                    W.require(layout[key]==(ids,expected,saved['noise_draws_per_population'])
+                              and [v['row_ordinal'] for v in error['rows']]==list(range(len(ids))),
+                              'Paired position alternatives must use the original row order, seeds and noise counts.')
+                else:
+                    W.require(seeds.isdisjoint(expected),'Keep the two numerical integrations independent.')
+                    layout[key]=(ids,expected,saved['noise_draws_per_population'])
+                W.require(not saved['issues'] and saved['log_ratio']<=0. and 0.<saved['mcse']<=1.
+                          and error['status']=='available_first_order_empirical_log_moment'
+                          and all(not estimate[k]['unknown_population_ids'] and
+                                  saved['effective_sample_size'][k]==estimate['concentration'][k]['effective_sample_size']>1.
+                                  for k in ('numerator','selection'))
+                          and not diag['unknown_contributions_present'] and len(set(expected))==2*len(ids)
+                          and rosters.isdisjoint(saved['roster_sha256']) and len(set(saved['roster_sha256']))==len(ids)
+                          and row['primary']['moving_libraries']==row['independent_check']['moving_libraries'],
+                          'Do not promote unknown contributions, concentrated results or reused numerical samples.')
+                seeds.update(expected)
+                rosters.update(saved['roster_sha256'])
+                designs.add(saved['design_sha256'])
+        if eligible:
+            current={m[k]['sha256'] for m in row['primary']['moving_libraries'] for k in ('library','truth','records')}
+            W.require(current.isdisjoint(histories),'Keep separate physical histories at different positions.')
+            histories.update(current)
+    if not eligible:
+        W.require(value['status']==(MISSING_SITE if site else 'unavailable_joint_position') and report['reasons']
+                  and report['uncertainty_status']==('known_coordinate_input' if site else 'unavailable')
+                  and all(report[k] is None for k in ('source_position_mm','source_distance_mm','distance_distribution','uncertainty')),
+                  'Keep all unsupported estimates and intervals unavailable.')
+        return 'bound'
+    W.require(admission is not None and admission['observed_cell_admission']['observed_union_selected_at_all_original_anchors'] is True
+              and checks['anchor_admitted'] and checks['same_design'] and len(designs)==1
+              and not checks['overlapping_streams'] and not checks['incompatible_pairs']
+              and all((not paired and not c['paired_errors']) or (paired
+                      and c['paired_errors']['primary']['first_order_log_contrast_mcse']==c['primary_mcse']
+                      and c['paired_errors']['independent_check']['first_order_log_contrast_mcse']==c['check_mcse'])
+                      for c in checks['contrasts'])
+              and all(c['within_two_mcse'] and c['mcse_at_most_one'] for group in ('joint','contrasts') for c in checks[group]),
+              'Require the same accepted ADC union and independent numerical agreement for every contrast.')
+    if site:
+        return 'bound'
+    return _discrete_identity(value,decl['conditioned_prior'],'exhaustive_positions_given_joint_anchor_selection')
+
+
+def _rate_moment_identity(value,prior=None):
+    grid=value['grid_pair_covariance']
+    if 'paired_moments' not in grid:
+        W.require(not any(p.get('photon_rates') for p in value['points']),
+                  'Joint photon-rate estimates require the complete paired population evidence.')
+        return  # Historical nuclear-only grids retain their original covariance.
+    ids=grid['population_ids']
+    size=len(value['points'])
+    W.require(len(ids)==len(set(ids))==value['population_count']
+              and grid['grid_ids']==[p['id'] for p in value['points']]
+              and len(grid['paired_moments'])==size==len(grid['signed_log_covariance'])==len(grid['covariance_matrix'])
+              and [(p['left_id'],p['right_id']) for p in grid['grid_pair_contrasts']]==list(combinations(grid['grid_ids'],2)),
+              'Preserve each original population and rate contrast once.')
+    for point,moment,linear,signed in zip(value['points'],grid['paired_moments'],grid['covariance_matrix'],
+                                         grid['signed_log_covariance'],strict=True):
+        unknown=list(dict.fromkeys(point['numerator']['unknown_population_ids']+point['selection']['unknown_population_ids']))
+        W.require(moment['grid_id']==point['id'] and moment['population_count']==len(ids)
+                  and ids==[r['id'] for r in point['rows']]==[r['id'] for r in point['population_rows']]
+                  and moment['unknown_population_ids']==unknown
+                  and ('rows' not in moment or [r['row_ordinal'] for r in moment['rows']]==list(range(len(ids))))
+                  and len(linear)==len(signed)==size and linear==[v['linear'] if v else None for v in signed],
+                  'Bind the signed covariance and unknowns to their original row order.')
+    mixed=value.get('background_marginal')
+    W.require((mixed is None)==(prior is None),'Retain the explicit background prior only when declared.')
+    if mixed is None:
+        return
+    W.require(mixed['prior']==prior and mixed['status']=='numerically_unresolved_external_rate_marginal'
+              and prior['kind']=='common_external_rate_prior_before_observation'
+              and len(prior['components'])>=2 and all(c['mass']>0. for c in prior['components'])
+              and math.isclose(math.fsum(c['mass'] for c in prior['components']),1.,rel_tol=0.,abs_tol=1.e-14)
+              and mixed['population_count']==len(ids) and mixed['grid_pair_covariance']['population_ids']==ids
+              and 'background_marginal' not in mixed and 'paired_moments' in mixed['grid_pair_covariance'],
+              'Keep the pre-observation rate law and original shared population denominator.')
+    original={p['id']:p for p in value['points']}
+    W.require(Counter(k for group in mixed['points'] for k in group['component_ids'])==Counter(original.keys()),
+              'Retain every declared rate point exactly once.')
+    for target in mixed['points']:
+        group=[original[key] for key in target['component_ids']]
+        W.require([p['photon_rate_scales'] for p in group]==[c['photon_rate_scales'] for c in prior['components']]
+                  and all(p['source_activities_Bq']==target['source_activities_Bq']
+                          and p['associated_inventory']==target['associated_inventory']
+                          and all(p[k]['unknown_population_ids']==target[k]['unknown_population_ids']
+                                  for k in ('numerator','selection')) for p in group),
+                  'Keep all external rates at each fixed isotope activity and preserve unknowns in both lanes.')
+    _rate_moment_identity(mixed)
+
+
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
-    if kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT):
+    if kind==INCIDENT_PASSIVE_TRANSFER:
+        _,cfg=read(value['declaration'])
+        origin,vertices=read(value['vertices'])
+        _,rule=read(cfg['angular_rule'])
+        rates=value['rate_identity']
+        W.require(cfg['kind']==kind+'_declaration' and cfg['vertices']==value['vertices']
+                  and vertices['kind']==INCIDENT_PASSIVE_WITNESS and _identity(root,config,vertices,origin,read)=='bound'
+                  and cfg['geometry']==value['geometry']['geometry']==rates['geometry']==vertices['geometry']['geometry']
+                  and vertices['source_points']==value['source_points'] and cfg['passive_rates']==rates['passive_receipts']
+                  and rule['azimuth_points']==cfg['points_per_material']==value['points_per_material']
+                  and config['original_trigger_ids']==cfg['selected_original_trigger_ids']==[e['original_trigger_id'] for e in value['summary']]
+                  and value['status']=='conditional_transfer_only' and value['resumed_from']==cfg.get('resume'),
+                  'Preserve both source points, rates, material arcs and original IDs for conditional transmission.')
+        for item in rates['input_bindings']:
+            _bound(root,item)
+        if value['resumed_from']:
+            _,prior=read(value['resumed_from'])
+            W.require(prior['kind']==kind and prior['vertices']==value['vertices'],'Keep the original unresolved transmission.')
+        return 'bound'
+    if kind==INCIDENT_PASSIVE_WITNESS:
+        _,cfg=read(value['declaration'])
+        origin,profile=read(value['energy_profile'])
+        ids=config['original_trigger_ids']
+        points=config['source_points']
+        W.require(cfg['kind']==kind+'_declaration' and cfg['energy_profile']==value['energy_profile']
+                  and profile['kind']==INCIDENT_ENERGY_PROFILE and _identity(root,config,profile,origin,read)=='bound'
+                  and cfg['geometry']==value['geometry']['geometry'] and cfg['selected_original_trigger_ids']==ids
+                  and points==value['source_points'] and [p['id'] for p in points]==[r['source_id'] for r in value['summary']]
+                  and [(s['id'],i) for s in points for i in ids]==[(r['source_id'],r['original_trigger_id']) for r in value['results']]
+                  and all([e['original_trigger_id'] for e in p['events']]==ids for p in value['summary']),
+                  'Retain the geometry, all source hypotheses and each original energy profile.')
+        _bound(root,cfg['geometry'])
+        return 'bound'
+    if kind==INCIDENT_ENERGY_PROFILE:
+        _,cfg=read(value['declaration'])
+        events,spec,choices=incident_profile_inputs(root,read,cfg)
+        W.require(config['source_model']==spec['source_model'] and config['source_points']==spec['source_points']==value['source_points']
+                  and config['original_trigger_ids']==spec['selected_original_trigger_ids']
+                  and config['acquisition']['candidate_archive']==events[0]['archive']
+                  and value['incident_lines_keV']==spec['incident_lines_keV']
+                  and value['summary']['ranked'] is False and value['summary']['source_position_mm'] is None,
+                  'Keep the declared physical hypotheses and conditional scope of the energy profile.')
+        for e,g,r,summary in zip(events,choices,value['events'],value['summary']['events'],strict=True):
+            W.require(r['original_trigger_id']==e['original_trigger_id']==summary['original_trigger_id']
+                      and r['completion']==g['profile']['completion'] and r['positions_mm']==g['positions_mm']
+                      and r['center_only_slots']==summary['center_only_slots']==g['profile'].get('center_only_slots',[]),
+                      'Keep every original profile and all held coordinates distinct.')
+        return 'bound'
+    if kind==EMPTY_START_POSITIONS:
+        _,cfg=read(value['declaration'])
+        _,run=read(value['plan'])
+        _,grid=read(cfg['grid'])
+        refpath,ref=read(cfg['reference'])
+        fixed=dict(config,source_model='empty_start_parent_population_joint_adc',
+                   source_points=[dict(id=f['family_id'],source_mm=f['source_position_global_mm']) for f in ref['source_families']])
+        W.require(cfg['kind']==kind+'_declaration' and run['declaration']==value['declaration']
+                  and config['source_model']=='empty_start_paired_positions' and ref['kind']==POPULATION_EMPTY_START
+                  and _identity(root,fixed,ref,refpath,read)=='bound' and ref['archive']==value['archive']
+                  and value['selected_original_trigger_ids']==grid['selected_original_trigger_ids']==ref['selected_original_trigger_ids']
+                  and value['moving_family']==cfg['moving_family'] and value['summary']['ranked'] is False
+                  and value['source_points']==grid['source_points']==config['source_points'],
+                  'Keep the fixed background, original family clocks, trigger IDs and paired position hypotheses.')
+        if value.get('finalization'):
+            _,finish=read(value['finalization'])
+            W.require(finish['plan']==value['plan'],'Bind the original calculation before summary recovery.')
+            for item in finish['rows']:
+                read(item,binary=True)
+        batch=cfg.get('guided_native')
+        marks=cfg.get('conditional_marks')
+        selection=cfg.get('response_selection')
+        if selection:
+            _,marked=read(selection['reference'])
+            _,marked_cfg=read(marked['declaration'])
+            W.require(selection['kind']=='gegi_position_response_selection_v1' and marks and
+                      all(cfg[k]==marked_cfg[k] for k in ('conditional_marks','positions','grid','moving_family','reference','guided_native')),
+                      'Keep the actual complete response and mark proposal when changing the selection estimate.')
+        if marks:
+            _,base_positions=read(marks['reference'])
+            _,base_config=read(base_positions['declaration'])
+            _,palm=read(marks['palm'])
+            W.require(batch and marks['kind']=='gegi_anchor_mark_mixture_v1' and
+                      all(base_config[k]==cfg[k] for k in ('positions','grid','reference','guided_native','moving_family'))
+                      and marks['physical_mass']==palm['epsilon'] and marks['observation']==palm['observation'],
+                      'Keep the original population proposal and whole-decay banks.')
+        if batch:
+            _,native=read(batch)
+            _,plan=read(native['plan'])
+            _,declaration=read(plan['library'])
+            _,transport=read(declaration['transport'])
+            W.require(plan.get('importance_batch') and declaration['kind']=='gegi_guided_cobalt_v1_native_batch'
+                      and transport['kind']=='gegi_guided_cobalt_v1_transport_result'
+                      and transport['positions']==[b['guided_deposits'] for b in cfg['positions']],
+                      'Match the guided parent measures to their two sealed transports and native completion.')
+        for a,b,p in zip(value['alternatives'],cfg['positions'],value['source_points'],strict=True):
+            _,model=read(b['model'])
+            moving=next(f for f in model['sources'] if f['id']==value['moving_family'])
+            _,lib=read(moving['library'])
+            W.require(a['source']==p and p['id']==b['id'] and a['model']==b['model']
+                      and lib['source_position_global_mm']==p['source_mm']
+                      and a['summary']['zero_empirical_signal']==(not any(s['can_reach_window'] for s in a['support'].values())),
+                      'Match each alternative to its physical library and original finite support.')
+            if batch:
+                _,deposits=read(b['guided_deposits'])
+                support=a['support'][value['moving_family']]
+                unknown=[r['parent_id'] for r in native['records']
+                         if r['source_parent_identity'][0]==p['id'] and not r['native_qualified']]
+                W.require(deposits['source_position_global_mm']==p['source_mm'] and deposits['id']==p['id']
+                          and support['deposits']==b['guided_deposits'] and support['census']==deposits['census']
+                          and support['unknown_parent_ids']==sorted(set(unknown))
+                          and (not unknown or a['summary']['log_ratio'] is None),
+                          'Keep the actual weighted position library and all unknown response mass.')
+            if selection:
+                marked_rows=next(s['rows'] for s in marked['alternatives'] if s['source']==p)
+            for j,(row,original) in enumerate(zip(a['rows'],ref['rows'],strict=True)):
+                if selection:
+                    prior=marked_rows[j]
+                    W.require(row['response_selection']==selection['reference'] and
+                              all(row.get(k)==prior.get(k) for k in ('id','source_id','mean_sha256','log_numerator',
+                                  'log_importance_weight','in_window','mark_mapping','status')) and
+                              [d['draw'] for d in row.get('draws',[])]==[d['draw'] for d in prior.get('draws',[])],
+                              'Use the same complete population numerator and original residuals.')
+                correction=0.
+                if batch:
+                    _,roster=read(original['new_parent_roster'])
+                    aux=row['mark_mapping']
+                    W.require(row['guided_native']==batch and aux['prior_roster']==roster['importance_sampling']['prior_roster']
+                              and aux['auxiliary_count']+aux['ordinal_only_count']==sum(
+                                  x['source_id']==value['moving_family'] for x in roster['parents']),
+                              'Bind the original ordinal and independent prior coordinates to every moving parent.')
+                    correction=aux['log_mark_correction']
+                    if marks:
+                        guide=aux['conditional']
+                        W.require(guide['kind']==marks['kind'] and guide['physical_mass']==marks['physical_mass']
+                                  and guide['log_correction']==math.fsum(c['log_correction'] for c in guide['choices'])
+                                  and correction==aux['ordinal_log_correction']+guide['log_correction'],
+                                  'Require complete conditional mark corrections in both ADC lanes.')
+                        for choice in guide['choices']:
+                            arrival=roster['parents'][choice['population_index']]
+                            W.require(arrival['parent_birth_absolute_ns']==choice['origin_ns']
+                                      and arrival['source_id']==cfg['moving_family']
+                                      and choice['original_trigger_id'] in value['selected_original_trigger_ids']
+                                      and guide['keys'][choice['selected_index']]==choice['selected_parent'],
+                                      'Keep the population clock, original anchors and complete mark identity.')
+                W.require(row['plan']==value['plan'] and row['source_id']==p['id'] and row['id']==original['id']
+                          and row['original_roster']==original['new_parent_roster']
+                          and row['log_importance_weight']==original['log_importance_weight']+correction,
+                          'Preserve the paired original mark and time proposal for each alternative.')
+        return 'bound'
+    if kind==POPULATION_EMPTY_START:
+        _,decl=read(value['declaration'])
+        _,execution=read(value['plan'])
+        _,saved=read(decl['projected_result'])
+        _,prior=read(saved['plan'])
+        _,inventory=read(prior['target_population'])
+        parents=[f for f in prior['source_families'] if f['family_kind']=='new_parent']
+        W.require(decl['kind']==kind+'_declaration' and execution['declaration']==value['declaration']
+                  and execution['projection_plan']==saved['plan'] and decl['initial_daughter_count']==0
+                  and inventory['parent_population']==decl['parent_model'] and value['source_families']==parents
+                  and config['source_model']=='empty_start_parent_population_joint_adc'
+                  and config['source_points']==[dict(id=f['family_id'],source_mm=f['source_position_global_mm']) for f in parents]
+                  and config['original_trigger_ids']==decl['original_ids']==value['selected_original_trigger_ids']==prior['selected_original_trigger_ids']
+                  and config['acquisition']['candidate_archive']==value['archive']==prior['archive']
+                  and value['summary']['population_count']==len(value['rows'])==prior['population_count']
+                  and value['summary']['source_position_mm'] is None and value['summary']['uncertainty'] is None,
+                  'Keep the original new-parent support, fixed input positions and empty daughter startup.')
+        read(decl['parent_model'])
+        for row,original in zip(value['rows'],saved['rows'],strict=True):
+            _,selection=read(row['original_selection'])
+            W.require(row['id']==original['id'] and row['plan']==value['plan'] and row['old_response']==original['response']
+                      and row['original_selection']==original['new_selection'] and selection['plan']==saved['plan']
+                      and len(row['draws'])==prior['noise_draws_per_population']
+                      and all(d['draw']==o['draw'] and d['selected']==o['selected_at_all_original_anchors']
+                              for d,o in zip(row['draws'],selection['rows'],strict=True)),
+                      'Keep the original joint ADC selections and their measured-cell denominator.')
+            for item in (row['mean'],row['new_parent_roster'],*(d['draw'] for d in row['draws'])):
+                read(item,binary=True)
+        return 'bound'
+    if kind==POPULATION_RATE_SELECTION:
+        import gegi_population_rate_selection as rates
+        return rates.identity(root,config,value,read)
+    if kind==POPULATION_POSITION:
+        return _population_position_identity(root,config,value,read)
+    if kind==SOURCE_HOLDOUT:
+        roster_ref,roster,records=source_holdout_inputs(root,value['declaration'],read)
+        report=value['summary']
+        originals=[r for r in value['cases'] if r['input']['repeat_of'] is None]
+        W.require(value['roster']==roster_ref and report.get('joint_rate_prior')==roster.get('joint_rate_prior')
+                  and report.get('coverage_confidence')==roster.get('coverage_confidence')
+                  and report['declared_cases']==len(records)==len(value['cases'])
+                  and report['independent']['denominator']==len(originals)
+                  and report['repeated_cases']==len(records)-len(originals)
+                  and all(row['input']==item and row['estimate_status']==(estimate['status'] if estimate else 'missing')
+                          for row,(item,estimate) in zip(value['cases'],records,strict=True)),
+                  'Preserve the declared source cases, repeats, unavailable outcomes and original denominator.')
+        W.require(report.get('fixed_parents',[])==roster.get('fixed_parents',[]),
+                  'Keep every fixed background coordinate from the frozen roster.')
+        for group,field,key in (('isotopes','presence','isotope_id'),('family_presence','family_presence','parent_family_id')):
+            for axis in report['independent'].get(group,[]):
+                rows=[r[field][axis[key]] for r in originals]
+                for block in axis['by_truth']:
+                    decisions=Counter(r['decision'] for r in rows if r['present']==block['present'])
+                    W.require(block['decisions']==dict(decisions) and block['denominator']==sum(decisions.values()),
+                              'Keep every original decision including unresolved or ambiguous cases.')
+        if roster.get('known_position') is not None:
+            cov=report['independent']['joint_activity_coverage']
+            W.require(value['status']=='held_out_activity_diagnostics_only' and report['known_position']==roster['known_position']
+                      and cov['denominator']==len(originals) and cov['hits']==sum(r['joint_activity_covered'] is True for r in originals)
+                      and cov['misses']==sum(r['joint_activity_covered'] is False for r in originals)
+                      and cov['unavailable']==sum(r['joint_activity_covered'] is None for r in originals),
+                      'Retain the known site and every original activity outcome.')
+            return 'independent_evidence'
+        matrix=report['source_confusion']
+        truth_ids=[p['id'] for p in roster['conditioned_prior']['points']]
+        if 'by_truth_distance' in report:
+            shells=report['by_truth_distance']
+            W.require(sum(g['denominator'] for g in shells)+len(matrix['unassigned_truth_case_ids'])==len(originals)
+                      and all(g['denominator']==sum(c['count'] for c in g['choices'])+
+                              g['fixed']+g['undecided']+g['unavailable'] for g in shells),
+                      'Retain all radius decisions and unassigned truth cases once per original.')
+        W.require(matrix['candidate_ids']==truth_ids==[r['truth_id'] for r in matrix['rows']]
+                  and matrix['original_denominator']==len(originals)
+                  and matrix['unassigned_truth_case_ids']==[r['input']['case_id'] for r in originals if r['truth_source_id'] is None],
+                  'Keep the source confusion axes and every unassigned original case.')
+        for row in matrix['rows']:
+            group=[r for r in originals if r['truth_source_id']==row['truth_id']]
+            W.require(row['denominator']==len(group) and [c['chosen_id'] for c in row['choices']]==truth_ids
+                      and all(cell['count']==sum(r['choice']==cell['chosen_id'] for r in group) for cell in row['choices'])
+                      and row['undecided']==sum(r['choice_status']=='undecided' for r in group)
+                      and row['unavailable']==sum(r['choice_status']=='unavailable' for r in group),
+                      'Retain the actual incorrect source choices separately from ties and unavailable estimates.')
+        W.require(value['status']=='held_out_source_diagnostics_only'
+                  and report.get('designated_source')==roster.get('designated_source')
+                  and report.get('co_located_sources',[])==roster.get('co_located_sources',[])
+                  and report['credible_mass']==roster['conditioned_prior']['credible_mass'],
+                  'Retain the designated source and requested spatial probability.')
+        if 'distance_interval_coverage' in report['independent']:
+            overlaps=[r['input']['case_id'] for r in originals if r['input'].get('forward_library_seed_overlap')]
+            W.require(report['forward_overlap_case_ids']==overlaps
+                      and all(row['choice_status']=='unavailable' and 'forward_library_independence_unresolved' in row['reasons']
+                              for row in originals if row['input']['case_id'] in overlaps),
+                      'Do not count a shared transport seed as independent validation of a forward library.')
+            missing=[item['case_id'] for item,_ in records if item.get('unidentified_forward_streams')]
+            W.require(report.get('missing_forward_seed_case_ids',[])==missing,
+                      'Retain the source libraries with unidentified transport streams.')
+            confidence=None if overlaps or missing else report['coverage_confidence']
+            bounds=report['sampling_bounds']
+            targets=['position','distance','distance_interval']
+            if bounds and 'targets' in bounds:
+                targets=spatial_coverage_targets(roster)
+                W.require(bounds['targets']==targets,'Keep the comparison family frozen before unblinding.')
+            W.require((confidence is None and bounds is None) or (confidence is not None and
+                      bounds['method']=='Hoeffding_union_bound' and bounds['comparison_count']==len(targets)*(1+len(truth_ids))),
+                      'Sampling uncertainty must follow the frozen independent-case protocol.')
+            metrics=[(report['independent'],originals,confidence)]
+            for group in report['by_truth_position']:
+                items=[row for row in originals if row['input']['truth_position_mm']==group['source_mm']]
+                W.require(items and group['source_id']==items[0]['truth_source_id'],'Retain each true position separately.')
+                metrics.append((group,items,confidence if group['source_id'] is not None else None))
+            for group,items,level in metrics:
+                intervals=group.get('distance_intervals')
+                if intervals:
+                    cov=group['distance_interval_coverage']
+                    W.require(intervals['returned']==cov['hits']+cov['misses']
+                              and intervals['nearer']['count']+intervals['farther']['count']==cov['misses']
+                              and intervals['matched']==cov['integration_comparison']['paired'],
+                              'Keep both directions of interval misses on the original cases.')
+                for name in targets:
+                    cov=group[name+'_coverage']
+                    hits=sum(item[name+'_covered'] is True for item in items)
+                    misses=sum(item[name+'_covered'] is False for item in items)
+                    band=cov['simultaneous_returned_and_covered_bounds']
+                    W.require(group['denominator']==cov['denominator']==len(items)
+                              and cov['hits']==hits and cov['misses']==misses and cov['unavailable']==len(items)-hits-misses
+                              and cov['returned_and_covered_fraction']==hits/len(items),
+                              'Retain missing cases in the coverage denominator.')
+                    W.require(cov['completion_bounds']==[hits/len(items),(len(items)-misses)/len(items)]
+                              and ((level is None and band is None) or (level is not None and band is not None
+                                   and 0.<=band[0]<=cov['returned_and_covered_fraction']<=band[1]<=1.)),
+                              'Distinguish missing-outcome bounds from simultaneous sampling bounds.')
+        return 'independent_evidence'
+    if kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT, INCIDENT_SOURCE, INCIDENT_FINITE_SOURCE, INCIDENT_ENERGY_INTEGRAL):
         return _incident_identity(root,config,value,read)
     if kind == PASSIVE_TERMINAL_INTEGRAL:
         _, spec = read(value['declaration'])
@@ -988,6 +3285,323 @@ def _identity(root, config, value, path, read):
         else:
             W.require(not value['basis_records'] and not value['native_started'] and value['native_channels'] is None,
                       'An unrequested/unavailable basis has no fabricated native channels or waveforms.')
+        return 'bound'
+    if kind==TWO_CELL_RECOIL:
+        _,cfg=read(value['declaration'])
+        _,base=read(cfg['predictions'])
+        _bound(root,cfg['kernel'])
+        W.require(cfg['kind']==kind+'_declaration' and cfg['predictions']==next((_pick(a,('ref','sha256'))
+                  for a in config['artifacts'] if a.get('role')=='two_cell_predictions'),None)
+                  and base['kind']==TWO_CELL_PREDICTIONS and base['archive']==value['archive']
+                  and base['all_original_trigger_ids']==value['all_original_trigger_ids']
+                  and value['selected_original_trigger_ids']==config['original_trigger_ids']
+                  and value['status']=='conditional_recoil_only','Keep the same empirical kernel and fixed rays.')
+        for r,p in zip(value['records'],base['records'],strict=True):
+            _,row=read(r['result'])
+            W.require(row['declaration']==value['declaration'] and row['prediction']==p['result']
+                      and row['original_trigger_id']==r['original_trigger_id']==p['original_trigger_id']
+                      and r['terms']==2*p['branch_pairs'] and len(row['points'])==len(p['rms']),
+                      'Retain the original first-recoil terms for both limits.')
+        return 'bound'
+    if kind==TWO_CELL_PREDICTIONS:
+        _,cfg=read(value['declaration'])
+        _,base=read(cfg['union'])
+        _,study=read(cfg['study'])
+        _,comparison=read(cfg['comparison'])
+        ids=value['all_original_trigger_ids']
+        original=config['original_trigger_ids']
+        W.require(cfg['kind']==kind+'_declaration' and cfg['union']==next((_pick(a,('ref','sha256'))
+                  for a in config['artifacts'] if a.get('role')=='two_cell_union'),None)
+                  and base['kind']==TWO_CELL_UNION and base['selected_original_trigger_ids']==original
+                  and value['selected_original_trigger_ids']==original and value['status']=='conditional_extra_records_only'
+                  and study['acquisition']==comparison['acquisition']
+                  and value['archive']==base['archive']==study['acquisition']['candidate_archive']
+                  and ids==comparison['selected_original_trigger_ids']==[r['original_trigger_id'] for r in study['candidate_statuses']]
+                  and cfg['prediction_ids']==[t for t in ids if t not in original]==[p['original_trigger_id'] for p in value['records']],
+                  'Keep the original three generators separate from the rest of the same acquisition.')
+        for p in value['records']:
+            _,row=read(p['result'])
+            case=study['candidate_statuses'][ids.index(p['original_trigger_id'])]
+            W.require(row['declaration']==value['declaration'] and row['reconstruction']==case['result']
+                      and row['fit_status']==p['fit_status']==case['fit_status'] and len(row['modes'])==p['modes']
+                      and len(p['rms'])==len(row['points'])==(len(base['points']) if p['modes'] else 0)
+                      and p['rms']==[[v[f]['rms'] if v[f] else None for f in ('finite','parallel')] for v in row['points']],
+                      'Retain each original mode, missing case and fixed-ray comparison.')
+        return 'bound'
+    if kind in (QUIET_CLOCK,QUIET_TRIGGER):
+        _,cfg=read(value['declaration'])
+        origin,adc=read(cfg['adc'])
+        _,plan=read(adc['declaration'])
+        _,history=read(plan['history'])
+        attached={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        W.require(cfg['kind']==kind+'_declaration' and attached.get('two_cell_adc')==cfg['adc']
+                  and adc['kind']==TWO_CELL_ADC and _identity(root,config,adc,origin,read)=='bound'
+                  and value['observation']==history['observation'] and value['archive']==adc['archive']
+                  and value['selected_original_trigger_ids']==adc['selected_original_trigger_ids'],
+                  'Keep the original injected signals, ADC samples and parent history.')
+        if kind==QUIET_CLOCK:
+            _,background=read(history['backgrounds'])
+            W.require(cfg['history']==plan['history'] and value['status']=='finite_clock_conditional_only',
+                      'Use the finite clock bound to this acquisition.')
+            for p,h in zip(value['positions'],background['alternatives'],strict=True):
+                _,row=read(p['result'])
+                _bound(root,p['moments'])
+                W.require(row['declaration']==value['declaration'] and row['source']==p['source']==h['source']
+                          and row['model']==h['model'] and row['summary']==p['summary'] and row['moments']==p['moments'],
+                          'Match each time partition to its own parent bank and pole moments.')
+        else:
+            _,clock=read(cfg['clock'])
+            W.require(cfg['clock']==attached.get('quiet_clock') and clock['kind']==QUIET_CLOCK
+                      and read(clock['declaration'])[1]['adc']==cfg['adc'] and cfg['union']==plan['union']
+                      and value['status']=='fixed_injection_selection_bounds_only',
+                      'Retention is conditional on the same clock and fixed pulse.')
+            for g,d in zip(value['groups'],adc['groups'],strict=True):
+                W.require(all(g[k]==d[k] for k in ('order_indices','signal_sha256','point_indices')),
+                          'Retain all of the location aliases for a pulse pattern.')
+                for a,p in zip(g['alternatives'],clock['positions'],strict=True):
+                    W.require(a['source']==p['source'] and a['signal_sha256']==g['signal_sha256']
+                              and a['guaranteed_quiet_mass']==p['summary']['quiet_probability_bounds'][0]
+                              and [e['original_trigger_id'] for e in a['windows']]==config['original_trigger_ids'],
+                              'Keep each background and all original anchor decisions together.')
+        return 'bound'
+    if kind==TWO_CELL_TRANSFER:
+        _,cfg=read(value['declaration'])
+        _,inputs=read(cfg['inputs'])
+        _,prep=read(inputs['declaration'])
+        _,internal=read(value['internal'])
+        origin,adc=read(value['adc'])
+        _,union=read(value['union'])
+        W.require(cfg['kind']==kind+'_declaration' and internal['declaration']==value['declaration']
+                  and adc['kind']==TWO_CELL_ADC and _identity(root,config,adc,origin,read)=='bound'
+                  and value['union']==prep['union']==read(adc['declaration'])[1]['union']
+                  and value['adc']==prep['adc']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                       if a.get('role')=='two_cell_adc'),None) and value['archive']==union['archive']
+                  and value['status']=='conditional_differential_transfer_only',
+                  'Keep the two-site material coefficients with their signal and electronic response.')
+        for i,(p,q) in enumerate(zip(value['points'],union['points'],strict=True)):
+            W.require(p['point_index']==i and p['branch_indices']==q['branch_indices'] and p['position_mm']==q['position_mm']
+                      and i in adc['groups'][p['template_index']]['point_indices'],
+                      'Display every transfer on its original branch and source coordinates.')
+        return 'bound'
+    if kind==TWO_CELL_ADC:
+        _,cfg=read(value['declaration'])
+        origin,union=read(cfg['union'])
+        _,history=read(cfg['history'])
+        W.require(cfg['kind']==kind+'_declaration' and union['kind']==TWO_CELL_UNION
+                  and _identity(root,config,union,origin,read)=='bound'
+                  and next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                            if a.get('role')=='two_cell_union'),None)==cfg['union']
+                  and union['history']==cfg['history'] and history['backgrounds']==cfg['backgrounds']
+                  and value['selected_original_trigger_ids']==union['selected_original_trigger_ids']
+                  and value['archive']==union['archive'] and value['status']=='conditional_injected_response_only'
+                  and sorted(i for g in value['groups'] for i in g['point_indices'])==list(range(len(union['points']))),
+                  'Retain every nominal solution and the original background study.')
+        for group in value['groups']:
+            orders=[e['orders'][k] for e,k in zip(union['events'],group['order_indices'],strict=True)]
+            W.require(group['columns']==[j for o in orders for j in o['columns']]
+                      and group['energies_keV']==[d for o in orders for d in o['deposits_keV']]
+                      and all(group['order_indices']==[e['branches'][k]['order_index']
+                          for e,k in zip(union['events'],union['points'][i]['branch_indices'],strict=True)]
+                          for i in group['point_indices']),'Only identical signal templates may share an ADC response.')
+            for alt in group['alternatives']:
+                for receipt in alt['rows']:
+                    _,row=read(receipt)
+                    W.require(row['declaration']==value['declaration'] and row['signal_sha256']==group['signal_sha256']
+                              and row['result']['source_id']==alt['background_source_id'],
+                              'Keep the fixed pulse separate from its background.')
+        return 'bound'
+    if kind==TWO_CELL_UNION:
+        _,cfg=read(value['declaration'])
+        _,measured=read(cfg['measured_range'])
+        origin,history=read(value['history'])
+        _,roots=read(value['algebra'])
+        _bound(root,value['basis'])
+        W.require(cfg['kind']==kind+'_declaration' and cfg['history']==value['history']
+                  and history['kind']==CLUSTER_HISTORY and _identity(root,config,history,origin,read)=='bound'
+                  and value['archive']==history['archive'] and roots['basis']==value['basis']
+                  and roots['declaration']==value['declaration'] and value['status']=='conditional_measured_guide_only'
+                  and value['selected_original_trigger_ids']==config['original_trigger_ids']
+                  and [e['reconstruction'] for e in value['events']]==measured['interaction_result_bindings']
+                  and value['summary']['unresolved_original_trigger_ids']==[
+                      e['original_trigger_id'] for e in value['events'] if e['fit_status']!='fitted'],
+                  'The conditional readout uses every original two-site record including failed fits.')
+        for e in value['events']:
+            _,original=read(e['reconstruction'])
+            W.require(e['fit_status']==original['status'] and e['positions_mm']==original['fit']['alternatives'][0]['positions_mm'],
+                      'Retain the measured coordinates and their original reconstruction status.')
+        return 'bound'
+    if kind==CLUSTER_LINEAR:
+        _,cfg=read(value['declaration'])
+        origin,history=read(cfg['history'])
+        W.require(cfg['kind']==kind+'_declaration' and history['kind']==CLUSTER_HISTORY
+                  and _identity(root,config,history,origin,read)=='bound'
+                  and all(next((_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')==role),None)==cfg[k]
+                          for k,role in (('history','clustered_history'),('response','clustered_escape_response'),
+                                         ('sensitivity','clustered_source_sensitivity')))
+                  and value['selected_original_trigger_ids']==history['selected_original_trigger_ids']
+                  and value['archive']==history['archive'] and value['status']=='conditional_tangent_only',
+                  'Use the same original group, sensitivity, conditional response and shared clock.')
+        for tid,ref in zip(config['original_trigger_ids'],value['cases'],strict=True):
+            _,case=read(ref)
+            W.require(case['declaration']==value['declaration'] and case['result']['original_trigger_id']==tid,
+                      'Use each measured response on its own face.')
+        return 'bound'
+    if kind==CLUSTER_HISTORY:
+        _,cfg=read(value['declaration'])
+        _,obs=read(value['observation'])
+        _,backgrounds=read(value['backgrounds'])
+        origin,measured=read(value['readout'])
+        W.require(cfg['kind']==kind+'_declaration' and measured['kind']==CLUSTER_READOUT
+                  and _identity(root,config,measured,origin,read)=='bound'
+                  and next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                            if a.get('role')=='clustered_readout'),None)==value['readout']
+                  and all(value[k]==cfg[k] for k in ('readout','backgrounds','observation','selected_original_trigger_ids'))
+                  and value['archive']==obs['archive']==measured['archive']==backgrounds['archive']
+                  and config['original_trigger_ids']==value['selected_original_trigger_ids']==obs['selected_original_trigger_ids']
+                  and value['status']=='conditional_shared_voltage_only'
+                  and [(h['source_id'],h['id'],h['mean']) for h in value['histories']]==[
+                      (r['source_id'],r['id'],r['mean']) for a in backgrounds['alternatives'] for r in a['rows']],
+                  'Keep the complete shared sample union and all fixed background histories.')
+        for name in ('union','qr'):
+            _bound(root,value[name])
+        return 'bound'
+    if kind==CLUSTER_READOUT:
+        _,cfg=read(value['declaration'])
+        _,plan=read(value['plan'])
+        origin,response=read(value['response'])
+        _,geometry=read(response['geometry'])
+        W.require(cfg['kind']==kind+'_declaration' and plan['declaration']==value['declaration']
+                  and response['kind']==CLUSTER_RESPONSE and _identity(root,config,response,origin,read)=='bound'
+                  and next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                            if a.get('role')=='clustered_escape_response'),None)==cfg['response']==value['response']
+                  and response['archive']==value['archive'] and value['status']=='conditional_voltage_only'
+                  and value['selected_original_trigger_ids']==config['original_trigger_ids']
+                  and value['summary']['expected']==response['summary']['factors'],
+                  'Keep the native voltage comparison on its declared measured source positions.')
+        for e,g in zip(value['events'],geometry['events'],strict=True):
+            W.require(e['profile']==g['profile'] and e['original_trigger_id']==g['original_trigger_id']
+                      and [c['geometry_position_mm'] for c in e['cells']]==[c['position_mm'] for c in g['clusters']],
+                      'Keep the measured cell centres and profile for each trigger.')
+            for order in e['orders']:
+                if order['status']=='available':
+                    _bound(root,order['columns'])
+                    W.require([(c['branch_index'],c['point_index']) for c in order['curves']]==[
+                        (k,i) for k,b in enumerate(g['branches']) if b['order']==order['order']
+                        for i in range(len(response['points']))],'Keep all conditional energy curves in source order.')
+        return 'bound'
+    if kind==CLUSTER_RESPONSE:
+        _,cfg=read(value['declaration'])
+        _,inputs=read(cfg['inputs'])
+        _,prep=read(inputs['declaration'])
+        _,internal=read(value['internal'])
+        _,cones=read(value['geometry'])
+        path,noise=read(value['sensitivity'])
+        W.require(cfg['kind']==kind+'_declaration' and prep['kind']==kind+'_prepare'
+                  and inputs['kind']==kind+'_inputs' and internal['declaration']==value['declaration']
+                  and noise['kind']==CLUSTER_SENSITIVITY and _identity(root,config,noise,path,read)=='bound'
+                  and next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                            if a.get('role')=='clustered_source_sensitivity'),None)==prep['sensitivity']==value['sensitivity']
+                  and noise['geometry']==value['geometry'] and noise['archive']==value['archive']
+                  and value['selected_original_trigger_ids']==config['original_trigger_ids']
+                  and value['status']=='conditional_escape_response_only'
+                  and all(value[k] is None for k in ('source_position_mm','source_distance_mm','confidence_interval_mm')),
+                  'Retain the conditional two-cell response for the same measured geometry and noise propagation.')
+        for ref in cfg['passive_rates']:
+            read(ref)
+        keys=[(e['original_trigger_id'],i) for e in cones['events'] for i in range(len(e['branches']))]
+        for i,(point,original) in enumerate(zip(value['points'],cones['points'],strict=True)):
+            W.require(point['point_index']==i and point['position_mm']==original['real_mm']
+                      and keys==[(r['original_trigger_id'],r['branch_index']) for r in point['factors']],
+                      'Keep every line and order at each source point.')
+        return 'bound'
+    if kind==CLUSTER_SENSITIVITY:
+        _,cfg=read(value['declaration'])
+        _,plan=read(value['plan'])
+        origin,geometry=read(value['geometry'])
+        ids=config['original_trigger_ids']
+        W.require(cfg['kind']==kind+'_declaration' and plan['declaration']==value['declaration']
+                  and cfg['geometry']==value['geometry'] and geometry['kind']==CLUSTER_CONES
+                  and _identity(root,config,geometry,origin,read)=='bound'
+                  and next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                            if a.get('role')=='clustered_source_geometry'),None)==value['geometry']
+                  and cfg['profiles']==geometry['profiles'] and value['archive']==geometry['archive']
+                  and ids==value['selected_original_trigger_ids'] and value['status']=='conditional_linearized_noise_only'
+                  and all(value[k] is None for k in ('source_position_mm','source_distance_mm','confidence_interval_mm')),
+                  'Local noise propagation must refer to the displayed geometry and its measured fits.')
+        for tid,ref,metric in zip(ids,cfg['profiles'],value['metrics'],strict=True):
+            _,fit=read(ref)
+            W.require(metric['original_trigger_id']==tid and metric['fit_plan']==fit['plan'] and metric['plan']==value['plan'],
+                      'Use the original response derivatives for each measured profile.')
+        for p,g in zip(value['points'],geometry['points'],strict=True):
+            W.require(p['position_mm']==g['real_mm'] and p['branch_indices']==g['branch_indices']
+                      and p['distance_mm']==g['distance_mm'],'Keep the geometry order for all intersections.')
+        return 'bound'
+    if kind==CLUSTER_CONES:
+        _,cfg=read(value['declaration'])
+        _,checkpoint=read(value['checkpoint'])
+        _,prior=read(value['prior_range'])
+        ids=config['original_trigger_ids']
+        W.require(cfg['kind']==kind+'_declaration' and cfg['archive']==value['archive']==config['acquisition']['candidate_archive']
+                  and ids==cfg['selected_original_trigger_ids']==value['selected_original_trigger_ids']
+                  and value['profiles']==cfg['profiles'] and checkpoint['declaration']==value['declaration']
+                  and checkpoint['events']==value['events'] and value['domain']==cfg['domain']==prior['domain']
+                  and value['model']==cfg['model']==prior['model'] and value['prior_range']==cfg['prior_range']
+                  and value['geometry']['selected_original_trigger_ids']==ids and value['geometry']['source_position_mm'] is None
+                  and value['points']==[dict(branch_indices=item['branch_indices'],**point)
+                      for item in checkpoint['algebra']['triples'] for point in item['roots']
+                      if point['status']=='external_intersection'],
+                  'Keep the full conditional geometry, all nominal intersections and original measured group.')
+        for tid,ref,event in zip(ids,value['profiles'],value['events'],strict=True):
+            origin,done=read(ref)
+            W.require(done['kind']==MEASURED_POSITION and _identity(root,config,done,origin,read)=='bound'
+                      and tid==done['original_trigger_id']==event['original_trigger_id'] and ref==event['profile'],
+                      'Each cell centroid needs its own measured position fit.')
+        return 'bound'
+    if kind == MEASURED_POSITION:
+        _,plan=read(value['plan']);_,decl=read(plan['declaration'])
+        _,doc=read(value['result']);_,checkpoint=read(doc['checkpoint'])
+        state=doc['result'];tid=value['original_trigger_id']
+        init_path,init=read(decl['initialization'])
+        _,hypothesis=read(decl['saved_initialization']['hypothesis_result'])
+        _,observation=read(hypothesis['observation'])
+        full=observation['full_context_identity'];identity=plan['observation_identity']
+        slot=decl['saved_initialization']['alternative_index']
+        start=hypothesis['initialization']['alternatives'][slot]
+        order=decl['interaction_order']
+        point=[v for j in order for v in start['positions_mm'][j]]+[start['onset_relative_to_trigger_ns']]
+        _,group=read(plan['initialization_source']['group'])
+        W.require(init['kind']==PHOTON_CHAIN_INITIALIZATION and _identity(root,config,init,init_path,read)=='bound'
+                  and plan['kind']==kind+'_plan' and decl['kind']==kind+'_declaration'
+                  and decl['saved_initialization']['hypothesis_result'] in [r['result'] for r in group['hypotheses']]
+                  and init['plan']==group['plan']==hypothesis['plan']
+                  and tid==identity['original_trigger_id']==decl['original_trigger_id']==hypothesis['original_trigger_id']
+                  and tid in init['selected_original_trigger_ids'] and sorted(order)==[0,1,2]
+                  and plan['configuration']==dict(decl,cells=start['cells'],vertex_count=3,start_free_vector=point)
+                  and observation['arrays']==plan['observation']
+                  and identity['archive']==config['acquisition']['candidate_archive']
+                  and full['archive_adc_sha256']==identity['original_archive_adc_sha256']
+                  and full['archive_record_sha256']==identity['original_archive_record_sha256']
+                  and full['trigger_time_ns']==identity['trigger_time_ns']==plan['clock_contract']['trigger_time_ns']
+                  and plan['native_response_identity']==identity['native_response_identity']
+                  and plan['native_channels']==identity['native_channels'],
+                  'Preserve the complete measured roster and the exact selected start, permutation, ADC and native clock.')
+        relative=state['accepted_free_vector'][-1] if state['accepted_response_status']=='available' else None
+        absolute=None if relative is None else full['trigger_time_ns']+relative
+        W.require(value['status']=='completed_measured_profile_unresolved'
+                  and doc['kind']==kind+'_result' and checkpoint['kind']==kind+'_checkpoint'
+                  and doc['plan']==checkpoint['plan']==state['plan']==value['plan']
+                  and state['kind']==kind and state['phase']=='finished' and checkpoint['solver_state']==state
+                  and checkpoint['arrays']==value['artifacts']['accepted-arrays']
+                  and doc['checkpoint']==value['artifacts']['checkpoint.json']
+                  and value['result']==value['artifacts']['result.json']
+                  and value['energy_face']==state['energy_face'] and value['optimization_status']==state['optimization_status']
+                  and value['clock_contract']==doc['clock_contract']==plan['clock_contract']
+                  and value['accepted_first_interaction_onset_relative_ns']==doc['accepted_first_interaction_onset_relative_ns']==relative
+                  and value['accepted_first_interaction_onset_absolute_ns']==doc['accepted_first_interaction_onset_absolute_ns']==absolute
+                  and value['source_posterior_computed'] is False and doc['exact_adc_likelihood_computed'] is False
+                  and value['new_noise']==value['new_transport']==value['new_exact_adc_scores']==0,
+                  'Keep the actual measured case checkpoint and numerical stopping state, including unavailable responses.')
+        for item in plan['input_bindings']+list(value['artifacts'].values()):_bound(root,item)
         return 'bound'
     if kind == PHOTON_CHAIN_FIT_SESSION:
         _,plan=read(value['plan']);_,result=read(value['result'])
@@ -1404,7 +4018,12 @@ def _identity(root, config, value, path, read):
         _,plan=read(value['plan']);_,raw_declaration=read(plan['declaration'])
         declaration=plan['configuration'];initialization=plan.get('initialization_source')
         expected=copy.deepcopy(raw_declaration)
-        if 'saved_initialization' in raw_declaration:
+        shared_reference=False
+        if 'saved_position_onset' in raw_declaration:
+            shared_reference=_position_start_identity(root,config,raw_declaration,plan,read)
+            mapping=initialization['mapping']
+            expected.update(cells=mapping['cells'],start_free_vector=mapping['start_free_vector'])
+        elif 'saved_initialization' in raw_declaration:
             selected=raw_declaration['saved_initialization'];mapping=initialization['mapping']
             W.require('cells' not in raw_declaration and 'start_free_vector' not in raw_declaration and
                       initialization['kind']==PHOTON_CHAIN_FIT+'_saved_measured_initialization' and
@@ -1464,8 +4083,15 @@ def _identity(root, config, value, path, read):
                           all(authenticated.get(item['ref'])==item for item in
                               [source['completion'],source['plan'],*source['files'].values()]),
                           'Bind the sealed native store/request/ready/progress and historical producer provenance; no old Jacobian, accepted fit or ADC score is imported.')
+        if not shared_reference:
+            W.require(prepared['original_trigger_id']==tid and
+                      observation['sample_times_from_trigger_ns']==prepared['sample_time_from_trigger_ns'] and
+                      observation['full_shape']==prepared['measurement_contract']['full_shape'] and
+                      observation['pre_indices']==prepared['measurement_contract']['pre_signal_indices'] and
+                      observation['original_observation_identity']==original_plan['observation'],
+                      'A direct ADC reference must identify the same original observation and conditioning frames.')
         W.require(prepared['kind']=='gegi_full_context_latent_integral_v1' and
-                  observation['original_trigger_id']==prepared['original_trigger_id']==tid and
+                  observation['original_trigger_id']==tid and
                   observation['full_context_prepared']==declaration['full_context_prepared'] and
                   observation['archive']==prepared['original_archive']==config['acquisition']['candidate_archive'] and
                   observation['native_response_identity']==prepared['native_response_identity']==plan['native_response_identity']==
@@ -1473,11 +4099,8 @@ def _identity(root, config, value, path, read):
                   observation==identity['observation_identity'] and
                   observation['native_channels']==plan['native_channels']==original_plan['native_channels'] and
                   [row['id'] for row in plan['native_channels']]==list(range(1,35)) and
-                  observation['sample_times_from_trigger_ns']==plan['sample_times_ns']==prepared['sample_time_from_trigger_ns'] and
-                  observation['full_shape']==prepared['measurement_contract']['full_shape'] and
-                  observation['pre_indices']==prepared['measurement_contract']['pre_signal_indices'] and
+                  observation['sample_times_from_trigger_ns']==plan['sample_times_ns'] and
                   declaration['onset_support_ns']==prepared['onset_support_ns'] and
-                  observation['original_observation_identity']==original_plan['observation'] and
                   declaration['geometry']==original_plan['physical_inputs']['geometry'] and
                   plan['native_request']['sha256']==declaration['native_request']['sha256'] and
                   request['model_sha256']==plan['native_response_identity']['model_sha256'] and
@@ -2056,6 +4679,7 @@ def _identity(root, config, value, path, read):
             W.require(point['status']=='numerically_unresolved_zero_marginal_activity_grid_point' and
                       all(point[key]==old[key] for key in ('id','source_activity_scales','is_baseline',
                           'source_activities_Bq','population_count','noise_draws_per_population')) and
+                      all(point.get(key)==old.get(key) for key in ('photon_rate_scales','photon_rates','associated_inventory')) and
                       len(point['rows'])==len(point['population_rows'])==value['population_count'],
                       'Preserve every declared activity point and complete population census after zero marginalization.')
             for row,old_row in zip(point['rows'],old['rows'],strict=True):
@@ -2066,6 +4690,7 @@ def _identity(root, config, value, path, read):
         W.require(all(baseline[key]==original_baseline[key] for key in
                       ('rows','numerator','selection','conditional_diagnostic','numerical_error')),
                   'The all-one baseline preserves the original rows and estimates exactly, without new computation.')
+        _rate_moment_identity(value,original.get('background_marginal',{}).get('prior'))
         return 'bound'
     if kind == POPULATION_ACTIVITY_PROFILE:
         _,declaration=read(value['declaration'])
@@ -2090,15 +4715,31 @@ def _identity(root, config, value, path, read):
                   value['activity_grid']==declaration['activity_grid'] and
                   len(value['points'])==len(value['activity_grid'])>0,
                   'Keep the original marks, geometry, ADC clock/quiet model, proposal and all population/noise denominators.')
-        sources={row['family_id'] for row in source['source_families'] if row['family_kind']=='new_parent'}
+        origins=[r for r in source['source_families'] if r['family_kind']=='new_parent']
+        nuclei=[r for r in origins if r['source_id']!='gegi_mono_gamma_v1']
+        emissions=[r for r in origins if r['source_id']=='gegi_mono_gamma_v1']
+        sources={r['family_id'] for r in origins}
+        photons={}
+        for family in emissions:
+            _,library=read(family['library'])
+            spec=family['specification']
+            W.require('activity_Bq' not in spec and library['root_entity']=='emitted_photon'
+                      and library['emitted_photon_count']==family['initial_mark_count']
+                      and library['rate_unit']=='emitted_photons_per_second'
+                      and library['source_contract']['particle']=='gamma',
+                      'Do not convert a background emission rate to nuclear activity.')
+            photons[family['family_id']]=(spec['emitted_photons_per_second'],library['source_contract']['energy_keV'])
         baseline=[];grid_ids=set()
         changed={'log_importance_weight','log_weighted_numerator','log_unknown_numerator_upper',
                  'log_weighted_selection','log_unknown_selection_upper'}
         for index,(point,spec) in enumerate(zip(value['points'],value['activity_grid'],strict=True)):
-            scales=spec['source_activity_scales']
+            scales=spec['source_activity_scales']+spec.get('photon_rate_scales',[])
             W.require(spec['id'] not in grid_ids and point['id']==spec['id'] and
                       point.get('status')=='numerically_unresolved_finite_activity_grid_point' and
-                      point['source_activity_scales']==scales and
+                      point['source_activity_scales']==spec['source_activity_scales'] and
+                      point.get('photon_rate_scales',[])==spec.get('photon_rate_scales',[]) and
+                      [r['source_id'] for r in point['source_activity_scales']]==[r['family_id'] for r in nuclei] and
+                      [r['source_id'] for r in point.get('photon_rate_scales',[])]==list(photons) and
                       len(scales)==len(sources) and {row['source_id'] for row in scales}==sources and
                       all(type(row['scale']) in (int,float) and math.isfinite(row['scale']) and row['scale']>0
                           for row in scales) and
@@ -2106,6 +4747,18 @@ def _identity(root, config, value, path, read):
                       point['noise_draws_per_population']==value['noise_draws_per_population'] and
                       len(point['rows'])==len(point['population_rows'])==value['population_count'],
                       'Every explicit activity point must retain all source components, positive scales and complete saved populations.')
+            by_id={r['source_id']:r['scale'] for r in scales}
+            W.require([r['source_id'] for r in point['source_activities_Bq']]==[r['family_id'] for r in nuclei]
+                      and [r['source_id'] for r in point.get('photon_rates',[])]==list(photons)
+                      and all(r['scale']==by_id[r['source_id']] and
+                              r['baseline_activity_Bq']==s['specification']['activity_Bq'] and
+                              r['activity_Bq']==r['baseline_activity_Bq']*r['scale']
+                              for r,s in zip(point['source_activities_Bq'],nuclei,strict=True))
+                      and all((r['baseline_emitted_photons_per_second'],r['energy_keV'])==photons[r['source_id']]
+                              and r['scale']==by_id[r['source_id']] and 'activity_Bq' not in r and
+                              r['emitted_photons_per_second']==r['baseline_emitted_photons_per_second']*r['scale']
+                              for r in point.get('photon_rates',[])),
+                      'Retain the original units, emission energies and positive rate multipliers.')
             grid_ids.add(spec['id']);is_baseline=all(row['scale']==1. for row in scales)
             W.require(point['is_baseline'] is is_baseline,'Keep an explicit unmodified all-one activity baseline.')
             if is_baseline:baseline.append(index)
@@ -2119,6 +4772,7 @@ def _identity(root, config, value, path, read):
         W.require(all(point[key]==source[key] for key in
                       ('rows','numerator','selection','conditional_diagnostic','numerical_error')),
                   'The baseline must preserve the complete saved rows and estimates exactly, including unknown/error status.')
+        _rate_moment_identity(value,declaration.get('background_prior'))
         return 'bound'
     if kind == POPULATION_SELECTION_REFINEMENT:
         original_path,original=read(value['old_integral_result']);_,plan=read(value['plan'])
@@ -3043,6 +5697,70 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             native_event_id_policy=plan['native_event_id_policy'],
             execution_status='completed_saved_fixed_stratum_proposal_preparation',
             analysis_scope='one_fixed_stratum_physical_target_proposal_preparation_only')
+    elif kind==TWO_CELL_RECOIL:
+        result['summary']=value['summary']
+        result['records']=[_pick(r,('original_trigger_id','stationary','empirical','terms')) for r in value['records']]
+    elif kind==TWO_CELL_PREDICTIONS:
+        result['summary']=value['summary']
+        result['records']=[_pick(r,('original_trigger_id','fit_status','modes','compatible_modes','rms'))
+                           for r in value['records']]
+    elif kind==QUIET_CLOCK:
+        result['positions']=[_pick(p,('source','summary')) for p in value['positions']]
+    elif kind==QUIET_TRIGGER:
+        result['groups']=[dict(order_indices=g['order_indices'],alternatives=[
+            _pick(a,('source','joint_retention_bounds','max_log_selection_adjustment')) for a in g['alternatives']])
+            for g in value['groups']]
+    elif kind==TWO_CELL_TRANSFER:
+        result['points']=[dict(log_volume=p['volume_element'].get('log_volume_mm3_per_keV3'),
+            factors=[_pick(f,('status','incoming_optical_depth','log_cosine_delta_coefficient'))
+                     for f in p['factors']]) for p in value['points']]
+    elif kind==TWO_CELL_UNION:
+        result.update(_pick(value,('summary','selected_original_trigger_ids')))
+        result['events']=[_pick(e,('original_trigger_id','fit_status','orders','branches','cells','first_active_ns'))
+                          for e in value['events']]
+        result['points']=[_pick(p,('position_mm','distance_mm','branch_indices','fixed_position_radial_noise_mm'))
+                          for p in value['points']]
+    elif kind==TWO_CELL_ADC:
+        result.update(_pick(value,('summary','selected_original_trigger_ids')))
+        result['groups']=[dict(order_indices=g['order_indices'],point_indices=g['point_indices'],
+            alternatives=[_pick(a,('background_source_id','summary')) for a in g['alternatives']])
+            for g in value['groups']]
+    elif kind==CLUSTER_LINEAR:
+        result.update(_pick(value,('summary','selected_original_trigger_ids')))
+        cases=[W.read(_bound(W.ROOT,ref))['result'] for ref in value['cases']]
+        result['events']=[_pick(c,('original_trigger_id','original_rms','energy_and_onset_rms','orthogonal_rms','support'))
+                          for c in cases]
+    elif kind==CLUSTER_HISTORY:
+        result.update(_pick(value,('summary','selected_original_trigger_ids','conditional_bounds')))
+        result['histories']=[dict(id=r['id'],source_id=r['source_id'],windows=[
+            _pick(w,('original_trigger_id','prefix_with_earlier_rms','earlier_projected_rms','full_projected_rms'))
+            for w in r['windows']]) for r in value['histories']]
+    elif kind==CLUSTER_READOUT:
+        result.update(_pick(value,('summary','selected_original_trigger_ids','events','native_reuse')))
+    elif kind==CLUSTER_RESPONSE:
+        result.update(_pick(value,('selected_original_trigger_ids','geometry','sensitivity','coefficient_units','summary')))
+        result['points']=[_pick(p,('position_mm','factors')) for p in value['points']]
+    elif kind==CLUSTER_SENSITIVITY:
+        result.update(_pick(value,('selected_original_trigger_ids','geometry','points')))
+        result['metrics']=[_pick(m,('original_trigger_id','status','rank','nominal_residual_rms','fit_status'))
+                           for m in value['metrics']]
+    elif kind==CLUSTER_CONES:
+        result.update(_pick(value,('selected_original_trigger_ids','events','points','model',
+                                  'nominal_triples','root_counts','unresolved_triples')))
+        result['geometry']=_pick(value['geometry'],('full_group_status','status','radial_summary','far_field',
+                                                   'unknown_original_trigger_ids','partially_unknown_original_trigger_ids'))
+    elif kind == MEASURED_POSITION:
+        plan,document,checkpoint=chain_fit
+        result.update(_pick(value,('plan','result','original_trigger_id','vertex_count','clock_contract',
+            'native_reuse','native_started','accepted_first_interaction_onset_relative_ns',
+            'accepted_first_interaction_onset_absolute_ns','energy_face','optimization_status','scope')))
+        result.update(_pick(plan,('declaration','configuration','initialization_source','observation_identity',
+            'rail_codes','sigma_V','coordinate_evidence')))
+        result.update(_pick(document['result'],('accepted_free_vector','parameter_order','accepted_response_status',
+            'accepted_energies_keV','accepted_steps','attempted_steps','native_weighted_residual_rms',
+            'linearization_pending','final_gradient','native_failure')))
+        result.update(accepted_arrays=checkpoint['arrays'],scientific_status=document['scientific_status'],
+                      execution_status=value['status'],analysis_scope='measured_local_voltage_fit_only')
     elif kind == PHOTON_CHAIN_FIT:
         plan,document,checkpoint=chain_fit;fit=document['result']
         result.update(_pick(value,('plan','result','original_trigger_id','source_mm','vertex_count',
@@ -3089,12 +5807,61 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             'retained_continuous_slots','proposal_seed','atom_seed','onset_prior','geometry','native_model','original_native_request',
             'basis_energy_keV','horizon_ns','nodes','coordinate_error','deduplication_rule','input_bindings','source_sha256')))
         result.update(execution_status=value['status'],analysis_scope='independent_native_site_basis_only_no_atom_or_adc_integral')
+    elif kind == POPULATION_POSITION:
+        result.update(_pick(value,('declaration','inputs','checks','positions','summary')))
+        # The sealed result keeps the full population rows and paired
+        # influences. The screen already has their original IDs, bounds,
+        # lane means and errors at the level of each position.
+        result['hypotheses']=[]
+        for h in value['hypotheses']:
+            point=_pick(h,('source','distance_from_crystal_center_mm'))
+            for lane in ('primary','independent_check'):
+                saved=h[lane]
+                point[lane]=_pick(saved,(key for key in saved if key!='rate_marginal'))
+                if 'rate_marginal' in saved:
+                    point[lane]['rate_marginal']=_pick(saved['rate_marginal'],(
+                        'component_ids','population_count','conditional_diagnostic','concentration'))
+                    if 'inactive_support' in saved['rate_marginal']:
+                        point[lane]['rate_marginal']['inactive_support']=[
+                            dict(_pick(r,('id','inactive_sources','count_basis','positive_numerator_rows',
+                                          'positive_selection_rows')),compatible_rows=len(r['supported_population_ids']))
+                            for r in saved['rate_marginal']['inactive_support']]
+            result['hypotheses'].append(point)
+        if 'known_position' in value['inputs']:
+            result.update(execution_status='completed_saved_fixed_position_analysis',
+                          analysis_scope='joint_readout_at_supplied_coordinates')
+        else:
+            result.update(execution_status='completed_saved_joint_position_analysis',
+                          analysis_scope='designated_family_on_one_quiet_start_adc_union')
+    elif kind == INCIDENT_FINITE_SOURCE:
+        result.update(_pick(value,('declaration','inputs','primary','independent_check','checks','positions','summary')))
+        result.update(execution_status='completed_saved_finite_source_analysis',
+                      analysis_scope='finite_source_conditional_on_selected_group_and_pre_frames')
+    elif kind == INCIDENT_SOURCE:
+        result.update(_pick(value,('inputs','summary','paired_source_contrasts','new_native','new_transport','new_adc','new_draws','new_selection')))
+        result.update(execution_status='completed_saved_common_source_evidence',
+                      analysis_scope='declared_source_positions_no_ranking_or_calibrated_interval',hypotheses=[])
+        for h in value['hypotheses']:
+            point=_pick(h,('source','distance_from_crystal_center_mm'))
+            for label in ('original','period_sum'):
+                stage=h[label]
+                point[label]=_pick(stage,('dependence','events','joint','joint_error'))
+                point[label]['paired_errors']=[_pick(e,('original_trigger_id','status','population_count',
+                    'unknown_population_ids','first_order_log_ratio_mcse','ln_empirical_first_order_log_ratio_mcse',
+                    'linear_mcse_underflow','reason')) for e in stage['paired_errors']]
+            result['hypotheses'].append(point)
+    elif kind == INCIDENT_ENERGY_PROFILE:
+        result.update(_pick(value, ('declaration','source_points','incident_lines_keV','summary')))
+    elif kind == INCIDENT_PASSIVE_WITNESS:
+        result.update(_pick(value, ('declaration','energy_profile','source_points','summary')))
+    elif kind == INCIDENT_PASSIVE_TRANSFER:
+        result.update(_pick(value, ('declaration','vertices','source_points','summary','points_per_material','density_units','resumed_from')))
     elif kind == INCIDENT_SITE_FIT:
         result.update(_pick(value, ('declaration','phase_result','site_basis','summary','fits')))
         result.update(status=value['summary']['status'],execution_status='completed_incident_site_fit',
                       analysis_scope='projected_voltage_metric_only_no_source_estimate')
-    elif kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE):
-        result.update(_pick(value, ('declaration', 'prepared', 'plan', 'summary', 'sources','dependence')))
+    elif kind in (INCIDENT_INPUTS, INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_ENERGY_INTEGRAL):
+        result.update(_pick(value, ('declaration', 'prepared', 'plan', 'summary', 'sources','dependence','phase')))
         result.update(status=value['summary']['status'], execution_status='completed_incident_path_stage',
                       analysis_scope='fixed_three_active_sites_source_inference_unresolved')
     elif kind == PASSIVE_TERMINAL_INTEGRAL:
@@ -3185,17 +5952,29 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
                                  else 'same_fixed_population_observed_cell_selection_decomposition')
         result['selection_estimator']=('exact_observed_cell_plus_distinct_index_component_marginal_u_statistic' if factorized
                                       else 'exact_observed_cell_plus_saved_weighted_outside_noise_mean')
-    elif kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL):
+    elif kind==EMPTY_START_POSITIONS:
+        result.update(_pick(value,('summary','moving_family','last_sample_ns','selected_original_trigger_ids')))
+        result['alternatives']=[_pick(a,('source','support','summary')) for a in value['alternatives']]
+    elif kind==POPULATION_EMPTY_START:
+        result.update(_pick(value,('declaration','summary','plan','selected_original_trigger_ids')))
+        result['inputs']=[dict(family_id=f['family_id'],coordinates_mm=f['source_position_global_mm'],
+                               activity_Bq=f['specification']['activity_Bq']) for f in value['source_families']]
+        result['populations']=[_pick(r,('id','counts','initial_deaths_marginalized','log_numerator','log_selection')) for r in value['rows']]
+    elif kind in (POPULATION_ACTIVITY_PROFILE, POPULATION_ZERO_MARGINAL, POPULATION_RATE_SELECTION):
         result.update(_pick(value,('declaration','source_refinement','source_refinement_completion','source_plan',
             'old_integral_completion','old_integral_result','old_integral_declaration','proposal','target_population',
             'observation','archive','selected_original_trigger_ids','electronic_initial_state','common_measure',
             'common_measure_sha256','source_families','population_count','noise_draws_per_population',
-            'activity_grid','baseline_grid_index','grid_pair_covariance','activity_measure',
+            'activity_grid','baseline_grid_index','grid_pair_covariance','activity_measure','background_marginal',
             'new_population_draws','new_transport','new_native','new_noise','new_scores','new_normalizations',
-            'activity_profile','proof','zero_marginalization','old_full_profile_recomputed')))
+            'activity_profile','proof','zero_marginalization','old_full_profile_recomputed',
+            'rate_profile','rate_profile_kind','stable_selection','original_noise_draws_per_population',
+            'noise_proposal_kind','floor_mass','observed_cell','observed_cell_admission','new_anchor_admissions',
+            'old_normalizations_recomputed')))
         result['points']=[]
         for point in value['points']:
             summary=_pick(point,('id','source_activity_scales','is_baseline','source_activities_Bq','population_count',
+                'photon_rate_scales','photon_rates',
                 'noise_draws_per_population','population_rows','numerator','selection','conditional_diagnostic',
                 'numerical_error','concentration','unknown_contributions_present','status',
                 'associated_inventory','baseline_values_reused_verbatim','zero_marginal_operator'))
@@ -3209,6 +5988,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
                                  if kind==POPULATION_ZERO_MARGINAL
                                  else 'finite_activity_grid_same_saved_complete_population_factors')
         result['selection_estimator']='same_weighted_inner_noise_mean_not_K_over_M'
+        if kind==POPULATION_RATE_SELECTION:
+            result.update(execution_status='completed_saved_projected_rate_selection',
+                          selection_estimator='admitted_cell_once_plus_weighted_outside_full_noise_denominator',
+                          analysis_scope='same_saved_rate_law_projected_selection_only')
     elif kind == POPULATION_SELECTION_REFINEMENT:
         result.update(_pick(value,('plan','old_integral_completion','old_integral_result','old_integral_declaration',
             'proposal','target_population','observation','archive','selected_original_trigger_ids','electronic_initial_state',
@@ -3409,6 +6192,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
                 'first_order_log_ratio_mcse', 'log_mc_envelope_lower', 'log_mc_envelope_upper',
                 'unknown_contributions_present', 'unknowns', 'mc_envelope_scope')))
             for row in value.get('per_candidate_source', [])]
+    elif kind == SOURCE_HOLDOUT:
+        result.update(_pick(value, ('declaration','roster','summary','cases')))
     elif kind == HOLDOUT:
         result.update(_pick(value, ('independent_positions', 'physical_cases', 'conditional_ADC_observations',
             'conditional_site_observations', 'current_error_summary', 'current_status_counts',
@@ -3463,56 +6248,60 @@ def _artifact(root, binding, config):
     if key not in identities:
         identities[key] = _identity(root, config, value, path, read)
     identity = identities[key]
-    declaration = (_document(_bound(root, value['declaration']))
+    def saved(ref):
+        # Reuse the document already read for this artifact's input bindings.
+        W.require(ref.get('sha256'),'A saved input needs its original digest.')
+        return read(ref)[1]
+    declaration = (saved(value['declaration'])
                    if value.get('kind') in (SPATIAL_MIXTURE,INDEPENDENT_EVENTS,FRACTION_PROFILE,FINITE_BACKGROUND_MIXTURE) else None)
-    partition = (_document(_bound(root, value['observation_partition']))
+    partition = (saved(value['observation_partition'])
                  if value.get('kind') == INDEPENDENT_EVENTS else None)
-    mixture = (_document(_bound(root, value['per_event_mixture']))
+    mixture = (saved(value['per_event_mixture'])
                if value.get('kind') == INDEPENDENT_EVENTS else None)
-    known_inputs = (tuple(_document(_bound(root, value[key])) for key in ('plan','numerator','selection'))
+    known_inputs = (tuple(saved(value[key]) for key in ('plan','numerator','selection'))
                     if value.get('kind') == KNOWN_HISTORY_PAIR else None)
     arrival_inputs=None
     if value.get('kind') in (PARENT_ARRIVAL_DRAWS,PARENT_ARRIVAL_RESULT,PARENT_ARRIVAL_ANCHOR):
-        plan=_document(_bound(root,value['plan']))
-        draw=value if value['kind']==PARENT_ARRIVAL_DRAWS else _document(_bound(root,value['draw_plan']))
-        models=[_document(_bound(root,binding))['model'] for binding in draw['proposal_models']]
-        certificate=(_document(_bound(root,value['anchor_ownership'])) if value['kind']==PARENT_ARRIVAL_ANCHOR else None)
+        plan=saved(value['plan'])
+        draw=value if value['kind']==PARENT_ARRIVAL_DRAWS else saved(value['draw_plan'])
+        models=[saved(binding)['model'] for binding in draw['proposal_models']]
+        certificate=(saved(value['anchor_ownership']) if value['kind']==PARENT_ARRIVAL_ANCHOR else None)
         arrival_inputs=(plan,draw,models,certificate)
-    refinement_source=(_document(_bound(root,value['old_integral_result']))
+    refinement_source=(saved(value['old_integral_result'])
                        if value.get('kind')==POPULATION_SELECTION_REFINEMENT else
-                       _document(_bound(root,value['source_refinement']))
+                       saved(value['source_refinement'])
                        if value.get('kind')==POPULATION_ANCHOR_OWNERSHIP else None)
-    projected_plan=(_document(_bound(root,value['plan']))
+    projected_plan=(saved(value['plan'])
                     if value.get('kind') in (POPULATION_PROJECTED_NOISE,PAIRED_LOG_MOMENTS) else None)
-    chain_prepared=(_document(_bound(root,value['prepared'])) if value.get('kind') in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) else None)
-    if value.get('kind')==PHOTON_CHAIN_SITE_BASIS:chain_prepared=_document(_bound(root,value['plan']))
+    chain_prepared=(saved(value['prepared']) if value.get('kind') in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) else None)
+    if value.get('kind')==PHOTON_CHAIN_SITE_BASIS:chain_prepared=saved(value['plan'])
     chain_fit=None
-    if value.get('kind')==PHOTON_CHAIN_FIT:
-        fit_plan=_document(_bound(root,value['plan']));fit_document=_document(_bound(root,value['result']))
-        chain_fit=(fit_plan,fit_document,_document(_bound(root,fit_document['checkpoint'])))
+    if value.get('kind') in (PHOTON_CHAIN_FIT,MEASURED_POSITION):
+        fit_plan=saved(value['plan']);fit_document=saved(value['result'])
+        chain_fit=(fit_plan,fit_document,saved(fit_document['checkpoint']))
     chain_proposal=None
     if value.get('kind')==PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION:
-        chain_proposal=(read(value['plan'])[1],read(value['model'])[1],read(value['source_preparation'])[1],
-            read(value['site_basis_complete'])[1],read(value['proposal_samples'])[1])
+        chain_proposal=tuple(read(value[k])[1] for k in ('plan','model','source_preparation',
+                                                        'site_basis_complete','proposal_samples'))
     if value.get('kind') in (PHOTON_CHAIN_PROPOSAL_PREPARATION,PHOTON_CHAIN_ATOM_PREPARATION):
-        proposal_plan=_document(_bound(root,value['plan']));proposal_model=_document(_bound(root,value['model']))
-        physical=(_document(_bound(root,value['artifacts']['physical-context']))
+        proposal_plan=saved(value['plan']);proposal_model=saved(value['model'])
+        physical=(saved(value['artifacts']['physical-context'])
                   if 'physical-context' in value['artifacts'] else None)
-        guide=(_document(_bound(root,value['atom_guidance']['model'])) if value.get('atom_guidance') else None)
+        guide=(saved(value['atom_guidance']['model']) if value.get('atom_guidance') else None)
         chain_proposal=(proposal_plan,proposal_model,physical,guide)
     chain_integral=None
     if value.get('kind') in (PHOTON_CHAIN_INTEGRAL,PHOTON_CHAIN_ATOM_MARGINAL,PHOTON_CHAIN_NATIVE_ENERGY):
-        execution_plan=_document(_bound(root,value['plan']));joint=_document(_bound(root,value['result']))
-        native=(_document(_bound(root,value['site_basis_complete'])) if value['kind'] in (PHOTON_CHAIN_ATOM_MARGINAL,PHOTON_CHAIN_NATIVE_ENERGY) else
-                _document(_bound(root,value['artifacts']['native-complete.json'])) if 'native-complete.json' in value['artifacts'] else None)
-        prepared=_document(_bound(root,value['preparation_result']))
-        guide=(_document(_bound(root,prepared['atom_guidance']['model'])) if prepared.get('atom_guidance') else None)
+        execution_plan=saved(value['plan']);joint=saved(value['result'])
+        native=(saved(value['site_basis_complete']) if value['kind'] in (PHOTON_CHAIN_ATOM_MARGINAL,PHOTON_CHAIN_NATIVE_ENERGY) else
+                saved(value['artifacts']['native-complete.json']) if 'native-complete.json' in value['artifacts'] else None)
+        prepared=saved(value['preparation_result'])
+        guide=(saved(prepared['atom_guidance']['model']) if prepared.get('atom_guidance') else None)
         chain_integral=(execution_plan,joint,native,prepared,guide)
-    chain_initialization=(_chain_initialization(root,value,_reader(root))
+    chain_initialization=(_chain_initialization(root,value,read)
                           if value.get('kind')==PHOTON_CHAIN_INITIALIZATION else None)
     chain_fit_session=None
     if value.get('kind')==PHOTON_CHAIN_FIT_SESSION:
-        session_plan=_document(_bound(root,value['plan']));session_result=_document(_bound(root,value['result']))
+        session_plan=saved(value['plan']);session_result=saved(value['result'])
         cases=[dict(copy.deepcopy(row),fit=_artifact(root,row['completion'],config)['summary']) for row in session_result['cases']]
         chain_fit_session=(session_plan,session_result,cases)
     summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan, chain_prepared, chain_fit, chain_proposal, chain_integral, chain_initialization, chain_fit_session)
@@ -3585,6 +6374,8 @@ def results(root, config):
         if row['kind']==POPULATION_ACTIVITY_PROFILE and row['binding_status']=='bound'),None)
     population_zero_marginal=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_ZERO_MARGINAL and row['binding_status']=='bound'),None)
+    population_rate_selection=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_RATE_SELECTION and row['binding_status']=='bound'),None)
     population_observed_cell=next((row['summary'] for row in artifacts
         if row['kind']==POPULATION_OBSERVED_CELL and row['binding_status']=='bound'),None)
     population_noise_factorization=next((row['summary'] for row in artifacts
@@ -3607,14 +6398,35 @@ def results(root, config):
         if row['kind']==PASSIVE_TERMINAL_RESPONSE and row['binding_status']=='bound'),None)
     passive_terminal_integral=next((row['summary'] for row in artifacts
         if row['kind']==PASSIVE_TERMINAL_INTEGRAL and row['binding_status']=='bound'),None)
-    incident_paths=next((row['summary'] for kind in (INCIDENT_SITE_FIT, INCIDENT_PHASE, INCIDENT_INTEGRAL, INCIDENT_INPUTS) for row in artifacts
+    incident_paths=next((row['summary'] for kind in (INCIDENT_ENERGY_INTEGRAL, INCIDENT_SITE_FIT, INCIDENT_PHASE, INCIDENT_INTEGRAL, INCIDENT_INPUTS) for row in artifacts
         if row['kind']==kind and row['binding_status']=='bound'),None)
+    incident_source=next((row['summary'] for row in artifacts
+        if row['kind']==INCIDENT_SOURCE and row['binding_status']=='bound'),None)
+    finite_source=next((row['summary'] for row in artifacts
+        if row['kind']==INCIDENT_FINITE_SOURCE and row['binding_status']=='bound'),None)
+    joint_position=next((row['summary'] for row in artifacts
+        if row['kind']==POPULATION_POSITION and row['binding_status']=='bound'),None)
     photon_chain_native=next((row['summary'] for row in artifacts
         if row['kind'] in (PHOTON_CHAIN_NATIVE, PASSIVE_PHOTON_NATIVE) and row['binding_status']=='bound'),None)
     photon_chain_site_basis=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_SITE_BASIS and row['binding_status']=='bound'),None)
     photon_chain_adc=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_ADC and row['binding_status']=='bound'),None)
+    profiles=[row['summary'] for row in artifacts if row['kind']==MEASURED_POSITION and row['binding_status']=='bound']
+    measured_position=profiles[0] if profiles else None
+    cluster_cones=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_CONES and r['binding_status']=='bound'),None)
+    cluster_sensitivity=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_SENSITIVITY and r['binding_status']=='bound'),None)
+    cluster_response=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_RESPONSE and r['binding_status']=='bound'),None)
+    cluster_readout=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_READOUT and r['binding_status']=='bound'),None)
+    cluster_history=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_HISTORY and r['binding_status']=='bound'),None)
+    cluster_linear=next((r['summary'] for r in artifacts if r['kind']==CLUSTER_LINEAR and r['binding_status']=='bound'),None)
+    two_cell_union=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_UNION and r['binding_status']=='bound'),None)
+    two_cell_adc=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_ADC and r['binding_status']=='bound'),None)
+    two_cell_transfer=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_TRANSFER and r['binding_status']=='bound'),None)
+    quiet_clock=next((r['summary'] for r in artifacts if r['kind']==QUIET_CLOCK and r['binding_status']=='bound'),None)
+    quiet_trigger=next((r['summary'] for r in artifacts if r['kind']==QUIET_TRIGGER and r['binding_status']=='bound'),None)
+    two_cell_predictions=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_PREDICTIONS and r['binding_status']=='bound'),None)
+    two_cell_recoil=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_RECOIL and r['binding_status']=='bound'),None)
     photon_chain_fit=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_FIT and row['binding_status']=='bound'),None)
     photon_chain_fit_session=next((row['summary'] for row in artifacts
@@ -3656,8 +6468,19 @@ def results(root, config):
         unknown=[tid for tid in config['original_trigger_ids'] if tid in background_mixture['uncovered_original_trigger_ids'] or
                  diagnostic is None or diagnostic['log_conditional_estimate'] is None or diagnostic['unknown_contributions_present']]
     active_arrivals=parent_arrival_refinements or parent_arrivals
-    current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
-    current = incident_paths or passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
+    current = passive_photon_preparation or photon_chain_native_energy or photon_chain_native_energy_preparation or photon_chain_atom_marginal or photon_chain_integral or photon_chain_site_basis or photon_chain_atom_preparation or photon_chain_proposal_preparation or photon_chain_fit_session or photon_chain_fit or photon_chain_adc or photon_chain_initialization or photon_chain_native or photon_chain_preparation or paired_log_moments or population_projected_noise or population_anchor_refinement or population_anchor_ownership or population_noise_factorization or population_observed_cell or population_rate_selection or population_zero_marginal or population_activity or population_refinement or population_integral or (active_arrivals[0] if active_arrivals else None) or parent_source_mixture or parent_history or background_mixture or known_history or fraction_profile or independent_events or spatial_mixture or comparison
+    energy_row=next((r for r in artifacts if r['kind']==INCIDENT_ENERGY_PROFILE and r['binding_status']=='bound'),None)
+    energy_profile=None
+    if energy_row:
+        vertices=next((r for r in artifacts if r['kind']==INCIDENT_PASSIVE_WITNESS and r['binding_status']=='bound'
+                       and r['summary']['energy_profile']==_pick(energy_row,('ref','sha256'))),None)
+        energy_profile=dict(energy_row['summary'],vertices=vertices['summary'] if vertices else None)
+        if vertices:
+            energy_profile['transfer']=next((r['summary'] for r in artifacts if r['kind']==INCIDENT_PASSIVE_TRANSFER
+                and r['binding_status']=='bound' and r['summary']['vertices']==_pick(vertices,('ref','sha256'))),None)
+    empty_start=next((r['summary'] for r in artifacts if r['kind']==POPULATION_EMPTY_START and r['binding_status']=='bound'),None)
+    paired_positions=next((r['summary'] for r in artifacts if r['kind']==EMPTY_START_POSITIONS and r['binding_status']=='bound'),None)
+    current = joint_position or finite_source or incident_source or paired_positions or empty_start or energy_profile or measured_position or incident_paths or passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -3760,7 +6583,7 @@ def results(root, config):
             full_selected_population_status='joint_finite_window_importance_diagnostic_numerically_unresolved',
             source_inference_status='numerically_unresolved_not_validated')
         if population_refinement is not None:summary['selection_estimator']=population_refinement['selection_estimator']
-    activity_result=population_zero_marginal or population_activity
+    activity_result=population_rate_selection or population_zero_marginal or population_activity
     if activity_result is not None:
         ids=config['original_trigger_ids'];points=activity_result['points']
         ratios=[dict(id=row['id'],available=row['conditional_diagnostic']['log_ratio_known_part'] is not None,
@@ -3854,12 +6677,23 @@ def results(root, config):
             full_selected_population_status='single_fixed_incident_path_only',
             source_inference_status='numerically_unresolved')
     if incident_paths is not None:
+        if incident_paths['kind']==INCIDENT_ENERGY_INTEGRAL and config['acquisition'].get('report'):
+            # Read the acquisition only after the numerical result is sealed.
+            acq=_holdout_acquisition(root,config['acquisition']['report'],_reader(root))
+            W.require(acq['archive']==config['acquisition']['candidate_archive'],
+                      'Display only the original acquisition for this measured group.')
+            positions=[p['source_mm'] for p in config['source_points']]
+            radii={math.hypot(*p) for p in positions}
+            incident_paths['configuration_reference']=dict(status=acq['truth_status'],sources=[
+                dict(source_id=p['id'],activity_Bq=p['activity_Bq'],coordinates_mm=p['position_global_mm'],
+                     distance_mm=math.hypot(*p['position_global_mm']),position_tested=p['position_global_mm'] in positions,
+                     radius_tested=math.hypot(*p['position_global_mm']) in radii) for p in acq['sources']])
         summary.update(_pick(incident_paths, ('execution_status','analysis_scope','scope')))
         summary.update(scientific_status=incident_paths['status'], ratio_available=False,
             incident_path_summary=copy.deepcopy(incident_paths['summary']),
             covered_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
             unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
-            source_inference_status='numerically_unresolved' if incident_paths['kind'] in (INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT)
+            source_inference_status='numerically_unresolved' if incident_paths['kind'] in (INCIDENT_INTEGRAL, INCIDENT_PHASE, INCIDENT_SITE_FIT, INCIDENT_ENERGY_INTEGRAL)
                 else 'not_evaluated_incident_inputs_only')
     chain_result=photon_chain_native or photon_chain_preparation
     if chain_result is not None:
@@ -3888,6 +6722,57 @@ def results(root, config):
             original_id_role='measured_center_initialization_only_not_reconstructed_coverage',
             full_selected_population_status='initialization_only_no_group_likelihood',
             source_inference_status='not_evaluated_measured_numerical_initialization_only')
+    if energy_profile is not None:
+        summary.update(scientific_status=energy_profile['status'],execution_status='completed_conditional_profiles',
+                       source_inference_status='numerically_unresolved',ratio_available=False,
+                       unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+                       modeled_original_trigger_ids=[],covered_original_trigger_ids=[],
+                       missing_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']))
+    if measured_position is not None:
+        profile=measured_position
+        summary.update(_pick(profile,('execution_status','scientific_status','analysis_scope','scope')))
+        if len(profiles)==1:
+            summary.update(_pick(profile,('optimization_status','original_trigger_id','energy_face',
+                'native_weighted_residual_rms','accepted_response_status','clock_contract')))
+        else:
+            summary.update(measured_profiles=len(profiles),
+                profiled_original_trigger_ids=list(dict.fromkeys(r['original_trigger_id'] for r in profiles)),
+                scope='Separate measured position and arrival profiles. Each retains its own original clock and stop.')
+        summary.update(covered_original_trigger_ids=[],modeled_original_trigger_ids=[],
+            missing_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),ratio_available=False,
+            full_selected_population_status='one_numerical_case_only' if len(profiles)==1 else 'measured_profiles_only',
+            source_inference_status='numerically_unresolved')
+    if cluster_cones is not None:
+        summary.update(scientific_status='conditional_geometry_only',source_inference_status='numerically_unresolved',
+            execution_status='completed_clustered_source_geometry',nominal_intersections=len(cluster_cones['points']),
+            unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),ratio_available=False)
+        if cluster_sensitivity is not None:
+            summary.update(scientific_status='conditional_linearized_noise_only',
+                           execution_status='completed_clustered_source_sensitivity')
+        if cluster_response is not None:
+            summary.update(scientific_status='conditional_escape_response_only',
+                           execution_status='completed_clustered_escape_response')
+        if cluster_readout is not None:
+            summary.update(scientific_status='conditional_voltage_only',execution_status='completed_clustered_readout')
+        if cluster_history is not None:
+            summary.update(scientific_status='conditional_shared_voltage_only',execution_status='completed_clustered_history')
+        if cluster_linear is not None:
+            summary.update(scientific_status='conditional_tangent_only',execution_status='completed_clustered_linear')
+        if two_cell_union is not None:
+            summary.update(scientific_status='conditional_measured_guide_only',execution_status='completed_two_cell_union')
+        if two_cell_adc is not None:
+            summary.update(scientific_status='conditional_injected_response_only',execution_status='completed_two_cell_adc')
+        if two_cell_transfer is not None:
+            summary.update(scientific_status='conditional_differential_transfer_only',execution_status='completed_two_cell_transfer')
+        if quiet_clock is not None:
+            summary.update(scientific_status='finite_clock_conditional_only',execution_status='completed_quiet_clock')
+        if quiet_trigger is not None and quiet_clock is not None:
+            summary.update(scientific_status='fixed_injection_selection_bounds_only',execution_status='completed_quiet_trigger')
+        if two_cell_predictions is not None and two_cell_union is not None:
+            summary.update(scientific_status='conditional_extra_records_only',execution_status='completed_two_cell_predictions')
+            if two_cell_recoil is not None:
+                summary.update(scientific_status='conditional_recoil_only',execution_status='completed_two_cell_recoil')
     if photon_chain_adc is not None:
         factor=photon_chain_adc;tid=factor['original_trigger_id'];available=factor['log_probability'] is not None
         ids=config['original_trigger_ids'];covered=[tid] if factor['observation'] is not None else []
@@ -4094,11 +6979,63 @@ def results(root, config):
             original_id_role='one_original_adc_native_guided_joint_atom_energy_family_only',
             full_selected_population_status='one_joint_family_not_complete_continuous_source_or_event_product',
             source_inference_status='not_full_source_inference_native_joint_energy_family_only')
+    if incident_source is not None:
+        report=incident_source['summary']
+        ids=report['original_ids']
+        points=incident_source['hypotheses']
+        summary.update(_pick(incident_source,('execution_status','analysis_scope','scope')))
+        summary.update(_pick(report,('source_position_mm','source_distance_mm','uncertainty','uncertainty_status',
+                                    'tested_distances_mm','original_draws_per_event','joint_status_by_estimator','ranked')))
+        summary.update(scientific_status=report['status'],source_inference_status=report['status'],
+            source_unavailable_reasons=copy.deepcopy(report['reasons']),ratio_available=False,
+            covered_original_trigger_ids=copy.deepcopy(ids),unresolved_original_trigger_ids=copy.deepcopy(ids),
+            hypotheses={h['source']['id']:h['source']['source_mm'] for h in points},
+            distance_from_crystal_center_mm_by_hypothesis={h['source']['id']:h['distance_from_crystal_center_mm'] for h in points},
+            numeric_error={h['source']['id']:{label:h[label]['joint_error'] for label in ('original','period_sum')} for h in points})
+    held_out=[r['summary'] for r in artifacts if r['kind']==SOURCE_HOLDOUT and r['binding_status']=='independent_evidence']
+    if held_out and not current:
+        summary.update(binding_status='independent_evidence',scientific_status=held_out[0]['status'],
+            source_inference_status='held_out_estimates_only',scope=held_out[0]['scope'],
+            source_holdouts=[row['summary'] for row in held_out])
+    position_result=joint_position or finite_source
+    if position_result is not None:
+        report=position_result['summary']
+        supported=report['status'] in ('conditional_finite_source_only','conditional_joint_population_position_only')
+        fixed=position_result['inputs'].get('known_position')
+        if fixed:
+            outcome=report.get('joint_strength') or report['deposit_coincidences']
+            supported=outcome['status'] in (KNOWN_RATES,'saved_history_diagnostic_only')
+        summary.update(_pick(position_result,('execution_status','analysis_scope','scope')))
+        summary.update(_pick(report,('quadrature_bias','calibrated_coverage','source_position_mm','source_distance_mm','distance_distribution','uncertainty',
+                                    'uncertainty_status','unresolved_pairs','ranked')))
+        summary.update(scientific_status=report['status'],source_inference_status=report['status'],
+            source_unavailable_reasons=copy.deepcopy(report['reasons']),ratio_available=False,
+            covered_original_trigger_ids=copy.deepcopy(report['original_ids']),
+            modeled_original_trigger_ids=copy.deepcopy(report['original_ids']) if supported else [],
+            unresolved_original_trigger_ids=[] if supported else copy.deepcopy(report['original_ids']),
+            hypotheses={p['id']:p['source_mm'] for p in position_result['inputs']['source_points']},
+            numeric_error=_pick(position_result['checks'],('same_target','same_design','disjoint_streams','overlapping_streams','joint','contrasts')))
+        if fixed:
+            summary.update(scientific_status=outcome['status'],source_inference_status='known_coordinate_input',
+                           known_position=position_result['inputs']['source_points'][0],hypotheses={})
+            if not supported and not report['reasons']:
+                summary['source_unavailable_reasons'].append(outcome.get('reason') or outcome['status'])
+    if empty_start:
+        summary.update(scientific_status=empty_start['summary']['status'],source_inference_status='fixed_input_positions_only',
+                       execution_status='completed_empty_start_joint_adc',ratio_available=False,
+                       unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']))
+    if paired_positions:
+        summary.update(scientific_status=paired_positions['status'],source_inference_status='numerically_unresolved',
+                       execution_status='completed_empty_start_positions',ratio_available=False,
+                       unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']))
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
+                empty_start_positions=paired_positions,
+                population_empty_start=empty_start,
                 population_importance_integral=population_integral,
                 population_selection_refinement=population_refinement,
                 population_activity_profile=population_activity,
                 population_zero_marginal=population_zero_marginal,
+                population_rate_selection=population_rate_selection,
                 population_observed_cell=population_observed_cell,
                 population_noise_factorization=population_noise_factorization,
                 population_anchor_ownership=population_anchor_ownership,
@@ -4111,10 +7048,28 @@ def results(root, config):
                 passive_terminal_response=passive_terminal_response,
                 passive_terminal_integral=passive_terminal_integral,
                 incident_paths=incident_paths,
+                measured_incident_common_source=incident_source,
+                measured_incident_finite_source=finite_source,
+                joint_population_source_position=joint_position,
                 photon_chain_native=photon_chain_native,
                 photon_chain_site_basis=photon_chain_site_basis,
                 photon_chain_adc=photon_chain_adc,
                 photon_chain_fit=photon_chain_fit,
+                measured_position_onset=measured_position if len(profiles)==1 else None,
+                clustered_source_geometry=cluster_cones,
+                clustered_source_sensitivity=cluster_sensitivity,
+                clustered_escape_response=cluster_response,
+                clustered_readout=cluster_readout,
+                clustered_history=cluster_history,
+                clustered_linear=cluster_linear,
+                two_cell_union=two_cell_union,
+                two_cell_adc=two_cell_adc,
+                two_cell_transfer=two_cell_transfer,
+                quiet_clock=quiet_clock,
+                quiet_trigger=quiet_trigger if quiet_clock is not None else None,
+                two_cell_predictions=two_cell_predictions if two_cell_union is not None else None,
+                two_cell_recoil=two_cell_recoil if two_cell_union is not None and two_cell_predictions is not None else None,
+                measured_incident_energy_profile=energy_profile,
                 photon_chain_fit_session=photon_chain_fit_session,
                 photon_chain_initialization=photon_chain_initialization,
                 photon_chain_proposal_preparation=photon_chain_proposal_preparation,
@@ -4132,4 +7087,4 @@ def results(root, config):
                 parent_arrival_diagnostics=parent_arrivals,
                 parent_arrival_anchor_refinements=parent_arrival_refinements,
                 parent_source_mixture=parent_source_mixture,
-                m4=[row['summary'] for row in artifacts if row['kind'] == HOLDOUT], m5=source_models())
+                m4=[row['summary'] for row in artifacts if row['kind'] in (HOLDOUT,SOURCE_HOLDOUT)], m5=source_models())

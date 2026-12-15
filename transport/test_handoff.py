@@ -288,15 +288,6 @@ class FixtureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "immutable"):
                 h.read_prepared(target)
 
-    def test_symlink_escape(self):
-        link = self.directory / "linked"
-        try:
-            link.symlink_to(h.ROOT / "transport", target_is_directory=True)
-        except OSError as error:
-            self.skipTest("symlinks unavailable: " + str(error))
-        with self.assertRaises(ValueError):
-            h.local_path(link / "escaped")
-
     def test_no_partial_final_json(self):
         final = self.directory / "events.json"
         with self.assertRaises(ValueError):

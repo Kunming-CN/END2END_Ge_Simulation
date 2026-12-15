@@ -1,5 +1,794 @@
 # GeSignal current handoff
 
+## Continuous local development — 2026-12-14
+
+The owner requested uninterrupted development within each activation.
+The existing 20-minute reminder was updated and verified active in this
+window. It recovers idle work and proceeds across individual milestones.
+The owner explicitly authorized science and requested focus on the
+principal problem. The active reminder now permits scientific calculations.
+The owner explicitly restored automatic GitHub synchronization on each
+deliverable, including scheduled activations. Continue without waiting for
+the whole M3 milestone. No competing owner, production acquisition or reset.
+
+**M3 first-recoil response with electron motion.** Control reopened
+`measured-two-cell-recoil-dec14` with all 16 artifacts bound. Use
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/two-cell-recoil-dec14/`.
+The original fixed-site first energy and its marginal variance come
+from each ordered full-window quadratic with the second coefficient
+free. The Ge empirical law retains the full local conditional mass
+and separate angular density. All 2,208 terms are available, with
+2,060,274 weighted atom uses, no new random draws or native calculations.
+The same 23 directions for 28 favor finite over parallel in 9 cases
+for stationary electrons and 16 for the empirical law. For 18 the
+counts are 23 and 19. The best branch may differ by law or distance.
+These counts show sensitivity to the scattering model. They do not
+measure source odds. Preserve the missing Windows SciPy import in
+startup-failure.json. The existing transport environment completed it.
+declaration.json 62a9da31a9a432ebc5877b67a30067a6dd596d4a586d3f4fb0206dc9efdd0817.
+execution/COMPLETE.json 2d18d6dbbea2ce45830e9d7e6e1ebe93098dcf7bec232a170a3412d6088bca00.
+Next use the second energy as specified in the current plan.
+
+**M3 finite-clock background and predictions on the remaining original records.**
+Control reopened `measured-quiet-trigger-dec14` (14 bound artifacts)
+and `measured-two-cell-predictions-dec14` (15). All paths below are
+relative to `.local/gegi-reconstruction-v1/m3-candidates-dec03/`.
+No new native groups, fits, transport, acquisition, random draws or
+selector calls. The results are local. No calibrated position yet.
+
+In `quiet-clock-dec14/` merge parent birth intervals before integrating
+over the original empty-start Co and Cs clocks. Keep the zero masses,
+delayed daughters and unresolved native parents 362 and 196. The joint
+probability of no additional current over the three windows is bounded
+by [0.9774891081,0.9966945021] for source0 and [0.9959372203,0.9990374229]
+for source6. No possible prior onset has much smaller mass 0.0013004143
+and 0.1408765810. The conditional means and full 204×204 covariance of
+signed 50,000 ns and 20 ns pole voltages retain same-parent cross terms.
+Keep startup-failure.json (channel lookup) and interval-failure.json
+(reversed possible-start interval found by the containment check).
+declaration.json 88e9a7aeee16116cefd2552fced5acb0a8e8ea54cff5b187639dfc4a70accb08.
+execution/COMPLETE.json 69977e0b43d01772ae8909add82b0f100c2f81f0960e4fc2948032876ef3e1fe.
+
+In `quiet-trigger-dec14/` the joint candidate probability for 26/30/31
+is at least 0.5644575 and 0.8221896 respectively for either fixed test
+pattern. Use the guaranteed quiet mass, the two-pole moments, a rail
+envelope, one-sided moment bounds, 15 µV Gaussian noise and half-code
+quantization bounds. The closed rise block 32–40 admits all last changes
+through 43. Both face steps and two active strips on one face are covered
+for every end. No independence across cuts or windows. The upper bound
+is 1. The old unstable +1.83257 estimate remains intact. These bounds
+cover the tagged injections only, not an arbitrary physical source.
+declaration.json 408202c4f954853973b8be873f036be367b1811b7f65bf15d7304ecec568b35d.
+execution/COMPLETE.json f3c622d184e245dc545c731f0f40f5503ecf3c4af9a1bc857b9f0a5b2597df7b.
+
+In `two-cell-predictions-dec14/` reuse 26/30/31 as the generators of
+the 23 fixed points and keep all 22 other IDs from corrected-all25.
+11 have no saved two-site alternative. The remaining 11 are unresolved
+and have 12 retained reconstruction alternatives including both for 25.
+The 24 ordered full-window quadratics use 24 existing native centres.
+Keep all 1,104 finite/parallel branch pairs with absorption and continuous
+escape separately. The best finite and same-direction parallel RMS
+minima across rays are 4.113 and 7.309 for 18, 1.909 and 0.988 for 28,
+29.428 and 10.253 for 33, and 3.029 and 1.053 for 63. These four have a
+model-compatible local alternative, none a resolved overall fit. Minima
+can occur on different rays. The comparisons assume fixed positions,
+onsets and free stationary electrons. No common membership, probability
+or independent acquisition follows. Reuse each original-ID checkpoint.
+declaration.json e42a75658eab2dc50686dd39b0fa338dea123c7b37be2f129c684fbf42b8020a.
+execution/COMPLETE.json 4083b80f9a2fbb589cbe83a0b93f28495c4dc39faabdd61c43f6fe25fbb1a719.
+
+**M3 differential response at the original two-site peaks.** Control
+reopened `measured-two-cell-transfer-dec14` with 12 artifacts bound.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/measured-two-cell-transfer-dec14/`
+all 69 generating terms are known, the 12 internal chords and outgoing
+integrals are saved, and all 23 source-coordinate derivatives are locally
+regular. The 24 missing exact material energies used zero primaries.
+For example, trigger 26 in the 15-point pattern has incident optical
+depth 0.3904–0.9839. Each photon coefficient already carries the first
+energy Jacobian. Integrating the cosine delta over source volume uses
+only the inverse cosine determinant. The separate volume per three
+recoils includes the energy Jacobians. Never apply them twice or treat
+either value as probability mass at a root. No physical event product.
+prepare.json 99f64e9c0b7e539784e9417cf13f992064b66d302361264831621736f9515462.
+inputs.json 4957d32cb0d183c6133c339086bd6bff7f760f815cdac1e5852055d327e7482b.
+rate-declaration.json 78144692d6297098e0fd9689f48bca8b8b821cd541888525e9390400d2dc24ba.
+rates/passive-rates.json 296fba49ab115bb60b4c2210dd75cd24b5c8e4a7157838165c3b9cdbfb5ced05.
+declaration.json e84b8169f00636843e1e47073e215368c92a340d04ef5f32420747092635baf4.
+execution/internal.json 68fd30a8967623dbf910d0cf279a37e50ac40ac35c27c29e7c3107213b05fc13.
+execution/COMPLETE.json 1cc490a889e246024266b2ddb1f0a326ca95db903339b6de379a7a67d994c55b.
+The finite-clock and fixed-injection results are above.
+
+**M3 original two-site voltage and fixed-anchor electronic response.**
+Paths below are relative to `.local/gegi-reconstruction-v1/m3-candidates-dec03/`.
+Control reopened `measured-two-cell-adc-dec14` with all 11 artifacts bound.
+Preserve original 26 and 31 fitted, 30 unknown_model_incompatible on the
+x1 boundary. Each has a single archived alternative. Reused all six exact
+native centres, original first onsets and both internal flight orders.
+No new native, fit, transport, population, noise or acquisition.
+
+In `measured-two-cell-union-dec14/` the common sample grid, ordered raw
+voltage columns, all fixed backgrounds and projected energy quadratics
+are complete. At the original locations and clocks, unrestricted full
+34×81 RMS values in nominal noise units are 0.99235/0.99057 for 26,
+1.18271/1.18075 for 30 and 0.99824/0.99009 for 31 in orders 01/10.
+The 64 peak-energy triples have 378 complex, 108 opposite-sheet and
+three outside-world/domain roots. All 23 nominal external intersections
+(52.508–214.620 mm) are conditional on the failed 30 model as well.
+The radial scales include only energy noise at fixed sites and clocks.
+These are neither a localization nor distance bounds. Two preparatory
+exceptions (constant location and tuple/list order) are in failures.jsonl.
+declaration.json f030fd14cdeae3eb761d71a13f17017543821645c491d454a14fa21d37ad0ced.
+execution/union.npz 23f4a695cd99d8de0a5d3e8d50a5842c9fea348fbf1e02128e1f7dcee5cfb8a0.
+execution/intersections.json 4d328400c2d39b10673774c7b2b6126152a7bdbfc0ae6101e863096d5d0a5acb.
+execution/COMPLETE.json 8b1aa72e8640bad221812eda69015de39b5ff2905c9436e091ad2dd266cd4c8e.
+
+In `measured-two-cell-adc-dec14/` the 23 peak intersections reduce to
+two exact pulse templates, 15 in order 01 throughout and eight in order
+10 throughout. At fixed deposits the electronics cannot distinguish
+locations within each template. Each added signal is distinct from all
+parents in a complete retained background. Use all 16 joint integer
+scores and 64 uses of the 16 saved noise residuals. Preserved the donor
+NumPy 1.26.4 and current 2.5.3 identities. The initial version mismatch
+before scoring is in startup-failure.json. Actual donor centres, labels
+and residuals matched the saved hashes without replaying the generator.
+192 fixed-anchor evaluations. Every template/background bank had 15 of
+16 selections, one rejection and no sample unknowns. The original native
+unknowns 362 and 196 persist. Both effective sample sizes remain one.
+The log selection estimate +1.83257 is above log(1), direct evidence of
+unstable importance sampling. Do not clamp it, rank, or claim integrated
+probabilities. The new injection cannot replace a physical parent law.
+declaration.json fe2e5127eae1d47b6b5b420ef8638e5276fbfac7d878d1dbd6387b87ab74c549.
+execution/COMPLETE.json 6c074fb8dfb4f4ba855b5c9898974ded355e68a46e86f2582ce68d1c533ecbf1.
+
+**M3 shared-clock and stopped-fit results.** Control reopened
+`measured-clustered-history-dec14` and `measured-clustered-linear-dec14`.
+In `clustered-history-dec14/` retain all 8262 unique codes, 12 signal
+columns including later tails, eight order combinations and
+eight fixed background rows. Preserve full cross terms in joint.npz.
+All 24 windows have fully terminated earlier native currents, 16 include
+new onsets. Earlier contributions reach RMS 235.524 before per-window
+two-pole projection and at most 1.16e-13 afterwards. Before the first
+positive measured arrivals, projected RMS is 0.98545/0.99767/0.95894.
+The earlier tails cannot explain the old residuals in these examples.
+No occurrence assignment or general absence of overlap follows.
+declaration.json 8143a3424fed588888fad227b72df053e3300414054dcb84702bd13a9ff14a2f.
+execution/union.npz 4fb10f9964b920b176da8c85691f2475d348ac591a39c6cadaee4f808342e544.
+execution/joint.npz dd73b7b5ab75c1377157029995e5d4e70878be84d3a15894c93d4ffb8a3f118e.
+execution/COMPLETE.json 90275bebc57292e2a3492b0cc8b013ba65418f0e76434d5c91ee199f6f69f40e.
+
+In `clustered-linear-response-dec14/`, analytic projection onto the saved
+three-slot energy and onset columns alone leaves RMS 12.4503/4.8146/5.4289.
+Adding spatial derivatives formally leaves 1.6614/1.4552/1.0069, but
+both 26 and 31 require nonphysical negative energies and out-of-cell
+positions. Only 52/312 constrained tangent optima remain inside the box
+on their positive face, all from 30. Do not adopt these displacements.
+No original fit, derivative or waveform was extended or replaced.
+declaration.json 26be6fa2d2ec033879f9ff7f907d45b722594cf1d1b69454dab3af27c40fe15b.
+execution/COMPLETE.json 05f225a8ad5b0332034fe2c21ce378efd0b47ad6c5e4ed8acd3dc740ec5a874b.
+
+**M3 measured two-cell waveforms and continuous recoil energy.**
+All six studies below reopened through Control. Paths are relative to
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/`. No earlier fit,
+transport, field solve, noise draw or failed response was repeated.
+
+In `clustered-readout-dec14/` session 33096 exited 0 in 44.844 s.
+Control reopened `measured-clustered-readout-dec14` with seven bound
+artifacts. Four single-positive cells reuse their exact old nodes.
+The largest recorded difference from multiplying and dividing a
+singleton by its weight was 1.8311e-15 mm. The two positive-pair
+centroids of 26 and 31 required two new native nodes, both available.
+Use first positive slot 0/1/0 and one internal flight. The retained
+zero slot of 30 starts at −2.74313824 ns. Its first positive pulse
+starts at −2.74115734 ns relative to the same original trigger.
+
+All six ordered 34×81 voltage bases and 312 conditional response curves
+are complete. The projected residual sum of squares is exactly quadratic
+in the second recoil at fixed first energy. Keep the raw centre and full
+physical support including the 108 boundary limits. The unrestricted
+two-energy least-squares lower bounds for orders 01/10 in nominal noise
+units per code are 12.45176/12.45279, 4.81496/4.81209 and 5.49836/5.48640
+for 26/30/31. Changing the source direction alone cannot remove these
+residuals at the declared cell positions and clocks. This does not
+identify their origin or establish overlap. The projection removes two
+homogeneous poles per channel. No ADC likelihood, selection probability,
+position choice or calibrated interval is implied.
+declaration.json a8d07f70b820dfac98abce51c73fcabc1c8a500ab79f9beafdf8e7e407fafac2.
+execution/COMPLETE.json 082045f873fb9d9c7405295d5d4c48e68fb938f6123f30dde86ac9e656d303df.
+
+**M3 two-cell physical response at continuous source positions.**
+
+In `clustered-escape-response-dec14/` the initial Windows import lacked
+SciPy before any inputs were evaluated. Used the existing WSL runtime.
+All 12 branches require 20 distinct energies. The two lines were already
+available. Initialized 12 post-first and six outgoing energies in Al,
+air and Ge with zero primaries. Session 68573 exited 0, Control reopened
+`measured-clustered-response-dec14` with six bound artifacts. Reuse all
+12 internal paths and their original eight-point outgoing azimuth rule.
+The 26 intersections each retain every line and order, 312 known factors,
+zero physical zeros and zero unavailable factors. At fixed centroids the
+source flux includes the inverse square and full uncollided transmission.
+Both Ge Compton rates, both cosine-energy Jacobians, the internal inverse
+square, flight survival and world escape multiply a delta in the first
+cosine residual. Its coefficient is in mm^-6 keV^-2 per emitted photon.
+The separate fixed-branch Gaussian in that residual is a local guide.
+Neither is an ADC likelihood or a source prior. No trigger product,
+selection, posterior, source ordering or calibrated uncertainty follows.
+prepare.json 909bca2d638d5a15b342e90e338d1fa0be9fea7e5fb80b74a9d26706734dba03.
+inputs.json a88d938ef1774cb3d8b5f500cec1cfff143ce1c565595ebf56bd2b37eb6dd478.
+rate-declaration.json 17f8056350b0251432d626a72ece5bf5c6f5373ec12e3485115a7a8d9808d853.
+rates/passive-rates.json e62d84ad5384ffa55fbf7b700399b615b7b79224912b019d6860623f35b38779.
+declaration.json aa7f28aa56ff263da5377d585e8a75435e566dd1d89b33e70d6133058885a674.
+execution/internal.json e855383ae589d770f0d199f78686aa1b460095a0ceb594da6bab9e8d4236c954.
+execution/COMPLETE.json 68db81d4676d210885804d2743fb07cb0bebb1f9232273d93b5476283ab97a37.
+
+**M3 measured common-source geometry and local noise propagation.**
+
+In `measured-clustered-cones-dec14/`, the saved measured profiles of
+26/30/31 each give two distinct strip pairs. Combine slots 0 and 1 only
+for this energy-centroid approximation. The fixed zero in slot 0 of 30
+and its old M1 unknown remain. Two Co60 lines (1173.228, 1332.492 keV)
+and both orders at each trigger give 64 triples. Of 512 algebraic roots,
+302 were complex, 166 on the wrong sheet, 18 outside the declared domain
+and 26 nominal external intersections from 55.0557 to 1718.3700 mm.
+No triple was numerically unresolved. At the original 5 degree tolerance,
+42.389–3341.158 mm is compatible. The adjoining 41.213–42.389 and
+3341.158–3475.408 mm bands remain undecided. The separate far-field
+angular comparison is compatible. These radii describe conditional
+geometry within the declared world. Control `measured-clustered-source-dec14`.
+Declaration 5f02d4ca3d53c78cb1c5f69cd7be6e27586e8672f96c1292b6796bf13227ae75.
+geometry/intersections.json f0d1083bb9459a8714214ae75341dacd4bd18d5c70043baf1d0216b4990fed15.
+geometry/COMPLETE.json 838b98ab4f4cb7b028801fea4ea9ea3659794e92f3c1b46df4957884741f6fec.
+
+In `clustered-source-sensitivity-dec14/`, session 22324 exited 0 in
+50.406 s. All 48 missing spatial derivative groups were saved, reusing
+eight old centres and cached fields at the original 0.02 mm and 0.1 ns
+stencils. The joint position, onset and active energy metrics have ranks
+13/9/13. All 26 unsquared intersections have local radial noise scales,
+0.222–789.168 mm. The most distant intersection has scale 789.168 mm.
+This propagates independent perturbations to disjoint readout samples
+on a fixed branch. All fits stopped at the original step limit with
+nominal residual RMS 12.453/4.815/5.444. Model error, alternative branches,
+selection and physical trigger dependence remain open. No calibrated
+source position, distance or uncertainty follows. Control initially
+assumed an optional kind on older profile references. Matching geometry
+by role and binding fixed reopening without touching scientific outputs.
+Control `measured-clustered-sensitivity-dec14` reopened all five artifacts.
+Declaration f06f8d828f29ad3fedf3aed9c56bfc62b27da39bd452e4a9d6c6b96380dbbd71.
+execution/COMPLETE.json ff4f9c2ee4a8ac9fc2516210d091cfab8b22aee8d269a588cdb14e32e5cefb0a.
+
+**M3 paired conditional Co60 histories and response-specific selection.**
+In `conditional-cobalt-marks-dec14/`, session 74977 exited 0. Four
+populations retain 9130 parents and 1578 Co marks. Each position has
+ten Co arrivals in the three original Palm supports (4/3/3). Sequential
+guidance used the 34-channel observed window, all earlier responses and
+the archived prior-only uniforms. The proposal mixes 0.1 physical mass
+with 0.9 normalized known mass times window probability. Keep the zero
+atom, both native unknowns and the product p/q times marginal Palm
+weight for both lanes. All ten guided marks at each position have known
+nonzero responses. Both unchanged p0 rows were reused. Control
+`mixed-conditional-marks-dec14`.
+Declaration e655f71fa81a7aeab9f3ffa0c55cb16aee3305f4837f620b6cf6e1789b7c0c86.
+comparison/COMPLETE.json 2eaad4cf059013e2845db8b96f866b406c4ccc3d86e47bc5475e5f203e7eda6a.
+
+In `cobalt-selection-dec14/`, session 55697 exited 0. All eight summed
+voltages matched the archived hashes. Reuse all eight numerators and
+the same 16 Gaussian residuals and mixture labels at both positions.
+The changed proposal centres required 96 anchor evaluations. Each
+position had 14/16 selected and two rejected under the proposal. Use
+the full integer-cell mixture masses. The counts alone give no physical
+probability. Known log numerators were −1345523695.49/−1142973563.86,
+log selection −22448966.21/−33691473.37. ESS remains one in both lanes.
+Source0 parent 362 and source6 parent 196 remain unknown. No ranking.
+Control `mixed-response-selection-dec14`.
+Declaration f2f71ee2c8cfeed2d88e48b3114130522dd3c41527bee8c4622d62847f60da71.
+comparison/COMPLETE.json 323a9c09db2e9060663965550cc15c188aeee794cb1985fd67c879e9a1da9a12.
+
+The shared readout is now complete above. Keep the signal model
+conditional and distinct from a complete untagged population likelihood.
+
+**M3 correlated Co60 emission guidance and paired readout complete.**
+Control reopened `mixed-guided-cobalt-dec14` with a bound result in
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/guided-cobalt-dec14/`.
+Declaration 28b8a155b1c14a6ceda39ae81a3dc4f1349b834cf471a4bb1fd4ed6e8e166e19.
+The common source0 bank contains 498 prompt two-gamma decays and two
+single-gamma decays (232 and 466). The original photon diagnostics
+include ten transport secondaries at source0 and eleven at source6.
+The generator followed the ion tree only and propagated 2498 leaves
+per location including electrons, antineutrinos and final nickel ions.
+Intermediate ions stay in the ledger. No old hits were rotated.
+
+The hardest decay photon supplies two isotropic coordinates under
+the unpolarized at-rest model. A rigid rotation carries the roll and
+all other momenta. The equal mixture uses uniform slopes over the near
+bounding rectangle and the sphere (234/266 branches). Both densities
+enter q with the slope-to-solid-angle Jacobian. Serial remage retained
+seed 261017304 with MTwist for propagation, distinct from the original
+JamesRandom emission stream. Keep the pre-event CLI flag failure in
+`source0/run.json` and `run.log`. Both corrected transports completed.
+The one-vertex particle table numbers particles from zero. The export
+correction reused the raw files and preserved `export-failure.json`.
+`transport-complete.json` is
+c37cfc555e5e207b165efdaf527845ccacebdb9e1062eed4b92a1eed31ba5773.
+
+| Distance | Nonzero / 500 | Ge rows | Weighted deposition probability ± empirical standard error | Deposit ESS | Largest share |
+|---|---|---|---|---|---|
+| 120 mm | 105 | 3254 | 0.017264 ± 0.006912 | 6.174 | 23.17% |
+| 240 mm | 135 | 4081 | 0.005092 ± 0.003999 | 1.619 | 78.56% |
+
+These coupled estimates precede selection. Each uses the original
+denominator and w = 1/(4πq). Session 93325 exited 0 in 128.0 s for
+240 native groups on reused fields. Of these, 238 qualified. Keep
+source0 parent 362 and source6 parent 196 as step_limit unknowns.
+`native/COMPLETE.json` is
+c6a90b120423c5e075ee2aee9de9a4d573c24d20207469924f5300fd25af0166.
+The finite response law uses f(0) + sum w[f(V)−f(0)]/500, with
+unknown masses 5.05490759e−5 and 8.07452351e−6 respectively.
+Each of 1578 original Co ordinals was refined with an independent
+conditional uniform recovered from the old prior-only inventory in
+draw order. This auxiliary stream contributes no physical daughters.
+Keep all 9130 new parents and the original Palm correction.
+
+Joint declaration ae6ff8a48c02e65e24b7b38c80d15ec54aba6728c555e0ec9270cdf7617eb4a8.
+Preserve the plan-save permission and Windows SciPy failures before
+any score. Session 50938 used the existing Linux environment, exit 0.
+`comparison/COMPLETE.json` is
+d4bd35e95e398579bb66719d24851490c3014a8753fcfa8d82ad4c61e3ecd062.
+All eight rows are known for their sampled marks. The 120 mm rows
+had 10/5/6/8 signal onsets before the final sample, the 240 mm rows
+3/2/1/2. None began within the three original ADC windows. All group
+delays are below 1 ns. The nearest sampled signal to trigger 30 still
+precedes it by about 79 µs. Both lanes at both positions retain ESS 1,
+and both libraries have unknown native support. No ranking, location,
+distance or uncertainty is available. Reuse these calculations.
+
+**M3/M5 alternative Co60 positions.** Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/co60-position-libraries-dec14/`
+inputs ad3064396b2566d08d936b55e45a8a1df29091e48838f26c7f8bbee2dd053719
+bind the original two test positions. Session 60818 completed serial
+transport and export using the same geometry, cuts, at-rest Co60 law,
+seed 261017304 and 500 parents per position. The libraries are coupled.
+At 120 mm there were 493 zero and 7 nonzero parents (154 positive Ge
+rows). At 240 mm all 500 were zero. Preserve every parent. This does
+not exclude the more distant source. No change of sample count or seed.
+Session 57548 collected the seven native groups in 48.6645 s, all
+qualified with no field solve. The all-zero library needed no worker.
+The two native library hashes in source0/source6 order are
+955317c255cfb8f31e0281e2ae09cd9b1214147d5f6b7801b8f68fceff7bdd34
+and bfa6ec569780f128eab227d6167cffcb010669a7e5dd781c8dec00fd1a400be9.
+
+**Paired calculation completed, location unavailable.** The same directory
+contains `position-declaration.json`
+ba3ead75939de6560450f83774a0b47a2a0d05fd41e01b3be7ca81dc349cc5ed
+and `comparison/COMPLETE.json`
+ca43c315ad01c703d3e58559d45d4cff2a8f5e427ae11930002fc327a50f54a5.
+Session 78474 saved all eight rows, then failed to encode a NumPy
+Boolean in the summary. Preserve the empty pending file and
+`finalization.json`. Finalization reused the eight completed rows,
+serialized the Boolean and exited 0. Control reopened
+`mixed-paired-positions-dec14`. The four original absolute parent clocks,
+uniform mark ordinals and marginal proposal are shared across locations.
+Each uses its own actual cobalt library. The 120 mm case has 6/5/11/7
+parent signals starting by the last sample. The 240 mm case has none.
+Earliest Cs native group 8385450158.065233 ns, last sample 10403140 ns.
+Both ratios near −1.950595e9 in log space have ESS near 1 in both
+lanes. Their near equality supplies no evidence of equal physical odds.
+Address the missing rare-hit support with normalized angular guidance
+for complete emitted histories. No repetition of these transports or
+scores, larger library, new seed or candidate-dependent filtering.
+
+**M3/M5 mixed readout with empty initial daughters complete locally.**
+Study `mixed-empty-start-dec14` reopened in Control at both fixed input
+positions. Retain `.local/gegi-reconstruction-v1/m3-candidates-dec03/empty-start-dec14/`
+declaration 5ddd3cc59ccf0e59bbeea907f1246634924d1536a7e243f549f81cefb19ebea6
+and `experiment/COMPLETE.json`
+35ae28547f77b6df93058d41d0475b7529829e5f39f5d199df8ae8e944184705.
+Session 52292 exited 0. Every new-parent mean matched its saved hash.
+Four projected populations retain 9130 Cs and Co parents, 8691 zero
+marks and all descendants. The 7133 separate initial-stock deaths were
+marginalized out of the proposal. Each old Palm group retains its original
+probability of inserting no new parent. All 16 selected or rejected union
+cells were retained. The denominator includes the admitted cell once
+and reweights the remaining outcomes by their exact full ADC probability
+under the new target divided by the original whole-array mixture mass.
+No new noise, native, population or selection. Joint log ratio
+−1443855027.71434, both ESS 1, no unknown populations. The original
+proposal may poorly cover the new mean. No precision or ranking follows.
+Keep this result separate from the prior model with initial daughters.
+
+**M3 physical energy integration complete locally.** Control reopened
+`measured-energy-incidence-dec14`. In
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/energy-incidence-dec14/`,
+`inputs.json` c404ad029e733ea57c1579b41b522eb8b73b8253ec98bb35c4190a6f17317c4e
+binds the actual original positions and clocks, 36 combinations of ID,
+order and line and 144 pairs of energies. The 228 missing exact energies
+were initialized with zero primaries, receipt
+f843d5b4d9dbab798f965181e576eae98999d5eab5e976773fd8c79c2585df6d.
+Preserve the pre-execution syntax failure in failures.jsonl. Session
+16141 completed the corrected operation with exit 0. Reuse all 144
+checkpoints and `experiment/COMPLETE.json`
+3242d5c46b26290e16306b04924ca7831c0573cf677603e4bb411fb51f0e0655.
+
+The 72 direct contributions were reused. Across two sources there were
+139 positive incident terms, 125 without positive leg and 24 with empty
+material support in the fixed rule. Both internal inverse squares, terminal
+absorption and continuous escape, three onset periods, original ADC and
+fixed anchors are included. 675 shared conditional scores and 2700 uses
+of saved noise yielded 901 selected, zero unknown. No new spatial samples,
+noise, native or transport. The six ratios are finite under the conditional
+model, still one outer draw per ID. There is no defensible ranking.
+The post-calculation configuration display separates the 120 and 240 mm
+hypotheses from Cs137 at (−40,0,40) and Co60 at (40,0,40) mm. Neither
+input point nor the common 56.57 mm radius occurs in that test grid.
+No original trigger assignment follows. Address the mixed shared readout
+with the original empty daughter startup, retaining the old inventory model.
+
+**M3 measured photon paths and upstream transfer, completed locally.**
+Control reopened `measured-passive-transfer-dec14` with all three bound
+artifacts. In `.local/gegi-reconstruction-v1/m3-candidates-dec03/measured-physical-source-dec14/`
+reuse the following files. Two Windows starts without SciPy are in
+`failures.jsonl`. The existing Ubuntu runtime completed the calculation.
+
+* `result.json` c82171d86b39f93f26d8d8b34cbc351b369f959c477512376cb1d70d009856d6
+  (session 16146). Guide 0 per ID, same 34×81 codes, nine saved bases,
+  first-active time and ordered internal flights, six orders, two lines,
+  absorption or continuous final Compton escape. The best direct pooled
+  residuals at source0/source6 are 149.31/156.74 nominal noise units.
+* `vertices.json` 86d32c6c5b0c2808207df4ab7d0ec546ab2c971ea12ac9fb9cc0fe4738550a1e.
+  Of 144 source/ID/order/line/end combinations, 40 have Al or air
+  vertices at the profiled energies, 54 have a zero recoil and 50 have
+  no positive incoming leg at those angles. The best attainable RMS at
+  either position is 12.455/5.457/5.442 for 26/30/31. These are conditional
+  extrema. Original 30 slot 0 stays a hypothetical centre.
+* `incidence-rates/passive-rates.json`
+  21998b4890b17419a5eae35df8bd1c67cbb585e1e083f51140bdce78f3f8842e
+  (session 37001) added 19 exact energy keys and zero primaries.
+  `transfer.json` 5e1bcefee824d2e36f5de8b2ed20061ac9a43f28ec32462fea33f137508083b5
+  retains 33 known terms and seven material length subtraction failures.
+  `transfer-complete.json` 0d2763b222ebf8c01e3ecf390a7e6533b8f6dde8627c09606c1f691ac6fdd65e
+  reuses the 33 and continues only those seven by disjoint chord intervals.
+  Eight angular midpoints per nonempty material at fixed energies, with
+  the two Compton changes of variable, attenuation and both interactions
+  through the first Ge site. No new native response, ADC score or noise.
+
+The 120/240 mm differential density ratio ranges over 2.04–17.44 (8
+pairs for 26), 3.23–15.67 (4 for 30) and 2.00–113.38 (8 for 31).
+Numerical accuracy is unresolved. Fixed extrema do not carry probability
+mass. The subsequent energy integration at the original spatial inputs
+is recorded above. Do not repeat any of the fixed extrema or weights.
+
+**M3 measured positions and arrival, completed locally.** Control study
+`measured-position-onset-dec14` reopened all three 34×81 profiles.
+Each uses hypothesis 0, alternative 0, original slot order, detector,
+clock, local box width and three accepted steps. RMS below is per code
+in nominal noise units. The initial RMS uses the same start and the saved
+relative cost decreases, not the earlier incident-path sample.
+
+| ID | RMS start → final | Onset (ns) | Positive slots | Native groups | Run time (s) |
+|---|---|---|---|---|---|
+| 26 | 15.9092 → 12.4533 | 3.41864 | 0,1,2 | 52 | 61.14 |
+| 30 | 6.5378 → 4.8150 | −2.74314 | 1,2 | 45 | 63.54 |
+| 31 | 7.1611 → 5.4436 | 12.15237 | 0,1,2 | 59 | 64.30 |
+
+All three stopped at the original limit, unresolved. 156 new native
+groups, none unavailable. No new field solve, transport, noise, ADC
+score or source assignment. The first worker for 30 (29840) stopped
+before readiness on the changed Python workflow hash. Preserve c30/execution
+and its failure. The current request updated only that hash and omitted
+the old cross-request store. Sessions 57846/18248/7540 completed 30/26/31.
+In `.local/gegi-reconstruction-v1/m3-candidates-dec03/measured-position-onset-dec14/`
+use `c<ID>/current/COMPLETE.json` and `study.json` SHA256
+0b958efc846b457e58aa5c005bf4799f158263ffa72fe107c89c8a24c836b262.
+The assembled `position-guide.json` SHA256
+1ea93083df452c7762f9376c727f755f87f040f7d0b3ecd1a041f4f96fcd72aa
+retains all 92/72/75 starts. Only guide 0 changes in each roster.
+30 explicitly uses active_slots [1,2]. Its first centre stays unmeasured.
+The old draws used guides 55/13/13. Never relabel their sampling densities.
+
+Control also reopened `measured-common-source-dec14` using only the old
+period sum. The two fixed distances 120 and 240 mm cannot be ranked
+with one outer draw per ID. No position, distance or interval estimate.
+The original write failed with WinError 5 after the complete pending
+file was flushed. The exact result was linked and retained without
+recalculation, SHA256 eca8158d42c3736ab588268ebf4b15e35f25574f8c457427d471ae5e9fdc9cf3.
+
+The measured spatial component is implemented but unexecuted. Preserve
+the broad mixture, all six order densities and the physical clock.
+No extension of the completed one-draw calculation.
+
+Joint rate laws can now append explicit zero-rate alternatives.
+Only fixed backgrounds can switch off during localization. At known
+geometry any parent can switch off. Photon rates retain their energy,
+emission units and any existing external prior. Background-conditional
+locations, distances and differences use the joint population errors.
+Spatial holdouts keep the marginal estimate when grouping by other
+active isotopes. Use the original full or proven
+nonzero counts and exposures, including the linked initial Ba process.
+Keep sample support, isotope presence and joint parent activity distinct.
+The known-site holdout scores positive and negative cases and activity
+sets separately from position coverage. The spatial reader now keeps
+its location mode when reopening activity updates. Cs/Ba links use
+original parent occurrences and strictly disjoint ordered sample spans.
+The source rows now separate zero rate, activity without a deposit
+and activity with deposits. The conditional deposit probability combines
+positions before division. Paired and library errors include the rate
+mixture within each original population. With both controls selected,
+trigger drift uses the same family and occurrence as positive steps
+through the trigger time. Keep later steps in the complete window.
+
+The spatial and known-site holdouts now accept fixed_parents alongside
+the designated group. Each variable family retains bias, RMSE and
+paired changes in Bq, plus set containment. Repeated isotopes also
+support individual on/off probabilities, conditional spatial shifts
+and separate decision errors. Partial occupancy at an indistinguishable
+site stays unassigned. Keep all originals and all sealed results.
+
+The isolated-photon branch now resolves the common finite position
+and radius by whole-group incidence and terminal state when supported.
+It uses the original numerator within each state and keeps selection
+unchanged. The shift errors use the original paired draws. Both
+integrations retain the marginal estimate when a split is unavailable.
+The joint passive and escape group probabilities now use all six
+per-trigger cells at one common position. Five mutually exclusive
+states distinguish an individual photon with both processes from
+separate photons only. Both integrations carry the paired errors
+through conditional odds, positions, distances and spatial shifts.
+The distinct-photons case requires at least two original triggers.
+The finite source consumer now forms differences directly from the
+stored event offsets, maxima and log relative sums, retaining the
+original totals. Control shows the original trigger contributions
+to likelihood contrasts and numerical mean variances in both runs.
+Whole-population contrasts now restore the site-specific absolute
+lane maxima before comparing positions across a rate grid. Preserve
+the saved ratios, pairings and concentration records.
+Held-out distance intervals now retain near and far misses, gaps,
+paired endpoint changes and scores in mm against the frozen prior.
+The pooled radial decisions retain tied directions, unassigned cases
+and original-count weighted simultaneous coverage bounds.
+Both finite models split posterior position variance within equal
+radii and between conditional centres. M4 compares posterior variance
+with held-out squared displacement and radius error on matched cases.
+The saved population branch now compares same-parent pairs given
+two identified Co lines or ordered Cs and Ba signals. Keep initial
+Ba, unresolved cobalt ancestry and the paired and library errors.
+With timing enabled, cobalt drift pairs must qualify at one trigger.
+For each rate, selection and readout retain separate population
+offsets when comparing their complete totals.
+
+Both integrations now use all position and rate cells for covariance
+and correlation of each variable rate or isotope share with x, y, z
+and radius. Numerical and optional library errors refer to covariance.
+M4 compares the reported moments with signed error products for the
+same originals with attributable nuclear activities. No location
+estimate at known geometry and no external photon truth assignment.
+Control compares joint positions and parent vectors, also pooling
+equal radii before comparing distance and activity. M4 distinguishes
+wrong coordinates, wrong rates, both, unresolved and missing. Optional
+simultaneous bounds include applicable joint sets on the frozen grid.
+Previously saved bounds keep their original three spatial targets.
+When paired selection terms are present, the joint position and
+distance log gains use the actual accepted activity law within each
+position. M4 reads the true combination after sealing. Keep the common
+readout normalization and the two independent integration streams.
+
+The complete readout now retains conditional locations with and
+without designated deposits. A second comparison joins each raw step
+to its original active drift group at a trigger. The same group
+identity now qualifies cobalt line timing. Preserve occurrence-level
+counts and the distinct initial inventory. Optional
+`save_family_voltage_products` in a new explicit population config
+keeps signed cross terms and mean squares per original window and
+deduplicated union. Default off. Control uses both integrations and
+any requested shared-library errors. Old waveforms are aggregate only.
+Grouped cross terms retain the linked inventory and the signed
+contribution of the designated group against all other families.
+The same population weighting now gives deposited Ge energy in keV
+per family and for the total from original marks. Shared steps count
+once in the union. No family voltage data are needed for this path.
+The step ledger now resolves Co birth lines, Cs direct deposits and
+explicit daughter ancestry. Keep other and unresolved ancestry, plus
+separate initial inventory. In the isolated photon model the common
+position now supports a whole-group line comparison and the incident,
+Ge, passive and escape energy budget. Shared position uncertainty
+enters after combining events. No measured branch assignments.
+
+Nuclear totals in Bq are now summed inside each rate vector, including
+zero totals. M4 scores matched totals even for interchangeable families.
+Both integrations split position and radius variance within and between
+nuclear vectors after pooling external photon settings. Keep errors from
+numerical sampling and shared libraries separate. Only the retrospective
+comparison with a unique true vector can use known activities. Leave the
+marginal position estimate and all existing coverage decisions intact.
+The population model also conditions the common position on resolved
+cobalt line pairs or ordered Cs and Ba deposits. It keeps the actual
+mass of eligible pairs at each position. The 26/30/31 position, distance
+and uncertainty remain unresolved.
+
+The joint population consumer now accepts an explicitly known location
+for mixed-rate inference without a second spatial hypothesis. It uses
+the full grid, independent integrations and original anchor admission.
+Input geometry stays out of position estimates and holdout scores.
+The rate table keeps complete declared vectors and pools external photon
+rates for parent choices. M4 counts correct, wrong, unresolved and missing
+parent vectors and compares activity errors on matched originals.
+Shared-library odds use the same mark across positions. Sparse rate
+derivatives and packed coordinate terms retain the original denominators.
+This is a local implementation. No rate result or new data were generated.
+
+At known geometry the saved fixed-rate path also supports window and
+group deposit and timing summaries. New parents, external photons and
+the initial inventory keep separate family identities. At a trigger,
+the saved drift spans distinguish starts before or within the window
+and internal overlap from overlap between occurrences. The Control
+catalog retains compact metadata for matching inputs only. The sealed
+files retain all rows. New Cs descendants use explicit Ba-137m track
+ancestry only. No tests, calculations or remote delivery.
+
+The local finite-source view now connects the original period sums to
+direct, aluminium and air incidence crossed with absorption or escape.
+It retains the declared photon lines, paired selection and readout
+errors and group probabilities at one shared position. Only an eligible
+isolated-photon result can supply this view. Original 26/30/31 still
+have one outer draw each. No new calculation, test or delivery.
+
+Both finite source paths now retain all six coordinate and radius error
+covariances. M4 uses them for nonzero held-out displacements. The M5
+deposit view distinguishes cobalt line pairs from the same and different
+parent occurrences. Independent readout timing uses saved drift spans
+and summed voltages only. The four trigger states now include the
+matched no-drift zero-mean label. Mixed origins must share one trigger
+sample, even across a group. These local changes have not run.
+
+The finite position consumers now compare competing positions and
+radii with paired errors. M4 reports held-out log score changes,
+including the position at the true radius. M5 separates the effects of
+anchor selection and recorded signals on parent activities, both at a
+fixed position and with location uncertainty. Control displays mean
+differences in mm and matched errors on the same original cases.
+Local implementation only.
+No tests, scientific execution or delivery. No eligible estimate for
+26/30/31 and no independent holdout.
+
+M3/M5 now support a declared group of isotopes at one common location.
+Joint sets pair actual parent activity vectors with positions or radii.
+The two numerical integrations retain their own membership, with separate
+primary and optional library errors. M4 scores the joint outcomes, keeps
+ambiguous assignments unavailable and records separate radial choices.
+Missing library seeds leave descriptive results only. Local changes are
+unexecuted. The 26/30/31 source inference remains unresolved.
+
+The optional M5 deposit-coincidence display uses complete weighted
+populations for each original window and the whole group, distinguishing
+shared steps from histories reaching disjoint windows. Numerical and
+library errors remain separate. Control shows prior and posterior masses
+per position and radius, building large details on demand. No trigger
+classification. No scientific execution, tests, build or remote delivery.
+
+The owner requested a lighter project and one separate documentation
+agent. The agent edited 37 guides including retirement of the launcher
+acceptance guide. The main thread removed 32 review, publication and test
+files (7,073 lines), inline security tests, one-time angle and source
+bootstrap options and repeated packaging and web checks. The student
+builder reads one manifest. Website publication stages only docs/ and
+no longer polls the live site or edits the handoff. Keep actual session
+access, input boundaries, original scientific identities and saved data.
+These edits are local. No installed environment or remote setting changed.
+
+M3/M5 now separate empirical library sampling error from numerical error
+and support joint position and rate summaries on an explicit finite law.
+M4 can compare a designated isotope's activity with sealed acquisition
+truth after estimation, preserving unavailable cases and separate Bq and
+photon-rate units. Rate sets pool equal values before including tied masses.
+Pairwise rate covariance uses the joint vectors and retains the units.
+Control can score a sealed holdout declaration and display pooled and
+per-position errors and descriptive activity containment. Its result view
+now reads each study once per request. No eligible original holdout or new
+estimate is available.
+
+On codex/measured-position-onset-dec14 the following additions are local
+and uncommitted. No tests, scientific arithmetic, simulation, acquisition,
+package build, commit or release of these changes has run.
+
+M3 now has an explicit finite-source analysis and Control action after
+common-source evidence. Require a declared exhaustive conditional prior,
+separate numerical streams on the same observations and agreement for
+every event, joint factor and paired contrast. Return position covariance
+and separate crystal-centred distance probabilities and credible sets.
+No eligible estimate exists for 26/30/31. Each has a single outer draw.
+No new prior, replicate or ranking. Shared quadrature bias is unassessed.
+
+M4 now has a separate post-estimation consumer for frozen source holdouts.
+It keeps every unavailable outcome, separates replays and reports bias,
+wrong choices and position/distance set containment by true position.
+The confusion matrix retains destinations, including wrong choices at
+equal radius, undecided cases and unassigned truths.
+No independent roster or score exists. The original acquisition records
+two active sources at distinct world positions. Nearby input groups do
+not establish a common true position for the selected triggers.
+
+M5 now supports separate positive nuclear and emitted-photon rate scales
+on an already joint marked population with the original clock, including
+the linked initial Ba inventory. Complete and zero-marginal consumers and
+Control preserve the separate units. New grid comparisons use paired
+signed-log influences. Control has a new explicit input action only on
+mixed weighted-selection studies. The old five-point and projected-noise calculations
+stay sealed. No background rate was chosen or added to the old target.
+An optional shared background-rate prior now enters both lanes before
+conditioning. It requires complete predeclared rate vectors for each
+nuclear setting. No prior is set by default. None of this has run.
+See the current sequence in tools/NEXT_DEVELOPMENT_PLAN.md.
+
+M3/M5 now has a local designated-family position consumer in
+`gegi_population_position.py`, an explicit registered-study action,
+saved-result reader and optional manifest. M4 can score that named
+family against a separately declared held-out acquisition. All changes
+are uncommitted and unexecuted. Use distinct saved forward libraries
+at the actual positions. The positive rate grid holds geometry fixed.
+It cannot move a source. Neither two coexisting sources nor a replay of
+one library can supply the required alternatives.
+
+Joint position comparisons now support disjoint integrations or explicit
+within-run population pairing. The new local
+`tools/gegi_population_rate_selection.py` connects a sealed full or
+zero-marginal grid to the same populations' stable projected selection.
+The original numerator and projected baseline stay intact. Count the
+admitted ADC cell once and preserve the outside estimate and its unknowns.
+Control can choose the matching registered pair. A separate optional
+pre-selection prior integrates the complete physical rate grid at every
+position before conditioning. No actual rate law was supplied.
+
+Both finite models now separate posterior spread from the Monte Carlo
+error of the primary XYZ and radial means. They return a central interval
+on distinct radii in addition to the discrete sets when eligible.
+M4 compares interval and set coverage with returned mass, keeps all
+failures and can bound the fraction returning a region covering truth
+under an explicit independent protocol. Forward-library seed overlap
+withholds that sampling bound. These are unexecuted local changes.
+No inference, calibration, test, commit or publication followed. The
+saved projected baseline has effective sample size 1 in both lanes.
+No second placement, unsupported prior or new science is implied.
+
+## Common-source evidence — 2026-12-14
+
+Local uncommitted code now connects the sealed incidence and period sum
+to `gegi_incident_source.py` and Control's `Save common-source evidence`
+action. One position is shared across 26/30/31. The distance reference
+is the bound crystal centre. Per-event and joint errors retain original
+outer draws, paired lanes and cross-source covariance. The completed
+derivation above used `incident-paths-dec14/phase-marginal/COMPLETE.json`,
+SHA256 68eb91701803e80ced75f3daad46868c146e8f7bdb85f0b10bd6e8b2a5c61aff.
+
+The two declared positions and single draw per ID cannot supply a
+location estimate or statistical uncertainty. The original and period
+sum share samples. Never treat them as independent numerical evidence.
+Next address the quantitative branch for explicitly declared finite
+source support with independent saved numerical evidence. No prior,
+additional draws, second calculation or source ranking is authorized
+by this handoff.
+
+## Measured positions and first active arrival — 2026-12-14
+
+PR135 merged as 95275d302f27dc7b2459e7581dac57d502ea8348, runtime
+student-runtime-20f6d5107480. On codex/measured-position-onset-dec14
+the local single-case fit, preparation, stop/resume, Control reader and
+runtime manifest are edited and uncommitted. The three cases above
+are complete. No test suite, package build or publication followed.
+The measured fit binds one archived three-site alternative, its original
+full ADC and clock. It profiles nonnegative energies while varying ordered
+positions and arrival time. Inactive positions stay fixed. The prior 239
+starts, 54 fits and 600 comparisons for 26/30/31 remain sealed.
+The optional `saved_position_onset` physical chain start is also implemented
+locally, uncommitted and unexecuted. It transfers ordered coordinates and
+first arrival only, preserves exact native cache reuse and keeps each
+original ADC window separate from the shared detector reference. Held
+sites and failed profiles give an unavailable physical start.
+
+The optional `measured_position_guides` input to the multi-event incident
+integral is now wired locally through preparation, resume and Control.
+One eligible profile updates its own spatial mixture mean in original
+slot order. All original alternatives and all six order densities remain.
+An unavailable requested profile blocks sampling without losing the ID
+or reverting to a center. No tests, new samples, scoring or delivery.
+
 ## Measured active-energy relaxation — 2026-12-14
 
 PR134 merged as 43fa178d7628aaff8cffafbead9c3096084f65e6, runtime

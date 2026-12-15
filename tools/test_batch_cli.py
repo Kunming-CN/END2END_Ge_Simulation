@@ -23,15 +23,6 @@ class BatchCommands(unittest.TestCase):
             W.main(arguments)
         return json.loads(output.getvalue())
 
-    def test_check_uses_explicit_configuration_and_bounded_acceptance(self):
-        selection, acceptance = {'name': 'checked'}, {'kind': 'bounded'}
-        reader = Mock(side_effect=[selection, acceptance])
-        result = self.invoke(['check-batches', '--config', 'selection.json', '--acceptance', 'acceptance.json'], reader)
-        self.controller.check.assert_called_once_with(selection, acceptance=acceptance)
-        self.assertEqual(reader.call_args_list[0].args, (Path('selection.json'),))
-        self.assertEqual(result['status'], 'check')
-        self.controller.execute.assert_not_called()
-
     def test_run_resume_inspect_and_stop_use_the_recorded_task(self):
         plan = {'kind': 'checked-plan'}
         self.invoke(['run-batches', '--plan', 'checked.json'], Mock(return_value=plan))
@@ -50,7 +41,7 @@ class BatchCommands(unittest.TestCase):
         selection = {'name': 'student-export', 'primary_count': 10001}
         exported = {'kind': 'local_scenario_batch_request_v2', 'schema_version': 2, 'selection': selection}
         self.invoke(['check-batches', '--config', 'exported.json'], Mock(return_value=exported))
-        self.controller.check.assert_called_once_with(selection, acceptance=None)
+        self.controller.check.assert_called_once_with(selection)
         self.controller.execute.assert_not_called()
 
     def test_malformed_exports_and_checked_plans_are_not_configuration(self):
@@ -64,14 +55,6 @@ class BatchCommands(unittest.TestCase):
                 self.invoke(['check-batches', '--config', 'exported.json'], Mock(return_value=value))
         self.controller.check.assert_not_called()
         self.controller.execute.assert_not_called()
-
-    def test_missing_arguments_and_acceptance_on_other_actions_refuse_before_dispatch(self):
-        for arguments in (['check-batches'], ['run-batches'], ['resume-batches'], ['inspect-batches'], ['stop-batches'],
-                          ['run-batches', '--plan', 'checked.json', '--acceptance', 'acceptance.json']):
-            with self.subTest(arguments=arguments), self.assertRaises(W.ControlError):
-                self.invoke(arguments, Mock(side_effect=AssertionError('must not read inputs')))
-        self.controller.execute.assert_not_called()
-
 
 if __name__ == '__main__':
     unittest.main()

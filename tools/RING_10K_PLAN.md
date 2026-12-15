@@ -1,10 +1,6 @@
 # Unified event viewer and ring-contact 10K delivery
 
-Owner decisions: 2026-10-02. Both ring 10K processing campaigns and the four-model
-local and public presentation are complete. All three independent M13f AI reviews
-and reciprocal discussion accept publication. Normal Git synchronization and
-exact live acceptance passed2026-10-03UTC. Processing completion is not physical
-validation. M8/M9 remain deferred and do not block it.
+Both ring campaigns and their four-detector viewer were published on 2026-10-03.
 
 ## Fixed scope
 
@@ -43,9 +39,9 @@ SAP22/event 5930. They identify different primaries. The all-event reader retain
 The old response campaign records one native failed group per model. Retain its
 exact data, failure accounting, hashes and historical identity.
 
-## Ordered milestones and acceptance
+## Pilot and production results
 
-Current execution (2026-10-02): both original500 pilots have completed their
+Both 500-decay pilots completed transport, native response and readout.
 transport/native/readout stages. GeRC02 Li50min passed with21 groups/19 accepted;
 KMRC01_candidate has3 complete negative-charge groups, all rejected by the frozen
 positive-peak electronics. The owner has authorized a KM-only fixed linear -1
@@ -53,9 +49,8 @@ electronics input wiring plus independent negative injection calibration. KM is
 not promoted solely from the original positive-peak result. Its saved-only
 fixed-wiring derivative now passes: all 500 primaries, 497 zeros and 3 accepted
 groups; 220 raw signed samples and the original three rejects remain preserved.
-Julia 66/Python 6 checks pass. Three independent initial reviews and concrete
-cross-review accepted KM10K admission. Actual guarded production started
-2026-10-02T21:53:56Z and finished21:59:25Z:10000 initial decays,9769 zeros,
+Production ran from 2026-10-02T21:53:56Z to 21:59:25Z with 10,000 initial decays,
+9,769 zeros,
 231 groups,230 accepted,0 native failures and1 electronics reject. Original
 positive-peak electronics retains0 accepted/231 rejects. Native159.058s,
 field22.554s, derivative10.363s, negative injection0.325s, remage6.289s;
@@ -110,17 +105,9 @@ has225payload files/211149029bytes. It is installed through `build_site.py` in
 local build677031855afa9c2b80643b0fc3d26b5fc703010979e352d487b7574fffd3aa48,
 979165418payload bytes/100HTML pages/2888local links. Every generated stage byte,
 all200decoded event chunks and every ZIP member remain exact. Original full
-bundle and failed derivatives/stages remain permanent. The generated
-764group/40000primary reader regression, actual IAB event/alias/response/spectrum
-checks,390px event/hub/spectrum layouts and complete local site checks pass.
-Common frozen3AI review packet is `.local/ring-delivery-v1/PUBLIC-REVIEW-PACKET-01.json`;
-all independent initial opinions froze before actual reciprocal discussion.
-All FINALs and narrow-budget addenda accept with no verified blockers. Commit
-0709447d215f8394224ebf2455ba76dfe04f6410 synchronized without force and deployed.
-The maintained `check_site.py --url` passes691exact online artifacts plus full
-local validation; live IAB adds11event/alias/zero/failure/stage/card/home checks.
-The manifest-inclusive deployment totals979504351bytes. Final evidence is under
-`.local/ring-delivery-v1`; the remaining checkpoint edits documentation only.
+bundle and failed derivatives remain in `.local/ring-delivery-v1/`. The published
+snapshot at commit `0709447d215f8394224ebf2455ba76dfe04f6410` totaled
+979,504,351 bytes including the manifest.
 
 The initial direct 10K inventory is nine HTML pages:
 
@@ -149,58 +136,16 @@ Response-page parity follows the existing first-four trace-example policy plus
 complete truth/scalar/endpoint ledgers and downloads. Do not create fabricated
 waveforms for zero-deposit or failed groups.
 
-## Numerical and workflow boundaries
+## Interpreting the results
 
-- Keep transport energy separate from charge response and Erec. Do not remove Ge
-  deposits in radiation to imitate Li loss and then apply SSD loss again.
-  Annealing time does not specify a universal millimetre dead-layer thickness;
-  report the actual modeled concentration/depletion assumptions and limitations.
-- Preserve model 78 K and explicitly recorded runtime 77 K conventions when
-  matching the existing native campaign; annealing 553.15 K is a separate input.
-  Do not silently modify ADL parametrization, operating bias or net impurity.
-- Validate KMRC01's signed response and the existing electronics polarity using
-  independent injections and bounded native points. Do not rectify with abs,
-  normalize each event to Edep or change the shared electronics to make it pass.
-  Report a verified incompatibility if the unchanged profile cannot support it.
-- All 10,000 initial identities remain in each ledger even when there is no
-  pulse. Delayed daughters retain original timing and finite grouping/windows.
-  A threshold changes readout selection, never the initial-event census.
-- Keep strict native failure handling for pilots. Any explicit production
-  `record` policy retains the existing narrow error allowlist, full truth and
-  exact errors, with unknown charge/readout null and separate native-failure
-  status; it does not convert processing completion into validated transport.
-- A new variant/adapter must be additive or preserve pinned historical
-  compatibility. Do not weaken source/hash checks to admit a changed old bundle,
-  or rerun old 10K/1M science because current exporter sources changed.
-- No noise/Fano/resolution or calibrated Li CCE claims follow from numerical
-  parcel sampling. No spectrum fitted to nonexistent measured pulse waveforms.
-  Keep unresolved accuracy studies separate from the functional delivery path.
+Transport retains all Ge deposits. The semiconductor model applies charge loss
+once, using the stated impurity and depletion assumptions. The stored model uses
+78 K, the native run uses 77 K, and annealing uses 553.15 K. Annealing time alone
+does not specify a dead-layer thickness.
 
-## Deferred recommendations
-
-Owner update2026-10-02: evaluating and adopting additional remage practices is
-a TODO. Prioritize the actual two ring-contact full-chain runs and the saved
-engineering-example presentation repair. Reuse recorded findings when resumed;
-no extra research round or software upgrade precedes these runs.
-
-## Review, synchronization and continuation
-
-Before each new milestone, choose its bounded implementation and acceptance
-conditions. After each substantive implementation, two independent Sol6.1 Ultra
-AI reviewers examine physics/electronics and transport/data/workflow; a NEW
-same-setting third reviewer examines details, direction, complexity and value.
-Freeze initial conclusions before exchanging concrete findings. Record real
-discussion, fix confirmed blockers and distinguish AI review from certification.
-
-Use existing environments and two Julia threads by default, models/stages serial.
-No global installation/settings changes or new frontend/solver. Generated runs,
-raw LH5, field caches and review evidence remain classified under `.local/`.
-Preserve all old science, failed attempts and receipts permanently.
-
-For each delivered milestone: relevant verification -> diff review -> compact
-PROGRESS update -> meaningful non-force commit/push. Website generation is only
-through `tools/build_site.py`; never edit `docs/` by hand. Run `tools/test_site.py`
-and `tools/check_site.py` before publishing, then `check_site.py --url` against
-the deployed result. Local/GitHub synchronization does not imply publishing raw
-local science. The current handoff replaces the previous link-clutter priority;
-clarity work is incorporated into the unified viewer/result navigation.
+KMRC01 uses signed native charge and independent injection calibration. Every
+ledger includes all 10,000 initial identities, including primaries with no pulse.
+The finite windows retain daughter timing. Native failures have a recorded error
+and null charge/readout. Threshold decisions change the accepted count only.
+Numerical parcel sampling cannot determine physical noise, Fano broadening,
+energy resolution or calibrated Li charge-collection efficiency.

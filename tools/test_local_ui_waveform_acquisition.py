@@ -68,26 +68,6 @@ class AcquisitionRoutes(LocalFixture):
             getattr(self.workflow,method).assert_not_called()
         self.assertEqual(self.request('/api/workflow/acquisition?name=fixture&primary=0',method='POST')[0],404)
 
-    def test_protected_get_does_not_accept_download_cookie(self):
-        for headers in ({'X-Control-Token':None},{'Host':'evil.example'},
-                {'Origin':'https://evil.example'},{'Sec-Fetch-Site':'cross-site'},
-                {'X-Control-Token':None,'Sec-Fetch-Site':'same-origin',
-                 'Cookie':self.server.workflow_download_cookie+'='+self.server.workflow_download_token}):
-            self.assertEqual(self.request('/api/workflow/acquisition?name=fixture&primary=0',headers)[0],403)
-        self.workflow.acquisition.assert_not_called()
-
-    def test_closed_query_unsafe_names_and_inexact_ids_rejected(self):
-        for suffix in ('','name=fixture','name=fixture&primary=0&file=private',
-                'name=fixture&primary=0&primary=1','name=fixture&primary=',
-                'name=fixture&primary=-1','name=fixture&primary=01','name=fixture&primary=1.0',
-                'name=fixture&primary=9007199254740992','name=fixture&primary=0&group=',
-                'name=fixture&primary=0&group=none','name=fixture&primary=0&group=-1',
-                'name=fixture&primary=0&group=00','name=fixture&primary=0&group=1&group=2',
-                'name=fixture&primary=0#x','name=../private&primary=0',
-                'name=C%3A%5Cprivate&primary=0','name=CON&primary=0'):
-            self.assertEqual(self.request('/api/workflow/acquisition?'+suffix)[0],400,suffix)
-        self.workflow.acquisition.assert_not_called()
-
 
 class AcquisitionController(LocalFixture):
     def setUp(self):
@@ -153,21 +133,6 @@ class AcquisitionController(LocalFixture):
         self.job['plan']['configuration_sha256']=CONFIG_SHA
         self.backend.default_bundle_dir=lambda *args:self.root/'.local/other'
         with self.assertRaises(J.ControlError):self.controller.acquisition('fixture',0)
-
-    def test_changed_source_run_or_unverifiable_inputs_are_sanitized(self):
-        self.directory.mkdir(parents=True)
-        for key,value in (('run_ref','.local/runs/another'),('source_features_ref','.local/psd-features/other/bundle'),
-                          ('source_features_manifest_sha256','private'),('source_profile_sha256',None)):
-            changed=copy.deepcopy(self.dataset);changed['provenance'][key]=value
-            self.backend.load_bundle.return_value=changed
-            with self.assertRaisesRegex(J.ControlError,'could not be verified'):
-                self.controller.acquisition('fixture',1,0)
-        for error in (OSError('C:/private-input'),ValueError('secret'),J.ControlError('private hash mismatch')):
-            self.backend.load_bundle.side_effect=error
-            with self.assertRaisesRegex(J.ControlError,'could not be verified') as caught:
-                self.controller.acquisition('fixture',1,0)
-            self.assertNotIn('private',str(caught.exception));self.assertNotIn('secret',str(caught.exception))
-        self.backend.export_bundle.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()

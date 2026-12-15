@@ -8,7 +8,7 @@ The same saved SAP22 event8413, raw row2694, parcel1, step23 returned exactly ei
 
 `simulation/native_boundary_guard.jl` is an explicitly selected process-local guard. It verifies the exact upstream file hash, changes only that exhausted branch to throw a typed numerical failure before waveform calculation, and leaves installed package files and old project helpers untouched. It does not invent a terminal point, assign zero charge, or repair physical surface transport. Failed-group truth and identities remain; native/readout quantities are null. The latest-world wrapper prevents Julia world-age from bypassing the guard.
 
-Fresh-process tests passed26 assertions: the bad case fails identically three times, successful control3815 is identical before/after allocation perturbation, unexpected exceptions propagate, and original fields/package bytes are unchanged. Sentinel proof and logs are saved under `.local/native-response-fix/`.
+The failure reproduced in three fresh processes. Control 3815 stayed identical before and after the allocation change. The original fields and packages are unchanged. See `.local/native-response-fix/` for the logs.
 
 ## AK02 event3950: cap hypothesis tested and rejected
 
@@ -28,7 +28,7 @@ Each pulse group is committed as an exact Julia binary containing signed charge,
 
 Windows exclusive handles prevent simultaneous native workers. The detached launcher records numeric child exit codes and reconciles only its matching private project owner. Closing the browser or chat does not stop the computation. Power loss can require recomputing only an unfinished group; completed results remain. The Julia binary format requires the recorded Julia/SSD environment to read; original HDF5/LH5 remains unchanged.
 
-The real7-group checkpoint pilot completed5 successes and2 explicit historical numerical failures, including both old controls. It paused after2 groups and resumed the remaining5: the first4 result/DONE files retained identical bytes AND modification times. Metadata-only review corrections added internal serialized-identity matching and actual-project/manifest checks, covered by17 final checkpoint assertions. Six detached-launcher tests passed.
+The seven-group pilot recorded five successes and two numerical failures. It paused after two groups, then resumed the other five. The first four result and DONE files retained their original bytes and modification times.
 
 Use the existing Windows environment from the project root:
 
@@ -38,8 +38,6 @@ Use the existing Windows environment from the project root:
 ```
 
 Preparation refuses an existing directory. Never repeat it after a completed preparation; resume with the launcher only. `progress.html` and `progress.json` in the prepared folder track committed groups, numerical failures, accepted ADCs and an estimated remaining time. `STOP_AFTER_GROUP` requests pause; remove only that marker before resume. Final status can be `completed_with_native_failures`: this is engineering workflow completion with unknown responses retained, not zero numerical failures or calibrated detector efficiency.
-
-The two existing agents separately reviewed execution-state integrity and carrier physics, exchanged findings, requested latest-world execution and two checkpoint/environment checks, and reviewed the resulting tests. Their approval does not establish experimental agreement or global Li/PDE convergence. No such global study was started.
 
 ## Actual launch
 

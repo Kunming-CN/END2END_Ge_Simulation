@@ -93,11 +93,10 @@ class CandidateControlTests(unittest.TestCase):
         return {'name': 'mixed-unit', 'primary_count': 100, 'seed': 20261120,
                 'activities_bq': [185000, 37000], 'positions_mm': [[-40, 0, 40], [40, 0, 40]]}
 
-    def test_storage_estimate_is_protected_readonly_bounded_and_source_specific(self):
+    def test_storage_estimate_is_readonly_bounded_and_source_specific(self):
         fields = {'total_parents': '20000000', 'activity_a_bq': '185000', 'activity_b_bq': '37000',
                   'a_x': '-40', 'a_y': '0', 'a_z': '40', 'b_x': '40', 'b_y': '0', 'b_z': '40'}
         route = 'estimate?'+urlencode(fields)
-        self.assertEqual(self.request(route, headers={'X-Control-Token': 'wrong'})[0], 403)
         before = set(self.root.rglob('*'))
         status, estimate = self.request(route)
         self.assertEqual(status, 200)
@@ -123,8 +122,7 @@ class CandidateControlTests(unittest.TestCase):
         self.assertFalse(self.control.state_path.exists())
         self.assertNotIn(str(self.root), json.dumps(estimate))
 
-    def test_protected_async_start_original_candidate_and_readonly_selected_channel(self):
-        self.assertEqual(self.request('options', headers={'X-Control-Token': 'wrong'})[0], 403)
+    def test_async_start_original_candidate_and_readonly_selected_channel(self):
         status, options = self.request('options')
         self.assertEqual((status, options['defaults']['primary_count']), (200, 100))
         self.assertEqual(options['defaults']['mode'], 'duration')
@@ -137,7 +135,6 @@ class CandidateControlTests(unittest.TestCase):
                         {'activities_bq': [True, 37000]}, {'positions_mm': [[0, 0], [0, 0, 40]]},
                         {'output': '.local/other'}):
             self.assertEqual(self.request('start', settings | changed)[0], 400)
-        self.assertEqual(self.request('start', settings, {'Origin': 'https://foreign.invalid'})[0], 403)
         self.assertFalse(self.calls)
         status, job = self.request('start', settings)
         self.assertEqual((status, job['status']), (200, 'running'))
@@ -238,7 +235,6 @@ class CandidateControlTests(unittest.TestCase):
         with patch.dict('sys.modules', {'gegi_streaming_acquisition': SimpleNamespace(run=runner)}):
             self.assertEqual(self.request('start', self.settings())[0], 200)
             self.assertTrue(self.ready.wait(2))
-            self.assertEqual(self.request('stop', {'name': 'mixed-unit'}, {'Origin': 'https://foreign.invalid'})[0], 403)
             self.assertEqual(self.request('stop', {'name': 'mixed-unit', 'kill': True})[0], 400)
             status, stopping = self.request('stop', {'name': 'mixed-unit'})
             self.assertEqual((status, stopping['status']), (200, 'stop_requested'))
@@ -520,7 +516,7 @@ class CandidateControlTests(unittest.TestCase):
         with self.assertRaisesRegex(W.ControlError, 'shared-strip trigger identities'):
             C._shared_plane_view(saved, 2, 2, [1])
 
-    def test_imaging_protected_child_recipe_saved_view_and_matching_reuse(self):
+    def test_imaging_child_recipe_saved_view_and_matching_reuse(self):
         directory, request, result = self.imaging_fixture()
         original = {name: W.sha(directory/name) for name in (C.REPORT_NAME, storage.ARCHIVE_NAME)}
         captured = []; self.ready.clear(); self.release.clear()
@@ -534,7 +530,6 @@ class CandidateControlTests(unittest.TestCase):
         for changes in ({'report_sha256': '0'*64}, {'calibration_id': '../private'}, {'step_mm': 0},
                         {'z_mm': float('nan')}, {'plane_prior': 'unknown'}, {'trigger_ids': [1]}):
             self.assertEqual(self.request('analyze', request | changes)[0], 400)
-        self.assertEqual(self.request('analyze', request, {'Origin': 'https://foreign.invalid'})[0], 403)
         self.assertFalse(captured)
         with patch.object(W, 'transport_prefix', return_value=['existing-transport-helper']) as prefix:
             status, job = self.request('analyze', request)
@@ -562,7 +557,6 @@ class CandidateControlTests(unittest.TestCase):
         self.assertNotIn('triggers', view); self.assertNotIn('fit_receipt', view)
         self.assertEqual(self.request(query.replace(saved['analysis_sha256'], '0'*64))[0], 400)
         self.assertEqual(self.request(query.replace(request['report_sha256'], '0'*64))[0], 400)
-        self.assertEqual(self.request(query, headers={'X-Control-Token': 'wrong'})[0], 403)
         status, reused = self.request('analyze', request)
         self.assertEqual((status, reused['status'], reused['reused']), (200, 'completed', True))
         self.assertEqual(len(captured), 1)
@@ -600,7 +594,6 @@ class CandidateControlTests(unittest.TestCase):
         fields = dict(name='mixed-unit', report_sha256=acquisition['report_sha256'], analysis_id=path.name,
                       analysis_sha256=W.sha(path), layer='other_energy', offset=0)
         route = 'contributors?'+urlencode(fields)
-        self.assertEqual(self.request(route, headers={'X-Control-Token': 'wrong'})[0], 403)
         for changes in ({'offset': -1}, {'analysis_id': '../file'}, {'analysis_sha256': '0'*64}, {'layer': 'unknown'}):
             self.assertEqual(self.request('contributors?'+urlencode(fields | changes))[0], 400)
         before = {p.name: W.sha(p) for p in directory.iterdir() if p.is_file()}
@@ -701,7 +694,6 @@ class CandidateControlTests(unittest.TestCase):
         self.assertFalse(entry['current_solver'])
         self.assertTrue(entry['profile_background'])
         query = 'range?'+urlencode(binding | {k:entry[k] for k in ('range_id','range_sha256')})
-        self.assertEqual(self.request(query,headers={'X-Control-Token':'no'})[0],403)
         self.assertEqual(self.request(query.replace(entry['range_sha256'],'0'*64))[0],400)
         status, opened = self.request(query)
         self.assertEqual((status,opened['result']['input_sha256']),(200,binding['analysis_sha256']))

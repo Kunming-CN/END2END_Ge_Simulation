@@ -97,10 +97,8 @@ agree to below 4e-17 V, and peak time and ADC code agree. Independent scalar CSA
 integration also matches the saved samples and minimum. The test's voltage
 acceptance bound was fixed at 1e-11 V before execution.
 
-Evidence on the owner computer: `.local/preamp-audit-v1/`, including `input.json`,
-`audit.jl`, `audit.log`, `audit-exit.json`, `numerical-audit.json`, independent
-reviewer reports and the round completion receipt. No Geant4, SSD, field solve,
-production campaign or laboratory fit was run.
+Original data and numerical results are in `.local/preamp-audit-v1/`, including
+`input.json`, `audit.jl`, `audit.log`, `audit-exit.json` and `numerical-audit.json`.
 
 ## Disposition
 

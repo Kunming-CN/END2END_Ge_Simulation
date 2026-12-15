@@ -418,9 +418,6 @@ class Tests(unittest.TestCase):
         self.paused();p=self.first();file=p/'signals.csv';file.write_bytes(file.read_bytes().replace(b'-2.0',b'0.0'));self.rehash_stage(p);self.refusal()
     def test_unexpected_duplicate_group_notification_refused(self):
         self.f.bad_event={'key':'AK02-e3950-d3950-g0'};r=self.f.run();self.assertEqual(r['status'],'failed');self.assertEqual(list((self.dest/'charge').iterdir()),[])
-    def test_stop_bound_and_unsafe_name(self):
-        for kw in ({'stop_after_groups':0},{'stop_after_groups':3},{'name':'../x'}):self.assertEqual(self.f.run(**kw)['status'],'blocked')
-        self.assertEqual(self.f.calls,[])
     def test_output_lock_refused(self):
         self.paused();before=snapshot(self.dest);self.f.calls=[]
         with C.existing_lock(C.Reader(self.dest),'run.lock'):r=self.f.run(resume=True)

@@ -12,7 +12,6 @@ From the project root, using the existing Python:
 
 ```text
 python -B tools/cryostat_native_audit.py check --json
-python -B tools/test_cryostat_native_audit.py
 python -B tools/cryostat_native_audit.py freeze --json
 python -B tools/cryostat_native_audit.py run --json
 python -B tools/cryostat_native_audit.py verify --json
@@ -22,18 +21,11 @@ python -B tools/cryostat_native_audit.py reinspect --receipt-sha256 EXTERNALLY_R
 `check` verifies only code-pinned authored expectations, with no private original
 reads. `freeze` explicitly creates a source snapshot without building or invoking
 native code, copying the exact nine sources to `source-frozen/<relative-ref>`
-under the same local root. Ordinary manual contributions do not need private AI writer exits,
-autonomy state or a supervisor lock. For this owner-managed round, root creates
-the freeze only after both actual writers exit; optional `writer_exits` records
-are hash-checked if supplied. A source snapshot is an integrity boundary, not
-authorship or physics certification.
+under the same local root. Optional `writer_exits` records identify the writers.
 
-The fresh fixed roots are `.local/m11f-cryostat-native-v1/build` and `native`.
-The control tool accepts no alternative build/output path and never overwrites
-these roots, checkpoints, logs or receipts. Preserve failure evidence and inspect
-it with `verify`; failure does not authorize retrying native geometry or radiation.
-Symlinks/reparse points and traversal are refused. These are ordinary local path
-checks, not a race-resistant sandbox.
+The fixed roots are `.local/m11f-cryostat-native-v1/build` and `native`.
+Existing roots, checkpoints, logs and receipts are preserved. Use `verify`
+to inspect failures.
 
 `run` first checks all nine recorded original bytes with the existing M11e
 checker and verifies pinned Pixi manifest/lock bytes. Every configure/build/version
@@ -127,15 +119,6 @@ The agreed checkpoint schema is version 1 with exact common runtime/status/error
 elapsed fields. Partial exception timing keys may be a subset of that checkpoint's
 known stage keys; missing later timings remain unknown. Unknown timing keys fail.
 Reports retain full unfiltered stores and object/frame
-getter values; optional unknowns are explicit nulls. Root's source freeze is:
-
-```json
-{"kind":"m11f_source_freeze_v1","source_records":{"relative-source-ref":{"sha256":"...","bytes":123}},"writer_exits":{"control":{"path":".local/m11f-cryostat-native-v1/CONTROL-EXIT.json","sha256":"..."},"native":{"path":".local/m11f-cryostat-native-v1/NATIVE-EXIT.json","sha256":"..."}}}
-```
-
-`source_records` contains the exact eight implementation files and `.gitattributes`
-(nine refs), including the exact native CMake/C++ LF rules. `writer_exits`
-is optional for manual use; each supplied record must identify an exited writer.
-Tests use synthetic report dimensions/material values and mocked child commands,
-not native acceptance. Their temporary fixtures stay under this round's `.local`.
-The actual one native invocation belongs to root after source freeze.
+getter values. Missing fields remain null. The version 1 source snapshot
+contains `source_records` for the eight implementation files and `.gitattributes`,
+including the CMake/C++ line-ending rules. Each entry records `sha256` and `bytes`.

@@ -1,14 +1,13 @@
-# Geant4/remage: radiation transport, not semiconductor charge transport
+# Geant4/remage radiation transport
 
-For a first run, choose Windows or macOS in the [shared setup and run guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#platform-choice). The sections below are component-level and historical engineering references, not separate beginner workflows.
+For a first run, choose Windows or macOS in the [shared setup and run guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#platform-choice).
 
 The top-level Pixi files pin Linux x86-64 transport for Windows/WSL2 or configured
 Linux hosts. Windows uses Ubuntu 24.04 under WSL2; SSD remains native Julia.
 Native macOS CPU transport uses `macos/pixi.toml`, `macos/pixi.lock` and
 `macos/workflow.sh`, sharing the computation source and model inputs.
 Both platform environments pin remage 1.1.0 and Geant4 11.3.2 from conda-forge.
-Keep each platform's manifest and lock together; upgrade on a
-branch and rerun the smoke test before merging. Do not use a floating latest image.
+Keep each platform's manifest with its lock file.
 
 ## Boundaries
 
@@ -30,7 +29,7 @@ records provenance without republishing or relicensing those upstream files.
 
 For the finite authored input inventory and its portable/explicit-local verification boundaries, see the [advanced cryostat input contract](../tools/CRYOSTAT_INPUTS.md).
 
-The separate [bounded monolithic native audit](../tools/NATIVE_CRYOSTAT_AUDIT.md) inspects structure and confined source positions; it does not add transport eligibility or experimental acceptance.
+The [monolithic geometry reference](../tools/NATIVE_CRYOSTAT_AUDIT.md) covers structure and confined source positions.
 
 ## Run on the configured Windows computer
 
@@ -38,16 +37,11 @@ From the repository root in PowerShell:
 
 ```powershell
 .\transport\Run.cmd versions
-.\transport\Run.cmd smoke
-.\transport\Run.cmd python check_smoke.py
 ```
 
-`smoke` refuses to overwrite `.local/transport/smoke.lh5`. The supplied Ge box,
-100 photons and source macro are installation checks ONLY, not cryostat geometry
-or a prediction of experimental efficiency. LH5 output includes metres for
-positions, ns for times and keV for energy: conversion to SSD must be explicit.
-No-deposit primaries remain represented by the total/vertex data; do not confuse
-step rows, deposited events and simulated primaries when building efficiencies.
+LH5 stores positions in metres, times in ns and energies in keV. Convert positions
+to mm for SSD. Count all primaries, including those without deposits, when
+calculating efficiency.
 
 ## Reproduce the Linux environment
 
@@ -58,17 +52,13 @@ Native Linux users do not need WSL. Run from `transport/`:
 ```sh
 pixi install --locked
 bash run.sh versions
-bash run.sh smoke
-bash run.sh python check_smoke.py
 ```
 
 The project-local `.pixi/config.toml` places the large Linux environment in Pixi's
 managed Linux cache, not the synced Windows folder. It is a runtime installation,
 not a second source checkout. Installation requires several GB for Geant4 data
 and dependencies. `Run.cmd` selects Ubuntu-24.04; `run.sh` is the native Linux
-entry. These commands and the top-level lock target Linux x86-64. Native macOS
-uses the separate committed `macos/` locks and entry; its current acceptance
-scope is recorded in the [macOS guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#macos-validation).
+entry. For the native macOS environment see the [macOS guide](https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#setup-macos).
 
 ## Historical pre-integration geometry notes
 
@@ -80,12 +70,7 @@ Do not merge both variants or silently replace their detector with an SSD model.
 The modular detector uses a 10 x 5 x 10 mm bulk and separate handling wings;
 its coordinates/orientation must be reconciled with the selected SSD geometry.
 
-The nominal conversion, placement and bounded overlap/material checks are now implemented; see [Nominal cryostat and actual Cs137 decays](#nominal-cryostat-and-actual-cs137-decays). The earlier checklist below is retained as historical context. Surveyed as-built geometry and experimental response calibration remain unresolved.
-Preserve the distinction between bulk and wings, choose the correct as-built
-variant and source placement, then export Geant4 deposit identities/positions/
-times without mistaking them for carrier drift times. Preserve zero-deposit
-primaries for efficiency and event accounting. Do not cluster deposits before
-checking the spatial/time resolution needed by the semiconductor response.
+For nominal conversion and source placement, see [Nominal cryostat and actual Cs137 decays](#nominal-cryostat-and-actual-cs137-decays). As-built geometry and response calibration remain unresolved. Keep deposit IDs and times separate from carrier drift times.
 
 References: [remage installation](https://remage.readthedocs.io/en/stable/manual/install.html),
 [remage geometry](https://remage.readthedocs.io/en/stable/manual/geometry.html),
@@ -147,7 +132,6 @@ the same arguments through `transport\Run.cmd` (which sets that working director
 Use new output names if any command was attempted previously:
 
 ```sh
-bash run.sh python -B test_handoff.py
 bash run.sh python -B handoff.py prepare --model AK02 --output ../.local/m2a/ak02 --events 100 --seed 260925 --energy-kev 662
 bash run.sh python -B handoff.py prepare --model SAP22 --output ../.local/m2a/sap22 --events 100 --seed 260925 --energy-kev 662
 
@@ -209,10 +193,8 @@ indices and coordinates, not just the number of passing points. The samples
 cover bulk, axis, lower bore/recess, upper annular groove, exterior, each physical
 edge midpoint, and offsets of +/-1e-5 mm. Exact edge points have `surface` labels;
 handle SSD's boundary convention separately from strictly inside/outside points.
-The r=0 contour seam is not a physical surface. No real rotated Geant4 run is
-claimed: nontrivial rotation/translation checks currently use synthetic fixtures.
-The probe result itself is evidence, not an automatically completed acceptance
-gate; the supervisor must compare and record the G4/SSD results.
+The r=0 contour seam is a coordinate seam. Rotation and translation results
+currently come from synthetic fixtures.
 
 ### JSON interchange v1
 
@@ -272,13 +254,8 @@ inputs and runtime evidence together with the JSON.
 
 ### Validation and interpretation
 
-The supervising session ran the locked-environment Python tests, built the C++
-probe, simulated 100 photons for each detector, validated the raw LH5 and replayed
-bounded event sets in SSD. See [PROGRESS.md](../PROGRESS.md) for exact counts,
-source hashes, independent review findings and limits. Synthetic tests include
-malformed units/IDs, delayed and empty events, path guards, failed publication,
-primary photon kinematics, and energy conservation. The tests never need private
-manuscripts. Run `bash run.sh python -B test_handoff.py` after changes.
+The [handoff](../PROGRESS.md) records the original 100-photon run for each detector,
+including source hashes, event counts, raw LH5 checks and SSD replay results.
 
 Extraction also checks `/particles`: one PDG-22 photon per primary event, vertex
 zero, float64 kinetic energy and momentum in MeV, consistent photon momentum
@@ -320,7 +297,6 @@ new prepared directory records its selected constructor and diagnostic logging.
 From a Windows PowerShell at the repository root:
 
 ```powershell
-.\transport\Run.cmd python -B test_compare_em.py
 .\transport\Run.cmd python -B compare_em.py --output ../.local/em-check --events 5000
 ```
 
@@ -381,7 +357,6 @@ commands; completed nominal geometry and integration checks are recorded in
 ```sh
 bash run.sh cmake -S . -B ../.local/m2a/cs137-build-v1 -G Ninja
 bash run.sh cmake --build ../.local/m2a/cs137-build-v1 --target cryostat_export --parallel 2
-bash run.sh python -B test_cs137.py
 bash run.sh python -B cs137.py validate-probe --raw ../.local/peak-native-delivery/rdm-probe/truth.lh5 --model AK02 --events 20
 bash run.sh python -B cs137.py prepare --model AK02 --output ../.local/cs137-nominal-check/AK02 --exporter ../.local/m2a/cs137-build-v1/cryostat_export --events 20 --seed 26092631
 bash run.sh python -B cs137.py run --directory ../.local/cs137-nominal-check/AK02
@@ -391,10 +366,7 @@ bash run.sh python -B cs137.py check-stream --manifest ../.local/cs137-nominal-c
 
 Repeat prepare/run/extract/check-stream for SAP22 in a fresh SAP22 directory.
 Windows uses `transport\Run.cmd` with the same arguments from repository root.
-The supervisor's local `run-transport-checks.ps1 -Name FRESH_NAME` runs serial
-stages with separate stdout/stderr logs and exit receipts; optional
-`-Stage Build|Tests|Probe|AK02|SAP22` selects a subset. No new adapter command
-installs packages. Outputs must be new and below `.local/`, without linked paths.
+Use new output directories under `.local/`, without linked paths.
 
 The source is one zero-kinetic-energy Cs137 ion/event. Remage resets initial
 decay secondaries to zero while retaining daughter lifetimes. Full always-on

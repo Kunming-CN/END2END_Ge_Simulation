@@ -182,7 +182,7 @@ class WorkflowController:
                 'catalog_models_file_ready':catalog_ready,
                 'angular_source_file_ready':angle_ready,
                 'ready_for_config_check':core_files_ready and environment['ready'],'science_calls':0,
-                'note':setup_note+('Angular execution is available after a successful Check plan. ' if B.ANGULAR_EXECUTION_READY else 'Nonzero-angle execution is pending end-to-end acceptance. ')+'Checks read installed versions and package/build records; configuration check verifies the selected run. Nothing is installed or built.',
+                'note':setup_note+'Select a source and angle in Control to see the available settings.',
                 'guide':'/guide.html#requirements','guide_url':'/guide.html#requirements',
                 'public_guide':'https://kunming-cn.github.io/END2END_Ge_Simulation/guide.html#setup'+('-macos' if sys.platform=='darwin' else '')}
 

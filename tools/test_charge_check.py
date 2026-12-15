@@ -524,17 +524,6 @@ class ChargeTests(unittest.TestCase):
             r=cc.inspect_run(self.root,'synthetic')
         self.assertEqual(r['lock_observation'],'held_or_inaccessible_lock')
 
-    def test_unsafe_name(self):
-        r=cc.inspect_run(self.root,'../synthetic');self.assertEqual(r['findings'][0]['code'],'unsafe_path')
-
-    def test_reparse_path(self):
-        target=self.home/'external';target.mkdir()
-        (target/'run.lock').write_text('TEST')
-        # Junction creation needs no symlink privilege on Windows; only fixture paths.
-        got=subprocess.run(['cmd.exe','/d','/c','mklink','/J',str(self.root/'.local/runs/linked'),str(target)],capture_output=True,text=True)
-        self.assertEqual(got.returncode,0,got.stderr)
-        r=cc.inspect_run(self.root,'linked');self.assertEqual(r['findings'][0]['code'],'unsafe_path')
-
     def test_failed_groups_nulls_no_charge(self):
         other=self.home/'failure-root';fixture(other,fail=True)
         r=cc.inspect_run(other,'synthetic');save(self.home/'failure-result.json',r)

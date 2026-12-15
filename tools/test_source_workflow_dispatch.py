@@ -23,26 +23,17 @@ class SourceDispatch(unittest.TestCase):
         for model in W.MODELS:
             c=dict(self.config,detector=model)
             with self.subTest(model=model),patch.object(D,'check',return_value={'sentinel':model}) as shared,patch.object(W,'_resolve',side_effect=AssertionError('legacy dispatch called')):
-                result=W.check(c,root=self.root,bootstrap_source=True)
+                result=W.check(c,root=self.root)
             self.assertEqual(result,{'sentinel':model})
             args=shared.call_args
             self.assertEqual(args.args,(c,))
             self.assertEqual(args.kwargs['root'],self.root)
-            self.assertIs(args.kwargs['bootstrap_source'],True)
-
-    def test_bootstrap_is_explicit_and_never_a_gui_default(self):
-        with patch.object(D,'check',return_value={}) as shared:
-            W.check(self.config,root=self.root)
-        self.assertIs(shared.call_args.kwargs['bootstrap_source'],False)
-        for source in (W.CS,W.GAMMA):
-            with self.subTest(source=source),self.assertRaises(W.ControlError):
-                W.check(dict(self.config,source=source),root=self.root,bootstrap_source=True)
 
     def test_generic_plan_admission_and_saved_validation_use_marker(self):
         plan={'resolved':{'decay_source_contract':{'id':self.config['source']}}}
         with patch.object(D,'admit',return_value=plan) as live:
-            self.assertIs(W.admit(plan,self.root,resume=True,bootstrap_source=True),plan)
-        live.assert_called_once_with(plan,self.root,resume=True,bootstrap_source=True)
+            self.assertIs(W.admit(plan,self.root,resume=True),plan)
+        live.assert_called_once_with(plan,self.root,resume=True)
         with patch.object(D,'saved_plan',return_value='historical') as saved:
             self.assertEqual(W.saved_plan(plan,self.root),'historical')
         saved.assert_called_once_with(plan,self.root)
@@ -113,33 +104,6 @@ class SourceDispatch(unittest.TestCase):
                     self.assertIn(str(W.ROOT/'simulation/workflow_decay_response.jl'),commands['response'])
                     configs.add(plan['configuration_sha256'])
         self.assertEqual(len(configs),15)
-
-    def test_pending_and_malformed_capabilities_fail_before_preflight(self):
-        source=D.preset(self.config['source'])
-        original=W.read(W.ROOT/'scenarios/detector-capabilities.json')
-        pending=copy.deepcopy(original);pending.get('source_adapters',{}).pop(source['id'],None)
-        acceptance={'status':'accepted','detector':'SAP22','primary_count':500,'seed':26092631,
-            'accepted_groups':1,'native_failed_groups':0,'readout_rejected':0,'saturated_groups':0,
-            'configuration_sha256':'a'*64,'complete_sha256':'b'*64,'source_contract_sha256':W.digest(source),
-            'run_ref':W.BASE+'/source-am241-500-v1'}
-        valid={'adapter':D.ADAPTER,'detectors':list(W.MODELS),'counts':[20,500],'pose':'nominal','acceptance':acceptance}
-        reader=W.read
-        mutations=(lambda v:v['acceptance'].update(accepted_groups=0),
-            lambda v:v['acceptance'].update(accepted_groups=True),
-            lambda v:v['acceptance'].update(native_failed_groups=1),
-            lambda v:v['acceptance'].update(detector='AK02'),
-            lambda v:v['acceptance'].update(source_contract_sha256='0'*64),
-            lambda v:v['acceptance'].pop('complete_sha256'),
-            lambda v:v.update(detectors=['SAP22']),lambda v:v.update(counts=[20,500,10000]))
-        for mutation in (None,*mutations):
-            changed=copy.deepcopy(pending)
-            if mutation is not None:
-                record=copy.deepcopy(valid);mutation(record)
-                changed.setdefault('source_adapters',{})[source['id']]=record
-            with self.subTest(mutation=mutation),patch.object(W,'read',side_effect=lambda path:changed if str(path).endswith('detector-capabilities.json') else reader(path)),patch.object(D,'portable_check',side_effect=AssertionError('preflight must not run')):
-                with self.assertRaises(W.ControlError):W.check(self.config,root=W.ROOT)
-                if mutation is not None:
-                    with self.assertRaises(W.ControlError):W.check(self.config,root=W.ROOT,bootstrap_source=True)
 
     def test_historical_legacy_plans_keep_original_source_hashes(self):
         # The saved validator accepts the recorded closure; current code hashes

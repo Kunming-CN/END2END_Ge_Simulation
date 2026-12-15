@@ -4,33 +4,26 @@
 detector and chunk. It never runs Geant4, Julia, SSD, readout or package installers.
 Only a new `.local/million-analysis/analysis-*` output is allowed; existing output
 is refused. Original raw, compact, archive and receipt files are read-only inputs.
-Supervisor state and locks are not accessed or changed.
 
 Use the existing ParaView Python on Windows (not the Microsoft Store alias):
 
 ```powershell
-& 'C:/Program Files/ParaView 6.1.1/bin/pvpython.exe' --disable-registry --no-mpi -B tools/test_analyze_million.py
 & 'C:/Program Files/ParaView 6.1.1/bin/pvpython.exe' --disable-registry --no-mpi -B tools/analyze_million.py freeze
 & 'C:/Program Files/ParaView 6.1.1/bin/pvpython.exe' --disable-registry --no-mpi -B tools/analyze_million.py run
 & 'C:/Program Files/ParaView 6.1.1/bin/pvpython.exe' --disable-registry --no-mpi -B tools/analyze_million.py verify
 ```
 
-Finish all implementation and tests before freezing. Do not edit any frozen source
-during analysis. `verify` reads generated results only; it does not repeat analysis.
-Freeze/run outputs deliberately cannot be reused or overwritten. A failed bundle
-is incomplete evidence, not a reason to rerun physics. Commands, exit statuses and
-runtime receipts belong in the assigned local evidence directory.
+Keep the frozen source unchanged during analysis. `verify` reads generated
+results. Preserve failed outputs separately from the completed analysis.
 
-## Verification boundaries
+## Input provenance
 
 Config and COMPLETE hashes bind the run. Existing simulation source hashes and
 saved input templates must still match. DONE plans, contiguous global ranges,
 model identities, chunk counts, seed derivation, recorded command and compact,
 transport and archive-receipt hashes are checked. Metadata must equal the saved
 template except primary count and seed. All chunk counts must agree with DONE
-and COMPLETE. Raw archive size/hash receipts are cross-bound here; the supervisor
-independently audits all 200 compressed archives. This script does **not** claim
-to compare every compact value with the full archived raw file.
+and COMPLETE. The compact reader uses the saved raw archive receipts.
 
 Compact schema checks include local/global ID uniqueness, exact primary census,
 raw row-map order/uniqueness, units, nonnegative finite deposition, positive-event
@@ -97,12 +90,3 @@ material. The nominal geometry/source and independent-group reset assumptions
 remain. Old 10k comparisons are descriptive simulation sampling, not matched
 experimental controls. The report is shareable in size but is not published by
 this tool; full event data and archives remain local.
-
-## Bounded tests
-
-The suite loads one actual 10k compact fixture and creates derivative test copies
-only under `analysis-tests-*`. It tests multi-chunk collisions, zero census, exact
-histogram edges/tails, photon/group normalization, unknown/failing classifiers,
-duplicate track ancestry, deliberately rehashed ID/row-map/energy/unit/seed/source
-mutations, non-overwrite, freeze enforcement and old saved-count comparison.
-No million-event analysis or physics calculation is part of the test suite.

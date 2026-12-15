@@ -40,10 +40,9 @@ Primary 0 retains no Ge steps. Primary/step/birth times remain separate, with
 delayed daughter records unchanged. Coordinates remain the recorded global
 metres; no local transform or geometry validation was performed by this trial.
 
-Input, model and relevant source SHA-256/size/mtime checks passed before and
-after. Local evidence is `.local/m6-interface-v1/`, including the observed
-inventory, predeclared acceptance, trial source/results and reviewer records.
-Private source paths and raw records are deliberately excluded from this report.
+The input, model and relevant source hashes, sizes and modification times
+were unchanged. The original inventory, sources and results are in
+`.local/m6-interface-v1/`.
 
 ## Why no replacement
 

@@ -48,9 +48,3 @@ history, errors, timestamps and measured timings remain original; transaction
 receipts explain the later metadata change. Native-failed status/counts, zeros,
 null responses and all scientific files are unchanged. Processing completion is
 not complete-waveform coverage, calibrated detector accuracy or experimental fit.
-
-`tools/test_native_recovery.py` exercises the public CLI and driver using the
-explicitly mocked `electronics_execution_fixture.py`. Process-death hooks exist
-only in fixture copies, installed before their source hashes are recorded. These
-tests verify orchestration and metadata integrity, not physics. Existing immutable
-science is not a test output or a migration target.

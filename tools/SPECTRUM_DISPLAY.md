@@ -63,7 +63,7 @@ injection calibration and fixed wiring; changing the example cannot retune gain.
 Analog plots show only the 600 originally retained samples, without restoring
 missing values. The preamp model and saved traces are unchanged.
 
-## Maintenance and validation
+## Updating the display
 
 Edit `spectrum_plot.py` (static rendering), `spectrum_controls.js` (matching browser
 controls), and `spectrum_display.py` (explicit readers and publication adapter).
@@ -71,42 +71,6 @@ controls), and `spectrum_display.py` (explicit readers and publication adapter).
 then updates current navigation. Do not run the original scientific report makers
 or hand-edit generated HTML to change chart styling.
 
-`docs/spectra/manifest.json` records origin report/data/receipt hashes, generator
-hashes, display specs, static SVG/control/style seals and derived page hashes.
-Final staging verifies deterministic rendering against current sources, including
-the actual homepage preview. Saved-snapshot checks remain compatible with prior
-generators so a later presentation update can validate its starting snapshot.
-The adapter also pins loaded renderer/control source hashes and refuses an export
-if those files change after import. Freeze writers before starting a build; a
-failed derivative requires a fresh exporter process, never a science rerun.
-
-Run `python tools/test_spectrum_display.py` for exact-bin, count-one, zero-gap,
-negative-energy, rehashed-mutation, repeat-generation and JS/Python geometry
-checks. Browser acceptance additionally exercises the actual generated pages,
-model/event changes, offline controls, keyboard/mobile use and static no-JavaScript
-fallback. Normal site, link, archive and model checks still apply.
-
-The earlier spectrum release keeps its original review records. The later selected
-Cs137 teaching route has its focused tests and integrated acceptance records in
-`.local/student-teaching-v1/`; no scientific calculation is part of that change.
-Original evidence is `.local/spectrum-display-v1/`; the owner-authorized repair
-candidate and its test/browser records are in `.local/display-repair-v2/implementation/`.
-A display test pass is not new
-scientific validation, calibrated energy resolution or clean-machine reproduction.
-
-## Previous display release (before the current repair)
-
-The original site-UX and workflow threads completed three scoped rounds: source
-inventory, reciprocal implementation review, and final evidence inspection. Both
-closed the display release without remaining blockers. These are AI source/evidence
-reviews, not independent laboratory certification or re-execution of the tests.
-
-The final 19 spectrum tests and five additional site suites passed (81 tests total).
-Browser acceptance checked 20 current panels, two pipeline detector states,
-unchanged counts/paths across scale changes, unchanged waveform/geometry DOM,
-keyboard input, offline HTML and static log fallback. The supplied mobile/tablet
-viewports are desktop-browser emulation, not native iPad/Safari certification.
-
-All 1,439 prior public files remain; original reports, numerical bundles, models,
-geometry assets and media are unchanged. All 173 protected local files retain
-SHA-256, size and modification time. No completed science was run again.
+`docs/spectra/manifest.json` records input hashes, generator versions, display
+settings and generated files. Keep renderer and control sources unchanged
+while exporting. A display update uses saved results.

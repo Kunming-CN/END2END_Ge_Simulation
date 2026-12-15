@@ -14,28 +14,20 @@ arrays omit repeated key strings; gzip reduces bytes without rounding, sampling
 or changing any numeric value. Empty tables reconstruct using the original
 schema. Both complete native scene JSON files are copied byte-for-byte.
 
-## Bounded local commands
+## Local commands
 
 From the project root in PowerShell (no installation needed):
 
 ```powershell
 $pv = 'C:/Program Files/ParaView 6.1.1/bin/pvpython.exe'
-& $pv --disable-registry --no-mpi -B tools/hit_event_view.py --check
-& $pv --disable-registry --no-mpi -B tools/test_hit_event_view.py
-# Finish all four source files and exit any implementation writer BEFORE freezing.
 & $pv --disable-registry --no-mpi -B tools/hit_event_view.py --freeze .local/million-transport-dev/viewer-freeze.json
 & $pv --disable-registry --no-mpi -B tools/hit_event_view.py --build
-& $pv --disable-registry --no-mpi -B tools/hit_event_view.py --validate
 ```
 
-The sole generated bundle is `.local/million-transport-dev/hit-view`.
-Export refuses an existing output, escaped/symlinked paths, changed original
-source hashes, changed input pins, or any of the four changed viewer sources.
-The manifest is written last. A source-change failure leaves an incomplete
-derived bundle as evidence; never repeat physics to repair an export.
-`--check` only analyzes in memory. Tests use temporary `viewer-tests-*`
-directories under the assigned development root. `--validate` compares the
-entire decompressed payload with fresh analysis of the pinned saved rows.
+The exporter writes `.local/million-transport-dev/hit-view`, with the manifest
+written last. It preserves existing outputs and incomplete bundles. `--check`
+reads the saved rows in memory. `--validate` compares them with the decompressed
+payload.
 
 Serve the generated directory over localhost with an existing static server;
 open `hit_event_view.html`. The page uses native canvas, SHA-256 and
@@ -43,10 +35,9 @@ open `hit_event_view.html`. The page uses native canvas, SHA-256 and
 `file://` fetch is unsupported. Modern browsers on HTTPS or localhost are
 required for hash verification. A portable bundle works offline over localhost;
 its link to the old viewer works when the complete original bundle is mounted
-at sibling `../cs137-10k-geometry/`. The supervisor owns site integration and
-browser visual checks. This tool never writes `docs/`.
+at sibling `../cs137-10k-geometry/`.
 
-## Evidence and honest categories
+## Event categories
 
 Classification uses original identities, the saved process map and the entire
 track hierarchy. All positive Ge deposits in a classified pulse group must have
@@ -104,10 +95,3 @@ caps at 2,000 chords, explicitly reporting drawn/total counts; payloads and raw
 panels retain all rows. Raw panels render only when opened, refreshing on every
 selection. One generation token rejects stale model, event and category results
 and stale errors. Passive shells are hidden initially and can be shown.
-
-Tests cover pinned complete census, exact original record round trips, source
-and scene hashes, photon ancestry failures, electron/site distinction, separated
-emissions, strict energy/diameter thresholds, nooverwrite/path safety, Node
-syntax and actual frontend selection races with a controlled minimal DOM.
-These are software/data checks; they do not validate physical detector response
-or visual usability. No render-throughput guarantee or measured speedup is made.

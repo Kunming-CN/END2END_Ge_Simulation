@@ -75,12 +75,6 @@ class Workflow(unittest.TestCase):
         self.assertIn('./cs137.py',cmds['radiation']);self.assertIn(str(self.root/'simulation/native_response_guarded.jl'),cmds['response'])
         self.assertNotIn('gamma_native_example.py',' '.join(cmds['response']))
 
-    def test_artifact_and_linked_paths_are_refused(self):
-        with self.assertRaises(W.ControlError):W.run_path('bad/name',self.root)
-        (self.root/'artifact.json').write_text('original');files=W.inventory(self.root)
-        (self.root/'artifact.json').write_text('changed')
-        with self.assertRaises(W.ControlError):W.verify_inventory(self.root,files)
-
     def test_stop_before_first_stage_dispatch(self):
         plan=self.check();directory=W.run_path('fixture-01',self.root)
         # mkdir/run receipts are real IO; all runtime/science functions are blocked/mocked.

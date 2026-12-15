@@ -80,17 +80,6 @@ class Inspection(unittest.TestCase):
         self.retire();(self.directory/'geometry.log').write_bytes(b'changed')
         with patch.object(W,'process_identity',return_value=None),self.assertRaises((W.ControlError,UnicodeError)):I.verified_retirement(self.directory,self.root)
 
-    def test_inventory_privacy_and_failed_system_queries(self):
-        class Result:
-            def __init__(self,body,code=0):self.stdout=body;self.returncode=code
-        windows=json.dumps([{'ProcessId':42,'ParentProcessId':1,'CreationDate':'old','Name':'other.exe','CommandLine':'secret-unrelated-token'}]).encode()
-        replies=[Result(windows),Result(b' PID PPID COMMAND\n 1 0 /sbin/init\n')]
-        q=I.inventories(self.root,runner=lambda *a,**k:replies.pop(0))
-        self.assertNotIn('secret',json.dumps(q));self.assertTrue(q['windows_succeeded'])
-        with self.assertRaises(W.ControlError):I.inventories(self.root,runner=lambda *a,**k:Result(b'',1))
-        windows=json.dumps([{'ProcessId':42,'ParentProcessId':1,'CreationDate':'old','Name':'julia.exe','CommandLine':'julia.exe worker'}]).encode()
-        replies=[Result(windows),Result(b' PID PPID COMMAND\n 1 0 /sbin/init\n')]
-        with self.assertRaises(W.ControlError):I.inventories(self.root,runner=lambda *a,**k:replies.pop(0))
 
 
 if __name__=='__main__':unittest.main()

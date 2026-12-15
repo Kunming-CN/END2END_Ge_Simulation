@@ -88,38 +88,13 @@ not waveform acquisitions. The exact CSV bytes and canonical public JSON retain
 binary64 values, numeric types and negative zero. UI detail formatting is a view;
 the download is the exact exported data.
 
-First wait for both implementation writers to exit. Record
-`.local/m11d-gamma-showcase-v1/WRITER-EXIT.json` with `status="exited"` and
-`science_calls=0`, then `SOURCE-FREEZE.json` with
-`status="frozen_after_writer_exit"`, the exact `writer_exit_sha256`, and `files`
-containing every `gamma_showcase.SOURCE_FILES` path with `{sha256,bytes}`.
-The frozen source binding excludes mutable handoff/review records. Run
-`python tools/gamma_showcase.py export`; the only accepted new output is
-`.local/m11d-gamma-showcase-v1/bundle`. Existing or partial outputs are refused,
-and failures require inspected exporter recovery, never a science rerun.
+## Publish the saved example
 
-`python tools/gamma_showcase.py validate BUNDLE` checks a completed public bundle
-without original private data. A reviewed fixed typed scientific digest rejects
-scientific edits even after public manifests are rehashed; configuration/census,
-exact CSV bytes, privacy, frozen source/template and embedded HTML bindings are
-checked separately. Hashes establish reproducibility/integrity, not authorship
-signatures, physical validation or human certification. Only identified runtime
-path fields change to portable roles; scientific fields and LH5-internal `/stp/`
-dataset addresses remain exact. Raw caches, upstream geometry inputs and private
-evidence stay local.
+The existing bundle lives under `.local/m11d-gamma-showcase-v1/bundle`.
+Its `SOURCE-FREEZE.json` records the original implementation files and
+`WRITER-EXIT.json` binding. The bundle retains the public CSV data and
+LH5-internal `/stp/` paths. Private inputs, caches and upstream geometry stay local.
 
-All eleven implementation sources are checked at the first export/freeze, and
-their hashes remain historical generation provenance. Later changes to generic
-navigation/checkers/tests/publishing/documentation or a compatible exporter do
-not invalidate an already checked bundle. The gamma HTML template remains an
-active exact rendering dependency: an intentional template/schema change needs
-a reviewed saved-data-only export, without scientific reruns. Preserve the
-previous completed bundle and reconcile a presentation upgrade explicitly.
-
-Use `python tools/build_site.py --gamma-showcase BUNDLE` to copy this checked
-bundle onto the current checked website snapshot. The optional Results card
-links to `examples/gamma-native/gamma.html`; old example URLs remain available.
-Normal `Publish.cmd` / `--restructure` preserves these hash-bound bytes and does
-not export or compute the example. Validate the full public prefix locally and
-with `check_site.py --url` after deployment. M8/M9 acceptance on a second computer
-remains deferred.
+Use `python tools/build_site.py --gamma-showcase BUNDLE` to include the saved
+bundle in the site. The Results card links to `examples/gamma-native/gamma.html`.
+`Publish.cmd` and `--restructure` reuse the saved files.

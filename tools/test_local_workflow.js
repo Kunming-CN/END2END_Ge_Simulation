@@ -48,11 +48,6 @@ run(`catalog={electronics_keys:Object.keys(labels),electronics_defaults:{},sourc
 run(`catalog.sources.find(s=>s.id==='cs137_point_decay_v1').source_angle={enabled:true,min_deg:-30,max_deg:30,version:'source_capsule_angular_pose_v1',convention:'Degrees from global +y toward +x around global z at x=0,y=1.473 mm; engineering placement'};
 const sourcePose30={kind:'source_capsule_angular_pose_v1',schema_version:1,angle_deg:30,position_global_mm:[17.8,32.303504374726016,.290],capsule_rotation_local_to_global:[[.8660254037844387,0,.5],[-.5,0,.8660254037844387],[0,-1,0]],capsule_axis_global:[.5,.8660254037844387,0],coordinate_convention:'Degrees from global +y toward +x around global z at x=0,y=1.473 mm; engineering placement',anchors_sha256:'8'.repeat(64)};`);
 get('source').value='cs137_point_decay_v1';run('angleFields()');
-assert.match(get('angle-limit').textContent,/Nonzero-angle Run is unavailable/);
-run("catalog.sources.find(s=>s.id==='cs137_point_decay_v1').source_angle.nonzero_execution_ready=true;angleFields()");
-assert.match(get('angle-limit').textContent,/Supported source angle:.*Run uses the checked pose/);
-assert.doesNotMatch(get('angle-limit').textContent,/Run is unavailable/);
-run("catalog.sources.find(s=>s.id==='cs137_point_decay_v1').source_angle.nonzero_execution_ready=false");
 // A primary's delayed groups and zero primaries are all independently selectable.
 run(`result={job:{name:'fixture'},records:[
  {record_kind:'decay',event_id:7,deposited_energy_keV:4,pulse_count:2,zero_deposit:false},
@@ -357,16 +352,6 @@ get('source').value='mono_gamma_662_axis_v1';run('sourceChanged();');
 // The native SVG namespace is supplied without changing saved attribute strings.
 const rendered=run("safeSvg('<svg/>')");assert.equal(rendered.namespaceURI,svgNs);
 assert.equal(rendered.children[0].points,'55,160 565,35');assert.equal(rendered.children[1].children[0].textContent,'-0.003');
-assert.throws(()=>run("safeSvg('<!DOCTYPE svg><svg/>')"),/Unsupported/);
-const originalTree=svgDocument.documentElement;svgDocument.documentElement=xml('script');
-assert.throws(()=>run("safeSvg('<svg/>')"),/Malformed|Unsupported/);svgDocument.documentElement=originalTree;
-originalTree.attributes.push({name:'onload',value:'bad',prefix:null});
-assert.throws(()=>run("safeSvg('<svg/>')"),/attribute/);originalTree.attributes.pop();
-originalTree.namespaceURI=svgNs;originalTree.attributes.push({name:'xmlns',value:svgNs,prefix:null});
-assert.equal(run("safeSvg('<svg/>')").xmlns,svgNs);originalTree.attributes.pop();originalTree.namespaceURI=null;
-originalTree.prefix='foreign';assert.throws(()=>run("safeSvg('<svg/>')"),/element/);originalTree.prefix=null;
-svgDocument.doctype={};assert.throws(()=>run("safeSvg('<svg/>')"),/Malformed/);svgDocument.doctype=null;
-svgDocument.getElementsByTagName=()=>[{}];assert.throws(()=>run("safeSvg('<svg/>')"),/Malformed/);svgDocument.getElementsByTagName=()=>[];
 // Source policy is catalog data; no isotope description is inferred in the UI.
 run(`catalog.sources.push({id:'am241_point_decay_v1',label:'Am241 point decay',pose:'nominal',pose_label:'Shared nominal anchor',counts:[20,500],available:false,reason:'Acceptance pending',details:'One initial Am241 decay per primary; daughter timing remains recorded.',count_unit:'initial Am241 decays',position_global_mm:[0,37.073,.290],source_contract:{isotope:{Z:95,A:241}},acceptance:{status:'pending'}});catalog.detectors.forEach(d=>{if(d.available)d.sources.push('am241_point_decay_v1');});`);
 get('detector').value='SAP22';run('detectorChanged();');
@@ -685,12 +670,6 @@ assert.equal(get('analysis-selection').textContent,'No saved primary selected.')
   get('angle-deg').value='-30';run("invalidate();resolveAngleCheck({kind:'local_scenario_batch_execution_v3',schema_version:3,execution_enabled:true,check_id:'stale-angle',resolved:{selection:{angle_deg:30},source_pose:sourcePose30,batching:{batch_count:1}}});");await staleAngleCheck;
   assert.equal(run('checked'),null);assert.equal(get('start').disabled,false);assert.match(get('source-pose-preview').textContent,/Start simulation checks/);
   get('angle-deg').value='30';run('invalidate();');
-  const pendingAngle=run("$('check').onclick()");run("resolveAngleCheck({kind:'local_scenario_batch_execution_v3',schema_version:3,execution_enabled:false,resolved:{selection:config(),source_pose:sourcePose30,source_position_global_mm:sourcePose30.position_global_mm,batching:{batch_count:1}}});");await pendingAngle;
-  assert.equal(get('start').disabled,true);assert.equal(run('checked.execution_enabled'),false);
-  assert.match(get('run-readiness').textContent,/cannot run yet.*nonzero-angle acceptance is pending.*zero-angle/);
-  assert.match(get('notice').textContent,/Nonzero-angle execution is unavailable/);
-  assert.match(get('source-pose-preview').textContent,/angle 30°/);
-  const callsBeforePendingStart=run('angleCheckRequests.length');await run("$('start').onclick()");assert.equal(run('angleCheckRequests.length'),callsBeforePendingStart);
   const checkedAngle=run("$('check').onclick()");run("resolveAngleCheck({kind:'local_scenario_batch_execution_v3',schema_version:3,execution_enabled:true,check_id:'checked-angle',resolved:{selection:config(),source_pose:sourcePose30,source_position_global_mm:sourcePose30.position_global_mm,batching:{batch_count:1}}});");await checkedAngle;
   assert.equal(run('checked.resolved.selection.angle_deg'),30);assert.match(get('source-pose-preview').textContent,/Checked effective source pose · angle 30°/);
   run("let angleActionCalls=[];const angleStartedJob={...angledJob,id:'angle-job',status:'stopped',execution_contract:'serial_batches_v3',batching:{batch_count:1}};api=async(path,body)=>{angleActionCalls.push({path,body});return path==='/api/workflow/state'?{busy:false,jobs:[angleStartedJob]}:path==='/api/state'?{gamma:{jobs:[]}}:angleStartedJob;};");

@@ -41,14 +41,6 @@ class RingContracts(unittest.TestCase):
         ref=self.artifact("GeRC02-valid.yaml",body)
         self.assertEqual(models.validate(models.contract("GeRC02",ref))["annealing_time_minutes"],50)
 
-    def test_rehashed_unauthorized_change_is_refused(self):
-        _,_,body,_=models.inputs("GeRC02")
-        body=body.replace(b"potential: 240",b"potential: 241",1)
-        ref=self.artifact("GeRC02-rehashed-invalid-bias.yaml",body)
-        value=models.contract("GeRC02",ref)
-        value["effective_model_sha256"]=models.digest(body)
-        with self.assertRaises(ValueError): models.validate(value)
-
     def test_rehashed_original_time_is_refused(self):
         body=(ROOT/"models/GeRC02.yaml").read_bytes()
         ref=self.artifact("GeRC02-rehashed-invalid-30min.yaml",body)

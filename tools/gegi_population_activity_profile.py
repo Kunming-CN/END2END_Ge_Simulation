@@ -1,4 +1,4 @@
-"""Finite positive activity grids from complete saved marked-Poisson populations.
+"""Finite positive decay and emission rate grids from complete saved Poisson populations.
 
 Leskela (2024), theorem 4.1/equation 4.1,
 https://arxiv.org/html/2404.00294v2 : a positive constant intensity scale gives
@@ -19,6 +19,7 @@ import math
 from pathlib import Path
 
 import gegi_population_selection_refinement as refinement
+import gegi_paired_log_moments as paired
 
 integral = refinement.integral
 W = refinement.W
@@ -41,6 +42,38 @@ INHERITED = ('old_integral_completion', 'old_integral_result', 'old_integral_dec
 
 def _positive(value):
     return integral._finite(value) and value > 0.
+
+
+def _photon(source):
+    return source['source_contract']['id']=='gegi_mono_gamma_v1'
+
+
+def _scales(point):
+    """Only the dimensionless factors share a map. Physical units stay separate."""
+    return {r['source_id']:r['scale'] for r in point['source_activity_scales']+point.get('photon_rate_scales',[])}
+
+
+def _rate_terms(spec,library):
+    if not _photon(spec):
+        W.require('emitted_photons_per_second' not in spec and _positive(spec.get('activity_Bq'))
+                  and spec['source_contract']['particle']=='ion' and spec['source_contract']['initial_nuclei_per_primary']==1
+                  and spec['parent_birth_definition']=='initial_source_parent_decay_origin',
+                  'Nuclear sources require a positive activity in Bq at the original decay origin.')
+        return spec['activity_Bq'],dict(baseline_activity_Bq=spec['activity_Bq'])
+    import gegi_photon_background_input as photons
+    contract=photons.photon_contract(spec['source_contract'])
+    W.require('activity_Bq' not in spec and _positive(spec.get(photons.RATE_UNIT))
+              and spec['parent_birth_definition']=='emitted_photon_origin'
+              and spec['temporal_contract']==library['temporal_contract']==contract
+              and spec['source_family']==library['source_family']==photons.SOURCE_FAMILY
+              and spec['rate_unit']==library['rate_unit']==photons.RATE_UNIT
+              and spec['root_entity']==library['root_entity']=='emitted_photon'
+              and spec['emitted_photon_count']==library['emitted_photon_count']==spec['initial_parent_count']
+              and library['selection']==photons.SELECTION and library['role']==photons.ROLE
+              and library['count_unit']=='emitted gamma',
+              'Bind every original monoenergetic emission and its emission clock, with a positive photon rate.')
+    return spec[photons.RATE_UNIT],dict(baseline_emitted_photons_per_second=spec[photons.RATE_UNIT],
+        root_entity='emitted_photon',rate_unit=photons.RATE_UNIT,energy_keV=contract['energy_keV'])
 
 
 def _concentration(values, count, unknown_ids=()):
@@ -74,18 +107,15 @@ def _catalog(read, target_binding, target, first_roster, first_parent):
     source_map = {row['id']: row for row in sources}; families = []
     for spec, original in zip(sources, parent_target['sources'], strict=True):
         library = read(spec['library']); interval = spec['parent_birth_interval_ns']
-        W.require(_positive(spec['activity_Bq']) and 'emitted_photons_per_second' not in spec
-            and spec['source_contract']['particle'] == 'ion'
-            and spec['source_contract']['initial_nuclei_per_primary'] == 1
-            and spec['parent_birth_definition'] == 'initial_source_parent_decay_origin'
-            and all(spec[key] == original[key] for key in original)
+        rate,fields = _rate_terms(spec,library)
+        W.require(all(spec[key] == original[key] for key in original)
             and library['source_contract'] == spec['source_contract']
             and library['initial_parent_count'] == spec['initial_parent_count']
-            and spec['expected_parent_count'] == spec['activity_Bq']*((interval[1]-interval[0])*1.e-9)
+            and spec['expected_parent_count'] == rate*((interval[1]-interval[0])*1.e-9)
             and _positive(spec['expected_parent_count']),
-            'Unsupported activity measure: require positive homogeneous nuclear-parent rates and unchanged complete marks/finite birth windows.')
+            'Require positive homogeneous rates, unchanged complete source marks and the original finite windows.')
         families.append({'family_kind': 'new_parent', 'family_id': spec['id'],
-            'scale_source_id': spec['id'], 'baseline_activity_Bq': spec['activity_Bq'],
+            'scale_source_id': spec['id'], **fields,
             'baseline_integrated_intensity': spec['expected_parent_count'],
             'interval_ns': deepcopy(interval), 'library': deepcopy(spec['library']),
             'source_position_global_mm': deepcopy(spec['source_position_global_mm']),
@@ -165,7 +195,14 @@ def _population(row, roster, parent, sources, stocks, target):
             if kind == 'initial_inventory':
                 W.require(all(entry['origin'] == 'initial_daughter_inventory' and entry['new_parent_decay_id'] is None
                     for entry in selected), 'Initial Ba deaths must remain separate from new Cs parent cascades.')
+            elif _photon(spec):
+                W.require(all(entry['parent_birth_definition']=='emitted_photon_origin' and
+                              entry['source_parent_identity']==[spec['library_id'],entry['library_parent_id']]
+                              and 0<=entry['library_parent_id']<spec['emitted_photon_count'] for entry in selected),
+                          'Preserve each complete photon mark and original absolute emission clock.')
             counts.append({'family_kind': kind, 'family_id': spec['id'],
+                **({'root_entity':'emitted_photon','rate_unit':'emitted_photons_per_second'}
+                   if kind=='new_parent' and _photon(spec) else {}),
                 'scale_source_id': spec['id'] if kind == 'new_parent' else spec['associated_cs_source_id'],
                 'complete_count': len(selected), 'zero_deposit_count': zero,
                 'nonzero_deposit_count': len(selected)-zero, 'unknown_deposition_status_count': unknown_deposition,
@@ -197,7 +234,7 @@ def _ratio(numerator, selection):
 
 
 def _point(spec, saved, populations, sources, families):
-    scales = {row['source_id']: row['scale'] for row in spec['source_activity_scales']}
+    scales = _scales(spec)
     baseline = all(value == 1. for value in scales.values())
     n = saved['population_count']; rows = deepcopy(saved['rows']); population_rows = []
     for row, population in zip(rows, populations, strict=True):
@@ -234,8 +271,15 @@ def _point(spec, saved, populations, sources, families):
         selection = lane('log_weighted_selection', 'log_unknown_selection_upper', unknown_s)
         ratio = _ratio(numerator, selection)
         error = refinement._paired(rows, numerator['log_known_estimate'], selection['log_known_estimate'], bool(unknown_n or unknown_s))
-    activities = []
+    activities,emissions = [],[]
     for source in sources:
+        if _photon(source):
+            rate=source['emitted_photons_per_second']
+            scaled=rate*scales[source['id']]
+            W.require(_positive(scaled),'The emitted photon rate must remain positive and finite.')
+            emissions.append(dict(source_id=source['id'],scale=scales[source['id']],energy_keV=source['source_contract']['energy_keV'],
+                                  baseline_emitted_photons_per_second=rate,emitted_photons_per_second=scaled))
+            continue
         activity = source['activity_Bq']*scales[source['id']]
         W.require(_positive(activity), 'The new positive source activity must be finitely representable in Bq.')
         activities.append({'source_id': source['id'], 'scale': scales[source['id']],
@@ -244,6 +288,7 @@ def _point(spec, saved, populations, sources, families):
         'integrated_intensity': family['baseline_integrated_intensity']*scales[family['scale_source_id']]}
         for family in families if family['family_kind'] == 'initial_inventory']
     return {'id': spec['id'], 'source_activity_scales': deepcopy(spec['source_activity_scales']),
+        **(dict(photon_rate_scales=deepcopy(spec['photon_rate_scales']),photon_rates=emissions) if emissions else {}),
         'is_baseline': baseline, 'status': 'numerically_unresolved_finite_activity_grid_point',
         'source_activities_Bq': activities, 'associated_inventory': inventory,
         'population_count': n, 'noise_draws_per_population': saved['noise_draws_per_population'],
@@ -256,40 +301,229 @@ def _point(spec, saved, populations, sources, families):
         'baseline_values_reused_verbatim': baseline}
 
 
-def _grid_covariance(points):
-    n = points[0]['population_count']; vectors = []
+def _grid_moment(point,baseline):
+    """Shift the original lanes before adding count terms. Absolute estimates stay intact."""
+    counts=point['population_rows']
+    n=baseline['population_count']
+    ids=[row['id'] for row in baseline['rows']]
+    W.require(len(ids)==n==point['population_count'] and ids==[v['id'] for v in counts]==[v['id'] for v in point['rows']],
+              'Pair the same populations at each grid point.')
+    # A common compensator and any common count offset cancel within the
+    # conditional ratio. Both remain in the original lane means and bounds.
+    offset='count_log_scale_sum'
+    if 'component_ids' in point:
+        # The compensator now varies across the photon-rate components.
+        # Retain it inside every log-sum before applying a common shift.
+        offset='log_mixture_density_ratio'
+    else:
+        W.require(len({v['compensator_change_sum'] for v in counts})==1,
+                  'A fixed rate point requires one integrated intensity change.')
+    ref=counts[0][offset]
+    lanes=[]
+    relative_sums=[]
+    for key in ('log_weighted_numerator','log_weighted_selection'):
+        values=[r[key] for r in baseline['rows']]
+        high=max((x for x in values if x is not None),default=None)
+        shifted=[None if x is None else math.fsum([x,-high,c[offset],-ref])
+                 for x,c in zip(values,counts,strict=True)]
+        lanes.append(shifted)
+        if high is not None:
+            top=max(x for x in shifted if x is not None)
+            relative_sums.append((top,math.log(math.fsum(math.exp(x-top) for x in shifted if x is not None))))
+    unknown=list(dict.fromkeys(point['numerator']['unknown_population_ids']+point['selection']['unknown_population_ids']))
+    W.require(bool(unknown)==point['unknown_contributions_present'],'Retain unknown population IDs in both lanes.')
+    result=paired.paired_log_moments(*lanes,count=n,unknown_population_ids=unknown)
+    result['grid_id']=point['id']
+    result['relative_log_ratio_terms']=None if len(relative_sums)!=2 else [
+        *relative_sums[0],-relative_sums[1][0],-relative_sums[1][1]]
+    return result
+
+
+def _covariance(left,right,n):
+    if 'rows' not in left or 'rows' not in right:
+        return None
+    terms=[]
+    for a,b in zip(left['rows'],right['rows'],strict=True):
+        sign=a['influence_sign']*b['influence_sign']
+        if sign:
+            terms.append((sign,a['ln_absolute_influence']+b['ln_absolute_influence']))
+    sign,logabs=paired._signed_sum(terms)
+    logabs=logabs-math.log(n)-math.log(n-1) if sign else None
+    linear=sign*math.exp(logabs) if sign else 0.
+    underflow=bool(sign and linear==0.)
+    return dict(sign=sign,ln_absolute_covariance=logabs,linear=None if underflow else linear,linear_underflow=underflow)
+
+
+def _grid_contrast(left,right,n):
+    a,b=left['relative_log_ratio_terms'],right['relative_log_ratio_terms']
+    delta=None if a is None or b is None else math.fsum([*b,*(-x for x in a)])
+    return dict(paired_contrast_error(left,right,n),left_id=left['grid_id'],right_id=right['grid_id'],
+                log_ratio_right_minus_left=delta)
+
+
+def paired_contrast_error(left,right,n):
+    """Subtract signed influences for an explicitly aligned original population pair."""
+    unknown=bool(left['unknown_population_ids'] or right['unknown_population_ids'])
+    out=dict(unknown_contributions_present=unknown,first_order_log_contrast_mcse=None,
+             empirical_first_order_log_contrast_mcse=None,ln_empirical_first_order_log_contrast_mcse=None,
+             linear_mcse_underflow=False,status='unavailable_missing_paired_moments')
+    if 'rows' not in left or 'rows' not in right:
+        return out
+    W.require(n>=2 and all(m['population_count']==n and
+              [r['row_ordinal'] for r in m['rows']]==list(range(n)) for m in (left,right)),
+              'A paired contrast requires all original numerical influences in the same order.')
+    squares=None
+    for u,v in zip(left['rows'],right['rows'],strict=True):
+        sign,logabs=paired._signed_sum([(v['influence_sign'],v['ln_absolute_influence']),
+                                        (-u['influence_sign'],u['ln_absolute_influence'])])
+        if sign:
+            squares=paired._logadd(squares,2.*logabs)
+    if squares is None:
+        return dict(out,status='unavailable_zero_empirical_contrast_variance',empirical_first_order_log_contrast_mcse=0.)
+    logse=.5*(squares-math.log(n)-math.log(n-1))
+    se=math.exp(logse)
+    formal=not unknown and all(r['status']=='available_first_order_empirical_log_moment' for r in (left,right))
+    return dict(out,ln_empirical_first_order_log_contrast_mcse=logse,linear_mcse_underflow=se==0.,
+                empirical_first_order_log_contrast_mcse=se or None,first_order_log_contrast_mcse=se if formal and se else None,
+                status='known_part_first_order_finite_population_limitation' if formal else 'unavailable_unknown_or_zero_empirical_variance')
+
+
+def _grid_covariance(points,baseline=None,*,saved_baseline_moment=None):
+    if baseline is None:
+        baseline,=(p for p in points if p['is_baseline'])
+    n=baseline['population_count']
+    moments=[]
     for point in points:
-        ln = point['numerator']['log_known_estimate']; ls = point['selection']['log_known_estimate']
-        if n < 2 or ln is None or ls is None:
-            vectors.append(None)
-        else:
-            vector = [(0. if row['log_weighted_numerator'] is None else math.exp(row['log_weighted_numerator']-ln))
-                -(0. if row['log_weighted_selection'] is None else math.exp(row['log_weighted_selection']-ls))
-                for row in point['rows']]
-            average = math.fsum(vector)/n
-            vectors.append([value-average for value in vector])
-    matrix = [[None if left is None or right is None else math.fsum(a*b for a,b in zip(left,right,strict=True))/(n*(n-1))
-        for right in vectors] for left in vectors]
-    contrasts = []
-    for left_index, right_index in itertools.combinations(range(len(points)), 2):
-        left, right = points[left_index], points[right_index]
-        a, b = left['conditional_diagnostic']['log_ratio_known_part'], right['conditional_diagnostic']['log_ratio_known_part']
-        variance = None if vectors[left_index] is None or vectors[right_index] is None else math.fsum(
-            (r-l)**2 for l,r in zip(vectors[left_index],vectors[right_index],strict=True))/(n*(n-1))
-        unknown = left['unknown_contributions_present'] or right['unknown_contributions_present']
-        formal = (variance is not None and variance > 0. and not unknown
-            and left['numerical_error']['first_order_log_ratio_mcse'] is not None
-            and right['numerical_error']['first_order_log_ratio_mcse'] is not None)
-        contrasts.append({'left_id': left['id'], 'right_id': right['id'],
-            'log_ratio_right_minus_left': None if a is None or b is None else b-a,
-            'empirical_first_order_log_contrast_mcse': None if variance is None else math.sqrt(variance),
-            'first_order_log_contrast_mcse': math.sqrt(variance) if formal else None,
-            'status': 'known_part_first_order_finite_population_limitation' if formal else 'unavailable_unknown_or_zero_empirical_variance',
-            'unknown_contributions_present': unknown})
-    return {'status': 'computed_known_part_first_order_only' if any(vector is not None for vector in vectors) else 'unavailable',
-        'grid_ids': [point['id'] for point in points], 'covariance_matrix': matrix,
-        'grid_pair_contrasts': contrasts,
-        'scope': 'Same complete populations pair every grid point and both lanes; inner weighted-noise variation is already included, not added twice. Sample covariance divided by original N. Zero differences/variance may reflect finite samples and floating cancellation, never exact precision or no activity information.'}
+        if point is not baseline or saved_baseline_moment is None:
+            moments.append(_grid_moment(point,baseline))
+            continue
+        # At unit rates both count shifts vanish. The persisted lane maxima
+        # are precisely the reference offsets used by _grid_moment.
+        moment=deepcopy(saved_baseline_moment)
+        W.require(moment['population_count']==n and point['is_baseline'] and
+                  all(c['log_radon_nikodym']==c['count_log_scale_sum']==0. for c in point['population_rows']),
+                  'Only the unchanged unit-rate calculation supplies a saved paired moment.')
+        norm=moment.get('normalization') or {}
+        terms=[(norm.get(k) or {}).get('ln_relative_sum') for k in ('numerator','denominator')]
+        moment.update(grid_id=point['id'],relative_log_ratio_terms=(
+            None if None in terms else [0.,terms[0],0.,-terms[1]]))
+        moments.append(moment)
+    matrix=[[_covariance(a,b,n) for b in moments] for a in moments]
+    return dict(status='computed_known_part_first_order_only' if any('rows' in v for v in moments) else 'unavailable',
+        grid_ids=[p['id'] for p in points],population_ids=[r['id'] for r in baseline['rows']],
+        covariance_matrix=[[None if cell is None else cell['linear'] for cell in row] for row in matrix],
+        signed_log_covariance=matrix,paired_moments=moments,
+        grid_pair_contrasts=[_grid_contrast(a,b,n) for a,b in itertools.combinations(moments,2)],
+        scope='Known parts on the original shared populations. Subtract paired influences in signed log space. '
+              'Relative terms omit common offsets only for grid differences. Absolute lane estimates keep the full '
+              'density correction. Inner noise is included once. Tiny error or zero variance cannot establish precision.')
+
+
+def _background_groups(grid,prior):
+    """One external rate vector for the whole acquisition, before observing the group."""
+    W.require(type(prior) is dict and set(prior)=={'kind','components'}
+              and prior['kind']=='common_external_rate_prior_before_observation'
+              and type(prior['components']) is list and len(prior['components'])>=2,
+              'Declare at least two external rate vectors with one common pre-observation law.')
+    components=prior['components']
+    W.require(all(type(r) is dict and set(r)=={'photon_rate_scales','mass'} and r['photon_rate_scales']
+                  and _positive(r['mass']) for r in components)
+              and math.isclose(math.fsum(r['mass'] for r in components),1.,rel_tol=0.,abs_tol=1.e-14),
+              'Declare a positive normalized mass for every external photon-rate vector.')
+    groups={}
+    for point in grid:
+        nuclear=tuple((r['source_id'],r['scale']) for r in point['source_activity_scales'])
+        entries=groups.setdefault(nuclear,[None]*len(components))
+        indices=[i for i,r in enumerate(components) if r['photon_rate_scales']==point.get('photon_rate_scales')]
+        W.require(len(indices)==1 and entries[indices[0]] is None,
+                  'Every rate point must match exactly one declared background vector.')
+        entries[indices[0]]=point
+    W.require(all(all(group) for group in groups.values()),
+              'Use the same complete external-rate support for each nuclear hypothesis. Never drop a grid point.')
+    return list(groups.values())
+
+
+def _rate_mixture(group,weights,baseline):
+    """One shared rate vector for the whole observation, integrated before conditioning."""
+    n=baseline['population_count']
+    rows=[]
+    counts=[]
+    for i,base in enumerate(baseline['rows']):
+        W.require(all(base['id']==p['population_rows'][i]['id'] and
+                      ('inactive_sources' in p or p['rows'][i]['id']==base['id']) for p in group),
+                  'Retain the same saved population, selection and observation in every rate component.')
+        # For fixed saved marks both lanes share the density correction.
+        # Mixing before the ratio also preserves unknown upper contributions.
+        # Only an explicit zero-intensity component can have zero density
+        # here. The original positive grid, including its baseline, remains.
+        terms=[]
+        for w,p in zip(weights,group,strict=True):
+            change=p['population_rows'][i]['log_radon_nikodym']
+            if change is None:
+                W.require('inactive_sources' in p,'A saved positive rate needs a finite log density.')
+            else:
+                terms.append(w+change)
+        change=integral._logsum(terms)
+        W.require(math.isfinite(change),'The population mixture density ratio must remain finite.')
+        counts.append(dict(id=base['id'],log_mixture_density_ratio=change))
+        row=dict(id=base['id'])
+        for key in ('log_weighted_numerator','log_weighted_selection','log_unknown_numerator_upper','log_unknown_selection_upper'):
+            row[key]=None if base[key] is None else base[key]+change
+            W.require(row[key] is None or math.isfinite(row[key]),'Preserve every known and unknown mixture contribution.')
+        rows.append(row)
+    lanes={}
+    for lane in ('numerator','selection'):
+        unknown=baseline[lane]['unknown_population_ids']
+        W.require(all(p[lane]['unknown_population_ids']==unknown for p in group if 'inactive_sources' not in p),
+                  'Changing positive rates cannot remove an unknown population.')
+        lanes[lane]=integral._mean([r['log_weighted_'+lane] for r in rows],
+                                   [r['log_unknown_'+lane+'_upper'] for r in rows],n,deepcopy(unknown))
+    ratio=_ratio(lanes['numerator'],lanes['selection'])
+    return dict(component_ids=[p['id'] for p in group],population_count=n,population_rows=counts,rows=rows,
+                **lanes,conditional_diagnostic=ratio,unknown_contributions_present=ratio['unknown_contributions_present'],
+                concentration={k:_concentration([r['log_weighted_'+k] for r in rows],n,lanes[k]['unknown_population_ids'])
+                               for k in lanes})
+
+
+def _background_marginal(points,prior):
+    if prior is None:
+        return {}
+    groups=_background_groups(points,prior)
+    weights=[math.log(c['mass']) for c in prior['components']]
+    baseline,=(p for p in points if p['is_baseline'])
+    n=baseline['population_count']
+    targets=[]
+    for index,group in enumerate(groups):
+        first=group[0]
+        W.require(all(p['population_count']==n and p['source_activities_Bq']==first['source_activities_Bq']
+                      and p['associated_inventory']==first['associated_inventory'] for p in group),
+                  'Hold every isotope rate and the associated inventory fixed across the external-rate prior.')
+        targets.append(dict(id='nuclear-'+str(index),source_activities_Bq=deepcopy(first['source_activities_Bq']),
+                            associated_inventory=deepcopy(first['associated_inventory']),**_rate_mixture(group,weights,baseline)))
+    return dict(background_marginal=dict(status='numerically_unresolved_external_rate_marginal',
+        prior=deepcopy(prior),points=targets,population_count=n,grid_pair_covariance=_grid_covariance(targets,baseline),
+        scope='One shared external rate vector is integrated before conditioning on the observed group. '
+              'Original populations and positive rate support are unchanged. No per-trigger mixing or source ranking.'))
+
+
+def validate_grid(grid,nuclei,photons,background_prior=None):
+    """Validate dimensionless multipliers against separate ordered unit rosters."""
+    W.require(type(grid) is list and grid and all(type(p) is dict and type(p.get('id')) is str
+              and p['id'].strip() for p in grid) and len({p['id'] for p in grid})==len(grid),
+              'Declare a nonempty grid with distinct point names.')
+    ids=nuclei+photons
+    W.require(nuclei and len(set(ids))==len(ids),'Keep distinct source IDs across the two rate units.')
+    for point in grid:
+        for key,ordered in (('source_activity_scales',nuclei),('photon_rate_scales',photons)):
+            entries=point.get(key,[])
+            W.require(type(entries) is list and all(type(r) is dict and set(r)=={'source_id','scale'}
+                      and _positive(r['scale']) for r in entries) and [r['source_id'] for r in entries]==ordered,
+                      'Declare one positive scale per source in original order within each rate unit. Inventory follows Cs.')
+    tuples=[tuple(scales[sid] for sid in ids) for scales in map(_scales,grid)]
+    W.require(len(set(tuples))==len(tuples) and tuples.count(tuple(1. for _ in ids))==1,
+              'Keep one exact all-one baseline and distinct positive rate vectors.')
+    if background_prior is not None:
+        _background_groups(grid,background_prior)
 
 
 def summarize(root, declaration):
@@ -344,18 +578,19 @@ def summarize(root, declaration):
             selected_noise_draws=row['selected_draws'], unknown_noise_draws=row['unknown_draws'],
             evaluated_noise_draws=row['new_noise_draws_evaluated'])
         populations.append(population)
-    grid = declaration['activity_grid']; source_ids = [source['id'] for source in sources]
-    W.require(type(grid) is list and bool(grid) and all(type(point.get('id')) is str and point['id'] for point in grid)
-        and len({point['id'] for point in grid}) == len(grid), 'Declare a finite nonempty grid with unique explicit point IDs.')
-    for point in grid:
-        W.require(type(point['source_activity_scales']) is list
-            and [row['source_id'] for row in point['source_activity_scales']] == source_ids
-            and all(_positive(row['scale']) for row in point['source_activity_scales']),
-            'Every point needs an explicit positive finite scale for every new-parent source, in original order; inventory scale is derived from Cs.')
-    tuples = [tuple(row['scale'] for row in point['source_activity_scales']) for point in grid]
-    W.require(len(set(tuples)) == len(tuples) and tuples.count(tuple(1. for _ in source_ids)) == 1,
-              'Keep one exact all-one baseline and distinct predeclared finite activity vectors; no zero-rate boundary or result-selected grid.')
+    grid = declaration['activity_grid']
+    nuclei=[s['id'] for s in sources if not _photon(s)]
+    photons=[s['id'] for s in sources if _photon(s)]
+    validate_grid(grid,nuclei,photons,declaration.get('background_prior'))
     points = [_point(point, saved, populations, sources, families) for point in grid]
+    modules=[refinement,integral,paired]
+    scope=SCOPE
+    if photons:
+        import gegi_photon_background_input as photon_input
+        modules.append(photon_input)
+        scope+=(' External photons use emissions per second at their original energy and position. '
+                'The legacy roster count new_source_parent_decays counts all new origins, including emissions. '
+                'Each family retains its own unit. No photon rate is converted to an isotope activity.')
     return {'kind': KIND, 'status': 'numerically_unresolved_finite_population_activity_profile',
         'source_refinement': deepcopy(declaration['source_refinement']), 'source_refinement_completion': receipt_binding,
         'source_plan': deepcopy(saved['plan']), **{key: deepcopy(saved[key]) for key in INHERITED},
@@ -365,11 +600,12 @@ def summarize(root, declaration):
             'inventory_rule': 'Initial Ba finite-window deaths use their own saved Lambda and linked Cs scale; not new Cs parents or an independently varied initial stock.',
             'proposal_rule': 'Original full-support Palm q and saved noise p/q remain fixed. Reweight both lanes and unknown uppers, divide by original population N; no self-normalization.'},
         'points': points, 'grid_pair_covariance': _grid_covariance(points),
+        **_background_marginal(points,declaration.get('background_prior')),
         'input_bindings': list(dependencies.values()),
-        'source_sha256': {'tools/'+Path(module.__file__).name: W.sha(module.__file__) for module in (refinement, integral)}
+        'source_sha256': {'tools/'+Path(module.__file__).name: W.sha(module.__file__) for module in modules}
             | {'tools/'+Path(__file__).name: W.sha(__file__)},
         'new_population_draws': 0, 'new_transport': 0, 'new_native': 0, 'new_noise': 0,
-        'new_scores': 0, 'new_normalizations': 0, 'scope': SCOPE}
+        'new_scores': 0, 'new_normalizations': 0, 'scope': scope}
 
 
 def write_profile(root, declaration_path, output):

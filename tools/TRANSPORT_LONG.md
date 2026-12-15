@@ -44,8 +44,7 @@ Each successful chunk contains `compact.h5` and a lossless `truth.lh5.gz` archiv
 New temporary raw LH5 is removed only after compact verification, decompressed archive SHA-256/size verification, and durable DONE publication. Old data and failed attempts are not deleted. HDF5 uses gzip, shuffle and Fletcher32, not lossy precision reduction. See [storage rationale and primary references](STORAGE_STRATEGY.md).
 
 ```powershell
-.\transport\Run.cmd python -B ../tools/test_long_transport.py
 .\transport\Run.cmd python -B ../tools/long_transport.py verify --campaign .local/cs137-1m
 ```
 
-The tests use synthetic fixtures and recorded data, not a million-event run. A small real transport pilot separately exercises the detached launcher, pause/resume and unchanged completed-chunk receipt. Verification hashes original compressed artifacts; it does not generate new radiation events.
+Verification reads the original compressed artifacts and generates no new radiation events.

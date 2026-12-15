@@ -12,10 +12,7 @@ From the project root **inside the existing WSL environment**, run:
 ```sh
 bash transport/run.sh cmake -S tools/geant4_scene -B .local/geometry-events-publication/build -G Ninja
 bash transport/run.sh cmake --build .local/geometry-events-publication/build --parallel 2
-bash transport/run.sh python -B tools/geometry_events.py --check-inputs
 bash transport/run.sh python -B tools/geometry_events.py
-bash transport/run.sh python -B tools/test_geometry_events.py --bundle
-bash transport/run.sh python -B tools/geometry_events.py --validate-bundle
 ```
 
 The pinned environment is Geant4 11.3.2, remage 1.1.0 / Python 3.13. The exporter
@@ -24,10 +21,8 @@ both terminal 10,000-primary runs, all 17 unchanged computational dependencies,
 the original transport/preparation hash chains, and a newly built native utility.
 `transport/run.sh` uses the existing locked environment; do not install or upgrade.
 
-Output is exclusively `.local/geometry-events-publication/bundle`. Existing
-output, native JSON, and native log files are refused. Failed attempts are
-preserved and require deliberate owner/supervisor reconciliation; no automatic
-overwrite, cleanup, or retry is performed.
+The exporter writes to `.local/geometry-events-publication/bundle` and preserves
+existing outputs, native JSON, logs and failed attempts.
 
 Each model has `scene.json`, 100 JSON files containing 100 events each, and
 `originals.zip` with exact geometry GDML, canonical GDML, run macro, scenario,

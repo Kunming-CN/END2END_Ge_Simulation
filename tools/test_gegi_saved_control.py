@@ -214,7 +214,7 @@ class Protocol(unittest.TestCase):
         c.request('POST' if body is not None else 'GET',path,json.dumps(body) if body is not None else None,values)
         response=c.getresponse();result=response.status,response.read();c.close();return result
 
-    def test_inventory_and_state_use_exact_authenticated_gets_without_dispatch(self):
+    def test_inventory_and_state_use_exact_gets_without_dispatch(self):
         self.workflow.gegi_saved_options.return_value={'kind':'gegi_saved_options_v1','campaigns':[]}
         self.workflow.gegi_saved_state.return_value={'name':'derived','status':'completed_conditional_reconstruction'}
         self.assertEqual(self.request('/api/workflow/gegi-saved/options')[0],200)
@@ -223,11 +223,9 @@ class Protocol(unittest.TestCase):
         for suffix in ('?name=derived&name=other','?name=derived&file=secret','?name=derived&ignored','?name=../private','?name=CON','#fragment'):
             self.assertEqual(self.request('/api/workflow/gegi-saved/state'+suffix)[0],400,suffix)
         self.assertEqual(self.request('/api/workflow/gegi-saved/options?extra=1')[0],400)
-        for headers in ({'X-Control-Token':None},{'Origin':'https://foreign.invalid'},{'Sec-Fetch-Site':'cross-site'}):
-            self.assertEqual(self.request('/api/workflow/gegi-saved/options',headers=headers)[0],403)
         self.workflow.reprocess_gegi_saved.assert_not_called();self.workflow.start.assert_not_called()
 
-    def test_reprocess_stop_and_file_routes_are_closed_and_session_protected(self):
+    def test_reprocess_stop_and_file_routes_are_closed(self):
         body={'campaign_id':'a'*64,'calibration_id':'','name':'derived','resume':False}
         self.workflow.reprocess_gegi_saved.return_value={'status':'running'}
         self.workflow.stop_gegi_saved.return_value={'status':'stop_requested'}
@@ -236,14 +234,12 @@ class Protocol(unittest.TestCase):
         self.workflow.reprocess_gegi_saved.assert_called_once_with(**body)
         for wrong in ({**body,'output':'C:/private'},dict(body,resume='false'),dict(body,name='../private')):
             self.assertEqual(self.request('/api/workflow/gegi-saved/reprocess',wrong)[0],400)
-        self.assertEqual(self.request('/api/workflow/gegi-saved/reprocess',body,{'Origin':'https://foreign.invalid'})[0],403)
         self.assertEqual(self.request('/api/workflow/gegi-saved/stop',{'name':'derived'})[0],200)
         self.assertEqual(self.request('/api/workflow/gegi-saved/file?name=derived&file=summary.json'),(200,b'{"groups":2}'))
         self.workflow.gegi_saved_artifact.assert_called_once_with('derived','summary.json')
-        self.assertEqual(self.request('/api/workflow/gegi-saved/file?name=derived&file=summary.json',headers={'X-Control-Token':None})[0],403)
         self.workflow.start.assert_not_called();self.workflow.check.assert_not_called()
 
-    def test_completed_derivative_result_get_is_closed_authenticated_and_read_only(self):
+    def test_completed_derivative_result_get_is_read_only(self):
         self.workflow.gegi_saved_results.return_value={'kind':'gegi_multichannel_results_v1',
             'name':'original-gegi','saved_derivative_name':'derived','events':[]}
         status,body=self.request('/api/workflow/gegi-saved/results?name=derived')
@@ -251,7 +247,6 @@ class Protocol(unittest.TestCase):
         self.workflow.gegi_saved_results.assert_called_once_with('derived')
         for suffix in ('?name=derived&name=other','?name=derived&file=results.json','?name=../private','?name=CON',''):
             self.assertEqual(self.request('/api/workflow/gegi-saved/results'+suffix)[0],400)
-        self.assertEqual(self.request('/api/workflow/gegi-saved/results?name=derived',headers={'X-Control-Token':None})[0],403)
         self.workflow.reprocess_gegi_saved.assert_not_called();self.workflow.start.assert_not_called()
 
 

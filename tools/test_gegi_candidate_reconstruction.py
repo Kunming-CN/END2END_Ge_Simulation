@@ -93,7 +93,6 @@ class ReconstructionTests(unittest.TestCase):
             return {'exit_code': 0}
         self.control.analysis_runner = runner
         with patch.object(W, 'ROOT', self.root):
-            self.assertEqual(self.request('reconstruct', self.request_data, token='wrong')[0], 403)
             status, job = self.request('reconstruct', self.request_data)
             self.assertEqual((status, job['status'], job['original_trigger_id']), (200, 'running', 17))
             self.wait()

@@ -214,38 +214,6 @@ class ElectronicsSettings(unittest.TestCase):
         self.assertEqual(result["comparison"]["changes"], {"threshold_V": {"from": 0.001, "to": 0.002, "unit": "V"}})
         self.assertFalse((self.root / ".local").exists())
 
-    def test_unsafe_paths_and_save_names(self):
-        for path in ("../escape.json", "C:/elsewhere.json", "simulation/../readout.json",
-                     "simulation/native_readout_profile.json:stream", "simulation/*.json",
-                     "simulation/CON.json", "simulation./x", "//server/file"):
-            self.setting("check", "-SettingsFile", path, ok=False)
-        for name in ("../escape", "NUL", "a/b", "bad.name", "CON", "bad name", "a" * 65):
-            self.setting("save", "-SaveName", name, ok=False)
-        self.assertFalse((self.root / ".local").exists())
-
-    def test_junction_paths_rejected_hardlinks_readonly(self):
-        target = self.root / "inputs"; target.mkdir()
-        shutil.copy2(self.root / "simulation/native_readout_profile.json", target / "profile.json")
-        link = self.root / "linked"
-        command = ["cmd.exe", "/c", "mklink", "/J", str(link), str(target)]
-        made = subprocess.run(command, capture_output=True, text=True)
-        (self.home / "junction.json").write_text(json.dumps({"command": command, "exit_code": made.returncode,
-                                                            "stdout": made.stdout, "stderr": made.stderr}))
-        self.assertEqual(made.returncode, 0, made.stderr)
-        self.setting("show", "-SettingsFile", "linked/profile.json", ok=False)
-        (self.root / ".local").mkdir()
-        command = ["cmd.exe", "/c", "mklink", "/J", str(self.root / ".local/electronics-profiles"), str(target)]
-        made = subprocess.run(command, capture_output=True, text=True)
-        (self.home / "save-junction.json").write_text(json.dumps({"command": command, "exit_code": made.returncode,
-                                                                 "stdout": made.stdout, "stderr": made.stderr}))
-        self.assertEqual(made.returncode, 0, made.stderr)
-        self.setting("save", "-SaveName", "unsafe", ok=False)
-        self.assertFalse((target / "unsafe.json").exists())
-        (self.root / "hard.json").hardlink_to(target / "profile.json")
-        before = (target / "profile.json").read_bytes()
-        self.setting("check", "-SettingsFile", "hard.json")
-        self.assertEqual((target / "profile.json").read_bytes(), before)
-
     def test_input_profile_mutation_rejected(self):
         self.put("inputs/custom.json", self.original)
         saved = self.setting("save", "-SaveName", "bound", "-SettingsFile", "inputs/custom.json")

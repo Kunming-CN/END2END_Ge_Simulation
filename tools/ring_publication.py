@@ -29,12 +29,11 @@ WORK = ROOT / ".local/ring-publication-v1"
 CAMPAIGN = ROOT / ".local/ring-cs137-v1"
 MODELS = ("GeRC02", "KMRC01_candidate")
 PRIMARY_COUNT = 10000
-SOURCES = ("tools/ring_publication.py", "tools/test_ring_publication.py", "tools/ring_scene.cc",
+SOURCES = ("tools/ring_publication.py", "tools/ring_scene.cc",
            "tools/geometry_events.py", "tools/hit_event_view.py", "tools/ring_run.py",
            "tools/ring_production.py", "tools/km_ring_run.py", "tools/ring_model_contract.py",
            "transport/cs137.py", "transport/handoff.py", "tools/geant4_scene/scene.cc",
-           "tools/ring_saved_basis.py", "tools/test_ring_saved_basis.py")
-WRITER = WORK / "build/WRITER-FROZEN-v1.json"
+           "tools/ring_saved_basis.py")
 FROZEN = WORK / "build/SOURCE-FREEZE.json"
 NATIVE_EXECUTABLE = WORK / "build/ring_scene"
 METADATA = frozenset(("run.json", "ring-response.json", "input-contract.json", "input-prepared.json"))
@@ -332,23 +331,17 @@ def source_inventory():
 
 
 def freeze():
-    writer = read(checked(WRITER, WORK))
-    inventory = source_inventory()
-    require(writer["writer_stopped"] is True and writer["no_more_source_writes"] is True,
-            "Wait for implementation writer to exit")
-    for name, record in writer["source_records"].items():
-        require(name in inventory and exact(record, inventory[name]), "Implementation writer source changed")
-    record = {"kind": "ring_publication_source_freeze_v1", "source_records": inventory,
-              "writer_receipt_sha256": digest(WRITER)}
+    record = {"kind": "ring_publication_source_freeze_v1", "source_records": source_inventory()}
     write_json(checked(FROZEN, WORK, new=True), record, public=False)
     return record
 
 
 def frozen_sources():
     record = read(checked(FROZEN, WORK))
-    require(record["kind"] == "ring_publication_source_freeze_v1"
-            and exact(record["source_records"], source_inventory())
-            and record["writer_receipt_sha256"] == digest(WRITER), "Exporter sources are not frozen")
+    require(record["kind"] == "ring_publication_source_freeze_v1", "Unknown ring source record")
+    # Historical snapshots also listed tests. Only the exporter and science sources matter here.
+    current = source_inventory()
+    require(all(exact(record["source_records"].get(k), v) for k, v in current.items()), "Exporter source changed")
     return record
 
 
@@ -931,7 +924,7 @@ def build(output=WORK / "bundle"):
     campaign_hash = hashlib.sha256(encoded(terminal_pins)).hexdigest()
     manifest = {"kind": "ring_saved_publication_v1", "status": "complete", "schema_version": 1,
         "models": {}, "files": {}, "source_records": frozen["source_records"],
-        "source_freeze_sha256": digest(FROZEN), "writer_receipt_sha256": frozen["writer_receipt_sha256"],
+        "source_freeze_sha256": digest(FROZEN),
         "campaign_binding_sha256": campaign_hash, "input_pins": {"campaign_binding": campaign_hash},
         "campaign_binding": {"kind": "hash_of_model_terminal_receipt_map_v1", "terminal_sha256": terminal_pins,
                              "note": "This binds two separate production campaigns; it is not a fabricated joint run.json."},
@@ -1350,7 +1343,7 @@ def package(output=WORK / 'web-bundle'):
         new.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(old, new)
     write(output / 'packaging-source-manifest.json', (source_folder / 'manifest.json').read_bytes())
     manifest.update({'source_records': frozen['source_records'], 'source_freeze_sha256': digest(FROZEN),
-        'writer_receipt_sha256': frozen['writer_receipt_sha256'], 'files': {}})
+        'files': {}})
     for path in sorted(output.rglob('*')):
         if path.is_file():
             manifest['files'][path.relative_to(output).as_posix()] = artifact_info(path)

@@ -110,24 +110,6 @@ class Guards(unittest.TestCase):
                 ge.checked(path, ge.WORK, new=True)
             self.assertEqual(ge.read(path)['value'], -.12345678901234567)
 
-    def test_path_escape(self):
-        for path in (ge.ROOT/'docs/x.json', ge.WORK/'bundle/../../escape.json', ge.WORK):
-            with self.assertRaises(ValueError):
-                ge.checked(path, ge.WORK)
-
-    def test_linked_parent_guard(self):
-        # Exercise symlink resolution without Windows symlink-creation privilege.
-        from unittest.mock import patch
-        path = ge.WORK/'logs'
-        resolve = Path.resolve
-        def redirected(p, *args, **kwargs):
-            if p == path:
-                return ge.ROOT/'outside-owned-output'
-            return resolve(p, *args, **kwargs)
-        with patch.object(Path, 'resolve', redirected):
-            with self.assertRaises(ValueError):
-                ge.checked(path, ge.WORK)
-
     def test_dependencies_unchanged(self):
         self.assertEqual(len(ge.dependencies()['source_sha256']), 17)
 

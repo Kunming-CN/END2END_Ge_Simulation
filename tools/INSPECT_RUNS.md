@@ -26,33 +26,9 @@ It does not require rerunning that campaign or editing its receipts. Original
 results remain available for reading. Actual resume still acquires its own lock
 and revalidates inputs; finer interrupted-stage recovery is separate future work.
 
-## Validation and boundaries
+## Reading inspection results
 
-The shared PowerShell checks require all 16 response artifacts (plus the failure
-ledger when applicable), exact guarded or explicitly legacy source inventories,
-byte sizes, parent/child bindings, histogram census, native settings, copied
-profiles and independently reconstructed readout configuration. They check saved
-receipts and current source compatibility; hashes are not authentication signatures.
-
-`terminal_compatible` is only a terminal saved-state result. The expected native
-seed is labelled as expected; blocked responses are not presented as verified.
-A source mismatch can leave artifact/settings checks unfinished rather than proving
-file corruption. A detected change during inspection invalidates the stable result.
-
-Evidence: `.local/lowcode-inspect-v1/`. The corrected run passed 22 targeted tests,
-including rehashed setting/inventory mutations, missing parent-bound children,
-held/missing locks, linked paths, parsed JSON and no-write checks. The two original
-positive-v2 outputs (four accepted groups per detector) were read and checked, not
-recalculated. The source-only same-machine clone covered 24 candidate files and
-correct missing-run/dependency reporting; it is not cold-machine reproduction.
-
-The initial test attempt exposed an absolute-path joining bug; its failing log
-and executed source were retained. Neither attempt generated radiation, solved
-fields or recomputed native/electronics signals. Original 272 protected files
-retained SHA-256, size and modification time.
-
-The same original workflow and site-UX reviewers exchanged three scoped review
-rounds and closed the implementation, with the recorded test evidence inspected
-read-only. Final JSON output keeps the detector set as an array even for one
-model. Broader electronics editing, interrupted-phase recovery and new detector
-adapters remain separately scheduled work, not features of inspection.
+`terminal_compatible` means the completed run has compatible artifacts, settings
+and source versions. A source mismatch can leave some checks incomplete. The
+native seed is the expected seed for the saved settings. The JSON detector list
+is an array even when a run contains one model.

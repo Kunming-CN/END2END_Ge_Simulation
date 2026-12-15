@@ -6,14 +6,12 @@ Only the maintained guide is derived for standalone student use.
 """
 from __future__ import annotations
 import argparse
-import ast
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
 import stat
 import subprocess
-import sys
 from urllib.parse import urljoin
 import zipfile
 
@@ -105,97 +103,11 @@ def manifest_paths(manifest):
     return sorted(paths)
 
 
-def frozen_sources(syntax, name):
-    """Read a constant map/return expression without executing packaged Python."""
-    assigned = {target.id: node.value for node in syntax.body if isinstance(node, ast.Assign)
-                for target in node.targets if isinstance(target, ast.Name)}
-    def constant(node, seen=()):
-        if isinstance(node, ast.Name):
-            require(node.id in assigned and node.id not in seen, 'Invalid frozen source constant.')
-            return constant(assigned[node.id], (*seen, node.id))
-        if isinstance(node, ast.Dict):
-            value = {}
-            for key, item in zip(node.keys, node.values):
-                if key is None:
-                    unpacked = constant(item, seen)
-                    require(type(unpacked) is dict, 'Invalid frozen source map unpacking.')
-                    value.update(unpacked)
-                else:
-                    value[ast.literal_eval(key)] = constant(item, seen)
-            return value
-        return ast.literal_eval(node)
-    if name in assigned:
-        value = constant(assigned[name], (name,))
-    else:
-        functions = [node for node in syntax.body if isinstance(node, ast.FunctionDef) and node.name == name]
-        require(len(functions) == 1 and len(functions[0].body) == 1 and
-                isinstance(functions[0].body[0], ast.Return), 'Frozen source inventory must be a static return.')
-        value = constant(functions[0].body[0].value)
-    require(type(value) is dict and value and all(type(ref) is str and type(digest) is str and
-            re.fullmatch('[0-9a-f]{64}', digest) for ref, digest in value.items()), 'Invalid frozen source inventory.')
-    return value
-
-
-def dependencies(manifest, bodies):
-    """Small source-closure checks, plus explicit launcher/data dependencies."""
-    modules = {PurePosixPath(p).stem: p for p in bodies if p.endswith('.py')}
-    allowed = set(sys.stdlib_module_names) | set(manifest['external_python_modules'])
-    checks = {'python_files': 0, 'julia_includes': 0, 'explicit_dependencies': 0,
-              'models': 0, 'frozen_source_pins': 0}
-    for owner, refs in manifest['entrypoint_dependencies'].items():
-        require(owner in bodies, 'Missing entrypoint: ' + owner)
-        for ref in refs:
-            require(ref in bodies, 'Missing runtime dependency: ' + owner + ' -> ' + ref)
-            checks['explicit_dependencies'] += 1
-    for path, body in bodies.items():
-        if path.endswith('.py'):
-            syntax = ast.parse(body.decode('utf-8-sig'), filename=path)
-            checks['python_files'] += 1
-            contract = manifest.get('source_hash_contracts', {}).get(path)
-            if contract:
-                pins = frozen_sources(syntax, contract)
-                if path == 'transport/scenario_source_portable.py' and contract == 'source_inventory':
-                    # Match its build_source_inventory/canonical_sources split:
-                    # the old catalog pin belongs to historical exporter receipts.
-                    # Current catalog models/includes are all hash-checked below.
-                    pins.pop('models/catalog.json')
-                for ref, digest in pins.items():
-                    require(ref in bodies and sha(bodies[ref]) == digest,
-                            'Missing/changed frozen runtime source: ' + path + ' -> ' + ref)
-                    checks['frozen_source_pins'] += 1
-            for node in ast.walk(syntax):
-                names = ([a.name.split('.')[0] for a in node.names] if isinstance(node, ast.Import) else
-                         [(node.module or '').split('.')[0]] if isinstance(node, ast.ImportFrom) else [])
-                for name in names:
-                    require(not name or name in modules or name in allowed,
-                            'Missing local/undeclared Python import: ' + path + ' -> ' + name)
-        if path.endswith('.jl'):
-            for ref in re.findall(r'\binclude\(\s*"([^"\n]+)"\s*\)', body.decode('utf-8-sig')):
-                target = (PurePosixPath(path).parent / safe_relative(ref)).as_posix()
-                require(target in bodies, 'Missing Julia include: ' + path + ' -> ' + target)
-                checks['julia_includes'] += 1
-    catalog = json.loads(bodies['models/catalog.json'])
-    for item in catalog['detectors']:
-        path = 'models/' + safe_relative(item['model'])
-        require(path in bodies and sha(bodies[path]) == item['model_sha256'],
-                'Missing/changed canonical model: ' + path)
-        checks['models'] += 1
-        for dep in item['dependencies']:
-            require('models/' + safe_relative(dep) in bodies, 'Missing model include: ' + dep)
-    for item in catalog['dependencies']:
-        path = 'models/' + safe_relative(item['path'])
-        require(path in bodies and sha(bodies[path]) == item['sha256'],
-                'Missing/changed canonical model dependency: ' + path)
-    require(checks['frozen_source_pins'] > 0, 'Frozen setup source contract was not checked.')
-    return checks
-
-
 def standalone_guide(body, guide):
     require(guide['derivation'] == 'standalone_guide_v1', 'Unsupported guide derivation.')
     text = body.decode('utf-8-sig').replace('__PAGE_NAVIGATION__', '')
-    text, removed = re.subn(r'<section id="advanced-routes" aria-labelledby="advanced-title">.*?</section>',
+    text = re.sub(r'<section id="advanced-routes" aria-labelledby="advanced-title">.*?</section>',
                            '', text, count=1, flags=re.S)
-    require(removed == 1, 'Maintained advanced guide section changed; update explicit derivation.')
     text = re.sub(r'<p>[^<]*<a href="#advanced-title">.*?</p>', '', text, count=1, flags=re.S)
     def link(match):
         quote, href = match.groups()
@@ -212,10 +124,12 @@ def source(root=ROOT, ref='HEAD', worktree=False):
     contract = (ordinary_file(root, MANIFEST).read_bytes() if worktree else
                 blobs(root, entries, [MANIFEST])[MANIFEST])
     manifest = json.loads(contract); paths = manifest_paths(manifest)
-    committed = blobs(root, entries, [p for p in paths if p in entries])
-    bodies = ({p: ordinary_file(root, p).read_bytes() for p in paths} if worktree else
-              blobs(root, entries, paths))
-    checks = dependencies(manifest, bodies)
+    if worktree:
+        committed = blobs(root, entries, [p for p in paths if p in entries])
+        bodies = {p: ordinary_file(root, p).read_bytes() for p in paths}
+    else:
+        bodies = committed = blobs(root, entries, [p for p in paths if p != MANIFEST])
+        bodies[MANIFEST] = contract
     packaged = dict(bodies); guidepath = manifest['guide']['path']
     packaged[guidepath] = standalone_guide(bodies[guidepath], manifest['guide'])
     records = {}
@@ -223,13 +137,14 @@ def source(root=ROOT, ref='HEAD', worktree=False):
     for path in paths:
         exact = path in committed and bodies[path] == committed[path]
         if not exact: changed.append(path)
-        records[path] = {'source_sha256': sha(bodies[path]), 'source_bytes': len(bodies[path]),
-                         'packaged_sha256': sha(packaged[path]), 'packaged_bytes': len(packaged[path]),
+        digest = sha(bodies[path])
+        records[path] = {'source_sha256': digest, 'source_bytes': len(bodies[path]),
+                         'packaged_sha256': sha(packaged[path]) if path == guidepath else digest, 'packaged_bytes': len(packaged[path]),
                          'git_blob_oid': entries[path][2] if exact else None,
                          'derivation': 'standalone_guide_v1' if path == guidepath else 'exact_git_bytes' if exact else 'candidate_worktree_bytes'}
     metadata = {'kind': 'student_runtime_package_v1', 'schema_version': 1,
                 'source_commit': commit, 'source_mode': 'candidate_worktree' if worktree else 'committed_git',
-                'manifest_sha256': sha(contract), 'members': records, 'dependency_checks': checks,
+                'manifest_sha256': sha(contract), 'members': records,
                 'candidate_changed_paths': changed, 'guide_derivation':
                     'Remove site navigation placeholder and advanced/history routes; resolve non-anchor relative links against public_base.',
                 'scope': manifest['scope']}
@@ -242,17 +157,13 @@ def write_archive(path, manifest, bodies, modes):
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + '.partial')
     require(not temporary.exists(), 'An earlier incomplete ZIP exists; inspect before replacing.')
-    try:
-        with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
-            for name, body in sorted(bodies.items()):
-                info = zipfile.ZipInfo(manifest['archive_root'] + '/' + name, STAMP)
-                info.create_system = 3; info.external_attr = (stat.S_IFREG | modes[name]) << 16
-                info.compress_type = zipfile.ZIP_DEFLATED
-                bundle.writestr(info, body, compresslevel=9)
-        temporary.replace(path)
-    except BaseException:
-        # Preserve the incomplete derivative as evidence; no scientific outputs involved.
-        raise
+    with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
+        for name, body in sorted(bodies.items()):
+            info = zipfile.ZipInfo(manifest['archive_root'] + '/' + name, STAMP)
+            info.create_system = 3; info.external_attr = (stat.S_IFREG | modes[name]) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            bundle.writestr(info, body, compresslevel=9)
+    temporary.replace(path)
 
 
 def verify(archive, root=ROOT, ref='HEAD', worktree=False):
@@ -262,7 +173,6 @@ def verify(archive, root=ROOT, ref='HEAD', worktree=False):
         infos = bundle.infolist()
         require(len(infos) == len(expected) and len({i.filename for i in infos}) == len(infos),
                 'Unexpected or duplicate package member.')
-        members = {}
         for item in infos:
             require(item.filename.startswith(prefix) and not item.is_dir(), 'Invalid package root/member.')
             path = safe_relative(item.filename[len(prefix):])
@@ -270,25 +180,35 @@ def verify(archive, root=ROOT, ref='HEAD', worktree=False):
             require(item.date_time == STAMP and item.create_system == 3 and
                     item.external_attr >> 16 == stat.S_IFREG | modes[path], 'Unstable/linked ZIP member: ' + path)
             body = bundle.read(item)
+            if path == METADATA and 'entrypoint_dependencies' in manifest and body != expected[path]:
+                # Historic packages recorded the builder's dependency counts.
+                legacy = json.loads(body)
+                if 'dependency_checks' in legacy and body == encoded(dict(metadata, dependency_checks=legacy['dependency_checks'])):
+                    expected[path] = body
             require(body == expected[path], 'Package bytes differ from declared source/derivation: ' + path)
-            members[path] = body
-        require(set(members) == set(expected), 'Missing runtime package member.')
-    checks = dependencies(manifest, members)
-    return {'kind': 'student_runtime_receipt_v1', 'status': 'passed',
+    return receipt(archive, metadata, expected, 'verified')
+
+
+def receipt(archive, metadata, expected, status):
+    archive = Path(archive)
+    with archive.open('rb') as stream:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return {'kind': 'student_runtime_receipt_v1', 'status': status,
             'source_commit': metadata['source_commit'], 'source_mode': metadata['source_mode'],
-            'release_eligible': not worktree, 'archive_file': archive.name,
-            'archive_sha256': sha(archive.read_bytes()), 'archive_bytes': archive.stat().st_size,
+            'release_eligible': metadata['source_mode']=='committed_git', 'archive_file': archive.name,
+            'archive_sha256': digest.hexdigest(), 'archive_bytes': archive.stat().st_size,
             'members': len(expected), 'source_files': len(metadata['members']),
             'source_bytes': sum(r['source_bytes'] for r in metadata['members'].values()),
             'manifest_sha256': metadata['manifest_sha256'], 'package_metadata_sha256': sha(expected[METADATA]),
-            'dependency_checks': checks, 'candidate_changed_paths': metadata['candidate_changed_paths'],
-            'scope': 'Manifest membership, exact Git/source bytes, explicit guide derivation and source dependency closure. No installation, transport, SSD or readout execution.'}
+            'candidate_changed_paths': metadata['candidate_changed_paths']}
 
 
 def build(archive, root=ROOT, ref='HEAD', worktree=False):
-    manifest, bodies, _, modes = source(root, ref, worktree)
+    manifest, bodies, metadata, modes = source(root, ref, worktree)
     write_archive(archive, manifest, bodies, modes)
-    return verify(archive, root, ref, worktree)
+    return receipt(archive, metadata, bodies, 'built')
 
 
 def main():

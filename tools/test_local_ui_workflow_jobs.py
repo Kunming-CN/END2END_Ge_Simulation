@@ -112,17 +112,6 @@ class Jobs(unittest.TestCase):
         cli=W.run_path('unowned-cli',self.root);cli.mkdir(parents=True);(cli/'COMPLETE.json').write_text('{}')
         with self.assertRaises(J.ControlError):self.controller.result_options('unowned-cli')
 
-    def test_result_options_reject_linked_export_and_spectrum_paths(self):
-        job=self.result_job()
-        original=Path.lstat
-        for linked in (self.root/'.local/psd-features'/('a'*64)/'bundle/COMPLETE.json',
-                       self.root/'.local/waveform-acquisition'/('a'*64)/'bundle',
-                       W.run_path(job['name'],self.root)/'response/histograms.json'):
-            def lstat(path):
-                if path==linked:return SimpleNamespace(st_mode=stat.S_IFREG,st_file_attributes=0x400)
-                return original(path)
-            with patch.object(Path,'lstat',lstat),self.assertRaisesRegex(J.ControlError,'reparse'):
-                self.controller.result_options(job['name'])
 
     def test_batch_check_start_route_reopen_and_changed_authority(self):
         plan=self.batch_plan();self.controller._batch_resolver=lambda config,root:copy.deepcopy(plan)
@@ -240,10 +229,6 @@ class Jobs(unittest.TestCase):
                 path=self.root/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'fixture')
             self.assertTrue(self.controller.setup()['angular_source_file_ready'])
             self.assertIn('-BuildAngleSourceExporter',self.controller.setup()['note'])
-            with patch.object(J.B,'ANGULAR_EXECUTION_READY',True):
-                self.assertIn('Angular execution is available',self.controller.setup()['note'])
-            with patch.object(J.B,'ANGULAR_EXECUTION_READY',False):
-                self.assertIn('Nonzero-angle execution is pending',self.controller.setup()['note'])
 
     def test_check_does_not_launch_or_create_run(self):
         result=self.controller.check(self.config)

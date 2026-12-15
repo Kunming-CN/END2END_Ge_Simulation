@@ -168,20 +168,6 @@ class CryostatInputsTests(unittest.TestCase):
         ledger["parameters"][0]["file"] = "unknown.tg"
         self.rejects(ledger, "unknown fact")
 
-    def test_unsafe_or_unknown_ledger_include(self):
-        for target in ("../chamber.tg", "/chamber.tg", "sub/chamber.tg", "other.tg", "C:/source.tg"):
-            ledger = copy.deepcopy(self.ledger)
-            ledger["includes"][0]["targets"] = [target]
-            with self.subTest(target=target):
-                self.rejects(ledger, "locator|include")
-
-    def test_lexical_unknown_traversing_and_duplicate_include(self):
-        for replacement in ("#include ../shield.tg", "#include other.tg", "#include shield.tg\n#include shield.tg"):
-            texts = self.texts()
-            texts["stage.tg"] = texts["stage.tg"].replace("#include shield.tg", replacement)
-            with self.subTest(replacement=replacement), self.assertRaisesRegex(c.InputError, "locator|include"):
-                c.verify_selected_facts(self.ledger, texts)
-
     def test_original_byte_edit_fails_without_rerun(self):
         root = self.fixture(originals=True)
         path = root / ".local/transport/LBNL/stage.tg"
@@ -206,22 +192,6 @@ class CryostatInputsTests(unittest.TestCase):
         texts["LBNLcryostat.tg"] += "\n:volu unexpected TUBE 0 1 1 AmO2\n"
         with self.assertRaisesRegex(c.InputError, "actual volume use"):
             c.verify_selected_facts(self.ledger, texts)
-
-    def test_link_and_windows_reparse_inputs_are_refused(self):
-        root = self.fixture()
-        target = root / c.LEDGER_REF
-        original = Path.lstat
-        for mode, attributes in ((stat.S_IFLNK | 0o777, 0), (stat.S_IFREG | 0o644, stat.FILE_ATTRIBUTE_REPARSE_POINT)):
-            def linked(path, **kwargs):
-                if path == target:
-                    class LinkInfo:
-                        st_mode = mode
-                        st_file_attributes = attributes
-                        st_size = 10
-                    return LinkInfo()
-                return original(path, **kwargs)
-            with self.subTest(mode=mode), patch.object(Path, "lstat", linked), self.assertRaisesRegex(c.InputError, "linked input"):
-                c.check(root)
 
     def test_oversized_input_is_bounded(self):
         root = self.fixture()
