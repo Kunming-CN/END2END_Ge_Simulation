@@ -4188,6 +4188,8 @@ function observationExtensions(box,reply){
 function showObservationComparisons(panel,data){
   const fmt=sourceStudyNumber;
   const retained=v=>v==null?'Undecided':v?'Retained':'Excluded';
+  const outcomes={full_range:'Full range',narrowed:'Narrowed · retained',missed:'Missed distance',
+    unavailable:'Unavailable',undecided:'Undecided',point_only:'Point only',background:'Background',off_support:'Off support'};
   const rows=[];
   data.groups.forEach((g,i)=>g.rows.forEach(v=>{
     const status=v.status.replaceAll('_',' ');
@@ -4198,12 +4200,12 @@ function showObservationComparisons(panel,data){
     const width=v.full_range?'Full range':span?(span[0]===span[1]?fmt(span[0]):fmt(span[0])+' – '+fmt(span[1])):'—';
     const related=v.related==='open_with_prefix'?'Continuous view open · Prefix only':v.related?'Continuous · '+v.related.replaceAll('_',' '):'';
     rows.push([String(i+1)+(g.overlap||v.shared?' · Shared':''),v.case,observationMethods[v.method],side,status,error,
-      hasRange?retained(v.position_retained)+' / '+retained(v.distance_retained):'—',width,related||'—']);
+      outcomes[v.range_outcome],hasRange?retained(v.position_retained)+' / '+retained(v.distance_retained):'—',width,related||'—']);
   }));
   panel.replaceChildren(node('p',data.groups.length+' distinct signal exposure sets · '+rows.length+' saved analyses'));
   if(rows.length){
     panel.append(sourceStudyRows(['Exposure set','Case','Model','True side · mm','Outcome','Range error (mm)',
-      'Position / distance','Retained width (mm)','Same exposure'],rows));
+      'Distance interval','Position / distance','Retained width (mm)','Same exposure'],rows));
     panel.append(node('p','Rows with the same signal clocks share one exposure set. The Shared label flags overlap between sets, including background measurements, or a repeated result. Positive errors place the source farther away. A full range gives no distance resolution. Width bounds include undecided segments in the upper value.'),
       node('p','Only linked results are shown. Different models and repeated exposures cannot be pooled into one accuracy or coverage figure.','muted'));
   }
