@@ -19,6 +19,9 @@ Use the distinct continuous method when recording validation
 outcomes. Open records have no full-time position estimate.
 Continuous M4 scoring keeps extrapolations separate. Do not use
 its point residuals as distance intervals or rescore prior cases.
+Reuse the two anonymous continuous exports. For the exact-rate
+question retain one shared response across poses and both hypotheses,
+all five categories, the simultaneous limits and paired differences.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

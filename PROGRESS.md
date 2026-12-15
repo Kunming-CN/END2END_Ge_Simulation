@@ -2,6 +2,14 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Anonymous continuous export.** The original paired and cascade
+readouts yielded 72/33/2 and 46/15/25 committed cards in
+`observation-control-dec15/stream`. The final paired view and first
+cascade view remain open. All 193 cards and missing onsets matched
+field by field, including 133 noncandidates, 34 guard records and 38
+unknown energies. These categories overlap. No source coordinates,
+parent labels or new fits were used in the comparison.
+
 **Continuous verification outcomes.** The M4 scorer now accepts
 saved continuous imports as a separate method. It reports errors
 for unique local estimates and extrapolations separately. A software

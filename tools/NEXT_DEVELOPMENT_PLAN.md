@@ -80,9 +80,13 @@ measurements. Independent continuous observations can now be imported
 and fit in Control. Keep their clock, calibration and results separate
 from isolated first triggers. The M4 measurement scorer preserves
 open views, ties, extrapolations and zero-Co outcomes for continuous
-imports. Export accepted continuous cards directly from the saved
-recording without truth labels. Reuse saved records without
+imports. Anonymous continuous export is complete. Reuse saved records without
 refitting. Keep shared measurements out of independent denominators.
+To decide whether observation statistics alone can resolve distance,
+use the final direct-pair calibration with unknown Co and initial Ba
+rates. For each ray test possible coincidence of all 15 exact category
+rates at its two endpoints. Use one common response, all paired
+constraints and no observed cases. Do not change the estimator.
 Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.
 Keep the original
