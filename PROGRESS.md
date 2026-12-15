@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 portable common predictions.** The combined calibration
+`three-view-activity-model.json` is 100,991 bytes with SHA-256
+6ac93e8714e14f04341d8f4ad319069607eb86d07220cb6159877f11eeeb06e2.
+It adds only 44 original count curves for paired differences,
+their summary, nuclear parameters and software identities to
+the earlier fit model. Both use the same 76 paired clocks.
+
+The first software run lacked the point list in the support
+lookup. Restoring the existing positions exposed a bank order
+difference. Sorting by pose restored the original A, B-minus
+and B-plus order with both B-plus banks intact. The common
+predictions, support, signed changes and spreads agree exactly
+at reference rates (9aeb145a), non-reference rates (c08a2fff)
+and the zero-rate example (200e46f4). The unknown-activity
+example 7e996b48 agreed with the previous compact fit. All four
+rendered. The full linked calibration and previous compact model
+remain usable. PR 220 merged at e3260ae. Its student release
+570fd61ea260 and fit-only model c336a1c72ca6 were published.
+
 **M5 standalone activity calibration.** The 86,364-byte
 `three-view-activity-model.json` has SHA-256
 c336a1c72ca65e1d719a0e2a4244fbac667f1d523ca42e14724aa60d4d87e9ad.

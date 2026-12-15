@@ -1354,6 +1354,7 @@
                 <div id="gegi-mixed-card" hidden>
                   <p id="gegi-supplied-rates">Supply <code>co_Bq</code> and the initial Ba rate in decays per second. For a Cs-137 source in secular equilibrium, replace <code>ba_initial_per_s</code> with the parent activity in becquerels. For example, use <code>"cs_equilibrium_Bq": 185000</code>. Supply only one of these two fields.</p>
                   <p id="gegi-compact-fit" hidden>The installed model fits unknown Cs-137 and Co-60 activities. Use the template above with the three measured views. Omit source rates. Only settled trigger times enter the fit.</p>
+                  <p id="gegi-compact-common" hidden>For predicted counts enter both <code>cs_equilibrium_Bq</code> and <code>co_Bq</code> in becquerels above. For unknown activities use the fit template below. Both use the common readout and the settled part of each view.</p>
                   <details id="gegi-fit-input" hidden>
                     <summary>Unknown activities · Copy the Cs and Co fit template</summary>
                     <p>Use this template to fit both activities. Supply only the three measured views. Results include the zero-Co model and the four calibrated Co positions.</p>

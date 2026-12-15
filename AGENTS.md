@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The compact calibration now also supplies common predictions at
+specified activities. Both student modes are complete. Keep the
+older fit-only file usable. Stop model variations. The operational
+gap is getting measured cards into the three-view interface on
+a clean installation without a private timeline or manual copying.
+
 The compact Cs and Co activity model retains the original count
 steps by training row. Use the complete linked installation when
 available. No science observations or raw inputs belong in the
