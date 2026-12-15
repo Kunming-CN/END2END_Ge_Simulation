@@ -277,6 +277,15 @@ deposits and the subsequent daughter delay attached to their original
 parent. Do not use validation records in the calibration library.
 Any changed parent law needs its own shared readout and comparison.
 
+The independent 300,000-parent archive supplied that Cs137 component.
+The new readout is complete with eight missing references. Preserve
+both original studies. Do not repeat the incomplete clocks or tune the
+count test. Next use the actual X and Y strip collections and guard
+contacts common to all 70 records to constrain location separately
+from overall rate. Rejected cards do not have the two face energies.
+Keep a complete parent as the sampling unit and distinguish any
+isolated-parent approximation from the continuous acquisition.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

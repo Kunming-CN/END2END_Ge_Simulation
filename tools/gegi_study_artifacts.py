@@ -72,6 +72,7 @@ TWO_CELL_PREDICTIONS = 'gegi_two_cell_predictions_v1'
 TWO_CELL_RECOIL = 'gegi_two_cell_recoil_v1'
 TWO_CELL_TERMINAL = 'gegi_two_cell_terminal_v1'
 MIXED_POSITION_ACTIVITY = 'gegi_mixed_position_activity_v1'
+PROMPT_MIXED_POSITION = 'gegi_prompt_mixed_position_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -179,6 +180,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'two_cell_recoil': TWO_CELL_RECOIL,
                'two_cell_terminal': TWO_CELL_TERMINAL,
                'mixed_position_activity': MIXED_POSITION_ACTIVITY,
+               'prompt_mixed_position': PROMPT_MIXED_POSITION,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2710,6 +2712,19 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==PROMPT_MIXED_POSITION:
+        _,cfg=read(value['declaration'])
+        _,activity=read(cfg['activity'])
+        _,native=read(value['native'])
+        W.require(cfg['kind']=='gegi_prompt_cesium_v1_declaration'
+                  and cfg['activity']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                              if a.get('role')=='mixed_position_activity'),None)
+                  and activity['kind']==MIXED_POSITION_ACTIVITY and native['census']==value['census']
+                  and activity['positions_mm']==value['positions_mm']
+                  and activity['observed']['counts']==value['observed']['counts']
+                  and value['status']=='finite_prompt_bank_only',
+                  'Use the calibrated cesium roster with its own current response and the same observed cards.')
+        return 'bound'
     if kind==MIXED_POSITION_ACTIVITY:
         _,cfg=read(value['declaration'])
         _,ref=read(cfg['reference'])
@@ -5564,6 +5579,8 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==PROMPT_MIXED_POSITION:
+        return dict(result,**_pick(value,('observed','independent','census','summary','positions_mm')))
     if kind==MIXED_POSITION_ACTIVITY:
         result.update(_pick(value,('clock','activities_Bq','positions_mm','observed','independent')))
     elif kind == PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION:
@@ -7091,6 +7108,8 @@ def results(root, config):
                        execution_status='completed_empty_start_positions',ratio_available=False,
                        unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']))
     if mixed_activity:
+        mixed_activity['prompt']=next((r['summary'] for r in artifacts
+            if r['kind']==PROMPT_MIXED_POSITION and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
