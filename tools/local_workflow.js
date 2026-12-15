@@ -4483,6 +4483,18 @@ function sourceStudyMixedActivity(data){
       select,table,node('p','Current starts include only available detector responses. Several currents can overlap and produce a single trigger. Missing calculations carry no position score.','muted'));
     showClock();
   }
+  if(data.continuous_pose_rank){
+    const g=data.continuous_pose_rank,keys=Object.keys(g.cases[0].by_point);
+    panel.append(node('h4','Three-view comparison at controlled rates'),
+      node('p','The reference model uses '+fmt(g.co_Bq/1000)+' kBq of Co-60 and an initial Ba-137m rate of '+
+        fmt(g.ba_initial_per_s/1000)+' thousand decays per second. It compares trigger times, energy categories and collecting contacts over the same measured windows.'),
+      sourceStudyRows(['Simulated XYZ (mm)','Triggers A / B− / B+','Retained XYZ (mm)','Range (mm)','Includes simulated position'],
+        g.cases.map(c=>[position(c.example),Object.values(c.views).map(v=>String(v.committed)+(v.open?'*':'')).join(' / '),
+          positions(c.retained),c.distances_mm.map(fmt).join(' or ')||'None',c.contains_example?'Yes':'No'])),
+      sourceStudyRows(['Case',...keys.map(k=>position(k)+' mm')],
+        g.cases.map(c=>[c.case_id,...keys.map(k=>rank(c.by_point[k]))])),
+      node('p','* Open window. Each entry in the second table is an inclusive upper rank among the observation and 19 references. Only 1 / 20 excludes a point. These ranks describe the fixed simulation model and do not measure the probability of a source location.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
