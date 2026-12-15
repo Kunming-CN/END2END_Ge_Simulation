@@ -99,6 +99,24 @@ PR173 merged as da26ada8eaab5a3710944b3e5243e1f2280aad1c. Release
 student-runtime-eed311ed6a07 includes archived X-strip contrast.
 PR174 merged as f9400d57386bddf08e6834ebac3d115a2ce9c1a1. Release
 student-runtime-1e38cad031c2 includes three-pose line inference.
+PR175 merged as 05fbcff7c5e61f163e86714e4af9fe354633e6da. Release
+student-runtime-1b5725ca0635 includes the independent Ba constraints.
+
+**Original Co emission geometry.** Reuse `cobalt-incidence-dec14/`
+declaration 292b08e335097174e50a310057d17acf33f482be4de6200872ee2ea346a7e819,
+session 60652 exit 0, execution/COMPLETE.json
+4f2dd1aede8455cb00b080eb8a05259e5d98f57a48f3337465f613805daa1ab3,
+reopened study 86b2bb0ac2ef44ea4ecfac4fbecd1c319d6c191121457265df30d8772ede3f8f.
+All 300000 parents at (+40,0,+40) mm are represented by the original
+track tables. Of 599594 radioactive-decay photons, 299550 and 299958
+are in the original 1172–1175 and 1331–1334 keV windows and 86 outside.
+299510 parents emit exactly one photon in each window. Geometric
+straight rays miss the crystal for 226814 parents, cross once for
+67849 and cross multiple times for 5337. These counts use the actual
+birth coordinates and momentum, without transport or readout cuts.
+Do not substitute nominal energies or assume a straight arrival from
+a ray crossing. Session 66315 completed measured block 3. The current
+native worker continues separately and must retain its original plan.
 
 **Independent Ba leakage constraints.** In `pose-leakage-bound-dec14/`
 declaration f817fc8eba50a3cc319db8a5bded163f7726569635804bae57cc5456031c5cef,

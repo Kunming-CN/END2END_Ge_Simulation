@@ -221,6 +221,10 @@ isotopes to recorded triggers.
 The disjoint Ba leakage calculation is complete. It leaves the same
 1/4/1/4 candidate counts. Stop the projection sequence. Preserve the
 live Co worker and consume only newly sealed response blocks.
+Co emission geometry is now sealed for all 30 blocks including
+silent parents. Use these exact emission tracks to link the measured
+response by parent. Keep straight intersections separate from actual
+deposits, trajectory ancestry and measured electrode collection.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

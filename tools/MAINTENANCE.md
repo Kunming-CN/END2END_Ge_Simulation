@@ -3356,6 +3356,19 @@ constraints and simultaneous pose intervals, allocating the per-case
 error over twelve tails. Register `pose_leakage_bound` alongside
 `line_pose_projection`. The donor response must transfer within pose.
 
+`gegi_cobalt_incidence.py --declaration INPUT --output RUN` reads the
+original compressed LH5 track tables, including parents absent from the
+positive-deposit stream. The historical photon inventory includes
+secondaries. Filter track births by the actual RadioactiveDecay process.
+Each block keeps local parent, track and row identities, time in ns,
+birth position in mm, raw momentum in MeV with c=1 and energy in keV.
+Line 1 and 2 use the original inclusive windows. Line 0 retains other
+emissions. A positive chord records the straight path through Ge, with
+entry distance from the birthplace and nominal X/Y bins 0–17.
+Misses carry zero path and bins −1. Add the block offset only when
+looking up a global parent. Register `cobalt_incidence` alongside
+`first_interaction_map`. These are calibration inputs at one position.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
