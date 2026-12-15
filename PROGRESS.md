@@ -33,6 +33,27 @@ Co60 comparison.
 PR142 merged as 7e12393bdd6a0bb0305590dbd04d7d86f1ea665b. The shared
 software release student-runtime-2926d13cd12f includes the continuous
 mixed-source finite-grid comparison.
+PR143 merged as 04c4c2bd7eae8aee885a5b589d41702b0a0876ad. The shared
+software release student-runtime-ef808ab32789 includes the independent
+mixed physical cases.
+
+**Partial observations before missing current.** The pinned GeGI_3D
+model has semiconductor half-width 45 mm and guard outer half-width
+41.999844994 mm before the diagonal intersection. Its drift law and
+saved aggregate 34-contact histories do not specify eventual surface
+capture at the three edge groups. The two broad-face groups retain
+time-limited motion. No final contact or permanent trapping is inferred.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-causal-counts/`,
+the first command used the wrong path suffix and stopped before loading
+the declaration. The corrected run completed. Cases 2/3/4 stopped before
+7,143,637.298 / 5,811,753.062 / 554,821.456 ns. The open readout states
+retain 357182 / 290588 / 27742 processed frames and counts (5,7),
+(1,0), (2,2). Keep all three checkpoints, unresolved groups and case 1.
+All four hypotheses have an integer extension satisfying the original
+full-record rank in every partial case. This supplies no new exclusion.
+Never score these prefixes as full measurements or change drift limits.
+declaration.json ee4063609e9a8042f76a7c6b76fd20e1dd0e28c02daa9a5784a4b61c6903f168.
+execution/COMPLETE.json 988a81a1a3f318c70ee3eb36b1603f9997ad08044fb5befb85be34c6cfa01503.
 
 **M3/M4 independent mixed observations.** In
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/independent-mixed-cases-dec14/`,

@@ -247,7 +247,7 @@ pairs and one new observation. One case retained both positions at
 the correct distance. Three were unavailable. This controlled
 comparison cannot validate continuous intervals or unknown activity.
 
-The next blocking input is the terminal charge response of five
+One blocking input is the terminal charge response of five
 saved Co60 groups. Separate charge migration at the outer passivated
 edge from unresolved drift near the active faces. Use the actual
 contact geometry, drift implementation and saved 34-channel current
@@ -258,6 +258,18 @@ or generate replacement cases. If continuation is unsupported,
 retain partial observation constraints from the unaffected ADC
 history with separate provenance. Do not apply the full-window
 rank statistic to a shorter record. Reuse the sealed comparisons.
+
+The installed no-trapping law offers no additional measured surface
+capture rule. The partial readout and original rank completion bounds
+are complete. All four positions remain possible for cases 2–4.
+Keep the three open states for any later physical continuation.
+Next recover the total activity information of the original count-stop
+clock. Separate this timing evidence from the unknown isotope split.
+At fixed total activity, handle uncertainty in the Cs137 and Co60
+fractions without changing the detector, likelihood cutoff, random
+streams or grid. Reuse the original 1/6 Co60 comparison. A different
+fraction changes the parent histories, so use the same physical
+readout whenever the in-window pulses change.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.

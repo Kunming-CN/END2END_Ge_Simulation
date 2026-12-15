@@ -2953,6 +2953,17 @@ pairs for each hypothesis. Score the returned set against the configured
 position after inversion. The four cases share the reference libraries
 and cannot establish nominal interval coverage.
 
+Use `gegi_mixed_causal_counts.py --declaration INPUT --output DIRECTORY`
+to recover information before an unavailable in-window current. The
+`gegi_mixed_causal_counts_v1_declaration` binds the previous `independent`
+completion and the rule `all_integer_extensions_of_committed_card_counts`.
+The original noise stream and currents stop before the earliest unknown
+onset. The saved checkpoint stays open so a pending gate is never
+mistaken for a final trigger. Each committed count bounds the eventual
+full count from below. Inverting the original 19-reference rank over all
+integer extensions can exclude positions. A surviving integer pair is
+only an algebraic witness. It need not be physically achievable.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
