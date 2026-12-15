@@ -2,15 +2,16 @@
 
 ## Continuous source inference — 2026-12-15
 
-The three-view Cs-137 family delay calibration, early native
-signals and 76 training schedules are complete. Reuse 67 unchanged
-schedules and read only the nine with new currents. Keep the
-weighted Co additions, initial Ba, electronics, training split
-and common noise. There are 44 distinct changed traces including
-the zero-Co controls. Keep the existing forward model conditional
-on no new-family current. Compare the paired trigger changes
-at the declared rates and check independent inputs with the
-unchanged methods. Preserve all earlier held observations.
+M5 has a common electronic response to Co-60, initial Ba-137m and
+new Cs-137 families on the training clocks at 37 and 185 kBq.
+Keep the original comparisons conditional on no new-family input.
+Their thresholds are separate from the new predictions. Use one
+independent three-view Cs and initial Ba control with and without
+Co for the operational check. Freeze the comparison before
+acquisition. Keep the original detector settings, initial law,
+readout duration and all incomplete signals. Export anonymous
+inputs, seal the predictions and then compare. No reclassification
+of earlier measurements or repetitions to obtain a favorable case.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

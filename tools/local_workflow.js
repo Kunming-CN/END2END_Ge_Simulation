@@ -4550,8 +4550,20 @@ function showMixedResponse(box,r){
       sourceStudyRows(['Expected Ba-137m decays per view','During exposure','During the readout tail'],
         [['Initial inventory',sourceStudyNumber(b.initial_deaths),'Input stopped'],
          ['New Cs-137 families',sourceStudyNumber(b.new_by_stop),sourceStudyNumber(b.new_in_tail)]]),
-      node('p','The counts below assume no in-window current from new Cs families. Their expected nuclear decays appear separately above.'));
+      node('p','The original count and prefix comparisons assume no current from new Cs families. The common readout is shown separately when available.'));
     if(r.new_family_deposits)box.append(showCsDelay(r.new_family_deposits,b.cs_Bq));
+    if(r.cs_readout)box.append(sourceStudyDetails('Common readout with new Cs-137 currents',panel=>{
+      const d=r.cs_readout;
+      if(d.status==='different_rates'){
+        panel.append(node('p','Available at Cs-137 '+fmt(d.cs_Bq/1000)+' kBq and Co-60 at zero or '+fmt(d.co_Bq/1000)+' kBq. No rate extrapolation.'));
+        return;
+      }
+      panel.append(node('p','Mean counts over each settled interval, conditional on available currents. Changes use the same initial Ba, cobalt and noise. Columns follow the measured angular patterns.'),
+        sourceStudyRows(['View','Training bank','Source',...head,'Total change','All currents available'],d.banks.flatMap(bank=>
+          bank.predictions.map(v=>[names[bank.pose],bank.key,v.point?source(v.point):'Cs with initial Ba',...v.mean.map(fmt),
+            fmt(v.delta.reduce((a,b)=>a+b,0)),fmt(100*v.no_unknown)+'%']))),
+        node('p',d.counts.changed_schedules+' training clocks with new currents, '+d.counts.reused_schedules+' unchanged. Availability refers to the full simulated window. Shared clocks preserve dependence between positions. The original decision limits apply only to the original model.'));
+    }));
   }
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
   if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){

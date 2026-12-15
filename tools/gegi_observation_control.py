@@ -22,6 +22,7 @@ PREFIX = '.local/gegi-saved-inputs/three-view-mixed-prefix.json'
 BA_CLOCK = '.local/gegi-saved-inputs/three-view-ba-clock.json'
 RADIAL = '.local/gegi-saved-inputs/three-view-radial.json'
 CS_DELAYS = '.local/gegi-saved-inputs/three-view-cs-delays.json'
+CS_COMMON = '.local/gegi-saved-inputs/three-view-cs-common.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -207,6 +208,19 @@ def link_delays(path):
     preserve(safe_path(W.ROOT,CS_DELAYS),ref)
 
 
+def link_cs_common(path):
+    from gegi_observed_stream_range import bind
+    ref = bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    mixed = W.read(safe_path(W.ROOT,PROFILES['mixed']))
+    W.require(model['kind']=='gegi_cs_family_timeline_v1'
+              and model['producer']==bind(W.ROOT/'tools/gegi_cs_family_timeline.py')
+              and model['delays']==W.read(safe_path(W.ROOT,CS_DELAYS))
+              and model['timeline']==mixed['files']['timeline'],
+              'Use the common readout for the linked Cs calibration and training schedules.')
+    preserve(safe_path(W.ROOT,CS_COMMON),ref)
+
+
 def observation_files(root,method,profile,raw=None):
     files = dict(profile['files'])
     if method=='mixed':
@@ -217,6 +231,9 @@ def observation_files(root,method,profile,raw=None):
         link = safe_path(root,CS_DELAYS)
         if isinstance(raw,dict) and 'cs_equilibrium_Bq' in raw and link.is_file():
             files['cs_delays'] = W.read(link)
+            common = safe_path(root,CS_COMMON)
+            if common.is_file():
+                files['cs_common'] = W.read(common)
     return files
 
 
@@ -449,6 +466,7 @@ if __name__=='__main__':
     commands.add_parser('link-ba-clock').add_argument('--clock',type=Path,required=True)
     commands.add_parser('link-radial').add_argument('--response',type=Path,required=True)
     commands.add_parser('link-cs-delays').add_argument('--response',type=Path,required=True)
+    commands.add_parser('link-cs-common').add_argument('--timeline',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -474,6 +492,8 @@ if __name__=='__main__':
         link_radial(args.response)
     elif args.mode=='link-cs-delays':
         link_delays(args.response)
+    elif args.mode=='link-cs-common':
+        link_cs_common(args.timeline)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:
