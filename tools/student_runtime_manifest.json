@@ -211,6 +211,7 @@
       "tools/gegi_position_mark_response.py",
       "tools/gegi_matched_cross_response.py",
       "tools/gegi_position_mark_range.py",
+      "tools/gegi_position_pair.py",
       "tools/gegi_interior_measurement.py",
       "tools/gegi_interior_stream.py",
       "tools/gegi_continuous_source_clock.py",

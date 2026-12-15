@@ -2,6 +2,40 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Paired 93.338 mm verification.** The eight-column estimator was
+frozen at a0f12f00ace50ee6059aaac59d99f36521ec67b5 before transport.
+Under `position-pair-66-dec15`, declaration
+6c808e23ce21453e7bafa4b065cdea0b1e18ff443b186bf49c13a88ac6713cab
+reflects the 54 mm axis coordinate through the 60 mm midpoint.
+The new world positions are (±66,0,66) mm. The r54 view names refer
+to the original clocks. The manually prepared schedules bind the
+existing decay-position transport, per-view seeds and 250/244/246
+Co parents per case. Session 90957 generated 8/17/2 positive groups
+on the left. Session 92187 generated 4/1/13 on the right. Native
+sessions 8745 and 28169 reused the saved fields. On the left A
+parent 160 stopped without contact and B− parent 38 reached the
+step limit. The other 43 currents qualified. Keep the two original
+Ba failures 829 and 920 on view A for both cases.
+
+Session 70654 used inputs
+cc904ace5be9c01d9891e8aee820b611e0e7d401cb21bd464f119ba05a5266bc.
+Control reopened study
+08f486e120a5fa136ae0084eaeedff12e3f0b8d5d1c158deca4d9aa9966c6fa3
+with execution/COMPLETE.json
+fa528a32209b113bdea5f9f168f684a983e69a711b91d3756176e2c4154e048b.
+At 37 kBq Co and 6.75676 ms per view, left and right produced
+55/25/9 and 52/10/20 known first triggers. Unknowns were 3/1/0
+and 2/0/0. Both known-only minima chose the correct side. The left
+fit returned 95.008 mm (+1.670 mm), 63.824 kBq and local SD 17.716 mm.
+Contributions to local variance in mm² were 146.48 observation,
+150.66 pilot calibration, 15.75 Ba and 0.97 guided calibration.
+The right fit reached the upper boundary 113.137 mm (+19.799 mm)
+and 34.276 kBq. No interior SD applies there. Missing-parent outer
+sets retain all 20 segments on the left case and all 10 right-ray
+segments on the right case. Neither excludes any modeled radius.
+The examples share clocks and Ba, with transport seeds coupled to
+earlier examples. No independent precision or coverage estimate.
+
 **Position-specific isolated estimator.** `position-mark-range-dec15`
 declaration eb5104d9df17adbad254fba85be1aae302dd3c5e1748593060796ec75c8f351f,
 calibration 13726bc6c303899f7fa3899db75f933e62728f8395c47fab2a7bc3000fa61a4d,

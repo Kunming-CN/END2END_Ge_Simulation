@@ -3630,6 +3630,14 @@ influences before estimating within-guide variance. The missing-parent
 envelope uses the ratio of missing to known mass for each active
 column and pose. It does not include sampling or interpolation error.
 
+For the paired interior study, `gegi_position_pair.py --inputs INPUTS
+--output RUN` reads the two new Co batches and their current stores.
+Keep each original view ID as a clock identifier. The position comes
+from the declared world coordinates and the detector transform. The
+original Ba rows are shared through their saved references. The fit
+uses the combined observation before comparison with truth. Register
+`position_pair` alongside `matched_cross_response` in Control.
+
 For the interior comparison, replace `--observation` with `--count-fit
 RESULT/COMPLETE.json` and specify an output directory. This exports the
 combined observations without truth labels. Register `measured_mark_range`

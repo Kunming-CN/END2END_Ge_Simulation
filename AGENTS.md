@@ -51,6 +51,10 @@ The matched four-position calibration is complete. Keep the original
 121 and complementary 143 guided groups, the 500 shared decay ordinals
 and the three unknown currents. Use joint calibration errors within
 each guide and independent observations for new position estimates.
+The eight-column isolated estimator and the new paired (±66,0,66) mm
+observation are sealed. Both known-only sides matched. Retain the
+right boundary and both full radial projections. No refit of either
+interior pair. Preserve the two new unknowns and all shared Ba records.
 
 ## Current owner update — 2026-12-14
 

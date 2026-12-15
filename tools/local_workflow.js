@@ -4638,6 +4638,25 @@ function sourceStudyMixedActivity(data){
         }))),
       node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));
   }
+  if(data.position_pair){
+    const rows=[];
+    for(const c of data.position_pair.cases){
+      const origin=c.side+' · '+fmt(c.distance_mm);
+      const inputs=[origin,c.observed.join(' / '),c.unknown.join(' / ')];
+      const segments=c.completion?.retained;
+      const kept=segments?['left','right'].map(side=>segments.filter(r=>r.side===side).length).join(' / '):'—';
+      if(!c.best.length)rows.push([...inputs,c.status,'—','—','—','—',kept]);
+      c.best.forEach((fit,i)=>{
+        const err=c.errors[i];
+        rows.push([...inputs,fit.source_mm?fit.side+' · '+fmt(fit.distance_mm):'No cobalt',
+          fmt(err?.distance_error_mm),fmt(err?.position_error_mm),fmt(fit.co_Bq),fmt(fit.local?.sd_mm),kept]);
+      });
+    }
+    panel.append(node('h4','Paired positions with eight calibrated detector responses'),
+      sourceStudyRows(['Truth (mm)','Triggers','Unknown','Known fit (mm)','Range error (mm)','Position error (mm)',
+        'Co (Bq)','Local SD (mm)','Segments left / right'],rows),
+      node('p','The three views use isolated first triggers. The two positions share clocks and barium signals. Local errors condition on the chosen segment. Retained segments account for unresolved signals alone.','muted'));
+  }
   if(data.paired_prefix){
     const g=data.paired_prefix,rows=[];
     for(const [side,c] of Object.entries(g.cases)){

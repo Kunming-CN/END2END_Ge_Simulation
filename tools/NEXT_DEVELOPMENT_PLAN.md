@@ -14,9 +14,14 @@ columns are now complete. The right-hand response differs more when
 the trigger rate is included. The joint three-pose range and activity
 estimator now uses all eight local columns and the paired guided
 influences. The measured interface and algebraic checks are complete.
-Evaluate it on a paired interior position distinct from the previous
-examples and independent of the calibration. Keep the fixed clocks,
-Ba inputs, seeds and exposure. Report dependence between examples.
+Both new 93.338 mm positions returned the correct side on known
+signals. The right fit hit the distance limit and neither missing-input
+envelope excludes any radius. End comparisons on both interior pairs.
+The left fit identifies the small aligned calibration columns as a
+major source of local variance. Obtain their missing joint response
+with the same balanced emission library, preserving the 500 ordinals
+and the independent right-near archive. Keep the original pilot
+halves, reserved observations and all existing fits separate.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
