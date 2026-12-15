@@ -85,6 +85,7 @@ CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
 ORDERED_LINE_GEOMETRY = 'gegi_ordered_line_geometry_v1'
+STRIP_FOOTPRINT = 'gegi_strip_footprint_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -208,6 +209,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
                'ordered_line_geometry': ORDERED_LINE_GEOMETRY,
+               'strip_footprint': STRIP_FOOTPRINT,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2742,6 +2744,15 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==STRIP_FOOTPRINT:
+        _,cfg=read(value['declaration'])
+        _,previous=read(value['ordered_geometry'])
+        W.require(value['ordered_geometry']==cfg['ordered_geometry']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='ordered_line_geometry'),None)
+            and [r['id'] for r in value['events']]==[r['id'] for r in previous['events']]
+            and value['status']=='conditional_strip_footprint_geometry',
+            'Use the matching ordered geometry and measured strip set.')
+        return 'bound'
     if kind==ORDERED_LINE_GEOMETRY:
         _,cfg=read(value['declaration'])
         _,top=read(value['topologies'])
@@ -5820,6 +5831,9 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     if kind==ORDERED_LINE_GEOMETRY:
         return dict(result,events=[{k:v for k,v in e.items() if k!='covers'} for e in value['events']],
                     **_pick(value,('common','positions_mm','summary_only')))
+    if kind==STRIP_FOOTPRINT:
+        return dict(result,events=[{k:v for k,v in e.items() if k!='parts'} for e in value['events']],
+                    **_pick(value,('common','views','pair_absolute_keV','pair_relative')))
     if kind==LINE_TOPOLOGIES:
         return dict(result,windows=value['windows'],total=len(value['events']),
                     missing=sum(r['energy_keV'] is None for r in value['events']),
@@ -7402,6 +7416,8 @@ def results(root, config):
             if r['kind']==LINE_TOPOLOGIES and r['binding_status']=='bound'),None)
         mixed_activity['ordered_line_geometry']=next((r['summary'] for r in artifacts
             if r['kind']==ORDERED_LINE_GEOMETRY and r['binding_status']=='bound'),None)
+        mixed_activity['strip_footprint']=next((r['summary'] for r in artifacts
+            if r['kind']==STRIP_FOOTPRINT and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

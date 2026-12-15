@@ -183,8 +183,10 @@ The (14,19) center is now measured separately. All 11 depths stopped
 at the original step limit. Preserve the results without repeating them.
 The 10,794 measured path comparisons and Control reopening are complete.
 Keep the 12 missing orders and all kinematic exclusions. A good angle can
-coexist with a large face imbalance. Next consider measured adjacent-strip
-groups without treating a group as proof of one physical interaction.
+coexist with a large face imbalance. The 50 grouped assignments and 2,148
+path attempts are complete. Retain all results. Right near, right far and
+parallel all have joint witnesses under the measured group rule. Next
+propagate the existing paths along the source ray without new fits.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
