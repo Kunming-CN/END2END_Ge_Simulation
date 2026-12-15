@@ -4799,6 +4799,16 @@ function sourceStudyReadoutFraction(r,sets){
         sourceStudyRows(['Reference index','Parent ordinal','Missing above Cs fraction','Reason'],
           r.unresolved.map(m=>[String(m.index),String(m.ordinal),String(m.level),m.reason.at(-1).replaceAll('_',' ')])));
     }));
+  if(r.switches?.length){
+    const groups=items=>items.map(([i,g])=>i+'/'+g).join(', ')||'None';
+    panel.append(sourceStudyDetails('Why the reference decision changes',section=>{
+      section.append(node('p','Just above each boundary, the listed reference inputs change together. Each pair of counts gives marked and other accepted triggers. The recorded data stay fixed.'),
+        sourceStudyRows(['Co XYZ (mm)','Cs share','Reference index','Co groups removed (parent ordinal/group)','Cs groups added (parent ordinal/group)','Counts at boundary','Counts just above','Rank change'],
+          r.switches.flatMap(s=>s.paired.map(p=>[xyz(s.key),pct(s.fraction),String(p.index),groups(p.remove_co),groups(p.add_cs),
+            p.at.join(', '),p.above.join(', '),s.rank_at+' → '+s.rank_above]))),
+        node('p','Only groups arriving during the recording are shown. A change in the simulation can move the boundary without any new cesium signal.'));
+    }));
+  }
   if(sets){
     const range=(v,scale)=>(v.include_lower?'[':'(')+sourceStudyNumber(v.lower*scale)+', '+sourceStudyNumber(v.upper*scale)+(v.include_upper?']':')');
     const pair=(name,p)=>[name,p.status==='retained'?'Retained':'Unresolved',range(p.cs_fraction,100),range(p.cs_Bq,.001),range(p.co_Bq,.001)];

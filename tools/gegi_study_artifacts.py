@@ -7435,6 +7435,9 @@ def _artifact(root, binding, config):
         cases=[dict(copy.deepcopy(row),fit=_artifact(root,row['completion'],config)['summary']) for row in session_result['cases']]
         chain_fit_session=(session_plan,session_result,cases)
     summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan, chain_prepared, chain_fit, chain_proposal, chain_integral, chain_initialization, chain_fit_session)
+    if value.get('kind')==READOUT_REGION and identity=='bound':
+        from gegi_mixed_activity_sets import boundary_changes
+        summary['switches']=boundary_changes(value,read)
     if value.get('kind')==PAIRED_RANGE_COMPARISON:
         summary['count_intervals'] = {
             side:_pick(saved(value[side]['count_fit'])['estimate']['continuous_range'], ('regions','confidence'))

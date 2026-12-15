@@ -2,13 +2,16 @@
 
 ## Continuous source inference — 2026-12-15
 
-Control preserves the coupled Cs and Co activity sets with the
-unresolved upper fraction range. The simulation-only decomposition
-of the 25 saved waveforms is complete. Keep its 45 unknown windows.
-Next identify the parent change behind the single retained fraction
-boundary from the existing 19 paired clocks and sealed readouts.
-Keep this reference effect separate from a measured source label.
-No new draws, scoring, readout or fitting.
+The empty-start count-stop mixture is closed for this round.
+All joint activity pieces, the one change of decision, missing
+upper fraction range and the saved waveform comparison are sealed.
+No new clocks for that observation. Next exercise M5 with a
+separate independent initial Ba control and its paired Co addition
+at the frozen reference strengths. Use the existing continuous
+three-view input and common noise. Declare the inputs before any
+simulation. Keep the two recordings paired and compare each to
+both frozen references without isotope labels in the measurement.
+Do not fit rates, choose a new threshold or replace an open run.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
