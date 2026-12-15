@@ -2,10 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
-The single M4 angular simulation in angular-holdout-dec15 has
-completed transport. Reuse its predeclared schedule and native
-stores. Resume any unfinished group from its original plan. Complete
-both anonymous estimates before scoring the one shared exposure.
+The single M4 angular measurement in angular-holdout-dec15 is
+complete, scored and reopened in Control. Keep 92 first triggers,
+three unknown currents, both right-far maxima and the full four
+point sets including zero Co. Count one exposure. No replacement
+or tuning. Use the existing streaming context for common readout
+work and preserve each open watermark. Keep isolated fits separate.
 
 The angular/endpoints response centers and paired measurement
 interface are sealed. Preserve 25 feasible outer solutions. Both

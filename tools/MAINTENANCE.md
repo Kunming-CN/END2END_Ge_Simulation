@@ -4335,6 +4335,14 @@ endpoint, views and Ba transport seed. Keep the original detector,
 exposure and view transformations. The original interior mode continues
 to require a source between knots.
 
+After sealing the independent fits, run `gegi_spatial_score.py
+--estimates FIT --export EXPORT --output SCORE` with both COMPLETE
+files and a fresh local destination. Supply `--angular-score SCORE`
+beside `--angular RESULT --parallax STUDY` in the observation
+evidence linker. Control shows the common exposure once, reports
+each nominal fit and distinguishes the positive-Co positions from
+background-only compatibility. No truth enters the fit.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

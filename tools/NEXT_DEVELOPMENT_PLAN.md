@@ -114,13 +114,22 @@ cells. Both angular models and the four exact
 endpoint centers are sealed. No endpoint gives a unique localization
 under the current calibration bands including background alone.
 End variations on these signals. Control reopens all eight
-angular comparisons. The anonymous paired pattern exporter passed
-the software fixture. Transport is complete for the one fixed M4
-angular simulation. Reuse its 23 Co and 76 initial Ba groups. Finish
-the isolated measurement, anonymous export and both models before
-scoring. Preserve zero support and unknown outcomes. No replacement
-observation. Keep these views outside calibration and preserve parallel
-support without interpolating unsupported rates.
+angular comparisons. The single M4 angular observation is
+sealed and scored. Both models picked right far on the same 92 known
+first triggers. All four positions and background alone survive the
+uncertainty calculation. End this endpoint sequence. Do not apply
+the isolated model to a continuous trigger stream.
+
+Next address the common M3/M5 readout. Preserve measured 34-channel
+ADC windows from the existing streaming context callback for future
+mixed readouts. Match trigger IDs, sample phase and clock exactly.
+Keep overlapping contexts linked, including rejections, incomplete
+windows, guard information, baseline state and the original open
+watermark. Verify extraction against saved contexts or a deterministic
+software fixture. Do not replay the full calibration, refit old
+observations or treat accepted triggers as independent parents.
+Keep the old 26/30/31 and 47/62 evidence unchanged. Preserve parallel
+support without assigning an extrapolated rate.
 The reference subset, cell
 order and simulated interaction locations cannot enter as observed
 fields. Reuse the original and transverse modes. No sign, RMS or

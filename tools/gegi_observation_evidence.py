@@ -16,6 +16,7 @@ TRANSFER = '.local/gegi-saved-inputs/spatial-transfer.json'
 ORIGINS = '.local/gegi-saved-inputs/spatial-origins.json'
 AXIS_RESULT = '.local/gegi-saved-inputs/spatial-axis-comparison.json'
 ANGULAR_RESULT = '.local/gegi-saved-inputs/spatial-angular-endpoints.json'
+ANGULAR_SCORE = '.local/gegi-saved-inputs/spatial-angular-score.json'
 
 
 def spatial_gain_floor(view):
@@ -135,7 +136,39 @@ def angular_summary(root,study,ref):
                 counts=marks['counts'],confidence=result['confidence'])
 
 
-def link_spatial(path,transfer=None,origins=None,axes=None,angular=None):
+def angular_validation(root,ref,score_ref):
+    def load(link):
+        return W.read(control.asset(root,link))
+    centers,score = load(ref),load(score_ref)
+    result = load(score['estimates'])
+    response = load(centers['declaration'])['calibration']
+    W.require(score['kind']=='gegi_spatial_score_v1' and score['independent_exposures']==1
+              and result['purpose']=='isolated_observation' and result['endpoints']==centers['endpoints']
+              and load(result['declaration'])['calibration']==response==load(score['protocol'])['calibration']
+              and result['seconds']==centers['seconds'] and score['source'] in centers['endpoints'].values(),
+              'Match the separate angular observation to the original calibration.')
+    points = centers['endpoints']
+    order = sorted(points,key=lambda k:(points[k]['side'],points[k]['distance_mm']))
+    rows = []
+    for model in ('center','transverse'):
+        r = score['models'][model]
+        observed = result['models'][model]
+        W.require(r['counts']==observed['values'] and r['unknown']==observed['missing']
+                  and r['background_permitted']==observed['zero_co_permitted']
+                  and [v['endpoint'] for v in r['known_only']]==observed['nominal_maxima'],
+                  'Keep measured counts and the original location estimates.')
+        maxima = [dict(point=order.index(v['endpoint']),error_mm=v['range_error_mm'],
+                       co_Bq=v['co_Bq'],mean_ba_per_s=v['mean_ba_per_s']) for v in r['known_only']]
+        rows.append(dict(model=model,best=maxima,positive=[order.index(k) for k in r['positive_co']],
+                         undecided=r['undecided'],background=r['background_permitted'],
+                         retains=r['true_point_possible'],counts=r['counts'],unknown=r['unknown']))
+    W.require(rows[0]['unknown']==rows[1]['unknown'] and
+              list(map(sum,rows[0]['counts']))==list(map(sum,rows[1]['counts'])),
+              'Count both analyses as one independent measurement.')
+    return dict(source=[points[k] for k in order].index(score['source']),rows=rows)
+
+
+def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_score=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
@@ -148,9 +181,14 @@ def link_spatial(path,transfer=None,origins=None,axes=None,angular=None):
     if angular:
         response = dict(ref=angular.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(angular))
         angular_summary(W.ROOT,ref,response)
+        if angular_score:
+            score = dict(ref=angular_score.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(angular_score))
+            angular_validation(W.ROOT,response,score)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
     if angular:
         control.preserve(safe_path(W.ROOT,ANGULAR_RESULT),response)
+        if angular_score:
+            control.preserve(safe_path(W.ROOT,ANGULAR_SCORE),score)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
     if origins:
@@ -215,6 +253,9 @@ def options(root):
             angular = safe_path(root,ANGULAR_RESULT)
             if angular.is_file():
                 reply['spatial_angular'] = angular_summary(root,ref,W.read(angular))
+                score = safe_path(root,ANGULAR_SCORE)
+                if score.is_file():
+                    reply['spatial_angular']['validation'] = angular_validation(root,W.read(angular),W.read(score))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -386,8 +427,12 @@ if __name__=='__main__':
     parser.add_argument('--origins',type=Path)
     parser.add_argument('--axes',type=Path)
     parser.add_argument('--angular',type=Path)
+    parser.add_argument('--angular-score',type=Path)
     args = vars(parser.parse_args())
     angular = args.pop('angular')
+    angular_score = args.pop('angular_score')
+    if angular_score and not angular:
+        parser.error('--angular-score needs the matching --angular result.')
     axes = args.pop('axes')
     if axes and not args['origins']:
         parser.error('--axes needs the matching --origins.')
@@ -398,7 +443,7 @@ if __name__=='__main__':
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer,origins,axes,angular)
+        link_spatial(parallax,transfer,origins,axes,angular,angular_score)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):

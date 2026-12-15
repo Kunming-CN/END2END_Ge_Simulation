@@ -2,6 +2,28 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 angular result.** Under `angular-holdout-dec15` native sessions
+70870 and 19745 gave 23/23 Co and 73/76 initial Ba responses.
+The original Ba groups at events 1101, 1296 and 1571 stopped at
+the drift limit. Measurement 53518 gave 52/17/23 known triggers
+and 1/2/0 unknown currents. Export 70731 produced anonymous input
+6cb96b61cd5a13e506d74155b339b259f406ee249f5fe851bfcae62a4a62b8d1.
+Of 17 eligible windows, 16 had complete angles. Both estimates
+were sealed in `fit/COMPLETE.json` at
+0599761d49dac4d53cdde6c1e354ed1c348639a1bdbcdceb2824f3a9b2e1c9d1
+before joining truth in `scores.json`
+701430a569e31a1afc06193133b4cbc8edf7b74fd4c56d83656ffeeaf1a5d264.
+
+Both nominal fits picked right far at [80,0,80] mm (113.1371 mm),
+the configured point. Co estimates were 41.778 and 43.150 kBq
+against 37 kBq. Both near points have zero nominal support for
+the transverse observations. Both outer projections retain every
+point at positive Co and allow background alone. Conditional on
+right far, both Co projections cover 0 to 94.808 kBq. This is one
+discrete endpoint case with shared data. It provides no estimate
+of resolution or coverage. Local HTTP and scripted Control checks
+reopened both fits and all counts. No further endpoint draws.
+
 **M4 angular simulation.** One prospective isolated measurement
 in `angular-holdout-dec15`. Fixed the software and endpoint selection
 with protocol 29f34d72f3e8030c0bcec366e2eb755f4dc7017e716ab9e817c18bfb251276c1

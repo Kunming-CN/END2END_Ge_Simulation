@@ -4264,6 +4264,22 @@ function showAngularCenters(result){
         r.empty_cells.map(([j,label])=>view[j]+' / '+label).join(', ')||'None'])),
       node('p','Both rates vary inside the '+(100*result.confidence).toFixed(0)+'% simultaneous calibration bounds. If Ba alone fits, these data cannot establish a Co position. A zero in a finite calibration sample can make a position appear unique.'),
       node('p','Both reconstructions share the same measurements. These comparisons use exact model means. Distance errors require independent observations.'));
+    if(result.validation){
+      const v=result.validation;
+      const n=v.rows[0].counts.map(list=>list.reduce((a,b)=>a+b,0));
+      const name=r=>r.model==='center'?'Strip centers':'Within strips';
+      const candidate=f=>f.error_mm==null?'No Co location':point(f.point)+' ('+(f.error_mm>0?'+':'')+f.error_mm.toFixed(2)+' mm)';
+      const rates=f=>f.co_Bq==null?'Undetermined':(f.co_Bq/1000).toFixed(2)+' / '+(f.mean_ba_per_s/1000).toFixed(2);
+      panel.append(node('h4','Independent simulation · one shared exposure'),
+        node('p','Source revealed after both estimates were saved · '+point(v.source)+'. Known first triggers in A, B− and B+ · '+n.join(' / ')+'. Unknown currents · '+v.rows[0].unknown.join(' / ')+'.'),
+        sourceStudyRows(['Method','Nominal position (signed range error)','Co / Ba (thousand decays/s)','Positive Co allowed at','Ba alone','True endpoint allowed'],
+          v.rows.map(r=>[name(r),r.best.map(candidate).join(' · ')||'No nominal support',r.best.map(rates).join(' · ')||'Unavailable',
+            r.undecided?'Unresolved':r.positive.map(point).join(' · ')||'None',
+            r.background?'Allowed':r.undecided?'Unresolved':'Excluded',r.retains==null?'Unresolved':r.retains?'Yes':'No'])),
+        node('p','The nominal fit uses known triggers only. The allowed positions include finite calibration, unknown currents and counting fluctuations. One exposure cannot measure accuracy or interval coverage.'),
+        sourceStudyRows(['Method','Pose','Neither','Left only','Right only','Both','Other'],
+          v.rows.flatMap(r=>r.counts.map((cells,j)=>[name(r),view[j],...cells]))));
+    }
   });
 }
 function showSpatialCalibration(reply){
