@@ -2,17 +2,15 @@
 
 ## Continuous source inference — 2026-12-15
 
-Control accepts either the direct initial Ba rate or the Cs-137
-activity under secular equilibrium. It uses the instantaneous
-initial rate in the existing continuous calibration. The detector
-prediction conditions on no in-window current from new families.
-Next quantify that omission using the first deposited group of
-each entire new Cs history and the existing three-view clock. Use
-the independent archive only where the detector-relative point
-matches. Preserve the twelve held clocks as validation only,
-including zero observations and delayed groups. Do not conflate
-a nuclear decay with a current, a deposit or a trigger. No new
-clock draws or reclassification of earlier measurements.
+The three-view Cs-137 family delay calibration, early native
+signals and 76 training schedules are complete. Reuse 67 unchanged
+schedules and read only the nine with new currents. Keep the
+weighted Co additions, initial Ba, electronics, training split
+and common noise. There are 44 distinct changed traces including
+the zero-Co controls. Keep the existing forward model conditional
+on no new-family current. Compare the paired trigger changes
+at the declared rates and check independent inputs with the
+unchanged methods. Preserve all earlier held observations.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

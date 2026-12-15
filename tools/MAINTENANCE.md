@@ -3649,6 +3649,44 @@ Each comparison uses the archived ranks at the boundary and in
 the adjacent interval above it. The parent ordinal belongs to
 the simulated clock. The measured cards remain fixed.
 
+### New cesium families during the readout
+
+Use `gegi_cs_delay_bank.py --declaration FILE` for independent
+calibration at the two additional detector positions. The original
+A archive is reused. A completed block retains its raw transport,
+the relative delays of every positive parent and the original event
+for each family that could arrive in time. Each block has its own
+denominator. Do not exclude zero parents or count sibling groups
+as independent births. For the two additional frames only,
+`gegi_parent_history_native.py prepare` takes the finished bank as
+its library. Use its original detector reference and collect once.
+The A currents remain in their original store.
+
+Use `gegi_cs_delay_response.py --bank COMPLETE.json --output RESPONSE`,
+then `gegi_observation_control.py link-cs-delays --response RESPONSE`.
+The mixed template shows the probability at the declared activity.
+New observations with `cs_equilibrium_Bq` also show their own value.
+A direct initial Ba input does not specify the Cs parent process.
+
+For one family with earliest positive Ge deposit at delay `d`, a
+uniform parent time has admission probability
+`min(1, max(0, (live - d) / exposure))`. Average over all parents
+before applying Poisson thinning. The one-sided Clopper–Pearson
+upper bounds use every family with `d < live` as a possible arrival
+and split the error probability over three poses. This bounds the
+probability of at least one deposit over the full planned clock.
+It does not estimate the chance of a changed trigger, include
+detector-model uncertainty or rescore a partial recording.
+
+Use `gegi_cs_family_clock.py --declaration FILE` with the linked
+response, paired training library and both completed current
+stores. Its `families.json` records parent arrival intervals and
+one shared Cs sequence per training schedule. Each independent
+Poisson sequence conditions on the absence of a missing current.
+The excluded probability stays in the per-view law. The weighted
+Co additions, noise seed and initial Ba signals remain unchanged.
+Use all siblings in time order on the same electronic readout.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

@@ -2,6 +2,33 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 Cs-137 timing calibration.** In `m5-cs-activity-dec15/delays`,
+declaration 1113f56014ba49b260d6013a0466a68a17d232a00af09779720db452c1ff4a77
+fixed ten blocks of 10000 whole new families for each B view.
+Used all 300000 original A parents. Of these, 96, 10 and 5
+families respectively can deposit in Ge before readout ends
+in A, B-minus and B-plus. Integrating birth times at 185 kBq
+gives probabilities 0.327378, 0.117503 and 0.060587 per view.
+The chance of one or more such deposits across the three
+independent full windows is 0.442377 with simultaneous one-sided
+95% upper bound 0.589355. This covers finite library statistics
+under the transport model. Deposits can include prompt products.
+This is neither a trigger probability nor a source identification.
+Bank 8a0afa958d27d62ef9b31e9a868519e5825800175da8e4e4f802c35661d2692c
+and response cbec2da4157431de49b93b6fdf6c7e602f2b73d0e64b1707049af6c2ccb4e750
+are local.
+
+Collected only the 15 new B currents. Fourteen completed and
+cs-delay-minus-00 parent 7960 reached the step limit. Preserved
+all five A unknowns. New-family schedule 4d5a53a258cfd13c84ebfc54f969435e8e5888fce68795851d8d2c360aa8b204
+has 5/1/3 arrivals on nine of 76 training clocks, conditional on
+no unavailable current. The probabilities of that condition in
+the three new-family libraries are 0.979382, 0.987578 and 1.
+Keep all prior recordings. Control software fixture b9285c0e
+reopened, rendered and preserved both prior count comparisons.
+Resolved platform rounding in expm1 during linking. PR 212
+merged at 0433770 and student-runtime-94ee4a828d7e shipped.
+
 **M5 continuous parent input.** Control and the observation exporter
 accept exactly one of `cs_equilibrium_Bq` and `ba_initial_per_s`.
 A 185000 Bq parent input reproduces the original initial rate
