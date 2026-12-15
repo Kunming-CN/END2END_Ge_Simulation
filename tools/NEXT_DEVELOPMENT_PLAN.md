@@ -120,14 +120,18 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The continuous Co and initial Ba parent-weight support is sealed.
-Keep 304 training references and the 19 original reserved groups.
-Of 76 training schedules, 19 already have a pure Ba record in the
-weighted calibration. The original pre-update bank has another 40.
-Reuse all 59 traces. Supply only the missing 17 Ba-only readouts
-in equal-2-0 with the existing background, current store and noise.
-Keep the original open clocks and unavailable arrival means separate.
-No new exposure, transport or fit on earlier observations.
+All 76 training schedules now have the paired background response.
+Reuse 19 existing, 40 original and 17 new Ba-only records. The same
+measured cone categories occur with Ba alone. Next incorporate this
+zero-Co response into the joint continuous activity model using
+the signed change when cobalt is added to the same Ba and electronics
+history. Use the complete schedule as the statistical unit. Preserve
+cross-position covariance and separate variations of inventory banks.
+Account for possible loss of a measured category under overlap. Do
+not subtract an independent Poisson background from trigger counts.
+Retain unknown-current probabilities, zero input mass, training
+support and the original reserved split. No new measurement or
+refit of the sealed observations.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Pure initial Ba on the same clock.** In `spatial-reference-windows-dec15/background`
+declaration 3ba3704fae21f2dc74c7b15959e55d9400a920815a9956ad480f673badccffc2
+and session 12127 produced
+5cc95e9ee4c1840368196dca8497406d3e815f11ca8b192672e5f6da73fc6e82.
+Of 76 paired training controls, 19 reused their measured windows
+and 40 recovered missing windows from the pre-update pure Ba records.
+Only the 17 missing equal-2-0 controls needed their first readout.
+All used existing currents, original timing and identical noise.
+Across 1534 accepted triggers there were 217 conditional cone sets.
+Joint counts (neither, left, right, both, other) were
+(153,35,16,13,1317). All 19 zero-Co reference rows matched exactly.
+Of 304 paired rows, 31 had unchanged totals in every category.
+Neither four positions nor identical background histories count
+as independent replicates. For equal-2-0 and equal-2-1, the parent
+model gives no-unknown-current probabilities of 0.5152 and 0.3766
+at the initial Ba reference rate. These controls condition on
+qualified currents. They are not independent background measurements.
+
 **Activity transfer.** In `spatial-reference-windows-dec15/activity`,
 declaration df2af59584332c88be2e4c0d8ea8e89cee14d8ba4ff7ce8c9b815993f5c7d007
 and session 49246 gave

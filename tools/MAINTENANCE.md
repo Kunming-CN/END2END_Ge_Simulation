@@ -4449,6 +4449,16 @@ means zero mass. The second moment is exp(m(s-1)^2). Keep the
 no-missing probability apart from the known-input likelihood.
 The result uses training schedules only and keeps every paired row.
 
+Use `gegi_spatial_paired_background.py --declaration INPUT` for
+a paired zero-Co training response. The declaration kind is
+`gegi_spatial_paired_background_v1_declaration` with activity,
+original, base_clock, software, expected origin counts and scope.
+The original schedules supply all Ba arrivals and the same digital
+noise. Existing controls take priority, followed by the original
+empty Co columns before weighted corrections. Only an absent
+control receives a new readout. Keep its angular totals attached
+to the original paired schedule.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+The 76 training background controls are complete. Use their paired
+mixed recordings with common noise for the response to adding Co.
+Keep negative changes and all 19 unchanged zero-Co rows.
+
 The marked arrival support for all training schedules is sealed.
 Use 19 current and 40 original background-only records for the
 paired Ba comparison. Only 17 equal-2-0 Ba readouts are absent.
