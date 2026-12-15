@@ -20,6 +20,11 @@ Preserve the other 40 cells, original background and noise, exact
 failure records and clocks. Do not repeat the full reference ensemble.
 The weighted arrival schedules are also sealed, with at most 89
 changed readouts. Reuse them after collection of all 121 groups.
+The continuous local rate profile is complete with one correct
+minimum in four examples and extrapolation in all four comparisons.
+No rate or fit tuning. Keep all archived measurements. After the
+automatic review deferral, complete remaining contact joins only
+after native collection and readout have both exited.
 
 ## Current owner update — 2026-12-14
 

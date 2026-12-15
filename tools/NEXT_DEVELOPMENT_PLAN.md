@@ -22,6 +22,15 @@ together using saved continuous readouts and their actual parent
 clocks. Keep acceptance at a controlled rate separate from inference
 at unknown activity.
 
+The local joint rate fit is sealed. All four comparisons involve
+extrapolation and the score differences are unstable. Do not tune
+the controlled templates. Next move beyond the two sampled radii
+on the two existing rays. Use the actual pose transformations and
+known photon transport factors. Keep geometric probabilities and
+measured response distinct, compare the two sides with both rates
+free and expose all conditional range ambiguity. Predictions at
+intermediate distances require independent evidence for M4.
+
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
 continuous clock law for a physical three-view reference ensemble at

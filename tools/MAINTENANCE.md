@@ -3502,6 +3502,23 @@ records, counting ties. Register `continuous_pose_rank` alongside
 activities and externally imposed horizons. Detector failures and
 calibration error preclude a claim of physical interval coverage.
 
+`gegi_continuous_rate_profile.py --declaration INPUT --output RUN`
+uses the original controlled `comparison`, `reference` and `clock`.
+Register `continuous_rate_profile` with the corresponding clock and
+rank. At fixed relative timing and mark law the Poisson derivative
+of a mean trace feature with respect to an input mean is its covariance
+with the input count divided by that mean. Independent inputs give
+the population linear-regression slopes. Fit the empirical regression
+with an intercept separately at each view, then substitute expected
+counts at the two common rates. The same trigger kernel gives a
+quadratic distance. Compare nonnegative interior and boundary minima.
+Only reference records supply input counts. Keep every observation
+regardless of energy availability. A minimum outside any reference
+count hull is extrapolation. The paired error uses the derivative
+of each minimized score with respect to each simulation row weight,
+with the same index across candidates. It is conditional on the saved
+calibration and does not supply a position interval.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

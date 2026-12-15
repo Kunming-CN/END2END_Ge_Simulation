@@ -4510,6 +4510,20 @@ function sourceStudyMixedActivity(data){
         g.cases.map(c=>[c.case_id,...keys.map(k=>rank(c.by_point[k]))])),
       node('p','* Open window. Each entry in the second table is an inclusive upper rank among the observation and 19 references. Only 1 / 20 excludes a point. These ranks describe the fixed simulation model and do not measure the probability of a source location.','muted'));
   }
+  if(data.continuous_rate_profile){
+    const g=data.continuous_rate_profile;
+    panel.append(node('h4','Joint source and background rate fit'),
+      node('p','The local response model uses all three views and fits both rates for each candidate. A lower squared distance means a closer match to the measured trigger patterns.'),
+      sourceStudyRows(['Case','Simulated XYZ (mm)','Lowest score XYZ (mm)','Range (mm)','Comparison'],
+        g.cases.map(c=>[c.case_id,position(c.example),c.lowest.length?positions(c.lowest):'Unavailable',
+          c.lowest.map(k=>fmt(c.distance_mm[k])).join(' or ')||'—',c.status.replaceAll('_',' ')])),
+      sourceStudyRows(['Case','Candidate XYZ (mm)','Co (kBq)','Initial Ba (thousand/s)','Fixed score','Fitted score','Gap','Paired error','Fit support'],
+        g.cases.flatMap(c=>Object.entries(c.fits).map(([k,f])=>[c.case_id,position(k),
+          f.co_Bq==null?'—':fmt(f.co_Bq/1000),f.ba_initial_per_s==null?'—':fmt(f.ba_initial_per_s/1000),
+          fmt(f.controlled_distance),fmt(f.squared_distance),fmt(f.gap),fmt(f.paired_reference_se),
+          (f.outside?.length?'Extrapolated at '+f.outside.join(', '):f.status.replaceAll('_',' '))+(f.boundary?' (zero rate)':'')]))),
+      node('p','Extrapolation means at least one predicted pair of current counts falls outside the simulated range. The paired standard error measures sensitivity of the score gap to the '+g.replicates+' shared simulation replicates. It excludes measurement and calibration uncertainty.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
