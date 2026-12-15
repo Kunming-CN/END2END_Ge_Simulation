@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Three-view measurements in Control.** New activity analyses
+accept an existing mixed or cone-pattern file, or the measured
+input of a saved analysis. A new fit omits earlier rates. A
+prediction takes both rates from the form. The six combinations
+of source and analysis reproduced the manual inputs byte for
+byte. The full profile IDs are ac13b830 and 1cdcfa2e. The compact
+software examples reopened 7e996b48 and c08a2fff with 2/0/1
+cards, the original missing time, signed alternatives and one
+label-only crossing. A mismatched phase and pose were rejected.
+Older cone files require the matching electronics where their
+metadata omits the clock. No science observation was analyzed.
+
+PR 221 merged at 5b38a9e. Student runtime 79a98a66bb2e and the
+combined model 6ac93e8714e1 were published separately. The guide
+and its inventory were regenerated with the student import route.
+
 **M5 portable common predictions.** The combined calibration
 `three-view-activity-model.json` is 100,991 bytes with SHA-256
 6ac93e8714e14f04341d8f4ad319069607eb86d07220cb6159877f11eeeb06e2.

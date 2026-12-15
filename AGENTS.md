@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The measured-card import is complete in Control. Use source
+measurements only, never saved fit results or simulation truth.
+Older cone files lack some electronic clock fields. Preserve this
+limitation, the original trigger times and missing onsets. New
+measurement exports must keep all available signed crossings.
+
 The compact calibration now also supplies common predictions at
 specified activities. Both student modes are complete. Keep the
 older fit-only file usable. Stop model variations. The operational

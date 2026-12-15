@@ -4149,13 +4149,22 @@ function sourceStudyRangeTable(profiles,reports){
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
 const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',spatial:'Continuous readout · Cone patterns',mixed:'Continuous readout · Mixed source response',matched:'Cascade intervals · Matched barium background'};
-let observationTemplates={};
+let observationTemplates={},patternSources=new Set(),patternImport=false;
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
   file.disabled=observationBusy||!observationReady;
   $('gegi-observation-method').disabled=file.disabled;
   const method=$('gegi-observation-method').value;
+  const action=$('gegi-pattern-action');
+  const useCards=method==='mixed'&&patternImport&&action.value!=='';
+  const supply=useCards&&action.value==='predict';
+  $('gegi-pattern-import').hidden=method!=='mixed'||!patternImport;
+  action.disabled=$('gegi-pattern-cs').disabled=$('gegi-pattern-co').disabled=observationBusy;
+  $('gegi-pattern-cs-label').hidden=$('gegi-pattern-co-label').hidden=!supply;
+  $('gegi-pattern-hint').textContent=useCards?
+    'Use a cone-pattern or mixed-source file, or choose a matching saved observation. Only its measured cards and clock are reused. Older cone files must match the electronics in the calibrated template.':
+    'Choose a mixed-source file, or select a new activity analysis to reuse measured patterns.';
   const patterns=['spatial','mixed'].includes(method);
   const stream=['stream','prediction'].includes(method)||patterns;
   $('gegi-spatial-card').hidden=!patterns;
@@ -4166,7 +4175,7 @@ function observationControls(){
   $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
   $('gegi-isolated-format').hidden=stream;
   list.disabled=observationBusy;
-  $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
+  $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!(file.files.length||useCards&&patternSources.has(list.value));
   $('gegi-observation-reopen').disabled=observationBusy||!list.value;
 }
 function observationExtensions(box,reply){
@@ -4373,6 +4382,11 @@ async function observationInventory(selected){
   showSpatialCalibration(v);
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
+  patternSources=new Set(v.saved.filter(x=>x.method==='mixed'||x.method==='spatial').map(x=>x.id));
+  patternImport=!!v.activity_fit_template;
+  const patternAction=$('gegi-pattern-action');
+  patternAction.querySelector('[value="predict"]').disabled=!!v.activity_only;
+  if(!patternImport||v.activity_only&&patternAction.value==='predict')patternAction.value='';
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
   $('gegi-compact-fit').hidden=!v.activity_only;
   $('gegi-compact-common').hidden=!v.common_only;
@@ -4786,6 +4800,25 @@ function showObservation(reply){
       region_sha256:r.region_sha256,background_sha256:r.blank_sha256??r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
   }));
 }
+async function observationBody(method,file){
+  const mode=method==='mixed'&&patternImport?$('gegi-pattern-action').value:'';
+  if(file&&file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
+  if(!mode){
+    if(!file)throw Error('Choose an observation JSON file.');
+    return file.text();
+  }
+  const input={kind:'gegi_import_patterns_v1'};
+  if(mode==='fit')input.fit_activities=true;
+  else{
+    input.cs_equilibrium_Bq=$('gegi-pattern-cs').valueAsNumber;
+    input.co_Bq=$('gegi-pattern-co').valueAsNumber;
+    if(![input.cs_equilibrium_Bq,input.co_Bq].every(v=>Number.isFinite(v)&&v>=0))
+      throw Error('Enter both activities in Bq. Use zero for an absent source.');
+  }
+  if(file)input.measurement_json=await file.text();
+  else input.saved=$('gegi-observation-list').value;
+  return JSON.stringify(input);
+}
 async function openObservation(upload){
   if(observationBusy)return;
   const info=$('gegi-observation-status');
@@ -4796,10 +4829,9 @@ async function openObservation(upload){
     let reply;
     if(upload){
       const file=$('gegi-observation-file').files[0];
-      if(!file||file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
       const method=$('gegi-observation-method').value;
       const route=observationRoute+(method==='marginal'?'':'/'+method);
-      const response=await fetch(route,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
+      const response=await fetch(route,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await observationBody(method,file)});
       reply=await response.json();
       if(!response.ok)throw Error(reply.error||'Could not analyze this observation.');
     }else reply=await api(observationRoute+'?id='+encodeURIComponent($('gegi-observation-list').value));
@@ -6740,12 +6772,15 @@ function selectObservation(upload){
   else $('gegi-observation-file').value='';
   $('gegi-observation-report').replaceChildren();
   $('gegi-observation-status').textContent=upload?($('gegi-observation-file').files.length?'Use Analyze observation to process the selected file.':'Choose the matching observation JSON file.'):
-    'Use Open saved result to view the selected analysis.';
+    ($('gegi-observation-method').value==='mixed'&&patternSources.has($('gegi-observation-list').value)?
+      'Open the saved result or choose an activity analysis to reuse its measured cards.':
+      'Use Open saved result to view the selected analysis.');
   observationControls();
 }
 $('gegi-observation-file').onchange=()=>selectObservation(true);
 $('gegi-held-out').ontoggle=observationComparisons;
-$('gegi-observation-method').onchange=()=>selectObservation(true);
+$('gegi-observation-method').onchange=()=>selectObservation(!$('gegi-observation-list').value);
+$('gegi-pattern-action').onchange=()=>selectObservation(!$('gegi-observation-list').value);
 $('gegi-observation-list').onchange=()=>selectObservation(false);
 $('gegi-observation-analyze').onclick=()=>openObservation(true);
 $('gegi-observation-reopen').onclick=()=>openObservation(false);
