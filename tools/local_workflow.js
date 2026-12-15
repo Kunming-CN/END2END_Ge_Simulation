@@ -4123,6 +4123,33 @@ function sourceStudyMeasuredProfiles(artifacts){
     sourceStudyRows(['Trigger','Slot','Strip pair','Energy (keV)','Fitted XYZ (mm)'],sites));
   return [panel];
 }
+function sourceStudyMixedActivity(data){
+  const panel=node('section'),fmt=sourceStudyNumber,obs=data.observed,clock=data.clock;
+  const position=id=>'('+data.positions_mm[id].map(fmt).join(', ')+')';
+  const positions=keys=>keys.map(position).join(' or ')||'No retained point';
+  const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
+  const rank=r=>r.upper_rank+' / '+r.denominator;
+  const available=data.independent.filter(r=>r.status==='available');
+  panel.append(node('h4','Mixed-source position and activity'),
+    node('p','Retained cobalt positions in mm are '+positions(obs.projection.retained)+
+      '. Distances from the detector centre in mm are '+(obs.projection.distance_set_mm.map(fmt).join(' or ')||'unavailable')+'.'),
+    node('p','Of '+(obs.counts[0]+obs.counts[1])+' accepted triggers, '+obs.counts[0]+
+      ' had a collecting X strip from 1 to 8 and '+obs.counts[1]+' did not. Column headers give Cs-137 / Co-60 activity in kBq.'),
+    sourceStudyRows(['Cobalt XYZ (mm)',rates('as_configured'),rates('exchange_activities'),'Compatible activity (kBq)'],
+      Object.keys(data.positions_mm).map(id=>[position(id),rank(obs.as_configured[id]),rank(obs.exchange_activities[id]),
+        obs.projection.compatible_assignments[id].map(rates).join(' or ')||'Excluded'])),
+    node('p','A rank above 1 / 20 retains that combination. Each rank compares the observed counts with 19 simulated pairs. It does not give a source probability.','muted'),
+    node('p','The time of birth '+clock.parent_count+' gives a total activity estimate of '+fmt(clock.mle_Bq/1000)+
+      ' kBq. The '+fmt(100*clock.confidence)+'% timing interval is '+clock.interval_Bq.map(x=>fmt(x/1000)).join(' to ')+
+      ' kBq. It applies only to total activity.'),
+    node('h4','Independent physical observations'),
+    sourceStudyRows(['Case','Retained positions (mm)','Configured point retained'],
+      data.independent.map(r=>[r.case_id,r.status==='available'?positions(r.projection.retained):'Missing charge response',
+        r.status==='available'?(r.covered?'Yes':'No'):'Unavailable'])),
+    node('p',available.length+' of '+data.independent.length+' independent records have complete currents. '+
+      'These results assume a finite library and two assignments of the activity values. Continuous positions and interval coverage remain unresolved.','muted'));
+  return panel;
+}
 async function openSourceStudyResults(){
   if(!sourceStudy||sourceStudyBusy)return;
   const name=sourceStudy.name,generation=sourceStudyGeneration;sourceStudyBusy=true;sourceStudyControls();
@@ -4132,6 +4159,7 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
+      ...(reply.mixed_position_activity?[sourceStudyMixedActivity(reply.mixed_position_activity)]:[]),
       ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions,reply.two_cell_terminal)]:[]),
       ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),
       ...(reply.two_cell_recoil?[sourceStudyRecoil(reply.two_cell_recoil)]:[]),

@@ -263,13 +263,19 @@ The installed no-trapping law offers no additional measured surface
 capture rule. The partial readout and original rank completion bounds
 are complete. All four positions remain possible for cases 2–4.
 Keep the three open states for any later physical continuation.
-Next recover the total activity information of the original count-stop
-clock. Separate this timing evidence from the unknown isotope split.
-At fixed total activity, handle uncertainty in the Cs137 and Co60
-fractions without changing the detector, likelihood cutoff, random
-streams or grid. Reuse the original 1/6 Co60 comparison. A different
-fraction changes the parent histories, so use the same physical
-readout whenever the in-window pulses change.
+The total activity information of the original count-stop
+clock is now recovered. Separate this timing evidence from the
+unknown isotope split. The two assignments of 185 and 37 kBq
+retain different radii. Reuse all 152 reference readouts and
+the separate timing interval. No finer fraction grid or seed ladder.
+
+The existing Cs137 calibration library gives zero early deposits
+where the fresh holdouts have four. Look for independent forward
+inputs with the same detector and parent clock. Use new transport
+for the missing prompt physical component when needed. Keep early
+deposits and the subsequent daughter delay attached to their original
+parent. Do not use validation records in the calibration library.
+Any changed parent law needs its own shared readout and comparison.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
