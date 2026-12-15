@@ -2,6 +2,38 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 independent Cs-only control with unknown activities.**
+Protocol 234a47465cd0551d51b2a68f3c5c3a9f9355a312253e84a9668d1432f4dee49a
+in `m5-cs-only-dec15` set equilibrium Cs-137 to 200 kBq and
+Co-60 to zero. No Co position, clock or signal was generated.
+All 94 groups from 4,095 new Cs parents arrived after readout.
+The 3,756 initial Ba deaths produced 72 signal groups. Of these,
+66 had usable currents. A ordinals 257, 310, 383, 592 and 850
+and B-minus ordinal 649 reached the step limit.
+
+Capture 6a02e908 produced anonymous samples bf26ba97 with the
+declared detector geometry. The three views retained 13/5/5
+triggers with no pending cards. A and B-minus were open with
+1.32818 and 3.35476 ms settled. B-plus was complete. Of the
+23 windows, 17 gave conditional positions, five had unqualified
+energy and one had no qualified allocation. The portable
+converter produced 62411fca and Control retained all five
+unknown-activity fits in 0bea074e. Seal 0ad35c28 preceded
+the separate comparison a0d4fc88. The linked result reopened
+and rendered with the original cards and signed errors.
+
+Under zero Co the interior estimate was 214.306 kBq Cs, an
+error of +14.306 kBq. Its maximum absolute count residual
+was 2.5153. All positive-Co alternatives reached boundaries.
+The right-near model at (40, 0, 40) mm fitted 165.969 kBq Cs
+and 29.393 kBq Co with a smaller residual of 1.7805. The
+earlier positive-Co case f7488fac favored zero Co by the
+same criterion. The smallest residual would misidentify Co
+presence in both examples. Two incomplete observations give
+no calibrated error rate. Preserve the original five solutions
+for each. PR 227 merged at 6aaf11f and published
+student-runtime-de2cb29b87a7.
+
 **Detector geometry on anonymous samples.** Both the standalone
 and paired writers retain the configured detector translations
 and Y rotations in A, B-minus, B-plus order. They obtain only

@@ -3825,6 +3825,22 @@ all saved alternatives before using the configuration to score
 them. The earlier paired control uses its original protocol
 and reference activities.
 
+For a single independent Cs-only control, use the same activity
+protocol with `co_Bq` set to zero and `recording_order` set to
+`["blank"]`. Omit a Co position and Co clock. The detector setup
+references the original geometry and the new protocol. Use the
+protocol as `activity_protocol` in the initial inventory declaration
+and as the input to the new Cs family schedule. Keep the three
+view IDs, Cs positions and measurement duration identical in both.
+
+The readout declaration binds the protocol as `cohort`, its
+`noise_seeds`, the `cs_schedule`, software `inputs` and just the
+`ba` and `cs` entries in `plans` and `native`. Run the same
+`--capture` command. The two populations share the electronics.
+The anonymous samples contain the detector settings and measured
+records. Fit all five alternatives before joining separate truth
+with `source_mm` set to null.
+
 ### Install or build the three-view activity calibration
 
 For a clean student installation place `three-view-activity-model.json`
