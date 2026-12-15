@@ -252,6 +252,7 @@
       "tools/gegi_three_view_strip_patterns.py",
       "tools/gegi_marked_pose_likelihood.py",
       "tools/gegi_count_stop_mixture.py",
+      "tools/gegi_mixed_activity_sets.py",
       "tools/gegi_single_acquisition.py",
       "tools/gegi_common_readout_fraction.py",
       "tools/gegi_common_line_support.py",

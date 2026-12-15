@@ -8268,7 +8268,8 @@ def results(root, config):
             single=dict(single,cascade_support=cascade)
         region=next((r['summary'] for r in artifacts if r['kind']==READOUT_REGION and r['binding_status']=='bound'),None)
         if region:
-            single=dict(single,readout_fraction=region)
+            from gegi_mixed_activity_sets import project
+            single=dict(single,readout_fraction=region,activity_sets=project(single,region))
         summary.update(scientific_status=single['status'],source_inference_status=single['status'],
                        execution_status='completed_common_readout_region' if region else 'completed_single_acquisition_outcome',
                        ratio_available=False,
