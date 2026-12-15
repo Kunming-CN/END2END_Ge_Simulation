@@ -6,22 +6,16 @@ Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the
 300,000 original parents and keep the 397 unresolved currents.
 The native lease was released. Continue the serial queue from state.
-The continuous
-source clock is sealed. Reuse all 12 traces and the five unfinalized
+The continuous source clock is sealed. Reuse all 12 traces and the five unfinalized
 input watermarks. A quiet gap cannot erase the two analog pole states.
 Keep controlled continuous comparisons separate from independent
 unknown-activity inference. No restart of previous scientific runs.
 The three-view controlled rank comparison is sealed. Preserve the
 wrong unique result for case 2 and ambiguous cases 1, 3 and 4.
-The cross-minus-200 and cross-plus-160 training banks have no Ge
-currents. The off-axis correlated transport for both positions is
-complete. Keep its weights and 121 prepared groups. Collection has
-started. Check the existing store before resuming. Keep held-out data separate.
-The eight affected windows now have sealed weighted deposit inputs.
-Preserve the other 40 cells, original background and noise, exact
-failure records and clocks. Do not repeat the full reference ensemble.
-The weighted arrival schedules are also sealed, with at most 89
-changed readouts. Reuse them after collection of all 121 groups.
+The off-axis response is sealed. Keep all 121 groups and both
+step limits at cross-plus-160. The eight weighted updates changed
+88 readouts and reused 824. All four candidate sets stayed the same.
+Use both saved comparisons. Keep held-out data separate.
 The continuous local rate profile is complete with one correct
 minimum in four examples and extrapolation in all four comparisons.
 No rate or fit tuning. Keep all archived measurements. The deferred
@@ -45,8 +39,8 @@ Only the isolated measurement enters the existing range estimator.
 Reuse the marked-pose-range calibration and all four reserved Co
 comparisons. Three endpoint matches give no resolution estimate.
 Keep independent mixed observations outside this calibration.
-The full-clock calibration has 458 prepared entries and 74 pending
-the weighted reference. Use the same paired records and five open
+The full-clock calibration has all 532 entries and 15,415 accepted
+cards. Reuse the same paired records and five open
 watermarks. Never supply isolated step contacts as continuous cards.
 The paired left Co transport is complete and its 24 groups follow
 the queued 121/25/71. Retain the existing right Ba inputs, current

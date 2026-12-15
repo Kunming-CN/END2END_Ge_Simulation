@@ -2,6 +2,30 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR203 merged as 31f3e7818f40a5a34a6e731decc9d82b4aec043c.
+
+**Weighted continuous response.** Session 94915 completed 121 guided
+groups with the original fields. Retain 119 qualified and the step
+limits for cross-plus-160 parents 42 and 411. Under `offaxis-cobalt-dec15`
+native/COMPLETE.json is
+c0b707c8415c6e448f5f76d4557bf1777e8c078954708ec32adb067d64cf055b.
+
+Session 24218 changed 88 readouts and reused 824. Three scheduled
+arrivals had unavailable currents. The fixed-rate comparison still
+retains 3/1/3/4 candidates. Cases 1, 3 and 4 allow both distances.
+Case 2 retains right far alone for a left near source. These are the
+same observations with updated calibration. Keep the original results.
+The 74 deferred entries now complete 532 full-window calibration
+records with 15,415 trigger cards. Preserve the five open observations.
+
+Under `paired-evaluation-dec15`, the COMPLETE.json bindings are
+clock b8394c87627fe463cd1afb7effeeb1c2848d400c2b50ac6d41744bf545ed9427,
+references 04b79153714623f226d17bf3aea7062a089e7a8bb0f04b849d0d136bf602cb7d,
+rank d92f15a6881cd15b90f6b3b58856f2875af2731fd7d4e3870aa893c8148a54ab,
+calibration 0309a5698966373646fcd618c89c348ba9d04308d58d03e867fe63ae96cad4e8.
+Control reopened `weighted-pose-reference-dec15/study.json`
+ba0a0243e9d3063e63f9a5fdfb853d0ddeb391af73ce62db495fb2e3a2a0cf50.
+
 PR202 merged as 00daecb1a233cba72b220b1ec2611c623e0a7b8b. Release
 student-runtime-f4ec735e777c includes the interval display.
 
