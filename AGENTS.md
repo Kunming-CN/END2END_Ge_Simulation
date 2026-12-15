@@ -12,8 +12,9 @@ unknown-activity inference. No restart of previous scientific runs.
 The three-view controlled rank comparison is sealed. Preserve the
 wrong unique result for case 2 and ambiguous cases 1, 3 and 4.
 The cross-minus-200 and cross-plus-160 training banks have no Ge
-currents. Address missing physical support with correlated whole-decay
-transport at these relative positions. Keep held-out data separate.
+currents. The off-axis correlated transport for both positions is
+complete. Keep its weights and 121 prepared groups. Collect once the
+archive worker releases its lease. Keep held-out data separate.
 
 ## Current owner update — 2026-12-14
 

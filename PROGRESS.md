@@ -2,6 +2,34 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR182 merged as b5fc7e216c7a3a30c2da35f9086ba1870a6ef078. Release
+student-runtime-e9e3b1cb7d3e includes the three-view rank comparison.
+Native Co block 9 closed at 7766 total groups, 7627 qualified.
+Session 10279 exited 0 with 10 measured blocks. Automatic review
+declined the subsequent contact join due to possible concurrent writes.
+Joins 0–8 remain sealed. Retain measured block 9 for the next batch.
+
+**Off-axis calibration for the two empty banks.** In
+`offaxis-cobalt-dec15/`, declaration
+39488d9e47e1e66be50e179d4acf1f22e9170ba99cfd6d8227e66fb41106faeb,
+prepared.json 38faae7de286d38232ecd671e4beb8c62b4a813b16ce225b7431047814db7116,
+transport-complete.json 9e2618d9a28a59d0aab59643356156ad4311fe821f0e27a449cf2e09de155a85.
+Both runs used the 500 existing source0 trees, 998 decay photons
+and 2498 leaves. Use the two photon guides with equal allocations
+and the original 50% full-sphere mixture fraction. Position-specific
+transport used the existing binary and per-pose seeds with MTwist.
+At (−200,0,40) and (160,0,80) mm, 69 and 52 parents deposited energy
+in Ge, with 431 and 448 physical zeros respectively. Weighted per-decay
+deposit estimates are 0.0041942 and 0.0072122. These are coupled
+transport estimates before electronics, without measured trigger claims.
+Neither earlier training set nor any held-out observation was replaced.
+
+Native declaration 678fafd71011aaad9c3989fd54932f5351c8f3645ce01465905966c27bd5c203,
+native/plan.json f33683b021851f41ab0402b0323d2427b8ac5d9f1277c1e3a999b583ef35878a.
+All 121 groups prepared. After the existing archive worker releases its
+lease, use `gegi_parent_history_native.py collect` with that native
+directory. No drift, noise or scores have run for this new bank.
+
 PR181 merged as ec2bd9e290e371d2b11e6d1dac09230b4f8c84d4. Release
 student-runtime-3e3e2cd9871d includes the continuous source clock.
 Session 44699 completed measured Co block 8. The contact join through

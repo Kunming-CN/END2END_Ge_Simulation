@@ -3,14 +3,16 @@
 ## Continuous source inference — 2026-12-15
 
 The controlled three-view comparison below is complete. All four
-cases fail to identify a unique correct range. Two 250-parent training
-banks contain no currents. Reuse the existing correlated emission
-generator with angular guidance covering off-axis crystal projections
-and a full-sphere component. Preserve the original training halves,
-holdouts, clocks and unknown responses. Transport only new emission
-directions for these missing positions. Keep the full proposal weight
-per complete decay and the original parent denominator. Use a separate
-weighted calibration, leaving the controlled experiment sealed.
+cases fail to identify a unique correct range. Both empty training banks
+now have separate off-axis transport with 121 groups ready for native
+response. The ongoing 30-block archive worker owns the native lease.
+Next integrate the weighted banks into the continuous clock. Use the
+actual positive parent mass w/500, timing and complete response status
+of each group. Keep quiet mass by complement, including all zero rows
+in the denominator. Bind each replacement to the same geometry, pose
+and channels. Leave unaffected banks and the controlled experiment
+sealed. Keep the original holdouts separate. Collect the new groups
+after the archive worker exits, then bind the weighted calibration.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
