@@ -184,6 +184,7 @@
       "tools/gegi_continuous_spectra.py",
       "tools/gegi_clock_spectra.py",
       "tools/gegi_measured_line_topologies.py",
+      "tools/gegi_ordered_line_geometry.py",
       "tools/gegi_marked_pose_likelihood.py",
       "tools/gegi_count_stop_mixture.py",
       "tools/gegi_count_stop_holdout.py",

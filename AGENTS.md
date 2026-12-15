@@ -181,7 +181,10 @@ Both minimum covers are now sealed. Reuse 55 initial states for original 47
 and 436 for 62, retaining the two unavailable (14,19) covers in 47.
 The (14,19) center is now measured separately. All 11 depths stopped
 at the original step limit. Preserve the results without repeating them.
-Next use measured internal scatters and finite vertices under the plan.
+The 10,794 measured path comparisons and Control reopening are complete.
+Keep the 12 missing orders and all kinematic exclusions. A good angle can
+coexist with a large face imbalance. Next consider measured adjacent-strip
+groups without treating a group as proof of one physical interaction.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
