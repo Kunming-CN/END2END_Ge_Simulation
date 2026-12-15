@@ -68,9 +68,10 @@ positions have no observed double contribution. The stratum in
 which both emitted line rays intersect the Ge volume is now
 transported. All seven positions have double deposits. Preserve
 the conditional support and the sparse off-axis limits. Complete
-the original native plan and apply the same
-isolated first-trigger rule. Retain the paired calibration for
-its complement including scattered photons. Keep the original
+the original native plan and apply the same isolated first-trigger
+rule. The paired complement including scattered photons is now
+sealed. Combine the two terms for each outcome and each ordered
+trigger contrast using the reserved tail allocation. Keep the original
 seven paired columns and independent archive intact. Do not
 change the sealed estimator or use observed truth as calibration.
 

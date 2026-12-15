@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Paired guide complement.** Declaration
+7bba3eee3af03e5cbb4820f6396979d1123674182112d57b1c356e9bbc515fa0
+gave 2035689a482fd9fc134511ba5eb3ea497bc84eae1576f2a87f46ebc6b2581408
+in `direct-pair-stratum-dec15/complement.json`. The original
+500 ordinals per position carry 381 known first triggers outside
+the mask. Unresolved masses remain at cross-plus-160 and
+cross-plus-200. The simultaneous 95% construction allocates
+1/6160 per tail across 308 tails, including the 42 directed
+contrasts, membership, conditional categories, archive, Ba and
+future observation. Add the new conditional measured contributions
+before applying any of these contrasts to an observation.
+
 **Direct double deposits.** Under `direct-pair-stratum-dec15`,
 declaration 6f0cf4bf544f04fa7edceea32fd3f871753a209d02192354cf91f94663011033
 precedes support 8f5da7789aad30c8e2507e85ca3ddb9daa9f9b05b587401b7e388d77c6ac7c37.

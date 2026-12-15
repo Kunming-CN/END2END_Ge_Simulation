@@ -3545,6 +3545,14 @@ budget over membership and conditional double deposits across
 positions. These bounds apply to simulated direct contributions.
 Keep this classification separate from all measured inputs.
 
+`python tools/gegi_direct_pair_complement.py --declaration INPUT`
+uses the support file and original calibration. Set contributions of
+eligible guide parents to zero, keeping all 500 original ordinals.
+Recompute simultaneous limits for that complement, the unchanged
+reference pools and the direct membership probabilities. The two
+pieces share one error budget with each other and the three views.
+Conditional response intervals are still required before inference.
+
 After the full measured region is sealed, run
 `python tools/gegi_common_line_validation.py --declaration INPUT
 --region REGION --cascade CASCADE`. The optional cascade file is

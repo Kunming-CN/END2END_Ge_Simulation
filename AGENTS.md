@@ -6,8 +6,8 @@ The 1341 direct-pair transports and 134 double deposits are sealed.
 Keep ancestry outside the measured estimator. Keep all 617 zero
 deposits. Resume only missing groups in the 724-group native plan
 under direct-pair-stratum-dec15. For the complement reuse the original
-paired guides outside the two-ray intersection mask, with their
-original absolute weights. Keep common archive identities.
+sealed complement with 381 triggers, the original absolute weights
+and the 308-tail allocation. Keep common archive identities.
 
 Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the
