@@ -75,8 +75,11 @@ The one prospective cascade observation retained both entire rays
 and permitted background alone. Its continuous A record is open.
 End comparisons on this case. The common charge intervals and
 seven open readout extensions are complete. Reuse all original
-recordings. Link these extensions to their saved measurements in
-Control. Preserve all unknown tails and native failures.
+recordings. Control now links all seven extensions to their saved
+measurements. Next connect the existing continuous three-view import
+and analysis to Control for independent observations. Keep its clock,
+calibration and results separate from isolated first triggers.
+Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.
 Keep the original
 seven paired columns and independent archive intact. Do not

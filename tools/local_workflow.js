@@ -4158,8 +4158,27 @@ function observationControls(){
   $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
   $('gegi-observation-reopen').disabled=observationBusy||!list.value;
 }
+function observationExtensions(box,reply){
+  if(reply.extensions_error)box.append(node('p',reply.extensions_error,'notice'));
+  const rows=reply.extensions;
+  if(!rows?.length)return;
+  const frames=rows.reduce((n,x)=>n+x.frames,0);
+  box.append(sourceStudyDetails('Open continuous recordings · '+frames+' additional ADC frames',panel=>{
+    panel.append(node('p','Each row continues a saved recording. Counts are lower bounds. The original estimates and validation cases are unchanged.'),
+      sourceStudyRows(['Recording','Extra time (ns)','Frames','Previously committed','Now committed','Total triggers'],
+        rows.map(x=>[x.key,sourceStudyNumber(x.stop_ns-x.onset_ns),x.frames,x.previous,x.committed,'Unknown'])));
+    for(const x of rows)for(const card of x.added){
+      const energy=card.energy_keV==null?'Energy unavailable':sourceStudyNumber(card.energy_keV)+' keV';
+      const flags=card.event_energy_flags.map(f=>f.replaceAll('_',' ')).join(', ');
+      panel.append(node('p',x.key+' · Trigger '+card.id+' at '+card.trigger_time_ns+' ns · '+energy+(flags?' ('+flags+')':'')));
+    }
+  }));
+}
 async function observationInventory(selected){
   const v=await api(observationRoute);
+  const extra=$('gegi-open-readouts');
+  extra.replaceChildren();
+  observationExtensions(extra,v);
   observationReady=v.ready;
   const method=$('gegi-observation-method'),previous=method.value;
   options(method.id,v.methods.map(id=>({id,label:observationMethods[id]})));
@@ -4254,6 +4273,7 @@ function showObservation(reply){
   }
   if(reply.validation)observationValidation(box,p,reply.validation);
   if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.extensions?.length||reply.extensions_error)observationExtensions(box,reply);
   const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
   box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{
     panel.append(node('p','Co and Ba bounds are separate projections. Their extremes need not occur together.'),

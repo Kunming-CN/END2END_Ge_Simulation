@@ -9,6 +9,56 @@ import gegi_observation_control as control
 from local_ui_jobs import ControlError, safe_path
 
 W = control.W
+EXTENSIONS = '.local/gegi-saved-inputs/open-readouts.json'
+
+
+def open_readouts(root,ref):
+    """Report only committed changes against the matching original checkpoint."""
+    def load(link):
+        return W.read(control.asset(root,link))
+    result = load(ref)
+    cfg = load(result['declaration'])
+    W.require(result['kind']=='gegi_unfinished_readout_v1'
+              and set(result['parts'])=={v['key'] for v in cfg['views']},
+              'Use the completed set of open readout extensions.')
+    rows = []
+    for view in cfg['views']:
+        key = view['key']
+        part = load(result['parts'][key])
+        source = load(view['record'])
+        old,x = source['recording'],part['extension']
+        checkpoint = old['checkpoint']
+        n = x['added_frames']
+        W.require(part['declaration']==result['declaration'] and part['producer']==result['producer']
+                  and part['view']==view and key==source.get('view',source.get('key'))
+                  and old['status']==x['status']=='open' and old['count'] is x['count'] is None
+                  and not x['terminal_complete'] and not checkpoint['finalized']
+                  and old['committed']==x['previous_committed']==x['committed']-len(x['added_cards'])
+                  and x['onset_ns']==checkpoint['input_watermark_ns']
+                  and x['first_frame']==checkpoint['next_sample_index']
+                  and len(x['new_codes'])==34 and all(len(c)==n for c in x['new_codes']),
+                  'Match each extension to its unfinalized recording and the original ADC clock.')
+        rows.append(dict(key=key,record=view['record'],frames=n,previous=old['committed'],
+                         committed=x['committed'],onset_ns=x['onset_ns'],stop_ns=x['stop_ns'],
+                         added=x['added_cards']))
+    return rows
+
+
+def link_extensions(path):
+    ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
+    open_readouts(W.ROOT,ref)
+    control.preserve(safe_path(W.ROOT,EXTENSIONS),ref)
+
+
+def options(root):
+    reply = control.options(root)
+    try:
+        path = safe_path(root,EXTENSIONS)
+        if path.is_file():
+            reply['extensions'] = open_readouts(root,W.read(path))
+    except (OSError,KeyError,ValueError,TypeError,ControlError):
+        reply['extensions_error'] = 'Could not match the extra samples to their saved open recordings.'
+    return reply
 
 
 def attachment(root,key):
@@ -68,6 +118,8 @@ def summary(root,receipt,links):
                                 committed=[v['committed'] for v in full['views']],
                                 missing_status=sorted({m['status'] for v in full['views'] for m in v['missing']}),
                                 horizons=declaration['horizons'],prefix_sha256=links['prefix']['sha256'])
+    if 'continuous' in links or 'prefix' in links:
+        result['open_views'] = {k:v['record'] for k,v in recording['recordings'].items() if v['count'] is None}
     return result
 
 
@@ -79,6 +131,15 @@ def reopen(root,key):
             reply['validation'] = summary(root,reply['receipt'],W.read(path))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['validation_error'] = 'The saved estimate is intact. Its separate validation files are missing or inconsistent.'
+    views = reply.get('validation',{}).pop('open_views',{})
+    if views:
+        try:
+            path = safe_path(root,EXTENSIONS)
+            if path.is_file():
+                reply['extensions'] = [r for r in open_readouts(root,W.read(path))
+                                       if views.get(r['key'])==r['record']]
+        except (OSError,KeyError,ValueError,TypeError,ControlError):
+            reply['extensions_error'] = 'Could not reopen the extra samples for this observation.'
     return reply
 
 
@@ -104,7 +165,14 @@ def link(sealed,scores,case,measurement=None,prefix=None,continuous=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('sealed','scores','measurement','prefix','continuous'):
-        parser.add_argument('--'+name,type=Path,required=name in ('sealed','scores'))
-    parser.add_argument('--case',required=True)
-    link(**vars(parser.parse_args()))
+    for name in ('sealed','scores','measurement','prefix','continuous','extensions'):
+        parser.add_argument('--'+name,type=Path)
+    parser.add_argument('--case')
+    args = vars(parser.parse_args())
+    extensions = args.pop('extensions')
+    if extensions and not any(args.values()):
+        link_extensions(extensions)
+    elif not extensions and all(args[k] for k in ('sealed','scores','case')):
+        link(**args)
+    else:
+        parser.error('Supply --extensions alone or --sealed, --scores and --case with validation evidence.')

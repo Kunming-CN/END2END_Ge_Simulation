@@ -2,6 +2,13 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Open recordings in Control.** The three-view panel links all seven
+original checkpoints to their extensions. The local HTTP route and
+renderer reopened the two validation cases separately, each with its
+own 50 extra frames and unchanged receipt, result and committed count.
+The additional trigger belongs to the older mixed record equal-4-2.
+No newly committed card enters a sealed estimate.
+
 **Open readout extension.** In `unfinished-clock-dec15/readout`,
 declaration 8543121f650b86af87796ccdf94e817dd90e4d4ebc3e817ae2b05dc32fb25729
 bound seven distinct original checkpoints. Result

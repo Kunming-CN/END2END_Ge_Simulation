@@ -328,8 +328,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Invalid recycle-bin inventory request')
                 return self.send_data(200, self.server.workflow_controller.run_trash().snapshot())
             if parts.path == '/api/workflow/gegi-studies/observations':
-                from gegi_observation_control import options
-                from gegi_observation_evidence import reopen
+                from gegi_observation_evidence import options,reopen
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
                 if parts.fragment or self.server.workflow_controller is None or (query and
                         (set(query)!={'id'} or len(query['id'])!=1)):

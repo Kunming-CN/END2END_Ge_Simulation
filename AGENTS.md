@@ -10,6 +10,9 @@ Seven distinct open records now have 349 additional verified frames
 and one additional committed card in equal-4-2. Keep all seven open
 and the original recordings unchanged. Neither Cs clock spans the
 missing part of the count-stop test. Leave its result intact.
+The seven extensions are linked in Control. Use the established
+continuous three-view measurement interface for new input. Retain
+its full clock, missing onsets, guard records and unknown energies.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

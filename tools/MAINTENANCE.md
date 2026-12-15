@@ -2993,6 +2993,10 @@ Each extension starts at the next saved ADC sample. The earliest
 of the supported knot, next input or live end bounds the extension.
 The result retains new codes and committed cards alongside the original
 checkpoint. Never finalize this prefix or add it as a separate exposure.
+Run `python tools/gegi_observation_evidence.py --extensions COMPLETE.json`
+on this readout extension to link it to Control. Open the three-view
+panel for the full list. Reopening a saved observation shows only
+the rows matching its linked continuous records. Raw codes remain local.
 
 Use `gegi_mixed_position_activity.py --declaration INPUT --output DIRECTORY`
 in the analysis environment to compare both assignments of the existing
