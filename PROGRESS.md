@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Portable position output.** The observation exporter now
+accepts saved continuous position results with the original
+anonymous event clock. The center and angular settings are
+bound to the existing calibration via the joint input digest
+aafddf9bc778d7813acf56afde3b1996242ae80863e17cb1cf20c7848026438f.
+The original timeline and private calibration tree are unnecessary.
+
+The existing software position fixture produced 77c29c44.
+It exactly matched the earlier measurement export after removing
+the activity request. A retained both signed sides at 84.852814 mm.
+B-minus stayed open at 50,000 ns. Both B-view patterns were
+other. Both activity inputs kept these cards. There was no
+new fit. PR 223 merged at aa450e1 and runtime 70d797a5aca8
+shipped.
+
 **Measured-only exchange.** Control exports the normalized
 three-view patterns by saved ID without reading a fit, calibration
 or truth file. The supplied-rate and fit software examples yielded

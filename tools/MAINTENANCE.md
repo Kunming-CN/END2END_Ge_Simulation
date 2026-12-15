@@ -3870,6 +3870,16 @@ type with any recorded electronics fields and signed intersections.
 Choose an activity analysis at import time. Neither mode treats a
 second use of the same recording as an independent exposure.
 
+For an existing measured position file, use
+`tools/gegi_observation_export.py --positions POSITIONS --output .local/patterns.json`.
+The default calibration is the separately installed
+`.local/gegi-saved-inputs/three-view-activity-model.json`.
+Use `--calibration FILE` for another copy of that model.
+Keep the original relative paths to the position declaration and
+its anonymous samples. The exporter checks a joint digest of the
+calibrated template, segments, angular settings and center file
+hash. It reads no simulated parents or development timeline.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

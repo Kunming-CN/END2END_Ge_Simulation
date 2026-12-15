@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The portable position-to-pattern export is complete. Preserve
+the original three-view model and the shared measured-card
+conversion. Use the existing position solver unchanged when
+preparing anonymous samples. No replay of scientific records.
+
 Student import and export of measured cards are complete. Keep
 the same templates and observation IDs. Do not add old results,
 source rates or validation fields to the exported measurement.
