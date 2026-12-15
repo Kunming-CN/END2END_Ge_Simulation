@@ -207,6 +207,7 @@
       "tools/gegi_paired_range_comparison.py",
       "tools/gegi_paired_evaluation.py",
       "tools/gegi_paired_prefix.py",
+      "tools/gegi_weighted_contact_response.py",
       "tools/gegi_interior_measurement.py",
       "tools/gegi_interior_stream.py",
       "tools/gegi_continuous_source_clock.py",

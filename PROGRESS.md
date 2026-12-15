@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Off-axis isolated contacts.** Session 37123 read the saved 121
+guided currents without new transport, fields or noise. Under
+`weighted-contacts-dec15`, declaration
+12cd655a9fc64368e5950d89150d62d0962444b3973c9e28fdf97616626c257e
+and execution/COMPLETE.json
+6da5a98217b30bfc73da92fae833526123217acc0d98a9215246b2a3cb1c19ba
+bind both 500-parent banks. Cross-minus-200 has 431 zeros and
+69 known triggers. Cross-plus-160 has 448 zeros, 47 known triggers,
+three quiet parents with deposits and two unknowns. The estimated
+trigger masses are 0.00419421 and 0.00652990–0.00679974. The latter
+range only reflects missing currents. Keep all 34 contact envelopes,
+raw parent weights and the dependence between positions. Neither
+position entered a new source fit.
+
 **Common open prefix.** Under `paired-prefix-dec15`, declaration
 e9a94284826699d278f6e3bd34d3c09d4b8e680711f3d355e9c5fa8cd349f991
 binds the first missing A input at 4726160.199874219 ns (236309

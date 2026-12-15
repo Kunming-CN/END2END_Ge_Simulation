@@ -3538,6 +3538,13 @@ Register `paired_prefix` with `paired_range_comparison` in Control.
 The comparison holds the missing-input time fixed and cannot calibrate
 coverage or extend either trace past that time.
 
+For the two off-axis calibration banks, run
+`gegi_weighted_contact_response.py --declaration INPUT --output RUN`.
+Bind the attached weighted clock, original isolated template and
+producers. The 34 contact entries use contact ID minus one. The
+envelopes allocate unresolved weight to either outcome. They omit
+sampling error and preserve the shared emission sample.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use
