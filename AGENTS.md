@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+The coupled M5 activity projections are complete. Preserve the
+sum clock and the unresolved Cs suffix. Keep simulation ancestry
+out of measured source inference.
+
 M4 exposure reporting is complete for linked and offline scores.
 Keep the original five scores on four signals. Continue M5 on
 one readout without repeating M3 fits or M4 measurements.

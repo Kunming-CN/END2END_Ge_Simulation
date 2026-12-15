@@ -3635,6 +3635,14 @@ Source studies. The calculation sweeps shared thresholds in reverse,
 uses the saved rank for each original complete assignment and keeps
 the missing suffix distinct from both retention and exclusion.
 
+The section Coupled activities on the original clock uses
+`gegi_mixed_activity_sets.py`. For total T and Cs fraction f the
+paired coordinates in Bq are (Tf, T(1−f)). Each retained cell
+defines its own piece. Upper and lower endpoint ownership reverse
+for Co. The unresolved suffix and zero-Co case are separate.
+The timing interval has marginal coverage only. The two displayed
+projections cannot be combined as independent activity intervals.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`

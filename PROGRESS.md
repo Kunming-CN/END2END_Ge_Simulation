@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 coupled activities.** Under `common-readout-fraction-dec15/activity`
+declaration 896dcb3dc7ff123245f3019d3de0ccac4d6db4f7e31e10b92edfd933dc120d80
+gave e646f105589f1c05836d8bd29473db767f8ed060aade7230ec1fd3a46de4b188.
+The 5000-parent clock constrains only the sum to 215.701 through
+227.997 kBq at 95 percent marginal confidence. In the complete
+fraction domain only the right-far column retains a piece, at
+Cs fraction (0.14665590263746897, 0.2509671958447153]. Its Cs
+projection is (31.634, 57.220] kBq and Co [161.567, 194.560)
+kBq, rounded. The common sum and fraction still constrain each
+pair. Higher fractions stay unresolved at every Co position,
+with no Co position at pure Cs. Control reopened the 70 original
+cards and matched the full projection. The renderer, endpoint
+ownership and coupled sums passed. No joint coverage claim.
+PR 206 merged at cec785c and student-runtime-5dc05bedf321 shipped.
+
 **M4 report by exposure.** The saved score reader now separates
 a full distance domain from retained narrower sets, misses,
 unavailable or unresolved regions, and point-only results.

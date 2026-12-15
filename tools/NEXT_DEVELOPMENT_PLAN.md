@@ -2,16 +2,14 @@
 
 ## Continuous source inference — 2026-12-15
 
-M4 now reports interval outcomes per signal exposure and method.
-Keep full ranges separate from informative retention, misses,
-unavailable outcomes and unresolved cases. Five linked analyses
-use four signal sets. Two isolated angular estimates share another
-exposure. No pooled error, coverage or refitting. Proceed to M5.
-Use the original joint count-stop clock and its sealed mixture
-partition to give source-specific activity sets where supported.
-Keep the total timing interval, fraction compatibility and all
-unknown inputs separate. Preserve the four positions and pure
-Cs case. Do not simulate the excluded or non-decisive suffix.
+Control now preserves the joint constraints on both activities for
+the original count stop. It retains the complete cells, unresolved
+suffix and pure-Cs limit. No isotope fraction estimate follows.
+Next use the actual parent groups and original readout after
+sealing to account for cascade and overlapping contributions at
+the measured windows. This is simulation validation only. Keep
+the empty initial inventory, all 70 cards and both analog poles.
+Do not assign isotopes by time proximity or replay the recording.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

@@ -4760,7 +4760,7 @@ function sourceStudyLineSupport(r,positions){
     }));
   return panel;
 }
-function sourceStudyReadoutFraction(r){
+function sourceStudyReadoutFraction(r,sets){
   const panel=node('section'),pct=x=>Number((100*x).toPrecision(8))+'%';
   const xyz=id=>'('+r.positions_mm[id].map(sourceStudyNumber).join(', ')+')';
   const band=b=>(b.include_lower?'[':'(')+pct(b.lower)+', '+pct(b.upper)+']';
@@ -4781,6 +4781,16 @@ function sourceStudyReadoutFraction(r){
         sourceStudyRows(['Reference index','Parent ordinal','Missing above Cs fraction','Reason'],
           r.unresolved.map(m=>[String(m.index),String(m.ordinal),String(m.level),m.reason.at(-1).replaceAll('_',' ')])));
     }));
+  if(sets){
+    const range=(v,scale)=>(v.include_lower?'[':'(')+sourceStudyNumber(v.lower*scale)+', '+sourceStudyNumber(v.upper*scale)+(v.include_upper?']':')');
+    const pair=(name,p)=>[name,p.status==='retained'?'Retained':'Unresolved',range(p.cs_fraction,100),range(p.cs_Bq,.001),range(p.co_Bq,.001)];
+    const kept=Object.entries(sets.columns).flatMap(([id,cells])=>cells.filter(p=>p.status==='retained').map(p=>pair(xyz(id),p)));
+    panel.append(node('h5','Coupled activities on the original clock'),
+      node('p','Both activities must add to the same total. Read the two columns together. Each row also requires the indicated cesium share. The '+sourceStudyNumber(100*sets.timing_confidence)+'% timing interval applies only to the sum.'),
+      sourceStudyRows(['Co XYZ (mm)','Fraction test','Cs share (%)','Cs-137 (kBq)','Co-60 (kBq)'],[
+        ...kept,pair('All candidate positions',sets.unresolved),pair('No cobalt',sets.pure_cs)]),
+      node('p','Round brackets exclude an endpoint. Square brackets include it. Missing currents leave the unresolved rows open. They cannot establish a source activity or exclude a position.'));
+  }
   return panel;
 }
 function sourceStudySingleOutcome(data){
@@ -4794,7 +4804,7 @@ function sourceStudySingleOutcome(data){
       clock.interval_Bq.map(rate).join(' – ')+' kBq. It uses '+clock.parent_count+' simulated parent decays and the last birth at '+
       fmt(clock.last_birth_s*1000)+' ms. The recorded trigger count alone cannot provide this estimate.'),
     node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
-    ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
+    ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction,data.activity_sets)]:[]),
     ...(data.line_support?[sourceStudyLineSupport(data.line_support,data.positions_mm)]:[]),
     ...(data.inventory_support?[sourceStudyInventorySupport(data.inventory_support,data.line_support)]:[]),
     ...(data.cascade_support?[sourceStudyCascadeSupport(data.cascade_support)]:[]),
