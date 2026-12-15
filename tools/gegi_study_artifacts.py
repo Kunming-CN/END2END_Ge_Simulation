@@ -81,6 +81,7 @@ CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
 MIXED_POSE_READOUT = 'gegi_mixed_pose_readout_v1'
 INVENTORY_POSE_READOUT = 'gegi_inventory_pose_readout_v1'
 INVENTORY_LOCATION = 'gegi_initial_inventory_location_v1'
+SINGLE_PARENT_MATRIX = 'gegi_single_parent_matrix_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -208,6 +209,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'mixed_pose_readout': MIXED_POSE_READOUT,
                'inventory_pose_readout': INVENTORY_POSE_READOUT,
                'inventory_location': INVENTORY_LOCATION,
+               'single_parent_matrix': SINGLE_PARENT_MATRIX,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2837,6 +2839,15 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==SINGLE_PARENT_MATRIX:
+        _,cfg=read(value['declaration'])
+        _,prior=read(value['inventory_location'])
+        W.require(value['inventory_location']==cfg['inventory_location']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='inventory_location'),None)
+            and value['status']=='isolated_response_columns' and value['positions_mm']==prior['positions_mm']
+            and [(r['views'],r['donors']) for r in value['cases']]==[(r['views'],r['donors']) for r in prior['cases']],
+            'Bind the measured response columns to the isolated exposure and calibration partition.')
         return 'bound'
     if kind==INVENTORY_LOCATION:
         _,cfg=read(value['declaration'])
@@ -5850,6 +5861,9 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==SINGLE_PARENT_MATRIX:
+        cases=[_pick(r,('case_id','views','rate_ranks','pair_ranks')) for r in value['cases']]
+        return dict(result,cases=cases,**_pick(value,('positions_mm','local_positions_mm','summary','confidence','limits','line')))
     if kind==INVENTORY_LOCATION:
         cases=[dict(_pick(r,('example','observation','maximizers','unavailable','retained','distances_mm','outer')),
                     completions=len(r['completions'])) for r in value['cases']]
@@ -7447,6 +7461,8 @@ def results(root, config):
             if r['kind']==INVENTORY_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['inventory_location']=next((r['summary'] for r in artifacts
             if r['kind']==INVENTORY_LOCATION and r['binding_status']=='bound'),None)
+        mixed_activity['single_parent_matrix']=next((r['summary'] for r in artifacts
+            if r['kind']==SINGLE_PARENT_MATRIX and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts

@@ -192,7 +192,10 @@ comparisons are sealed. The best grouped RMS remains 14.98 and 52.33.
 End the two-event optimization. Next use measured spatial marks in the
 separate continuous three-view data. This one comparison is now complete,
 with three unavailable cases and one missed distance. End variations of
-the saved summary statistics. Move to the response model in the plan.
+the saved summary statistics. The single-parent response matrix and
+506 recovered energies are sealed. Next propagate finite calibration
+and unknown outcomes through the isolated joint-source fit. Keep the
+original calibration split, independent cases and initial Ba inventory.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

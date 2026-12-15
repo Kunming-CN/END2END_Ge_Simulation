@@ -3260,6 +3260,17 @@ comparison unavailable. Register `three_view_strip_patterns` alongside
 `continuous_spectra`. Errors use the simulated position only after the
 choice among response templates.
 
+`gegi_single_parent_matrix.py --declaration INPUT --output RUN` reads
+the original isolated calibration split, three poses, independent
+cobalt observations and initial barium inventory. Each block recovers
+only the missing first-trigger energy against its original ADC digest.
+The sparse key combines a mutually exclusive energy or guard class
+with the 34-contact bitmask. Divide by all parents. Quiet and unknown
+counts stay distinct. A zero entry in this empirical matrix has no
+physical zero certificate. The simultaneous intervals apply to the six
+specified indicators in each of eleven calibration columns per case.
+Register `single_parent_matrix` alongside `inventory_location`.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

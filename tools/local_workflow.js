@@ -4287,6 +4287,21 @@ function sourceStudyMixedActivity(data){
           interval(r.outer[id].initial_barium_mean_rate_per_s)]))),
       node('p','Cases share calibration signals. These bounds do not apply to the continuous records below.','muted'));
   }
+  if(data.single_parent_matrix){
+    const g=data.single_parent_matrix;
+    const xyz={...g.positions_mm,...g.local_positions_mm};
+    const window=g.line.window_keV;
+    panel.append(node('h4','Isolated decays · measured response matrix'),
+      node('p','Each Co-60 parent contributes once. A trigger with guard collection is counted first. The remaining triggers are classified by the measured energy and the '+window.join('–')+' keV window.'),
+      sourceStudyRows(['Local source (mm)','Parents','Quiet','Guard','No energy','Below','In window','Above','Unknown','Trigger probability (%)'],
+        Object.entries(g.summary).map(([k,r])=>[xyz[k].join(', '),r.n,r.quiet,r.guard,r.missing,r.below,r.line,r.above,r.unknown,
+          g.limits[k].trigger.map(x=>(100*x).toFixed(2)).join('–')])),
+      node('p',fmt(100*g.confidence)+'% simultaneous calibration limits per case include unknown outcomes. A zero observed count can still have positive probability.'),
+      sourceStudyRows(['Case','Two independent rate columns','Independent position pairs'],
+        g.cases.map(r=>[r.case_id,Object.values(r.rate_ranks).filter(n=>n===2).length+' / '+Object.keys(r.rate_ranks).length,
+          r.pair_ranks.filter(p=>p.rank===3).length+' / '+r.pair_ranks.length])),
+      node('p','Rank uses the known empirical joint contact and energy frequencies across three poses. Finite calibration and detector response uncertainty can still leave several source positions possible.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
