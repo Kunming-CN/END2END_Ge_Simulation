@@ -3469,6 +3469,31 @@ Only the simulated last birth with known parent count supplies the
 total-activity interval. Keep the conditional two-position signal
 inputs distinct from the four-position count and spectrum models.
 
+### Continuous isotope fraction on one readout
+
+In the existing Linux analysis environment run
+`python tools/gegi_common_readout_fraction.py --declaration INPUT --output FOLDER`.
+The declaration binds the single-view result, prompt mixed response and
+activity comparison, with domain [0,1] for the Cs fraction of total activity.
+The stored clocks give one uniform per whole parent. At equality the
+parent is still Co. Only arrivals inside the recording can change a signal.
+The plan keeps the noise seed, onset, ordinal, bank index and missing
+group identity. A suffix of Co groups and a prefix of Cs groups in
+threshold order identify each distinct input for a fixed clock and position.
+Once all Co groups have disappeared, all positions share that input.
+
+Use `python tools/gegi_fraction_readout.py --execution EXECUTION` for the
+outer set. The execution binds the plan, first missing threshold, counts
+of needed, reused and deferred signals, and worker count. Each worker
+inherits read-only currents. The parent alone commits responses to SQLite.
+Resume with the same command after the process has exited, only if
+readout.json is absent. The saved whole-parent counters refer to the
+representative upper endpoint. Only the digitized response is shared
+within each cell. Keep every earlier response file in place.
+Above the first missing Cs threshold the original test cannot exclude
+a point. Keep this suffix unresolved without computing the remaining
+reference rows. The threshold is a property of the coupled simulation.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`

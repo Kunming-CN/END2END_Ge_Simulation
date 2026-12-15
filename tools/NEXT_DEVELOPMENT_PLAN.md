@@ -51,9 +51,12 @@ End variations on this observation. The original single-view mixed
 acquisition now has an explicit unavailable position and distance
 outcome with all measured IDs and responsible unknowns in Control.
 Keep its simulated parent-count timing interval separate from
-individual source estimates. Next carry the measured clock and
-the existing mixed response banks into the M5 common readout model.
-Do not rescore the old examples or add another position scan.
+individual source estimates. The M5 common readout now has an exact
+partition in the Cs fraction, conditional on the original clocks.
+Finish the single checkpointed worker. Invert the original rank
+rule over the complete portion and retain the remaining suffix
+as unresolved. Keep disjoint intervals and the pure-Cs case with
+no Co location. Do not rescore old cases or add a position scan.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

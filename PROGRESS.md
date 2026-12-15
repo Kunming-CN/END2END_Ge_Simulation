@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 original common-readout fraction.** In
+`common-readout-fraction-dec15`, declaration
+9408b08ac3edd98e2ce8465663ede3ca62eca42925208bbc363efa2416c34689
+and plan 4b88fc6165bd833dbd9a331fd74d387d27e4d0a3781ef1b7872c476aa40ce822
+reuse the original 19 paired clocks and whole-parent banks.
+All 152 archived comparisons match, including eight unavailable.
+There are 18733 individual clock cells and 18676 distinct inputs,
+with 144 reusable, 1341 incomplete and 17191 other signals.
+The paired Cs thresholds at 0.2509671958447153 and 0.41319470284414306
+in replicates 9 and 3 admit unknown currents strictly above each
+threshold. A missing reference prevents exclusion under the original
+test. This limits evaluation, without measuring the isotope fraction.
+
+Execution c9d6b910619a572fca166430843a338ddd3c0baa29ce57b313a96e36b4fe59fd
+uses 76 old and 4617 new signals up through the first threshold.
+The 12574 remaining known inputs cannot change the outer projection.
+The five-worker job started at 10:50 UTC with one SQLite writer and
+committed its first complete responses. Check the live session and
+readout.json before any recovery. No final projection yet.
+
 **Original mixed single-view outcome in Control.** Open the saved
 `single-acquisition-outcome-dec15` study. Declaration
 81b6c42ebcd6f99bbf4d5c94bd1684fb77b86109d6001158c2ac7a7ac78196dd

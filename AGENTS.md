@@ -96,6 +96,12 @@ single-acquisition-outcome-dec15. Preserve the 70 trigger IDs,
 25 candidates, 12 missing energies, separate conditional models and
 unavailable source-specific estimates. The last-birth interval is
 only for total activity. Keep all original analyses sealed.
+The M5 common-readout fraction partition is sealed. Keep all 19
+paired clocks, both activity assignments and the first missing Cs
+threshold. Check common-readout-fraction-dec15, session state and
+responses.sqlite before resuming. One writer only. Process the
+4617 new complete-reference inputs once. Retain the unresolved
+suffix without simulating the 12574 non-decisive signals.
 
 ## Current owner update — 2026-12-14
 
