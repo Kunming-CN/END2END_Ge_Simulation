@@ -4638,6 +4638,13 @@ function sourceStudyMixedActivity(data){
         }))),
       node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));
   }
+  if(data.aligned_cobalt_response){
+    panel.append(node('h4','Aligned cobalt calibration with shared emissions'),
+      sourceStudyRows(['Local XYZ (mm)','Pilot triggers','Guided parents','Known triggers','Effective triggers','Unknown','Trigger mass (%)'],
+        Object.values(data.aligned_cobalt_response.columns).map(c=>[c.position_mm.map(fmt).join(', '),c.prior_triggers,
+          c.parents,c.triggers,fmt(c.effective_triggers),c.unknown,c.missing?[100*c.mass,100*(c.mass+c.missing)].map(fmt).join(' – '):fmt(100*c.mass)])),
+      node('p','This calibration pairs the three aligned locations with the four off-axis locations by decay. The independent right-near archive is unchanged. The earlier position fits use the original pilot columns.','muted'));
+  }
   if(data.position_pair){
     const rows=[];
     for(const c of data.position_pair.cases){

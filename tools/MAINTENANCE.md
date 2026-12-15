@@ -3630,6 +3630,13 @@ influences before estimating within-guide variance. The missing-parent
 envelope uses the ratio of missing to known mass for each active
 column and pose. It does not include sampling or interpolation error.
 
+Use `gegi_aligned_cobalt_response.py --declaration INPUT --output RUN`
+for the three aligned training positions. The derived
+`RUN/calibration.json` works directly with `gegi_position_mark_range.py`.
+It preserves the independent archive and initial Ba pools. Pair all
+seven guided responses by ordinal within each photon guide. Register
+`aligned_cobalt_response` alongside `matched_cross_response` in Control.
+
 For the paired interior study, `gegi_position_pair.py --inputs INPUTS
 --output RUN` reads the two new Co batches and their current stores.
 Keep each original view ID as a clock identifier. The position comes

@@ -2,6 +2,36 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Aligned response calibration.** Under `aligned-cobalt-dec15`,
+declaration 38430d8a174c0ac4e74e189ec4782195660fce0588a45f28bfde64e0b9efc646,
+prepared 2b6ae3ded38d1b4fe9b99881ee4a4e3d16f77d9c3266c87a056a016e93b7dc7c,
+transport d28b7e6b73620631e334e82019a56531a24822ac0987d12e133f5c3eae5cd2ac,
+native plan 87c62da06ed4640b9538c016404203373bac7f5f391243b930932ea8893b2cfd
+and completion 289628338d96bd2ceac7789aac56e8ca0ee76a49ba3961366f7cfbb0cf1573e4
+bind the three matched training locations. Session 93458 qualified
+146 of 148 groups. Retain right-far parent 496 and left-far parent
+130 as step limits. Session 70772 used measurement declaration
+64638c05347b91fc39eca55b33198aabd023ada903c812673c05a35788cced8f.
+Control reopened study
+f8a7f9afd8a9b0f80f2530f8244d52acc75ffd0fb81dbae5d4cbda8db9d692f2
+with execution/COMPLETE.json
+39e144b404b9c62bb2adb56d33dd931e3e49d65f8684707c4d7fee86127487c6
+and execution/calibration.json
+48f23ecc2e018d42fcbd43262edb562ac902d40a93ed2deea2ae9df3aa561679.
+
+Left near, right far and left far have 448/447/457 zero deposits
+and 52/49/42 known first triggers. The weighted effective sizes
+are 45.37/47.54/39.87. Each uses the same 500 decay ordinals and
+alternating photon guides as the four off-axis positions. The
+trigger masses including missing-only bounds are 0.0873593,
+0.0225638–0.0228216 and 0.0186086–0.0188768. The independent
+right-near archive, four cross columns and Ba pools were unchanged.
+An explicit seven-position covariance contraction agreed with the
+paired influence sum on both rays to relative tolerance 1e-12
+(`paired-influence.json`
+175bebdfe68f48db80ec3b35e8d3d105b1e9e4d90930da27bf0cbc4422d15bb1).
+This is a calibration update. Neither interior pair was refitted.
+
 **Paired 93.338 mm verification.** The eight-column estimator was
 frozen at a0f12f00ace50ee6059aaac59d99f36521ec67b5 before transport.
 Under `position-pair-66-dec15`, declaration

@@ -18,10 +18,15 @@ Both new 93.338 mm positions returned the correct side on known
 signals. The right fit hit the distance limit and neither missing-input
 envelope excludes any radius. End comparisons on both interior pairs.
 The left fit identifies the small aligned calibration columns as a
-major source of local variance. Obtain their missing joint response
-with the same balanced emission library, preserving the 500 ordinals
-and the independent right-near archive. Keep the original pilot
-halves, reserved observations and all existing fits separate.
+major source of local variance. The three aligned columns now use
+the same 500 coupled emissions as the four cross positions in a
+separate, frozen calibration. Keep the independent right-near archive.
+Next address uncertainty over both rays and source strengths when
+the optimum lies on a boundary. A local derivative cannot resolve
+side changes or boundary solutions. Use measured inputs only,
+propagate calibration and observation sampling separately from
+missing outcomes, and preserve all prior point fits. M4 needs
+independent observations before any coverage claim.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

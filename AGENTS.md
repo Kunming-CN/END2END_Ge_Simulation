@@ -55,6 +55,10 @@ The eight-column isolated estimator and the new paired (±66,0,66) mm
 observation are sealed. Both known-only sides matched. Retain the
 right boundary and both full radial projections. No refit of either
 interior pair. Preserve the two new unknowns and all shared Ba records.
+The aligned Co calibration is sealed. Use its seven coupled positions,
+independent right-near archive and unchanged Ba pools on future inputs.
+Preserve guided parents 496 and 130 as step limits. Do not reclassify
+the original paired results as validation of this newer calibration.
 
 ## Current owner update — 2026-12-14
 
