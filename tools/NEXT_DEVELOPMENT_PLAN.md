@@ -2,14 +2,13 @@
 
 ## Continuous source inference — 2026-12-15
 
-Control now preserves the joint constraints on both activities for
-the original count stop. It retains the complete cells, unresolved
-suffix and pure-Cs limit. No isotope fraction estimate follows.
-Next use the actual parent groups and original readout after
-sealing to account for cascade and overlapping contributions at
-the measured windows. This is simulation validation only. Keep
-the empty initial inventory, all 70 cards and both analog poles.
-Do not assign isotopes by time proximity or replay the recording.
+Control preserves the coupled Cs and Co activity sets with the
+unresolved upper fraction range. The simulation-only decomposition
+of the 25 saved waveforms is complete. Keep its 45 unknown windows.
+Next identify the parent change behind the single retained fraction
+boundary from the existing 19 paired clocks and sealed readouts.
+Keep this reference effect separate from a measured source label.
+No new draws, scoring, readout or fitting.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

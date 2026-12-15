@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 saved waveform contributions.** Under
+`common-readout-fraction-dec15/activity/windows` the plain JSON
+checkpoint failed the initial compressed reader before computation.
+Declaration d9f324d4d9a6793a68afab6ebb402b994804c1a20b3cd313f8f38fa05a3457d4
+gave aa7aada06389b0dad94650beac7b3919191d177e99b1e34d83aaca2077f43a1a.
+NumPy 2.5.3 reproduced the original 1.26.4 preamble baselines,
+34 terminal generator states and all 2025 by 34 saved digital codes.
+Maximum analog superposition discrepancy was 2.78e-17 V. With the
+same noise, removing Cs changed window 1 (peak 709 codes) and
+windows 3, 21 and 22 by earlier tails alone (3, 4 and 2 codes).
+Removing Co changed 24 windows including those three. Control
+reopened all 25 and showed the 45 absent waveforms separately.
+The simulation comparison follows estimation and assigns no triggers.
+No acquisition replay or changes to 26/30/31. The measured source
+position remains unavailable. PR 207 merged at 9292842 and
+student-runtime-75939ef4ecab shipped.
+
 **M5 coupled activities.** Under `common-readout-fraction-dec15/activity`
 declaration 896dcb3dc7ff123245f3019d3de0ccac4d6db4f7e31e10b92edfd933dc120d80
 gave e646f105589f1c05836d8bd29473db767f8ed060aade7230ec1fd3a46de4b188.

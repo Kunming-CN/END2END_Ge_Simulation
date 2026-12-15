@@ -4718,6 +4718,24 @@ function sourceStudyLineValidation(r){
       Object.entries(r.by_source).map(([k,v])=>[labels[k],v.parents,v.zero,v.delayed_groups,v.active_groups,v.line_parents,v.unknown_ancestry].map(String))),
     node('p','The comparison covers all '+r.blocks+' simulation blocks. It counts energy deposits inside the recording, including partial energy loss. '+
       'It does not label any recorded trigger or provide another independent measurement.'));
+  if(r.windows){
+    const w=r.windows,keys=Object.keys(w.sources);
+    panel.append(node('h5','Simulated contributions to saved waveforms'),
+      node('p','All '+w.distinct_frames+' saved sample times on '+w.channels+' channels reproduced the original digital codes. '+
+        'Both isotopes affected the digital codes in '+w.both_changed+' of '+w.rows.length+
+        ' saved windows. The remaining '+w.unavailable.length+' triggers have no saved waveform.'),
+      sourceStudyRows(['Omitted source','Windows with current','Windows with changed codes','Changed by earlier tails alone'],
+        keys.map(k=>{const s=w.sources[k];return [labels[k],s.active,s.changed,s.tail_only].map(String)})),
+      node('p','Each comparison keeps the same window and noise. Earlier pulses can affect the electronics after the current ends. '+
+        'These changes do not identify the source of a trigger.'),
+      sourceStudyDetails('Changes by saved window',section=>{
+        section.append(sourceStudyRows(['Trigger ID','Omitted source','Overlapping current groups','Changed codes','Largest absolute code change'],
+          w.rows.flatMap(row=>keys.map(k=>{
+            const v=row.contributions[k];
+            return [row.id,labels[k],v.native_groups,v.changed_codes,v.peak_codes].map(String);
+          }))));
+      }));
+  }
   return panel;
 }
 function sourceStudyInventorySupport(r,lines){
