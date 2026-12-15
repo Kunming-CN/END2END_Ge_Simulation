@@ -2,6 +2,13 @@
 
 ## Current continuation — 2026-12-15
 
+The portable three-view chain from existing anonymous samples to
+measured patterns and both activity modes is complete. Reuse
+saved positions and both separately published calibrations.
+End student interface changes. The blind recording remains
+sealed. The unresolved physical inputs are two Ba currents.
+Do not use simulated identity in a measured estimator.
+
 The portable position-to-pattern export is complete. Preserve
 the original three-view model and the shared measured-card
 conversion. Use the existing position solver unchanged when

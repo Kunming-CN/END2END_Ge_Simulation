@@ -13,23 +13,65 @@ W = control.W
 POSITION_MODEL = 'aafddf9bc778d7813acf56afde3b1996242ae80863e17cb1cf20c7848026438f'
 
 
-def export_positions(path,calibration):
-    """Convert saved position fits with their own clock and the standalone activity model."""
-    import gegi_spatial_mixed_response as mixed
+def position_model(calibration,settings,center):
     model = W.read(calibration)
     W.require(model['kind']==control.PORTABLE_KIND and model.pop('content_sha256')==W.digest(model),
               'Use the separate three-view activity calibration.')
     template,segments = model['template'],model['segments']
+    identity = dict(template=template,segments=segments,settings=settings,center_sha256=center['sha256'])
+    W.require(W.digest(identity)==POSITION_MODEL,'Use the matching angular and center calibrations.')
+    return template,segments
+
+
+def check_clock(raw,template):
+    W.require(raw['sample_period_ns']==template['sample_period_ns']
+              and raw['exposure_ns']==template['exposure_ns'] and raw['live_time_ns']==template['live_time_ns']
+              and set(raw['views'])==set(control.POSES)
+              and all(v['phase_ns']==template['phase_ns'] for v in raw['views'].values()),
+              'Match the three measured views, exposure, phase and sampling period.')
+
+
+def position_file(samples,calibration,center):
+    """Use the existing position solver once for this anonymous recording."""
+    import json
+    import numpy as np
+    import gegi_spatial_stream_positions as solver
+    samples = samples.resolve()
+    W.require(samples.is_relative_to(W.ROOT/'.local'),'Keep the anonymous recording under .local.')
+    source = solver.bind(samples)
+    folder = samples.parent/('positions' if samples.name=='samples.json' else samples.stem+'-positions')
+    target = folder/'COMPLETE.json'
+    if target.exists():
+        prior = solver.read(W.read(target)['declaration'])
+        W.require(prior['samples']==source and (not center or solver.bind(center)==prior['center']),
+                  'The saved positions belong to a different recording or center response.')
+        return target
+    center = center or W.ROOT/'.local/gegi-corrected-center-calibration.npz'
+    response = solver.bind(center)
+    incident = solver.sites.incidence
+    lines = list(incident.plane.LINE_ENERGIES_KEV[1:])
+    template,_ = position_model(calibration,incident.hypotheses.configuration(lines),response)
+    check_clock(solver.read(source),template)
+    with np.load(center,allow_pickle=False) as archive:
+        manifest = json.loads(archive['manifest_utf8'].tobytes())
+    declaration = folder/'declaration.json'
+    control.preserve(declaration,dict(kind=solver.KIND+'_declaration',samples=source,center=response,
+        lines_keV=lines,native_channels=manifest['channels'],native_response_identity=manifest['native_response_identity'],
+        software=[solver.bind(Path(m.__file__)) for m in (solver,solver.sites,solver.samples,solver.joint)],
+        scope='Conditional positions on the three measured clocks. All trigger outcomes are retained.'))
+    solver.save(target,solver.build(solver.bind(declaration)))
+    return target
+
+
+def export_positions(path,calibration):
+    """Convert saved position fits with their own clock and the standalone activity model."""
+    import gegi_spatial_mixed_response as mixed
     positions = W.read(path)
     cfg = mixed.read(positions['declaration'])
-    identity = dict(template=template,segments=segments,settings=positions['settings'],
-                    center_sha256=cfg['center']['sha256'])
-    W.require(W.digest(identity)==POSITION_MODEL,'Use the matching angular and center calibrations.')
+    template,segments = position_model(calibration,positions['settings'],cfg['center'])
     raw = mixed.read(cfg['samples'])
-    W.require(raw['sample_period_ns']==template['sample_period_ns']
-              and set(raw['views'])==set(positions['views'])==set(control.POSES)
-              and all(v['phase_ns']==template['phase_ns'] for v in raw['views'].values()),
-              'Match the three measured views, phase and sampling period.')
+    check_clock(raw,template)
+    W.require(set(positions['views'])==set(control.POSES),'Keep the three measured position results.')
     data = mixed.spatial.measured_cards(mixed.fit_template(template),segments,positions,raw,
                                        include_intersections=True)
     return control.pattern_file(mixed.clean(data,template,segments=segments))
@@ -112,14 +154,22 @@ if __name__=='__main__':
     source.add_argument('--measurement',type=Path)
     source.add_argument('--recording',type=Path)
     source.add_argument('--positions',type=Path)
+    source.add_argument('--samples',type=Path)
+    parser.add_argument('--center',type=Path)
     parser.add_argument('--calibration',type=Path)
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
-    if not args.positions and bool(args.recording)!=bool(args.calibration):
-        parser.error('Supply --calibration with --recording or optionally with --positions.')
+    if args.center and not args.samples:
+        parser.error('Supply --center only with --samples.')
+    if not (args.samples or args.positions) and bool(args.recording)!=bool(args.calibration):
+        parser.error('Supply --calibration with --recording or optionally with --positions or --samples.')
     W.require(args.output.resolve().is_relative_to(W.ROOT/'.local'),'Keep the observation in .local.')
-    if args.positions:
-        value = export_positions(args.positions,args.calibration or W.ROOT/control.PORTABLE)
+    if args.positions or args.samples:
+        calibration = args.calibration or W.ROOT/control.PORTABLE
+        if args.samples:
+            with W.execution_lease():
+                args.positions = position_file(args.samples,calibration,args.center)
+        value = export_positions(args.positions,calibration)
     else:
         value = export_stream(args.recording,args.calibration) if args.recording else export(args.measurement)
     control.preserve(args.output,value)
