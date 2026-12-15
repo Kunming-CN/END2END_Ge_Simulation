@@ -3492,6 +3492,16 @@ boundary. Empty Co prefixes share one background trace per schedule.
 Only the number of cards emitted before this boundary enters the
 conditional fit. The saved full duration count remains unknown.
 
+To view a scored observation with its validation, run
+`gegi_observation_evidence.py --sealed SEALED.json --scores SCORES.json
+--case CASE_ID` in the transport environment. If a continuous prefix is
+available, supply `--measurement MEASURED/COMPLETE.json --prefix
+PREFIX/COMPLETE.json` at the same time. The link checks result hashes,
+the combined measurement and the common transport and current stores.
+It writes only a local reference beside the unchanged receipt.
+Reopening a saved analysis displays the comparison. An upload never
+reads source labels or the validation link.
+
 For the paired left position, use `gegi_paired_interior.py --declaration
 PAIR --output LEFT/transport`. The declaration binds the original right
 transport and continuous clock, the reflected source coordinate and

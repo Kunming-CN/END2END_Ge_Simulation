@@ -4171,6 +4171,40 @@ async function observationInventory(selected){
     'Calibration linked. Choose a JSON file up to 2 MiB or open a saved result.':
     'New observations need the separate three-view calibration. Saved results can still be opened.';
 }
+function observationValidation(box,point,evidence){
+  const row=evidence.case,stream=evidence.stream,fmt=sourceStudyNumber;
+  const signed=x=>x==null?'—':(x>0?'+':'')+fmt(x);
+  const distance=x=>x==null?'—':fmt(x);
+  box.append(node('h5','Held-out comparison · '+row.id));
+  if(row.group==='background'){
+    box.append(node('p','Only the initial barium background was present. A cobalt position error is undefined.'));
+    return;
+  }
+  if(row.group==='off_support'){
+    box.append(node('p','The configured position falls outside the two calibrated rays.'));
+    return;
+  }
+  const best=point.best.length===1?point.best[0]:null;
+  const rows=[['Configured source',row.side,fmt(row.distance_mm),'—','—'],
+    ['Isolated first triggers',best?.source_mm?best.side:row.point,distance(best?.distance_mm),
+      signed(row.error_mm),distance(row.position_error_mm)]];
+  if(stream){
+    rows.push(['Full continuous record','Unavailable','—','—','—']);
+    for(const v of stream.choices)rows.push(['Continuous prefix · '+v.status.replaceAll('_',' '),v.side,
+      distance(v.distance_mm),signed(v.error_mm),distance(v.position_error_mm)]);
+    if(!stream.choices.length)rows.push(['Continuous prefix',stream.status.replaceAll('_',' '),'—','—','—']);
+  }
+  box.append(sourceStudyRows(['Measurement','Side','Range (mm)','Signed range error (mm)','Position error (mm)'],rows));
+  if(row.full_range)box.append(node('p','The isolated interval retains the entire modeled distance range. It gives no distance resolution in this case.'));
+  if(stream){
+    const ends=Object.entries(stream.horizons).map(([i,h])=>['A','B−','B+'][i]+' at '+fmt(h.watermark_ns/1e6)+' ms').join(', ');
+    const reason=stream.missing_status.map(s=>s==='step_limit'?'charge drift reached its step limit':s.replaceAll('_',' ')).join(', ');
+    box.append(node('p','The continuous recording stopped early for '+ends+' ('+reason+'). Recorded trigger counts for A / B− / B+ are '+
+      stream.counts.map((n,i)=>n==null?stream.committed[i]+' committed, total unknown':n).join(' / ')+
+      '. The prefix estimate uses only the available signal. Both readouts share this one exposure.','muted'));
+  }
+  box.append(node('p','Source coordinates were compared after the estimate was sealed. Positive range error means the estimate lies farther from the detector.','muted'));
+}
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
@@ -4195,6 +4229,8 @@ function showObservation(reply){
       x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
       x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
   box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
+  if(reply.validation)observationValidation(box,p,reply.validation);
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
   const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
   box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{
     panel.append(node('p','Co and Ba bounds are separate projections. Their extremes need not occur together.'),

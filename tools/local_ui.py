@@ -328,13 +328,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Invalid recycle-bin inventory request')
                 return self.send_data(200, self.server.workflow_controller.run_trash().snapshot())
             if parts.path == '/api/workflow/gegi-studies/observations':
-                from gegi_observation_control import options, results
+                from gegi_observation_control import options
+                from gegi_observation_evidence import reopen
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
                 if parts.fragment or self.server.workflow_controller is None or (query and
                         (set(query)!={'id'} or len(query['id'])!=1)):
                     raise ValueError('Select a saved three-view observation')
                 root=self.server.workflow_controller.root
-                return self.send_data(200,results(root,query['id'][0]) if query else options(root))
+                return self.send_data(200,reopen(root,query['id'][0]) if query else options(root))
             if parts.path == '/api/workflow/gegi-studies/options':
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Choose the source-study inventory route')

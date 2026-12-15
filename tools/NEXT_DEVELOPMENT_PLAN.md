@@ -45,9 +45,14 @@ background rejection separate. The continuous recording of the
 same clocks is complete with B-plus open and full-window inference
 unavailable. The conditional B-plus prefix uses the measured
 unfinalized horizon with all 228 original rows and a +18.878 mm
-error. This dependent recording adds no independent trial. Next
-show the sealed validation result and conditional comparison with
-the original saved observation, keeping truth out of inference.
+error. This dependent recording adds no independent trial. Linked
+validation is available when reopening the original saved result.
+End variations on this observation. Next consolidate the existing
+original single-view mixed acquisition into one M3 result with its
+input IDs, position, radial uncertainty and explicit reasons for
+unavailable quantities. Reuse all saved estimates and failed cases.
+Keep it separate from the independent three-view and conditional
+prefix records. Carry these limits forward into joint-source work.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

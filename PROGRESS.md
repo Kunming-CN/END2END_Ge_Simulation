@@ -2,6 +2,16 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Linked validation in Control.** Under Saved analyses → Source studies
+→ Analyze a three-view observation, reopen the paired 75/33/6 result
+with ID starting 354aa004. Its separate validation link
+c9ebb3e17efa69bffa4b608fa9034ece64da0ff5fee8b9311a9b46eeb941f4ca
+binds the sealed holdout and the matching continuous prefix. An actual
+local HTTP reopen and a scripted renderer check confirmed both signed
+errors, the missing count and full-window failure. The original
+measurement, estimate and receipt are unchanged. The independent
+position label appears only in the previously scored comparison.
+
 **Conditional continuous comparison.** The same independent case
 has a separate result under `paired-holdout-dec15/continuous/prefix`.
 Declaration cc574d8a3de356b3e19c7b7ca2fc0832b43df1790d4bdf8a8d4e8c244fdc2d91

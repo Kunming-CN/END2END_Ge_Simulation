@@ -89,6 +89,8 @@ The full continuous result is unavailable with B-plus open at
 missing onset or assign a full-window count from its two cards.
 The matching conditional B-plus prefix is sealed. Keep all 228 rows
 and 199 stored traces. Do not repeat, tune or count a second trial.
+Reopen the linked independent score and continuous comparison in
+Control. Never put source truth into the measurement or estimation.
 
 ## Current owner update — 2026-12-14
 
