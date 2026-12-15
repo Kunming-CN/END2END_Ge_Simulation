@@ -52,6 +52,10 @@ The new off-grid observation now has two completed transports and
 the Co and Ba groups, reduce their isolated measurements, then
 apply the frozen independent estimator before comparing with truth.
 Keep this input separate from further development of the model.
+The three-count local precision study is complete. More exposure
+alone leaves finite background calibration uncertainty. Use the
+independent observation as declared and keep realistic continuous
+readout separate from the isolated observation model.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

@@ -2,6 +2,35 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR190 merged as c482dc4a2581bbc2e93438efbe07fac582fb565f. Release
+student-runtime-de747d9ada87 includes the independent exposure workflow.
+Sessions 65128 and 61684 completed measured blocks 15 and 16. Through
+block 16 the 13338 native groups include 13111 qualified and 227
+unresolved. The remainder and the deferred contact joins stay open.
+
+**Three-count range information.** Under `pose-range-information-dec15/`
+declaration 86ee500855bbb30e20cdcc80a339ec266439ae155c4ee9d2f462c5dfeddc7a3d,
+execution/COMPLETE.json 97e79989c4433ba9a4bff11838125d270dd79e15cd6a89dfa02d9404a58c74f4,
+study.json cdbf2916e6f0f4c637d4e6533e3e901d5fa77e31f8cc917de1e6be09f90164b8.
+Control reopened the completed calculation. All 20 segment midpoints
+use 12 completions of the 2/3/0 unknown Ba calibration marks. No
+alternative segment exactly reproduced the three model means in
+these 240 cases at fixed calibration probabilities. Both strengths
+are free. This algebraic comparison assumes the two rays and exact
+geometric response. It does not establish experimental identifiability.
+
+At nominal Co 37000 Bq (effective scale 34672.8645/s), initial Ba
+mean rate 175191.20655/s and 6.7567568 ms per view, the right-ray
+54 mm midpoint has radius 76.36753 mm. The local Cramér–Rao lower
+bound on range standard deviation is 70.450–75.613 mm across
+completions for one set of views. With the same finite independent
+Ba calibration the limiting bound is 29.608–31.769 mm. Counting
+and calibration variance contributions match at 4.659–4.667 sets.
+These are conditional design values for locally unbiased estimators
+using three isolated totals. They exclude waveform and strip marks,
+global ambiguity and model error. The independent observation was
+not used. No empirical error or coverage follows.
+
 PR189 merged as 47ffd9d45b2390be54cefd4a2dadc80789bb0a51. Release
 student-runtime-5b788d1be8e0 includes the independent range input.
 Session 28011 completed measured block 14.
