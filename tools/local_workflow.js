@@ -4365,6 +4365,9 @@ async function observationInventory(selected){
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
+  const delays=$('gegi-cs-delay-reference');
+  delays.replaceChildren();
+  if(v.cs_delay_reference)delays.append(showCsDelay(v.cs_delay_reference,v.cs_delay_reference.cs_Bq));
   if(v.blank){
     $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
     $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
@@ -4521,6 +4524,16 @@ function showStreamObservation(box,r,reply){
       observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,solver_sha256:r.solver.sha256},null,2)));
   }));
 }
+function showCsDelay(data,rate){
+  const fmt=sourceStudyNumber,pct=p=>fmt(100*p)+'%',names=['A','B−','B+'];
+  return sourceStudyDetails('New Cs-137 families at '+fmt(rate/1000)+' kBq',panel=>{
+    panel.append(node('p','For the full planned exposure, the estimated chance of any germanium energy deposit from a new Cs-137 family across all three views is '+
+      pct(data.combined.probability)+'. The simultaneous '+pct(data.confidence)+' upper bound is '+pct(data.combined.upper)+'.'),
+      sourceStudyRows(['View','Source relative to detector (mm)','Simulated decays','Families early enough','Chance of any deposit','Upper bound'],
+        data.views.map((v,i)=>[names[i],v.source_mm.join(', '),String(v.parents),String(v.early),pct(v.probability),pct(v.upper)])),
+      node('p','Each family counts once at its earliest deposit. The estimate averages over birth times and includes the readout tail. The upper bound allows every early family to contribute. It covers finite simulation statistics only. A deposit may leave all triggers unchanged.'));
+  });
+}
 function showMixedResponse(box,r){
   const names=['A','B−','B+'],head=['Neither','Left only','Right only','Both','Other'];
   const fmt=v=>v==null?'—':v.toFixed(2);
@@ -4537,7 +4550,8 @@ function showMixedResponse(box,r){
       sourceStudyRows(['Expected Ba-137m decays per view','During exposure','During the readout tail'],
         [['Initial inventory',sourceStudyNumber(b.initial_deaths),'Input stopped'],
          ['New Cs-137 families',sourceStudyNumber(b.new_by_stop),sourceStudyNumber(b.new_in_tail)]]),
-      node('p','New families appear only in these source totals. The counts below assume they produced no in-window current.'));
+      node('p','The counts below assume no in-window current from new Cs families. Their expected nuclear decays appear separately above.'));
+    if(r.new_family_deposits)box.append(showCsDelay(r.new_family_deposits,b.cs_Bq));
   }
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
   if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){

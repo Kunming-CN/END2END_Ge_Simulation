@@ -95,15 +95,21 @@ def prepare(output,library_binding,reference_full_binding):
     isolated=library.get('kind')=='gegi_isolated_line_response_v1_batch'
     decay=library.get('kind')=='gegi_decay_position_v1_batch'
     holdout=library.get('kind')=='gegi_independent_mixed_cases_v1_batch'
-    cesium=library.get('kind')=='gegi_prompt_cesium_v1_batch'
+    delay_bank=library.get('kind')=='gegi_cs_delay_bank_v1'
+    cesium=delay_bank or library.get('kind')=='gegi_prompt_cesium_v1_batch'
     inventory=library.get('kind')=='gegi_initial_pose_inventory_v1_batch'
     if inventory:
         import gegi_pose_inventory as barium
         W.require(library['native_reference']==reference_full_binding,'Keep the same detector for initial daughters.')
         admitted,library=barium.native_batch(library)
     elif cesium:
-        import gegi_prompt_cesium as prompt
-        W.require(library['native_reference']==reference_full_binding,'Keep the current mixed detector response.')
+        if delay_bank:
+            import gegi_cs_delay_response as prompt
+            template=W.read(bound(library['archive']))
+        else:
+            import gegi_prompt_cesium as prompt
+            template=library
+        W.require(template['native_reference']==reference_full_binding,'Keep the current mixed detector response.')
         admitted,library=prompt.native_batch(library)
     elif holdout:
         import gegi_mixed_case_readout as cases
@@ -203,7 +209,9 @@ def prepare(output,library_binding,reference_full_binding):
         W.require(len(groups)==admitted['census']['early'],'Keep every potentially active cesium group.')
         plan.update(prompt_cesium=True,live_time_ns=admitted['live_time_ns'],
                     scope='Archived cesium parents before the end of a recording with empty initial inventory. All delayed groups remain in the complete census.')
-        plan['source_sha256']['tools/gegi_prompt_cesium.py']=W.sha(prompt.__file__)
+        if delay_bank:
+            plan.update(cs_delay_bank=True,scope='Cs families at B-minus and B-plus only. Keep separate per-pose denominators and all delayed deposits.')
+        plan['source_sha256']['tools/'+Path(prompt.__file__).name]=W.sha(prompt.__file__)
     if decay:
         plan.update(decay_position_batch=True,
                     scope='Independent whole-parent position blocks. Preserve each block denominator and all descendants.')

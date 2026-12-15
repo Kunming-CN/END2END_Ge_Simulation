@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+New Cs families in m5-cs-activity-dec15/delays are prepared.
+Reuse all 500000 parents and the original A currents. Preserve
+all six unknown responses. Keep the nine new families paired on
+the original training schedules, including the shared zero-Co
+trace. A deposited energy by itself cannot establish a trigger.
+
 The equilibrium Cs input for continuous mixed observations is
 complete. Reuse the old calibrated response. Keep projected
 initial inventory counts separate from new-family source totals.

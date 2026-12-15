@@ -21,6 +21,7 @@ PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-pai
 PREFIX = '.local/gegi-saved-inputs/three-view-mixed-prefix.json'
 BA_CLOCK = '.local/gegi-saved-inputs/three-view-ba-clock.json'
 RADIAL = '.local/gegi-saved-inputs/three-view-radial.json'
+CS_DELAYS = '.local/gegi-saved-inputs/three-view-cs-delays.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -185,13 +186,37 @@ def link_radial(path):
     preserve(safe_path(W.ROOT,RADIAL),ref)
 
 
-def observation_files(root,method,profile):
+def link_delays(path):
+    import gegi_cs_delay_response as delays
+    ref = delays.bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    mixed = W.read(safe_path(W.ROOT,PROFILES['mixed']))
+    clock = delays.read(delays.read(mixed['files']['paired'])['clock'])
+    W.require(model['kind']==delays.KIND and model['inventory']==clock['inventory']
+              and model['producer']==delays.bind(Path(delays.__file__))
+              and model['exposure_ns']==clock['exposure_ns'] and model['live_ns']==clock['live_ns'],
+              'Use the calibrated Cs delay response for these detector poses.')
+    # expm1 can round differently on the transport and Control platforms.
+    expected = delays.project(model,model['reference_Bq'])
+    saved = model['reference']
+    for a,b in zip([*expected['views'],expected['combined']],[*saved['views'],saved['combined']],strict=True):
+        for k in ('probability','upper'):
+            W.require(math.isclose(a[k],b[k],rel_tol=1e-15),'Keep the calibrated deposit probabilities.')
+            a[k] = b[k]
+    W.require(expected==saved,'Keep the calibrated family rates, coordinates and counts.')
+    preserve(safe_path(W.ROOT,CS_DELAYS),ref)
+
+
+def observation_files(root,method,profile,raw=None):
     files = dict(profile['files'])
     if method=='mixed':
         for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK),('radial_response',RADIAL)):
             link = safe_path(root,path)
             if link.is_file():
                 files[key] = W.read(link)
+        link = safe_path(root,CS_DELAYS)
+        if isinstance(raw,dict) and 'cs_equilibrium_Bq' in raw and link.is_file():
+            files['cs_delays'] = W.read(link)
     return files
 
 
@@ -247,6 +272,10 @@ def options(root):
     for method in ('stream','prediction','spatial','mixed'):
         if method in methods:
             reply[method+'_template'] = W.read(safe_path(root,PROFILES[method]))['template']
+    delays = safe_path(root,CS_DELAYS)
+    if 'mixed' in methods and delays.is_file():
+        model = W.read(asset(root,W.read(delays)))
+        reply['cs_delay_reference'] = dict(model['reference'],cs_Bq=model['reference_Bq'])
     if 'matched' in methods:
         ref = W.read(safe_path(root,PROFILES['matched']))['files']['blank']
         path = safe_path(root,ref['ref'])
@@ -276,7 +305,7 @@ def analyze(studies,raw,method='marginal'):
     profile = safe_path(root,PROFILES[method])
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
     settings = W.read(profile)
-    files = observation_files(root,method,settings)
+    files = observation_files(root,method,settings,raw)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed
         clean = mixed.clean(raw,settings['template'],files)
@@ -339,13 +368,14 @@ def paired_fit(paths,observed):
 def estimate(key,method='marginal'):
     root = W.ROOT
     folder = directory(root,key)
-    files = observation_files(root,method,W.read(safe_path(root,PROFILES[method])))
+    observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
+    raw = W.read(observed)
+    files = observation_files(root,method,W.read(safe_path(root,PROFILES[method])),raw)
     required = {'cascade':('limits',),'stream':('calibration',),'prediction':('calibration','prediction'),
                 'spatial':('calibration','prediction'),'mixed':tuple(files),
                 'matched':('limits','blank')}.get(method,INPUTS)
     paths = {k:asset(root,files[k]) for k in required}
-    observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
-    W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
+    W.require(identity(raw,files)==key,'The observation or selected calibration changed.')
     dest = folder/'result.json'
     def complete(counts):
         W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
@@ -418,6 +448,7 @@ if __name__=='__main__':
     commands.add_parser('link-prefix').add_argument('--prefix',type=Path,required=True)
     commands.add_parser('link-ba-clock').add_argument('--clock',type=Path,required=True)
     commands.add_parser('link-radial').add_argument('--response',type=Path,required=True)
+    commands.add_parser('link-cs-delays').add_argument('--response',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -441,6 +472,8 @@ if __name__=='__main__':
         link_ba_clock(args.clock)
     elif args.mode=='link-radial':
         link_radial(args.response)
+    elif args.mode=='link-cs-delays':
+        link_delays(args.response)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

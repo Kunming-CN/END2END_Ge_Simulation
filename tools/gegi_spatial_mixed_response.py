@@ -265,6 +265,8 @@ def infer(files,path):
                   and archive['segments']==read(files['prediction'])['segments'],'Use the matching measured radii.')
         geometry = model,archive,read(archive['segments'])['segments']
         actual['radial_response'] = files['radial_response']
+    if 'cs_delays' in files:
+        actual['cs_delays'] = files['cs_delays']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template,files)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -276,6 +278,14 @@ def infer(files,path):
     if 'cs_equilibrium_Bq' in data:
         extra['cs_clock'] = equilibrium_budget(clock,template,data['cs_equilibrium_Bq'])
         data['ba_initial_per_s'] = extra['cs_clock']['initial_rate_per_s']
+        if 'cs_delays' in files:
+            import gegi_cs_delay_response as delays
+            model = read(files['cs_delays'])
+            W.require(model['kind']==delays.KIND and model['inventory']==clock['inventory']
+                      and model['producer']==bind(Path(delays.__file__)) and model['live_ns']==template['live_time_ns']
+                      and model['exposure_ns']==template['exposure_ns'],'Keep the original Cs delay calibration.')
+            cs = data['cs_equilibrium_Bq']
+            extra['new_family_deposits'] = model['reference'] if cs==model['reference_Bq'] else delays.project(model,cs)
     views,banks = [],[]
     for i,name in enumerate(NAMES):
         v = data['views'][name]
