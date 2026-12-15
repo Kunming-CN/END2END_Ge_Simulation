@@ -3491,6 +3491,16 @@ reads existing Ba records by reference and reduces the new Co currents.
 `LEFT/isolated/COMPLETE.json` holds the energy and contact result.
 The combined observation file excludes parent labels and true position.
 
+After both continuous fits use `gegi_paired_range_comparison.py
+--left-marks LEFT/isolated/COMPLETE.json --left-stream-fit LEFT_FIT/COMPLETE.json
+--right-stream-fit RIGHT_FIT/COMPLETE.json --output PAIR`.
+Register `paired_range_comparison` alongside the right-hand
+`interior_measurement`, `measured_mark_range` and `stream_mark_range`.
+The comparison only reads saved outcomes. Every method retains
+unavailable and tied solutions. The table compares signed radial
+and activity errors with the actual three-dimensional displacement.
+An equal distance on opposite sides can still imply a large displacement.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use

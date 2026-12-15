@@ -100,6 +100,7 @@ MEASURED_MARK_RANGE = 'gegi_measured_mark_range_v1'
 INTERIOR_MEASUREMENT = 'gegi_interior_pose_v1_result'
 INTERIOR_STREAM = 'gegi_interior_stream_v1'
 STREAM_MARK_RANGE = 'gegi_stream_mark_range_v1'
+PAIRED_RANGE_COMPARISON = 'gegi_paired_range_comparison_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -251,6 +252,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'interior_measurement': INTERIOR_MEASUREMENT,
                'interior_stream': INTERIOR_STREAM,
                'stream_mark_range': STREAM_MARK_RANGE,
+               'paired_range_comparison': PAIRED_RANGE_COMPARISON,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -2985,6 +2987,25 @@ def _identity(root, config, value, path, read):
                   and [len(v['triggers']) for v in views]==value['profile']['observed']==[sum(c[:-1]) for c in count['counts']]
                   and [v['unknown'] for v in views]==value['profile']['unknown']==[c[-1] for c in count['counts']],
                   'Compare marked and count estimates from the same isolated exposure.')
+        return 'bound'
+    if kind==PAIRED_RANGE_COMPARISON:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,pair=read(value['declaration'])
+        left,right=value['left'],value['right']
+        W.require(left['truth_mm']==pair['source_mm'] and right['transport']==pair['right']
+                  and right['count_fit']==refs.get('interior_measurement')
+                  and right['marked_fit']==refs.get('measured_mark_range')
+                  and right['continuous_fit']==refs.get('stream_mark_range'),
+                  'Preserve the matched right-side results in the same study.')
+        for case in (left,right):
+            _,count=read(case['count_fit'])
+            _,marked=read(case['marked_fit'])
+            _,continuous=read(case['continuous_fit'])
+            W.require(marked['count_fit']==case['count_fit'] and marked['calibration']==pair['marked']
+                      and case['truth_mm']==count['source_mm']==marked['source_mm']==continuous['source_mm']
+                      and case['continuous_counts']==[r['count'] for r in continuous['views']]
+                      and case['isolated_unknown']==marked['profile']['unknown'],
+                      'Retain both source positions, unknowns and continuous readout status.')
         return 'bound'
     if kind==STREAM_MARK_RANGE:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6219,6 +6240,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,errors=value['errors'],**_pick(value['profile'],('best','observed','unknown','completion')))
     if kind==STREAM_MARK_RANGE:
         return dict(result,**_pick(value,('errors','best','views','segments')))
+    if kind==PAIRED_RANGE_COMPARISON:
+        return dict(result,**_pick(value,('left','right','comparisons')))
     if kind==INTERIOR_STREAM:
         views={key:dict(_pick(r,('status','count','committed','committed_candidates')),missing=len(r['missing']))
                for key,r in value['recordings'].items()}
@@ -7911,6 +7934,8 @@ def results(root, config):
             if r['kind']==INTERIOR_STREAM and r['binding_status']=='bound'),None)
         mixed_activity['stream_mark_range']=next((r['summary'] for r in artifacts
             if r['kind']==STREAM_MARK_RANGE and r['binding_status']=='bound'),None)
+        mixed_activity['paired_range_comparison']=next((r['summary'] for r in artifacts
+            if r['kind']==PAIRED_RANGE_COMPARISON and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts

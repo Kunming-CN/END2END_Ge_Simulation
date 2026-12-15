@@ -4555,6 +4555,30 @@ function sourceStudyMixedActivity(data){
       panel.append(detail,node('p','The paired standard error measures simulation variability in the score gap. The inferred range remains conditional on the electronics and available currents.','muted'));
     }
   }
+  if(data.paired_range_comparison){
+    const g=data.paired_range_comparison;
+    const labels={counts:'Isolated counts',marked:'Isolated energy and contacts',continuous:'Continuous readout'};
+    const rows=[];
+    for(const side of ['left','right']){
+      const trial=g[side];
+      for(const [key,m] of Object.entries(trial.methods)){
+        const note=[m.status,m.region,m.completion].filter(Boolean).join(' · ').replaceAll('_',' ');
+        for(const fit of (m.solutions.length?m.solutions:[{}])){
+          const position=fit.side?fit.side+(fit.correct_side?'':' (wrong side)'):'—';
+          const metric=x=>x==null?'—':fmt(x);
+          rows.push([side,labels[key],position,metric(fit.distance_error_mm),metric(fit.position_error_mm),
+            metric(fit.co_error_Bq),note+(m.solutions.length>1?' · tied':'')]);
+        }
+      }
+    }
+    panel.append(node('h4','Matched left and right sources'),
+      node('p','The two positions share the same distance, activity, birth times, initial background and noise. Each error is the estimate minus the true value. Position error is the three-dimensional separation.'),
+      sourceStudyRows(['True side','Method','Fitted side','Range error (mm)','Position error (mm)','Co error (Bq)','Status'],rows),
+      sourceStudyRows(['Method','Left − right range (mm)','Left − right Co (Bq)'],
+        Object.entries(g.comparisons).map(([k,c])=>[labels[k],c.left_minus_right_mm==null?'Unavailable':fmt(c.left_minus_right_mm),
+          c.left_minus_right_Bq==null?'Unavailable':fmt(c.left_minus_right_Bq)])),
+      node('p','A difference requires one estimate on each side. The shared inputs make the two observations correlated. This pair cannot determine interval coverage.','muted'));
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),

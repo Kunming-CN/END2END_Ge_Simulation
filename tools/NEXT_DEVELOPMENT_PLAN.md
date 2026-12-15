@@ -81,6 +81,9 @@ Report side, distance, strength and unavailable outcomes jointly.
 Both paired readout consumers are ready. Reuse the saved left stream
 order, the right isolated Ba records and the same full-duration
 calibration. Preserve each method separately in the paired comparison.
+The comparison consumer now accepts the saved fits. Register it with
+the right study when both cases complete. Report the paired signed
+differences without interpreting these as independent coverage trials.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
