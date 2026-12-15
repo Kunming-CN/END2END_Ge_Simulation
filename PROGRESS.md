@@ -47,6 +47,36 @@ PR147 merged as fcf4ef98127eb260a2402839384d0e510319d251. The shared
 software release student-runtime-3e6e4a4de515 includes the strip profiles.
 PR148 merged as 160d6245f35037f6e68d3261299b6b7972ade15e. The shared
 software release student-runtime-174b8de73a5c includes the two poses.
+PR149 merged as 315e6caa35dd6bbb9500273ca51f03e17baf8743. The shared
+software release student-runtime-50dd2f0392d6 includes the three poses.
+
+**Independent equal-time observations.** Control reopened
+equal-time-poses-dec14. Twelve independent Poisson clocks at 37 kBq,
+250/37000 s each, produced counts (236,243,239), (256,243,237),
+(247,239,290), (260,251,262). Seeds 261217001–012 drive the clocks.
+Transport session 60270 used 261217101–112, Geant4 11.3.2 and the
+original model. Of 3,003 complete parents 2,908 give no deposit.
+Session 50935 used the existing fields and finished 95 groups in
+78.55 s. Preserve the step limit at equal-4-2 parent 68, group 0,
+event 2809. The other 94 qualified. Isolated readout session 63620
+gave 92 triggered parents, 2 quiet and 1 unknown among the positives.
+
+The original calibration and pair rule saw only observed counts.
+In left far, left near, right far and right near order these were
+(3,12,1), (23,8,3), (5,0,14), (18,2,3–4). The near cases retain
+both near points. Each far case retains its correct far point plus
+both near points. All four sets include truth but none is unique.
+Only two resolve distance. Preserve this loss of resolution relative
+to the matched-emission examples. These are independent simulated
+exposures with shared calibration, insufficient for measured coverage.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/equal-time-poses-dec14/`,
+declaration.json 0af0edff6725099b9ef6eb37ee1b05c8a92ed6b3608ea3980977e51603baa897.
+schedule.json 0c4f1bad50b459402f3825b364fe66ac0709ac9159c5c36d147902f1d51ba577.
+inputs/batch.json f08e6e0c18563701dd4c84fb36eeb65a1e8e5d507f0f60b6009e6bac357dfd63.
+native/COMPLETE.json 8d32cf236f010968124171a5b2d2524684fd8916ce601b66c3491610b29392cb.
+execution/readout.json fae5a8acdcf1ba9e22e2eac17e546f508c575332872354ee73d34785431c5de2.
+execution/COMPLETE.json 136607d45bf3ddf1ecffcf0e7ad5e3f667a98d6cf8e5967a19791380bab2d46e.
+study.json b8b0bea8ab72f6949c2841729d65ecb3dd6c1a892d5f4c4319218420bc26c768.
 
 **Three fixed detector poses, unknown side and matched emission counts.**
 In `.local/gegi-reconstruction-v1/m3-candidates-dec03/three-pose-location-dec14/`,

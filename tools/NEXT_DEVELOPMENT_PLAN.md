@@ -325,6 +325,14 @@ test data into calibration or change the thresholds. Preserve all unknowns.
 This addresses independence and unknown strength under the isolated model.
 Continuous mixed-source inference remains a separate scientific requirement.
 
+The twelve equal-time observations are sealed. All four sets retained
+their true point. Only the two near cases separate the radii. Do not
+condition on the observed number of births or reassign the four cases.
+The separate continuous readout uses these same clocks and signed currents,
+the recorded noise model, standard trigger and original tail. Count actual
+accepted triggers, retain incomplete prefixes and compare to the isolated
+response without claiming a Poisson law for overlapping trigger counts.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
