@@ -3021,6 +3021,27 @@ is an outer set because the bounds do not force joint mark attainability.
 The timing interval is separate. The isolated calculation omits absolute
 phase effects, noise, pileup and multiple cards per parent.
 
+For the separate matched-exposure study, run
+`gegi_two_pose_distance.py study --declaration INPUT --output DIRECTORY`.
+Register the result as `two_pose_distance` with the mixed study for context.
+For new isolated Co60 counts use `gegi_two_pose_distance.py infer
+--result COMPLETE.json --near-id ID --counts A B`. Select the near ID of
+the known ray. Supply one count per pose of parents with at least one
+trigger. An equal number of emitted parents in both poses is essential.
+Equal live times alone do not ensure equal emission counts. Do not pass
+free-running mixed-source trigger totals to this command.
+
+Pose A is at the origin. Pose B is centred at the sum of the candidate
+coordinates and turned 180 degrees about Y, exchanging the two local
+positions. The first half of each original block supplies the response
+order by Fisher's exact test. The second halves form one example per ray.
+Condition on the total number of triggered parents. With equal unknown
+exposure counts and equal probabilities, the symmetric hypergeometric
+tails are bounded by those of a fair binomial with this total. Compare
+each two-sided test to half the per-ray error budget. Keep both points
+when either order is unresolved. These retrospective examples do not
+measure coverage or infer a direction.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

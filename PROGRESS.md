@@ -43,6 +43,26 @@ software release student-runtime-38610ac19d79 includes the two activity
 assignments in Control.
 PR146 merged as e85f8e90a2ddde65380b65ff56ad53af06b82cb7. The shared
 software release student-runtime-d5381e912b8c includes the early Cs137 bank.
+PR147 merged as fcf4ef98127eb260a2402839384d0e510319d251. The shared
+software release student-runtime-3e6e4a4de515 includes the strip profiles.
+
+**Matched exposures along a known ray.** Control reopened
+two-pose-distance-dec14. Pose A is at the origin, B at (±120,0,120)
+mm, rotated 180 degrees about Y. Each direction needs its own B pose.
+This exchanges the two candidate positions. Reused the original isolated
+Co60 blocks with the original half splits. No new physical exposure.
+For the negative-X ray the calibration counts 15/3 give Fisher p=0.006546
+and observation 22/5 gives a two-sided upper bound 0.001514. The positive-X
+counts 19/6 and 19/5 give 0.012313 and 0.006611. Each test uses a 0.025
+threshold for a per-ray 0.05 budget. Both examples retained the correct
+near point at 56.569 mm. Both chose near at A by design. Do not reverse
+the pairs and count new observations. Unknown but equal parent counts
+are required in the observation. Equal live time alone does not ensure
+this. The original single-view mixture remains unresolved.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/two-pose-distance-dec14/`,
+declaration.json 16b30d7cbe4782788b3110006a32ac8689d10b4bd09a5e1c5195a9e11715f904.
+execution/COMPLETE.json 268832781b75ea31c5a31f3167c1678dfcee846467035cc6aa7a32e176a02daf.
+study.json e28d98075dcd316ef31eeb5a1ab171206c4194f58ded968c0b03ec260101fea8.
 
 **Continuous Co60 activity fraction from measured contacts.** Session
 92668 used the original 70 accepted cards, including 45 noncandidates.

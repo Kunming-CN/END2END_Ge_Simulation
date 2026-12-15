@@ -4130,6 +4130,16 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.two_pose){
+    const count=b=>b[0]===b[1]?String(b[0]):b.join('–');
+    const pair=r=>count(r.first)+' / '+count(r.second);
+    panel.append(node('h4','Two detector poses · separate Co-60 examples'),
+      node('p','Each row assumes a known direction and two possible distances. Pose A is at the origin. Pose B is turned 180° around Y. Both exposures have the same unknown number of emitted parents.'),
+      sourceStudyRows(['Centre B (mm)','Calibration near / far','Observed A / B','Retained at A (mm)','Distance (mm)'],
+        data.two_pose.cases.map(r=>['('+r.centre_b_mm.join(', ')+')',pair(r.calibration),pair(r.observation),
+          positions(r.retained),r.distances_mm.map(fmt).join(' or ')])),
+      node('p','Both examples place the nearer point at A. These use existing isolated decays. The original mixed recording has only one view.','muted'));
+  }
   if(data.strip_profile){
     const s=data.strip_profile;
     const fraction=range=>range?range.map(v=>(100*v).toFixed(2)+'%').join(' – '):'Excluded';
