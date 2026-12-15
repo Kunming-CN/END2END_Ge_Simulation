@@ -3538,6 +3538,21 @@ input counts by detector-frame X sign. A reused empty trace keeps its
 original paired replicate. Preserve collecting strips, guards and
 missing energies, independently of candidate selection.
 
+Apply `gegi_stream_mark_range.py --calibration RUN/COMPLETE.json
+--recording STREAM/COMPLETE.json --output FIT` after assembly and
+interior stream readout. Register `stream_mark_range` with the
+`interior_stream`, `interior_measurement` and `pose_range_response`
+results. The response scales the actual current means at both
+endpoints by the interpolated direct geometry. Unknown current
+means stay separate. The fit uses the same trigger spectrum kernel
+with collecting contacts, acting on entire continuous recordings.
+Sort energies once to integrate threshold agreement using prefix
+sums. Each view has its own intercept and background slope. The
+source rates are common to the three views. The paired score error
+groups all hypotheses sharing a simulated background and noise.
+The fit flags extrapolation outside each training count hull.
+An open observation retains its committed prefix without a full-time fit.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector

@@ -4538,6 +4538,23 @@ function sourceStudyMixedActivity(data){
         Object.entries(g.views).map(([key,r])=>[key,r.committed,r.committed_candidates,r.missing,r.count??'Open'])),
       node('p','A missing current leaves only the preceding closed triggers available. Continuous counts include overlaps and electronics noise.','muted'));
   }
+  if(data.stream_mark_range){
+    const g=data.stream_mark_range;
+    panel.append(node('h4','Continuous three-view range'),
+      node('p','Fit status — '+g.status.replaceAll('_',' ')+'. The fit uses all accepted trigger cards, including records without energy estimates.'));
+    if(g.best.length)panel.append(sourceStudyRows(['Range (mm)','Co (Bq)','Initial Ba (/s)','Position error (mm)','Views outside calibration'],
+      g.best.map((m,i)=>[m.distance_mm==null?'Unconstrained':fmt(m.distance_mm),fmt(m.co_Bq),
+        fmt(m.ba_initial_per_s),g.errors[i]?fmt(g.errors[i].position_error_mm):'—',
+        m.views.flatMap((v,j)=>v.inside?[]:[['A','B−','B+'][j]]).join(', ')||'None'])));
+    if(g.segments?.length&&g.best.length){
+      const detail=node('details');
+      detail.append(node('summary','Compare both rays by segment'),
+        sourceStudyRows(['Ray','Segment','Status','Score gap','Paired simulation SE','Expected missing currents'],
+          g.segments.map(m=>[m.side,m.index+1,m.status.replaceAll('_',' '),fmt(m.score_gap),fmt(m.paired_reference_se),
+            fmt(m.views.reduce((sum,v)=>sum+v.unavailable[0]+v.unavailable[1],0))])));
+      panel.append(detail,node('p','The paired standard error measures simulation variability in the score gap. The inferred range remains conditional on the electronics and available currents.','muted'));
+    }
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),

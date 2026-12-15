@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR195 merged as 13506c906dccf474bb41f98a399d1ec91f496cf3. Release
+student-runtime-59b495cb9863 includes continuous calibration. Measured
+session 94088 completed block 20, giving 21 completed readout blocks.
+These native blocks have 16395 groups, 16117 qualified and 278
+unresolved. The single worker continues with the original inputs.
+
+**Independent continuous range.** Under `stream-mark-range-dec15/`,
+declaration 3b6fec622a9f478ac1b51962af30de788b99e55dd11b77fb760e705a822d0d62
+binds the original off-grid clocks, two-ray geometry and prepared
+reference. The fit and Control consumer are implemented. Assembly
+awaits the weighted currents and the independent observation awaits
+the original 96 groups. Preserve every open observation as unavailable.
+Keep the fitted activity and range conditional on each view's count
+support. The paired linearized error on score differences includes
+simulation fluctuations conditional on the libraries. It supplies
+no location uncertainty for an experiment. No continuous fit has run.
+
 PR194 merged as 7e24637df3b4d623932455217845ca4a4419e4ed. Release
 student-runtime-92c49847cf85 includes the independent mixed mark interface.
 
