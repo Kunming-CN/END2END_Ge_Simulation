@@ -4416,6 +4416,17 @@ The first four patterns distinguish neither segment, left, right
 and both. Other includes every accepted trigger without a complete
 measured cone set. Keep the counts together on their original clock.
 
+Run `gegi_spatial_stream_prediction.py --declaration INPUT` with
+`gegi_spatial_stream_prediction_v1_declaration`, angles, prediction
+(the original continuous prediction), software and scope. This fits
+the five totals jointly to the original complete-record design and
+uses the same schedule split, deletion rule and projection support.
+For an observation supply `gegi_spatial_stream_prediction_v1_observation_declaration`,
+positions, prediction (the new spatial calibration) and scope.
+Link the resulting COMPLETE file with `--mixed-prediction FILE`
+beside the two mixed readout arguments. Unfinished views display
+their original confirmed counts but supply no full-view discrepancy.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

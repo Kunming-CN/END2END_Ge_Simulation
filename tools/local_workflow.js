@@ -4297,6 +4297,18 @@ function showMixedWindows(result){
         rows.map((r,i)=>[view[i],r.single,r.double,r.other,r.boundary])),
       node('p','Each fit allows two residual voltages per contact. Median waveform RMS over fitted allocations · one cell '+rms(medians[0])+' · two cells '+rms(medians[1])+' · nominal noise '+rms(result.sigma_V)+'. The fits estimate interaction sites inside the crystal. Source distance remains unresolved.'));
     if(reason)panel.append(node('p','Unavailable · '+reason+'.'));
+    if(result.prediction){
+      const p=result.prediction;
+      const names=p.complete.map(i=>view[i]).join(' / ');
+      panel.append(node('h4','Source distance from continuous records'),
+        node('p','For each confirmed trigger, the measured cones may intersect neither candidate segment, one segment or both. Other includes every trigger without a complete cone set. The model uses all five totals together.'),
+        sourceStudyRows(['Pose','Neither','Left only','Right only','Both','Other'],p.counts.map((values,i)=>[view[i],...values])));
+      if(p.regions){
+        panel.append(node('p',p.complete.length<3?'Full three-view estimate unavailable. Only '+names+' constrains the outer range. The two-ray model still requires calibration support in every view. A retained distance may have no physical completion.':'All three views contribute to the range calculation.'),
+          sourceStudyRangeTable(p.profiles,[[names,p]]),
+          node('p',(p.background?'Ba alone remains possible. ':'')+'The comparison uses rank '+p.rank+' of '+p.blocks+' reserved groups and a maximum standardized discrepancy of '+p.threshold.toFixed(3)+'. Reference positions outside the training domain in A, B− and B+ · '+p.outside.join(' / ')+'. These limits have no independent coverage measurement.'));
+      }else panel.append(node('p','All three views are incomplete. No full-record estimate is available.'));
+    }
     panel.append(node('h4','Separate check using the simulated current history'),
       sourceStudyRows(['Pose','Unique samples','Earlier voltage above one code','Prediction RMS'],
         rows.map((r,i)=>[view[i],r.codes,r.carried,rms(r.history_rms_V)])),

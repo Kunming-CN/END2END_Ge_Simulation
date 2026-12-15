@@ -2,6 +2,27 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous spatial projection.** In `spatial-reference-windows-dec15/prediction`
+declaration e02b347f73b988df697cca4e6cc0c4083e0dc6fd9f777b01470b2137566aa52b
+produced fed094929373e19c92b787401a96a5a0f395005fae75da6935867f4903248c8a.
+The original design and schedule deletion used five pattern totals
+per complete recording. Reserved rank 19/19 gave 3.081980727871.
+A left-far reference mean remains outside training support.
+The 19 groups were previously used. They provide no new evidence
+of coverage for different activities, real hardware or missing inputs.
+
+In `spatial-mixed-clock-dec15/response` declaration
+8ee700a1b8958f4ffee96d69c35aa6d2e41750a7a82be26ce5da3da631389625
+produced eaa99eb061db41675d1bfdb1f67119b62a015874dcdf486e36f11adef072518f.
+The confirmed vectors (neither, left, right, both, other) are
+(5,0,0,0,38), (0,0,1,0,0) and (4,1,1,0,17). Only B-plus is
+complete. Eliminating both unknown full-view responses while
+retaining all training domains leaves 56.5685 to 113.1371 mm on
+both sides. Ba alone remains possible. No estimate, coverage or
+physical completion is implied. The Control API and rendering
+reopened all counts and all 20 full segments under the saved
+link f2c584860bf46428e7fec1ec4fb807bc5c870cb9b3892214147e7fab6d63888c.
+
 **Continuous calibration geometry.** In `spatial-reference-windows-dec15/angles`,
 declaration d69ea1fd242c81ce53e85678a77c825ee6f2f7afe8677082407a029f473aaab2
 and session 61163 produced

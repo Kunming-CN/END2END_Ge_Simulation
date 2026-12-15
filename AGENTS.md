@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The whole-record angular calibration and the first open mixed
+projection are sealed. Preserve both full rays and the background
+solution. No new fit to these measurements. Reuse the calibration
+for the anonymous continuous measurement interface.
+
 All 2290 continuous conditional cone sets are sealed. Keep the 265
 other window outcomes and all 15402 triggers. Use the five pattern
 totals by complete recording. No isolated-event rate transfer.

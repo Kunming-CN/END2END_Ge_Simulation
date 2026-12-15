@@ -120,14 +120,16 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-Whole-record angular inputs are sealed for all 531 distinct
-continuous calibration recordings. Keep the original 304 training
-and 228 reserved references. The five joint pattern totals per
-recording are the measured vector. Reuse the existing source geometry,
-reference intensities, paired schedule deletion and reserved rank
-to calibrate that vector. Apply it only to the continuous mixed
-positions. Eliminate full-record discrepancies for open views.
-Report a completion envelope separately from full-record estimates.
+The continuous five-pattern prediction is sealed. Reuse the
+531 distinct recordings and all 19 held schedule groups. B-plus
+alone cannot exclude either ray or zero Co. Control displays the
+open limits, not a full observation. End comparisons on this cohort.
+Next connect anonymous measured continuous spatial input to the
+established Control import, result and reopening path. Use the
+same declared calibration and geometry and keep open outcomes
+distinct. Verify the software on a deterministic fixture only.
+Do not regenerate observations, refit this example or tune the
+angular categories, solver budget, seed, exposure or rank.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

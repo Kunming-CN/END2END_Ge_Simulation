@@ -19,6 +19,7 @@ AXIS_RESULT = '.local/gegi-saved-inputs/spatial-axis-comparison.json'
 ANGULAR_RESULT = '.local/gegi-saved-inputs/spatial-angular-endpoints.json'
 ANGULAR_SCORE = '.local/gegi-saved-inputs/spatial-angular-score.json'
 MIXED_WINDOWS = '.local/gegi-saved-inputs/spatial-mixed-windows.json'
+MIXED_PREDICTION = '.local/gegi-saved-inputs/spatial-mixed-projection.json'
 
 
 def spatial_gain_floor(view):
@@ -224,8 +225,47 @@ def mixed_summary(root,score_ref,links):
                 median_rms_V=[median(v) if v else None for v in residuals.values()])
 
 
+def mixed_projection(root,links,link):
+    """Expose measured pattern totals and limits without interpreting an open clock as zero counts."""
+    def load(ref):
+        return W.read(control.asset(root,ref))
+    result = load(link)
+    prediction = load(result['prediction'])
+    positions = load(links['positions'])
+    geometry = load(prediction['geometry'])
+    W.require(result['kind']=='gegi_spatial_stream_prediction_v1_observation'
+              and result['positions']==links['positions'] and result['producer']==prediction['producer']
+              and prediction['center']==load(positions['declaration'])['center']
+              and prediction['settings']==positions['settings']
+              and result['labels']==prediction['labels']==['neither','left','right','both','other'],
+              'Match the measured site fits and the original joint angle categories.')
+    complete,counts = [],[]
+    for j,(name,view) in enumerate(zip(('a','b_minus','b_plus'),result['views'],strict=True)):
+        observed = positions['views'][name]
+        labels = Counter(r['label'] for r in view['patterns'])
+        W.require(view['full_count']==observed['count'] and view['watermark_ns']==observed['input_watermark_ns']
+                  and [p['id'] for p in view['patterns']]==[r['id'] for r in observed['rows'] if r['status']!='rejected_rise']
+                  and view['confirmed']==[labels[k] for k in result['labels']]
+                  and sum(view['confirmed'])==observed['committed']
+                  and (view['projected'] is None)==(observed['count'] is None),
+                  'Use only the complete views for full-record discrepancies.')
+        if observed['count'] is not None:
+            complete.append(j)
+        counts.append(view['confirmed'])
+    W.require(complete==result['complete_views'],'Retain the original full-view set.')
+    report = result.get('completion_envelope') if len(complete)<3 else result
+    output = dict(complete=complete,counts=counts,blocks=len(prediction['scores']),rank=prediction['rank'],
+                  threshold=prediction['threshold'],outside=[len(p['outside']) for p in prediction['poses']])
+    if report:
+        output.update(profiles={k:[dict(distance_mm=p['distance_mm']) for p in v['nodes']]
+                                for k,v in geometry['profiles'].items()},background=report['zero_co_in_support'],
+                      regions={k:[dict(status=r['status'],distance_mm=r.get('distance_mm')) for r in rows]
+                               for k,rows in report['regions'].items()})
+    return output
+
+
 def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_score=None,
-                 mixed_windows=None,mixed_response=None):
+                 mixed_windows=None,mixed_response=None,mixed_prediction=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
@@ -245,6 +285,9 @@ def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_
         links = {key:dict(ref=p.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(p))
                  for key,p in [('positions',mixed_windows),('forward',mixed_response)]}
         mixed_summary(W.ROOT,score,links)
+        if mixed_prediction:
+            projection = dict(ref=mixed_prediction.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(mixed_prediction))
+            mixed_projection(W.ROOT,links,projection)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
     if angular:
         control.preserve(safe_path(W.ROOT,ANGULAR_RESULT),response)
@@ -252,6 +295,8 @@ def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_
             control.preserve(safe_path(W.ROOT,ANGULAR_SCORE),score)
             if mixed_windows:
                 control.preserve(safe_path(W.ROOT,MIXED_WINDOWS),links)
+                if mixed_prediction:
+                    control.preserve(safe_path(W.ROOT,MIXED_PREDICTION),projection)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
     if origins:
@@ -322,6 +367,9 @@ def options(root):
                     linked = safe_path(root,MIXED_WINDOWS)
                     if linked.is_file():
                         reply['spatial_mixed'] = mixed_summary(root,W.read(score),W.read(linked))
+                        projection = safe_path(root,MIXED_PREDICTION)
+                        if projection.is_file():
+                            reply['spatial_mixed']['prediction'] = mixed_projection(root,W.read(linked),W.read(projection))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -496,9 +544,13 @@ if __name__=='__main__':
     parser.add_argument('--angular-score',type=Path)
     parser.add_argument('--mixed-windows',type=Path)
     parser.add_argument('--mixed-response',type=Path)
+    parser.add_argument('--mixed-prediction',type=Path)
     args = vars(parser.parse_args())
     positions = args.pop('mixed_windows')
     forward = args.pop('mixed_response')
+    projection = args.pop('mixed_prediction')
+    if projection and not positions:
+        parser.error('--mixed-prediction needs the matching --mixed-windows.')
     if (positions or forward) and not (positions and forward and args['angular_score']):
         parser.error('Supply --mixed-windows and --mixed-response with the matching --angular-score.')
     angular = args.pop('angular')
@@ -515,7 +567,7 @@ if __name__=='__main__':
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer,origins,axes,angular,angular_score,positions,forward)
+        link_spatial(parallax,transfer,origins,axes,angular,angular_score,positions,forward,projection)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):
