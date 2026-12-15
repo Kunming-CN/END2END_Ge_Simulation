@@ -47,6 +47,11 @@ separates unavailable, unconstrained and fitted distance. Keep the
 calibration donors out of new observations. Use independent input at an interior position
 for M4, preserving the current single-worker ordering. Do not tune
 the two successful examples or recalculate the old four cases.
+The new off-grid observation now has two completed transports and
+96 prepared groups. After archive and weighted collection, collect
+the Co and Ba groups, reduce their isolated measurements, then
+apply the frozen independent estimator before comparing with truth.
+Keep this input separate from further development of the model.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

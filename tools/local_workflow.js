@@ -4461,6 +4461,19 @@ function sourceStudyMixedActivity(data){
     slider.oninput=showRange;
     showRange();
   }
+  if(data.interior_measurement){
+    const g=data.interior_measurement,r=g.report;
+    panel.append(node('h4','Independent interior exposure'),
+      node('p','Each pose uses '+fmt(1000*g.seconds)+' ms. The fit uses the combined counts. The simulated position ('+
+        g.source_mm.map(fmt).join(', ')+') mm enters the error calculation after the fit.'),
+      sourceStudyRows(['Pose',...g.fields],g.counts.map((row,i)=>[['A','B−','B+'][i],...row])),
+      node('p','Known-only fit — '+r.status.replaceAll('_',' ')+'. Range result — '+r.region.replaceAll('_',' ')+'.'));
+    if(r.maxima.length)panel.append(sourceStudyRows(['Best fit XYZ (mm)','Range (mm)','Range error (mm)','Position error (mm)'],
+      r.maxima.map((m,i)=>[m.source_mm.map(fmt).join(', '),fmt(m.distance_mm),
+        fmt(g.errors[i].distance_error_mm),fmt(g.errors[i].position_error_mm)])));
+    panel.append(node('p','Interval includes the source — '+(g.retains_source==null?'undecided':g.retains_source?'yes':'no')+
+      '. One simulated exposure cannot establish interval coverage.','muted'));
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),

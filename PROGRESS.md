@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR189 merged as 47ffd9d45b2390be54cefd4a2dadc80789bb0a51. Release
+student-runtime-5b788d1be8e0 includes the independent range input.
+Session 28011 completed measured block 14.
+
+**Independent interior exposure.** Under `interior-pose-dec15/`
+declaration 7994b355572609d7d9f8f5a7581f8b35049c75ce97b2249e20ef619457549eef,
+transport session 1162 completed transport/COMPLETE.json
+8b5bf86af634172fe948ddba08874974acd95b57525369d77defbe984c1a69d2.
+The world source at (54,0,54) mm is between the 52 and 56 mm
+axis knots. In detector frames A, B− and B+ it becomes (54,0,54),
+(−174,0,66) and (66,0,66) mm. Keep the original 37000 Bq Co and
+initial Ba law for the 6.7567568 ms views. Separate clocks drew
+250/244/246 Co parents and 1194/1136/1212 initial Ba deaths. The
+fresh transports produced 13/1/11 Co and 54/10/7 Ba positive groups.
+All 4186 zero parents and 96 positive parents remain represented.
+
+Native plans are prepared under native-co/plan.json
+e385f0c1984fa7ec8f4cf3fc86d39bb60a28a25fe10b48d7047bf29b8b572dc9
+and native-ba/plan.json
+ff13ce79fbbd966286d85799daa5d5ed402d64c7a9ba5762288209617f5b5552.
+Collect in that order after the live archive worker and the earlier
+121 guided inputs. The new readout, count-only inference, independent
+error report and Control support are implemented. None has run on
+this exposure. No coverage or location result is available yet.
+
 PR188 merged as b4713bb926f3044ed064159def6618b9c8c7b41f. Release
 student-runtime-b3fe3e629ff3 includes the two-ray isolated profile.
 The first 15 native blocks retain 11706 groups and 11501 qualified.

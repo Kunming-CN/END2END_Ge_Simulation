@@ -53,12 +53,19 @@ def transport(declaration,folder):
     cs=read(clock['declaration'])
     live=read(cs['continuous'])
     stop=live['live_time_ns']-read(live['declaration'])['tail_ns']
+    if cfg['kind']==KIND+'_interior':
+        # A new isolated observation shares only the old exposure duration
+        # and inventory law. No original donor birth is an observed parent.
+        W.require(stop==cfg['exposure_ns'] and cs['source_world_mm']==cfg['ba_position_mm']
+                  and not set(cfg['inventory_seeds']).intersection(v['view'] for v in clock['exposures']),
+                  'Use independent inventory clocks at the same physical background position.')
+        clock=dict(live_time_ns=clock['live_time_ns'],exposures=cfg['inventory_views'])
     batch=read(read(read(prior['native'])['plan'])['library'])
     paths=read(batch['blocks'][0])['provenance']['transport_inputs']
     meta=read(paths['prepared.json'])
     for ref in cfg['inputs']:
         bound(ref)
-    W.require(cfg['kind']==KIND+'_declaration' and meta['runtime']==S.runtime_snapshot()
+    W.require(cfg['kind'] in (KIND+'_declaration',KIND+'_interior') and meta['runtime']==S.runtime_snapshot()
               and clock['live_time_ns']==live['live_time_ns'] and stop>0
               and sorted(cfg['inventory_seeds'])==sorted(v['view'] for v in clock['exposures'])
               and not (folder/'batch.json').exists(),'Use the existing independent exposures and geometry.')
