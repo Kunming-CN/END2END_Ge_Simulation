@@ -2931,6 +2931,28 @@ resolution is coarse. The rank interpretation requires exchangeability
 under the finite empirical model. Bank error, physical mismatch and
 choice of the grid are outside that model.
 
+To evaluate independent physical cases, freeze the mixed comparison's
+COMPLETE.json as `reference` in a `gegi_independent_mixed_cases_v1_declaration`.
+Bind the same `native_reference` and producer inputs. Each entry of
+`cases` needs a distinct `case_id`, a `configured_position` from that
+grid and independent `clock_seed`, `cs_seed`, `co_seed` and `noise_seed`.
+Keep one case per position. Run `gegi_independent_mixed_cases.py
+--declaration INPUT --output DIRECTORY` in the existing transport
+environment. Each arrival consumes the next freshly transported
+parent of that isotope. The raw isotope blocks preserve emission
+tracks, including parents that deposit no energy. The ordinal lists
+identify each birth on the common clock.
+
+Use the resulting batch.json in parent history native prepare and
+collect. Groups starting at or beyond the end remain in the census.
+Run `gegi_mixed_case_readout.py --declaration INPUT --native COMPLETE.json
+--output DIRECTORY`. A missing in-window response makes that case
+unavailable. Each available observation replaces the original count
+pair in the pooled rank calculation, keeping all 19 simulated reference
+pairs for each hypothesis. Score the returned set against the configured
+position after inversion. The four cases share the reference libraries
+and cannot establish nominal interval coverage.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

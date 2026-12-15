@@ -240,16 +240,24 @@ The 76 mixed continuous readouts are complete. Only (40,0,40) mm
 is retained by the declared finite empirical test on all 70 cards.
 The other three upper ranks are exactly 1/20. No change to the mark,
 statistic, simulation budget or cutoff. Independent evidence is now
-the most important missing input. Keep the recorded last birth time
-and 5,000-parent stop. Generate one independent mixed holdout per
-declared position with fresh full nuclear transport, clocks and noise.
-Use the existing separate forward-source workflow and model settings.
-Simulate the readout from the resulting held-out currents. Reuse
-the 19 original count pairs per candidate, replacing only the
-observation in each symmetric pooled rank. Attach true labels after
-forming the sets. Record unavailable and wrong outcomes in the
-original four-case denominator. This controlled comparison cannot
-validate continuous intervals or unknown-activity localization.
+available from four additional physical cases. They keep the original
+5,000-parent stop and last birth time but use independent transport,
+clocks and noise. Each symmetric rank uses all 19 frozen reference
+pairs and one new observation. One case retained both positions at
+the correct distance. Three were unavailable. This controlled
+comparison cannot validate continuous intervals or unknown activity.
+
+The next blocking input is the terminal charge response of five
+saved Co60 groups. Separate charge migration at the outer passivated
+edge from unresolved drift near the active faces. Use the actual
+contact geometry, drift implementation and saved 34-channel current
+arrays to determine which physical continuation is supported. Keep
+the original failures and never promote a boundary endpoint to a
+contact by proximity. Do not extend drift limits, tune tolerances
+or generate replacement cases. If continuation is unsupported,
+retain partial observation constraints from the unaffected ADC
+history with separate provenance. Do not apply the full-window
+rank statistic to a shorter record. Reuse the sealed comparisons.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
