@@ -3475,6 +3475,22 @@ three new Co transport seeds. Keep original view names and parent IDs
 inside the left output directory. Prepare only `LEFT/transport/co/batch.json`
 with the original native reference. Retain the right Ba plan for both views.
 
+Prepare the left continuous order with `gegi_paired_stream.py --transport
+LEFT/transport/COMPLETE.json --co-plan LEFT/native-co/plan.json --output
+LEFT/stream`. After right readout use `--schedule LEFT/stream/schedule.json
+--co-native LEFT/native-co/COMPLETE.json --right-recording RIGHT_STREAM/COMPLETE.json
+--output LEFT/stream`. It uses the original Ba current store, delays and
+noise seeds. Use the same calibrated `gegi_stream_mark_range.py` on each
+complete recording. An open recording retains its original prefix.
+
+Use `gegi_paired_measurement.py --transport LEFT/transport/COMPLETE.json
+--co-native LEFT/native-co/COMPLETE.json --right-marks RIGHT_MARKED/COMPLETE.json
+--output LEFT/isolated` after the right isolated marked fit. The command
+reads existing Ba records by reference and reduces the new Co currents.
+`LEFT/isolated/counts` retains the original count estimator result and
+`LEFT/isolated/COMPLETE.json` holds the energy and contact result.
+The combined observation file excludes parent labels and true position.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use
