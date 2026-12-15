@@ -3844,6 +3844,23 @@ includes a trigger at tick k under the exclusive stopping rule.
 This representation keeps common curves shared across hypotheses.
 It includes no raw readout, saved observations or truth file.
 
+### Reuse measured cards in Control
+
+Choose **Continuous readout · Mixed source response**. Under
+**Activity analysis** choose the fit or prediction, then select
+a saved observation or upload the existing measurement file.
+`gegi_observation_control.import_patterns` uses the measured
+`observation.json` and its receipt for saved records. For uploaded
+files the original JSON text preserves the numeric representation
+of times. The normal mixed-input reader checks the three views,
+each pattern, clock resolution and all supplied intersections.
+A saved result or a validation attachment cannot supply the input.
+
+Legacy cone-pattern inputs rely on the matching prediction
+calibration and the user's knowledge of the original sample
+clock for omitted electronics fields. Explicit clock mismatches
+are rejected. Use **Open saved result** for a read-only lookup.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

@@ -375,10 +375,49 @@ def results(root,key):
     return dict(receipt=receipt,result=W.read(file('result.json')))
 
 
+def import_patterns(root,request,template):
+    """Reuse measured cards only. The requested analysis supplies its own activity fields."""
+    import gegi_spatial_mixed_response as mixed
+    W.require(('saved' in request)!=('measurement_json' in request),
+              'Select one saved observation or one measured pattern file.')
+    if 'saved' in request:
+        key = request['saved']
+        folder = directory(root,key)
+        receipt = W.read(safe_path(folder,'COMPLETE.json'))
+        path = safe_path(folder,'observation.json')
+        W.require(receipt['id']==key and receipt.get('method') in ('mixed','spatial')
+                  and receipt['observation_sha256']==W.sha(path),'Use a saved measurement with cone patterns.')
+        source = W.read(path)
+    else:
+        W.require(isinstance(request['measurement_json'],str),'Choose an observation JSON file.')
+        source = W.decode_json(request['measurement_json'])
+    W.require(isinstance(source,dict) and source.get('kind') in (template['kind'],mixed.spatial.KIND+'_input'),
+              'Select a three-view cone pattern or mixed-source observation JSON.')
+    metadata = mixed.fit_template(template)
+    # A cone-pattern export predates the explicit mixed electronics fields.
+    # Its prediction digest binds the calibration, geometry, labels and exposure.
+    clock = ('timeline_sha256','sample_period_ns','phase_ns','context_limit')
+    for key,value in metadata.items():
+        if key in ('views','kind','fit_activities'):
+            continue
+        if key in clock and key not in source and source['kind']==mixed.spatial.KIND+'_input':
+            continue
+        W.require(source.get(key)==value,'Measurement differs from the installed calibration at '+key+'.')
+    metadata['views'] = source.get('views')
+    if request.get('fit_activities') is True:
+        W.require(not {'co_Bq','cs_equilibrium_Bq','ba_initial_per_s'}&request.keys(),
+                  'Omit source rates for an unknown-activity fit.')
+        return metadata
+    del metadata['fit_activities']
+    return dict(metadata,co_Bq=request.get('co_Bq'),cs_equilibrium_Bq=request.get('cs_equilibrium_Bq'))
+
+
 def analyze(studies,raw,method='marginal'):
     """Reserve the existing workflow while the installed scientific Python runs."""
     root,workflow = studies.root,studies.workflow
     settings = observation_profile(root,method)
+    if method=='mixed' and isinstance(raw,dict) and raw.get('kind')=='gegi_import_patterns_v1':
+        raw = import_patterns(root,raw,settings['template'])
     files = observation_files(root,method,settings,raw)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed

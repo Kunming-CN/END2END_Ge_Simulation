@@ -1322,6 +1322,24 @@
                 <select id="gegi-observation-list"><option value="">Choose a result</option></select>
               </label>
             </div>
+            <div id="gegi-pattern-import" hidden>
+              <div class="horizontal">
+                <label>Activity analysis
+                  <select id="gegi-pattern-action">
+                    <option value="">Use settings in the file</option>
+                    <option value="fit">Fit unknown activities</option>
+                    <option value="predict">Predict at supplied activities</option>
+                  </select>
+                </label>
+                <label id="gegi-pattern-cs-label" hidden>Cs-137 in equilibrium (Bq)
+                  <input id="gegi-pattern-cs" type="number" min="0" step="any">
+                </label>
+                <label id="gegi-pattern-co-label" hidden>Co-60 (Bq)
+                  <input id="gegi-pattern-co" type="number" min="0" step="any">
+                </label>
+              </div>
+              <p id="gegi-pattern-hint" class="muted"></p>
+            </div>
             <div class="actions">
               <button type="button" id="gegi-observation-analyze" disabled>Analyze observation</button>
               <button type="button" id="gegi-observation-reopen" disabled>Open saved result</button>
