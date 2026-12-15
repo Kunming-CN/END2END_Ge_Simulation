@@ -2,6 +2,34 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 first independent activity fit.** In `m5-blind-activity-dec15`,
+protocol 5e88158b991c16ef5398dd58b935fb26989e9f90bc0965e88e57e5a09e730fdd
+specified 200 kBq Cs-137 and 32 kBq Co-60 with 6.756757 ms per
+pose plus a 10 microsecond readout tail. The corresponding initial
+Ba-137m rate was 189398.7955 per second. The 617 Co parents and
+3801 initial Ba deaths supplied 27 and 78 signal groups. All 91
+positive groups from 4138 new Cs parents arrived after readout.
+Keep A Ba ordinal 1036 (step limit) and B-minus Ba ordinal 253
+(stopped without contact) unknown.
+
+The anonymous recording f7488fac has 41/12/6 triggers. The
+first two views are open, with 5.32944 and 1.21792 ms settled.
+Three B-minus triggers remain pending. Of 59 measured windows,
+40 had conditional positions, 11 had unqualified energy and 8
+were outside the two-cell model. All five fits were saved before
+the separate truth was joined. Seal c5344320 and scores 937312c0
+cover one unshared exposure. The Control result reopened with
+its linked errors and the summary and display agreed.
+
+At the configured (-80, 0, 80) mm point the inputs are inside
+training support. The boundary fit gave 159.696 kBq Cs and
+48.355 kBq Co, errors of -40.304 and +16.355 kBq. All four
+positive-Co fits reached boundaries. The largest absolute count
+residual at zero Co was 7.429, smaller than 8.694 at the true
+position. This case does not distinguish Co presence or establish
+precision. Keep all alternatives. PR 218 merged at b4e09d6 and
+student-runtime-a6df02545615 shipped.
+
 **M5 separate activity comparison.** Saved anonymous activity
 fits can now be sealed by the existing observation holdout tool
 and compared to a separate Cs and Co truth file. Control reopens

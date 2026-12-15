@@ -18,8 +18,10 @@ def cesium(protocol,folder):
     source = original['source_world_mm']
     model = read(cfg['delays'])
     profile = read(cfg['common'])
-    W.require(cfg['kind']=='gegi_m5_common_holdout_v1_protocol' and profile['delays']==cfg['delays']
-              and original['activity_Bq']==cfg['cs_Bq']==profile['cs_Bq']
+    independent = cfg['kind']=='gegi_m5_activity_holdout_v1_protocol'
+    W.require((independent or cfg['kind']=='gegi_m5_common_holdout_v1_protocol') and profile['delays']==cfg['delays']
+              and original['activity_Bq']==profile['cs_Bq'] and cfg['cs_Bq']>0
+              and (independent or cfg['cs_Bq']==profile['cs_Bq'])
               and cfg['exposure_ns']==model['exposure_ns'] and cfg['live_ns']==model['live_ns']
               and angular['rotation_y_deg']==[0,180,180],'Keep the same source activity, detector and clock.')
     for ref in cfg['software']:
@@ -59,8 +61,14 @@ def acquire(declaration,folder):
     plans['cs'] = cs
     clocks['cs'] = {v['id']:v for v in schedule['exposures']}
     producer = bind(Path(__file__))
+    independent = protocol['kind']=='gegi_m5_activity_holdout_v1_protocol'
+    if independent:
+        W.require(protocol['recording_order']==['mixed'] and
+                  all(v['start']['contract']['cs137_activity_Bq']==protocol['cs_Bq'] for v in clocks['ba'].values()),
+                  'Match both Cs populations and keep a single blind recording.')
     W.require(producer in cfg['inputs'] and source['protocol']==schedule['declaration']==cfg['cohort']
-              and protocol['noise_seeds']==cfg['noise_seeds'] and set(protocol['recording_order'])=={'blank','mixed'}
+              and protocol['noise_seeds']==cfg['noise_seeds']
+              and (independent or set(protocol['recording_order'])=={'blank','mixed'})
               and schedule['producer']==producer and cs['cesium_pose_batch']
               and read(cs['library'])['declaration']==cfg['cs_schedule']
               and schedule['live_time_ns']==cs['live_time_ns']==duration+tail==protocol['live_ns']
@@ -89,7 +97,8 @@ def acquire(declaration,folder):
             identity = dict(declaration=declaration,producer=producer,model=model)
             pairs[model] = capture(folder/f'input-{i}',identity,views,store,cs['native_channels'],
                                    cfg['noise_seeds'],duration,duration+tail)
-    save(folder/'COMPLETE.json',dict(kind='gegi_m5_common_holdout_v1',declaration=declaration,
+    kind = 'gegi_m5_activity_holdout_v1' if independent else 'gegi_m5_common_holdout_v1'
+    save(folder/'COMPLETE.json',dict(kind=kind,declaration=declaration,
                                      producer=producer,pairs=pairs))
 
 
