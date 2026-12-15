@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR198 merged as 6eb473bf7214daf1b3ed4e4656b8c4bce8af4e2e. Release
+student-runtime-0a280b619f82 contains both paired readout consumers.
+
+**Archive continuation.** The original coordinator 14316 and Julia
+23876 stopped with 23 sealed blocks (18001 groups, 17701 qualified
+and 300 unknown) plus 104 saved groups in block 23. The last scheduled
+input had no result. Preserve the old logs and native/interruption-run1.json
+50edbbea1cf752c47de102edb37ab4686b3029a279ffd02059e991684da2c994.
+The same plan, store and request resumed under coordinator 19152 and
+Julia 21392. Use native/run2.log and run2.err. The partial block has
+advanced beyond 104 groups. Readout session 98790 ended before saving
+block 22. Session 11885 resumed from the 22 saved readout blocks and
+completed that block. Leave contact joins after block 10 pending until
+the archive and readout have exited.
+
+**Paired evaluation.** The saved-fit comparison and Control view
+are implemented. Both require the original count, measured energy
+and continuous fits. Retain all tied, open, unsupported and extrapolated
+results. Neither off-grid case has been scored yet.
+
 PR197 merged as 0b211244be8d5c6621725d4dddc12bbd389b6558. Release
 student-runtime-b5a6daa91827 contains the paired transport.
 

@@ -203,6 +203,7 @@
       "tools/gegi_paired_interior.py",
       "tools/gegi_paired_measurement.py",
       "tools/gegi_paired_stream.py",
+      "tools/gegi_paired_range_comparison.py",
       "tools/gegi_interior_measurement.py",
       "tools/gegi_interior_stream.py",
       "tools/gegi_continuous_source_clock.py",
