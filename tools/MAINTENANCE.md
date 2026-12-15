@@ -3293,6 +3293,16 @@ each response and observation to its saturated likelihood. Register
 `parent_mark_likelihood` alongside `parent_response_sets`. The highest
 local iterate cannot replace the all-completion outer regions.
 
+`gegi_archive_cobalt_response.py prepare --declaration INPUT --output
+NATIVE` binds archived transport blocks to the current field and detector.
+Use `collect --output NATIVE` once with the existing Windows native worker.
+One resident worker processes blocks in order. Each original positive
+group is a durable SQLite transaction. Completed blocks have their own
+COMPLETE.json. To pause at a block boundary place a STOP file in NATIVE.
+Resume only after the prior process exits and the stop request clears.
+The same collect command reopens matching groups including failures.
+Archive transport is the physical input. No primary generation occurs.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

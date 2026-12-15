@@ -203,6 +203,10 @@ uncertainty including all unresolved outcomes.
 The 16 exact-mark fits are sealed. All four chose left near. No restart
 or tuning. Next use independent archived simulation inputs for the
 missing detector response. Keep detector, source and pose identities.
+One current-boundary cobalt archive worker has started. Consult state,
+native/plan.json and the latest block store before any continuation.
+Preserve original archive IDs and failures. Resume missing groups only.
+Reduce completed blocks under the same isolated measurement model.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

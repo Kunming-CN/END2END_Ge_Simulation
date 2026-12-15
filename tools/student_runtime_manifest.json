@@ -142,6 +142,7 @@
       "tools/gegi_population_zero_marginal.py",
       "tools/gegi_parent_history_evaluation.py",
       "tools/gegi_parent_history_native.py",
+      "tools/gegi_archive_cobalt_response.py",
       "tools/gegi_guided_cobalt.py",
       "tools/gegi_guided_cobalt_positions.py",
       "tools/gegi_conditional_cobalt_marks.py",
