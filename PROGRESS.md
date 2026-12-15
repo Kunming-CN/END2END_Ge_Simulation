@@ -2,6 +2,36 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Open readout extension.** In `unfinished-clock-dec15/readout`,
+declaration 8543121f650b86af87796ccdf94e817dd90e4d4ebc3e817ae2b05dc32fb25729
+bound seven distinct original checkpoints. Result
+bb2fd2a2d929768715484843d70df0f322eb7654023bf4b693af5aaef7f5fb86
+adds 349 frames before their respective limits. An independent
+piecewise-current solution with the saved two-pole carry and channel
+noise matched all 11,866 ADC codes exactly (verification
+f20cfe85c590e30da0f74fe7addddfd8c86207740e336b33956dc15a8c8b1523).
+Only equal-4-2 added a committed candidate, ID 2 at 1,841,240 ns,
+before the 1,841,247.527 ns arrival. Guard collection and an unsettled
+slow plateau leave its energy unknown. All seven records remain open.
+For the separate original 22,552,158.191 ns measurement the two Cs
+inputs at 80,359.098 and 2,116,419.358 ns add at most 644 and 999 ns
+of support. Neither completes a reference. No fraction decision changed.
+
+**Unfinished carrier times.** Under `unfinished-clock-dec15`,
+declaration b4d4e024d005afb752e58b11fd3338757e4133b62780abd0623f5d269df44270
+and plan f6dc092da2eb15ddd3bbeada8bf4d546e9ff9020b1a831425ba35c6858c5a149
+preceded session 52052. Only unresolved species were propagated
+to recover their missing times with the existing field samples
+and drift settings. All 194 matched the saved position, step count,
+species and contact status. Completion
+7836554fa6899f19f93f51cf358c12799b9dcc75281c780e7fbae5e539400ff4
+retains 11 step limits and two stops without contact. The first
+two independent incomplete Ba groups support 998 ns each. The
+five inventory and one equal-time Co groups support 998–999 ns.
+The five original early Cs groups support 999, 44, 644, 998 and
+998 ns in event order. No field solve, transport, new electrode
+response or completed carrier was needed. No tail is qualified.
+
 **Common-clock validation on that same exposure.** The predeclared
 continuous branch of `cascade-holdout-dec15` used declaration
 8c467767fb08a6c0571562b6ae547ecdc777c0fe67e7d761bd142f4f52c22efd

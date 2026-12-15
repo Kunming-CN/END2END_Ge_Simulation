@@ -2976,6 +2976,24 @@ full count from below. Inverting the original 19-reference rank over all
 integer extensions can exclude positions. A surviving integer pair is
 only an algebraic witness. It need not be physically achievable.
 
+For native groups with unresolved paths but all 34 stored currents,
+use `python tools/gegi_unfinished_clock.py --declaration INPUT`.
+Bind the complete native stores, one matching field request and the
+declared numbers of groups and carriers. The existing Julia project
+recovers timestamps only for unfinished carriers. A surface step
+may be shorter than the requested step. Check every stored endpoint
+and use the last strictly interior local knot before applying the
+deposit delay. The summed grid is usable only while every carrier
+has interpolation support. A group with no stored signals stays
+unavailable. Never replace a failed terminal status with a contact.
+
+Use `python tools/gegi_unfinished_readout.py --declaration INPUT` with
+the completed clock record, each open view and its original stores.
+Each extension starts at the next saved ADC sample. The earliest
+of the supported knot, next input or live end bounds the extension.
+The result retains new codes and committed cards alongside the original
+checkpoint. Never finalize this prefix or add it as a separate exposure.
+
 Use `gegi_mixed_position_activity.py --declaration INPUT --output DIRECTORY`
 in the analysis environment to compare both assignments of the existing
 activity magnitudes. The `gegi_mixed_position_activity_v1_declaration`

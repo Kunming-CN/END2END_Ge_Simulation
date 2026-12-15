@@ -2,6 +2,15 @@
 
 ## Current continuation — 2026-12-15
 
+The 194 missing carrier times in 13 original groups were recovered
+at the unchanged drift cap. Reuse unfinished-clock-dec15, the
+saved native arrays and the original unfinalized checkpoints. A
+common interior charge knot cannot support a terminal decay tail.
+Seven distinct open records now have 349 additional verified frames
+and one additional committed card in equal-4-2. Keep all seven open
+and the original recordings unchanged. Neither Cs clock spans the
+missing part of the count-stop test. Leave its result intact.
+
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one
 unknown, both full rays, zero-Co support and the open A record.

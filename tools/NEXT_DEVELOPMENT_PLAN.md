@@ -73,10 +73,10 @@ calibration are complete. Control imports and reopens the new
 interval method. The interval-only scoring interface is complete.
 The one prospective cascade observation retained both entire rays
 and permitted background alone. Its continuous A record is open.
-End comparisons on this case. Next address incomplete currents in
-the shared readout. Use the existing current stores to distinguish
-missing physical endpoints from a readout that can be certified
-up to a known time. Preserve all unknown tails and native failures.
+End comparisons on this case. The common charge intervals and
+seven open readout extensions are complete. Reuse all original
+recordings. Link these extensions to their saved measurements in
+Control. Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.
 Keep the original
 seven paired columns and independent archive intact. Do not
