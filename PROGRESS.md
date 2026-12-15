@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR200 merged as aa7238a47e7467e7ddd626a9e3e34554f60e9ca7. Release
+student-runtime-cab3a659e3d8 includes the independent observation input.
+
+**Three-view evaluation.** The new `gegi_paired_evaluation.py` entry
+point reopened `paired-interior-left-dec15/stream/schedule.json` in the
+transport environment. All four plans were found. The 121 guided,
+25 right Co, 71 shared Ba and 24 left Co groups await native collection.
+Use `paired-evaluation-dec15` as the single output directory. The
+availability check wrote no measurements. Weighted readout, both
+off-grid estimates and their comparison have yet to run.
+
+**Archive.** The recovered worker sealed block 23 in the original
+store. The first 24 blocks contain 18,796 groups with 18,485 qualified
+and 311 unknown. Session 6809 brought measured readout through block 23.
+Continue block 24 from the running worker. Retain the deferred joins.
+
 PR199 merged as 9f9fd127827fdb94a297e7ceacd3e764124fbf05. Release
 student-runtime-a4d51a28761f includes the matched comparison in Control.
 

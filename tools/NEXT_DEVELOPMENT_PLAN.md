@@ -84,6 +84,11 @@ calibration. Preserve each method separately in the paired comparison.
 The comparison consumer now accepts the saved fits. Register it with
 the right study when both cases complete. Report the paired signed
 differences without interpreting these as independent coverage trials.
+Use the paired evaluation entry point on the sealed left schedule.
+Resume the same paired-evaluation-dec15 directory after the guided
+store, the right Co and Ba stores and the left Co store become available.
+The individual commands above describe its stages. Keep one copy of
+each result and use the same assembled calibration in Control.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
