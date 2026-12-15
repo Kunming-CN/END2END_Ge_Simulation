@@ -105,9 +105,41 @@ def bank_response(index,paired,rates,clock,key,stop,co,ba):
                 calibration_covariance=covariance)
 
 
+def compare_prefix(model,data,views,paired):
+    """A simultaneous reference check only at the two calibrated input strengths."""
+    from gegi_spatial_prefix_calibration import maximum
+    report = dict(status='different_rates',rank=model['rank'],groups=len(model['scores']),
+                  reference_rates=model['rates_per_s'],threshold=model['threshold'])
+    if model['rates_per_s']!=[data['co_Bq'],data['ba_initial_per_s']]:
+        return report
+    rows = []
+    step = data['sample_period_ns']
+    for j,(name,view) in enumerate(zip(NAMES,views,strict=True)):
+        if view['stop_ns']<=0:
+            continue
+        entries = [(round(c['trigger_time_ns']/step),c['id'],model['labels'].index(c['pattern']))
+                   for c in data['views'][name]['cards']]
+        stop = math.ceil(view['stop_ns']/step)
+        for key,bank in model['curves'].items():
+            if paired['banks'][key]['pose']!=j:
+                continue
+            for point,curve in bank.items():
+                r = maximum(curve,entries,stop)
+                rows.append(dict(r,pose=j,bank=key,point=point,within=r['value']<=model['threshold']))
+    return dict(report,status='compared' if rows else 'no_settled_support',rows=rows)
+
+
 def infer(files,path):
     import gegi_spatial_clock_patterns as times
     actual,template = linked(files['timeline'])
+    calibration = None
+    if 'prefix' in files:
+        import gegi_spatial_prefix_calibration as prefix
+        calibration = read(files['prefix'])
+        W.require(calibration['kind']==prefix.KIND and calibration['timeline']==files['timeline']
+                  and calibration['producer']==bind(Path(prefix.__file__)) and calibration['labels']==template['labels'],
+                  'Keep the simultaneous clock calibration attached to its original timelines.')
+        actual['prefix'] = files['prefix']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -133,7 +165,9 @@ def infer(files,path):
             for key,bank in paired['banks'].items():
                 if bank['pose']==i:
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],data['ba_initial_per_s']))
+    check = compare_prefix(calibration,data,views,paired) if calibration else None
     return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
+                prefix_check=check,sample_period_ns=data['sample_period_ns'],
                 labels=data['labels'],co_Bq=data['co_Bq'],ba_initial_per_s=data['ba_initial_per_s'],banks=banks,
                 points=['initial_ba',*paired['points']],positions_mm=paired['positions_mm'],
                 scope='Conditional forward response at supplied rates. Open views only use settled pivots. '

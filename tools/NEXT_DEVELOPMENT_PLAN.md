@@ -120,16 +120,16 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The mixed forward response is now usable from Control on new
-anonymous measurements. The closed, open and no-settled-frame
-software fixture is complete. Do not refit past observations or
-supply numerical failure times as evidence. Next provide the
-held schedule calibration for new measurements ending at unknown
-watermarks. Keep the same reference rates, fixed 19 groups, donor
-banks and 95 percent rank rule. Bound the joint discrepancy over
-all prefix times directly at the saved changes without a time grid.
-Keep held schedules separate from training and a nominal prediction
-distinct from any unknown-rate or distance interval.
+The simultaneous mixed-clock reference is sealed. All 19 group
+maxima occurred in the residual class. Do not vary categories,
+the time grid, thresholds or rates. Keep this comparison separate
+from position inference. Next construct the matched background-only
+reference for the same reserved groups with zero Co at the original
+initial Ba rate. Use the 76 training controls for expected counts.
+Reuse the eight current and 30 original reserved background records.
+Only the 19 missing A-view controls need a new electronic readout.
+Keep all four recorded mixtures untouched. Retain the existing rank,
+five classes, donor identities and complete time support.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

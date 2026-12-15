@@ -4505,6 +4505,13 @@ training histories and a paired schedule jackknife. Inspect each
 inventory separately. A requested response outside the empirical
 input hull is labeled extrapolated. No source is chosen.
 
+For a simultaneous check on all settled times, install the matching
+reserved result with `gegi_observation_control.py link-prefix --prefix
+RESULT`. Keep the exact rates from the input template. Changed rates
+still give forward predictions but skip the fixed-rate comparison.
+A comparison row describes a count difference in one inventory.
+It cannot identify a location or give a calibrated range interval.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

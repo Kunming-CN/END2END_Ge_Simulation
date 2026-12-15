@@ -18,6 +18,7 @@ PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-pai
             'prediction':'.local/gegi-saved-inputs/three-view-prediction.json',
             'spatial':'.local/gegi-saved-inputs/three-view-spatial.json',
             'mixed':'.local/gegi-saved-inputs/three-view-mixed.json'}
+PREFIX = '.local/gegi-saved-inputs/three-view-mixed-prefix.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -146,6 +147,26 @@ def link_stream(path,method='stream'):
              template=stream.template(cal['prepared'])))
 
 
+def link_prefix(path):
+    import gegi_observed_stream_range as stream
+    ref = stream.bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    settings = W.read(safe_path(W.ROOT,PROFILES['mixed']))
+    W.require(model['kind']=='gegi_spatial_prefix_calibration_v1'
+              and model['producer']==stream.bind(W.ROOT/'tools/gegi_spatial_prefix_calibration.py')
+              and model['timeline']==settings['files']['timeline'],'Use the installed mixed training timelines.')
+    preserve(safe_path(W.ROOT,PREFIX),ref)
+
+
+def observation_files(root,method,profile):
+    files = dict(profile['files'])
+    if method=='mixed':
+        link = safe_path(root,PREFIX)
+        if link.is_file():
+            files['prefix'] = W.read(link)
+    return files
+
+
 def link_blank(path):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     blank = W.read(asset(W.ROOT,ref))
@@ -227,7 +248,7 @@ def analyze(studies,raw,method='marginal'):
     profile = safe_path(root,PROFILES[method])
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
     settings = W.read(profile)
-    files = settings['files']
+    files = observation_files(root,method,settings)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed
         clean = mixed.clean(raw,settings['template'])
@@ -290,7 +311,7 @@ def paired_fit(paths,observed):
 def estimate(key,method='marginal'):
     root = W.ROOT
     folder = directory(root,key)
-    files = W.read(safe_path(root,PROFILES[method]))['files']
+    files = observation_files(root,method,W.read(safe_path(root,PROFILES[method])))
     required = {'cascade':('limits',),'stream':('calibration',),'prediction':('calibration','prediction'),
                 'spatial':('calibration','prediction'),'mixed':tuple(files),
                 'matched':('limits','blank')}.get(method,INPUTS)
@@ -366,6 +387,7 @@ if __name__=='__main__':
     commands.add_parser('link-prediction').add_argument('--prediction',type=Path,required=True)
     commands.add_parser('link-spatial').add_argument('--prediction',type=Path,required=True)
     commands.add_parser('link-mixed').add_argument('--timeline',type=Path,required=True)
+    commands.add_parser('link-prefix').add_argument('--prefix',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -383,6 +405,8 @@ if __name__=='__main__':
         link_stream(args.prediction,'spatial')
     elif args.mode=='link-mixed':
         link_stream(args.timeline,'mixed')
+    elif args.mode=='link-prefix':
+        link_prefix(args.prefix)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

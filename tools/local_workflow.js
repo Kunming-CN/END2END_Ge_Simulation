@@ -4529,6 +4529,18 @@ function showMixedResponse(box,r){
       names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
     node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  const check=r.prefix_check;
+  if(check?.status==='different_rates'){
+    box.append(node('p','The simultaneous clock comparison is available only at '+fmt(check.reference_rates[0]/1000)+' kBq of Co and '+check.reference_rates[1]+' initial Ba decays/s.'));
+  }
+  if(check?.status==='compared'){
+    box.append(sourceStudyDetails('Cumulative counts at the reference activities',panel=>{
+      panel.append(node('p','Largest absolute difference in cumulative triggers across the five classes and all settled times. Rank '+check.rank+' of '+check.groups+' reserved clock groups gives a reference limit of '+fmt(check.threshold)+' triggers. Training and reserved inventories differ. A match cannot establish a source position or exclude Ba alone.'),
+        sourceStudyRows(['Calibration bank','Co position','Largest difference','Time (ms)','Class','Within limit'],check.rows.map(v=>[
+          names[v.pose]+' · '+v.bank,source(v.point),fmt(v.value),v.tick==null?'—':fmt(v.tick*r.sample_period_ns/1e6),
+          v.category==null?'—':head[v.category],v.within?'Yes':'No'])));
+    }));
+  }
   for(const bank of r.banks){
     box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
       const data=bank.predictions,observed=r.views[bank.pose].patterns;

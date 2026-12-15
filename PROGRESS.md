@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Simultaneous trigger count comparison.** Under
+`spatial-reference-windows-dec15/clock-patterns/reserved`, declaration
+783d1b0f232f0ed689ae5b054c1213128ca3ee3c9651149d9cc15fd8c13f84dd
+and session 33904 produced
+b0a48c3c12ce41a6389f9e1c962ef8c1d2eb3d36f64769c542c7a76033c33ec2.
+The 19 paired groups all reached their greatest discrepancy in
+the other class. Rank 19 was 30.842101061026383 triggers at tick
+326927 in replicate 16, A, left near. Direct summation gave
+34 versus 64.842101061026 in equal-2-0. This uses the original
+37 kBq and initial Ba rate only. Different inventories prevent a
+coverage claim. The Control example 88f86991 matched the original
+template and produced twelve rows on two views. Example ef166438
+supplied a rounded rate and correctly skipped this comparison.
+The first test incorrectly expected that rounded value to match.
+The test renderer needed an explicit UTF-8 read on Windows.
+Both saved examples reopened and the renderer passed. No original
+observations were rescored.
+
 **Measured mixed response in Control.** Profile
 46d9ac284167bad634b4b889baf669eaeb8af9c909038c3ed1680e7a0dbdae88
 uses the sealed paired training timelines. In

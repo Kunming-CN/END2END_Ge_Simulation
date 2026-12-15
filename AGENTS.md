@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The mixed reference clock maximum is complete at rank 19 of 19.
+Do not rescore prior observations or tune the reference. Use the
+same reserved clocks separately for the missing Ba-only comparison.
+Only 19 A-view background controls need electronic readout.
+
 The mixed forward method in Control is complete for new inputs.
 Only the unaltered training schedules enter predictions. Reserve
 equal-3 for simultaneous prefix calibration at the original rates.
