@@ -332,6 +332,14 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.query or parts.fragment or self.server.workflow_controller is None:
                     raise ValueError('Choose the held-out observation comparison route')
                 return self.send_data(200,comparisons(self.server.workflow_controller.root))
+            if parts.path == '/api/workflow/gegi-studies/observations/patterns':
+                from gegi_observation_control import measured_patterns
+                query = parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
+                if (parts.fragment or self.server.workflow_controller is None or set(query)!={'id'}
+                        or len(query['id'])!=1):
+                    raise ValueError('Choose one saved observation with measured patterns.')
+                data = measured_patterns(self.server.workflow_controller.root,query['id'][0])
+                return self.send_data(200,workflow.encoded(data),filename='three-view-patterns.json')
             if parts.path == '/api/workflow/gegi-studies/observations':
                 from gegi_observation_evidence import options,reopen
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
