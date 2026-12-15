@@ -96,7 +96,7 @@ def acquire(declaration,folder):
             views = [(key,(s['co'] if model=='mixed' else [])+s['ba']+s['cs']) for key,s in signals.items()]
             identity = dict(declaration=declaration,producer=producer,model=model)
             pairs[model] = capture(folder/f'input-{i}',identity,views,store,cs['native_channels'],
-                                   cfg['noise_seeds'],duration,duration+tail)
+                                   cfg['noise_seeds'],duration,duration+tail,source)
     kind = 'gegi_m5_activity_holdout_v1' if independent else 'gegi_m5_common_holdout_v1'
     save(folder/'COMPLETE.json',dict(kind=kind,declaration=declaration,
                                      producer=producer,pairs=pairs))

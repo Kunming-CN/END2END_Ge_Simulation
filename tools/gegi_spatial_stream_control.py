@@ -69,6 +69,8 @@ def export(files,source,*,include_intersections=False):
 def measured_cards(expected,segments,data,raw,*,include_intersections):
     """Keep every accepted trigger aligned with its measured position alternatives."""
     import gegi_spatial_stream_angles as angles
+    import gegi_spatial_samples as samples
+    samples.check_geometry(raw,expected)
     W.require(data['kind']==angles.positions.KIND and data['producer']==stream.bind(Path(angles.positions.__file__))
               and raw['live_time_ns']==expected['live_time_ns'] and raw['exposure_ns']==expected['exposure_ns'],
               'Use the matching anonymous position result and electronics exposure.')

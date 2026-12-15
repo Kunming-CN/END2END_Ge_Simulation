@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Detector geometry on anonymous samples.** Both the standalone
+and paired writers retain the configured detector translations
+and Y rotations in A, B-minus, B-plus order. They obtain only
+these settings from the acquisition calibration. The portable
+exporter checks the declared poses before fitting. The shared
+reader checks them when converting saved positions.
+
+In `transfer/portable/poses`, software example 93279b55 preserved
+the same nonstandard geometry and ordered views on both paths.
+The converter refused it before creating a position directory.
+The 1 mm translation and 1 degree rotation changes, incomplete
+fields, invalid axes and a Boolean angle were all rejected.
+The matching and legacy examples reproduced f03852ba with
+1/0/1 cards and the open B-minus view. No earlier measurements,
+fits or scientific inputs changed. PR 226 merged at e6d6201.
+The previous diagnostic change left the PR 225 package intact.
+
 **Blind Ba edge inputs and diagnostic correction.** The two
 missing currents in m5-blind-activity-dec15 are still unknown.
 All 16 A ordinal 1036 electron endpoints were at x = -45 mm,

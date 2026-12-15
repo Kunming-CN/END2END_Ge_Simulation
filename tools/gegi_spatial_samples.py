@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from base64 import b64decode,b64encode
+from math import isfinite
 from pathlib import Path
 import zlib
 
@@ -14,6 +15,30 @@ from gegi_spatial_inputs import W, bind, joint, read, save, selection
 KIND = 'gegi_spatial_samples_v1'
 POSES = ('a','b_minus','b_plus')
 digital = joint.digital
+
+
+def geometry(data):
+    """Read only the detector settings, in A, B-minus, B-plus order."""
+    poses,angles = data.get('poses_mm'),data.get('rotation_y_deg')
+    W.require(isinstance(poses,list) and isinstance(angles,list) and len(poses)==len(angles)==len(POSES)
+              and all(isinstance(p,list) and len(p)==3 for p in poses)
+              and all(type(x) in (int,float) and isfinite(x) for row in [*poses,angles] for x in row),
+              'Supply three detector translations in mm and three Y rotations in degrees together.')
+    return dict(poses_mm=poses,rotation_y_deg=angles)
+
+
+def check_geometry(raw,template):
+    # Older recordings identify only the three views and assume the calibrated setup.
+    if 'poses_mm' in raw or 'rotation_y_deg' in raw:
+        W.require(geometry(raw)==geometry(template),'Detector poses differ from the three-view calibration.')
+
+
+def measurement(views,exposure,live,setup):
+    """Use the detector configuration bound to the transport declaration."""
+    return dict(kind=KIND,views=views,exposure_ns=exposure,live_time_ns=live,
+                contact_ids=list(digital.CONTACT_IDS),sample_period_ns=digital._DT,volts_per_code=digital._LSB_V,
+                digital_profile_sha256=digital.PROFILE_SHA256,digital_timing_sha256=digital.TIMING_SHA256,
+                **geometry(read(setup['calibration'])))
 
 
 def append_window(frames,first,codes):
@@ -78,10 +103,14 @@ def export(source):
     result = read(source)
     table = read(result['schedule'])
     cfg = read(table['declaration'])
-    schedule = read(read(cfg['transport'])['co_schedule'])
+    transport = read(cfg['transport'])
+    schedule = read(transport['co_schedule'])
+    setup = read(transport['declaration'])
     by_pose = {r['pose']:r['id'] for r in schedule['exposures']}
     W.require(result['producer']==bind(Path(recording.__file__)) and result['observer']==bind(Path(recording.spatial.__file__))
-              and set(by_pose)=={0,1,2} and set(by_pose.values())==set(result['recordings']),
+              and schedule['declaration']==transport['declaration'] and len(schedule['exposures'])==3
+              and set(by_pose)=={0,1,2} and set(by_pose.values())==set(result['recordings'])
+              and [by_pose[i] for i in range(3)]==[v['id'] for v in setup['views']],
               'Keep the original three measured views in physical pose order.')
     views = {}
     for j,name in enumerate(POSES):
@@ -94,9 +123,7 @@ def export(source):
                   'Bind every view to the same recording and available prefix.')
         views[name] = pack(rec)
         unpack(views[name])
-    return dict(kind=KIND,exposure_ns=table['exposure_ns'],live_time_ns=result['live_time_ns'],views=views,
-                contact_ids=list(digital.CONTACT_IDS),sample_period_ns=digital._DT,volts_per_code=digital._LSB_V,
-                digital_profile_sha256=digital.PROFILE_SHA256,digital_timing_sha256=digital.TIMING_SHA256)
+    return measurement(views,table['exposure_ns'],result['live_time_ns'],setup)
 
 
 if __name__=='__main__':

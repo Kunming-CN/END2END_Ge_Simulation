@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The M5 software round includes detector geometry on new anonymous
+samples. Keep the declared pose order, translations and rotations
+from the acquisition. Legacy files assume the calibrated geometry.
+Never insert missing poses, infer them from source truth or repeat
+the old observations. Independent precision remains unverified.
+
 The two blind Ba endpoint groups are understood within the
 saved model. Keep the actual floating-surface rule and both
 missing signals. The corrected terminal diagnostic follows
