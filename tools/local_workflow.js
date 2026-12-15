@@ -4438,6 +4438,29 @@ function sourceStudyMixedActivity(data){
       select,table,node('p','Each decay contributes once. Contacts can occur together on the first trigger. The ranges cover missing responses at this one simulated position and exclude sampling error.','muted'));
     showContact();
   }
+  if(data.pose_range_response){
+    const g=data.pose_range_response,slider=node('input'),label=node('output'),table=node('div');
+    const nodes=g.profiles.left,low=nodes[0].distance_mm,high=nodes.at(-1).distance_mm;
+    slider.type='range';slider.min=0;slider.max=nodes.length-1;slider.step='any';
+    slider.value=(nodes.length-1)/2;
+    slider.setAttribute('aria-label','Distance from pose A in millimetres');
+    function showRange(){
+      const index=Number(slider.value),i=Math.min(Math.floor(index),nodes.length-2),u=index-i;
+      const distance=low+(high-low)*index/(nodes.length-1);
+      label.textContent=distance.toFixed(2)+' mm from A';
+      slider.setAttribute('aria-valuetext',label.textContent);
+      table.replaceChildren(sourceStudyRows(['Ray','XYZ (mm)','A share','B− share','B+ share'],
+        Object.entries(g.profiles).map(([key,rows])=>{
+          const blend=field=>rows[i][field].map((p,j)=>(1-u)*p+u*rows[i+1][field][j]);
+          const p=blend('offsets'),total=p.reduce((a,b)=>a+b,0);
+          return [key,blend('source_mm').map(x=>x.toFixed(1)).join(', '),...p.map(x=>(100*x/total).toFixed(2)+'%')];
+        })));
+    }
+    panel.append(node('h4','Direct interaction shares versus distance'),slider,label,table,
+      node('p','Equal exposure at each detector pose. The two diagonal rays use the original whole-decay endpoints and an interpolated two-line response between them. These fractions precede trigger selection.','muted'));
+    slider.oninput=showRange;
+    showRange();
+  }
   if(data.cobalt_direct_parent){
     const g=data.cobalt_direct_parent,pct=x=>(100*x).toFixed(4)+'%';
     panel.append(node('h4','Direct interactions per Co-60 decay'),

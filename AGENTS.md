@@ -25,6 +25,9 @@ minimum in four examples and extrapolation in all four comparisons.
 No rate or fit tuning. Keep all archived measurements. After the
 automatic review deferral, complete remaining contact joins only
 after native collection and readout have both exited.
+The geometry at the two rays is sealed, including 36 new local maps.
+Reuse these intervals for continuous position and rate estimation.
+The geometry alone does not measure an event or locate the source.
 
 ## Current owner update — 2026-12-14
 
