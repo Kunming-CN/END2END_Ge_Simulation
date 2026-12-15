@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Whole-record predictive calibration.** Under
+`continuous-uncertainty-dec15` declaration
+878799dcdd3873b2c70a46e270f8049672f2323bb00ade4dfe09770c11d9000b
+the 532 reference rows cover 531 distinct recordings on 133 schedules.
+The shared empty-input recording stays within one schedule. Training
+uses 19/19/38 schedules at A/B-minus/B-plus, totaling 304 rows.
+The last complete cohort equal-3 provides the other 228 rows in
+19 three-view blocks. The maximum standardized error is 2.5016540843
+at order 19. Retain the outside-hull A left-far mean. Prediction
+a4287ed73f1105bfb433c57f39add658956d9d04eeafd00eae812af31deaa033
+keeps the whole-exposure and delete-schedule calibration scales
+separate. Direct kernel sums checked all 57 pose maxima to within
+8.35e-12 and confirmed 133 distinct noise seeds (verification
+224f04a43845aac5075b37b5c503c78f0e22481b7e17c1d3c5f1a227020ea454).
+The reference ensemble was used previously. No claim of independent
+coverage, transfer across activities or new measurement follows.
+
 **First independent matched observation.** In `matched-holdout-dec15`
 protocol 249aac5e6f8ec780aee82e09649b3613d952b7bcd5eb8c8edc33f4991caa3675
 and declaration 95775fb4c6adfe48d2d9b56a6163170a6e0fc01285c81c182c6935ea8697d7c4

@@ -4113,6 +4113,27 @@ Run `gegi_observed_stream_range.py --calibration RUN/COMPLETE.json
 --observation INPUT --output .local/three-view-result.json`. No Co
 truth coordinate, parent list or source activity goes into the fit.
 
+For a separate whole-record prediction calibration use
+`python tools/gegi_stream_prediction.py --declaration INPUT` in
+the transport environment. Bind the original continuous calibration,
+geometry, clock, software, replicate count and confidence setting.
+Reserve the last common complete cohort for the ranking step.
+Each schedule supplies four dependent positions. Keep all four
+together, including shared traces. Only training schedules determine
+the fitted kernel slopes, intercept, hulls and scales.
+
+Project the signal onto the fitted response directions to express
+the measured marks in input-count coordinates. The observation
+scale is the largest within-cell standard deviation of entire
+recordings. The calibration scale is the largest jackknife standard
+deviation of the fitted mean over the training hull. Each deletion
+removes one schedule and refits the projection. Combine the scales
+in quadrature to standardize the discrepancies. Rank one maximum
+per replicate across all reserved poses, positions and coordinates,
+centering at expected qualified inputs. This is a model-dependent
+prediction rule. Differences between donor banks, activities and
+interior geometry can violate exchangeability with new measurements.
+
 To use this calibration in Control, run
 `python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
 In **Analyze a three-view observation**, select **Continuous readout ·

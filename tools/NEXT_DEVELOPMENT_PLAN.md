@@ -90,8 +90,10 @@ allows the left example at 97.59–119.96 kBq. The first prospective
 matched measurement is complete. Its isolated interval retains both
 rays and zero Co. The same signal on the continuous clock returned
 a local fit with a −10.7622 mm range error. End work on that case.
-Next address uncertainty for new continuous three-view measurements.
-Use the original paired complete reference recordings as units.
+The whole-record predictive calibration is complete. Next invert
+its simultaneous bands within the training support of every view
+for a new continuous measurement on both rays. Keep the original
+paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,
 preserve paired backgrounds, include every side and retain an explicit
 unavailable outcome outside the supported model. Report no coverage

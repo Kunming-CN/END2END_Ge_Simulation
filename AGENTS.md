@@ -2,6 +2,13 @@
 
 ## Current continuation — 2026-12-15
 
+The whole-record prediction calibration is sealed in
+continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
+clocks, 228 reserved rows on 57 clocks and all 19 three-view maxima.
+One reserved left-far mean is outside training support. Keep it in
+the scale comparison. No prior observation is an independent check
+of this calibration. Do not refit the previous matched observation.
+
 The 194 missing carrier times in 13 original groups were recovered
 at the unchanged drift cap. Reuse unfinished-clock-dec15, the
 saved native arrays and the original unfinalized checkpoints. A
