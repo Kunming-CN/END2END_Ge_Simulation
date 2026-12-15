@@ -246,7 +246,8 @@ def observation_profile(root,method):
         W.require(data['kind']==PORTABLE_KIND and data.pop('content_sha256')==W.digest(data),
                   'Use the original three-view activity model.')
         ref = dict(ref=PORTABLE,sha256=W.sha(model))
-        return dict(files=dict(cs_activity=ref),template=data['template'],segments=data['segments'])
+        return dict(files=dict(cs_activity=ref),template=data['template'],segments=data['segments'],
+                    equilibrium_Bq=data['cs_Bq'] if 'forward' in data else None)
     W.require(path.is_file(),'Install the matching three-view calibration first.')
     return W.read(path)
 
@@ -254,8 +255,9 @@ def observation_profile(root,method):
 def observation_files(root,method,profile,raw=None):
     files = dict(profile['files'])
     if set(files)=={'cs_activity'}:
-        W.require(isinstance(raw,dict) and raw.get('fit_activities') is True,
-                  'Use the unknown-activities template with the compact calibration.')
+        W.require(isinstance(raw,dict) and (raw.get('fit_activities') is True
+                  or (profile['equilibrium_Bq'] is not None and 'cs_equilibrium_Bq' in raw)),
+                  'Use the installed activity template. Supplied rates require the equilibrium prediction model.')
         return files
     if method=='mixed':
         for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK),('radial_response',RADIAL)):
@@ -331,12 +333,19 @@ def options(root):
     reply = dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
     for method in ('stream','prediction','spatial','mixed'):
         if method in methods:
-            reply[method+'_template'] = observation_profile(root,method)['template']
+            profile = observation_profile(root,method)
+            reply[method+'_template'] = profile['template']
+            if profile.get('equilibrium_Bq') is not None:
+                del reply['mixed_template']['ba_initial_per_s']
+                reply['mixed_template']['cs_equilibrium_Bq'] = profile['equilibrium_Bq']
     delays = safe_path(root,CS_DELAYS)
     if compact:
         from gegi_spatial_mixed_response import fit_template
-        reply['activity_only'] = True
-        reply['mixed_template'] = reply['activity_fit_template'] = fit_template(reply['mixed_template'])
+        reply['activity_fit_template'] = fit_template(reply['mixed_template'])
+        reply['common_only'] = 'cs_equilibrium_Bq' in reply['mixed_template']
+        reply['activity_only'] = not reply['common_only']
+        if reply['activity_only']:
+            reply['mixed_template'] = reply['activity_fit_template']
     elif 'mixed' in methods and delays.is_file():
         model = W.read(asset(root,W.read(delays)))
         reply['cs_delay_reference'] = dict(model['reference'],cs_Bq=model['reference_Bq'])

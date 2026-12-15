@@ -2,20 +2,22 @@
 
 ## Continuous source inference — 2026-12-15
 
-The M5 common-readout inference, independent blind comparison
-and separate unknown-activity calibration are complete. Both open
-and complete measurements use the frozen local estimator. Preserve
-the lower zero-Co residual in the blind measurement. No further
-measurements, tuning, replacement trials or accuracy claims.
+M5 common-readout development and the independent comparison
+are complete for this round. End the portability work on both
+activity modes. The first blind result reached a training boundary
+and zero Co had a smaller residual. Preserve all five fits. No
+new science exposure, parameter search or claim of detection or
+position accuracy follows.
 
-The full installation also offers forward predictions at supplied
-Cs and Co activities. Make those same common-readout predictions
-available to student installations with derived calibration alone.
-Keep the initial inventory and new-family contributions distinct.
-Reuse the existing paired weights, timing, conditional support
-and software examples. Do not transfer decision limits to the new
-family response. No raw data in the release. End this portability
-step when the supported predictions agree and both modes are usable.
+Next connect the existing measured-card export to the student
+three-view input. A clean installation currently requires manual
+entry of trigger categories or the development timeline. Accept
+existing measured pattern cards with the same clock, poses and
+missing times from saved measurements, preserving IDs and signed
+crossings. Reuse the calibrated template. No invented geometry,
+source truth, refitting of saved observations or new acquisition.
+Use software examples only. Finish when the imported observation
+is identical to the existing manual input for both activity modes.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

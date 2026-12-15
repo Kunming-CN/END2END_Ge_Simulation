@@ -4375,8 +4375,9 @@ async function observationInventory(selected){
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
   $('gegi-compact-fit').hidden=!v.activity_only;
-  $('gegi-supplied-rates').hidden=!!v.activity_only;
-  $('gegi-mixed-export').hidden=!!v.activity_only;
+  $('gegi-compact-common').hidden=!v.common_only;
+  $('gegi-supplied-rates').hidden=!!(v.activity_only||v.common_only);
+  $('gegi-mixed-export').hidden=!!(v.activity_only||v.common_only);
   $('gegi-fit-input').hidden=!!v.activity_only||!v.activity_fit_template;
   $('gegi-fit-unavailable').hidden=!!v.activity_fit_template;
   $('gegi-fit-template').textContent=v.activity_fit_template?JSON.stringify(v.activity_fit_template,null,2):'';
@@ -4620,7 +4621,7 @@ function showMixedResponse(box,r){
           Math.max(...d.banks.map(bank=>residual(bank,bank.predictions[j]))).toFixed(4):'Outside support'])));
     }));
   }
-  if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  if(!(r.banks||r.cs_readout.banks).length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
   if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){
     box.append(sourceStudyDetails('Measured cone crossings by trigger',panel=>{
       const rows=[];
@@ -4681,7 +4682,7 @@ function showMixedResponse(box,r){
           v.category==null?'—':head[v.category],v.within?'Yes':'No'])));
     }));
   }
-  for(const bank of r.banks){
+  for(const bank of r.banks||[]){
     box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
       const data=bank.predictions,observed=r.views[bank.pose].patterns;
       const means=data.map((v,i)=>[source(r.points[i]),v.status.replaceAll('_',' '),...(v.mean||head.map(()=>null)).map(fmt)]);
