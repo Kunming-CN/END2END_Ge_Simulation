@@ -402,6 +402,21 @@ parent and continuous observations separate. Do not infer individual
 trigger isotopes, use the true point in a fit, or transfer uncertainty
 to the original single-view data. Preserve each miss and ambiguous set.
 
+The two-rate calculation is complete. The near points still fail,
+and both radii remain in all four outer sets. End the isolated count
+and mark sequence. The next physical measurement for M3 is the energy
+spectrum in the continuous mixed-source channel. Existing accepted
+cards carry measured energies for both faces, readout flags, guard
+and strip identities, including noncandidates. Keep their original
+time order and the five incomplete prefixes. Use the original 70-card
+observation under its own startup and stopping law, separately from
+the three-view cases. Use independent calibrated response for Co60
+and the initial Ba137m line and continuum with the same electronics.
+Reuse available currents, apply new electronics only for genuine missing
+spectral inputs, and preserve pileup and partial collection. No cuts
+chosen from the observed spectra, truth assignments or extension of
+old simulations. A single energy cannot label an individual isotope.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

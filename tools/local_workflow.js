@@ -4165,6 +4165,19 @@ function sourceStudyMixedActivity(data){
             range(p.relative_likelihood),range(p.activity_Bq,1000),range(p.activity_interval_Bq,1000)]))));
       }));
   }
+  if(data.inventory_location){
+    const study=data.inventory_location;
+    const interval=values=>values.map(x=>x==null?'unbounded':fmt(x/1000)).join(' to ');
+    panel.append(node('h4','Isolated mixed sources · position and rates'),
+      node('p','Each case uses the other cases to calibrate the initial Ba-137m response. The likelihood uses mixed counts. Its maxima can change with unresolved signals.'),
+      sourceStudyRows(['Simulated Co-60 (mm)','Possible maxima (mm)','Retained distances (mm)','Completions','No supported fit'],
+        study.cases.map(r=>[position(r.example),positions(r.maximizers),r.distances_mm.map(fmt).join(' or ')||'None',r.completions,r.unavailable])),
+      node('p',fmt(100*study.confidence)+'% conservative bounds per case include finite calibration uncertainty. The rates below are projections for each retained position under the isolated model.'),
+      sourceStudyRows(['Simulated Co-60 (mm)','Possible Co-60 (mm)','Co-60 (kBq)','Initial Ba-137m (thousand decays/s)'],
+        study.cases.flatMap(r=>r.retained.map(id=>[position(r.example),position(id),interval(r.outer[id].cobalt_Bq),
+          interval(r.outer[id].initial_barium_mean_rate_per_s)]))),
+      node('p','Cases share calibration signals. These bounds do not apply to the continuous records below.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

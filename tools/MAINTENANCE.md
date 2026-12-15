@@ -3137,6 +3137,29 @@ Register the result as `inventory_pose_readout` alongside the original
 mixed and continuous recordings. Each view retains its noise seed, zero
 deposits and any unresolved prefix.
 
+For the isolated two-rate comparison, bind `inventory` to that study
+result, `isolated` to the independent Co60 exposures and `fixed` to their
+three-view calibration. Use its confidence, producer inputs and scope in
+`gegi_initial_inventory_location_v1_declaration`. Run
+`gegi_initial_inventory_location.py readout --declaration RUN/declaration.json
+--output RUN/execution` once, then `infer` with the same paths. Register
+`inventory_location` alongside `inventory_pose_readout`. The first stage
+reuses the whole-parent electronics for the initial daughters. The second
+combines accepted parent counts by the original first-contact mark, using
+only the other cases for Ba137m calibration. Each case has a common Co60
+rate and a mean rate for deaths of pre-existing Ba137m during the exposure.
+New Cs137 births here contributed no in-window current.
+
+The reported maxima hold the calibration efficiencies fixed within each
+completion. For a candidate point, divide the error probability among
+six Poisson means and twelve binomial efficiencies, using two-sided exact
+marginal intervals. Expand each endpoint over its unknown count. With
+nonnegative rates, the predicted count range must overlap the observation
+interval in every cell. Project these linear inequalities onto each rate.
+This gives a conservative outer set per case under the isolated model.
+Cases share calibration samples. The intervals do not describe continuous
+triggers, experimental coverage or arbitrary off-grid source positions.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
