@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 independent evidence.** Reopened the saved comparison and
+matched its five linked rows to four distinct signal exposure
+sets. There are no unavailable links or shared clocks across
+these four sets. The matched and continuous estimates use the
+same signal. The paired point error is +12.37013394 mm and the
+continuous local error is -10.76215468 mm on a different case.
+Paired, cascade and matched intervals retain the whole range
+and admit background alone. The prediction observation is open.
+The two angular estimates share one separate signal and retain
+all four endpoints and zero Co. These are different methods.
+No pooled error or coverage was calculated. The exact score
+links are retained in the current local holdout comparison.
+
 **M3 implementation handoff to M4.** The radial comparison is
 available on new continuous inputs. The first software check
 caught the calibration view shadowing the measured view. The
