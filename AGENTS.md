@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The independent cascade holdout and its continuous recording are
+sealed in Control. Retain 79/15/25 isolated first triggers, one
+unknown, both full rays, zero-Co support and the open A record.
+No further comparisons on this observation. Use the saved signals
+to address missing-current handling without changing the drift budget.
+
 The 1341 direct-pair transports and 134 double deposits are sealed.
 Keep ancestry outside the measured estimator. The 724 groups and
 isolated readout are complete. Reuse 617 zeros, 700 triggers, 15

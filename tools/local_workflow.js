@@ -4189,6 +4189,17 @@ function observationValidation(box,point,evidence){
     box.append(sourceStudyRows(['Configured side','Distance (mm)','Position','Distance on either ray'],
       [[row.side,fmt(row.distance_mm),status(row.position_retained),status(row.distance_retained)]]));
     if(row.full_range)box.append(node('p','Every modeled distance remains possible. This observation gives no distance resolution.'));
+    const clock=evidence.continuous;
+    if(clock){
+      const counts=clock.counts.map((n,i)=>n==null?clock.committed[i]+' committed, total unknown':n);
+      box.append(node('p','Continuous readout of the same exposure · A / B− / B+ · '+counts.join(' / ')));
+      if(clock.choices.length)box.append(sourceStudyRows(['Continuous fit','Side','Distance (mm)','Range error (mm)','Position error (mm)'],
+        clock.choices.map(v=>[v.status.replaceAll('_',' '),v.side,fmt(v.distance_mm),signed(v.distance_error_mm),fmt(v.position_error_mm)])));
+      else box.append(node('p',clock.status==='open_observation'?
+        'An incomplete electrode signal leaves the full continuous distance unavailable.':
+        'Continuous estimate · '+clock.status.replaceAll('_',' ')));
+      box.append(node('p','Both readouts use the same simulated decays and count as one validation case.','muted'));
+    }
     return;
   }
   const best=point.best.length===1?point.best[0]:null;

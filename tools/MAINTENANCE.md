@@ -3659,6 +3659,12 @@ It writes only a local reference beside the unchanged receipt.
 Reopening a saved analysis displays the comparison. An upload never
 reads source labels or the validation link.
 
+For a scored interval-only case with a full-clock analysis, use
+`--measurement MEASURED/COMPLETE.json --continuous RANGE/COMPLETE.json`.
+The continuous comparison reports committed counts and unknown
+totals for open views. A complete continuous fit uses its own
+calibration. Both displays refer to one set of exposures.
+
 For the paired left position, use `gegi_paired_interior.py --declaration
 PAIR --output LEFT/transport`. The declaration binds the original right
 transport and continuous clock, the reflected source coordinate and

@@ -2,6 +2,40 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Common-clock validation on that same exposure.** The predeclared
+continuous branch of `cascade-holdout-dec15` used declaration
+8c467767fb08a6c0571562b6ae547ecdc777c0fe67e7d761bd142f4f52c22efd
+and 87/16/26 scheduled groups. Session 15088 recorded
+f3281266c493e3a023fa43ae426f2ec600168bd10ebc6b10adce99ef1191b037.
+A has 46 committed triggers and an unknown total after initial
+Ba parent 758 at 4474135.498 ns. B-minus and B-plus closed with
+15 and 25. Result 30196faef71a6d83275da3713e67278c9e6618418193e435458da5a381905408
+keeps the full-clock distance unavailable. Link
+c986a04a7c131e9bd543ad40d01ac059da326084dead3f48355d4addd2d5bd52
+reopened in Control. The rendered comparison uses the saved
+estimate and the shared transport and current stores.
+
+**Prospective cascade observation.** Source
+11da500822ec5d97e0b699f74163b6877e55d824 was frozen before
+protocol bb81faea852b48f6c7ad13a6080a37d5bd5e70fd6777f1a74bd8424ac6ba43b1
+and declaration f19b1904fff77610df08bbfbbc1bb69e0c3933c84046497ae7de60f6470b6113
+in `cascade-holdout-dec15`. Session 51118 transported 264/259/259
+Co and 1160/1227/1228 independent initial Ba parents at the same
+6.75675676 ms per view. Sessions 23994 and 15144 qualified all
+22 Co and 106 of 107 Ba responses. Preserve A Ba parent 758
+at the original step limit. Session 42916 measured these groups.
+The label-free observation 8102ad45b4f4e4d13b7fe8c0ebb9d9bce5e9c7b18f951c1d7b923d66b4333fd6
+has 79/15/25 known first triggers and 1/0/0 unknown. Control saved
+3d57070c40b115e5a012138b4677b5582c5a1f77a6df892731479200117c2f32.
+
+Seal 61085b972540b26d9c8e9d2a622a86d274747824f0da779df57b33820b0820a7
+preceded comparison 53587001ba3138670aefc82782cf0cc3b6f56521b7d7f81d94f06483ce388511.
+The true right-hand range was 98.6506 mm. Both rays retained all
+56.569–113.137 mm and every segment permitted background alone.
+This is one non-detection. The full range contains the source
+without resolving it. There is no point error or measured coverage
+rate. End this comparison without changing the calibration or run.
+
 **M4 interval-only validation.** The scorer seals and reopens a
 cascade region without requiring a point or a separate Ba test.
 The local software example and an explicitly missing case gave

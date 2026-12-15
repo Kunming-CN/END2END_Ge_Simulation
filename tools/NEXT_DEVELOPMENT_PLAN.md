@@ -71,11 +71,13 @@ the conditional support and the sparse off-axis limits. The native
 plan, isolated readout, paired complement and combined simultaneous
 calibration are complete. Control imports and reopens the new
 interval method. The interval-only scoring interface is complete.
-Use one prospective independent isolated observation for the new
-calibration, following the original three-clock holdout protocol.
-Freeze the source revision before drawing the position, then
-seal the measured inference before opening truth. Report full
-ranges and non-detections. End this comparison after one case.
+The one prospective cascade observation retained both entire rays
+and permitted background alone. Its continuous A record is open.
+End comparisons on this case. Next address incomplete currents in
+the shared readout. Use the existing current stores to distinguish
+missing physical endpoints from a readout that can be certified
+up to a known time. Preserve all unknown tails and native failures.
+Do not increase the drift budget or repeat the acquisitions.
 Keep the original
 seven paired columns and independent archive intact. Do not
 change the sealed estimator or use observed truth as calibration.

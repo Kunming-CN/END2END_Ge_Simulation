@@ -30,6 +30,21 @@ def summary(root,receipt,links):
               source['observation']==receipt['id'] and source['result_sha256']==receipt['result_sha256'],
               'Match the sealed estimate and scored case to this observation.')
     result = dict(case=row,scores_sha256=links['scores']['sha256'])
+    if 'continuous' in links:
+        fit,measurement = load(links['continuous']),load(links['measurement'])
+        recording = load(fit['recording'])
+        schedule = load(recording['schedule'])
+        declaration = load(schedule['declaration'])
+        W.require(row['point']=='interval_only' and fit['kind']=='gegi_stream_mark_range_v1'
+                  and declaration['transport']==measurement['transport']
+                  and declaration['calibration']==fit['calibration'] and fit['source_mm']==row['source_mm']
+                  and all(recording['native'][k]==measurement[k+'_native'] for k in ('co','ba')),
+                  'Link the same three mixed exposures to the sealed isolated intervals.')
+        choices = [dict(side=v['side'],distance_mm=v['distance_mm'],status=v['status'],**error)
+                   for v,error in zip(fit['best'],fit['errors'],strict=True) if error is not None]
+        result['continuous'] = dict(status=fit['status'],choices=choices,
+              counts=[v['count'] for v in fit['views']],committed=[v['committed'] for v in fit['views']],
+              result_sha256=links['continuous']['sha256'])
     if 'prefix' in links:
         prefix = load(links['prefix'])
         declaration = load(prefix['declaration'])
@@ -67,7 +82,7 @@ def reopen(root,key):
     return reply
 
 
-def link(sealed,scores,case,measurement=None,prefix=None):
+def link(sealed,scores,case,measurement=None,prefix=None,continuous=None):
     def ref(path):
         return dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     items = [r for r in W.read(sealed)['cases'] if r['id']==case]
@@ -75,19 +90,21 @@ def link(sealed,scores,case,measurement=None,prefix=None):
     key = items[0]['observation']
     receipt = control.results(W.ROOT,key)['receipt']
     links = dict(sealed=ref(sealed),scores=ref(scores),case=case)
-    W.require(bool(measurement)==bool(prefix),'Supply the isolated measurement and continuous prefix together.')
-    if prefix:
+    W.require(bool(measurement)==bool(prefix or continuous) and not (prefix and continuous),
+              'Supply the isolated measurement with one matching continuous result.')
+    if measurement:
         from gegi_observation_export import export
         observed = control.directory(W.ROOT,key)/'observation.json'
         W.require(export(measurement)==W.read(observed),'Link the original isolated measurement only.')
-        links.update(measurement=ref(measurement),prefix=ref(prefix))
+        links['measurement'] = ref(measurement)
+        links['prefix' if prefix else 'continuous'] = ref(prefix or continuous)
     summary(W.ROOT,receipt,links)
     control.preserve(attachment(W.ROOT,key),links)
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('sealed','scores','measurement','prefix'):
+    for name in ('sealed','scores','measurement','prefix','continuous'):
         parser.add_argument('--'+name,type=Path,required=name in ('sealed','scores'))
     parser.add_argument('--case',required=True)
     link(**vars(parser.parse_args()))
