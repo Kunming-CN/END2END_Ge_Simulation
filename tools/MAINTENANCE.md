@@ -3886,8 +3886,13 @@ in the scientific environment. The default center is
 `.local/gegi-corrected-center-calibration.npz`. Pass `--center FILE`
 for the same response at another path. The supplied measurement
 must use the calibrated detector poses, electronics and timing.
-The sample file identifies A, B-minus and B-plus by name and
-does not establish their actual mechanical placement.
+New sample exports copy `poses_mm` (three XYZ detector translations)
+and `rotation_y_deg` from the acquisition's transport declaration
+via its bound calibration, in A, B-minus, B-plus order. Both
+fields must match the activity template before fitting or using
+saved positions. They document nominal placement. For legacy files
+with neither field, confirm the matching setup independently.
+The converter leaves the original samples unchanged.
 
 The command creates a declaration and `COMPLETE.json` in
 `positions/` beside `samples.json`. For a different input

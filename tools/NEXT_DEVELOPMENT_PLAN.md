@@ -2,23 +2,18 @@
 
 ## Continuous source inference — 2026-12-15
 
-The portable sample-to-activity workflow and endpoint investigation
-are complete. The edge/corner cases were outside the contacts.
-The analytical diagnostic now matches actual surface projection.
-Preserve the original limits and both incomplete clocks. End
-endpoint work. Do not infer collection or change sealed results.
+The M5 software round is complete. Both anonymous sample writers
+carry the declared detector translations and Y rotations. The
+portable converter and shared measured-card reader compare them
+with the installed calibration. Keep legacy inputs unchanged.
+Preserve the original two open clocks, all boundary solutions,
+the lower residual at zero Co and the two unresolved Ba currents.
+End changes to the interface, endpoints and local fit.
 
-One input provenance gap remains for newly exported samples.
-The anonymous sample format currently keeps only pose names,
-even when the original setup declares translations and rotations.
-Carry the declared detector poses and rotations through new
-anonymous measurements and check them against the linked
-calibration before fitting. Use acquisition metadata alone.
-Never reconstruct the detector pose from true source coordinates
-or insert calibration defaults into a historical measurement.
-Preserve legacy input compatibility with its documented geometry
-assumption. Use software examples only and leave sealed inputs
-unchanged. No additional interface or model variations.
+The current independent positive-Co example does not establish
+activity precision or Co detection. The earlier paired control
+used supplied rates. Keep both studies sealed. No production
+acquisition, refitting or replacement of the failed case.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

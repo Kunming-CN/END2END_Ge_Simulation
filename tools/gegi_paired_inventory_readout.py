@@ -11,8 +11,10 @@ from gegi_spatial_recording import W,bind,mixed,read,record,save,stream
 KIND = 'gegi_paired_inventory_readout_v1'
 
 
-def capture(folder,identity,views,store,channels,noise,exposure,live):
+def capture(folder,identity,views,store,channels,noise,exposure,live,setup):
     """One independent readout state per view. Export only anonymous ADC observations."""
+    W.require(len(views)==len(samples.POSES) and [key for key,_ in views]==[v['id'] for v in setup['views']],
+              'Keep the declared detector pose order for all three views.')
     folder.mkdir(exist_ok=True)
     snapshots,records = {},{}
     for j,(key,items) in enumerate(views):
@@ -28,10 +30,7 @@ def capture(folder,identity,views,store,channels,noise,exposure,live):
         samples.unpack(snapshots[name])
         records[name] = bind(path)
         print(folder.name,name,rec['status'],rec['committed'],flush=True)
-    digital = samples.digital
-    value = dict(kind=samples.KIND,views=snapshots,exposure_ns=exposure,live_time_ns=live,
-                 contact_ids=list(digital.CONTACT_IDS),sample_period_ns=digital._DT,volts_per_code=digital._LSB_V,
-                 digital_profile_sha256=digital.PROFILE_SHA256,digital_timing_sha256=digital.TIMING_SHA256)
+    value = samples.measurement(snapshots,exposure,live,setup)
     path = folder/'samples.json'
     if not path.exists():
         save(path,value)
@@ -73,7 +72,7 @@ def run(schedule,native,folder):
             views = [(key,(signals[key]['co'] if model=='mixed' else [])+signals[key]['ba']) for key in order]
             identity = dict(schedule=schedule,native=native,producer=producer,model=model)
             pairs[model] = capture(folder/f'input-{slot}',identity,views,store,plans['co']['native_channels'],
-                                   cfg['noise_seeds'],duration,duration+tail)
+                                   cfg['noise_seeds'],duration,duration+tail,source)
     save(folder/'COMPLETE.json',dict(kind=KIND,schedule=schedule,producer=producer,native=native,pairs=pairs))
 
 

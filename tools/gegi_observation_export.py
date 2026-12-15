@@ -24,6 +24,8 @@ def position_model(calibration,settings,center):
 
 
 def check_clock(raw,template):
+    import gegi_spatial_samples as samples
+    samples.check_geometry(raw,template)
     W.require(raw['sample_period_ns']==template['sample_period_ns']
               and raw['exposure_ns']==template['exposure_ns'] and raw['live_time_ns']==template['live_time_ns']
               and set(raw['views'])==set(control.POSES)
