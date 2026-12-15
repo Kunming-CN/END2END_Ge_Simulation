@@ -37,10 +37,14 @@ against separate position truth. Preserve missed sides, non-detections,
 uninformative ranges and unknowns in the denominator. Exact category
 rates can coincide on the left under the saved marginal limits.
 The coupled calibration excludes that equality with a common
-1/4200 allocation across 210 tails. Next expose the paired projection
-for new independent measurements in Control, retaining the original
-profile, identities, point fit and separate background test. Freeze
-the paired version before using any new independent holdout.
+1/4200 allocation across 210 tails. The paired Control path is
+complete. Next use a single prospective, independent M4 exposure
+with the existing fixed three poses, duration, activities, detector,
+readout and both source components. Fix one interior position
+independently of prior outcomes, disjoint clocks and the paired
+estimator before transport. Seal the unlabeled analysis before
+scoring its position. Preserve failures and unknowns without retries
+on new seeds. A single case cannot establish coverage.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

@@ -1315,6 +1315,9 @@
               <label>Observation JSON
                 <input id="gegi-observation-file" type="file" accept=".json,application/json">
               </label>
+              <label>Bounds for a new analysis
+                <select id="gegi-observation-method" disabled></select>
+              </label>
               <label>Saved observations
                 <select id="gegi-observation-list"><option value="">Choose a result</option></select>
               </label>
@@ -1324,6 +1327,7 @@
               <button type="button" id="gegi-observation-reopen" disabled>Open saved result</button>
             </div>
             <p id="gegi-observation-status" class="notice" role="status" aria-live="polite"></p>
+            <p class="muted">Paired bounds use differences measured on shared calibration decays. Both methods use the same point fit and barium test. Saved results retain their original method.</p>
             <details>
               <summary>View geometry and JSON format</summary>
               <p>Use the calibrated GeGI detector with standard isolated readout, zero phase and no added noise. Positions A, B− and B+ in mm are (0, 0, 0), (−120, 0, 120) and (120, 0, 120). Rotate the two B views 180° about Y. The initial barium position is (−40, 0, 40) mm.</p>

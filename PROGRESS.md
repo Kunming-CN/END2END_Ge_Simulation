@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Paired projection in Control.** The separate linked profile
+54d4e41711c1ae83c52d052a52f85137a4e728332c36f00ffa0b2be7a7c15ce1
+uses the paired region with the existing aligned calibration and
+initial Ba reference. In `paired-control-dec15` software receipt
+5a3258ac154c75c17933a4891b84c76ceee1fabdf6ee2d2703e796087d6b4c9d
+and result a7a3d404ed6db57d8070e3156bd889ccefff86ed6a18811cd39e26040d67a5f5
+record a local Control import and saved reopen. The original fixture
+was read in place. Point estimates and the background result matched
+exactly. The observation and reference digests agreed while region
+and result IDs differed. Both report variants displayed their actual
+method in a scripted rendering check. All scientific cases stayed sealed.
+
 **Paired trigger constraints.** Under `paired-trigger-difference-dec15`
 declaration fdc4a62e336ec02707d5a2ea1a18e010b9a8df4846b692cc7d837e224cad81ba,
 differences 423267f5eab41a92c07100d69d903be0541c1cbc6292515a7aac95150a7c8aad,

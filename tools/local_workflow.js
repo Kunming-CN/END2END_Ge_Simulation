@@ -4148,10 +4148,12 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
+const observationMethods={paired:'Paired trigger bounds',marginal:'Original marginal bounds'};
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
   file.disabled=observationBusy||!observationReady;
+  $('gegi-observation-method').disabled=file.disabled;
   list.disabled=observationBusy;
   $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
   $('gegi-observation-reopen').disabled=observationBusy||!list.value;
@@ -4159,8 +4161,11 @@ function observationControls(){
 async function observationInventory(selected){
   const v=await api(observationRoute);
   observationReady=v.ready;
+  const method=$('gegi-observation-method'),previous=method.value;
+  options(method.id,v.methods.map(id=>({id,label:observationMethods[id]})));
+  if(v.methods.includes(previous))method.value=previous;
   options('gegi-observation-list',[{id:'',label:'Choose a result'},...v.saved.map(x=>({id:x.id,
-    label:new Date(x.created).toLocaleString()+' · '+x.observed.join(' / ')+' · '+x.id.slice(0,8)}))]);
+    label:new Date(x.created).toLocaleString()+' · '+observationMethods[x.method]+' · '+x.observed.join(' / ')+' · '+x.id.slice(0,8)}))]);
   if(selected)$('gegi-observation-list').value=selected;
   if(!selected)$('gegi-observation-status').textContent=v.ready?
     'Calibration linked. Choose a JSON file up to 2 MiB or open a saved result.':
@@ -4179,7 +4184,8 @@ function showObservation(reply){
   if(t.decision!=='unavailable')box.append(node('p','The separate background test has an upper p-value of '+fmt(t.p_upper)+
     ' at the '+fmt(100*t.alpha)+'% level. A rejection alone does not identify a source or give a distance.','muted'));
   else box.append(node('p','Too few known triggers for a background comparison.','muted'));
-  box.append(node('h5',fmt(b.confidence*100)+'% nominal outer region'),
+  const method=observationMethods[reply.receipt.method||'marginal'];
+  box.append(node('h5',fmt(b.confidence*100)+'% nominal outer region · '+method),
     sourceStudyRangeTable(r.profiles,[['Measured',b]]),
     node('p','These ranges allow for finite calibration, observation noise from counting statistics and unknown signals within the two modeled rays. Other directions and distances are outside this model.','muted'));
   box.append(node('h5','Best fit using known triggers'));
@@ -4212,7 +4218,8 @@ async function openObservation(upload){
     if(upload){
       const file=$('gegi-observation-file').files[0];
       if(!file||file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
-      const response=await fetch(observationRoute,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
+      const route=observationRoute+($('gegi-observation-method').value==='paired'?'/paired':'');
+      const response=await fetch(route,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
       reply=await response.json();
       if(!response.ok)throw Error(reply.error||'Could not analyze this observation.');
     }else reply=await api(observationRoute+'?id='+encodeURIComponent($('gegi-observation-list').value));
@@ -5960,6 +5967,7 @@ function selectObservation(upload){
   observationControls();
 }
 $('gegi-observation-file').onchange=()=>selectObservation(true);
+$('gegi-observation-method').onchange=()=>selectObservation(true);
 $('gegi-observation-list').onchange=()=>selectObservation(false);
 $('gegi-observation-analyze').onclick=()=>openObservation(true);
 $('gegi-observation-reopen').onclick=()=>openObservation(false);

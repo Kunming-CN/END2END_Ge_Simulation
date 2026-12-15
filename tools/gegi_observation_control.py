@@ -11,6 +11,7 @@ from local_ui_jobs import safe_path
 import scenario_workflow as W
 
 PROFILE = '.local/gegi-saved-inputs/three-view.json'
+PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-paired.json'}
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -73,17 +74,19 @@ def link(calibration,limits,reference):
         asset(W.ROOT,ref)
         files[k] = ref
     cal,band,bg = map(W.read,(calibration,limits,reference))
+    paired = band['kind']=='gegi_paired_trigger_region_v1_calibration'
+    original = band['original_sha256'] if paired else files['limits']['sha256']
     W.require(cal['kind']=='gegi_position_mark_range_v1_calibration' and 'aligned' in cal
-              and band['kind']=='gegi_position_region_v1_calibration'
+              and (paired or band['kind']=='gegi_position_region_v1_calibration')
               and bg['kind']=='gegi_background_test_v1_reference'
               and band['source']['sha256']==files['calibration']['sha256']==bg['calibration']['sha256']
-              and bg['limits']['sha256']==files['limits']['sha256'],
+              and bg['limits']['sha256']==original,
               'Use the aligned calibration, its simultaneous bounds and matching Ba reference.')
     for item in (cal,band,bg):
         source = item['producer']
         W.require(source['ref'].startswith('tools/') and W.sha(safe_path(W.ROOT,source['ref']))==source['sha256'],
                   'Use calibration files from the matching software version.')
-    path = safe_path(W.ROOT,PROFILE)
+    path = safe_path(W.ROOT,PROFILES['paired' if paired else 'marginal'])
     data = dict(kind=KIND+'_inputs',files=files)
     preserve(path,data)
 
@@ -107,8 +110,10 @@ def options(root):
             receipt = safe_path(root,OUTPUTS+'/'+item.name+'/COMPLETE.json')
             if receipt.is_file():
                 entry = W.read(receipt)
-                rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed']))
-    return dict(ready=safe_path(root,PROFILE).is_file(),saved=sorted(rows,key=lambda r:r['created'],reverse=True))
+                rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed'],
+                                 method=entry.get('method','marginal')))
+    methods = [key for key in ('paired','marginal') if safe_path(root,PROFILES[key]).is_file()]
+    return dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
 
 
 def results(root,key):
@@ -122,11 +127,11 @@ def results(root,key):
     return dict(receipt=receipt,result=W.read(file('result.json')))
 
 
-def analyze(studies,raw):
+def analyze(studies,raw,method='marginal'):
     """Reserve the existing workflow while the installed scientific Python runs."""
     root,workflow = studies.root,studies.workflow
     clean = measurement(raw)
-    profile = safe_path(root,PROFILE)
+    profile = safe_path(root,PROFILES[method])
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
     files = W.read(profile)['files']
     key = identity(clean,files)
@@ -145,7 +150,7 @@ def analyze(studies,raw):
             obs = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
             preserve(obs,clean)
             argv = W.transport_prefix(root)+['env','OPENBLAS_NUM_THREADS=1','OMP_NUM_THREADS=1',
-                    'python','-B','../tools/gegi_observation_control.py','estimate',key]
+                    'python','-B','../tools/gegi_observation_control.py','estimate',key,'--method',method]
             log = safe_path(root,OUTPUTS+'/'+key+'/worker.log')
             with log.open('a',encoding='utf-8') as stream:
                 result = studies.runner(argv,cwd=root,env=os.environ.copy(),on_output=stream.write,
@@ -157,18 +162,37 @@ def analyze(studies,raw):
             workflow._active = None
 
 
-def estimate(key):
+def paired_fit(paths,observed):
+    """Use one known-trigger fit and the paired projection on the same observation."""
+    import gegi_paired_trigger_region as paired
+    model,band,raw = map(W.read,(paths['calibration'],paths['limits'],observed))
+    point_model = paired.base.estimator
+    W.require(band['source']['sha256']==W.sha(paths['calibration'])
+              and model['producer']==paired.base.bind(Path(point_model.__file__)),
+              'Use matching aligned and paired calibrations.')
+    point = point_model.infer(model,raw)
+    bounds = paired.infer(band,raw)
+    W.require(point['unknown']==[v['unknown'] for v in bounds['observations']]
+              and point['observed']==[sum(v['marks'].values()) for v in bounds['observations']],
+              'Use the same observed and unresolved records for both estimates.')
+    return dict(kind=KIND+'_paired',producer=paired.base.bind(Path(__file__)),point=point,
+                observation_sha256=W.sha(observed),region_sha256=W.sha(paths['limits']),
+                calibration_sha256=W.sha(paths['calibration']),decision=bounds['decision'],region=bounds)
+
+
+def estimate(key,method='marginal'):
     import gegi_joint_position as joint
     import gegi_background_test as background
     root = W.ROOT
     folder = directory(root,key)
-    files = W.read(safe_path(root,PROFILE))['files']
+    files = W.read(safe_path(root,PROFILES[method]))['files']
     paths = {k:asset(root,files[k]) for k in INPUTS}
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
     dest = folder/'result.json'
     if not dest.exists():
-        fit = joint.infer(paths['calibration'],paths['limits'],observed)
+        fit = (paired_fit(paths,observed) if method=='paired' else
+               joint.infer(paths['calibration'],paths['limits'],observed))
         test = background.infer(paths['calibration'],W.read(paths['reference']),observed)
         W.require(fit['observation_sha256']==test['observation_sha256']==W.sha(observed)
                   and fit['point']['observed']==test['observed'] and fit['point']['unknown']==test['unknown'],
@@ -181,7 +205,7 @@ def estimate(key):
     W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
               and [report[k+'_sha256'] for k in ('calibration','region','reference')]==
                   [files[k]['sha256'] for k in INPUTS],'Resume the same measurement and calibration.')
-    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,created=W.utc(),observed=report['point']['observed'],
+    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=report['point']['observed'],
             observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
 
 
@@ -191,9 +215,11 @@ if __name__=='__main__':
     setup = commands.add_parser('link')
     for field in INPUTS:
         setup.add_argument('--'+field,type=Path,required=True)
-    commands.add_parser('estimate').add_argument('id')
+    run = commands.add_parser('estimate')
+    run.add_argument('id')
+    run.add_argument('--method',choices=tuple(PROFILES),default='marginal')
     args = parser.parse_args()
     if args.mode=='link':
         link(args.calibration,args.limits,args.reference)
     else:
-        estimate(args.id)
+        estimate(args.id,args.method)

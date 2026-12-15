@@ -78,6 +78,9 @@ calibration unchanged when exploiting paired trigger information.
 The 42 guided differences and separate paired projection are complete.
 Use the new joint allocation for the paired method. Preserve the old
 Control profile and all results. No new position or threshold scan.
+Paired bounds are now linked separately in Control. Preserve both
+methods and reopen by saved ID. Freeze one independent M4 observation
+before transport. Its result must be sealed before position scoring.
 
 ## Current owner update — 2026-12-14
 

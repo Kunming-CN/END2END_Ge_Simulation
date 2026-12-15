@@ -3677,6 +3677,15 @@ uses the original observation and result digests, even without the
 calibration installed. Calibration and observations stay outside the
 student software archive.
 
+To enable paired trigger bounds, run the same `link` command using
+the exported paired calibration in place of BOUNDS.json. Keep CAL.json
+and REFERENCE.json unchanged. The paired calibration binds its original
+limits by digest. Control installs a separate
+`.local/gegi-saved-inputs/three-view-paired.json` and offers the paired
+method first. Choose the method before importing an observation. The
+saved result uses the digest of its own limits and retains the original
+choice. A record created before this selector uses marginal bounds.
+
 For independent position validation, fix the case IDs and exposure
 identities before fitting. Use the original clocks of all components,
 including shared background. Fill in the analysis IDs after fitting.
