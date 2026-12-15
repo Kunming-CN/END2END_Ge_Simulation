@@ -5,7 +5,8 @@
 The controlled three-view comparison below is complete. All four
 cases fail to identify a unique correct range. Both empty training banks
 now have separate off-axis transport with 121 groups ready for native
-response. The ongoing 30-block archive worker owns the native lease.
+response. The 30-block archive, measured readout and contact joins
+are complete. The off-axis collection started after lease release.
 The weighted deposit clock is prepared. Reuse it for exactly eight
 changed cells. Keep the 40 other cells, all Ba arrivals and readout
 noise streams, including the held-out observations. The previously

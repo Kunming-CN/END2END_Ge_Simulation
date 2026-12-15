@@ -2,6 +2,38 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR202 merged as 00daecb1a233cba72b220b1ec2611c623e0a7b8b. Release
+student-runtime-f4ec735e777c includes the interval display.
+
+**Completed Co-60 archive.** At (40, 0, 40) mm the original 300,000
+parents produced 23,338 positive groups. The existing fields yielded
+22,941 qualified currents and 397 unknowns. Sessions 9751, 44053,
+14517, 3259 and 66861 completed measured blocks 25–29. The isolated
+no-noise readout retained 22,412 triggered parents and 277,191 quiet
+parents including 276,662 without deposits. The simultaneous 95%
+trigger probability limits are 0.073446–0.077315. Two of 19 pilot
+calibration triggers and four of 19 reserved triggers have exact marks
+absent from this archive. Keep both pilot halves separate.
+
+After both processes exited, session 19636 completed contact joins
+11–29. Control reopened `cobalt-contact-response-dec14`. Grouped by
+zero, one and at least two straight photon crossings, the parent
+counts are 226814/67849/5337, triggers 420/19394/2598 and unknowns
+44/302/51. A straight geometric miss cannot exclude an actual trigger.
+Of the positive groups, 499 have contributions from more than one
+source photon. These results apply only at this position.
+
+Under `archive-cobalt-response-dec14`, native/COMPLETE.json
+d14e31c5447b32c70767f72517cf5dc1053073ff3e6be9c5ceadfbbfc3b65847
+and marks/COMPLETE.json
+28069f07e1179e62ff4f5843b96f0141225ad946969f3485c69aef92e3136002
+are sealed. Under `cobalt-contact-response-dec14`, execution/COMPLETE.json
+8c5a73414b1517234c4641cef9402e67fdd3e63181a02063ee4dd6687e1b3a2b
+and study.json
+f159e82b9226f1c59081fd2293938632055bd30cafd10f67a5d702f2a9b3a5ec
+bind the joint response. Session 94915 started collection of the
+121 prepared off-axis groups after the archive lease was released.
+
 PR201 merged as 01e3606b96f1ab86715b90fbd97edb4a5f8e98a1. Release
 student-runtime-f603b1331191 includes the paired evaluation command.
 

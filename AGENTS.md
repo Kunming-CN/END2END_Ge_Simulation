@@ -2,9 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
-Keep the Dec 14 ownership and automatic delivery rules. The live Co
-worker continues in the same directory. Consume each newly completed
-block with the existing measured readout and contact join. The continuous
+Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
+archive blocks, readouts and contact joins are sealed. Reuse the
+300,000 original parents and keep the 397 unresolved currents.
+The native lease was released. Continue the serial queue from state.
+The continuous
 source clock is sealed. Reuse all 12 traces and the five unfinalized
 input watermarks. A quiet gap cannot erase the two analog pole states.
 Keep controlled continuous comparisons separate from independent
@@ -13,8 +15,8 @@ The three-view controlled rank comparison is sealed. Preserve the
 wrong unique result for case 2 and ambiguous cases 1, 3 and 4.
 The cross-minus-200 and cross-plus-160 training banks have no Ge
 currents. The off-axis correlated transport for both positions is
-complete. Keep its weights and 121 prepared groups. Collect once the
-archive worker releases its lease. Keep held-out data separate.
+complete. Keep its weights and 121 prepared groups. Collection has
+started. Check the existing store before resuming. Keep held-out data separate.
 The eight affected windows now have sealed weighted deposit inputs.
 Preserve the other 40 cells, original background and noise, exact
 failure records and clocks. Do not repeat the full reference ensemble.
@@ -22,9 +24,8 @@ The weighted arrival schedules are also sealed, with at most 89
 changed readouts. Reuse them after collection of all 121 groups.
 The continuous local rate profile is complete with one correct
 minimum in four examples and extrapolation in all four comparisons.
-No rate or fit tuning. Keep all archived measurements. After the
-automatic review deferral, complete remaining contact joins only
-after native collection and readout have both exited.
+No rate or fit tuning. Keep all archived measurements. The deferred
+contact joins completed after native collection and readout exited.
 The geometry at the two rays is sealed, including 36 new local maps.
 Reuse these intervals for continuous position and rate estimation.
 The geometry alone does not measure an event or locate the source.
