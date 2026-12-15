@@ -3468,6 +3468,13 @@ and local detector frames. Each isotope has a separate batch in
 `gegi_parent_history_native.py` and the common native reference.
 Collect them serially after any active worker has finished.
 
+For the paired left position, use `gegi_paired_interior.py --declaration
+PAIR --output LEFT/transport`. The declaration binds the original right
+transport and continuous clock, the reflected source coordinate and
+three new Co transport seeds. Keep original view names and parent IDs
+inside the left output directory. Prepare only `LEFT/transport/co/batch.json`
+with the original native reference. Retain the right Ba plan for both views.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use

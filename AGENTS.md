@@ -47,6 +47,9 @@ Keep independent mixed observations outside this calibration.
 The full-clock calibration has 458 prepared entries and 74 pending
 the weighted reference. Use the same paired records and five open
 watermarks. Never supply isolated step contacts as continuous cards.
+The paired left Co transport is complete and its 24 groups follow
+the queued 121/25/71. Retain the existing right Ba inputs, current
+store, isolated rows and continuous noise seeds for both cases.
 
 ## Current owner update — 2026-12-14
 
