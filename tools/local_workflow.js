@@ -4221,6 +4221,16 @@ function sourceStudyMixedActivity(data){
             num(r.group_rms),num(r.full_rms),r.status])),
         node('p','Root mean square differences use the nominal noise scale. Group sums are divided by the square root of their channel count. The full result keeps every channel at the same time offset. The point model omits split-charge transport. Only the saved positions are compared.','muted'));
     }
+    if(data.three_view_strip_patterns){
+      const g=data.three_view_strip_patterns;
+      const label=k=>'('+g.positions_mm[k].join(', ')+')';
+      panel.append(node('h4','Three views · simultaneous electrode signals'),
+        sourceStudyRows(['Simulated (mm)','Closest (mm)','Position error (mm)','Signed range error (mm)','Outcome'],
+          g.cases.map(c=>[label(c.example),c.closest.map(label).join(' | ')||'—',
+            c.errors.map(e=>e.position_mm.toFixed(2)).join(' | ')||'—',
+            c.errors.map(e=>e.range_mm.toFixed(2)).join(' | ')||'—',c.outcome])),
+        node('p','Each trigger retains its active electrodes on both faces and guards. The comparison needs a nonempty record on each side of every paired exposure. Empty records remain unavailable. These cases reuse the same calibration templates.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));

@@ -88,6 +88,7 @@ ORDERED_LINE_GEOMETRY = 'gegi_ordered_line_geometry_v1'
 STRIP_FOOTPRINT = 'gegi_strip_footprint_v1'
 STRIP_RAY_BANDS = 'gegi_strip_ray_bands_v1'
 STRIP_PULSES = 'gegi_strip_pulses_v1'
+THREE_VIEW_PATTERNS = 'gegi_three_view_strip_patterns_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -214,6 +215,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'strip_footprint': STRIP_FOOTPRINT,
                'strip_ray_bands': STRIP_RAY_BANDS,
                'strip_pulses': STRIP_PULSES,
+               'three_view_strip_patterns': THREE_VIEW_PATTERNS,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2748,6 +2750,14 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==THREE_VIEW_PATTERNS:
+        _,cfg=read(value['declaration'])
+        _,spectra=read(value['spectra'])
+        W.require(value['spectra']==cfg['spectra']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='continuous_spectra'),None)
+            and [r['case_id'] for r in value['cases']]==[r['case_id'] for r in spectra['cases']]
+            and value['status']=='conditional_three_view_patterns','Use the same observed and calibration exposures.')
+        return 'bound'
     if kind==STRIP_PULSES:
         _,cfg=read(value['declaration'])
         _,native=read(value['native'])
@@ -5861,6 +5871,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             {k:v for k,v in ray.items() if k!='events'} for ray in value['rays']])
     if kind==STRIP_PULSES:
         return dict(result,**_pick(value,('qualified','unknown','onset_ns','sigma_V','paths','views')))
+    if kind==THREE_VIEW_PATTERNS:
+        return dict(result,**_pick(value,('cases','positions_mm')))
     if kind==LINE_TOPOLOGIES:
         return dict(result,windows=value['windows'],total=len(value['events']),
                     missing=sum(r['energy_keV'] is None for r in value['events']),
@@ -7449,6 +7461,8 @@ def results(root, config):
             if r['kind']==STRIP_RAY_BANDS and r['binding_status']=='bound'),None)
         mixed_activity['strip_pulses']=next((r['summary'] for r in artifacts
             if r['kind']==STRIP_PULSES and r['binding_status']=='bound'),None)
+        mixed_activity['three_view_strip_patterns']=next((r['summary'] for r in artifacts
+            if r['kind']==THREE_VIEW_PATTERNS and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts
