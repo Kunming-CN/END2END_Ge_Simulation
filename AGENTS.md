@@ -43,9 +43,10 @@ cards. Reuse the same paired records and five open
 watermarks. Never supply isolated step contacts as continuous cards.
 Both full-window continuous results are unavailable at view A.
 Keep the Ba step limits 829 and 920, both checkpoints and all
-committed cards. Any inference on the common prefix must use the
-same unfinalized readout operation on independent references.
-Preserve both B views intact. No new draws or fit adjustments.
+committed cards. The conditional open-prefix comparison is complete.
+Reuse all 152 A reference prefixes and both unmodified B views.
+Both estimates are on the right. Preserve the wrong-side result
+and all alternative solutions. No new draws or fit adjustments.
 
 ## Current owner update — 2026-12-14
 

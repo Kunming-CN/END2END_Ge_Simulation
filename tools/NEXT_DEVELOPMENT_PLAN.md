@@ -2,15 +2,13 @@
 
 ## Continuous source inference — 2026-12-15
 
-The paired interior evaluation is sealed. Both count regions permit
-the full range and the left marked result misses the side. Both
-continuous measurements are open at A. Use the first recorded missing
-onset as the fixed horizon for a separate conditional comparison.
-Apply the same unfinalized electronics to the original A reference
-schedules and noise, keeping the two B records and their calibration
-unchanged. Reuse all committed observations without completing an
-unknown tail. Preserve the original full-duration failures and keep
-the observations out of calibration. No tuning from these two examples.
+The paired interior evaluation and common prefix are sealed. Both
+count regions permit the full range. Isolated marks and the conditional
+continuous fit both select the wrong side for the left position.
+Preserve both full-duration failures and all 152 open reference traces.
+End fit variations on these two examples. The next physical question
+is how well a single response per side predicts the measured contacts
+at distinct incident angles. Use independent calibration records only.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

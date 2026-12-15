@@ -4618,6 +4618,23 @@ function sourceStudyMixedActivity(data){
         node('p','The first column identifies the true side. Each ray uses the same simultaneous limits. A full width leaves the entire modeled distance possible. Undecided segments remain open and are shown separately.','muted'));
     }
   }
+  if(data.paired_prefix){
+    const g=data.paired_prefix,rows=[];
+    for(const [side,c] of Object.entries(g.cases)){
+      const counts=c.views.map(v=>v.committed).join(' / ');
+      if(!c.best.length)rows.push([side,counts,c.status,'—','—','—','—']);
+      c.best.forEach((fit,i)=>{
+        const err=c.errors[i];
+        rows.push([side,counts,fit.status.replaceAll('_',' ')+(c.best.length>1?' · tied':''),
+          fit.source_mm?fit.side+' · '+fmt(fit.distance_mm):'—',fmt(err?.radial_mm),fmt(err?.position_mm),fmt(fit.co_Bq)]);
+      });
+    }
+    panel.append(node('h4','Conditional fit before the missing input'),
+      node('p','View A stops at '+fmt(g.horizon.watermark_ns/1e6)+' ms for both observations and all '+
+        g.references+' calibration entries. Only committed cards enter. Both B views keep their full clocks.'),
+      sourceStudyRows(['True side','Cards A / B− / B+','Status','Ray and range (mm)','Range error (mm)','Position error (mm)','Co (Bq)'],rows),
+      node('p','The full counts at A remain unknown. The fit holds the cutoff fixed. Extrapolated rates lie outside the simulated calibration support.','muted'));
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),

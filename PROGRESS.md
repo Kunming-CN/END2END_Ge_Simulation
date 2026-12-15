@@ -2,6 +2,28 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Common open prefix.** Under `paired-prefix-dec15`, declaration
+e9a94284826699d278f6e3bd34d3c09d4b8e680711f3d355e9c5fa8cd349f991
+binds the first missing A input at 4726160.199874219 ns (236309
+sample frames). Session 83287 used the 152 existing A reference
+schedules and noise at this unfinalized cutoff. All 7211 committed
+cards match prefixes of their original traces. The 380 B entries
+and both complete B observations are unchanged.
+
+Holding this cutoff fixed places both sources on the right. For
+the left truth the estimate is 64.67535 mm and 28.13547 kBq, with
+−11.69218 mm radial error and 100.07448 mm position error. The
+best left alternative has score gap 4.38404 and paired simulation
+standard error 2.91983. For the right truth the estimate is
+82.61168 mm and 61.00340 kBq, with +6.24414 mm radial error. Both
+winning fits are inside local reference support. Neither estimate
+recovers the missing tail or establishes precision. The full counts
+at A remain unknown. Keep both wrong-side results. Control reopened
+execution/COMPLETE.json
+1985de7689cb9adedef873af8d36c031fc8e640ccfd9ba89c17deeafb093037f
+via study.json
+3f120c8508acda4f7706a948f83a42f5abd960954a0ab928ae59db3106a07c94.
+
 PR204 merged as ef16a486d9dc06d16c834d929d42f1e101ce99c2.
 
 **Paired interior positions.** Sessions 23881, 74633 and 78188

@@ -3526,6 +3526,18 @@ undecided and outside the reported retained width. If zero Co is
 allowed, both full modeled rays remain possible. The limits apply
 to the isolated count model only.
 
+Use `gegi_paired_prefix.py --declaration INPUT --output RUN` for
+the separate conditional comparison when both A recordings stop
+at the same first missing input and both B views are complete.
+INPUT binds the paired comparison, assembled calibration, producers
+and the recorded open horizon in ns and frames. Only the original
+A schedules enter the unfinalized readout. Keep the existing noise
+and all B inputs. The fitted statistic uses the number of cards already
+committed by that cutoff. The final A counts remain unknown.
+Register `paired_prefix` with `paired_range_comparison` in Control.
+The comparison holds the missing-input time fixed and cannot calibrate
+coverage or extend either trace past that time.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use
