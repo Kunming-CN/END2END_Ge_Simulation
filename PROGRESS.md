@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Exact-rate ambiguity of the five-category calibration.** Under
+`category-identifiability-dec15`, declaration
+fac3bab9701207e3dd31ba06ffb65c3297bd0fcccf70f85c3078b551adf11f9d
+and analysis c6ff6706cc1c5a8141126df19ab08af8c919de0d6f96d1410ef511bf4604bad8
+use the frozen simultaneous bounds and one shared response per
+column. Equal, strictly positive Co activity and unchanged Ba can
+give exactly the same 15 isolated category rates at the left
+56.569 and 113.137 mm endpoints. The common trigger intervals for
+the two required column groups are [0.041310, 0.058343] and
+[0.003334, 0.044292]. Exact rational probabilities satisfy every
+category and trigger bound and reproduce the same three rows.
+Within this allowed response set, the worst-case mean absolute
+distance error is at least 28.284 mm at any exposure. On the right
+the trigger intervals miss by 0.0106444, and for all four endpoints
+by 0.0301117. These conflicts rule out this equality at equal rates
+only. No measured resolution, detailed contact bound or conclusion
+about a real detector follows.
+
 **Separate truth for three-view validation.** The holdout adapter
 seals a declared list of results and unavailable records before
 reading a distinct truth file. It retains point errors, missing

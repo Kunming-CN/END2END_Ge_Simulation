@@ -34,10 +34,11 @@ Control now accepts unlabeled isolated three-view observations and
 returns joint position, activity and background results. Its software
 fixture is separate from science data. M4 now scores sealed estimates
 against separate position truth. Preserve missed sides, non-detections,
-uninformative ranges and unknowns in the denominator. To distinguish
-finite exposure from calibration ambiguity, check if a single set
-of allowed responses can give identical exact category rates at
-the existing near and far endpoints. Share columns across all views.
+uninformative ranges and unknowns in the denominator. Exact category
+rates can coincide on the left under the saved marginal limits.
+Next use the seven guided columns' paired decay ordinals to bound
+trigger differences directly. Keep the original response version
+and all held-out measurements sealed. Preserve the joint error budget.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

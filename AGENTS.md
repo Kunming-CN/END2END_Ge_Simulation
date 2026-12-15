@@ -71,6 +71,10 @@ Control accepts independent three-view measurements. Keep truth
 outside the measured files. The saved adapter fixture is software
 evidence only. The M4 adapter scores sealed estimates against separate
 truth without fitting. Keep all failures and shared exposures.
+The shared-column category equality check is sealed. Preserve the
+left-endpoint witness and right conflict. Its worst-case bound is
+conditional on the saved marginal response set. Keep the original
+calibration unchanged when exploiting paired trigger information.
 
 ## Current owner update — 2026-12-14
 

@@ -3700,6 +3700,19 @@ Full ranges have their own count. A retained radius need not indicate
 a detection or a useful constraint on distance. The exposure IDs
 cannot certify that observations are independent of training.
 
+Run `python tools/gegi_category_identifiability.py --limits BOUNDS.json
+--output .local/equality.json` to check near and far endpoints at
+equal source activities. At each endpoint the normalized geometry
+cancels. In each view tie together all response columns that must
+match, then merge groups sharing a column. Within each group the
+intersection of every category interval must be nonempty, and its
+attainable sum must meet the common trigger interval at a positive
+probability. The output stores exact rational witnesses or interval
+conflicts. A witness gives identical Poisson count laws at both
+distances. By the triangle inequality at least one of the two mean
+absolute radial errors is at least half their separation. This
+worst-case statement concerns the saved category bounds only.
+
 For one combined measurement run `gegi_joint_position.py --calibration
 CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
 Pass the derived aligned calibration, its matching simultaneous bounds
