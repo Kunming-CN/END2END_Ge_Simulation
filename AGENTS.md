@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The two blind Ba endpoint groups are understood within the
+saved model. Keep the actual floating-surface rule and both
+missing signals. The corrected terminal diagnostic follows
+the selected analytic mode. No algorithm change to native drift,
+readout, source fits or previously sealed results.
+
 The portable three-view chain from existing anonymous samples to
 measured patterns and both activity modes is complete. Reuse
 saved positions and both separately published calibrations.

@@ -22,14 +22,18 @@ function terminal_trial(sim,p,species,cfg)
         "candidate_equals_endpoint"=>candidate==p,"candidate_inside"=>candidate in sim.detector.semiconductor,
         "candidate_contact_ids"=>[c.id for c in sim.detector.contacts if candidate in c.geometry])
     if candidate!=p && !(candidate in sim.detector.semiconductor && isempty(trial["candidate_contact_ids"]))
-        crossing,kind,normal=SSD.get_crossing_pos(sim.detector,sim.point_types,p,candidate)
+        analytic=get(cfg,:analytic_boundary,false)
+        crossing_fn=analytic ? NativeSegmentCrossing.get_crossing_pos : SSD.get_crossing_pos
+        crossing,kind,normal=crossing_fn(sim.detector,sim.point_types,p,candidate)
         trial["crossing_code"]=Int(kind);trial["crossing_position_mm"]=Float64[crossing.x,crossing.y,crossing.z].*1000
         trial["crossing_normal"]=Float64[normal.x,normal.y,normal.z]
         contact=any(c->crossing in c.geometry,sim.detector.contacts)
         trial["crossing_has_geometric_contact"]=contact
         if kind==SSD.CD_FLOATING_BOUNDARY || (kind==SSD.CD_ELECTRODE && !contact)
-            projected=SSD.CartesianVector{T}(SSD.project_to_plane(step,normal))
+            projected=analytic ? NativeSegmentCrossing.surface_step(sim.detector,p,step,normal) :
+                                 SSD.CartesianVector{T}(SSD.project_to_plane(step,normal))
             projected=SSD.modulate_surface_drift(projected)
+            trial["surface_projection"]=analytic ? "analytic" : "native"
             trial["projected_step_mm"]=Float64[projected.x,projected.y,projected.z].*1000
             trial["projected_candidate_equals_endpoint"]=(p+projected)==p
         end

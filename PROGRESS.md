@@ -2,6 +2,33 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Blind Ba edge inputs and diagnostic correction.** The two
+missing currents in m5-blind-activity-dec15 are still unknown.
+All 16 A ordinal 1036 electron endpoints were at x = -45 mm,
+z = 5.5 mm. All 17 B-minus ordinal 253 electron endpoints
+(native ID 1511) were at y = 45 mm, z = 5.5 mm. Neither
+group reached a contact. The guard outer half-width along the
+axes is 41.999845 mm in model 4b6c71c1.
+
+The stored f75280e7 field is nonzero at these points. The old
+one-plane diagnostic projected outside a second face. The actual
+analytic drift already uses the active faces together. At the A
+edge the two-face step retains 0.00115226–0.00115284 mm along
+the edge at 1 ns. At the B-minus corner the three-face step
+vanishes. This is consistent with 1001 samples at A and stopping
+without contact after 836–850 samples at B-minus. It does not
+determine charge collection at a real surface.
+
+Retain endpoints/input.json (78c0a2fc), fields.json (0491d03f),
+projection.json (1c691d13) and corrected.json (2d31cf34).
+The diagnostic now uses the configured analytic crossing and
+surface projection. All 33 projected vectors matched the
+installed correction within 1e-14 mm. The original fields and
+unconstrained steps were unchanged. No carrier was advanced and
+no recording was refit. This research tool is outside the
+student package. PR 225 merged at 3ea9cbc and the current
+student package is student-runtime-0c6c52d288d1.
+
 **Anonymous samples to measured patterns.** The portable
 `--samples` route prepares the existing position solver from
 the corrected center and the calibrated electronic clock.
