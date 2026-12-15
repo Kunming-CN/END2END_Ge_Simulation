@@ -4265,6 +4265,23 @@ async function openObservation(upload){
   }catch(error){info.textContent=error.message;}
   finally{observationBusy=false;observationControls();}
 }
+function sourceStudyInventorySupport(r,lines){
+  const panel=node('section'),fmt=sourceStudyNumber,rows=Object.entries(r.assignments);
+  panel.append(node('h5','Separate prediction with initial barium-137m'),
+    node('p','The original recording started with no daughter nuclei. This comparison assumes nuclear equilibrium before the clock starts at ('+
+      r.position_mm.map(fmt).join(', ')+') mm. It uses '+r.deaths+' initial barium decays, including '+(r.deaths-r.positive)+' with zero germanium energy.'),
+    sourceStudyRows(['Cs activity (kBq)','Mean line parents · empty start','Mean line parents · initial Ba only','Mean line parents · combined'],
+      rows.map(([key,a])=>[fmt(a.cs_activity_Bq/1000),fmt(lines.assignments[key].cs.line.mean),fmt(a.initial_means.line),fmt(a.combined_mean)])),
+    node('p','Each entry counts distinct decays with a line contribution to the crystal before readout. Several decays may overlap. '+
+      'The prediction does not replace the recorded data or count accepted triggers.'),
+    sourceStudyDetails('Initial inventory and current availability',section=>{
+      section.append(node('p','The mean isomer lifetime is '+fmt(r.lifetime_ns/1e9)+' s. '+r.early_line+' decays in the matched library gave a line deposit within the tail duration. '+
+        'The one-sided '+fmt(r.confidence*100)+'% lower bound uses only these prompt deposits. The missing-current probability concerns initial Ba alone.'),
+        sourceStudyRows(['Cs activity (kBq)','Expected initial decays','Lower bound on mean line parents','Chance of an incomplete current'],
+          rows.map(([,a])=>[fmt(a.cs_activity_Bq/1000),fmt(a.expected_deaths),fmt(a.initial_mean_lower),fmt(100*a.missing_current_at_least_one)+'%'])));
+    }));
+  return panel;
+}
 function sourceStudyLineSupport(r,positions){
   const panel=node('section'),pct=x=>Number((100*x).toPrecision(5))+'%';
   const rows=Object.values(r.assignments),fmt=sourceStudyNumber;
@@ -4324,6 +4341,7 @@ function sourceStudySingleOutcome(data){
     node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
     ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
     ...(data.line_support?[sourceStudyLineSupport(data.line_support,data.positions_mm)]:[]),
+    ...(data.inventory_support?[sourceStudyInventorySupport(data.inventory_support,data.line_support)]:[]),
     node('h5','Competing cobalt positions'),
     sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
       ['Isolated counts · fixed response',positions(data.isolated.maximizers)],

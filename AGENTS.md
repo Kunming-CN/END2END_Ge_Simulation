@@ -109,6 +109,9 @@ The left-near column and mixed-line-support-dec15 are sealed.
 Use the two Cs line parents, all 95 other early parents and 19
 clocks without assigning line identity to any recorded trigger.
 Keep a pre-existing Ba inventory separate from this empty start.
+The matched equilibrium line prediction and right-far fraction
+column are complete. Keep all 4764 initial deaths distinct from
+new parents. Do not reinterpret the measured trigger archive.
 
 ## Current owner update — 2026-12-14
 

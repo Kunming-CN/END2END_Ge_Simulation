@@ -3492,6 +3492,19 @@ that could contribute if born at zero, then allow all N births this
 full window. This assumes independent transport parents at fixed
 geometry. It does not bound detector systematics or identify a card.
 
+For an independent initial stock at the same coordinates run
+`python tools/gegi_common_inventory_support.py --declaration INPUT`.
+Bind the line result, original initial-inventory batch and native
+completion, pinned inventory source and confidence. Register the
+generated study.json to compare the two nuclear initial conditions.
+The exposure ends at the original parent stop, followed by the same
+electronics tail. For each mark with first deposit delay d, integrate
+the stock decay intensity through min(T, L−d) if positive. Divide by
+all matched initial deaths including zeros. The additional daughter
+deaths are independent of new parents and are outside the count stop.
+The lower bound uses definite line deposits with d shorter than the
+tail. Its confidence is separate from that of the empty-start bound.
+
 In the existing Linux analysis environment run
 `python tools/gegi_common_readout_fraction.py --declaration INPUT --output FOLDER`.
 The declaration binds the single-view result, prompt mixed response and

@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Initial barium at the original geometry.** The separate study in
+`common-readout-fraction-dec15/inventory-support` uses declaration
+5122fb2755be6b0e1a26faf8ac3678df5fd5fa7c2522d4812b89552f793f92d9.
+Result 78cbbfab8839165ad72d9480345fde005dd2d45c2e1535dcb33659b90b571632
+and manifest eb62eab62fb3bb262dc17fa30f1bfa420bcfe39fd69ec5d566254ecf0a5d6b5b
+reopened in Control. The display check now uses the actual six-digit
+format for the mean lifetime of 220.9055 s. Four matching A views
+at (−40,0,40) mm supply 4764 independent initial deaths, 258 with
+positive deposits and 228 with prompt 661.7 keV line contributions.
+Keep all zeros and the two incomplete currents.
+
+At 185 kBq Cs, the equilibrium stock predicts 3949.047 initial deaths
+through the original last birth and a mean of 188.997 line parents
+depositing before the end. The one-sided 95% lower bound on this mean
+is 169.309 under the fixed transport law. At 37 kBq the corresponding
+means are 789.809 deaths and 37.799 line parents with lower bound
+33.862. Probabilities of an incomplete initial current are 80.95%
+and 28.22%. This prediction leaves the original empty start unchanged.
+It neither simulates readout nor establishes a measured peak count.
+
+The right-far fraction column is complete at
+1c86feeaeb7ac5655420922125318b04d6f5a93fa7667e42613dccf9da4a728d.
+Its 489 cells retain (0.14665590263746897,0.2509671958447153]
+within the complete range. The higher suffix stays unresolved.
+
 **Shared clock and line ancestry.** In
 `common-readout-fraction-dec15/line-support`, declaration
 43f78dfc48f2291d84bb0735015aec2586194a3b64a9b2ef7c785480a34cd475

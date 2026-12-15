@@ -61,9 +61,12 @@ pure-Cs case with no Co location. Do not rescore old cases or add
 a position scan.
 The original whole-parent line support is now complete. New Cs
 decays seldom contribute a 661.7 keV line deposit during this clock.
-Use the separately declared initial Ba library to predict its
-contribution at the matched geometry. Preserve the original empty
-inventory, clock and measured data as a different physical scenario.
+The matched initial Ba prediction is complete. Keep it separate
+from the original empty inventory, clock and measured data.
+Right far is sealed. Collect right near after the live job exits.
+After sealing the joint result, compare the forward line support
+with the recorded simulated deposits only as a separate validation.
+Keep the measured estimate unchanged. No assignment from proximity.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

@@ -126,6 +126,7 @@ COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 SINGLE_OUTCOME = 'gegi_single_acquisition_outcome_v1'
 READOUT_REGION = 'gegi_common_readout_region_v1'
 LINE_SUPPORT = 'gegi_common_line_support_v1'
+INVENTORY_SUPPORT = 'gegi_common_inventory_support_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
@@ -288,6 +289,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'single_acquisition_outcome': SINGLE_OUTCOME,
                'common_readout_region': READOUT_REGION,
                'common_line_support': LINE_SUPPORT,
+               'common_inventory_support': INVENTORY_SUPPORT,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
@@ -2820,6 +2822,22 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==INVENTORY_SUPPORT:
+        _,cfg=read(value['declaration'])
+        _,lines=read(cfg['line_support'])
+        _,batch=read(cfg['batch'])
+        _,native=read(cfg['native'])
+        _,clock=read(batch['schedule'])
+        data=value['support']
+        views=[v for v in clock['views'].values() if v['start']['contract']['position_global_mm']==data['position_mm']]
+        W.require(cfg['line_support']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                             if a.get('role')=='common_line_support'),None)
+                  and read(native['plan'])[1]['library']==cfg['batch']
+                  and data['deaths']==sum(len(v['births_ns']) for v in views)
+                  and data['positive']==len(value['first_delays_ns'])
+                  and data['assignments'].keys()==lines['support']['assignments'].keys(),
+                  'Keep the matched initial inventory separate from the observed recording.')
+        return 'bound'
     if kind==LINE_SUPPORT:
         _,cfg=read(value['declaration'])
         _,plan=read(cfg['plan'])
@@ -6397,7 +6415,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (SINGLE_OUTCOME,READOUT_REGION):
         return dict(result,**value['outcome'])
-    if kind==LINE_SUPPORT:
+    if kind in (LINE_SUPPORT,INVENTORY_SUPPORT):
         return dict(result,**value['support'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
@@ -8206,6 +8224,9 @@ def results(root, config):
         support=next((r['summary'] for r in artifacts if r['kind']==LINE_SUPPORT and r['binding_status']=='bound'),None)
         if support:
             single=dict(single,line_support=support)
+        inventory=next((r['summary'] for r in artifacts if r['kind']==INVENTORY_SUPPORT and r['binding_status']=='bound'),None)
+        if inventory:
+            single=dict(single,inventory_support=inventory)
         region=next((r['summary'] for r in artifacts if r['kind']==READOUT_REGION and r['binding_status']=='bound'),None)
         if region:
             single=dict(single,readout_fraction=region)
