@@ -3701,6 +3701,31 @@ no comparison. The availability probability covers the entire
 simulated record. Use the earlier reference thresholds only with
 their own model. A measured pattern has no simulated parent tag.
 
+For the independent software check, `gegi_interior_pose.py`
+prepares the Co and initial Ba populations. Use the same registered
+protocol with `gegi_cs_common_holdout.py --protocol FILE --output
+CS_FOLDER` for the independent new Cs families. Prepare and collect
+the three separate native batches. A zero in-window Cs population
+is a valid input. Preserve all the late groups in the census.
+
+Use `gegi_cs_common_holdout.py --capture FILE --output FOLDER` for
+the two readouts with common background and noise. The capture
+declaration links the three original clocks, plans, stores, noise
+seeds and the frozen cohort protocol. Each numbered slot supplies
+only `samples.json` to the measured position pipeline. Export
+`reference.json` at the same two reference activities in both
+slots. Save the Control receipt in each slot before joining truth.
+
+Run `gegi_cs_common_comparison.py --capture COMPLETE.json --results
+RESULT0 RESULT1 --output FILE` on the sealed predictions in slot
+order. The discrepancy for one source hypothesis is the largest
+absolute difference of observed and mean counts over the five
+categories and the banks of all three views. Each observed view
+uses its own settled duration. An empty settled interval in any
+view leaves the three-view comparison unavailable. All tied
+minima are retained. A smaller discrepancy describes these
+measurements only. There is no calibrated classification threshold.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

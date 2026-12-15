@@ -4559,10 +4559,20 @@ function showMixedResponse(box,r){
         return;
       }
       panel.append(node('p','Mean counts over each settled interval, conditional on available currents. Changes use the same initial Ba, cobalt and noise. Columns follow the measured angular patterns.'),
-        sourceStudyRows(['View','Training bank','Source',...head,'Total change','All currents available'],d.banks.flatMap(bank=>
+        sourceStudyRows(['View','Training bank','Source',...head,'Total change','Max absolute residual','All currents available'],d.banks.flatMap(bank=>
           bank.predictions.map(v=>[names[bank.pose],bank.key,v.point?source(v.point):'Cs with initial Ba',...v.mean.map(fmt),
-            fmt(v.delta.reduce((a,b)=>a+b,0)),fmt(100*v.no_unknown)+'%']))),
+            fmt(v.delta.reduce((a,b)=>a+b,0)),fmt(Math.max(...v.mean.map((x,i)=>Math.abs(x-r.views[bank.pose].patterns[i])))),
+            fmt(100*v.no_unknown)+'%']))),
+        node('p','The largest absolute difference between measured and mean counts uses all five categories in this view. It has no calibrated decision threshold.'),
         node('p',d.counts.changed_schedules+' training clocks with new currents, '+d.counts.reused_schedules+' unchanged. Availability refers to the full simulated window. Shared clocks preserve dependence between positions. The original decision limits apply only to the original model.'));
+      if(new Set(d.banks.map(bank=>bank.pose)).size<3){
+        panel.append(node('p','Three-view comparison unavailable because at least one view has no settled interval.'));
+        return;
+      }
+      const scores=d.banks[0].predictions.map((v,j)=>Math.max(...d.banks.map(bank=>
+        Math.max(...bank.predictions[j].mean.map((x,i)=>Math.abs(x-r.views[bank.pose].patterns[i]))))));
+      panel.append(sourceStudyRows(['Source','Maximum across the three views (counts)'],
+        d.banks[0].predictions.map((v,j)=>[v.point?source(v.point):'Cs with initial Ba',scores[j].toFixed(4)])));
     }));
   }
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));

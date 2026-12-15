@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The independent common-readout pair in m5-independent-common-dec15
+is sealed. Both configured models have the smallest discrepancy.
+All old decision limits still accept both observations. Keep the
+one open view and all 89 late Cs groups. No threshold adjustment,
+additional trial, reclassification or transfer of the old limits.
+
 Common readout in m5-cs-activity-dec15/common is complete. Keep
 all 44 changed traces, two changes with no net gain and 67 reused
 schedules. The new fixed-rate predictions have no calibrated
