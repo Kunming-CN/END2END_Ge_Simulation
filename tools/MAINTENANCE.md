@@ -3618,6 +3618,18 @@ first trigger. Entries contain `first_step_contacts` (unique IDs 1–34),
 (string array). Keep the original isolated standard readout at zero
 phase without added noise. Continuous cards require a different model.
 
+To use separate responses at all eight local positions, export
+`gegi_position_mark_range.py --matched RUN/COMPLETE.json --output CAL.json`
+from the four-position calibration. Run `gegi_position_mark_range.py
+--calibration CAL.json --observation INPUT.json --output RESULT.json`
+with the same observation format. Store all outputs under `.local/`.
+Each node interpolates the two measured endpoint responses per direct
+interaction and applies its own geometric factor. The local derivative
+shares each physical response across poses and combines guided parent
+influences before estimating within-guide variance. The missing-parent
+envelope uses the ratio of missing to known mass for each active
+column and pose. It does not include sampling or interpolation error.
+
 For the interior comparison, replace `--observation` with `--count-fit
 RESULT/COMPLETE.json` and specify an output directory. This exports the
 combined observations without truth labels. Register `measured_mark_range`

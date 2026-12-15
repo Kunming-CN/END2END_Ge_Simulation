@@ -11,11 +11,12 @@ of measured contacts across positions is complete. The differences
 are comparable to sampling variation. Preserve the eight-position
 response and the coupled off-axis emissions. All four matched cross
 columns are now complete. The right-hand response differs more when
-the trigger rate is included. Carry the position-specific measured
-columns into the joint three-pose range and activity estimator.
-Propagate the shared parent covariance within the two photon guides.
-Use fresh independent inputs for evaluation. Preserve zero-source
-solutions and separate missing-current bounds from sampling errors.
+the trigger rate is included. The joint three-pose range and activity
+estimator now uses all eight local columns and the paired guided
+influences. The measured interface and algebraic checks are complete.
+Evaluate it on a paired interior position distinct from the previous
+examples and independent of the calibration. Keep the fixed clocks,
+Ba inputs, seeds and exposure. Report dependence between examples.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

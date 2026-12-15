@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Position-specific isolated estimator.** `position-mark-range-dec15`
+declaration eb5104d9df17adbad254fba85be1aae302dd3c5e1748593060796ec75c8f351f,
+calibration 13726bc6c303899f7fa3899db75f933e62728f8395c47fab2a7bc3000fa61a4d,
+algebra bca2a396ac03727d8807ef348f0873184ccf409cec64471d9621f96e19140809.
+The frozen measured-input estimator uses four coupled off-axis columns,
+the independent 300,000-parent right-near archive, three training halves
+and the three initial Ba pools. The aligned left-far, left-near and
+right-far columns have just 3, 15 and 6 triggers. Treat their sampling
+errors explicitly. Local errors condition on the chosen ray, segment
+and geometric calibration. Unresolved-parent bounds are separate.
+All twelve endpoint mappings and the paired Gram matrix matched.
+Zero triggers kept all twenty segments. On each ray an algebraic
+forward mean with weights 2, 3, 4 inverted to those weights within
+1e-9. These checks used no measured test data and imply no resolution.
+
 **Four matched off-axis responses.** Under `paired-cross-calibration-dec15`
 the new (−160,0,80) and (+200,0,40) mm simulations reuse all 500 donor
 decays and both alternating photon guides. Declaration
