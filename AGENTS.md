@@ -179,7 +179,8 @@ all 70 IDs and the 26/30/31 work. A diagnostic window does not establish
 an isotope, full absorption or a physical interaction count.
 Both minimum covers are now sealed. Reuse 55 initial states for original 47
 and 436 for 62, retaining the two unavailable (14,19) covers in 47.
-Check the existing calibration reason before any new cell calculation.
+The (14,19) center is now measured separately. All 11 depths stopped
+at the original step limit. Preserve the results without repeating them.
 Next use measured internal scatters and finite vertices under the plan.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
