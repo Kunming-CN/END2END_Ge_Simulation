@@ -2,6 +2,16 @@
 
 ## Continuous source inference — 2026-12-15
 
+The paired interior evaluation is sealed. Both count regions permit
+the full range and the left marked result misses the side. Both
+continuous measurements are open at A. Use the first recorded missing
+onset as the fixed horizon for a separate conditional comparison.
+Apply the same unfinalized electronics to the original A reference
+schedules and noise, keeping the two B records and their calibration
+unchanged. Reuse all committed observations without completing an
+unknown tail. Preserve the original full-duration failures and keep
+the observations out of calibration. No tuning from these two examples.
+
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
 candidate sets unchanged. Keep the original clocks and failures.

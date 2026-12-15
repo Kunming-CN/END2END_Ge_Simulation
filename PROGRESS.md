@@ -2,6 +2,35 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR204 merged as ef16a486d9dc06d16c834d929d42f1e101ce99c2.
+
+**Paired interior positions.** Sessions 23881, 74633 and 78188
+completed the right Co (25/25 qualified), shared Ba (69/71) and
+left Co (24/24) stores. Sessions 51554 and 70875 applied the frozen
+fits. Under `paired-evaluation-dec15`, comparison/COMPLETE.json
+4001612b689d2d1735c72e50d7c040730fd61020808032134db65e800fb54cd2
+and study.json
+cfcfc691769d78b20f64f2e50ca9b303bf2b7491b0148c465722ba7679ec3675
+are complete. Control reopened the comparison.
+
+Truth is (±54, 0, 54) mm, radius 76.36753 mm, Co activity 37 kBq.
+Isolated known trigger counts are 64/15/8 left and 60/10/18 right,
+with two unknown Ba parents at A for both. Counts select the correct
+side with radii 67.88225 and 91.64480 mm. Both 95% simultaneous sets
+admit zero Co and both full rays. Energy and step contacts place
+both sources on the right at 85.52068 and 82.30457 mm. The left
+three-dimensional error is 114.65507 mm despite a radial error of
+only +9.15314 mm. The right error is +5.93704 mm. The marked Co
+estimates are 18.699 and 67.170 kBq. The missing-mark envelopes
+retain 20 and 10 segments. The two examples share background and
+birth times and cannot measure coverage.
+
+Both full continuous fits are unavailable. Initial Ba parents 829
+and 920 at A reached the drift step limit. The first missing onset
+at 4726160.199874219 ns leaves 46 left and 43 right committed cards
+with an open clock. The B− and B+ counts are 15/8 and 10/18.
+Retain the original continuous inputs, both checkpoints and all fits.
+
 PR203 merged as 31f3e7818f40a5a34a6e731decc9d82b4aec043c.
 
 **Weighted continuous response.** Session 94915 completed 121 guided

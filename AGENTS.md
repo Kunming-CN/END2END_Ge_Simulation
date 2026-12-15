@@ -5,7 +5,7 @@
 Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the
 300,000 original parents and keep the 397 unresolved currents.
-The native lease was released. Continue the serial queue from state.
+The native lease was released. All four queued current stores are sealed.
 The continuous source clock is sealed. Reuse all 12 traces and the five unfinalized
 input watermarks. A quiet gap cannot erase the two analog pole states.
 Keep controlled continuous comparisons separate from independent
@@ -26,10 +26,9 @@ The geometry alone does not measure an event or locate the source.
 The isolated two-ray profile is complete. All four simultaneous
 regions allow a zero-Co solution. Preserve the two known-only maxima
 and two unavailable cases. Advance independent range inputs.
-The interior 54 mm per axis Co and initial Ba transports are now
-complete. Preserve the fresh observations and their clocks. Collect
-the prepared 25 and 71 groups serially after the archive and the
-121 guided inputs. The measured fit uses only combined counts.
+Both 54 mm per axis observations are complete. Reuse the 25 and 24
+Co responses and the 71 shared Ba inputs. Retain the wrong side for the
+left marked estimate and both unconstrained count sets.
 The isolated three-count information calculation is sealed. Its
 local precision bounds assume exact geometry and finite background
 calibration. Preserve the independent exposure for actual inference.
@@ -42,9 +41,11 @@ Keep independent mixed observations outside this calibration.
 The full-clock calibration has all 532 entries and 15,415 accepted
 cards. Reuse the same paired records and five open
 watermarks. Never supply isolated step contacts as continuous cards.
-The paired left Co transport is complete and its 24 groups follow
-the queued 121/25/71. Retain the existing right Ba inputs, current
-store, isolated rows and continuous noise seeds for both cases.
+Both full-window continuous results are unavailable at view A.
+Keep the Ba step limits 829 and 920, both checkpoints and all
+committed cards. Any inference on the common prefix must use the
+same unfinalized readout operation on independent references.
+Preserve both B views intact. No new draws or fit adjustments.
 
 ## Current owner update — 2026-12-14
 
