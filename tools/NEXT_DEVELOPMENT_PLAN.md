@@ -481,6 +481,18 @@ Compare full signals under an explicit forward model, retaining unknown
 drift responses. Neither a geometric solution nor a best timing offset
 qualifies as a calibrated source likelihood.
 
+The nine pulse comparisons are complete. Stop optimizing the two
+records. The measured positions inside strips cannot be inferred from
+the geometric witnesses. For independent evidence use the existing
+continuous three-view recordings and the saved independent calibration
+templates. Preserve spatial information on both collecting faces at
+the trigger level, including unpaired and null-energy outcomes. Compare
+all positions without using the true point in fitting. Retain the five
+open prefixes, separate the three background realizations and report
+wrong positions, ambiguous cases and unavailable results. No tuning to
+the earlier scalar spectrum errors. Do not transfer a finite-grid result
+or three-view precision to the original one-view acquisition.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

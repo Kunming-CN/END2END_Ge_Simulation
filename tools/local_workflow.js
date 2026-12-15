@@ -4210,6 +4210,17 @@ function sourceStudyMixedActivity(data){
         node('p','Each interval contains paths for all events. The calculation rotates '+g.families+
           ' saved paths about their first interaction, preserving scatter angles and flight lengths. Open intervals span at most the nearest input to the simulation boundary. Their endpoints do not measure distance uncertainty. Uncovered distances remain undecided.','muted'));
     }
+    if(data.strip_pulses){
+      const g=data.strip_pulses;
+      const view=v=>(v.parallel?'Parallel toward ':'')+'('+v.source_mm.join(', ')+')';
+      const num=x=>x?.toFixed(2)??'—';
+      panel.append(node('h4','Single view · measured waveform comparison'),
+        node('p',g.qualified+' native positions available, '+g.unknown+' unknown. Each path uses one effective charge point per group. The first interaction time varies over '+g.onset_ns.join(' to ')+' ns relative to the trigger.'),
+        sourceStudyRows(['ID','Source (mm)','Order','Onset (ns)','Grouped RMS','Full RMS','Status'],
+          g.paths.map(r=>[r.id,view(g.views[r.view]),r.order.join(' → '),num(r.first_onset_ns),
+            num(r.group_rms),num(r.full_rms),r.status])),
+        node('p','Root mean square differences use the nominal noise scale. Group sums are divided by the square root of their channel count. The full result keeps every channel at the same time offset. The point model omits split-charge transport. Only the saved positions are compared.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));
