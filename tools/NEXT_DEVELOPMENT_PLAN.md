@@ -38,13 +38,15 @@ uninformative ranges and unknowns in the denominator. Exact category
 rates can coincide on the left under the saved marginal limits.
 The coupled calibration excludes that equality with a common
 1/4200 allocation across 210 tails. The paired Control path is
-complete. Next use a single prospective, independent M4 exposure
-with the existing fixed three poses, duration, activities, detector,
-readout and both source components. Fix one interior position
-independently of prior outcomes, disjoint clocks and the paired
-estimator before transport. Seal the unlabeled analysis before
-scoring its position. Preserve failures and unknowns without retries
-on new seeds. A single case cannot establish coverage.
+complete. The single independent M4 measurement has been scored.
+Its unique known-trigger fit chose the correct side and missed by
++12.370 mm. The paired region preserves both full rays. Keep the
+background rejection separate. The continuous recording of the
+same clocks is complete with B-plus open and full-window inference
+unavailable. Use its measured unfinalized horizon for a separate
+conditional prefix. Reuse the original A and B-minus rows, all
+existing arrival draws, weights and noise. Keep every open count.
+This dependent recording adds no independent trial.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

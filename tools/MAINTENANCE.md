@@ -3468,6 +3468,18 @@ and local detector frames. Each isotope has a separate batch in
 `gegi_parent_history_native.py` and the common native reference.
 Collect them serially after any active worker has finished.
 
+Reduce the two native stores with `gegi_interior_measurement.py
+--transport TRANSPORT/COMPLETE.json --co-native CO/COMPLETE.json
+--ba-native BA/COMPLETE.json --output MEASURED`. Export the anonymous
+first triggers with `gegi_observation_export.py --measurement
+MEASURED/COMPLETE.json --output .local/observation.json` in the
+transport environment. The export checks all three views against the
+saved category counts and orders triggers by measured fields alone.
+Keep the original stores and measured records for provenance.
+Import only the exported JSON in Control. Use the preselected paired
+method and seal the holdout roster before consulting source coordinates.
+The continuous readout of these same signals is a dependent measurement.
+
 For the paired left position, use `gegi_paired_interior.py --declaration
 PAIR --output LEFT/transport`. The declaration binds the original right
 transport and continuous clock, the reflected source coordinate and

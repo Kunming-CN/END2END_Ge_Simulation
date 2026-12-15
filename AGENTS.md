@@ -79,8 +79,14 @@ The 42 guided differences and separate paired projection are complete.
 Use the new joint allocation for the paired method. Preserve the old
 Control profile and all results. No new position or threshold scan.
 Paired bounds are now linked separately in Control. Preserve both
-methods and reopen by saved ID. Freeze one independent M4 observation
-before transport. Its result must be sealed before position scoring.
+methods and reopen by saved ID. The independent M4 observation is
+now sealed and scored. Preserve its 23 Co and 95 Ba signals, including
+Ba step limit 269 in B-plus. Retain the full range and separate
+background rejection. No new draws or refit. Reuse these signals
+for the declared continuous measurement of the same exposure.
+The full continuous result is unavailable with B-plus open at
+77205 frames. A and B-minus remain complete. Never finalize the
+missing onset or assign a full-window count from its two cards.
 
 ## Current owner update — 2026-12-14
 

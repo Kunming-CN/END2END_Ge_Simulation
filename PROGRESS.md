@@ -2,6 +2,54 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous measurement of the same independent case.** Under
+`paired-holdout-dec15/continuous` declaration
+732aab14d8144953c04f975a6deb503422f6e6913ff16630c4ed49a5d3a1213e
+preceded the isolated fit. Schedule
+1686806e0f402ba63a7e18b0177847ef3002fbcdbe51eea8d483be7048be39fd
+preserves all 75/36/7 groups. Session 26775 produced recording
+2b3772e334033b5809d7bc841d776ad228cfd55dc0677232cf061321a4637933.
+A and B-minus closed with 72 and 33 trigger cards. B-plus has two
+committed cards and an unknown total. The first missing signal is
+Ba parent 269 at 1544082.2810157852 ns, 77205 processed frames.
+Full-window result
+e44929daead67718c67a6df3b57dd5f44c1f856dd7aab11019d0d62eb88e3df1
+is unavailable. Preserve the open checkpoint and original signals.
+
+**Prospective paired M4 measurement.** The estimator at
+9da701554b18730ba569e79f8324ed8a7e169779 was fixed before transport.
+In `paired-holdout-dec15` the protocol
+34f54751726f4a9132fb7ba6eec92823691fd1b1fd7bbf5264eb49dfb318a6fb
+and declaration 40eafd1de6e471bb62541d7505ba8dc31dbd503f5ac56cd108d34fdb76ab4f1b
+fix a single interior position and separate clocks using a reproducible
+digest of the source revision. The original 37 kBq, 6.75675676 ms
+per view, initial inventory and detector are unchanged. Session 19446
+produced 261/224/227 Co and 1200/1239/1181 Ba parents. Transport
+7fa8dbb4410839990b1842e25fd3f069e5d27afe524ba3f4597cbc2986ff0afd
+retains every zero. Sessions 2618 and 44293 used the saved field
+and qualified 23/23 Co and 94/95 Ba groups. A missing local state
+binding was restored on the running Co session without restarting.
+Ba B-plus parent 269 reached the step limit. Native receipts
+82ff87476a000916a46f4c74343ea599c0ee820a016672c8e01692f1c8c0f008
+and e6fee3d2ac2c3576cfbe6fc4457b2c811f5d2cec203c3da9b230bb216b609f3a
+retain all groups. Isolated reduction 56788 and the new canonical
+export give 75/33/6 known first triggers and 0/0/1 unknown.
+
+Control analyzed only the measured input
+4cf8483f9f4328d6e38196f894cbc33f26acf1b9780e3ed9102c1686af618a06.
+Reopen 354aa004fa30a00efccda9c72ea992c74a56f5771b58f07bce9b92ada841743b.
+Seal 7f1e4ef1f356038d5dc2d34c8fde94bed29dfe42ac10de364d3b18b354554625
+precedes truth comparison
+72e275381c26eac72cd34e167ea682c549ee9c013e35069480fae871ca994aa7.
+The true position (−55.253,0,55.253) mm has range 78.140 mm.
+The known-trigger minimum (−64,0,64) mm is a segment boundary at
+90.510 mm with +12.370 mm radial error and fitted Co 66.257 kBq.
+All twenty segments allow background alone in the joint region.
+The separate conditional Ba test rejects with upper p = 0.0424422.
+These statistical procedures use different measured summaries and
+error allocations. Neither the rejection nor full-range retention
+establishes source identity, resolution or empirical coverage.
+
 **Paired projection in Control.** The separate linked profile
 54d4e41711c1ae83c52d052a52f85137a4e728332c36f00ffa0b2be7a7c15ce1
 uses the paired region with the existing aligned calibration and
