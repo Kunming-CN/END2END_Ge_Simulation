@@ -208,18 +208,25 @@ both electron models, both orders and the 22 additional records.
 The finite versus parallel comparison changes under electron motion.
 The first-energy marginal alone cannot identify the distance.
 
-Next include the second energy on the same ordered quadratics. Recover
-the original conditional energy atoms from their kernel, cosine and
-stored bin weights. Reuse the full measured covariance including the
-off-diagonal term. Compute the discrete absorption response at the
-remaining photon energy and the continuous second Compton response
-over its physical recoil support. Use the existing normalized energy
-law and integrate in measured residual coordinates to resolve narrow
-peaks. Keep the two outcomes separate unless their physical transfer
-and relative masses are available. Keep angular density and missing
-support explicit. No geometry search, kernel training or count ladder.
-Avoid confusing a conditional energy density with a position posterior,
-full readout probability or source-dependent selection.
+The second-energy marginal and Ge continuation are complete. Keep the
+energy density, physical branch weights and angular factors separate.
+The remaining 22 records have no additional globally resolved M1 fit.
+Do not refine the fixed locations or repeat the atom sums.
+
+The independent positive-z isolated-photon study resolved two distances
+with the emitted counts known. It cannot separate unknown strength from
+distance. Next use spatial information in measured strip charges. Keep the
+original two positive-z calibration and evaluation halves. Add the missing
+independent transverse source observations on the negative-x ray at the
+same 120 and 240 mm, with the same two lines, exposure, split and precision
+correction. Use fresh independent mono-photon simulations for those new
+positions only. The earlier mixed and weighted whole-decay libraries do
+not provide this control. Freeze the measured strip observable before
+looking at the new results. Compare positions with known exposure and
+with total trigger counts conditioned out. Keep the source labels out
+of the test statistic, account for failures, and return multiple feasible
+locations when the observations cannot resolve range. No population,
+noise or source-assignment claim for the original mixed acquisition.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.

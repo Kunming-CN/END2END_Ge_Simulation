@@ -2848,6 +2848,12 @@ environment with the same options. Bind its result as `two_cell_recoil`.
 The finite and parallel counts compare the best first-energy densities
 at equal directions using either stationary or bound Ge electrons.
 The second coefficient is unconstrained in this marginal.
+Run `gegi_two_cell_terminal.py` with the same options in the transport
+environment for the correlated two-energy response. The declaration
+binds the recoil result, physical input profile and integration orders.
+Attach the result as `two_cell_terminal`. The location view compares the
+two branches including Ge path survival. Angular and incident factors
+remain separate from this conditional response.
 
 For an independent known-exposure study, use
 `gegi_isolated_line_response.py --stage transport` in the transport
