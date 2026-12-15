@@ -3271,6 +3271,16 @@ physical zero certificate. The simultaneous intervals apply to the six
 specified indicators in each of eleven calibration columns per case.
 Register `single_parent_matrix` alongside `inventory_location`.
 
+`gegi_parent_response_sets.py --declaration INPUT --output RUN` projects
+the isolated response through simultaneous binomial calibration and
+Poisson count bounds over the five classes and total in each pose.
+Two common nonnegative parent means scale the component efficiencies.
+A linear feasibility problem keeps each total equal to the sum of its
+exclusive intensities. Rate projections use the original exposure.
+The separate equal-response construction uses the earlier calibration
+limits, including repeated local positions. Register
+`parent_response_sets` alongside `single_parent_matrix`.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

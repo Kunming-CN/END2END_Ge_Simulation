@@ -196,6 +196,10 @@ the saved summary statistics. The single-parent response matrix and
 506 recovered energies are sealed. Next propagate finite calibration
 and unknown outcomes through the isolated joint-source fit. Keep the
 original calibration split, independent cases and initial Ba inventory.
+The joint outer projections are now complete. Both radii remain in
+all four cases. Next fit the full measured contact marks jointly with
+finite calibration. Keep any known-only estimate separate from the
+uncertainty including all unresolved outcomes.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
