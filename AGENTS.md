@@ -104,8 +104,11 @@ Reuse all four precise blocks, 104 native groups and the two held-out
 decisions. The original rounded GPS energies are preserved separately.
 When the main scientific result needs missing physical inputs, run the
 appropriate declared simulation. Avoid repeated proxy comparisons.
-Continue with independent directional observations and the separation
-of source strength from distance in the current development plan.
+The four-position isolated comparison is complete. Preserve its three
+unknowns. Exposure separates both radii, the conditional strip mark
+leaves both radii possible in every case. Do not tune the mark or
+rerun those blocks. Continue with complete parent decays on the
+acquisition geometry, without incident line labels in the decision.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

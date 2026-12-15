@@ -21,6 +21,34 @@ software release student-runtime-2727be631686 was published.
 PR138 merged as 1e56705263508b98d5983a2584873f985fcd12a0. The shared
 software release student-runtime-944f5bd92c4e includes the precision fix
 and the independent fixed-direction distance study.
+PR139 merged as 13add4b2d7145a2122e703ff1ab6ca0103dbfc37. The shared
+software release student-runtime-f692989f40d2 includes the two-energy
+response and the independent transport entry point.
+
+**Four-position isolated-photon result.** Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/transverse-line-holdout-dec14/`
+session 18594 completed four independent negative-x blocks of 5,000.
+The 1173.228/1332.492 keV lines gave 38/33 positive Ge events at
+120 mm and 10/7 at 240 mm. Session 84580 used existing fields for
+88 groups in 187.63 s. The 86 qualified groups all triggered. Keep
+side-120-line1 ID 2009 stopped_without_contact and ID 3070 step_limit.
+Reuse the first 20,000 positive-z primaries and all 104 saved groups.
+Their deterministic first-step extraction recovered the original ADC
+hashes, flags and decisions. Total 40,000 primaries, 188 triggers,
+108 with the declared first-trigger X mark, 3 unknowns.
+
+At nominal 95% each test compares the two line blocks separately with
+Bonferroni correction, retaining every completion. With emitted counts
+known the four held-out cases (31 plus one unknown, 9, 39, 16 triggers)
+each keep both directions at the correct distance and exclude the
+other distance. For side-120 the front-120 alternative depends on
+the unknowns. Conditional on line-specific trigger counts, the X1–8
+mark admits both distances for every case. Both side cases exclude
+front-120 and no other point. Both front cases keep all four points.
+No case establishes a unique location or mixed-source coverage.
+declaration.json 9111d76d8ff405ea8895020cb99d0f62c9df28a3fb4893f62b494b026b2d293b.
+transport/transport.json b1c98c175596d7fe2d2a2712e24206684b7960ca45c60eefd23ce69dfcd72236.
+position/COMPLETE.json 84ea0ab58820dbaab2ca593117104294815ead4afcb00370094c806a070f5639.
 
 **M3 two-energy continuation.** Control reopened 17 bound artifacts
 in `measured-two-cell-terminal-dec14`. Session 20509 completed under
@@ -36,7 +64,7 @@ trigger normalization or source ranking follows. No missing coefficient
 run is needed. Reuse the 22 checkpoints and Control output.
 declaration.json 3fe339ae54907e72bf14a355abac0bbcd15f3e912c09862f14f7ba9feb0e31da.
 execution/COMPLETE.json b6cda5e645c294b84909bf83a7022b9bf154ab1fdd7e82c36d69754efa495f98.
-Continue with the independent transverse mono-photon positions in the plan.
+The independent transverse mono-photon positions are complete above.
 
 **Independent known-fluence distance measurement.** Under
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/isolated-line-holdout-dec14/`

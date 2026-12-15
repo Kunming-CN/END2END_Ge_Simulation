@@ -215,18 +215,21 @@ Do not refine the fixed locations or repeat the atom sums.
 
 The independent positive-z isolated-photon study resolved two distances
 with the emitted counts known. It cannot separate unknown strength from
-distance. Next use spatial information in measured strip charges. Keep the
-original two positive-z calibration and evaluation halves. Add the missing
-independent transverse source observations on the negative-x ray at the
-same 120 and 240 mm, with the same two lines, exposure, split and precision
-correction. Use fresh independent mono-photon simulations for those new
-positions only. The earlier mixed and weighted whole-decay libraries do
-not provide this control. Freeze the measured strip observable before
-looking at the new results. Compare positions with known exposure and
-with total trigger counts conditioned out. Keep the source labels out
-of the test statistic, account for failures, and return multiple feasible
-locations when the observations cannot resolve range. No population,
-noise or source-assignment claim for the original mixed acquisition.
+distance. The independent negative-x controls are now complete.
+The frozen X1–8 first-trigger mark conditional on the number of
+triggers retains both radii in every case. Keep both directions
+in the known-exposure results and all three original failures.
+
+Next remove the known incident line label. Use whole Co60 decays
+as the unit, with all photons and passive losses retained. Anchor
+the geometry to the existing 500-parent library at (40,0,40) mm.
+Reuse that library and its 41 native groups. Fill the missing
+reflected position and the two doubled-radius counterparts with
+independent whole-decay simulations, preserving the original parent
+count per position. Compare the same trigger and spatial observables
+on disjoint halves. This controlled geometry uses the configured
+position, so keep it separate from blind testing of the original mixed
+acquisition. No production acquisition or change of sample budget.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.

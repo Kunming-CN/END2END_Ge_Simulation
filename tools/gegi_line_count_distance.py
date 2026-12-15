@@ -1,4 +1,4 @@
-"""Distance sets from isolated-photon trigger counts at known exposure.
+"""Position sets from isolated-photon rates or marks conditional on trigger.
 
 Each reference energy has a disjoint calibration block. The test block
 enters as counts alone. Invert an exact two-sided test of equal rates
@@ -20,6 +20,8 @@ import gegi_pulse_stream as pulse
 
 W,read,bind=lines.W,lines.read,lines.bind
 KIND='gegi_line_count_distance_v1'
+POSITION='gegi_line_position_v1'
+MARK='first_trigger_any_step_contact_1_through_8'
 
 
 def fisher(a,n,b,m):
@@ -30,7 +32,19 @@ def fisher(a,n,b,m):
     return sum(w for w in weights if w<=limit)/math.comb(n+m,total)
 
 
-def compare(exposure,references,confidence):
+def _outcomes(row,conditional):
+    # Each missing response either fails to trigger, triggers without the
+    # mark, or triggers with it. A mark always counts in its own denominator.
+    for added in range(row['unknown']+1):
+        triggers=row['triggered']+added
+        if conditional:
+            for marked in range(added+1):
+                yield row['marked']+marked,triggers
+        else:
+            yield triggers,row['n']
+
+
+def compare(exposure,references,confidence,*,conditional=False):
     """No test labels or transport metadata enter this function."""
     rows=[]
     for name,calibration in references.items():
@@ -38,8 +52,8 @@ def compare(exposure,references,confidence):
         results=[]
         for energy,obs in exposure.items():
             ref=calibration[energy]
-            values=[fisher(obs['triggered']+i,obs['n'],ref['triggered']+j,ref['n'])
-                    for i in range(obs['unknown']+1) for j in range(ref['unknown']+1)]
+            values=[fisher(a,n,b,m) for a,n in _outcomes(obs,conditional)
+                    for b,m in _outcomes(ref,conditional)]
             results.append(dict(line_keV=float(energy),p_bounds=[min(values),max(values)]))
         adjusted=[min(1.,len(results)*min(v['p_bounds'][i] for v in results)) for i in (0,1)]
         rows.append(dict(candidate=name,lines=results,adjusted_p_bounds=adjusted,
@@ -62,6 +76,8 @@ def _adc(cfg,plan,row,store):
     time,codes=pulse.acquire([(current,group['group_origin_time_ns'],1.)],
                               phase_ns=cfg['phase_ns'],noise_seed=cfg['noise_seed'])
     measured=pulse.reconstruct(time,codes,trigger_profile=cfg['trigger_profile'])
+    if cfg.get('mark')==MARK and measured['events']:
+        out['first_step_contacts']=measured['events'][0]['step_contact_ids']
     return dict(out,triggered=bool(measured['events']),triggers=len(measured['events']),
                 flags=measured['flags'],adc_sha256=storage.sha(np.asarray(codes,dtype='<i2').tobytes()),
                 samples=len(time))
@@ -84,6 +100,77 @@ def _readout(cfg,plan,done):
     return rows
 
 
+def _split(original,batch,rows,marks=False):
+    roster={p['id']:p['source_mm'] for p in original['grid']}
+    calibration={key:{} for key in roster}
+    evaluation={key:{} for key in roster}
+    for case,block in zip(original['cases'],batch['blocks'],strict=True):
+        sel=case['selection']
+        site,=[key for key,pos in roster.items() if pos==sel['source_position_mm']]
+        energy=str(sel['gamma_energy_keV'])
+        pos={r['id']:r for r in rows if r['block']==case['id']}
+        half=sel['primary_count']//2
+        W.require(block['id']==case['id'] and block['primary_count']==2*half and energy not in calibration[site]
+                  and len(pos)==block['groups'] and set(pos)=={e['event_id'] for e in read(block['records'])['positive']},
+                  'Match the complete positive roster before assigning exact quiet zeros.')
+        for offset,target in ((0,calibration),(half,evaluation)):
+            group=[r for i,r in pos.items() if offset<=i<offset+half]
+            values=[r['triggered'] for r in group]
+            counts=dict(n=half,triggered=values.count(True),unknown=values.count(None))
+            if marks:
+                counts['marked']=sum(any(1<=contact<=8 for contact in r['first_step_contacts'])
+                                     for r in group if r['triggered'])
+            target[site][energy]=counts
+    return roster,calibration,evaluation
+
+
+def _evaluate(roster,calibration,evaluation,confidence,conditional=False):
+    cases=[]
+    for label,counts in evaluation.items():
+        # The conditional test only uses trigger and mark counts and
+        # unknown outcomes. Attach the benchmark label after inversion.
+        result=compare(counts,calibration,confidence,conditional=conditional)
+        support=result['possible_set']
+        result.update(reference_id=label,counts=counts,covered=label in support,
+            distance_set_mm=sorted({math.hypot(*roster[k]) for k in support}),
+            unique_position_mm=roster[support[0]] if len(support)==1 and result['definite_set']==support else None)
+        cases.append(result)
+    return cases
+
+
+def _extend(cfg,done,batch,original,confidence,folder,roster,calibration,evaluation):
+    """Recover the previously unsaved contact mark on the original currents."""
+    prior=read(cfg['reference'])
+    old=read(prior['declaration'])
+    before=read(prior['native'])
+    old_batch=read(old['batch'])
+    earlier=read(read(old_batch['declaration'])['original'])
+    selections=[c['selection'] for exp in (original,earlier) for c in exp['cases']]
+    W.require(prior['kind']==KIND and prior['confidence']==confidence
+              and original['reference']==cfg['reference'] and cfg['mark']==MARK
+              and batch['geometry']==old_batch['geometry']
+              and done['native_response_identity']==before['native_response_identity']
+              and len({sel['seed'] for sel in selections})==len(selections)
+              and all(sel['source']==selections[0]['source'] for sel in selections),
+              'Use independent blocks with the same geometry, readout and native model.')
+    source=read(prior['readout'])
+    path=folder/'reference-marks.json'
+    if not path.exists():
+        rows=_readout(dict(old,mark=MARK),read(old['native_plan']),before)
+        W.require([{k:v for k,v in row.items() if k!='first_step_contacts'} for row in rows]==source['rows'],
+                  'Original ADC hashes, flags, failures and decisions must match.')
+        lines.save(path,dict(reference=cfg['reference'],mark=MARK,rows=rows,producer=bind(Path(__file__))))
+    marks=W.read(path)
+    W.require(marks['reference']==cfg['reference'] and marks['mark']==MARK,'Keep the original mark extraction.')
+    other,cal,ev=_split(earlier,old_batch,marks['rows'],True)
+    W.require(not roster.keys() & other.keys() and not set(map(tuple,roster.values())) & set(map(tuple,other.values())),
+              'Each independent position needs a distinct name and coordinates.')
+    roster.update(other)
+    calibration.update(cal)
+    evaluation.update(ev)
+    return bind(path)
+
+
 def run(declaration,completion,folder):
     cfg=read(declaration)
     done=read(completion)
@@ -92,7 +179,8 @@ def run(declaration,completion,folder):
     protocol=read(batch['declaration'])
     original=read(protocol['original'])
     confidence=protocol['confidence']
-    W.require(cfg['kind']==KIND+'_declaration' and 0.<confidence<1.
+    spatial=cfg['kind']==POSITION+'_declaration'
+    W.require((spatial or cfg['kind']==KIND+'_declaration') and 0.<confidence<1.
               and cfg['endpoint']=='at_least_one_coincident_trigger' and not (folder/'COMPLETE.json').exists(),
               'Keep the declared endpoint, exposures and result.')
     folder.mkdir(parents=True,exist_ok=True)
@@ -102,29 +190,27 @@ def run(declaration,completion,folder):
         lines.save(adcfile,dict(declaration=declaration,native=completion,rows=rows,producer=bind(Path(__file__))))
     saved=W.read(adcfile)
     W.require(saved['declaration']==declaration and saved['native']==completion,'Keep the original trigger decisions.')
-    roster={p['id']:p['source_mm'] for p in original['grid']}
-    calibration={key:{} for key in roster}
-    evaluation={key:{} for key in roster}
-    for case,block in zip(original['cases'],batch['blocks'],strict=True):
-        sel=case['selection']
-        site,=[key for key,pos in roster.items() if pos==sel['source_position_mm']]
-        energy=str(sel['gamma_energy_keV'])
-        pos={r['id']:r['triggered'] for r in saved['rows'] if r['block']==case['id']}
-        half=sel['primary_count']//2
-        W.require(block['id']==case['id'] and block['primary_count']==2*half and energy not in calibration[site]
-                  and len(pos)==block['groups'] and set(pos)=={e['event_id'] for e in read(block['records'])['positive']},
-                  'Match the complete positive roster before assigning exact quiet zeros.')
-        for offset,target in ((0,calibration),(half,evaluation)):
-            values=[pos.get(i,False) for i in range(offset,offset+half)]
-            target[site][energy]=dict(n=half,triggered=values.count(True),unknown=values.count(None))
-    cases=[]
-    for label,counts in evaluation.items():
-        result=compare(counts,calibration,confidence)
-        support=result['possible_set']
-        result.update(reference_id=label,counts=counts,covered=label in support,
-            distance_set_mm=sorted({math.hypot(*roster[k]) for k in support}),
-            unique_position_mm=roster[support[0]] if len(support)==1 and result['definite_set']==support else None)
-        cases.append(result)
+    roster,calibration,evaluation=_split(original,batch,saved['rows'],spatial)
+    if spatial:
+        ref=_extend(cfg,done,batch,original,confidence,folder,roster,calibration,evaluation)
+        stats={}
+        analyses={}
+        for key in ('known_exposure','conditional_on_trigger'):
+            cases=_evaluate(roster,calibration,evaluation,confidence,key=='conditional_on_trigger')
+            analyses[key]=cases
+            stats[key]=dict(covered=sum(c['covered'] for c in cases),
+                            unique=sum(c['unique_position_mm'] is not None for c in cases),
+                            distances=sum(len(c['distance_set_mm'])==1 for c in cases))
+        all_counts=[c for part in (calibration,evaluation) for counts in part.values() for c in counts.values()]
+        totals={k:sum(c[k] for c in all_counts) for k in ('n','triggered','marked','unknown')}
+        lines.save(folder/'COMPLETE.json',dict(kind=POSITION,declaration=declaration,native=completion,
+            readout=bind(adcfile),reference_marks=ref,confidence=confidence,mark=MARK,
+            calibration=calibration,positions_mm=roster,analyses=analyses,summary=stats,totals=totals,
+            scope=cfg['scope'],status='isolated_finite_grid_only',producer=bind(Path(__file__)),
+            dependencies=[bind(Path(m.__file__)) for m in (lines,pulse,pulse.D)]))
+        print(totals,stats)
+        return
+    cases=_evaluate(roster,calibration,evaluation,confidence)
     summary=dict(primaries=plan['initial_parent_count'],positive=len(saved['rows']),
                  triggered=sum(r['triggered'] is True for r in saved['rows']),
                  unknown=sum(r['triggered'] is None for r in saved['rows']),cases=len(cases),
