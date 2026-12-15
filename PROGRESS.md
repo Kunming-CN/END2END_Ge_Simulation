@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Conditional test for initial Ba alone.** In `background-test-dec15`
+declaration 921933752098c23a529dce05de00e3efca01c004068aede85ac0db8acbd37353,
+reference 544a2f7e238ceb9541f0a0ad59e9bda7e52f23242ac38a015ddf9d8d4d4694ba
+and verification e969cf50645a278f98d6a9cbf9139059bfa1f5dd0151852a81820ba0151d21bd
+are sealed. The twelve equal-duration Ba clocks give 238/56/13 known
+first marks and 2/3/0 unknowns. Order by pose and then mean measured
+kernel similarity to the eight Co columns, each normalized by its
+own trigger mass before averaging. Condition on the sample totals.
+Under the fixed-position Ba model, the unknown activity cancels if
+each sample has equal exposure and stable inventory law across poses.
+The maximum difference of empirical cumulative distributions uses
+exact label path counts. Ties and unresolved assignments can only
+increase the reported upper p-value relative to a completed test.
+The small numerical check matched all 35 and 252 label paths and
+bounded 64 completions. The empty check initially used the wrong
+local path helper. After correction it returned unavailable.
+No previous paired observations entered the construction.
+
 **Ba control and symmetric midpoint observations.** The simultaneous
 estimator was frozen at 3d6348eb2fb230608bf34054b7d81cbd1fd4b1ac.
 Under `position-midpoint-dec15` declaration

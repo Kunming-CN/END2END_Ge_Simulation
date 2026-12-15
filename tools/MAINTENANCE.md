@@ -3671,6 +3671,20 @@ and the original three-view isolated observation format. Read
 the marked minimum cannot establish a cobalt position. The complete
 segment and activity projections are under `region`.
 
+Use `gegi_background_test.py export --calibration CAL.json --limits
+BOUNDS.json --output REFERENCE.json` to bind the initial Ba reference.
+For a new isolated measurement run `gegi_background_test.py infer
+--calibration CAL.json --reference REFERENCE.json --observation INPUT.json
+--output TEST.json`. The two samples need equal exposure at all poses
+within each sample. Their overall activities can differ. The observed
+sample must be independent of the reference and Co ordering. The
+two-sample Kolmogorov–Smirnov statistic uses the registered pose
+order, then the mean similarity to the Co training distributions.
+All known score cutoffs contribute. The algorithm bounds the tail
+over the unknown outcomes and counts ordered label paths exactly.
+The resulting decision concerns the specified background law alone.
+A rejection does not establish a particular source or distance.
+
 For the symmetry comparison use `gegi_midpoint.py --inputs INPUTS
 --output RUN`. The first case comes from the separately saved Ba
 store. The other two add newly transported Co at symmetric detector

@@ -215,6 +215,7 @@
       "tools/gegi_aligned_cobalt_response.py",
       "tools/gegi_position_region.py",
       "tools/gegi_joint_position.py",
+      "tools/gegi_background_test.py",
       "tools/gegi_midpoint.py",
       "tools/gegi_interior_measurement.py",
       "tools/gegi_interior_stream.py",
