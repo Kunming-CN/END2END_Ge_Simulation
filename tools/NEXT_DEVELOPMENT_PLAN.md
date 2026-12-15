@@ -2,15 +2,16 @@
 
 ## Continuous source inference — 2026-12-15
 
-The first M4 comparison is complete. Keep the five linked rows on
-four distinct sets and the two angular estimates on their single
-separate observation. All three completed range
-interval outputs keep the full domain. Do not pool their coverage
-or rerun them. Next carry the frozen outcomes into the M4 report
-for new cases, distinguishing a retained full domain from an
-informative interval, an unavailable estimate and a miss. Use the
-existing scorer and exposure IDs. No repeat fits or new M3 tuning.
-Then continue M5 joint-source interpretation on one readout.
+M4 now reports interval outcomes per signal exposure and method.
+Keep full ranges separate from informative retention, misses,
+unavailable outcomes and unresolved cases. Five linked analyses
+use four signal sets. Two isolated angular estimates share another
+exposure. No pooled error, coverage or refitting. Proceed to M5.
+Use the original joint count-stop clock and its sealed mixture
+partition to give source-specific activity sets where supported.
+Keep the total timing interval, fraction compatibility and all
+unknown inputs separate. Preserve the four positions and pure
+Cs case. Do not simulate the excluded or non-decisive suffix.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

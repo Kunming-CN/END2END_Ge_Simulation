@@ -386,6 +386,62 @@ def attachment(root,key):
     return safe_path(root,control.OUTPUTS+'/'+key+'/validation.json')
 
 
+def range_outcome(row):
+    """Separate coverage of a smaller distance set from simple retention of the full domain."""
+    if row['group']!='on_support':
+        return row['group']
+    if row.get('failure') or row.get('prediction') in ('open_observation','outside_support'):
+        return 'unavailable'
+    if 'continuous' in row:
+        return 'point_only' if row['point']=='position' else 'unavailable'
+    if row.get('distance_retained') is False:
+        return 'missed'
+    if row.get('distance_retained') is None or row.get('full_range') is None:
+        return 'undecided'
+    return 'full_range' if row['full_range'] else 'narrowed'
+
+
+def signal_clocks(source,result):
+    clocks = set(source['exposures'])
+    if 'blank_sha256' not in source:
+        return clocks
+    region = result['region']
+    signal = set(region['signal_exposures'])
+    W.require(clocks==signal.union(region['blank']['exposures']),
+              'Keep the shared blank separate from signal clocks.')
+    return signal
+
+
+def exposure_report(root,sealed,scores):
+    """Read a frozen roster including cases without a linked result. Never call the estimator."""
+    data,report = W.read(sealed),W.read(scores)
+    W.require(report['sealed_sha256']==W.sha(sealed),'Use the saved scores for this sealed roster.')
+    groups = {}
+    for source,row in zip(data['cases'],report['rows'],strict=True):
+        W.require(source['id']==row['id'],'Keep the original case order and every missing outcome.')
+        result = None
+        if 'blank_sha256' in source:
+            saved = control.results(root,source['observation'])
+            W.require(saved['receipt']['result_sha256']==source['result_sha256'],'Use the original matched observation.')
+            result = saved['result']
+        key = frozenset(signal_clocks(source,result))
+        group = groups.setdefault(key,dict(cases=[],shared=False))
+        group['cases'].append(dict(id=row['id'],outcome=range_outcome(row),point=row['point'],
+                                   position_retained=row.get('position_retained'),failure=row.get('failure')))
+        group['shared'] |= bool(source['shared'] or source['reused_result'])
+    counts,unshared = Counter(),Counter()
+    for group in groups.values():
+        labels = {item['outcome'] for item in group['cases']}
+        outcome = next(iter(labels)) if len(labels)==1 else 'disagreement'
+        group['outcome'] = outcome
+        counts[outcome] += 1
+        if not group['shared']:
+            unshared[outcome] += 1
+    return dict(sealed_sha256=report['sealed_sha256'],scores_sha256=W.sha(scores),
+                analyses=len(report['rows']),signal_sets=len(groups),all_sets=counts,unshared_sets=unshared,
+                groups=list(groups.values()))
+
+
 def comparisons(root):
     """Describe sealed results by physical signal exposure, without pooling methods."""
     groups,unavailable = {},[]
@@ -399,15 +455,10 @@ def comparisons(root):
             linked = summary(root,saved['receipt'],W.read(path),include_clocks=True)
             row = linked['case']
             clocks = set(linked['exposures'])
-            signal = clocks
-            if item['method']=='matched':
-                region = saved['result']['region']
-                signal = set(region['signal_exposures'])
-                W.require(clocks==signal.union(region['blank']['exposures']),
-                          'Keep the shared blank separate from signal clocks.')
+            signal = signal_clocks(linked,saved['result'])
             W.require(signal,'A scored measurement requires signal exposures.')
             observation = dict(id=key,method=item['method'],case=row['id'],point=row['point'],
-                               shared=bool(row['shared'] or row['reused_result']),
+                               shared=bool(row['shared'] or row['reused_result']),range_outcome=range_outcome(row),
                                **{k:row.get(k) for k in ('distance_mm','side','group','error_mm','wrong_side',
                                    'position_retained','distance_retained','full_range','radial_width_mm')})
             decision = row.get('decision')
@@ -443,6 +494,8 @@ def summary(root,receipt,links,*,include_clocks=False):
     result = dict(case=row,scores_sha256=links['scores']['sha256'])
     if include_clocks:
         result['exposures'] = source['exposures']
+        if 'blank_sha256' in source:
+            result['blank_sha256'] = source['blank_sha256']
     if receipt.get('method') in ('stream','prediction','spatial'):
         key = 'continuous' if receipt['method']=='stream' else 'prediction'
         W.require(row[key]==source[key] and row['views']==source['views']
@@ -570,6 +623,10 @@ if __name__=='__main__':
         link_spatial(parallax,transfer,origins,axes,angular,angular_score,positions,forward,projection)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
+    elif not extensions and not parallax and args['sealed'] and args['scores'] and not any(
+            args[k] for k in ('case','measurement','prefix','continuous')):
+        import json
+        print(json.dumps(exposure_report(W.ROOT,args['sealed'],args['scores']),indent=2))
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):
         link(**args)
     else:

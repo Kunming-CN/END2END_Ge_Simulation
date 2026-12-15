@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+M4 exposure reporting is complete for linked and offline scores.
+Keep the original five scores on four signals. Continue M5 on
+one readout without repeating M3 fits or M4 measurements.
+
 The owner asks to avoid getting stuck on M3. End this optimization
 round after the measured radial Control integration. Do not claim
 validated accuracy. Proceed directly to M4 independent evidence

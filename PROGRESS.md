@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 report by exposure.** The saved score reader now separates
+a full distance domain from retained narrower sets, misses,
+unavailable or unresolved regions, and point-only results.
+The original paired, cascade and matched intervals retain the full
+distance range. The continuous estimate supplies only a point,
+and the open prediction has no complete interval. Control still
+groups those five analyses into four signals. No estimate or
+score was regenerated. The local API and renderer passed on all
+links. In `m4-outcomes-dec15` the separate software fixture
+contains seven rows on six sets including conflicting repeats,
+a missing result and a correct radius on the wrong side.
+PR 205 was merged at ee217e5. The matching student package
+student-runtime-5984434379c0 was published and verified.
+
 **M4 independent evidence.** Reopened the saved comparison and
 matched its five linked rows to four distinct signal exposure
 sets. There are no unavailable links or shared clocks across

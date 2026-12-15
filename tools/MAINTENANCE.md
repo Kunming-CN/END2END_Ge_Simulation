@@ -3936,6 +3936,16 @@ For an unavailable result use `"observation":null` and a nonempty
 entry per ID, e.g. `{"run1":[60,0,60]}` in mm, or null for Ba alone.
 The commands use saved results and never run the estimator.
 
+For a whole roster run `python tools/gegi_observation_evidence.py
+--sealed .local/sealed.json --scores .local/scores.json`. The report
+includes cases without an observation. Exact repeats count as one
+signal set and conflicting outcomes remain visible. Matched blanks
+contribute to sharing but never create a second signal. The Control
+comparison table displays the same distance classification for
+linked results. Narrowed means that the true radius is retained
+and the full domain is no longer possible. The true side may still
+be missing. Compare methods separately.
+
 Read `all_cases` first. `unshared_cases` omits every member of a
 shared exposure or repeated result group. Unique point errors are
 conditional on a returned point. Position containment needs the
