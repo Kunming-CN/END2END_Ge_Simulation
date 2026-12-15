@@ -4343,6 +4343,16 @@ evidence linker. Control shows the common exposure once, reports
 each nominal fit and distinguishes the positive-Co positions from
 background-only compatibility. No truth enters the fit.
 
+For new continuous measurements use
+`gegi_spatial_stream.Windows(channels, observe=existing_callback)`
+as the streaming readout context callback. Call `snapshot(stats)`
+after finalization. At a missing input use `snapshot(stats, checkpoint)`
+and keep the unfinalized readout checkpoint. Resume with
+`Windows.restore(channels, snapshot, checkpoint, observe=existing_callback)`.
+Context spans are half-open ADC sample intervals. Shared digital samples
+link the corresponding IDs. The short signed window may be unavailable
+even when the trigger itself was accepted.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

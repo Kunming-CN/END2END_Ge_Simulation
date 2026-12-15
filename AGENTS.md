@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The streaming ADC window callback has passed the synthetic
+checkpoint example. Keep raw context overlap distinct from
+independent parent counts. Preserve all old stream producer
+identities. Integrate capture prospectively only.
+
 The single M4 angular measurement in angular-holdout-dec15 is
 complete, scored and reopened in Control. Keep 92 first triggers,
 three unknown currents, both right-far maxima and the full four

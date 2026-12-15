@@ -2,6 +2,16 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Mixed waveform input.** The streaming observer in
+`gegi_spatial_stream.py` uses the measured context callback.
+The software fixture in `spatial-input-dec15/stream/check.py`
+saved four committed triggers at the open 40000 ns watermark and
+resumed at 7 ns phase. The first three contexts overlap. At 70000 ns
+five triggers were present. Four complete 34-channel windows matched
+the saved-window reader exactly. The fifth extended past live time.
+This was a deterministic software check only. No existing exposure
+was replayed. Integration with future mixed readouts remains open.
+
 **M4 angular result.** Under `angular-holdout-dec15` native sessions
 70870 and 19745 gave 23/23 Co and 73/76 initial Ba responses.
 The original Ba groups at events 1101, 1296 and 1571 stopped at

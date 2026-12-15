@@ -120,13 +120,14 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-Next address the common M3/M5 readout. Preserve measured 34-channel
-ADC windows from the existing streaming context callback for future
-mixed readouts. Match trigger IDs, sample phase and clock exactly.
-Keep overlapping contexts linked, including rejections, incomplete
-windows, guard information, baseline state and the original open
-watermark. Verify extraction against saved contexts or a deterministic
-software fixture. Do not replay the full calibration, refit old
+The measured 34-channel streaming callback is implemented
+and checked with synthetic pulses. Next connect it to new mixed
+three-pose recordings with the existing streaming electronics.
+Retain the same card, noise, time order, sample phase and open
+watermark. Bind the capture to each view and verify agreement of
+the full ADC digest and accepted IDs without replaying old runs.
+The callback alone has no continuous source likelihood. Do not
+replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
 Keep the old 26/30/31 and 47/62 evidence unchanged. Preserve parallel
 support without assigning an extrapolated rate.
