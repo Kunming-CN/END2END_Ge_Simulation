@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The paired conditional rate transfer in spatial-reference-windows-dec15/
+transfer is sealed. Keep its support distinct from a measured
+interval. Missing-current probabilities describe the simulation
+library only. Never use missing-current times to identify sources.
+
 The 76 paired signed responses in spatial-reference-windows-dec15/paired
 are complete. Preserve dependence among the four positions, the Ba
 control and the two negative class changes. Do not invert the singular

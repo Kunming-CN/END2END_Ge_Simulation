@@ -120,17 +120,17 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-All 76 paired schedules and four inventory banks now have
-signed Co responses, full joint record covariance and local log
-activity derivatives. Reuse the two losses of angular information
-and all 19 no-Co checks. The 25-component sample covariance has
-at most 18 independent directions per bank. Do not invert it.
-Next connect the paired zero-Co control and signed changes to
-joint activity transfer using the qualified parent likelihoods.
-Preserve shared Ba, actual missing-current probabilities, empirical
-support and the four distinct training banks. No trigger Poisson
-likelihood or independent uncertainty for the four positions.
-Retain the reserved split and all earlier observations unchanged.
+The qualified arrival model and conditional positive-Co response
+are sealed. At the reference initial Ba rate all four positions
+are inside the observed input hulls at 37 kBq. The same model
+predicts frequent missing currents. Never use a numerical drift
+failure as a source discriminator. Next use committed continuous
+measurements in a new joint mixed forward response, including
+records that end at an open input watermark. Preserve the actual
+time and accepted IDs. Treat completed and pending contexts
+separately and retain the conditional full-record calibration.
+Only new inputs and deterministic fixtures may use a new analysis.
+Do not refit old observations or change their original projections.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

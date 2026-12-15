@@ -4470,6 +4470,17 @@ The Poisson score applies to arrivals. Independence makes the Ba-only
 term drop from the Co derivative. No uniform activity transfer or
 independent trigger process follows from this derivative.
 
+Use `gegi_spatial_rate_transfer.py --declaration INPUT` with
+`gegi_spatial_rate_transfer_v1_declaration`, paired, software and
+scope. The positive-count Co law has conditional mean
+m / (1 - exp(-m)). Check this and the Ba input mean against the
+training hull. The zero-count branch uses every Ba control.
+`estimate` returns each branch's schedule masses, effective
+schedule counts, support and a separate unknown-input probability.
+These are self-normalized finite-bank estimates at fixed positions.
+Do not use the weights as independent observations or interpret an
+interpolation domain as a measured activity interval.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

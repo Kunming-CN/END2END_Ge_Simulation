@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous activity transfer.** In `spatial-reference-windows-dec15/transfer`,
+declaration 26e90adaee960964b1ba97827ad9291fc1d1fbda2c364b55e8b9d501b9c5c9c1
+produced a7a38f050b902db628816632c076aab8de27821d12b0d12c767f7b8d0407d208.
+The empty-Co stratum uses every paired Ba control. Conditional
+positive-Co records preserve all five measured categories together.
+The nominal and zero-Co mixture identities passed in all 16 cells.
+At initial Ba 175193.8858/s the common interpolation sections in
+kBq are 20.413–55.454 left far, 20.951–53.851 left near,
+22.037–46.392 right far and 22.765–47.136 right near.
+These are training input domains. They give no inferred activity.
+The probability that no unqualified parent arrives on all three
+independent equal-2 clocks is 0.18136 left near and 0.19401 at the
+other positions at reference rates. These are conditional simulation
+bank calculations. They do not measure physical efficiency.
+
 **Joint response with a shared initial inventory.** In
 `spatial-reference-windows-dec15/paired` declaration
 ca5e95c2645faeecff25597220b390508a0b9a29f953879989d9f9f00e351e94
