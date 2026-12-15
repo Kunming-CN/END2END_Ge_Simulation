@@ -590,6 +590,15 @@ unmatched deposits and multi-photon parents. Store both the nominal
 entry geometry and the measured contacts. Preserve all no-crossing
 events even when a secondary or scattered path deposits energy.
 
+The block join is implemented. Continue measured readout and the
+geometry join on each newly sealed block. Next use the original
+emission momenta jointly within each decay to compute a direct physical
+response at the eight existing positions. Initialize the missing exact
+emission energies once. Translate the source birth geometry only,
+never any realized deposit, charge signal or measured mark. Preserve
+the dependence between positions when computing numerical errors.
+Keep this physical term separate from the trigger model.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

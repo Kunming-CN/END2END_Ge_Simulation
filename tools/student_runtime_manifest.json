@@ -188,6 +188,7 @@
       "tools/gegi_line_pose_projection.py",
       "tools/gegi_pose_leakage_bound.py",
       "tools/gegi_cobalt_incidence.py",
+      "tools/gegi_cobalt_contact_response.py",
       "tools/gegi_parent_response_sets.py",
       "tools/gegi_parent_mark_likelihood.py",
       "tools/gegi_spectral_calibration.py",

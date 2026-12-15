@@ -3369,6 +3369,19 @@ Misses carry zero path and bins −1. Add the block offset only when
 looking up a global parent. Register `cobalt_incidence` alongside
 `first_interaction_map`. These are calibration inputs at one position.
 
+`gegi_cobalt_contact_response.py --declaration INPUT --output RUN`
+consumes newly completed measured blocks. It joins the original local
+parent and its exact raw tracks to the global event ID and readout.
+All positive Ge steps contribute once to the energy ledger by source
+photon track. Other and unknown ancestry remain separate. A response
+column is indexed by the full sorted list of line and straight X entry
+bin pairs. Misses retain bin −1. Within each column the empirical lower
+probability of a trigger or contact is its count divided by all parents.
+The upper includes every unresolved response. Contacts can co-occur.
+An unobserved geometric class has no response estimate. After full
+completion register `cobalt_contact_response` with `cobalt_incidence`
+and `archive_cobalt_marks` for contact-specific bounds in Control.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

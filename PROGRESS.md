@@ -101,6 +101,22 @@ PR174 merged as f9400d57386bddf08e6834ebac3d115a2ce9c1a1. Release
 student-runtime-1e38cad031c2 includes three-pose line inference.
 PR175 merged as 05fbcff7c5e61f163e86714e4af9fe354633e6da. Release
 student-runtime-1b5725ca0635 includes the independent Ba constraints.
+PR176 merged as cae589837ffd6e6dc300d02920899bd0e4f06da7. Release
+student-runtime-d94aed54458b includes the full emission geometry.
+
+**Whole-parent contact response in progress.** Use the declaration
+`cobalt-contact-response-dec14/declaration.json` with SHA256
+2cbde422d4455e7f40c9167e63b3fdebdd3c214a9ff4bc160b83834e3e05f91f.
+Blocks 0–4 are joined. Session 73624 supplied readout block 4.
+Of the first 50000 parents, 3859 deposited energy in Ge. There were
+3698 known triggers, 80 known quiet positive groups and 81 unknowns.
+122 positive parents have no straight source ray through Ge. 83 have
+energy from multiple source photons. Six have deposits without any
+radioactive-decay photon ancestor. There are zero unresolved ancestry
+chains in these blocks. Categories may overlap. Keep these outcomes
+without assigning a passive mechanism from the ray comparison alone.
+Aggregate probability columns and Control registration require all
+30 measured blocks. Continue the single resident native worker.
 
 **Original Co emission geometry.** Reuse `cobalt-incidence-dec14/`
 declaration 292b08e335097174e50a310057d17acf33f482be4de6200872ee2ea346a7e819,

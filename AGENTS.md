@@ -225,6 +225,10 @@ Co emission geometry is now sealed for all 30 blocks including
 silent parents. Use these exact emission tracks to link the measured
 response by parent. Keep straight intersections separate from actual
 deposits, trajectory ancestry and measured electrode collection.
+Consume newly completed measured blocks via the existing contact join.
+Use the original emission population for the direct joint response.
+Keep realized detector histories and measured marks at their actual
+position and preserve the entire aggregate denominator.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
