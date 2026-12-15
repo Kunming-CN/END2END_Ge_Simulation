@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The 1341 direct-pair transports are sealed. Keep all 617 zero
+deposits. Resume only missing groups in the 724-group native plan
+under direct-pair-stratum-dec15. For the complement reuse the original
+paired guides outside the two-ray intersection mask, with their
+original absolute weights. Keep common archive identities.
+
 Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the
 300,000 original parents and keep the 397 unresolved currents.

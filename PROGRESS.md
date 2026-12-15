@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Direct-pair transport.** The new calibration in
+`direct-pair-stratum-dec15` uses declaration
+b0bcad2438c41e61fafcaa622645e0d3a55eed00b724d96a6e00e9d87b39ceb0.
+Of 300000 emitted decays, both straight line rays cross Ge in
+7, 33, 35, 10, 5373, 366 and 390 cases at cross-minus-200,
+cross-plus-160, cross-minus-160, cross-plus-200, left near,
+right far and left far. The original guides have 1, 2, 2, 0,
+13, 4 and 11 such parents. Partition
+c08a0597a671064d1e5e03aadda466a7fd4326dfaf8ca39e83774e019fc255c2
+selects the first min(500,K) eligible parents in archive order.
+Session 63659 prepared their exact prompt particles. Session 9987
+transported all 1341 decays and 78506 exported the result
+bbc99b9b2b1835a071d7235f05c9931a59a873a48a8abe652d87318328cd44ad.
+There are 617 zeros and 724 positive groups. Native session 45238
+started on plan 853397087dc6ceb35736379e4fd68fa4b140ceb49b0b90bc92bc251887b14209.
+Keep shared emission identities including those of the original
+right-near archive. No change to its detector histories.
+
 **Joint paired cascade calibration.** Declaration
 dfa3ef33d216ce40f11920067ade5ee7eb7f1d0ce6b33d32fc81ed6e50fc3d45
 in `paired-cascade-response-dec15` precedes result

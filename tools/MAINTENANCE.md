@@ -3524,6 +3524,19 @@ and all quiet and unavailable outcomes. The covariance is in position
 order, then variable order, centering each alternating guide separately.
 The independent archive covariance is stored separately.
 
+For the conditional direct-pair input, run
+`python tools/gegi_direct_pair_stratum.py --declaration INPUT`
+with the paired calibration, incidence archive, geometry and
+matched position templates. Then use `gegi_direct_pair_transport.py`
+with `prepare`, `propagate` and `export` in that order, each with
+the local declaration directory. Both unattenuated line rays must
+cross the crystal. Translate whole emission trees, keeping momenta
+and times. Each selected parent carries K/(N m) with K eligible
+in N emitted and m selected. Keep all other paths in the original
+proposal with their original weights and denominator. The native
+batch uses the existing guided transport interface. A pair of
+intersections does not imply two deposits or two triggers.
+
 After the full measured region is sealed, run
 `python tools/gegi_common_line_validation.py --declaration INPUT
 --region REGION --cascade CASCADE`. The optional cascade file is

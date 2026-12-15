@@ -253,6 +253,8 @@
       "tools/gegi_common_line_validation.py",
       "tools/gegi_common_cascade_support.py",
       "tools/gegi_paired_cascade_response.py",
+      "tools/gegi_direct_pair_stratum.py",
+      "tools/gegi_direct_pair_transport.py",
       "tools/gegi_fraction_readout.py",
       "tools/gegi_fraction_region.py",
       "tools/gegi_count_stop_holdout.py",
