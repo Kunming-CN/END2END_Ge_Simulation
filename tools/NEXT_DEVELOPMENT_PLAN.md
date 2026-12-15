@@ -563,6 +563,15 @@ regions intact. This exploratory projection assumes common per-line
 acceptance across views. It cannot establish that approximation,
 replace the full trigger model or measure coverage.
 
+The above-window projection is sealed. In the left-near case the
+incorrect left-far maximum attributes 83.52% of above-window counts
+to leakage at the fixed Ba location. Use the independent Ba donors
+in each original split to constrain this contribution jointly with
+the observed triggers outside that category. A missing energy is an
+observed category. Keep it distinct from a missing native outcome.
+Do not fix leakage to zero, select a different energy threshold or
+change the confidence level. Retain the unrestricted projection.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

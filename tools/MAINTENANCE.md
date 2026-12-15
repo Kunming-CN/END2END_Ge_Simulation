@@ -3334,6 +3334,18 @@ rejections and silent photons have zero contribution. Original batch
 IDs and scores stay under RUN. Register `photon_strip_contrast` with
 `first_interaction_map`. This comparison uses historical electronics.
 
+`gegi_line_pose_projection.py --declaration INPUT --output RUN`
+uses the original isolated above-window category (≥663 keV). For
+each source point, the allowed three-pose probability vectors span
+the triangle of the two Co lines and the fixed Ba position. Condition
+on the total, optimize over the closed triangle and clip it with three
+simultaneous binomial intervals. Keep the union over unknown-count
+completions. A zero signal weight is allowed. Line weights are shares
+of this measured category only. They cannot give activities. Register
+`line_pose_projection` with `first_interaction_map`, `single_parent_matrix`
+and `parent_response_sets`. The projection assumes a pose-independent
+acceptance factor for each line and independent isolated observations.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

@@ -4389,6 +4389,16 @@ function sourceStudyMixedActivity(data){
           r.decision,r.correct+' / '+r.batches,r.unresolved])),
       node('p','Each range allows every missing signal its full score range. It excludes sampling error. Both sources have the same radius. These archived electronics differ from the current decay readout.','muted'));
   }
+  if(data.line_pose_projection){
+    const g=data.line_pose_projection;
+    panel.append(node('h4','Exploratory range from three detector positions'),
+      node('p','Counts at or above 663 keV are shown in A / B− / B+ order. The fit allows both Co-60 lines and possible leakage from the fixed Ba-137m source. It assumes each line has the same acceptance factor at all poses.'),
+      sourceStudyRows(['Simulated XYZ (mm)','Above','Unknown','Highest likelihood (mm)','Position error (mm)','Retained XYZ (mm)','Range (mm)'],
+        g.cases.map(c=>[position(c.example),c.above.join(' / '),c.unknown.join(' / '),positions(c.highest),
+          c.errors_mm.map(fmt).join(' / '),positions(c.retained),c.distances_mm.map(fmt).join(' or ')||'No retained point'])),
+      node('p','Each row combines all possible counts from unresolved parents. The '+fmt(100*g.confidence)+
+        '% per-case construction uses simultaneous binomial intervals under the projected model. The whole-parent bounds still apply. Coverage on new sources remains unmeasured.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
