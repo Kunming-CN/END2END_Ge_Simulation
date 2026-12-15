@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 continuous parent input.** Control and the observation exporter
+accept exactly one of `cs_equilibrium_Bq` and `ba_initial_per_s`.
+A 185000 Bq parent input reproduces the original initial rate
+175193.88581432044/s. The software example e22c59d5 in
+`m5-cs-activity-dec15/control` preserved all clocks, training banks
+and both comparisons against its direct Ba counterpart. Export,
+import, persistence, reopening and rendering passed. The initial
+fixture caught the wrong exception type before submission.
+Neither example is a measurement. No previous signal was refit.
+The calibrated count model omits currents from new Cs families.
+PR 211 merged at 8754744 and student-runtime-666ca8a0ea2c shipped.
+
 **M5 linked Cs activity.** Under `m5-cs-activity-dec15`
 declaration 2d3e43eb755dc8521ddc0508593c7c50a084e93919a65610ed69eb327ecbce26
 gave 6dcf98315da368b51729aaf7bac8387febb875a14c52f3c85ba9e1a0cd877208.

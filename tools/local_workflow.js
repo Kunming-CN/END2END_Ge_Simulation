@@ -4530,6 +4530,15 @@ function showMixedResponse(box,r){
     sourceStudyRows(['View','Input limit (ms)','Compared through (ms)','Committed','Pending',...head],r.views.map((v,i)=>[
       names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
     node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
+  if(r.cs_clock){
+    const b=r.cs_clock;
+    box.append(node('h5','Cs-137 in secular equilibrium'),
+      node('p','The supplied '+sourceStudyNumber(b.cs_Bq/1000)+' kBq of Cs-137 sets the initial Ba-137m rate. The detector prediction includes cobalt and this initial inventory only.'),
+      sourceStudyRows(['Expected Ba-137m decays per view','During exposure','During the readout tail'],
+        [['Initial inventory',sourceStudyNumber(b.initial_deaths),'Input stopped'],
+         ['New Cs-137 families',sourceStudyNumber(b.new_by_stop),sourceStudyNumber(b.new_in_tail)]]),
+      node('p','New families appear only in these source totals. The counts below assume they produced no in-window current.'));
+  }
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
   if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){
     box.append(sourceStudyDetails('Measured cone crossings by trigger',panel=>{

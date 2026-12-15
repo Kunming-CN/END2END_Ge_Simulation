@@ -2,15 +2,17 @@
 
 ## Continuous source inference — 2026-12-15
 
-The three-view Cs activity conversion is complete for the saved
-isolated rate regions. Initial Ba uses its exposure average there.
-The separate new-family source clock includes the readout tail.
-Retain both initial states. Next accept a parent activity for
-new continuous mixed observations in Control under the declared
-secular equilibrium assumption. Use the instantaneous initial Ba
-rate for this path and preserve direct Ba input. Show the separate
-new-daughter contribution at source level only. No substitution
-for transport, rescoring, extra measurements or rate tuning.
+Control accepts either the direct initial Ba rate or the Cs-137
+activity under secular equilibrium. It uses the instantaneous
+initial rate in the existing continuous calibration. The detector
+prediction conditions on no in-window current from new families.
+Next quantify that omission using the first deposited group of
+each entire new Cs history and the existing three-view clock. Use
+the independent archive only where the detector-relative point
+matches. Preserve the twelve held clocks as validation only,
+including zero observations and delayed groups. Do not conflate
+a nuclear decay with a current, a deposit or a trigger. No new
+clock draws or reclassification of earlier measurements.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
