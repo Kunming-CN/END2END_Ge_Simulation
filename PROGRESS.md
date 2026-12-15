@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Angular likelihood.** `spatial-input-dec15/angular/endpoints`,
+declaration f14d4153c3134877c2d351817dd11a3c3176ecdf400b89cb8f8df778dc2bbbb0,
+result ea2c57d87f95bf39822c2d6c12be20f44533c8388b5c435b4d31aeff302c3efe.
+Use 37 kBq and the integrated mean Ba rate 175191.206546/s over
+6.756756757 ms per view. These are exact model means. The nominal
+two-rate profiles recover their inputs. Including calibration bounds
+with both rates free, left far retains left far, left near and right
+near for centers and both left endpoints for transverse. Right far
+retains right far and left near in both. Either near center admits
+Ba alone for both models. With positive Co, the transverse near means
+keep only the generating point under the exact empirical zero cells.
+The zeros are B-plus right-only for left near and B-minus left-only
+for right near. No observed exclusion follows. All 25 feasible
+witnesses were checked against all rate bounds and exact means
+(maximum cell discrepancy 1.12e-16). Paired and empty software
+fixtures, the unknown count and repeated alternatives were verified.
+No old measurement was scored.
+
 **Joint angular response.** Under `spatial-input-dec15/angular/response`,
 declaration 715592eb28f9ecff0baf4a7f0ec3beeef3140b82dc777ec628953ece6f93e7cc
 and session 63683 gave

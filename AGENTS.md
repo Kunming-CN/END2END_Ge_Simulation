@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The angular/endpoints response centers and paired measurement
+interface are sealed. Preserve 25 feasible outer solutions. Both
+near centers allow background alone. Positive Co at the transverse
+near centers depends on empirical zeros. Do not infer resolution,
+independent trials or a measured range from model means.
+
 The two-segment angular response is sealed in angular/response.
 Reuse 15 pose columns, 20015 intersections and all 686 tails.
 Keep the two measured models dependent. Intersection is a measured

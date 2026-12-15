@@ -4293,6 +4293,26 @@ uses the original direct membership, conditional and complementary
 probabilities and pooled Ba inventory. Both models share a simultaneous
 allocation with three reserved future measured views.
 
+Use `gegi_spatial_endpoint.py --declaration INPUT` with
+`gegi_spatial_endpoint_v1_declaration`, calibration (crossings),
+software, scope and either clock (model means) or observation.
+An observation has kind `gegi_spatial_endpoint_v1_observation`,
+calibration_sha256, seconds per view and views in A, B-minus, B-plus
+order. Each view supplies an unknown count and a patterns array.
+Append `patterns(cal,pose,mark)` once per known isolated first trigger
+using the matching angular measurement, including other triggers.
+Each entry carries center and transverse labels. Both analyses
+share the same data. Keep their results separate.
+
+The profile uses the fraction of expected known triggers due to Co.
+Its concave log likelihood includes both rate boundaries. The scale
+matches the total observed count. A cell with zero nominal support
+is kept explicitly. Only the separate projection uses finite calibration,
+unknown currents and, for observations, Poisson mean limits. A feasible
+rate interval with upper Co bound zero admits only background. The
+known-only optimum cannot override a background-compatible region.
+Each point uses its measured efficiency. No interpolation is assumed.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
