@@ -543,6 +543,16 @@ The full denominator includes quiet and unresolved parents. Keep the
 right-near benchmark independent of the original matrix and sources at
 other positions. It cannot establish full-grid localization precision.
 
+The direct first-interaction maps are complete at eight local positions
+and four exact photon energies. Reuse the full maps and the 662 keV
+material initialization. At equal exposure the predicted pose fractions
+separate distances for a single isotropic line. Quantify which spatial
+information survives in the two 662 keV archives using only stored
+measured electrodes. Distinguish the historical readout, direct
+probabilities, and actual transport. The two archives are at the same
+radius. They can test side discrimination only. Retain unclassified
+signals and compare the two sides without fitting their source labels.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

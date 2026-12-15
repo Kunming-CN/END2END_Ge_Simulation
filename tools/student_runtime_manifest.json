@@ -183,6 +183,7 @@
       "tools/gegi_inventory_pose_readout.py",
       "tools/gegi_initial_inventory_location.py",
       "tools/gegi_single_parent_matrix.py",
+      "tools/gegi_first_interaction_map.py",
       "tools/gegi_parent_response_sets.py",
       "tools/gegi_parent_mark_likelihood.py",
       "tools/gegi_spectral_calibration.py",

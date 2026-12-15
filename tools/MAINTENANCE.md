@@ -3310,6 +3310,20 @@ measurements. The final summary requires the full native completion
 and all block bindings. Register `archive_cobalt_marks` in the
 `single_parent_matrix` study after completion.
 
+`gegi_first_interaction_map.py --declaration INPUT --output RUN` computes
+direct single-photon sensitivity. Bind the canonical geometry, original
+material tables, separate 662 keV initialization, matrix and both full
+monoenergetic archives. At each crystal volume node the density is
+μGe exp(−μGe LGe − μAl LAl − μair Lair)/(4πr²) in mm⁻³. The lengths
+follow the straight segment from the source to that node. Integrate
+each nominal pitch region including the periphery. The direct photon
+response ends at the first Ge interaction, before any charge or trigger.
+`DirectResponse(cfg).response(source_mm)` accepts a continuous exterior
+position in detector coordinates. Register `first_interaction_map` with
+`single_parent_matrix` for the spatial display, per-line pose shares
+and the independent positive-deposit totals. Equal-exposure shares
+assume a constant photon emission rate across poses.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

@@ -91,10 +91,35 @@ PR169 merged as 79cc5946957d948d7b4032d85f82e8c916481f6d. Release
 student-runtime-d094990fac57 includes isolated known-trigger likelihoods.
 PR170 merged as 8276eccff5446fd8ae238bd30bb16990f126b703. Release
 student-runtime-ff4b63258513 includes the current-boundary archive worker.
+PR171 merged as b912e5ce161c5be4957dd2b030483dbdee7acd2a. Release
+student-runtime-cbe79b7439cc includes the isolated archive measurement.
+
+**Direct single-photon response.** Under `first-interaction-map-dec14/`
+the missing 662.0 keV initialization declaration is
+bb2b2875bd06cee022a0b289af5a4b12cc238aa39822af37ce3fec8260b3e8ae.
+Session 81942 exited 0 with zero primaries. Reuse rates/passive-rates.json
+0ef73d1031a82f5642d5dcbb80cbae0bff288f841458fd1a389ab29f1126a3c7.
+The 661.657 keV line remains separate. Map declaration
+af11010305c3681d771c28923917c8e048a9a98dc68c66bd3373a4e2f45e498f,
+session 34056 exit 0, execution/COMPLETE.json
+2532457002f8510bbf4c90de6a991da5a77ae287f27221615b82e8fd0bcbe991,
+reopened study c29589121a2880e896c485db90528419d7a536a3428f878a01649a97bcee13dd.
+The order-8 volume rule covers 73812.857 mm³ at 292864 nodes. For
+662 keV and the two near points the direct first-interaction probability
+is 4.69385%. Any nonzero Ge deposition in the independent full transport
+occurs for 10032 and 9917 of 200000 photons per side, respectively
+5.0160 ± 0.0488% and 4.9585 ± 0.0485% (binomial standard errors).
+Different observables preclude assigning the difference to one process.
+At equal exposure A/B−/B+ direct shares for left near vs left far are
+73.72/19.43/6.84% vs 20.02/75.94/4.04%. No quadrature accuracy, measured
+angular reconstruction, mixed-decay distance or coverage follows.
+
 The independent measurement reducer is implemented. Its declaration in
 `archive-cobalt-response-dec14/marks-declaration.json` is
 e17758f8ced1d80ce38b60c27fd2afd484cc0a50507e24cd93fb819c27c3442d.
-Read only completed blocks. Full readout and Control reopening are pending.
+Session 63758 completed block 0 with 741 positive groups, 728 qualified,
+708 known triggers and 13 unresolved groups. Continue only on newly
+sealed blocks. Full readout and Control reopening are pending.
 
 **Current-boundary cobalt archive collection started.** Under
 `archive-cobalt-response-dec14/` the declaration is
