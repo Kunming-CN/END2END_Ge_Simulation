@@ -4130,6 +4130,20 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.strip_profile){
+    const s=data.strip_profile;
+    const fraction=range=>range?range.map(v=>(100*v).toFixed(2)+'%').join(' – '):'Excluded';
+    panel.append(node('h4','Co-60 activity fraction from strips and guards'),
+      node('p',s.observed.counts[0]+' accepted triggers from '+s.observed.parents+
+        ' parent decays. The table shows the allowed Co-60 share of total activity at each position.'),
+      sourceStudyRows(['Cobalt XYZ (mm)','Fixed simulated responses','Including calibration uncertainty'],
+        Object.keys(s.positions_mm).map(id=>[position(id),fraction(s.fixed_bank.profiles[id].interval),
+          fraction(s.finite_calibration.profiles[id].interval)])),
+      node('p','With calibration uncertainty, retained distances from the centre (mm) are '+
+        (s.finite_calibration.distance_set_mm.map(fmt).join(' or ')||'unavailable')+'.'),
+      node('p','These '+fmt(100*s.confidence)+'% simultaneous bounds assume isolated parents, fixed phase, no noise and at most one card per decay. '+
+        s.cesium.unknown+' Cs-137 outcomes remain open. Continuous readout and pulse overlap are shown separately below.','muted'));
+  }
   if(data.prompt){
     const {census,summary,observed,independent}=data.prompt;
     const outcome=r=>r.upper_rank!=null?rank(r)+(r.status==='excluded'?' excluded':' retained'):

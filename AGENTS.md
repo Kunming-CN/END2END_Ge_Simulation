@@ -125,8 +125,10 @@ radii survive across assignments. The separate early Cs137 response
 is now complete. Reuse the 300,000 archived parents, 97 native groups,
 80 reused and 64 changed readouts. Keep all five incomplete currents
 and eight unavailable comparisons. The four positions remain possible.
-Keep independent cases out of calibration. Address the relation between
-unknown activity and position using measured strip and guard information.
+Keep independent cases out of calibration. Continuous activity fraction
+projection from all measured strip and guard records is complete.
+Reuse the isolated results. Both radii survive calibration uncertainty.
+Do not tune the mark, confidence rule or simulation count.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

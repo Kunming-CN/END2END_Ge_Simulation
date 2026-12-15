@@ -286,6 +286,16 @@ from overall rate. Rejected cards do not have the two face energies.
 Keep a complete parent as the sampling unit and distinguish any
 isolated-parent approximation from the continuous acquisition.
 
+The full strip and guard projection is complete. The apparent exclusion
+of both far points requires fixed simulated responses. Uncertainty in
+the calibration populations restores both radii. Use the stored results,
+including all seven open Cs137 entries. Do not tune the confidence level
+or recompute the old comparison. The remaining M3 need is independent
+information on distance at unknown activity. Prioritize a physically
+distinct observable with a shared activity parameter over another cut
+on the same records. Keep any new simulated exposure separate from the
+original single-view measurement and require its own physical inputs.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
