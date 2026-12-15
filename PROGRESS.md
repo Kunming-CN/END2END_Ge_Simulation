@@ -49,6 +49,26 @@ PR148 merged as 160d6245f35037f6e68d3261299b6b7972ade15e. The shared
 software release student-runtime-174b8de73a5c includes the two poses.
 PR149 merged as 315e6caa35dd6bbb9500273ca51f03e17baf8743. The shared
 software release student-runtime-50dd2f0392d6 includes the three poses.
+PR150 merged as 828db9e70568a42df048b389e44f1d09c253a64f. The shared
+software release student-runtime-300a1e7fe4ae includes equal-time views.
+
+**Continuous three-pose electronics.** Session 73837 replayed only the
+new independent clocks and saved signed currents with the original
+34-channel electronics, 10,000 ns tail and noise seeds 261217201–212.
+Eleven windows closed with 89 accepted triggers and 35 candidates.
+All eleven counts agree with the respective isolated totals. This
+agreement does not establish independent triggers or equal distributions.
+The last view of right near stopped before 1,841,247.5270688639 ns at
+the missing current for equal-4-2 parent 68. Preserve 92,063 frames
+of progress and one committed trigger in the open checkpoint.
+The first three cases retain their isolated sets. Right near retains
+both near points plus right far. This leaves one resolved radius and
+zero unique locations in the exploratory continuous comparison.
+Control reopened continuous-three-poses-dec14. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/continuous-three-poses-dec14/`,
+declaration.json 7ce84a377a8c9a1edf3ca2b653c37eb9397edb7c5943f9850f420ea03cc4a0c8.
+execution/COMPLETE.json b1a985a2419000e902cf71cc4d0ddc4adcc1db2d54b0ea08fb5078bc5cdfe7af.
+study.json 6a684ba51eedad53cf86974226bf77c863734f4dfdff409e1eba6b79ed678852.
 
 **Independent equal-time observations.** Control reopened
 equal-time-poses-dec14. Twelve independent Poisson clocks at 37 kBq,

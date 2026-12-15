@@ -3089,6 +3089,18 @@ Keep zero parents and bound each unresolved parent by zero or one hit.
 The four examples use independent physical inputs and share the original
 calibration. One example per position cannot estimate interval coverage.
 
+Use `gegi_continuous_pose_readout.py --declaration INPUT --reference
+EQUAL_TIME_RESULT --output DIRECTORY` for the continuous readout of
+those same emissions. The declaration binds the original schedule,
+noise seeds, calibration and acquisition tail. All 34 channels share the
+physical timeline for each view. Save accepted cards, including guard
+hits and noncandidates. A missing in-window current leaves a checkpoint
+before its onset. Its committed cards cannot supply a final count.
+Only pairs of complete views enter the exploratory order comparison.
+Register the result as `continuous_pose_readout` with `equal_time_location`.
+Pulse overlap can change the distribution of the counts. This use of
+the isolated decision rule has no calibrated error guarantee.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

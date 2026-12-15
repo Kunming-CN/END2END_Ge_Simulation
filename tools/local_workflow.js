@@ -4130,6 +4130,19 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.continuous_pose){
+    const study=data.continuous_pose;
+    const display=id=>{
+      const r=study.recordings[id];
+      return r.count==null?'open ('+r.committed+' recorded)':String(r.count);
+    };
+    panel.append(node('h4','Continuous readout · three views'),
+      node('p','The same emissions now share a continuous 34-channel readout in each view. Counts include all accepted triggers before candidate selection.'),
+      sourceStudyRows(['Simulated source (mm)','A / B− / B+','Retained positions (mm)','Distances (mm)'],
+        study.cases.map(r=>[position(r.example),r.views.map(display).join(' / '),positions(r.retained),
+          r.distances_mm.map(fmt).join(' or ')||'No retained radius'])),
+      node('p','An open view stops before a missing current and supplies no full count. The isolated decision rule is exploratory here because overlapping pulses can change trigger counts.','muted'));
+  }
   if(data.equal_time){
     const study=data.equal_time,s=study.summary;
     const counts=rows=>rows.map(b=>b[0]===b[1]?String(b[0]):b.join('–')).join(' / ');

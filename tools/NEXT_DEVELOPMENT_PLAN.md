@@ -333,6 +333,17 @@ the recorded noise model, standard trigger and original tail. Count actual
 accepted triggers, retain incomplete prefixes and compare to the isolated
 response without claiming a Poisson law for overlapping trigger counts.
 
+The continuous transfer is sealed with 11 complete counts and the
+open equal-4-2 prefix. Keep these results separate. Next supply an
+actual common source activity estimate in Bq for each point and a
+relative likelihood using the saved independent isolated observations.
+Use the original X1–8 first-step mark, triggered and quiet parents
+and calibration denominators. Fit the three efficiencies and conditional
+mark probabilities with their calibration samples. Retain all completions
+for the one unknown. Use exact count bounds for a separate conservative
+activity interval over all positions. Preserve the frozen position sets.
+No new cuts, sampling or confidence thresholds for selecting a winner.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
