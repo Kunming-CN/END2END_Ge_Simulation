@@ -3147,6 +3147,16 @@ The clock estimates total activity independently of this isotope split.
 The resulting ranges reflect only missing responses at fixed calibration.
 Keep the finite-calibration uncertainty and the continuous model separate.
 
+`gegi_count_stop_holdout.py --declaration INPUT --output DIRECTORY`
+applies the same isolated model to previously independent mixed-source
+clocks. Bind the sealed `count_stop_mixture` result and independent
+physical cases. Register the output as `count_stop_holdout`. Only
+new isolated marks need digital processing. Enumerate the missing
+observation counts jointly with the saved calibration alternatives.
+The fitted maximum uses no source label. Report wrong side and wrong
+distance separately. None of these computations closes an incomplete
+continuous recording.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

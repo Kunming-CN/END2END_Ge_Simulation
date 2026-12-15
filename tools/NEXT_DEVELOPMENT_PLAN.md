@@ -364,6 +364,20 @@ Keep every unknown response, observation completion and shared
 calibration completion. Never relabel these as the previously unavailable
 continuous measurements or condition the fit on a case's configured point.
 
+Both independent far cases were assigned the wrong distance under every
+completion. Retain those failures. End single-view count and strip model
+variations. The next missing physical input for mixed three-view inference
+is Cs137. Keep its original world point (−40,0,40) mm fixed as the detector
+moves. The three detector-relative Cs137 coordinates are (−40,0,40),
+(−80,0,80) and (160,0,80) mm. Use the same twelve independent equal-time
+Co60 windows and empty initial daughter inventory. Superpose separately
+declared fresh 185 kBq Poisson Cs137 exposures at the matching clock
+durations. Reuse all existing Co60 transport, charge response, noise
+seeds, closed readouts and open prefix when unchanged. Preserve absolute
+times and late daughters. Only changed signals need continuous readout.
+Keep the prior pure-Co decisions as comparisons. A mixed trigger is not
+an identified isotope, and pure-Co uncertainty does not transfer.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

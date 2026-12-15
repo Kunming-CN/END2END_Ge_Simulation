@@ -80,6 +80,7 @@ EQUAL_TIME_LOCATION = 'gegi_equal_time_location_v1'
 CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
+COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -195,6 +196,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'continuous_pose_readout': CONTINUOUS_POSE_READOUT,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
+               'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2726,6 +2728,20 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==COUNT_STOP_HOLDOUT:
+        _,cfg=read(value['declaration'])
+        _,fixed=read(cfg['model'])
+        _,physical=read(cfg['independent'])
+        _,stage=read(value['readout'])
+        W.require(cfg['model']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                      if a.get('role')=='count_stop_mixture'),None)
+                  and stage['declaration']==value['declaration'] and value['producer']==stage['producer']
+                  and value['positions_mm']==fixed['positions_mm']
+                  and [(r['case_id'],r['configured'],r['continuous_status']) for r in value['cases']]==
+                      [(r['case_id'],r['configured_position'],r['status']) for r in physical['rows']]
+                  and value['status']=='isolated_count_stop_holdout',
+                  'Retain the configured independent source roster and separate isolated outcomes.')
+        return 'bound'
     if kind==COUNT_STOP_MIXTURE:
         _,cfg=read(value['declaration'])
         _,src=read(cfg['strip'])
@@ -5692,6 +5708,9 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==COUNT_STOP_HOLDOUT:
+        return dict(result,positions_mm=value['positions_mm'],
+                    cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
     if kind==COUNT_STOP_MIXTURE:
         return dict(result,completions=len(value['fits']),**_pick(value,('positions_mm','summary','maximizers',
                     'observed_counts','clock','finite_positions','fixed_positions')))
@@ -7257,6 +7276,8 @@ def results(root, config):
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts
             if r['kind']==COUNT_STOP_MIXTURE and r['binding_status']=='bound'),None)
+        mixed_activity['count_holdout']=next((r['summary'] for r in artifacts
+            if r['kind']==COUNT_STOP_HOLDOUT and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])

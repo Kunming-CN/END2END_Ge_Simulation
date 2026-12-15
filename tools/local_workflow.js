@@ -4130,6 +4130,15 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.count_holdout){
+    const decision=s=>({wrong_for_all:'Wrong',correct_for_all:'Correct',ambiguous:'Ambiguous'})[s];
+    panel.append(node('h4','Single-view mixed sources · independent cases'),
+      node('p','These isolated readings use all four independent simulations. Each row compares the fitted maximum with the configured source after inference.'),
+      sourceStudyRows(['Configured XYZ (mm)','Triggers / marked','Unknown','Maximum (mm)','Side','Distance'],
+        data.count_holdout.cases.map(r=>[position(r.configured),r.triggered+' / '+r.marked,r.unknown.length,
+          positions(r.maximizers),decision(r.side),decision(r.radius)])),
+      node('p','Correct or wrong means the result holds for every completion of missing signals. Independent cases have separate simulated decays. The continuous readout retains its own missing records.','muted'));
+  }
   if(data.count_stop){
     const s=data.count_stop;
     const range=([lo,hi],scale=1)=>fmt(lo*scale)+(lo===hi?'':' – '+fmt(hi*scale));
