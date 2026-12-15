@@ -296,6 +296,20 @@ distinct observable with a shared activity parameter over another cut
 on the same records. Keep any new simulated exposure separate from the
 original single-view measurement and require its own physical inputs.
 
+Two distinct matched-exposure examples using saved isolated Co60 parents
+now separate the two radii given a known direction. They need different
+second poses. A common design for unknown side uses A at the origin and
+both B centres (±120,0,120) mm, each turned 180 degrees about Y. Keep
+local and world coordinates separate. The additional off-axis responses
+needed for the opposite side are (±160,0,80) and (±200,0,40) mm. Inspect
+existing inputs and simulate missing physical positions under the same
+whole-parent model. Reuse the original four blocks wherever the local
+coordinates coincide. Preserve the calibration/evaluation split, original
+failures and dependence of examples sharing a block. Use a simultaneous
+decision across the three poses with a common unknown exposure. Do not
+select the detector pose based on truth. This controlled design cannot
+add missing views to the 70-card single-view measurement.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

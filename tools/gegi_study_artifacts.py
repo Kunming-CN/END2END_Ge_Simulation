@@ -74,6 +74,7 @@ TWO_CELL_TERMINAL = 'gegi_two_cell_terminal_v1'
 MIXED_POSITION_ACTIVITY = 'gegi_mixed_position_activity_v1'
 PROMPT_MIXED_POSITION = 'gegi_prompt_mixed_position_v1'
 STRIP_ACTIVITY_PROFILE = 'gegi_strip_activity_profile_v1'
+TWO_POSE_DISTANCE = 'gegi_two_pose_distance_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -183,6 +184,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'mixed_position_activity': MIXED_POSITION_ACTIVITY,
                'prompt_mixed_position': PROMPT_MIXED_POSITION,
                'strip_activity_profile': STRIP_ACTIVITY_PROFILE,
+               'two_pose_distance': TWO_POSE_DISTANCE,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2714,6 +2716,19 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==TWO_POSE_DISTANCE:
+        _,cfg=read(value['declaration'])
+        _,co=read(cfg['cobalt'])
+        _,mixed=read(cfg['mixed'])
+        _,base=read(mixed['declaration'])
+        W.require(cfg['kind']==kind+'_declaration' and base['cobalt']==cfg['cobalt']
+                  and base['acquisition']==config['acquisition']['report']
+                  and co['positions_mm']==value['positions_mm']==mixed['positions_mm']
+                  and cfg['rotation_to_second']==value['rotation_to_second']==[[-1,0,0],[0,1,0],[0,0,-1]]
+                  and [_pick(c,('near','far','centre_b_mm','example_a','example_b')) for c in value['cases']]==cfg['poses']
+                  and value['status']=='retrospective_two_point_known_ray',
+                  'Preserve the isolated paired examples separately from the measured source.')
+        return 'bound'
     if kind==STRIP_ACTIVITY_PROFILE:
         _,cfg=read(value['declaration'])
         _,prompt=read(cfg['prompt'])
@@ -5597,6 +5612,8 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==TWO_POSE_DISTANCE:
+        return dict(result,**_pick(value,('positions_mm','cases','confidence','rotation_to_second')))
     if kind==STRIP_ACTIVITY_PROFILE:
         result.update(_pick(value,('positions_mm','confidence','observed','cesium','cobalt','marks')))
         for key in ('fixed_bank','finite_calibration'):
@@ -7135,6 +7152,8 @@ def results(root, config):
             if r['kind']==PROMPT_MIXED_POSITION and r['binding_status']=='bound'),None)
         mixed_activity['strip_profile']=next((r['summary'] for r in artifacts
             if r['kind']==STRIP_ACTIVITY_PROFILE and r['binding_status']=='bound'),None)
+        mixed_activity['two_pose']=next((r['summary'] for r in artifacts
+            if r['kind']==TWO_POSE_DISTANCE and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])

@@ -172,6 +172,7 @@
       "tools/gegi_prompt_cesium.py",
       "tools/gegi_prompt_mixed_position.py",
       "tools/gegi_strip_activity_profile.py",
+      "tools/gegi_two_pose_distance.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",
       "tools/gegi_parent_onset_proposal.py",
