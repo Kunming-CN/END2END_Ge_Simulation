@@ -4506,6 +4506,14 @@ function sourceStudyMixedActivity(data){
     panel.append(node('p','Interval includes the source — '+(g.retains_source==null?'undecided':g.retains_source?'yes':'no')+
       '. One simulated exposure cannot establish interval coverage.','muted'));
   }
+  if(data.interior_stream){
+    const g=data.interior_stream;
+    panel.append(node('h4','Continuous readout of the same interior exposure'),
+      node('p','Each view includes the readout tail for a total of '+fmt(g.live_time_ns/1e6)+' ms. The isolated range fit uses independent parent responses.'),
+      sourceStudyRows(['View','Closed triggers','Closed candidates','Missing currents','Final count'],
+        Object.entries(g.views).map(([key,r])=>[key,r.committed,r.committed_candidates,r.missing,r.count??'Open'])),
+      node('p','A missing current leaves only the preceding closed triggers available. Continuous counts include overlaps and electronics noise.','muted'));
+  }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
     panel.append(node('h4','Range fit to isolated decay measurements'),

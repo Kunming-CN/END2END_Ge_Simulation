@@ -3477,6 +3477,16 @@ estimator. Register the result as `interior_measurement` with
 `pose_range_response` and `pooled_pose_response`. Report the signed
 range error separately from three-dimensional position error.
 
+For a paired continuous acquisition, use `gegi_interior_stream.py
+--declaration INPUT --output STREAM`. Bind the same transport and
+both native plans, the original continuous protocol and one independent
+noise seed per view. Run once after both current stores complete with
+`--schedule STREAM/schedule.json --co-native CO/COMPLETE.json
+--ba-native BA/COMPLETE.json --output STREAM`. Register `interior_stream`
+beside `interior_measurement` in the same study. Only the closed prefix
+is available if a current is missing. Preserve the continuous trigger
+cards separately from the isolated counts used for the fit.
+
 ### Continuous exposure clocks
 
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
