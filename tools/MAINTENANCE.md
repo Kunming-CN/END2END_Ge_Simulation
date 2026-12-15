@@ -3303,6 +3303,13 @@ Resume only after the prior process exits and the stop request clears.
 The same collect command reopens matching groups including failures.
 Archive transport is the physical input. No primary generation occurs.
 
+On the existing scientific environment use `gegi_archive_cobalt_marks.py
+--declaration RUN/marks-declaration.json --output RUN/marks`. Each call
+consumes only sealed blocks in their original order. Keep completed
+measurements. The final summary requires the full native completion
+and all block bindings. Register `archive_cobalt_marks` in the
+`single_parent_matrix` study after completion.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
