@@ -3346,6 +3346,16 @@ of this measured category only. They cannot give activities. Register
 and `parent_response_sets`. The projection assumes a pose-independent
 acceptance factor for each line and independent isolated observations.
 
+`gegi_pose_leakage_bound.py --declaration INPUT --output RUN` uses
+each case's disjoint Ba donors. Within each pose let q bound the Ba
+above-window fraction from above, and r bound the corresponding mixed
+fraction from below. If B and T are Ba and total above-window intensities,
+then (1−q)rB ≤ q(1−r)T because the remaining Ba triggers are a subset
+of all remaining triggers. Clip the same mixture simplex with these
+constraints and simultaneous pose intervals, allocating the per-case
+error over twelve tails. Register `pose_leakage_bound` alongside
+`line_pose_projection`. The donor response must transfer within pose.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

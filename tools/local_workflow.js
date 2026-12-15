@@ -4399,6 +4399,15 @@ function sourceStudyMixedActivity(data){
       node('p','Each row combines all possible counts from unresolved parents. The '+fmt(100*g.confidence)+
         '% per-case construction uses simultaneous binomial intervals under the projected model. The whole-parent bounds still apply. Coverage on new sources remains unmeasured.','muted'));
   }
+  if(data.pose_leakage_bound){
+    const g=data.pose_leakage_bound;
+    panel.append(node('h4','Three poses with independent Ba-137m measurements'),
+      node('p','Separate barium observations limit leakage into the high-energy class. The model also counts all observed triggers outside that class, including readings without an energy.'),
+      sourceStudyRows(['Configured XYZ (mm)','Retained XYZ (mm)','Range (mm)','Possible Ba share by retained point'],
+        g.cases.map(c=>[position(c.example),positions(c.retained),c.distances_mm.map(fmt).join(' or ')||'—',
+          c.retained.map(k=>c.ba_share[k].map(v=>(100*v).toFixed(1)+'%').join(' to ')).join(' / ')||'—'])),
+      node('p','The percentages apply only to above-window triggers. The bound assumes the same barium response at each corresponding pose in calibration and observation.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

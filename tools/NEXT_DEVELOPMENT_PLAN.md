@@ -572,6 +572,16 @@ observed category. Keep it distinct from a missing native outcome.
 Do not fix leakage to zero, select a different energy threshold or
 change the confidence level. Retain the unrestricted projection.
 
+The joint leakage bounds are complete. Both near points remain
+ambiguous. End these shape comparisons. Continue the current-boundary
+Co-60 archive. Use its measured response once complete, retaining the
+held-out pilot as a separate exposure. The next missing physical link
+is the probability of recorded contacts given the incoming photon
+geometry. Keep multiple deposits and the two-photon parent together.
+Use the saved mapping from transport parents to native groups and
+measured marks. Avoid treating an observed strip as the first vertex
+or multiplying the two lines as independent trigger probabilities.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

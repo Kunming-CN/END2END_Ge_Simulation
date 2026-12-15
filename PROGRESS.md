@@ -97,6 +97,19 @@ PR172 merged as e608c130b3bbae4b767eabc43f564ebdb0cd5e05. Release
 student-runtime-724c13a15deb includes direct photon maps.
 PR173 merged as da26ada8eaab5a3710944b3e5243e1f2280aad1c. Release
 student-runtime-eed311ed6a07 includes archived X-strip contrast.
+PR174 merged as f9400d57386bddf08e6834ebac3d115a2ce9c1a1. Release
+student-runtime-1e38cad031c2 includes three-pose line inference.
+
+**Independent Ba leakage constraints.** In `pose-leakage-bound-dec14/`
+declaration f817fc8eba50a3cc319db8a5bded163f7726569635804bae57cc5456031c5cef,
+execution/COMPLETE.json
+d55250f391b60abf0304b56483fe7f5b08e4c449a5e7bdd0db4551a8a3ea5bc0,
+reopened study e55caeb64c0919bfe692a749a56ba174ab9967173dab36c97ecc81b4a0ccc2f5.
+The same 17 completions use disjoint Ba donor triggers and the observed
+total in each pose. Joint bounds retain the same 1/4/1/4 locations.
+For case 2 at left far, a 16.08–100% Ba share is allowed. The wrong
+maximum at 83.52% remains possible. Stop refining this projection.
+The original whole-parent sets and the six unresolved observations stand.
 
 **Conditional three-pose range.** Under `line-pose-projection-dec14/`
 declaration a1b9c8174a497b3ef667aa4979c684dd869c21be4687c25bc99ab9b686c72e29,
@@ -155,6 +168,9 @@ sealed blocks. Full readout and Control reopening are pending.
 Session 77698 completed block 1 with another 776 known triggers and
 22 missing responses. The first two blocks include 1484 known triggers,
 35 completed quiet positive groups and 35 missing among 20000 parents.
+Session 48036 completed block 2. For the first 30000 parents, 2366
+nonzero groups gave 2258 known triggers, 53 known quiet groups and
+55 unresolved. The current-boundary collection continues from block 3.
 
 **Current-boundary cobalt archive collection started.** Under
 `archive-cobalt-response-dec14/` the declaration is
