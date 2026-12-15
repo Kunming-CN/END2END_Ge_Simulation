@@ -1,9 +1,7 @@
-# Reviewed local scenarios
+# Local scenarios
 
-`Run.cmd` is the Windows entry point for users who want to run a reviewed
-end-to-end example without writing simulation code. Scenario JSON files contain
-scientific references and bounded presets only; they do not contain executable
-commands or machine-specific dependency paths.
+`Run.cmd` launches end-to-end examples on Windows. Scenario JSON files contain
+scientific references and presets independent of local installation paths.
 
 ## LBNL Cs137 v1
 
@@ -40,6 +38,4 @@ incomplete stage directories are preserved and stop for inspection rather than
 being deleted and rerun. Small-run v1 does not claim group-level resume inside
 an interrupted native-response stage.
 
-Future GeGI strip and larger-cryostat support should be added as separately
-reviewed scenario adapters with explicit geometry, electrode/channel and
-readout capabilities, not by loosening this scenario into arbitrary combinations.
+Each scenario adapter specifies geometry, electrode channels and readout capabilities.

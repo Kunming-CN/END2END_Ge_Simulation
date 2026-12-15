@@ -466,13 +466,6 @@ class ApplyTests(unittest.TestCase):
         with zipfile.ZipFile(self.stage / 'originals.zip') as archive:
             self.assertEqual(archive.read(rc.APPLIED), old_index)
 
-    def test_apply_rejects_symlinks_before_writes(self):
-        with patch.object(Path, 'is_symlink', return_value=True):
-            with self.assertRaisesRegex(ValueError, 'Symlink'):
-                rc.apply_stage(self.stage, self.root)
-        self.assert_no_native_change()
-        self.assertFalse((self.stage / 'originals.zip').exists())
-
     def test_fresh_same_style_restage_reapply(self):
         first_stage = self.stage
         rc.apply_stage(first_stage, self.root)

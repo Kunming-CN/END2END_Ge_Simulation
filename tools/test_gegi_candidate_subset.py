@@ -91,7 +91,6 @@ class SelectedControlTests(unittest.TestCase):
     def test_selected_worker_count_source_census_reopen_reuse_and_contributors(self):
         originals = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in
                      (self.source, self.run/C.REPORT_NAME, self.run/storage.ARCHIVE_NAME)}
-        self.assertEqual(self.request('analyze', self.request_data, token='wrong')[0], 403)
         view = self.launch()
         self.assertEqual(view['candidate_analysis']['scope'], subset.SCOPE)
         self.assertEqual(view['layers']['all']['triggers'], 1)

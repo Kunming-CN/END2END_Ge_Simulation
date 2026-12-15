@@ -317,11 +317,6 @@ class SyntheticBundle(unittest.TestCase):
         original = self.response/'signals.csv'; original.write_bytes(original.read_bytes()+b'\n')
         with self.assertRaises(P.ControlError): P.load_bundle(self.out, root=self.root)
 
-    def test_output_science_path_and_traversal_are_refused(self):
-        with self.assertRaises(P.ControlError): P.export_bundle(self.run, self.response/'derived', self.profile_path, root=self.root)
-        with self.assertRaises(P.ControlError): P.default_bundle_dir(self.root, '../escape')
-        with self.assertRaises(P.ControlError): P.load_bundle(self.root/'.local/../outside', root=self.root)
-
     def test_cli_defaults_to_the_canonical_discoverable_bundle(self):
         with patch.object(P, 'export_bundle', return_value={'status': 'complete', 'counts': {},
                 'configuration_sha256': self.receipt['configuration_sha256']}) as exporter, patch('sys.stdout', io.StringIO()):

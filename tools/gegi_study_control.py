@@ -62,7 +62,9 @@ class StudyControl:
     def options(self):
         with self.workflow._lock:
             return dict(studies=[{key:job[key] for key in ('name','status','manifest_ref')} |
-                                dict(archived=job.get('archived',False)) for job in self.jobs.values()],
+                                dict(archived=job.get('archived',False),
+                                     common_source=any(row.get('kind',artifacts.STAGE_KINDS.get(row.get('role')))==artifacts.INCIDENT_SOURCE for row in
+                                                       job.get('config',{}).get('artifacts',[]))) for job in self.jobs.values()],
                         source_models=artifacts.source_models())
 
     def import_model(self,bundle_ref):
@@ -222,6 +224,104 @@ class StudyControl:
                 with path.open('xb') as stream:stream.write(body)
             return self.register(name,manifest_ref)
 
+    def incident_source(self,name,source_study):
+        """Explicitly derive common-source evidence from one registered period sum."""
+        import gegi_incident_source as source
+        study_name(name)
+        with self.workflow._lock:
+            original=self._job(source_study)
+            W.require(name!=source_study and self.root==W.ROOT,'Use a separate study name in this project.')
+            config=self._configuration(original)
+            view=artifacts.results(self.root,config)
+            phases={}
+            for row in view['artifacts']:
+                if row['binding_status']!='bound':continue
+                if row['kind']==artifacts.INCIDENT_PHASE:
+                    item={k:row[k] for k in ('ref','sha256')}
+                elif row['kind']==artifacts.INCIDENT_SITE_FIT:
+                    item=row['summary']['phase_result']
+                else:continue
+                phases[item['ref'],item['sha256']]=item
+            W.require(len(phases)==1,'Choose a study bound to one original period-summed incidence result.')
+            phase,=phases.values()
+            base=OUTPUTS+'/'+name
+            manifest_ref=base+'/study.json'
+            manifest_path=safe_path(self.root,manifest_ref)
+            previous=self.jobs.get(name)
+            parent=dict(ref=original['manifest_ref'],sha256=original['manifest_sha256'])
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,
+                      'This study name already belongs to another saved configuration.')
+            if manifest_path.exists():
+                saved=W.read(manifest_path)
+                records=saved.get('artifacts',[])
+                W.require(saved.get('derived_from')==parent and len(records)==1 and records[0].get('kind')==source.KIND
+                          and W.read(artifacts._bound(self.root,records[0]))['inputs']['phase_result']==phase,
+                          'Preserve the other saved study and choose a distinct result name.')
+                return self.register(name,manifest_ref)
+            output=safe_path(self.root,base+'/common-source.json')
+            result=source.run(artifacts._bound(self.root,phase),output)
+            manifest=dict(kind=artifacts.KIND,title=name,derived_from=parent,
+                acquisition=copy.deepcopy(config['acquisition']),source_model=config['source_model'],
+                source_points=copy.deepcopy(config['source_points']),stages=[],
+                artifacts=[dict(key='common-source',role='measured_incident_common_source',
+                    title='Common-source hypotheses and paired errors',kind=source.KIND,**result['result'])])
+            W.write(manifest_path,manifest,fresh=True)
+            return self.register(name,manifest_ref)
+
+    def finite_source(self,name,source_study,independent_study,conditioned_prior):
+        """Use registered common-source studies only. Never choose a prior or a second run."""
+        import gegi_incident_finite_source as source
+        study_name(name)
+        with self.workflow._lock:
+            W.require(self.root==W.ROOT and len({name,source_study,independent_study})==3,
+                      'Use separate names for the primary study, numerical check and saved result.')
+            def evidence(job):
+                config=self._configuration(job)
+                records=[r for r in config['artifacts'] if r.get('kind',artifacts.STAGE_KINDS.get(r.get('role')))==artifacts.INCIDENT_SOURCE]
+                W.require(len(records)==1,'Select a study with one saved common-source analysis.')
+                item={k:records[0][k] for k in ('ref','sha256')}
+                result=W.read(artifacts._bound(self.root,item))
+                W.require(result['kind']==artifacts.INCIDENT_SOURCE and
+                          artifacts._incident_source_identity(self.root,config,result,artifacts._reader(self.root))=='bound',
+                          'The common-source result must match its registered acquisition and support.')
+                return config,item
+            original=self._job(source_study)
+            config,primary=evidence(original)
+            check=evidence(self._job(independent_study))[1] if independent_study is not None else None
+            source._prior(conditioned_prior,config['source_points'])
+            declaration=dict(kind=source.KIND+'_declaration',primary=primary,
+                             independent_check=check,conditioned_prior=conditioned_prior)
+            base=OUTPUTS+'/'+name
+            manifest_ref=base+'/study.json'
+            path=safe_path(self.root,manifest_ref)
+            parent=dict(ref=original['manifest_ref'],sha256=original['manifest_sha256'])
+            previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest_ref,
+                      'Choose a new analysis name. Another saved configuration uses this one.')
+            if path.exists():
+                saved=W.read(path)
+                rows=saved.get('artifacts',[])
+                W.require(saved.get('derived_from')==parent and len(rows)==1 and rows[0].get('kind')==source.KIND,
+                          'Keep the other analysis and choose a different name.')
+                result=W.read(artifacts._bound(self.root,rows[0]))
+                W.require(W.read(artifacts._bound(self.root,result['declaration']))==declaration,
+                          'Use a new name for a different prior or numerical check.')
+                return self.register(name,manifest_ref)
+            spec=safe_path(self.root,base+'/declaration.json')
+            if spec.exists():
+                W.require(W.read(spec)==declaration,'Keep the previous declaration and choose another name.')
+            else:
+                W.write(spec,declaration,fresh=True)
+            binding=dict(ref=base+'/declaration.json',sha256=W.sha(spec))
+            output=source.run(self.root,binding,safe_path(self.root,base+'/finite-source.json'))
+            manifest=dict(kind=artifacts.KIND,title=name,derived_from=parent,
+                acquisition=copy.deepcopy(config['acquisition']),source_model=config['source_model'],
+                source_points=copy.deepcopy(config['source_points']),stages=[],
+                artifacts=[dict(key='finite-source',role='measured_incident_finite_source',
+                    title='Conditional position, distance and discrete credible sets',kind=source.KIND,**output)])
+            W.write(path,manifest,fresh=True)
+            return self.register(name,manifest_ref)
+
     def independent_saved(self,name,source_study,model_kind):
         """Save an explicitly chosen isolated-photon conditional model, without a worker."""
         import gegi_independent_event_likelihood as likelihood
@@ -276,6 +376,271 @@ class StudyControl:
                     title='Isolated independent single-photon conditional model',kind=likelihood.KIND,**result_binding)]}
             save(manifest_ref,manifest)
             return self.register(name,manifest_ref)
+
+    def _position_catalog(self,name,*,pairs_only=False):
+        """List only registered results on the same acquisition. Resolve submitted choices again on save."""
+        source=self._job(name)
+        base=self._configuration(source)
+        W.require(not source.get('archived') and base.get('source_model')==artifacts.POPULATION_IMPORTANCE_MODEL,
+                  'Open an active shared-population study.')
+        profiles=(artifacts.POPULATION_ACTIVITY_PROFILE,artifacts.POPULATION_ZERO_MARGINAL,artifacts.POPULATION_RATE_SELECTION)
+        allowed=(*profiles,artifacts.POPULATION_IMPORTANCE_INTEGRAL,artifacts.POPULATION_SELECTION_REFINEMENT,
+                 artifacts.POPULATION_PROJECTED_NOISE,artifacts.PAIRED_LOG_MOMENTS,artifacts.POPULATION_OBSERVED_CELL)
+        choices={};admissions={};unavailable=[];rates={};selections={}
+        archive=base['acquisition']['candidate_archive'];ids=base['original_trigger_ids']
+        headers={}
+        def header(item):
+            key=item['ref'],item['sha256']
+            if key not in headers:
+                saved=artifacts._document(artifacts._bound(self.root,item))
+                kind=saved['kind']
+                h=artifacts._pick(saved,('kind','archive','selected_original_trigger_ids','observation',
+                                         'source_refinement','observed_cell'))
+                if not pairs_only and kind in allowed and kind!=artifacts.POPULATION_OBSERVED_CELL:
+                    h['nuclei']={f['family_id']:f['source_id'] for f in saved['source_families']
+                                 if f['family_kind']=='new_parent' and 'activity_Bq' in f['specification']}
+                    if kind in profiles:
+                        h['points']=artifacts.population_rate_support(saved)
+                        if 'background_marginal' in saved:
+                            mix=saved['background_marginal']
+                            h['background_marginal']=dict(prior=mix['prior'],points=[
+                                artifacts._pick(p,('id','component_ids')) for p in mix['points']])
+                headers[key]=h
+            return headers[key]
+        for job in self.jobs.values():
+            cfg=job['config']
+            if (job.get('archived') or cfg.get('source_model')!=artifacts.POPULATION_IMPORTANCE_MODEL
+                or cfg.get('original_trigger_ids')!=ids or cfg['acquisition'].get('candidate_archive')!=archive):
+                continue
+            try:
+                cfg=base if job is source else self._configuration(job)
+                for row in cfg['artifacts']:
+                    kind=row.get('kind') or artifacts.STAGE_KINDS.get(row.get('role'))
+                    if not row.get('sha256') or (kind and kind not in allowed):
+                        continue
+                    if pairs_only and kind and kind!=artifacts.PAIRED_LOG_MOMENTS and (
+                            job is not source or kind not in profiles[:2]):
+                        continue
+                    item={k:row[k] for k in ('ref','sha256')}
+                    saved=header(item)
+                    if saved['kind'] not in allowed:
+                        continue
+                    W.require(saved['archive']==archive and saved['selected_original_trigger_ids']==ids,
+                              'The saved result belongs to another group.')
+                    observation=saved['observation']
+                    if saved['kind']==artifacts.PAIRED_LOG_MOMENTS:
+                        selections[W.digest(item)]=(item,saved['source_refinement'],job['name'])
+                    if job['name']==name and saved['kind'] in (artifacts.POPULATION_ACTIVITY_PROFILE,artifacts.POPULATION_ZERO_MARGINAL):
+                        label='Physical zeros integrated' if saved['kind']==artifacts.POPULATION_ZERO_MARGINAL else 'All parent marks'
+                        rates[W.digest(item)]=(item,saved['source_refinement'],label)
+                    if pairs_only:
+                        continue
+                    admitted=item if saved['kind']==artifacts.POPULATION_OBSERVED_CELL else saved.get('observed_cell')
+                    if admitted:
+                        admissions[W.digest(admitted)]=dict(study=job['name'],binding=admitted,observation=observation)
+                    if saved['kind']==artifacts.POPULATION_OBSERVED_CELL:
+                        continue
+                    slots=[({},'')]
+                    if saved['kind'] in profiles:
+                        slots=[(dict(rate_point_id=p['id']),' · '+p['id']) for p in saved['points']]
+                        slots.extend((dict(background_marginal_id=p['id']),' · integrated background · '+p['id'])
+                                     for p in saved.get('background_marginal',{}).get('points',[]))
+                        slots.append((dict(integrate_rates=True),' · integrate the full rate grid'))
+                    for selector,suffix in slots:
+                        binding=dict(result=item,**selector)
+                        choices[W.digest(binding)]=dict(study=job['name'],title=job['name']+suffix,
+                            observation=observation,binding=binding,points=cfg['source_points'],nuclei=saved['nuclei'],
+                            rate_support=saved['points'] if selector.get('integrate_rates') else None,
+                            background=saved.get('background_marginal'))
+            except (OSError,ValueError,W.ControlError,KeyError) as exc:
+                unavailable.append(dict(study=job['name'],reason=str(exc)))
+        pairs={}
+        for item,source_refinement,label in rates.values():
+            for selected,factors,study in selections.values():
+                if factors==source_refinement:
+                    pair=dict(rate_profile=item,stable_selection=selected)
+                    pairs[W.digest(pair)]=dict(spec=pair,title=label+' · '+study+' · '+selected['sha256'][:10])
+        return base,choices,admissions,unavailable,pairs
+
+    def population_position_options(self,name):
+        with self.workflow._lock:
+            base,choices,admissions,unavailable,pairs=self._position_catalog(name)
+            return dict(families=[p['id'] for p in base['source_points']],unavailable=unavailable,
+                rate_selections=[dict(key=k,title=p['title']) for k,p in pairs.items()],
+                choices=[dict(key=k,title=c['title'],points=c['points'],nuclei=c['nuclei'],observation=c['observation']['sha256'],
+                              rate_support=c['rate_support'],fixed_photon_prior=c['background'] is not None)
+                         for k,c in choices.items()],
+                admissions=[dict(key=k,title=c['study'],observation=c['observation']['sha256']) for k,c in admissions.items()])
+
+    def population_position(self,name,source_study,family_id,positions,anchor_admission,conditioned_prior,
+                            numerical_coupling='disjoint',joint_rate_masses=None,library_sampling_law=None,
+                            co_located_sources=None,deposit_coincidences=False,readout_timing=False,known_position=None):
+        import gegi_population_position as position
+        study_name(name)
+        with self.workflow._lock:
+            W.require(self.root==W.ROOT and source_study!=name,'Use a new joint position study name in this project.')
+            config,choices,admissions,_,_=self._position_catalog(source_study)
+            group=artifacts.moving_families(family_id,[] if co_located_sources is None else co_located_sources)
+            W.require(set(group)<={r['id'] for r in config['source_points']} and positions
+                      and numerical_coupling in ('disjoint','paired_by_population'),
+                      'Choose the designated family and its alternative positions.')
+            rows=[];observations=[];joint=None
+            for p in positions:
+                W.require(type(p) is dict and set(p)=={'id','source_mm','primary','independent_check'}
+                          and type(p['id']) is str and p['id'].strip() and type(p['source_mm']) is list
+                          and len(p['source_mm'])==3 and all(type(x) in (int,float) and math.isfinite(x) for x in p['source_mm']),
+                          'Name each position and retain its finite XYZ coordinate in world mm.')
+                row=dict(id=p['id'],source_mm=p['source_mm'])
+                for lane in position.LANES:
+                    token=p[lane]
+                    if token is None:
+                        row[lane]=dict(unavailable_reason='No saved '+lane.replace('_',' ')+' supplied for this position.')
+                        continue
+                    W.require(type(token) is str and token in choices,'Choose an unchanged registered population result.')
+                    choice=choices[token]
+                    support=choice['rate_support']
+                    W.require((support is None)==(joint_rate_masses is None),
+                              'Use the shared rate prior across all available positions and both integration runs.')
+                    if support is not None:
+                        W.require(type(joint_rate_masses) is list and len(joint_rate_masses)>=len(support)
+                                  and all(type(m) is dict and set(m)=={'id','mass'} and m['id']==r['id']
+                                          for m,r in zip(joint_rate_masses,support)),
+                                  'Enter one prior mass for each rate vector in the original order.')
+                        components=[dict(r,mass=m['mass']) for r,m in zip(support,joint_rate_masses)]
+                        by_id={r['id']:r for r in support}
+                        for m in joint_rate_masses[len(support):]:
+                            W.require(set(m)=={'id','mass','base_rate_id','inactive_sources'} and m['base_rate_id'] in by_id,
+                                      'Select an original rate vector for each zero-activity alternative.')
+                            point=artifacts.inactive_rate_vector(by_id[m['base_rate_id']],m['id'],m['inactive_sources'])
+                            components.append(dict(point,mass=m['mass']))
+                        proposed=dict(kind='common_joint_rate_prior_before_anchor_selection',
+                                      components=components)
+                        W.require(joint is None or joint==proposed,'Match the actual physical rates and masses at every position.')
+                        joint=proposed
+                        artifacts._joint_rate_law(joint,support,choice['background'],
+                                                  moving=() if known_position is not None else group)
+                    here={point['id'] for point in choice['points'] if point['source_mm']==p['source_mm']}
+                    W.require(set(group)<=here and (len(group)==1 or all(
+                              k in choice['nuclei'] and isotope in (None,choice['nuclei'][k])
+                              for k,isotope in group.items())),
+                              'Select a saved result with all designated parents at this position.')
+                    observations.append(choice['observation'])
+                    row[lane]=choice['binding']
+                rows.append(row)
+            W.require(observations and all(o==observations[0] for o in observations)
+                      and len(set(p['id'] for p in rows))==len(rows)==len({tuple(p['source_mm']) for p in rows}),
+                      'Use distinct alternatives on one identical saved observation.')
+            W.require(anchor_admission is None or (anchor_admission in admissions and
+                      admissions[anchor_admission]['observation']==observations[0]),'Use the same observed-union admission.')
+            admission=None if anchor_admission is None else admissions[anchor_admission]['binding']
+            position.finite._prior(conditioned_prior,rows,kind=position.PRIOR)
+            spec=dict(kind=position.KIND+'_declaration',family_id=family_id,observation=observations[0],numerical_coupling=numerical_coupling,
+                      positions=rows,anchor_admission=admission,conditioned_prior=conditioned_prior)
+            if co_located_sources:
+                spec['co_located_sources']=co_located_sources
+            if deposit_coincidences:
+                spec['deposit_coincidences']=deposit_coincidences
+            if readout_timing:
+                spec['readout_timing']=readout_timing
+            if joint is not None:
+                spec['joint_rate_prior']=joint
+            if known_position is not None:
+                spec['known_position']=known_position
+                artifacts.population_known_position(spec)
+            if library_sampling_law is not None:
+                W.require(library_sampling_law==position.library.LAW,'Declare independent complete uniform library histories.')
+                spec['library_sampling_law']=library_sampling_law
+            return self._derived_population(name,config,spec,'position.json',position.run)
+
+    def population_rate_selection(self,name,source_study,pair):
+        import gegi_population_rate_selection as rates
+        study_name(name)
+        with self.workflow._lock:
+            W.require(self.root==W.ROOT and source_study!=name,'Choose a distinct saved study name.')
+            config,_,_,_,pairs=self._position_catalog(source_study,pairs_only=True)
+            W.require(pair in pairs,'Use an unchanged registered rate profile and stable selection on the same original populations.')
+            spec=dict(kind=rates.KIND+'_declaration',**pairs[pair]['spec'])
+            return self._derived_population(name,config,spec,'projected-rates.json',rates.run)
+
+    def _derived_population(self,name,config,spec,filename,run):
+        base=OUTPUTS+'/'+name
+        manifest=base+'/study.json'
+        declaration=safe_path(self.root,base+'/declaration.json')
+        output=safe_path(self.root,base+'/'+filename)
+        path=safe_path(self.root,manifest)
+        parent=dict(ref=config['manifest_ref'],sha256=config['manifest_sha256'])
+        previous=self.jobs.get(name)
+        W.require(previous is None or previous['manifest_ref']==manifest,'Use another study name.')
+        if declaration.exists():
+            W.require(W.read(declaration)==spec,'Preserve the existing declaration and use a new study name.')
+        else:
+            W.require(not path.exists() and not output.exists(),'Keep the existing study files unchanged.')
+            W.write(declaration,spec,fresh=True)
+        item=dict(ref=base+'/declaration.json',sha256=W.sha(declaration))
+        if path.exists():
+            W.require(output.exists() and W.read(path).get('derived_from')==parent,
+                      'Preserve the registered population study and its existing result.')
+        run(self.root,item,output,study=path,title=name,parent=parent)
+        return self.register(name,manifest)
+
+    def mixed_rates(self,name,source_study,source_sha256,activity_grid,background_prior=None):
+        """Profile a separately declared rate grid on one already mixed, registered population."""
+        import gegi_population_activity_profile as profile
+        study_name(name)
+        with self.workflow._lock:
+            original=self._job(source_study)
+            W.require(name!=source_study and not original.get('archived') and self.root==W.ROOT,
+                      'Choose an active saved study and a separate result name.')
+            config=self._configuration(original)
+            matches=[r for r in artifacts.results(self.root,config)['artifacts']
+                     if r['kind']==artifacts.POPULATION_SELECTION_REFINEMENT and r['binding_status']=='bound']
+            W.require(len(matches)==1 and matches[0]['sha256']==source_sha256,
+                      'Reopen the registered mixed population and use its original weighted selection.')
+            row=matches[0]
+            saved=row['summary']
+            origins=[r for r in saved['source_families'] if r['family_kind']=='new_parent']
+            nuclei=[r['family_id'] for r in origins if r['source_id']!='gegi_mono_gamma_v1']
+            photons=[r['family_id'] for r in origins if r['source_id']=='gegi_mono_gamma_v1']
+            W.require(photons,'The saved population has no external emissions. Keep its physical target unchanged.')
+            profile.validate_grid(activity_grid,nuclei,photons,background_prior)
+            spec=dict(kind=profile.DECLARATION_KIND,source_refinement=dict(ref=row['ref'],sha256=row['sha256']),
+                      target_population=saved['target_population'],selected_original_trigger_ids=saved['selected_original_trigger_ids'],
+                      activity_grid=activity_grid)
+            if background_prior is not None:
+                spec['background_prior']=background_prior
+            base=OUTPUTS+'/'+name
+            ref=base+'/study.json'
+            parent=dict(ref=original['manifest_ref'],sha256=original['manifest_sha256'])
+            previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==ref,'Choose a distinct name for the rate profile.')
+            manifest=safe_path(self.root,ref)
+            declaration=safe_path(self.root,base+'/declaration.json')
+            output=safe_path(self.root,base+'/rates.json')
+            if manifest.exists():
+                document=W.read(manifest)
+                records=document.get('artifacts',[])
+                W.require(document.get('derived_from')==parent and len(records)==1 and records[0]['kind']==profile.KIND
+                          and W.read(artifacts._bound(self.root,W.read(artifacts._bound(self.root,records[0]))['declaration']))==spec,
+                          'This name belongs to another saved analysis.')
+                return self.register(name,ref)
+            if declaration.exists():
+                W.require(W.read(declaration)==spec,'Use a new name for a different grid or population.')
+            else:
+                W.write(declaration,spec,fresh=True)
+            if output.exists():
+                saved_result=W.read(output)
+                W.require(saved_result['kind']==profile.KIND and saved_result['declaration']==profile.refinement.binding(self.root,declaration)
+                          and artifacts._identity(self.root,config,saved_result,output,artifacts._reader(self.root))=='bound',
+                          'Preserve the earlier rate profile and use a different name.')
+                result=profile.refinement.binding(self.root,output)
+            else:
+                result=profile.write_profile(self.root,declaration,output)['result']
+            W.write(manifest,dict(kind=artifacts.KIND,title=name,derived_from=parent,
+                    acquisition=copy.deepcopy(config['acquisition']),source_model=config['source_model'],
+                    source_points=copy.deepcopy(config['source_points']),stages=[],
+                    artifacts=[dict(key='mixed-rates',role='population_activity_profile',kind=profile.KIND,
+                                    title='Joint nuclear activities and external photon rates',**result)]),fresh=True)
+            return self.register(name,ref)
 
     def fraction_profile(self,name,source_study,component_ids,fractions):
         """Save a declared finite f grid using only bound independent-event evidence."""
@@ -569,10 +934,28 @@ class StudyControl:
                 with path.open('xb') as stream:stream.write(W.encoded(config))
             return self.register(name,manifest_ref)
 
+    def source_holdout(self,name,declaration_ref):
+        """Score an explicitly selected, frozen multi-acquisition declaration."""
+        import gegi_source_position_holdout as holdout
+        base=OUTPUTS+'/'+study_name(name)
+        manifest=base+'/study.json'
+        W.require(type(declaration_ref) is str and declaration_ref.startswith('.local/')
+                  and declaration_ref.endswith('.json'),'Choose a local holdout declaration.')
+        with self.workflow._lock:
+            previous=self.jobs.get(name)
+            W.require(previous is None or previous['manifest_ref']==manifest,'Use a different study name.')
+            declaration=safe_path(self.root,declaration_ref)
+            output=safe_path(self.root,base+'/holdout.json')
+            path=safe_path(self.root,manifest)
+            W.require(not path.exists() or output.is_file(),'This name belongs to another study.')
+            item=dict(ref=declaration_ref,sha256=W.sha(declaration))
+            holdout.run(self.root,item,output,study=path)
+            return self.register(name,manifest)
+
     def register(self,name,manifest_ref):
         study_name(name)
         W.require(type(manifest_ref) is str and manifest_ref.startswith('.local/'),'Use a prepared project-local study manifest.')
-        config=artifacts.load(self.root,manifest_ref);digest=W.sha(safe_path(self.root,manifest_ref))
+        config=artifacts.load(self.root,manifest_ref);digest=config['manifest_sha256']
         with self.workflow._lock:
             previous=self.jobs.get(name)
             W.require(previous is None or (previous['manifest_ref']==manifest_ref and previous['manifest_sha256']==digest),
@@ -584,11 +967,14 @@ class StudyControl:
             return view
 
     def state(self,name):
+        return self._snapshot(name)[0]
+
+    def _snapshot(self,name):
         with self.workflow._lock:
-            job=self._job(name);view=copy.deepcopy(job);view['archived']=job.get('archived',False)
+            job=self._job(name);view=copy.deepcopy(job)
             try:
                 config=self._configuration(job);result=artifacts.results(self.root,config)
-                stages=result['stages'];view['stages']=stages
+                stages=copy.deepcopy(result['stages']);view['stages']=stages
                 for row in stages:
                     if row['kind'] not in EXECUTABLE and row['status']!='completed':row['status']='unsupported'
                 active=job['status'] in ('running','stop_requested')
@@ -601,15 +987,14 @@ class StudyControl:
                     for row in stages:
                         if row['key']==job['current_stage'] and row['status']!='completed':
                             row['status']='running' if active else row['status']
-                view['config']=copy.deepcopy(config)
-                return view
+                view['config']['_artifact_binding_status']=dict(config.get('_artifact_binding_status',{}))
+                return view,result
             except (OSError,ValueError,W.ControlError) as error:
-                return dict(view,status='invalid',stages=view.get('stages',[]),error=str(error))
+                return dict(view,status='invalid',stages=view.get('stages',[]),error=str(error)),None
 
     def results(self,name):
-        state=self.state(name)
-        if state['status']=='invalid':return dict(state,summary={'status':'invalid'},artifacts=[])
-        result=artifacts.results(self.root,state['config'])
+        state,result=self._snapshot(name)
+        if result is None:return dict(state,summary={'status':'invalid'},artifacts=[])
         return dict(result,name=name,status=state['status'],archived=state['archived'],config=state['config'],error=state.get('error'),
                     m6=dict(status=state['status'],stages=state['stages'],stop_at_stage_boundary=True,
                             configuration_unchanged=True))

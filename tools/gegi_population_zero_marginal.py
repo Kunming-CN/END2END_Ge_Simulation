@@ -205,7 +205,7 @@ def _point(source_point, baseline, families):
     point['zero_marginal_operator'] = OPERATOR_KIND
     if point['is_baseline']:
         return point  # Includes original rows, N/S/ratio/error without arithmetic.
-    scales = {row['source_id']: row['scale'] for row in point['source_activity_scales']}
+    scales = full._scales(point)
     by_family = {(row['family_kind'], row['family_id']): row for row in families}
     rows = deepcopy(baseline['rows']); censuses = deepcopy(baseline['population_rows'])
     for row, census in zip(rows, censuses, strict=True):
@@ -262,7 +262,7 @@ def summarize(root, declaration):
         and all(profile[key] == saved[key] for key in full.INHERITED),
         'The original complete refinement and all physical/common-measure identities must remain bound.')
     baseline = profile['points'][profile['baseline_grid_index']]
-    W.require(baseline['is_baseline'] and all(row['scale'] == 1. for row in baseline['source_activity_scales'])
+    W.require(baseline['is_baseline'] and all(scale == 1. for scale in full._scales(baseline).values())
         and all(baseline[key] == saved[key] for key in ('rows', 'numerator', 'selection', 'conditional_diagnostic', 'numerical_error'))
         and [point['id'] for point in profile['points']] == [point['id'] for point in profile['activity_grid']]
         and len(baseline['population_rows']) == len(saved['rows']) == saved['population_count'],
@@ -282,8 +282,10 @@ def summarize(root, declaration):
             'zero_integral': 'Independent physical-zero Poisson RN integrates exactly to one under original P_zero. No population, zero record or denominator is deleted.',
             'inventory_rule': 'Initial Ba death process stays independent and receives its associated Cs scale; its saved Lambda is thinned by its own original library mass, never merged into new Cs parents.'},
         'points': points, 'grid_pair_covariance': full._grid_covariance(points),
+        **full._background_marginal(points,profile.get('background_marginal',{}).get('prior')),
         'input_bindings': list(dependencies.values()),
         'source_sha256': {'tools/'+Path(full.__file__).name: W.sha(full.__file__),
+                         'tools/gegi_paired_log_moments.py': W.sha(full.paired.__file__),
                          'tools/'+Path(__file__).name: W.sha(__file__)},
         'new_population_draws': 0, 'new_transport': 0, 'new_native': 0, 'new_noise': 0,
         'new_scores': 0, 'new_normalizations': 0, 'old_full_profile_recomputed': False, 'scope': SCOPE}

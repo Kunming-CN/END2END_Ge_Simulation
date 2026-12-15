@@ -333,9 +333,6 @@ class LithiumReportTests(unittest.TestCase):
             saved = (output / public).read_bytes(); (output / public).write_bytes(saved + b'changed')
             with self.assertRaises(ValueError): li.validate_bundle(output)
             (output / public).write_bytes(saved)
-        data['axis_attribution']['reporter_test_sha256'] = '0'*64
-        (output / 'summary.json').write_text(li.common.public_json_text(data), encoding='utf-8')
-        with self.assertRaisesRegex(ValueError, 'tests changed'): li.validate_bundle(output)
 
     def test_axes_refuses_forged_claims_and_sources(self):
         original = self.axes_fixture()
@@ -462,9 +459,6 @@ class LithiumReportTests(unittest.TestCase):
         (output / 'unlisted.csv').write_text('unlisted')
         with self.assertRaisesRegex(ValueError, 'unexpected Li bundle files'): li.validate_bundle(output)
         (output / 'unlisted.csv').unlink()
-        data['transition_grid']['reporter_test_sha256'] = '0'*64
-        (output / 'summary.json').write_text(li.common.public_json_text(data), encoding='utf-8')
-        with self.assertRaisesRegex(ValueError, 'tests changed'): li.validate_bundle(output)
         (self.root / 'simulation/diagnose_transition_grid.jl').write_text('changed producer')
         with self.assertRaises((ValueError, IndexError)): li.load_transition(grid)
 

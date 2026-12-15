@@ -57,7 +57,7 @@ failure are ignored after a newer selection. A positive-layer failure clears
 that layer while retaining independently verified assembly records. Open detail
 folds clear on selection changes and show only current verified rows/evidence.
 
-## Scope and checks
+## Interpreting the viewer
 
 Creation times are not SSD drift times. STEP chords join only the endpoints of
 recorded scored steps; track birth records are not complete trajectories. Zeros,
@@ -66,15 +66,4 @@ Draw-only detail limits never cap the raw event ledger or numeric precision.
 
 Serve the complete site on localhost HTTP for offline browsing. The viewer
 fetches its original sibling bundles with SHA-256 checking and native gzip;
-direct `file://` fetch is unsupported. Explicit archive links preserve the
-historical viewers. Existing-host desktop/mobile checks are not second-computer
-installation or native Safari/tablet acceptance.
-
-Run `test_viewer_navigation.py`, `test_viewer_navigation.mjs` and
-`test_viewer_navigation_selection.mjs` against the generated reader directory,
-applicable site/spectrum/contact checks, and `check_site.py`. The saved-payload
-script harness checks selection/async/history behavior; actual browser checks
-cover layout, keyboard and both old deep links. Publication performs no science.
-`test_ring_saved_viewer.mjs` exercises every saved four-case primary and group,
-including raw signed KM samples, zero-Ge primaries and null native failures.
-The live check verifies every ring payload, compressed chunk and response ZIP.
+direct `file://` fetch is unsupported. Archive links open historical viewers.

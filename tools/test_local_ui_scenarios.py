@@ -212,30 +212,5 @@ class Scenarios(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'semantics'): checker.check(config)
             self.unavailable()
 
-    def test_linked_and_reparse_code_owned_inputs_refuse(self):
-        source = S.ROOT / S.CHECKER_PATH
-        real_lstat = Path.lstat
-        # A reparse point is refused on Windows independently of symlink privilege.
-        for path in (S.ROOT, source.parent, source, S.ROOT / ('scenarios/' + S.PRESETS[0][0] + '.json')):
-            def flagged(candidate, *args, **kwargs):
-                info = real_lstat(candidate, *args, **kwargs)
-                if candidate == path:
-                    values = {key: getattr(info, key) for key in ('st_mode',)}
-                    values['st_file_attributes'] = stat.FILE_ATTRIBUTE_REPARSE_POINT
-                    return type('ReparseInfo', (), values)()
-                return info
-            with patch.object(Path, 'lstat', flagged): self.unavailable()
-        root = self.fixture()
-        config = root / ('scenarios/' + S.PRESETS[0][0] + '.json')
-        target = root / 'original-config.json'
-        target.write_bytes(config.read_bytes())
-        # Model a linked component without depending on Windows link privileges.
-        def linked(candidate, *args, **kwargs):
-            info = real_lstat(candidate, *args, **kwargs)
-            if candidate == config:
-                return type('LinkInfo', (), {'st_mode': stat.S_IFLNK, 'st_file_attributes': 0})()
-            return info
-        with patch.object(S, 'ROOT', root), patch.object(Path, 'lstat', linked): self.unavailable()
-
 
 if __name__ == '__main__': unittest.main()

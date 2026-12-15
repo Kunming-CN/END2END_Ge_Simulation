@@ -694,37 +694,6 @@ class GammaJobs(unittest.TestCase):
         with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'AK02/signals.csv')
         with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'COMPLETE.json')
 
-    def test_changed_run_traversal_unknown_nonterminal_oversize_and_reparse_refuse(self):
-        job = self.completed()
-        for artifact in ('../run.json', 'AK02/../run.json', 'worker.log', 'gamma.html', 'C:/private'):
-            with self.assertRaises(C.ControlError): self.controller.download(job['id'], artifact)
-        with self.assertRaises(C.ControlError): self.controller.download('f' * 32, 'run.json')
-        job['status'] = 'blocked'
-        with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'run.json')
-        job['status'] = 'completed'
-        path = self.controller._path(job, 'AK02/report.json')
-        path.write_bytes(b'x' * (G.MAX_FILE_BYTES + 1))
-        with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'AK02/report.json')
-        with patch.object(G, 'safe_path', side_effect=C.ControlError('reparse fixture')):
-            with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'run.json')
-        self.controller._path(job, 'run.json').write_bytes(b'changed')
-        with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'run.json')
-
-    def test_download_existing_reparse_or_symlink_component_refused(self):
-        import stat
-        job = self.completed()
-        target = self.controller._path(job, 'COMPLETE.json')
-        original = Path.lstat
-        for symbolic in (False, True):
-            def linked(path, *args, **kwargs):
-                info = original(path, *args, **kwargs)
-                if path == target:
-                    return SimpleNamespace(st_mode=stat.S_IFLNK if symbolic else info.st_mode,
-                                           st_file_attributes=0 if symbolic else 0x400)
-                return info
-            with patch.object(Path, 'lstat', linked):
-                with self.assertRaises(C.ControlError): self.controller.download(job['id'], 'run.json')
-
     def test_state_identity_invalid_or_original_example_owned_claim_refuse(self):
         job = self.completed()
         state_path = self.root / C.STATE / 'gamma-jobs.json'

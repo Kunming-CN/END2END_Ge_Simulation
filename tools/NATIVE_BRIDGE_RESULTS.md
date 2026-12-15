@@ -50,11 +50,9 @@ unresolved cross-context reproducibility, NOT a repair or permission to delete t
 old failure. No root cause has been established. Evidence: sap22-repeat-v1/report.json
 and repeat-exit.json under the local pilot root. No global Li scan was launched.
 
-## Verified delivery and next boundary
+## Saved outputs
 
-13 Python bridge tests, 87 Julia assertions (including output reservation),
-3 rehashed units/metadata cases, 4 artifact/failure-ledger mutation tests and
-4 renderer tests passed. An early output-directory ordering failure occurred
+An early output-directory ordering failure occurred
 before any field solve, was preserved, and was fixed in the new adapter only.
 The temporary PowerShell wrapper's null exit-code receipt was not treated as
 success: a live process observer retained the handle and independently recorded
@@ -77,8 +75,3 @@ and quantify the representative AK02 low-collection/cap effect with bounded test
 Then add resumable native processing using retained inputs and exact cached field
 state. Do not regenerate radiation, redo all prior analyses, or make global Li/PDE
 convergence an unrelated feature gate. No full-million native job is running.
-
-Two focused read-only reviewers completed reciprocal closure after inspecting the
-fixes and final receipts. They accepted this limited engineering milestone while
-explicitly retaining the SAP22 cross-context reproducibility limitation; neither
-review is experimental certification or authorization of full native production.

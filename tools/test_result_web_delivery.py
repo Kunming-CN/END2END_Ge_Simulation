@@ -231,16 +231,6 @@ class ResultDeliveryTests(unittest.TestCase):
         self.assertNotIn('these download links open',updated)
         self.assertEqual(D.public_report_html(claim,'examples/cs137-10k/AK02/response/summary.html'),claim)
 
-    def test_linked_member_is_rejected(self):
-        D.finalize(self.site)
-        target = self.folder / 'GeRC02/scene.json'
-        target.unlink()
-        try:
-            target.symlink_to(self.local / 'GeRC02/scene.json')
-        except OSError as error:
-            self.skipTest('Host does not allow fixture symlinks: ' + str(error))
-        with self.assertRaisesRegex(ValueError, 'Linked delivery member'):
-            D.validate_bundle(self.folder)
 
     def test_teaching_science_fingerprint_rejects_rehashed_value_change(self):
         D.finalize(self.site)

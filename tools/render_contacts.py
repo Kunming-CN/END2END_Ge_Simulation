@@ -38,7 +38,7 @@ SKIP = 'GeGI_3D'
 MESHES = ('crystal.vtp', 'contact_01.vtp', 'contact_02.vtp')
 OUTPUTS = ('01_geometry.png', '01_geometry.pvsm')
 APPLIED = '.local/contact-display-applied.json'
-TOOL_SOURCES = ('tools/render_contacts.py', 'tools/build_site.py', 'tools/test_contacts.py')
+TOOL_SOURCES = ('tools/render_contacts.py', 'tools/build_site.py')
 DISPLAY_NOTE = 'Original scale 1.001 and translation preserved; no mesh changes.'
 STYLE = {
     'crystal.vtp': {'rgb': [0.42, 0.55, 0.65], 'opacity': 0.15, 'color': 'Grey-blue'},

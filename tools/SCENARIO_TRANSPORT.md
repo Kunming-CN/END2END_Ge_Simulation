@@ -82,25 +82,11 @@ decay-family grouping, activity estimate, full energy-closure claim or synthetic
 raw quantity is introduced. The unscored world, escape energy, nominal geometry
 and low statistics remain explicit. Track births and scored STEP chords are not
 complete trajectories across unscored material. The manifest binds prepared,
-run, raw LH5, producer, source asset, model and serialized chunk hashes. Failed
-partials remain. A changed-source failure retains its incomplete bundle; a later
-reviewed saved-data recovery path may produce a fresh derivative after a source
-freeze. This CLI does not provide that recovery path. Radiation remains untouched
-and is never replayed merely to recover an extraction failure.
+run, raw LH5, producer, source asset, model and serialized chunk hashes. If
+extraction fails, keep the partial bundle and the completed radiation output.
 
 Charge and readout statuses remain `charge_not_executed` and
 `readout_not_executed`. The existing `native_stream.jl` Cs137 reader intentionally
 does not accept this kind. A later bounded coupling adapter must explicitly
 consume the gamma kind and initial-primary clock/ID policy, preserve all rows and
 zeros, and use the existing native helper without relabeling these as decays.
-
-Focused synthetic HDF5 and mocked-dispatch tests require the existing locked
-NumPy/PyYAML/h5py environment:
-
-```text
-pixi run --locked --no-install --manifest-path ./pixi.toml python -B -m unittest discover -s . -p test_scenario_transport.py -v
-```
-
-Fixtures and all receipts remain under `.local/m11b-gamma20-v1/`. Unit tests do
-not call native geometry, remage, Julia, SSD or readout. Ordinary static website
-publication does not acquire this HDF5 dependency or run transport.

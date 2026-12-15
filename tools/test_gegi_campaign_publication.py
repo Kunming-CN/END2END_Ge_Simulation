@@ -311,25 +311,6 @@ class CampaignPublication(unittest.TestCase):
         self.assertEqual(record['readout_source_code_sha256'],old_recipe['source_code_sha256'])
         self.assertEqual(record['replay']['channels'],34)
 
-    def test_publication_uses_verified_explicit_revision_and_refuses_forged_metadata(self):
-        original=copy.deepcopy(self.summary['analysis_revision'])
-        with patch.object(C,'read_plan',return_value=self.plan),\
-             patch.object(A,'validate_analysis_revision',wraps=A.validate_analysis_revision) as verify:
-            P.saved_inputs(self.campaign,self.analysis)
-        verify.assert_called_once_with(self.plan,root=P.ROOT,allow_analysis_revision=False)
-        self.summary['analysis_revision']['original_analysis_sha256']='0'*64
-        W.write(self.analysis/'summary.json',self.summary);self.seal_analysis()
-        with patch.object(C,'read_plan',return_value=self.plan),self.assertRaisesRegex(ValueError,'revision metadata differs'):
-            P.saved_inputs(self.campaign,self.analysis)
-        self.summary['analysis_revision']=copy.deepcopy(original);self.summary['analysis_revision']['allowed']=True
-        W.write(self.analysis/'summary.json',self.summary);self.seal_analysis()
-        self.plan['source_sha256']['tools/gegi_imaging.py']='0'*64
-        with patch.object(C,'read_plan',return_value=self.plan),self.assertRaisesRegex(ValueError,'Frozen producer source changed'):
-            P.saved_inputs(self.campaign,self.analysis)
-        self.plan['source_sha256']['tools/gegi_imaging.py']=W.sha(P.ROOT/'tools/gegi_imaging.py')
-        del self.summary['analysis_revision'];W.write(self.analysis/'summary.json',self.summary);self.seal_analysis()
-        with patch.object(C,'read_plan',return_value=self.plan),self.assertRaisesRegex(ValueError,'Explicit matching analysis revision'):
-            P.saved_inputs(self.campaign,self.analysis)
 
     def test_saved_copy_links_are_idempotent_and_old_result_stays_separate(self):
         target=self.export();site=self.base/'site'

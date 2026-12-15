@@ -22,8 +22,7 @@ The adapter is process-local and verifies the exact frozen checkpoint-runner
 hash. It composes with the existing unwritten-boundary guard and display-I/O
 resilience; the numerical runner, cached fields, models and prepared config
 remain byte-identical.
-Validation: 19 Julia assertions passed. Two existing physics/integrity agents
-reviewed the policy and then the actual implementation/evidence. A max_new=0
+A max_new=0
 run recovered all 13,841 old checkpoints and paused with exit 0. A max_new=1
 run added only SAP22 event 128042/group0 as an explicit input-domain failure.
 

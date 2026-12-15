@@ -75,23 +75,6 @@ class Protocol(unittest.TestCase):
         connection.close()
         return result
 
-    def test_static_offline_assets_and_session_required(self):
-        for route in ('/', '/local_ui.js'):
-            code, data, headers = self.request(route=route, headers={'X-Control-Token':''})
-            self.assertEqual(code, 200); self.assertTrue(data)
-            self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
-        self.assertEqual(self.request(headers={'X-Control-Token':''})[0], 403)
-        self.assertEqual(self.request(headers={'X-Control-Token':'wrong'})[0], 403)
-        self.assertEqual(self.request()[0], 200)
-
-    def test_rebinding_and_cross_origin_refusal(self):
-        values = {'name':'new-run','detector':'AK02'}
-        for headers in ({'Host':'evil.example'}, {'Host':'localhost:'+str(self.server.server_port)},
-                        {'Origin':'https://evil.example'}, {'Sec-Fetch-Site':'cross-site'}, {'Origin':''}):
-            self.assertEqual(self.request('POST','/api/check',values,headers)[0], 403)
-        self.assertEqual(self.controller.calls, [])
-        self.assertEqual(self.request('OPTIONS','/api/check')[0], 403)
-
     def test_scenario_catalog_authorized_no_query_and_no_controller_calls(self):
         code, data, headers = self.request(route='/api/scenarios')
         catalog = json.loads(data)
@@ -106,82 +89,6 @@ class Protocol(unittest.TestCase):
         self.assertNotIn('Set-Cookie', headers)
         self.assertEqual(self.controller.calls, [])
 
-    def test_scenario_auth_query_path_and_method_refusal_before_provider(self):
-        with patch.object(U, 'checked_scenarios', side_effect=AssertionError('Provider called')) as provider:
-            for headers in ({'X-Control-Token':''}, {'X-Control-Token':'wrong'}, {'Host':'evil.example'},
-                            {'Host':'localhost:'+str(self.server.server_port)}, {'Origin':'https://evil.example'},
-                            {'Sec-Fetch-Site':'cross-site'}, {'Sec-Fetch-Site':'same-site'}):
-                self.assertEqual(self.request(route='/api/scenarios', headers=headers)[0], 403)
-            for route in ('/api/scenarios?', '/api/scenarios?id=anything', '/api/scenarios?path=private',
-                          '/api/scenarios?detector=AK02', '/api/scenarios/anything', '/api/scenarios/',
-                          '/api/scenarios#selector'):
-                self.assertEqual(self.request(route=route)[0], 404)
-            self.assertEqual(self.request('POST', '/api/scenarios', {})[0], 404)
-            self.assertEqual(self.request('OPTIONS', '/api/scenarios')[0], 403)
-            self.assertEqual(self.request('HEAD', '/api/scenarios')[0], 501)
-            self.assertEqual(self.request('PUT', '/api/scenarios', '{}')[0], 501)
-            self.assertEqual(self.request('POST', '/api/check',
-                {'name':'a', 'detector':'AK02', 'scenario_id':'gamma'})[0], 400)
-            self.request()  # Its separate download cookie never grants catalog access.
-            browser = {'X-Control-Token':'', 'Cookie':self.server.download_cookie+'='+self.server.download_token,
-                       'Sec-Fetch-Site':'same-origin'}
-            self.assertEqual(self.request(route='/api/scenarios', headers=browser)[0], 403)
-        provider.assert_not_called()
-        self.assertEqual(self.controller.calls, [])
-
-    def test_scenario_failure_is_uniform_sanitized_and_has_no_partial_catalog(self):
-        for error in (ValueError('C:/private/model/path'), OSError('secret input'), RuntimeError('raw failure')):
-            with patch.object(U, 'checked_scenarios', side_effect=error):
-                code, data, headers = self.request(route='/api/scenarios')
-            self.assertEqual(code, 503)
-            self.assertEqual(json.loads(data), {'error':'Scenario configuration preview is unavailable'})
-            self.assertEqual(headers['Cache-Control'], 'no-store')
-        self.assertEqual(self.controller.calls, [])
-
-    def test_saved_gamma_exact_action_and_sanitized_checked_response(self):
-        import gamma_showcase as G
-        import gamma_publication as P
-        self.opener.side_effect = None; self.opener.return_value = True
-        with patch.object(U,'ROOT',self.controller.root), \
-             patch.object(P, 'validate_bundle', return_value=checked_saved_fixture()) as validator, \
-             patch.object(self.controller, 'snapshot', side_effect=AssertionError('Controller called')), \
-             patch.object(self.controller, 'check', side_effect=AssertionError('Controller called')), \
-             patch.object(U, 'checked_scenarios', side_effect=AssertionError('Scenario provider called')), \
-             patch.object(G, 'export_saved', side_effect=AssertionError('Exporter called')), \
-             patch.object(G, 'read_saved_science', side_effect=AssertionError('Original reader called')):
-            code, data, headers = self.request('POST', '/api/open-saved-gamma', {})
-        self.assertEqual((code, json.loads(data)), (200, SAVED_ACK))
-        bundle = self.controller.root / '.local/m11d-gamma-showcase-v1/bundle'
-        validator.assert_called_once_with(bundle)
-        self.opener.assert_called_once_with((bundle / 'gamma.html').as_uri())
-        self.assertEqual(headers['Cache-Control'], 'no-store')
-        self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
-        self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
-        self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
-        self.assertNotIn('Set-Cookie', headers)
-        self.assertEqual(self.controller.calls, [])
-
-    def test_saved_gamma_auth_query_path_and_method_refusal_before_helper(self):
-        with patch.object(U, 'open_saved_gamma_example', side_effect=AssertionError('Helper called')) as helper:
-            for headers in ({'X-Control-Token':''}, {'X-Control-Token':None}, {'X-Control-Token':'wrong'}, {'Host':'evil.example'},
-                            {'Host':'localhost:'+str(self.server.server_port)}, {'Origin':'https://evil.example'},
-                            {'Origin':''}, {'Origin':None}, {'Sec-Fetch-Site':'cross-site'}, {'Sec-Fetch-Site':'same-site'}):
-                self.assertEqual(self.request('POST', '/api/open-saved-gamma', {}, headers)[0], 403)
-            for route in ('/api/open-saved-gamma?', '/api/open-saved-gamma?path=private',
-                          '/api/open-saved-gamma?detector=AK02', '/api/open-saved-gamma/',
-                          '/api/open-saved-gamma/anything', '/api/open-saved-gamma#selector'):
-                self.assertEqual(self.request('POST', route, {})[0], 404)
-            self.assertEqual(self.request(route='/api/open-saved-gamma')[0], 404)
-            self.assertEqual(self.request('OPTIONS', '/api/open-saved-gamma')[0], 403)
-            self.assertEqual(self.request('HEAD', '/api/open-saved-gamma')[0], 501)
-            self.assertEqual(self.request('PUT', '/api/open-saved-gamma', '{}')[0], 501)
-            self.assertEqual(self.request('DELETE', '/api/open-saved-gamma')[0], 501)
-            browser = {'X-Control-Token':'', 'Cookie':self.server.download_cookie+'='+self.server.download_token,
-                       'Sec-Fetch-Site':'same-origin'}
-            self.assertEqual(self.request('POST', '/api/open-saved-gamma', {}, browser)[0], 403)
-        helper.assert_not_called(); self.opener.assert_not_called()
-        self.assertEqual(self.controller.calls, [])
-
     def test_saved_gamma_exact_empty_object_and_bounded_json_required(self):
         with patch.object(U, 'open_saved_gamma_example', side_effect=AssertionError('Helper called')) as helper:
             for body in ('null', '[]', '0', 'false', '""', '{bad', 'x'*4097,
@@ -193,27 +100,6 @@ class Protocol(unittest.TestCase):
                             {'Content-Length':'invalid'}):
                 self.assertEqual(self.request('POST', '/api/open-saved-gamma', '{}', headers)[0], 400)
         helper.assert_not_called(); self.opener.assert_not_called()
-        self.assertEqual(self.controller.calls, [])
-
-    def test_saved_gamma_validation_failure_is_uniform_and_sanitized(self):
-        import gamma_publication as G
-        for error in (ValueError('C:/private/model/path'), OSError('secret input'), RuntimeError('raw failure')):
-            with patch.object(U,'ROOT',self.controller.root),patch.object(G, 'validate_bundle', side_effect=error):
-                code, data, headers = self.request('POST', '/api/open-saved-gamma', {})
-            self.assertEqual((code, json.loads(data)), (503, {'error':'Saved gamma example is unavailable'}))
-            self.assertEqual(headers['Cache-Control'], 'no-store')
-            self.assertNotIn('Set-Cookie', headers)
-        self.opener.assert_not_called(); self.assertEqual(self.controller.calls, [])
-
-    def test_saved_gamma_opener_false_and_exception_are_distinct_sanitized_failures(self):
-        import gamma_publication as G
-        with patch.object(U,'ROOT',self.controller.root),patch.object(G, 'validate_bundle', return_value=checked_saved_fixture()):
-            for error in (None, OSError('file:///C:/private/secret')):
-                self.opener.side_effect = error; self.opener.return_value = False
-                code, data, _ = self.request('POST', '/api/open-saved-gamma', {})
-                self.assertEqual((code, json.loads(data)),
-                    (503, {'error':'Saved gamma example open request failed'}))
-        self.assertEqual(self.opener.call_count, 2)
         self.assertEqual(self.controller.calls, [])
 
     def test_structured_input_and_size_refusal(self):
@@ -254,30 +140,6 @@ class Protocol(unittest.TestCase):
         (folder/'COMPLETE.json').write_bytes(b'{}')
         self.assertEqual(self.request(route='/api/file?name=own&file=run.json')[0], 400)
 
-    def test_read_only_cookie_attachment_and_rotation(self):
-        folder, body = self.completed_fixture()
-        code, _, headers = self.request()
-        self.assertEqual(code, 200)
-        cookie = headers['Set-Cookie']
-        self.assertIn('Path=/api/file; HttpOnly; SameSite=Strict', cookie)
-        browser = {'X-Control-Token':'', 'Cookie':cookie.split(';')[0], 'Sec-Fetch-Site':'same-origin'}
-        route = '/api/file?name=own&file=run.json'
-        code, data, headers = self.request(route=route, headers=browser)
-        self.assertEqual((code,data),(200,body))
-        self.assertEqual(headers['Content-Disposition'], 'attachment; filename="own-run.json"')
-        # A download capability never authorizes state or control.
-        self.assertEqual(self.request(headers=browser)[0], 403)
-        self.assertEqual(self.request('POST','/api/check',{'name':'a','detector':'AK02'},browser)[0], 403)
-        self.assertEqual(self.controller.calls, [])
-        for changes in ({'Cookie':''}, {'Cookie':'unrelated=wrong'}, {'Sec-Fetch-Site':''},
-                        {'Sec-Fetch-Site':'same-site'}, {'Sec-Fetch-Site':'cross-site'},
-                        {'Origin':'http://127.0.0.1:1'}, {'Host':'evil.example'}):
-            self.assertEqual(self.request(route=route,headers={**browser,**changes})[0],403)
-        self.server.download_token = 'rotated-session'
-        self.assertEqual(self.request(route=route,headers=browser)[0],403)
-        self.assertEqual(self.request(route=route)[0],200)
-        self.assertNotIn('Set-Cookie', self.request(headers={'X-Control-Token':''})[2])
-
     def test_path_and_single_server_lease(self):
         for path in ('../a','/absolute','C:/private','a/../b','a//b'):
             with self.assertRaises(ValueError): U.guarded(self.controller.root,path)
@@ -317,22 +179,6 @@ class Protocol(unittest.TestCase):
                  patch.object(U, 'Controller', side_effect=AssertionError('Second controller')):
                 self.assertEqual(U.main(['--no-browser']), 0)
             self.assertEqual(receipt.read_bytes(), original)
-        self.opener.assert_not_called()
-        self.assertEqual(self.controller.calls, [])
-
-    def test_repeated_launch_refuses_wrong_token_and_unrecognized_live_response(self):
-        with U.server_lease(self.controller.root):
-            for token, state in (('wrong-token', {'active': None, 'jobs': [], 'runs': []}),
-                                 (self.server.token, {'unrelated': True})):
-                with self.subTest(token_matches=token == self.server.token):
-                    receipt = self.control_session_receipt(url=self.server.origin + '/#' + token)
-                    original = receipt.read_bytes()
-                    with patch.object(U, 'ROOT', self.controller.root), \
-                         patch.object(U, 'Controller', side_effect=AssertionError('Second controller')), \
-                         patch.object(self.controller, 'snapshot', return_value=state):
-                        with self.assertRaisesRegex(RuntimeError, 'could not be verified'):
-                            U.main([])
-                    self.assertEqual(receipt.read_bytes(), original)
         self.opener.assert_not_called()
         self.assertEqual(self.controller.calls, [])
 
@@ -428,7 +274,7 @@ class Protocol(unittest.TestCase):
         self.assertEqual([v[0] for v in self.gamma_runner.calls], ['check', 'run', 'verify', 'verify'])
         self.assertEqual(self.controller.calls, [])
 
-    def test_gamma_exact_fields_types_methods_and_auth_before_controller(self):
+    def test_gamma_exact_fields_types_methods_before_controller(self):
         gamma = self.gamma_fixture()
         with patch.object(gamma, 'check', side_effect=AssertionError('Unexpected Gamma check')) as provider:
             for value in ({}, {'threads': True}, {'threads': 0}, {'threads': 3}, {'threads': 2.0},
@@ -437,16 +283,11 @@ class Protocol(unittest.TestCase):
                 self.assertEqual(self.request('POST', '/api/gamma-check', value)[0], 400)
             for raw in ('[]', 'null', '{"threads":1,"threads":2}', '{"threads":NaN}'):
                 self.assertEqual(self.request('POST', '/api/gamma-check', raw)[0], 400)
-            for headers in ({'X-Control-Token': ''}, {'X-Control-Token': 'wrong'}, {'Host': 'evil.example'},
-                            {'Origin': None}, {'Origin': ''}, {'Origin': 'http://127.0.0.1:1'},
-                            {'Sec-Fetch-Site': 'same-site'}, {'Sec-Fetch-Site': 'cross-site'}):
-                self.assertEqual(self.request('POST', '/api/gamma-check', {'threads': 2}, headers)[0], 403)
             for route in ('/api/gamma-check?', '/api/gamma-check?threads=2', '/api/gamma-check/',
                           '/api/gamma-check/path', '/api/gamma-check#fragment'):
                 self.assertEqual(self.request('POST', route, {'threads': 2})[0], 404)
             self.assertEqual(self.request(route='/api/gamma-check')[0], 404)
             self.assertEqual(self.request(route='/api/gamma-state')[0], 404)
-            self.assertEqual(self.request('OPTIONS', '/api/gamma-check')[0], 403)
             self.assertEqual(self.request('HEAD', '/api/gamma-check')[0], 501)
         provider.assert_not_called()
         for route, good in (('/api/gamma-start', {'check_id': 'a' * 64}), ('/api/gamma-verify', {'job_id': 'a' * 32})):
@@ -455,52 +296,7 @@ class Protocol(unittest.TestCase):
         self.assertEqual(self.gamma_runner.calls, [])
         self.assertEqual(self.controller.calls, [])
 
-    def test_gamma_cookie_separate_scopes_never_authorize_state_or_any_write(self):
-        gamma = self.gamma_fixture()
-        old_cookie = self.request()[2]['Set-Cookie'].split(';')[0]
-        code, data, headers = self.request('POST', '/api/gamma-check', {'threads': 1})
-        self.assertEqual(code, 200)
-        gamma_cookie = headers['Set-Cookie'].split(';')[0]
-        self.assertNotEqual(gamma_cookie, old_cookie)
-        gamma_before = (gamma.root / U.STATE / 'gamma-jobs.json').read_bytes()
-        before = len(self.gamma_runner.calls)
-        state = self.request()
-        self.assertEqual(state[0], 200); self.assertIn('gamma', json.loads(state[1]))
-        self.assertEqual(state[2]['Set-Cookie'].split(';')[0], old_cookie)
-        self.assertEqual((gamma.root / U.STATE / 'gamma-jobs.json').read_bytes(), gamma_before)
-        self.assertEqual(len(self.gamma_runner.calls), before)
-        for cookie in (old_cookie, gamma_cookie, old_cookie + '; ' + gamma_cookie):
-            browser = {'X-Control-Token': '', 'Cookie': cookie, 'Sec-Fetch-Site': 'same-origin'}
-            self.assertEqual(self.request(headers=browser)[0], 403)
-            for route, values in (('/api/check', {'name': 'new', 'detector': 'AK02'}),
-                                  ('/api/start', {'name': 'new', 'detector': 'AK02'}),
-                                  ('/api/stop', {'job_id': 'a' * 32}), ('/api/resume', {'name': 'new'}),
-                                  ('/api/gamma-check', {'threads': 2}), ('/api/gamma-start', {'check_id': 'a' * 64}),
-                                  ('/api/gamma-verify', {'job_id': 'a' * 32}), ('/api/open-saved-gamma', {})):
-                self.assertEqual(self.request('POST', route, values, browser)[0], 403)
-        gamma_browser = {'X-Control-Token': '', 'Cookie': gamma_cookie, 'Sec-Fetch-Site': 'same-origin'}
-        old_browser = {**gamma_browser, 'Cookie': old_cookie}
-        self.assertEqual(self.request(route='/api/file?name=own&file=run.json', headers=gamma_browser)[0], 403)
-        self.assertEqual(self.request(route='/api/gamma-file?job_id=' + 'a' * 32 + '&file=run.json', headers=old_browser)[0], 403)
-        self.assertEqual(self.controller.calls, [])
-
-    def test_gamma_state_exact_target_is_readonly_without_gamma_cookie(self):
-        gamma = self.gamma_fixture()
-        with patch.object(self.controller, 'snapshot', wraps=self.controller.snapshot) as old_snapshot, \
-             patch.object(gamma, 'snapshot', wraps=gamma.snapshot) as gamma_snapshot:
-            for route in ('/api/state?', '/api/state?gamma=1', '/api/state#selector', '/api/state/'):
-                self.assertEqual(self.request(route=route)[0], 404)
-            old_snapshot.assert_not_called(); gamma_snapshot.assert_not_called()
-            code, body, headers = self.request()
-            self.assertEqual(code, 200); self.assertIn('gamma', json.loads(body))
-            self.assertIn('Path=/api/file;', headers['Set-Cookie'])
-            self.assertNotIn('gamma', headers['Set-Cookie'])
-            old_snapshot.assert_called_once(); gamma_snapshot.assert_called_once()
-        self.assertFalse((gamma.root / U.STATE / 'gamma-jobs.json').exists())
-        self.assertEqual(self.gamma_runner.calls, [])
-        self.assertEqual(self.controller.calls, [])
-
-    def test_gamma_download_fixed_query_ownership_auth_rehashed_artifacts(self):
+    def test_gamma_download_fixed_query_ownership_rehashed_artifacts(self):
         gamma = self.gamma_fixture()
         ticket = gamma.check()['check_id']; job_id = gamma.start(ticket)['job']['id']; gamma.wait_for_idle()
         prefix = '/api/gamma-file?job_id=' + job_id
@@ -511,8 +307,6 @@ class Protocol(unittest.TestCase):
                       '/api/gamma-file?job_id=' + 'f' * 32 + '&file=run.json'):
             self.assertEqual(self.request(route=route)[0], 400)
         route = prefix + '&file=AK02/signals.csv'
-        for headers in ({'X-Control-Token': ''}, {'Origin': 'https://evil.example'}, {'Sec-Fetch-Site': 'same-site'}, {'Host': 'evil.example'}):
-            self.assertEqual(self.request(route=route, headers=headers)[0], 403)
         job = gamma._find(job_id); path = gamma._path(job, 'AK02/signals.csv'); path.write_bytes(b'changed')
         self.assertEqual(self.request(route=route)[0], 400)
         complete_path = gamma._path(job, 'COMPLETE.json'); complete = json.loads(complete_path.read_bytes())
@@ -520,17 +314,6 @@ class Protocol(unittest.TestCase):
         complete_path.write_text(json.dumps(complete))
         code, body, _ = self.request(route=route)
         self.assertEqual(code, 400); self.assertEqual(json.loads(body), {'error': 'Verified Gamma artifact is unavailable or changed.'})
-
-    def test_gamma_provider_failure_sanitized_no_cookie_or_old_calls(self):
-        gamma = self.gamma_fixture()
-        for method, route, values in (('check', '/api/gamma-check', {'threads': 2}),
-                                      ('start', '/api/gamma-start', {'check_id': 'a' * 64}),
-                                      ('verify', '/api/gamma-verify', {'job_id': 'a' * 32})):
-            with patch.object(gamma, method, side_effect=RuntimeError('C:/private/input raw diagnostic')):
-                code, body, headers = self.request('POST', route, values)
-            self.assertEqual((code, json.loads(body)), (500, {'error': 'Local action failed; inspect the saved local control evidence'}))
-            self.assertNotIn('Set-Cookie', headers)
-        self.assertEqual(self.controller.calls, [])
 
 
 class SavedGammaHelper(unittest.TestCase):

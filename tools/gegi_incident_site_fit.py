@@ -116,10 +116,11 @@ def run(declaration,output):
     _,columns = read(scores['columns'])
     _,site = read(columns['site_basis'])
     _,original = read(result['original'])
-    _,plan = read(shared.read(W.ROOT,result['prepared'])['plan'])
+    _,plan,_ = phase.incident._inputs(result['prepared'],read)
     W.require(cfg['kind']==KIND+'_declaration' and result['kind']==phase.KIND
               and scores['prepared']==columns['prepared']==original['prepared']==result['prepared']
-              and result['selected_original_trigger_ids']==plan['configuration']['selected_original_trigger_ids'],
+              and result['selected_original_trigger_ids']==plan['configuration']['selected_original_trigger_ids']
+              and result['summary'].get('position_guidance')==plan.get('position_guidance'),
               'Use one measured phase result, its exact incident histories and original ID group.')
     contexts = phase.measured._observations(plan)
     windows = {tid:Window(np.asarray(meta['adc_codes']),times) for tid,(_,meta,times) in contexts.items()}
@@ -184,6 +185,8 @@ def run(declaration,output):
             minimum_continuous_escape_rms=_best(r['continuous_escape']['rms'] for r in rows)))
     summary = dict(status='saved_site_voltage_metric_only',events=events,distinct_fits=len(fits),
         sigma_V=fit.SIGMA_V,new_native=0,new_adc_scores=0,new_draws=0,new_selector_calls=0)
+    if 'position_guidance' in plan:
+        summary['position_guidance'] = plan['position_guidance']
     modules = (phase,phase.measured,basis,digital,projection,fit)
     hashes = {Path(m.__file__).name:W.sha(m.__file__) for m in modules}
     hashes[Path(__file__).name] = W.sha(__file__)

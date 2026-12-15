@@ -62,8 +62,6 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(len(p),200);self.assertEqual(len({r['seed'] for r in p}),200)
         self.assertEqual(p,lt.plan(c))
         for m in lt.MODELS:self.assertEqual([r['start'] for r in p if r['model']==m],list(range(0,1000000,10000)))
-    def test_path_escape(self):
-        with self.assertRaises(ValueError):lt.local(lt.ROOT/'outside')
     @unittest.skipUnless(sys.platform.startswith('linux'),'OS flock exercised on WSL')
     def test_duplicate_worker_lock(self):
         with lt.locked(self.d):

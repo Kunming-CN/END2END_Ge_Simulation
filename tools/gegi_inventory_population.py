@@ -278,13 +278,16 @@ class InventoryPopulationResponseReader:
             reader.close()
         self.readers.clear()
 
-    def sample(self, roster_binding, times_from_trigger_ns, *, trigger_time_ns):
+    def sample(self, roster_binding, times_from_trigger_ns, *, trigger_time_ns, family_means=None):
         roster = _read(self.root, roster_binding)
         W.require(roster['kind'] == ROSTER_KIND and roster['population_model'] == self.binding and roster['clock'] == CLOCK and
             roster['new_parent_population'] == self.declaration['parent_population'] and roster['inventories'] == self.public and
             roster['shared_geometry'] == self.geometry, 'Bind the exact new-parent plus initial-stock model and its separately saved joint roster.')
-        parent_receipt, parent_mean = self.parent_reader.sample(roster['new_parent_roster'], times_from_trigger_ns, trigger_time_ns=trigger_time_ns)
+        parent_receipt, parent_mean = self.parent_reader.sample(roster['new_parent_roster'], times_from_trigger_ns,
+            trigger_time_ns=trigger_time_ns, family_means=family_means)
         total = np.zeros(parent_receipt['identity']['full_shape']); unavailable = []
+        if family_means is not None:
+            family_means.update({('initial_inventory',key):np.zeros_like(total) for key in self.loaded})
         if parent_mean is None:
             unavailable.append({'family': 'new_parent_population', 'response': parent_receipt})
         else:
@@ -316,6 +319,8 @@ class InventoryPopulationResponseReader:
                 unavailable.append(deepcopy(row))
             else:
                 total += mean
+                if family_means is not None and mark['deposition_status']!='zero_deposit':
+                    family_means['initial_inventory',identity] += mean
         W.require(len(roster['inventory_counts']) == len(self.loaded) and
             {row['inventory_id'] for row in roster['inventory_counts']} == set(self.loaded), 'Keep every declared initial stock census exactly once.')
         for row in roster['inventory_counts']:
@@ -327,6 +332,8 @@ class InventoryPopulationResponseReader:
             'initial_daughter_nonzero_deposits': len(deaths) - sum(value[1] for value in per_inventory.values())} and np.isfinite(total).all(),
             'Keep new source parents and initial daughter counts separate on one finite shared response.')
         mean = None if unavailable else total
+        if unavailable and family_means is not None:
+            family_means.clear()
         if mean is not None:
             mean.setflags(write=False)
         empty = not deaths and parent_receipt['identity']['counts']['drawn_initial_parents'] == 0

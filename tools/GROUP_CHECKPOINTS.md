@@ -101,45 +101,17 @@ rejects unsupported Windows path lengths before reservation. Models/stages stay
 serial, with two Julia threads and one BLAS thread in the child only. No service,
 installation, environment or system defaults change.
 
-## Validation and coordinator acceptance
+## Saved AK02 example
 
-```powershell
-# Explicit source-only fixtures; mock runtime/electronics, retained evidence.
-pvpython --no-mpi --disable-registry -B tools/test_group_checkpoints.py --evidence=.local/group-checkpoint-v1/implementation/NEW_SOFTWARE
-# Coordinator after source freeze: exactly ONE new existing-host electronics derivative.
-pvpython --no-mpi --disable-registry -B tools/test_group_checkpoints.py --host --replay-name=NEW_HOST_REPLAY --evidence=.local/group-checkpoint-v1/implementation/NEW_HOST_ACCEPTANCE
-```
-
-The host script stops the existing `custom-electronics-500-ak02-v1` import after
-one group, checks immutable files, resumes to four groups and compares full scalar
-records/calibration/traces with accepted `m4b-coordinator-host-v2-same` under the
-predeclared M4b gates. It preserves the 500-primary/496-zero census, 20,008 samples,
-IDs 213/220/325/450 and flags 26/88/35/59. It then checks completed resume with an
-invalid Julia path and exact no-write behavior. The reference is never recomputed.
-Actual acceptance on the owner's existing Windows host is recorded in
+The 500-primary AK02 run contains 496 zero-deposit primaries and 20,008 samples.
+The four groups retained IDs 213/220/325/450 and flags 26/88/35/59. See
 `.local/group-checkpoint-v1/host-verification-v2/COMPLETE.json`. One new derivative
 was paused after one group, then after two, then completed at four across three
 Julia sessions. Each group was requested once. Earlier group, charge, calibration,
 input and commit-witness hashes/sizes/mtimes stayed unchanged. Full scalar records,
 calibration and saved traces matched the previously accepted M4b reference.
-Completed resume with an invalid Julia path was read-only and launched no Julia.
+After a separate driver interruption, resume reused the first saved group and
+reproduced the reference. The original error remains in the evidence directory.
 
-A second new test derivative used actual electronics with an instrumented driver
-exit75 after the first verified group commit/status, before acknowledging the
-worker. The Julia child exited when its parent pipe closed; no external kill was
-needed. Public resume retained the first group and reproduced the reference.
-This demonstrates ONE process-death boundary, not every power-loss/cloud-sync case.
-The original source and accepted reference were not recalculated or rewritten.
-
-Current software fixtures pass22 tests; electronics is explicitly mocked there.
-Existing M4a88/M4b27/settings23 checks and dispatch also passed. All1835 baseline-
-protected files remain exact. The first host attempt's local-variable shadowing
-bug was fixed only in the additive worker; its failed derivative remains evidence.
-Original numerical helpers, packages and global configuration were not changed.
-M5b native-generation checkpoints and experimental/hardware validation remain open.
-
-For a failed outer result, nested source-inspection fields describe preliminary
-observations, not a final verification. Consumers must require the outer completed
-status and verification_final; nested positive flags cannot authorize completion.
-Clearing or explicitly relabelling those nested observations is a queued reporting
-improvement, not a new recovery or numerical guarantee.
+For incomplete results, nested fields are preliminary. Read the outer status
+and `verification_final` to identify a completed result.

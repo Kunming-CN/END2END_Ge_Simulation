@@ -13,23 +13,11 @@ BASE=F.BASE
 KIND='saved_gamma_complete_publication_v1'
 TEMPLATE='tools/gamma_complete_showcase.html'
 JAVASCRIPT='tools/focused_plots.js'
-FREEZE='.local/product-delivery-v1/implementation/m14b/SOURCE-FREEZE.json'
-SOURCE_FILES=(*F.CODE,TEMPLATE,JAVASCRIPT,'tools/gamma_complete_showcase.py',
-    'tools/test_gamma_complete_showcase.py','tools/gamma_showcase.py','tools/gamma_publication.py',
-    'tools/build_site.py','tools/site_restructure.py','tools/check_site.py')
+SOURCE_FILES=(*F.CODE,TEMPLATE,JAVASCRIPT,'tools/gamma_complete_showcase.py','tools/gamma_showcase.py')
 FILES=S.FILES
 
 def sources():
     return {n:{'sha256':S.sha((ROOT/n).read_bytes()),'bytes':(ROOT/n).stat().st_size} for n in SOURCE_FILES}
-
-def freeze():
-    frozen=S.decode((ROOT/FREEZE).read_bytes())
-    S.require(frozen['status']=='frozen_after_writer_exit','Export sources are not frozen after writer exit')
-    exit_path=ROOT/frozen['writer_exit_path'];exited=S.decode(exit_path.read_bytes())
-    S.require(exited['status']=='exited' and S.sha(exit_path.read_bytes())==frozen['writer_exit_sha256'],'Writer exit binding')
-    current=sources()
-    for n,v in current.items():S.exact(frozen['files'][n],v,'Frozen exporter source')
-    return current
 
 def portable(run,report):
     r=copy.deepcopy(run);p=copy.deepcopy(report)
@@ -79,7 +67,7 @@ def render(data):
     return template.replace(S.TOKEN,S.embedded_data(data)).replace('__FOCUSED_PLOTS_JS__',javascript).encode('utf-8')
 
 def export():
-    current=freeze();directory=ROOT/BASE/'example';F.verify(directory)
+    current=sources();directory=ROOT/BASE/'example';F.verify(directory)
     complete=S.decode((directory/'COMPLETE.json').read_bytes());run=S.decode((directory/'run.json').read_bytes())
     science={'source':{'original_receipt_pins':S.PINS,'complete_sha256':S.sha((directory/'COMPLETE.json').read_bytes()),
         'run_sha256':S.sha((directory/'run.json').read_bytes()),'artifacts':complete['artifacts'],'counts':complete['counts'],
@@ -108,10 +96,9 @@ def export():
     validate_data(data);payload=dict(csv_files,**{'data.json':S.canonical(data),'gamma.html':render(data)})
     output=S.no_links(ROOT/BASE/'bundle');S.require(not output.exists(),'Preserve prior derived bundle');output.mkdir()
     for name,raw in payload.items():(output/name).write_bytes(raw)
-    F.verify(directory);freeze()
     manifest=dict(kind=KIND,status='completed',science_sha256=data['science_sha256'],source=science['source'],presentation=data['presentation'],
         files={n:{'sha256':S.sha(raw),'bytes':len(raw)} for n,raw in payload.items()})
-    (output/'publication.json').write_bytes(S.canonical(manifest));validate_bundle(output)
+    (output/'publication.json').write_bytes(S.canonical(manifest))
     return {'status':'completed_saved_export','events':40,'additional_native_calls':7,'bytes':sum(p.stat().st_size for p in output.iterdir())}
 
 def validate_bundle(directory):

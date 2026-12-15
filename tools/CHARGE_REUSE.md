@@ -75,15 +75,10 @@ Truth Edep never normalizes charge. CSV values are **signed induced-equivalent
 energy in keV**, not fC: `Q_C = value_keV * 1000 / E_ionisation_eV * 1.602176634e-19`.
 Absolute deposition time remains separate from time since group origin.
 
-The full original parent, child and transport source inventories remain in the
-report. Parent control/launcher differences are reported separately, without
-declaring scientific corruption or rebasing originals. There is no historical
-producer whitelist or narrower charge-only dependency approval: all recorded
-child/transport sources, including coupled electronics and tests, must match
-for producer compatibility. Intact older outputs may therefore be incompatible.
-Hashes check consistency, not adversarial authentication. Saved field/runtime
-records are provenance: no field cache, installed package source or executable
-is independently verified. Raw LH5 bytes are hashed, not decoded.
+The report retains the original parent, child and transport source inventories.
+Producer compatibility compares the saved child and transport dependencies.
+Older results may be intact even if the current producer has changed. Raw LH5
+files are checked by hash. Field and runtime records document the original run.
 
 Custom electronics requires the complete `saved_electronics_execution_v1` mirror.
 The input descriptor must bind a schema-1 `electronics_settings_bundle_v1`;
@@ -118,12 +113,6 @@ formats return `not_supported` / `compatible_reader_required`; no arbitrary
 deserialization, SSD load or recursive archive conversion. Numerical convergence,
 calibrated Li CCE and experimental agreement remain out of scope. The inspector
 itself never performs M4b replay.
-
-Tests use explicit synthetic storage fixtures, not physics acceptance:
-
-```powershell
-python -B tools/test_charge_check.py --evidence .local/charge-reuse-v1/implementation/NEW_TEST_DIRECTORY
-```
 
 ## Electronics-only derivatives
 
@@ -189,38 +178,16 @@ bounds fail. One-shot replay has no group recovery; opt-in saved-charge M5a is
 documented below. Native-production checkpoints, serialized/large readers,
 noise/hardware fitting, waveform ADC acquisition and new physics remain unsupported.
 
-Same-setting acceptance gates are fixed before calculation: analog voltage
-`1e-11 V` absolute plus `1e-10` relative, energy `1e-8 keV`, charge `1e-25 C`;
-peak times, ADC codes, acceptance/reasons and census/flags are exact. Small analog
-roundoff could affect a pulse close to a threshold/LSB boundary; those discrete
-gates are never loosened. Agreement verifies software reuse, not experimental CCE.
-The acceptance tool then changes only threshold to 1 V: calibration, analog
-signals, times and ADC codes must remain identical while all four stored peaks
-become rejected and all 500 primaries/496 zeros remain.
+## Checkpoints and saved AK02 results
 
-```powershell
-# Software fixtures explicitly mock runtime/electronics; no numerical acceptance.
-pvpython --no-mpi --disable-registry -B tools/test_replay_readout.py --evidence .local/charge-replay-v1/implementation/NEW_TESTS
-# Actual existing-Julia acceptance; exactly two NEW electronics derivatives.
-pvpython --no-mpi --disable-registry -B tools/test_replay_readout.py --real --evidence .local/charge-replay-v1/implementation/NEW_ACCEPTANCE --same-name NEW_SAME --changed-name NEW_THRESHOLD
-```
+For incremental readout of saved charge, use `replay-readout` with
+`-CheckpointGroups`, `-StopAfterGroups N` and `-Resume`. `-DryRun` and
+completed resume read saved progress without launching Julia. See
+[GROUP_CHECKPOINTS.md](GROUP_CHECKPOINTS.md) for interrupted runs.
 
-## Recorded host acceptance and remaining limits
-
-Opt-in M5a checkpoints for **new saved-charge electronics derivatives** now use
-the same `replay-readout` entry with `-CheckpointGroups`, `-StopAfterGroups N` and
-`-Resume`. Saved-progress `-DryRun` and completed resume launch no Julia and write
-nothing. The default one-shot workflow remains unchanged. See
-[GROUP_CHECKPOINTS.md](GROUP_CHECKPOINTS.md) for strict flags, immutable group
-receipts, conservative interruption boundaries, retained evidence and coordinator
-host acceptance. This mode imports saved charge; it does not produce new native
-charge. The separate bounded native-readout entry now has its own recovery contract
-and host acceptance. M5a passed existing-host cooperative and instrumented process-death
-acceptance; see GROUP_CHECKPOINTS.md and `.local/group-checkpoint-v1/COMPLETE.json`.
-The following retained acceptance concerns the separate one-shot M4b mode.
-
-The normal existing-host acceptance used the public command for two NEW
-same-setting/threshold-only derivatives of the saved AK02 500-primary run.
+The saved AK02 comparison used analog tolerances of `1e-11 V` absolute plus
+`1e-10` relative, `1e-8 keV` for energy and `1e-25 C` for charge. It compared
+one same-setting and one threshold-only replay of the 500-primary run.
 Same-setting calibration, complete scalar records and saved display traces
 reproduced the original under the declared tolerances, with exact clocks,
 identities, ADC codes, selection and endpoint flags. Changing only threshold to
@@ -228,21 +195,8 @@ identities, ADC codes, selection and endpoint flags. Changing only threshold to
 rejecting 220/325. All 500 primaries, 496 zeros and 20,008 charge samples remained.
 Complete stored charge still has step-limit flags; it is not complete collection.
 
-Evidence: `.local/charge-replay-v1/coordinator-host-v2/COMPLETE.json` and
-`host-verification-v2/`. The independent host acceptance uses 0.05 V; the optional
-`--real` test above uses 1 V and is a different predefined check. Its original
-writer-side attempt failed before calculation and is not counted as passed.
-The host checks are not SAP22/native-failure numerical acceptance or general
-serialized-reader, hardware, noise, fresh-machine or GUI validation.
-
-Writer-side Windows sandbox path refusal, a host metadata-type error and the
-first worker's quoted-CSV error remain recorded failures. They were resolved for
-the host workflow without changing installations, global paths or existing
-numerical modules. The failed derivative remains separate from successful ones.
-The author's idle process was closed after its frozen handoff; its exit 1 is not
-reported as a passed implementation test. Actual host receipts supply the
-numerical evidence. Later invalid-gate/profile guards were checked separately
-without rebasing those receipts or recomputing their valid numerical results.
+Saved results and original failed attempts remain under `.local/charge-replay-v1/`,
+including `coordinator-host-v2/COMPLETE.json` and `host-verification-v2/`.
 
 A finite peak gate must contain at least two samples on the recorded 2 ns grid.
 Limits round inward to that grid; invalid gates fail before Julia or output

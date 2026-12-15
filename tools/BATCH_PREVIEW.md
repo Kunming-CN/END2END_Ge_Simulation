@@ -47,16 +47,9 @@ unavailability explicitly for other groups. No download is triggered by viewing.
 
 Stop is cooperative at a completed stage or batch boundary. Resume verifies
 sealed stages and continues pending work. Uncertain unsealed scientific attempts
-are retained and refused rather than silently rerun. A terminal receipt takes
-precedence over a stale driver status. Existing science and legacy saved
-validators are unchanged; this is functional engineering, not physical
-convergence, calibrated efficiency or experimental agreement.
-
-One preselected acceptance uses500 initial Cs137 nuclei in two250-nucleus
-batches. The smaller cap is an immutable acceptance-only override, not a new
-student setting. Ordinary runs retain the10000 cap. Arithmetic boundaries and
-injected crash cases require no large physics campaign. Milestone status and
-actual acceptance outcomes are recorded in the current `PROGRESS.md` handoff.
+are retained. A terminal receipt takes precedence over stale driver status.
+The default cap is 10,000 initial nuclei per batch. The saved Cs137 example
+used a 250-nucleus cap for its two batches of 500 nuclei total.
 
 ## Shared entry and immutable plan
 
@@ -153,15 +146,3 @@ denominator. A doubled remage count, missing/duplicate/foreign/reordered ID or
 additional beamOn command fails. The v3 raw reader/worker and parent receipts
 connect these checks to actual saved data. Charge, signed voltage/ADC/Erec and unknown/null accounting remain
 the existing science/readout responsibilities.
-
-## Focused acceptance
-
-Run `tools/test_workflow_batches.py` and
-`tools/test_local_ui_workflow_protocol.py` with the existing Python runtime, plus
-the unchanged workflow/controller tests. They cover boundary arithmetic,
-constant-size/lazy large previews, seed stability/collisions, exact raw identity,
-independent census, malformed/rehashed imports, GUI/CLI agreement, protected
-protocol and refusal before any science/state/lease write. No10001-primary run
-is needed to prove an arithmetic boundary. The preselected real two-batch
-acceptance used500 total primaries; exact results, corrections and unchanged
-original evidence are recorded in PROGRESS.md and the local execution receipt.

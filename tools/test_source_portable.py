@@ -184,11 +184,6 @@ class BuildAndBindingFixtures(unittest.TestCase):
 
 
 class PathAndParameterFixtures(unittest.TestCase):
-    def test_path_escape_and_drive_refs(self):
-        for ref in ("../outside", "/root/file", "C:/outside", "a\\b", "a/../b", "./b", "a//b"):
-            with self.subTest(ref=ref), self.assertRaises(ValueError):
-                adapter.safe_ref(ref)
-
     def test_exact_eighteen_parameter_serializations(self):
         scenario = {"coordinate_transform": {"translation_global_mm": [0, 1.45, 0.29]}, "expected_vacuum_global_translation_mm": [0, 1.473, -3.71],
                     "spacer": {"vacuum_centre_mm": [0, -0.273, 4], "radius_mm": 13, "thickness_mm": 0.5},

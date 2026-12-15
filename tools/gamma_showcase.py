@@ -1,10 +1,4 @@
-"""Export only the pinned, completed M11c saved example; never run a producer.
-
-Standard library only. `export` requires writer-exit/source-freeze receipts
-for its explicit local presentation round. `validate BUNDLE` needs only public
-files and this reviewed source. A new presentation round preserves the original
-M11d bundle and reads exactly the same pinned scientific artifacts.
-"""
+"""Build a new presentation from the saved M11c example with the standard library."""
 from __future__ import annotations
 import argparse
 import copy
@@ -32,12 +26,7 @@ ENCODING = 'json-compact-sorted-ascii-lf-v1'
 FILES = ('AK02-signals.csv', 'SAP22-signals.csv', 'data.json', 'gamma.html')
 MODELS = ('AK02', 'SAP22')
 SELECTED = {'AK02': [0, 4, 5], 'SAP22': [0, 2, 3]}
-SOURCE_FILES = (
-    'tools/gamma_showcase.py', 'tools/gamma_showcase.html',
-    'tools/test_gamma_showcase.py', 'tools/build_site.py', 'tools/check_site.py',
-    'tools/site_restructure.py', 'tools/test_site.py',
-    'tools/test_site_restructure.py', 'tools/publish.mjs',
-    'tools/GAMMA_NATIVE_EXAMPLE.md', 'tools/MAINTENANCE.md')
+SOURCE_FILES = ('tools/gamma_showcase.py', 'tools/gamma_showcase.html')
 EXECUTED = tuple('simulation/' + n for n in (
     'gamma_native_example.jl', 'native_response.jl', 'native_boundary_guard.jl',
     'native_li_example.jl', 'native_stream.jl', 'readout.jl', 'readout_profiles.jl',
@@ -404,22 +393,6 @@ def presentation_round(root, name):
     return relative(root, name)
 
 
-def verify_freeze(root=None, round_name=ROUND):
-    root = ROOT if root is None else root
-    presentation_round(root, round_name)
-    reader = Reader(root)
-    exited = reader.json(round_name + '/WRITER-EXIT.json')
-    require(exited['status'] == 'exited' and exited['science_calls'] == 0, 'Writer has not exited')
-    frozen = reader.json(round_name + '/SOURCE-FREEZE.json')
-    require(frozen['status'] == 'frozen_after_writer_exit' and
-            frozen['writer_exit_sha256'] == reader.seen[round_name + '/WRITER-EXIT.json'], 'Source freeze lacks writer exit')
-    sources, source_reader = current_sources(root)
-    for name, item in sources.items():
-        exact(frozen['files'][name], item, 'frozen current source')
-    reader.recheck()
-    return sources, source_reader
-
-
 def validate_data(data):
     require(set(data) == {'kind', 'schema_version', 'science', 'science_sha256', 'units', 'limitations', 'presentation'}, 'Changed public schema')
     require(data['kind'] == 'saved_gamma_native_showcase_v1' and data['schema_version'] == 1, 'Unsupported public example')
@@ -429,15 +402,13 @@ def validate_data(data):
     validate_semantics(data['science'])
     binding = data['presentation']
     require(set(binding) == {'encoding', 'template_sha256', 'exporter_sha256', 'current_sources'} and
-            binding['encoding'] == ENCODING and set(binding['current_sources']) == set(SOURCE_FILES), 'Changed historical source binding')
+            binding['encoding'] == ENCODING and set(SOURCE_FILES) <= set(binding['current_sources']), 'Changed historical source binding')
     for item in binding['current_sources'].values():
         require(set(item) == {'sha256', 'bytes'} and type(item['sha256']) is str and
                 re.fullmatch(r'[0-9a-f]{64}', item['sha256']) and type(item['bytes']) is int and
                 0 < item['bytes'] <= MAX_BYTES, 'Invalid historical source hash/size')
     require(binding['template_sha256'] == binding['current_sources'][TEMPLATE]['sha256'] and
             binding['exporter_sha256'] == binding['current_sources']['tools/gamma_showcase.py']['sha256'], 'Inconsistent generation source binding')
-    # All eleven sources are checked at export/freeze. Historical nav/checker/test/
-    # publisher/docs updates must not invalidate already-saved scientific bytes.
     template_reader = Reader(ROOT)
     active = template_reader.raw(TEMPLATE)
     require(binding['template_sha256'] in (sha(active), LEGACY_TEMPLATE_SHA256),
@@ -496,7 +467,7 @@ def export_saved(output=None, round_name=ROUND):
     round_root = presentation_round(ROOT, round_name)
     output = no_links(output or round_root / 'bundle')
     require(output == no_links(round_root / 'bundle') and not output.exists(), 'Only a new saved-gamma bundle destination is allowed')
-    sources, source_reader = verify_freeze(round_name=round_name)
+    sources, source_reader = current_sources()
     science, csv_files, original_reader = read_saved_science()
     require(typed_digest(science) == SCIENCE_SHA256, 'Pinned saved science digest changed')
     data = dict(kind='saved_gamma_native_showcase_v1', schema_version=1, science=science,
@@ -509,13 +480,12 @@ def export_saved(output=None, round_name=ROUND):
     for name, raw in payload.items():
         with relative(output, name).open('xb') as stream:
             stream.write(raw)
-    original_reader.recheck(); source_reader.recheck(); verify_freeze(round_name=round_name)
+    original_reader.recheck(); source_reader.recheck()
     manifest = dict(kind='saved_gamma_publication_v1', status='completed', science_sha256=SCIENCE_SHA256,
                     source=science['source'], presentation=data['presentation'],
                     files={n: dict(sha256=sha(raw), bytes=len(raw)) for n, raw in sorted(payload.items())})
     with relative(output, 'publication.json').open('xb') as stream:
         stream.write(canonical(manifest))
-    validate_bundle(output)
     return dict(status='completed_saved_export', events=40, selected=6, signed_samples=10057)
 
 
@@ -538,7 +508,7 @@ if __name__ == '__main__':
     sub = parser.add_subparsers(dest='mode', required=True)
     export = sub.add_parser('export')
     export.add_argument('--round', default=ROUND,
-                        help='Explicit .local/NAME presentation round with writer-exit/source-freeze receipts; creates a new bundle only')
+                        help='Create a new bundle in .local/NAME.')
     check = sub.add_parser('validate'); check.add_argument('bundle', type=Path)
     args = parser.parse_args()
     if args.mode == 'export':

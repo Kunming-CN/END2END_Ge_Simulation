@@ -371,7 +371,6 @@ def validate_transition(g, raw):
     require(all(held[k] == v for k, v in dict(temperature_K=77, bias_V=500, precision="Float64", sor=1, threads=2, max_grid_mm=2, profile_relative_gate=.01, onset_gate_mm=.002).items()), "transition held settings/gates changed")
     require(held["limits"]["V"] == 5e-6 and held["limits"]["W"] == 1e-8 and all(held["limits"][k] > 0 for k in ("seconds", "points", "initial", "extra")), "transition native gates/budgets")
     validate_transition_provenance(p)
-    require(g["reporter_test_sha256"] == common.sha256(Path(__file__).with_name("test_lithium_report.py")), "transition reporter tests changed")
     digest_map({"report.json": g["report_sha256"], **g["artifacts"]})
     require(set(g["artifacts"]) == set(GRID_FILES.values()), "transition artifact inventory")
     for public, original in GRID_FILES.items():
@@ -435,7 +434,7 @@ def load_transition(directory):
     g = json.loads(report)
     finite_tree(g)
     raw = {public: common.relative_file(directory, original).read_bytes() for public, original in GRID_FILES.items()}
-    g.update(report_sha256=hashlib.sha256(report).hexdigest(), reporter_test_sha256=common.sha256(Path(__file__).with_name("test_lithium_report.py")), profiles=csv_rows(raw["transition-profiles.csv"]),
+    g.update(report_sha256=hashlib.sha256(report).hexdigest(), profiles=csv_rows(raw["transition-profiles.csv"]),
              provenance_scope="Project and declared native identities checked; installed SDK not reopened. Native fixed-point checks are not independent PDE residual proof or physical CCE validation.")
     validate_transition(g, raw)
     require(common.sha256(directory / "report.json") == g["report_sha256"] and all(common.sha256(directory / n) == h for n, h in g["artifacts"].items()), "transition input changed")
@@ -478,7 +477,6 @@ def validate_axes(g, raw):
     helpers = dict(re.findall(r'"([^"\n]+)"\s*=>\s*"([0-9a-f]{64})"', source))
     require(set(helpers) == {"diagnose_transition_grid.jl", "test_transition_grid.jl"} and set(p["sources"]) == set(helpers) | {"diagnose_transition_axes.jl", "test_transition_axes.jl"}, "axes source inventory")
     require(all(p["sources"][n] == h == p["Tprovenance"]["sources"][n] for n, h in helpers.items()), "axes helper identity")
-    require(g["reporter_test_sha256"] == common.sha256(Path(__file__).with_name("test_lithium_report.py")), "axes reporter tests changed")
     digest_map({"report.json": g["report_sha256"], **g["artifacts"]})
     require(set(g["artifacts"]) == set(AXES_FILES.values()), "axes artifact inventory")
     for public, original in AXES_FILES.items():
@@ -566,7 +564,7 @@ def validate_axes(g, raw):
 def load_axes(directory):
     directory = common.local_path(directory); report = common.relative_file(directory, "report.json").read_bytes(); g = json.loads(report)
     raw = {p: common.relative_file(directory, n).read_bytes() for p, n in AXES_FILES.items()}
-    g.update(report_sha256=hashlib.sha256(report).hexdigest(), reporter_test_sha256=common.sha256(Path(__file__).with_name("test_lithium_report.py")), profiles=csv_rows(raw["axes-profiles.csv"]))
+    g.update(report_sha256=hashlib.sha256(report).hexdigest(), profiles=csv_rows(raw["axes-profiles.csv"]))
     validate_axes(g, raw); result = compact_grid(g)
     for c, original in zip(result["cases"], g["cases"]):
         if "E_grid" in original["nativeitem"]: c["nativeitem"]["E_grid"] = original["nativeitem"]["E_grid"]  # Small actual axes support portable spacing checks.

@@ -344,6 +344,11 @@ class Handler(BaseHTTPRequestHandler):
                 if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
                     raise ValueError('Choose the registered study for complete-parent source inputs')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().parent_source_options(query['name'][0]))
+            if parts.path == '/api/workflow/gegi-studies/population-position-options':
+                query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
+                if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
+                    raise ValueError('Choose one registered joint population study')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().population_position_options(query['name'][0]))
             if parts.path == '/api/workflow/gegi-studies/background-case-options':
                 query=parse_qs(parts.query,strict_parsing=True,keep_blank_values=True)
                 if parts.fragment or set(query)!={'name'} or len(query['name'])!=1 or self.server.workflow_controller is None:
@@ -665,6 +670,10 @@ class Handler(BaseHTTPRequestHandler):
                 if set(data) != {'ids', 'confirmation'}:
                     raise ValueError('Confirm the explicitly selected recycle-bin entries')
                 return self.send_data(200, trash.empty(**data))
+            if self.path == '/api/workflow/gegi-studies/source-holdout':
+                if type(data) is not dict or set(data)!={'name','declaration_ref'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose a study name and a saved holdout declaration')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().source_holdout(**data))
             if self.path == '/api/workflow/gegi-studies/register':
                 if type(data) is not dict or set(data)!={'name','manifest_ref'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a saved study name and prepared manifest reference')
@@ -681,10 +690,42 @@ class Handler(BaseHTTPRequestHandler):
                 if type(data) is not dict or set(data)!={'name','source_study','photon_weights'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the saved source study and enter every component photon weight')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().mix_saved(**data))
+            if self.path == '/api/workflow/gegi-studies/incident-source':
+                if type(data) is not dict or set(data)!={'name','source_study'} or self.server.workflow_controller is None:
+                    raise ValueError('Choose the registered incident study and a separate output name')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().incident_source(**data))
+            if self.path == '/api/workflow/gegi-studies/finite-source':
+                if (type(data) is not dict or self.server.workflow_controller is None or
+                    set(data)!={'name','source_study','independent_study','conditioned_prior'} or
+                    not all(type(data[k]) is str for k in ('name','source_study','independent_study')) or
+                    type(data['conditioned_prior']) is not dict):
+                    raise ValueError('Choose two saved studies and supply the conditioned prior and credible mass.')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().finite_source(**data))
             if self.path == '/api/workflow/gegi-studies/independent-saved':
                 if type(data) is not dict or set(data)!={'name','source_study','model_kind'} or self.server.workflow_controller is None:
                     raise ValueError('Choose a saved spatial mixture, a new analysis name and the explicit isolated-photon model')
                 return self.send_data(200,self.server.workflow_controller.gegi_studies().independent_saved(**data))
+            if self.path == '/api/workflow/gegi-studies/population-position':
+                if (type(data) is not dict or self.server.workflow_controller is None or
+                    set(data)-{'numerical_coupling','joint_rate_masses','library_sampling_law','co_located_sources',
+                               'deposit_coincidences','readout_timing','known_position'}!=
+                        {'name','source_study','family_id','positions','anchor_admission','conditioned_prior'} or
+                    not all(type(data[k]) is str for k in ('name','source_study','family_id')) or
+                    type(data['positions']) is not list):
+                    raise ValueError('Choose the designated family and its registered position alternatives')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().population_position(**data))
+            if self.path == '/api/workflow/gegi-studies/population-rate-selection':
+                if (type(data) is not dict or self.server.workflow_controller is None or
+                    set(data)!={'name','source_study','pair'} or not all(type(x) is str and x for x in data.values())):
+                    raise ValueError('Choose an existing rate profile paired with a registered projected selection')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().population_rate_selection(**data))
+            if self.path == '/api/workflow/gegi-studies/mixed-rates':
+                if (type(data) is not dict or self.server.workflow_controller is None or
+                    set(data)-{'background_prior'}!={'name','source_study','source_sha256','activity_grid'} or
+                    not all(type(data[k]) is str for k in ('name','source_study','source_sha256')) or
+                    type(data['activity_grid']) is not list):
+                    raise ValueError('Choose the saved joint population and supply the finite rate grid.')
+                return self.send_data(200,self.server.workflow_controller.gegi_studies().mixed_rates(**data))
             if self.path == '/api/workflow/gegi-studies/fraction-profile':
                 if type(data) is not dict or set(data)!={'name','source_study','component_ids','fractions'} or self.server.workflow_controller is None:
                     raise ValueError('Choose the saved single-photon model, ordered components and explicit fraction grid')

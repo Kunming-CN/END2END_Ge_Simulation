@@ -1051,7 +1051,7 @@
                   <pre id="source-pose-identity">No checked source pose.</pre>
                 </details>
                 <details>
-                  <summary>Source identity and acceptance</summary>
+                  <summary>Source details</summary>
                   <pre id="source-identity"></pre>
                 </details>
               </details>
@@ -1421,20 +1421,22 @@
             <div class="actions"><button id="gegi-study-refresh" type="button">Refresh studies</button></div>
           </div>
           <details>
-            <summary>Advanced: register a study manifest</summary>
+            <summary>Register a study or score held-out acquisitions</summary>
             <div class="horizontal">
               <label for="gegi-study-register-name">
                 Study name
                 <input id="gegi-study-register-name" type="text" autocomplete="off" placeholder="my-source-study">
               </label>
               <label for="gegi-study-manifest">
-                Manifest path · relative to this project
+                Study manifest or holdout declaration · project-relative path
                 <input id="gegi-study-manifest" type="text" autocomplete="off" placeholder=".local/my-source-study.json">
               </label>
             </div>
-            <button id="gegi-study-register" type="button">Register study</button>
-            <p class="muted">A prepared complete-parent arrival study can use the same Run/Stop/Resume controls for saved onset proposals and then paired evaluation. Its finite arrival interval is separate from the original pre-code frames; completed fixed-onset results are retained. Registration alone does not start a calculation.</p>
-            <p class="muted">A saved anchor-ownership refinement uses this same registration entry with no execution stages. It reopens certified selection-unknown bounds while retaining the original known ratio and paired numerical error. Zero remaining selection unknown is separate from source accuracy and does not recover an interaction fit for an unknown original ID.</p>
+            <div class="actions">
+              <button id="gegi-study-register" type="button">Register study</button>
+              <button id="gegi-study-holdout" type="button">Score held-out acquisitions</button>
+            </div>
+            <p class="muted">Register a manifest to open a study. To measure position, distance and activity errors, enter a new name and the path to the sealed holdout declaration. Scoring uses saved estimates and keeps missing cases in the totals.</p>
           </details>
           <details>
             <summary>Source models and acquisition</summary>

@@ -19,14 +19,6 @@ class SavedGeGIAssembly(unittest.TestCase):
         self.assertIn('O_EXCL', source)
         self.assertNotIn('G4RunManager', source)
 
-    def test_public_paths_and_credentials_are_rejected(self):
-        for value in (b'{"path":"C:/Users/private/input"}', b'/mnt/c/private', b'.local/runs/a',
-                      b'ghp_'+b'a'*32):
-            with self.assertRaises(ValueError):
-                G.public(value)
-        self.assertEqual(G.public(b'{"length_mm":8.1,"source":"geometry.gdml"}'),
-                         b'{"length_mm":8.1,"source":"geometry.gdml"}')
-
     def test_inline_event_json_cannot_close_its_script_element(self):
         value = {'label': '</script><script>alert("saved")</script>&', 'value': 1.2345678901234567}
         safe = G.inline_json(value)

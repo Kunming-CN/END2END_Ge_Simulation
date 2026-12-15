@@ -25,10 +25,7 @@ no old hashes are rebased. It retains child-process ownership through display er
 records numeric exit codes in unique logs, and keeps the existing exclusive locks.
 Use it rather than the original launcher for this interrupted campaign.
 
-Validation: 17 Julia display-only fault-injection assertions and 5 Python launcher
-checks passed. Two existing reviewers inspected the limited change; their child
-ownership finding was corrected and rechecked. No new physics tests were needed.
-A real resume validated every original checkpoint and processed exactly ONE new
+The recorded resume reused every original checkpoint and processed one new
 group, reaching 1,871, then paused with process exit 0. Rechecking all 3,747 snapshot
 files found identical hashes, sizes and modification times. No completed group
 was recomputed, and no original configuration or numerical source was changed.

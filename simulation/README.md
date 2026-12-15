@@ -4,7 +4,7 @@ For the nominal LBNL end-to-end workflow, choose Windows or macOS in the [shared
 
 This cache-free example uses the exact distributed YAML snapshots and relative includes. Geometry, bias, impurity, drift and trapping settings remain those of the selected model. Catalog status/assumptions are included in each report. These bounded calculations do not reproduce the website's full numerical campaign or establish convergence or experimental agreement.
 
-Use the reviewed Julia **1.13.0**, SSD **0.11.8**, and the supplied CPU project or optional `gpu/` project (CUDA **6.4.0**). Keep each Project/Manifest pair together. The CPU environment does not require or import CUDA. The GPU environment must already be provisioned with its locked dependencies and a working NVIDIA driver; the runner neither installs packages nor changes the driver. CPU runs are also allowed in the GPU project for fair comparisons. Reports hash the manifest actually selected by Julia.
+Use Julia **1.13.0**, SSD **0.11.8**, and the supplied CPU project or optional `gpu/` project (CUDA **6.4.0**). Keep each Project/Manifest pair together. The CPU environment does not require or import CUDA. The GPU environment must already be provisioned with its locked dependencies and a working NVIDIA driver; the runner neither installs packages nor changes the driver. CPU runs are also allowed in the GPU project for fair comparisons. Reports hash the manifest actually selected by Julia.
 
 Install the locked dependencies once from the repository root (internet is needed on first installation):
 
@@ -65,7 +65,7 @@ One `benchmark.json` records hardware, setup time, first-call and repeated stage
 
 Potential/field comparisons require identical grid ticks, coordinate systems and boundary metadata. Different adaptive grids are reported explicitly, with no elementwise comparison or claim of established parity. Charge fractions are linearly interpolated onto `start:dt:min(end_cpu,end_cuda)` over their shared time support; there is no tail extension or waveform alignment. End charges, durations (within one time step), and endpoint/contact/step-limit statuses are checked separately.
 
-Prospective parity gates are fixed in `benchmark.jl`: max/RMS potential differences of `1e-5/3e-6` scaled by bias (electric) or unity (weighting); field component differences of `1e-3/1e-4` scaled by the CPU peak field magnitude; fraction differences of `1e-3/2e-4`; final-fraction difference at most `1e-4`. Zero-bias electric potential uses its peak absolute value instead. These are numerical parity criteria, not a physical uncertainty budget. Material disagreement, endpoint/duration disagreement or unmatched grids yields a nonzero exit after saving the report. Investigate failures; do not loosen gates to force a pass. No speedup is guaranteed.
+`benchmark.jl` compares potentials using maximum and root mean square tolerances of `1e-5` and `3e-6`, scaled by bias for electric potential or unity for weighting potential. At zero bias the electric potential uses its peak absolute value. The tolerances are `1e-3` and `1e-4` for field components scaled by the CPU peak field magnitude, `1e-3` and `2e-4` for fractions and `1e-4` for the final fraction. These limits measure numerical parity. The command saves a report and returns a nonzero exit code on disagreement or unmatched grids.
 
 For the larger GeGI example (one weighting potential, not all 34 channels):
 
@@ -73,18 +73,15 @@ For the larger GeGI example (one weighting potential, not all 34 channels):
 julia --startup-file=no --threads=2 --project=simulation/gpu simulation/benchmark.jl --model GeGI_3D --position-mm 0,0,0 --min-grid-mm 0.5 --max-iterations 50000 --precision 64 --output .local/gegi-benchmark
 ```
 
-The GeGI benchmark requires minimum spacing at least 0.5 mm to bound this smoke workload; it is not the full high-resolution GeGI campaign. Parity gates are unchanged.
+This GeGI benchmark uses a minimum spacing of 0.5 mm or larger.
 
-## Lightweight validation
+## Inspect model availability
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_run.jl
 julia --startup-file=no --project=simulation simulation/run.jl --check-models
 ```
 
-Unit tests cover options/help/model choices, invalid numbers, protected outputs and pre-solve geometry checks. They load benchmark syntax but run no field solves and do not import CUDA. Actual CPU regression against the preserved 146-sample baseline and the six-run GPU comparison are separate supervisor checks. Do not change either lockfile or the canonical models to satisfy tests; upgrades require separate review.
-
-## Charge-physics audit: acceleration is not improved physical accuracy
+## Charge-physics assumptions and numerical accuracy
 
 The installed SSD 0.11.8 source was inspected separately from the GPU tests.
 Drift models in the distributed originals include anisotropic ADL models and
@@ -131,21 +128,17 @@ All three CPU/CUDA parity checks passed. The GeGI Float64 example is about four 
 
 ## Radiation deposit replay: AK02 and SAP22
 
-First generate the reviewed flat LH5 and `events.json` with [transport/handoff.py](../transport/README.md).
+First generate the flat LH5 and `events.json` with [transport/handoff.py](../transport/README.md).
 From the repository root, use the existing CPU environment:
 
 ```powershell
 julia --startup-file=no --threads=2 --project=simulation simulation/replay.jl --input .local/m2a/AK02/events.json --inspect
 julia --startup-file=no --threads=2 --project=simulation simulation/replay.jl --input .local/m2a/AK02/events.json --output .local/my-AK02-response --max-events 10 --temperature-k 77
-julia --startup-file=no --threads=2 --project=simulation simulation/test_replay.jl .local/m2a/AK02 .local/m2a/SAP22
-julia --startup-file=no --threads=2 --project=simulation simulation/test_replay.jl --linearity .local/m2a/AK02
 ```
 
-The last command adds one actual field solve and a simultaneous multi-deposit
-comparison; ordinary tests do not solve fields. `--inspect` verifies all positive
-deposits, immutable input hashes, the prepared identity placement and SSD geometry
-before any solve. Rotated-transform mathematics is unit-tested, but the runtime
-producer is explicitly identity-only. Source/run identity comes from the hashed
+`--inspect` verifies positive deposits, input hashes, identity placement and SSD
+geometry before solving. The runtime producer uses identity placement.
+Source/run identity comes from the hashed
 raw LH5 plus event ID, not an event number alone across multiple input files.
 
 The default replay retains 78 K from the canonical model. `--temperature-k 77`
@@ -188,7 +181,6 @@ calibrate the actual preamp/shaper/ADC rather than fitting each event to truth e
 From the repository root, run the CPU-only diagnostic with the existing environment:
 
 ```powershell
-julia --startup-file=no --threads=2 --project=simulation simulation/test_collection.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/diagnose_collection.jl --output .local/my-collection-diagnostics
 ```
 
@@ -245,7 +237,6 @@ measured pulse benchmarks and prerequisites for calibrated near-surface response
 `validate_transition.jl` has two independent diagnostic phases:
 
 ```powershell
-julia --startup-file=no --threads=2 --project=simulation simulation/test_transition.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/validate_transition.jl --phase fields --output .local/my-transition-fields
 julia --startup-file=no --threads=2 --project=simulation simulation/validate_transition.jl --phase mobility --output .local/my-mobility-check
 ```
@@ -307,20 +298,15 @@ No AK02 geometry, depletion algorithm, carrier model or package is modified.
 From the repository root:
 
 ```powershell
-julia --startup-file=no --project=simulation simulation/test_electrostatics.jl
 julia --startup-file=no --project=simulation simulation/verify_electrostatics.jl --output .local/analytic-check
 ```
 
 The output must be a new directory. It contains only `profiles.csv` and `run.json`.
 Three nested nonuniform grids (17/33/65 nodes) are checked against predeclared
 boundary, normalized residual, conservative flux, analytic error and refinement
-rate gates. The report retains the actual grids, values and source checksum.
-Tests also cover constant/reversed bias, log-spaced nodal accuracy and deliberate
-perturbations. Constant-bias field errors have explicit absolute V/m units.
-
-Passing verifies this independent operator and its checks only. A subsequent
-comparison must apply an independent residual/flux diagnostic to SSD's own output;
-this result does not resolve the AK02 fine-grid depletion failure or validate CCE.
+rate criteria. The report includes the grids, values and source checksum.
+Constant-bias field errors use absolute V/m. The AK02 fine-grid depletion
+failure and charge-collection efficiency remain unresolved.
 
 ## Direct analytic verification of SSD electrostatics
 
@@ -331,11 +317,10 @@ are **5.1 and 34.9 mm**, at 0 and 10 V; the finite-thickness contact geometry is
 kept unchanged. The analytic solution is logarithmic in radius.
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_ssd_electrostatics.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/verify_ssd_electrostatics.jl --output .local/ssd-electrostatics-new
 ```
 
-The second command requires a new output directory and saves `profiles.csv` and
+Use a new output directory for `profiles.csv` and
 `run.json`. It runs 17/33/65 annular-node cases plus zero, equal, reversed and
 offset-bias controls. Reports retain actual ticks, masks, charge-source arrays,
 source/manifest hashes, native vector fields, continuation checks, failed gates
@@ -365,7 +350,6 @@ pair energy, presently 2.95 eV, controls charge conversion. No per-event Edep
 normalization, added resolution smearing or inferred collection correction is used.
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_readout.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/readout.jl --input .local/RUN/AK02/charge --truth .local/RUN/AK02/transport/events.json --config simulation/readout_demo.json --output .local/RUN/AK02/readout
 ```
 
@@ -398,7 +382,6 @@ the no-diffusion baseline across the AK02 radial transition. Each seed/depth
 uses 32 numerical parcels totaling 1 keV; these are not a measured carrier cloud.
 
 ```console
-julia --startup-file=no --threads=4 --project=simulation simulation/test_lithium.jl
 julia --startup-file=no --threads=4 --project=simulation simulation/diagnose_lithium.jl --input .local/m3b/release --output .local/li-diagnostic-new --phase all
 ```
 
@@ -424,7 +407,6 @@ update groups before testing explicit nested grids. It does not change the
 production solver or recompute the public carrier signals.
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_transition_grid.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/diagnose_transition_grid.jl --output .local/grid-check-new --phase all
 ```
 
@@ -453,7 +435,6 @@ radial/axial grids from one common parent. All new cases are E-only after baseli
 hash verification; this is not a charge/weighting-potential or CCE calculation.
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_transition_axes.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/diagnose_transition_axes.jl --output .local/axes-new
 ```
 
@@ -496,14 +477,11 @@ uncertainties; this small selected sample is not a calibrated spectrum.
 
 The frozen legacy replay remains unchanged for reproducibility. Its default
 `diffusion=false`/zero-field-stop behavior is not the native RCC demonstration.
-Run `simulation/test_native_li_example.jl` for the bounded interface tests.
 
 An explicit peak-policy selection retains signed stochastic excursions while
 allowing a valid positive shaped peak through the same electronics:
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_peak_policy.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_readout.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/native_li_example.jl --input .local/m3b/release/AK02/transport/events.json --output .local/native-li-signed-new --peak-policy signed_input_positive_peak
 ```
 
@@ -523,12 +501,7 @@ voltage outside ADC range is recorded over the full numerical waveform;
 digitization uses only the gated peak. Transport endpoint flags remain separate
 from electronic acceptance. No sign rectification or event-wise gain fit occurs.
 
-With three completed matching native fixtures, run
-`julia --startup-file=no --threads=2 --project=simulation simulation/test_native_peak_regression.jl BASELINE_DIR LEGACY_DIR SIGNED_DIR`.
-This read-only regression checks full charge CSV identity, all case identities,
-transport/analog invariants and exact policy outcomes. Deliberate identity and
-acceptance mutations must fail. It performs no additional field solve. Peak-gate
-activity diagnostics compare original current-bin intervals with requested bounds,
+Peak-gate activity diagnostics compare original current-bin intervals with requested bounds,
 including bins that only partly lie outside a fractional-time gate.
 
 ## Reusable native response and versioned electronics profiles
@@ -541,16 +514,9 @@ parcels retain the 2 ns grid and nominal 10 us trajectory cap. Default16 and
 optional32 parcels describe numerical sampling, not physical resolution.
 The original selected14-case CLI and frozen schema1 readout remain separate.
 
-Inspect and test first in the existing pinned environment; these tests do not
-solve fields or launch radiation transport. Use one or two Julia threads only.
+Inspect existing inputs with one or two Julia threads.
 
 ```console
-julia --startup-file=no --threads=2 --project=simulation simulation/test_readout_profiles.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_native_stream.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_native_response.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_readout.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_peak_policy.jl
-julia --startup-file=no --threads=2 --project=simulation simulation/test_native_li_example.jl
 julia --startup-file=no --threads=2 --project=simulation simulation/native_response.jl --input .local/m3b/release/AK02/transport/events.json --inspect
 julia --startup-file=no --threads=2 --project=simulation simulation/native_response.jl --input .local/m3b/release/SAP22/transport/events.json --inspect
 ```
@@ -625,12 +591,8 @@ separate. Timing separates field solves, native response
 and electronics from startup/preflight; output sizes and process peak RSS are
 recorded when available, without capacity extrapolation.
 
-Supervisor checks now include the native/profile/stream suites, both 100-primary
-mono-gamma comparisons, prepared Cs137 stream preflight and a positive 500-decay
-full-pipeline pilot for each detector. These are engineering integration checks,
-not calibrated Li response or physical resolution. See `../PROGRESS.md` for the
-current verified campaign state and `../tools/NATIVE_CAMPAIGN.md` for the guarded
-500-to-10k entry and post-run offline comparison.
+See [the campaign guide](../tools/NATIVE_CAMPAIGN.md) for the 500-to-10k workflow
+and offline comparison. The [handoff](../PROGRESS.md) records pilot outcomes.
 
 ### Explicit isolation of native numerical failures
 
@@ -666,9 +628,4 @@ checkpoint's status and actual coverage before using a full response. Identity,
 source and payload hashes bind resumable records. Existing selected-X/Y-only
 calibrations are retained as originals and cannot resume into this writer; their
 missing channels have not been reconstructed. The recording change does not
-validate the saved fields or detector response. Its software-only contract test
-uses a fake native response and never loads SSD or performs an injection:
-
-```powershell
-julia --startup-file=no --compiled-modules=existing --threads=1 --project=simulation tools/test_gegi_pixel_calibration.jl
-```
+validate the saved fields or detector response.

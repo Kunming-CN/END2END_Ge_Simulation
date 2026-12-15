@@ -1,4 +1,4 @@
-"""Explicit fixed-atom chain fits, alone or in a declared serial native session.
+"""Explicit measured position/onset fits or fixed-atom chain fits.
 
 Preparation reads original ADC metadata and validates a caller-fixed declaration.
 Only run can lazily start one existing cached-field native worker. No exact ADC
@@ -23,6 +23,7 @@ import numpy as np
 
 import gegi_photon_chain_adc as adc
 import gegi_photon_chain_fit as solver
+import gegi_measured_position_onset as measured
 import gegi_photon_chain_initialization as initialization
 import gegi_photon_chain_initialization_runner as initialization_runner
 import gegi_native_forward_refinement as F
@@ -206,12 +207,195 @@ def _saved_native_sources(root,specifications,geometry,native_identity,channels,
 def _native_source_inputs(root,plan):
     """Files were hash-authenticated by _checked; do not rehash shared SQLite."""
     values=[]
-    for source in plan.get('saved_native_sources',[]):
+    initial=plan.get('initialization_source') or {}
+    sources=list(plan.get('saved_native_sources',[]))
+    if initial.get('kind')==KIND+'_saved_position_onset':
+        # The measured run already requested the starting nodes. Its own store
+        # contains only new groups. Exact hits can also live in its bound donors.
+        path=bound(root,initial['completion'])
+        complete=W.read(path)
+        profile=W.read(bound(root,initial['plan']))
+        W.require(complete['kind']==measured.KIND and complete['plan']==initial['plan']
+                  and _session_signature(profile)==_session_signature(plan),
+                  'The measured cache must match every physical native request and channel field.')
+        artifacts=complete['artifacts']
+        groups=_sealed_case_groups(root,path.parent,initial['plan'],profile,artifacts)
+        if groups:
+            W.require('native-ready.json' in artifacts,'Keep the native readiness evidence for the measured nodes.')
+            ready=_Worker(root,path.parent,profile,None).ready
+            values.append(dict(source=path.parent,groups=groups,channels=ready['channels'],
+                               injection_energy_keV=profile['injection_energy_keV']))
+        donors=profile.get('saved_native_sources',[])
+        W.require(donors==complete['native_reuse'].get('saved_native_sources',[]) and
+                  all(d['native_response_identity']==plan['native_response_identity']
+                      and d['injection_energy_keV']==plan['injection_energy_keV']
+                      and d['files']['native-request.json']['sha256']==plan['native_request']['sha256']
+                      and all(item in profile['input_bindings'] for item in d['files'].values()) for d in donors),
+                  'Keep every declared measured cache source and its exact request and injection identity.')
+        sources=donors+sources
+    seen=set()
+    for source in sources:
+        if source['source_ref'] in seen:continue
+        seen.add(source['source_ref'])
         ready=W.read(W.safe_path(root,source['files']['native-ready.json']['ref']))
         progress=W.read(W.safe_path(root,source['files']['forward-progress.json']['ref']))
         values.append({'source':W.safe_path(root,source['source_ref']),'groups':progress['groups'],
             'channels':ready['channels'],'injection_energy_keV':source['injection_energy_keV']})
     return values
+
+
+def _prepare_measured(root,declared,decl,output):
+    """Resolve exactly one measured start, including the full original ID clock."""
+    import gegi_passive_terminal_integral as terminal
+
+    required={'kind','original_trigger_id','initialization','saved_initialization','interaction_order','anchor',
+              'geometry','native_request','free_bounds','parameter_scales','config'}
+    W.require(required<=set(decl)<=required|{'saved_native_sources','scope','declared_utc'},
+              'Declare a measured case without a source, kernel, line, physical terminal or truth assignment.')
+    tid=decl['original_trigger_id'];order=decl['interaction_order'];spec=decl['saved_initialization']
+    W.require(type(tid) is int and tid==decl['anchor']['original_trigger_id'] and
+              all(type(i) is int for i in order) and sorted(order)==[0,1,2] and
+              set(spec)=={'hypothesis_result','alternative_index'} and type(spec['alternative_index']) is int,
+              'Declare the original ID, physical permutation of measured slots and one saved alternative.')
+    saved,initial,init_plan,inputs=initialization_runner.read_hypothesis(root,spec['hypothesis_result'])
+    complete=W.read(bound(root,decl['initialization']))
+    census=W.read(bound(root,complete['result']))
+    W.require(complete['kind']==initialization_runner.KIND and complete['status']=='completed_center_initialization_only'
+              and complete['plan']==saved['plan']==census['plan'] and
+              complete['selected_original_trigger_ids']==init_plan['selected_original_trigger_ids'] and
+              saved['original_trigger_id']==tid and saved['site_count']==3,
+              'Use an actual completed three-site measured hypothesis from its original ID roster.')
+    group_item,=[g['result'] for ev in census['events'] if ev['original_trigger_id']==tid
+                 for g in ev['groups'] if g['site_count']==3]
+    group=W.read(bound(root,group_item))
+    index=spec['alternative_index']
+    W.require(group['plan']==saved['plan'] and group['original_trigger_id']==tid and
+              spec['hypothesis_result'] in [h['result'] for h in group['hypotheses']] and
+              0<=index<len(saved['initialization']['alternatives']),
+              'Preserve the full measured group including repeated cells and unsupported alternatives.')
+    choice=saved['initialization']['alternatives'][index]
+    cells=choice['cells']
+    W.require(cells==saved['hypothesis']['cells'] and len(cells)==len(choice['positions_mm'])==3
+              and all(len(c)==2 and all(type(v) is int for v in c) and 1<=c[0]<=17 and 18<=c[1]<=34 for c in cells),
+              'Preserve each original strip slot without sorting the chosen physical order.')
+    start=[v for j in order for v in choice['positions_mm'][j]]+[choice['onset_relative_to_trigger_ns']]
+    limits=np.asarray(decl['free_bounds'],dtype=float);scales=np.asarray(decl['parameter_scales'],dtype=float)
+    W.require(len(start)==10 and np.isfinite(start).all() and limits.shape==(2,10) and
+              np.isfinite(limits).all() and np.all(limits[1]>limits[0]) and scales.shape==(10,)
+              and np.isfinite(scales).all() and np.all(scales>0.),
+              'Keep the actual start, strict original position/onset box and positive parameter scales.')
+    config=solver.checked_config(decl['config'])
+    observation,metadata,times,files=terminal.observation(decl['anchor'])
+    codes=np.asarray(metadata['adc_codes'])
+    _same_initial_observation(root,(initial,init_plan),observation,codes,times)
+    admission=W.read(bound(root,decl['anchor']['anchor_admission']))
+    channel_plan=admission.get('original_native_channel_plan') or observation['native_plan']
+    original=W.read(bound(root,channel_plan))
+    identity=observation['native_response_identity']
+    W.require(decl['geometry']==original['physical_inputs']['geometry'] and
+              identity['diffusion'] is False and identity['self_repulsion'] is False and
+              metadata['volts_per_code']==F.digital._LSB_V and np.all(np.diff(times)>0.),
+              'Require the identical independent-carrier detector, ADC scale and full sample clock.')
+    _,coordinates=_request(root,decl['native_request'],decl['geometry'],identity)
+    W.require(coordinates['status']=='verified_exact_identity' and coordinates['positions_copied_without_transform'] is True,
+              'Require the exact transport-to-native frame proof.')
+    sources_used,old_inputs=_saved_native_sources(root,decl.get('saved_native_sources',[]),decl['geometry'],
+        identity,observation['native_channels'],decl['native_request'])
+    for item in [declared,decl['initialization'],complete['result'],group_item,decl['geometry'],channel_plan,
+                 decl['native_request'],*inputs,*old_inputs]:
+        bound(root,item)
+        W.require(item['ref'] not in files or files[item['ref']]==item,'Conflicting measured case bindings.')
+        files[item['ref']]=item
+    observed=codes.astype(float)*F.digital._LSB_V
+    config_input=dict(decl,cells=cells,start_free_vector=start,vertex_count=3)
+    clock=dict(external_origin='original_trigger',original_trigger_id=tid,trigger_time_ns=observation['trigger_time_ns'],
+               first_active_onset_unit='ns',internal_flight='Cumulative ordered Ge separations divided by c exactly once.',
+               source_to_first_flight_added=False,onset_prior_applied=False)
+    hashes=sources(root)
+    for module in (measured,terminal):
+        hashes['tools/'+Path(module.__file__).name]=W.sha(module.__file__)
+    plan=dict(kind=measured.KIND+'_plan',declaration=declared,configuration=config_input,config=config,
+        initialization_source=dict(selected_original_trigger_ids=complete['selected_original_trigger_ids'],
+            hypothesis=spec['hypothesis_result'],alternative_index=index,group=group_item,
+            initialization_status=saved['initialization']['status'],unknown_reasons=saved['initialization'].get('unknown_reasons',[]),
+            alternative_optimizer_success=choice['optimizer_success'],center_projection=initial['center_projection']),
+        observation_identity=observation,observation=initial['arrays'],
+        observed_volts_sha256=F.storage.sha(np.asarray(observed,dtype='<f8',order='C')),
+        rail_codes=int(np.count_nonzero((codes==F.digital._ADC_MIN)|(codes==F.digital._ADC_MAX))),
+        sample_times_ns=times.tolist(),native_response_identity=identity,native_channels=observation['native_channels'],
+        native_request=decl['native_request'],coordinate_evidence=coordinates,input_bindings=list(files.values()),
+        source_sha256=hashes,numpy_version=np.__version__,sigma_V=F.SIGMA_V,injection_energy_keV=F.native.ENERGY_KEV,
+        clock_contract=clock,saved_native_sources=sources_used,scope=measured.SCOPE)
+    W.require(W.read(bound(root,declared))==decl,'The measured case changed during preparation.')
+    save(output/'plan.json',plan)
+    return dict(kind=measured.KIND,status='prepared_metadata_only',plan=binding(root,output/'plan.json'),
+                original_trigger_id=tid,new_native=0,new_noise=0,new_scores=0)
+
+
+def _position_start(root,decl):
+    """Bind the sealed measured point without importing any of its fitted amplitudes into the chain."""
+    import gegi_study_artifacts as studies
+
+    files={}
+    def read(item):
+        path=adc._bound(root,item,files)
+        return path,W.read(path)
+
+    source,profile=studies.measured_chain_start(decl,read)
+    _,complete=read(source['completion'])
+    _,original=read(profile['declaration'])
+    _,result=read(source['result'])
+    state=result['result']
+    spec=original['saved_initialization']
+    saved,observed,plan,inputs=initialization_runner.read_hypothesis(root,spec['hypothesis_result'])
+    init=profile['initialization_source']
+    W.require(type(spec['alternative_index']) is int and 0<=spec['alternative_index']<len(saved['initialization']['alternatives']),
+              'The original measured alternative is unavailable.')
+    choice=saved['initialization']['alternatives'][spec['alternative_index']]
+    start=[v for j in decl['interaction_order'] for v in choice['positions_mm'][j]]+[choice['onset_relative_to_trigger_ns']]
+    W.require(profile['configuration']==dict(original,cells=choice['cells'],start_free_vector=start,vertex_count=3)
+              and choice['cells']==saved['hypothesis']['cells'] and saved['site_count']==3
+              and saved['original_trigger_id']==decl['original_trigger_id'] and profile['observation']==observed['arrays']
+              and spec==dict(hypothesis_result=init['hypothesis'],alternative_index=init['alternative_index'])
+              and init['selected_original_trigger_ids']==plan['selected_original_trigger_ids']
+              and profile['coordinate_evidence']['status']=='verified_exact_identity'
+              and profile['coordinate_evidence']['positions_copied_without_transform'] is True,
+              'Keep the exact measured case declaration, slot identities, original hypothesis and native coordinate frame.')
+    for item in inputs:
+        W.require(files.get(item['ref'],item)==item,'Conflicting measured initialization binding.')
+        files[item['ref']]=item
+    for item in profile['input_bindings']+list(complete['artifacts'].values()):
+        if files.get(item['ref'])!=item:adc._bound(root,item,files)
+    with np.load(bound(root,source['arrays']),allow_pickle=False) as arrays:
+        hashes=state['current_arrays_sha256']
+        W.require(set(hashes)==set(measured.ARRAY_KEYS) and json.loads(arrays['metadata_utf8'].tobytes())==hashes
+                  and all((solver._hash_array(arrays[key]) if key in arrays else None)==digest for key,digest in hashes.items())
+                  and arrays['free_vector'].tolist()==state['accepted_free_vector']
+                  and (arrays['energies_keV'].tolist() if 'energies_keV' in arrays else None)==state['accepted_energies_keV'],
+                  'Use only the final accepted measured coordinates and their unchanged checkpoint.')
+    mapping=source['mapping']
+    resolved=dict(decl,cells=mapping['cells'],start_free_vector=mapping['start_free_vector'])
+    return resolved,source,list(files.values()),(observed,plan),profile
+
+
+def _position_observation(root,profile,files):
+    """Keep the actual trigger even when a separate trigger supplied the channel plan."""
+    import gegi_passive_terminal_integral as terminal
+
+    anchor=profile['configuration']['anchor']
+    observation,metadata,times,bindings=terminal.observation(anchor)
+    W.require(observation==profile['observation_identity'] and times.tolist()==profile['sample_times_ns']
+              and profile['sigma_V']==F.SIGMA_V and profile['injection_energy_keV']==F.native.ENERGY_KEV,
+              'Retain the measured full ADC, sample clock and native response scale.')
+    for item in bindings.values():adc._bound(root,item,files)
+    admission=W.read(bound(root,anchor['anchor_admission']))
+    if admission['kind']=='gegi_finite_parent_history_evaluation_v1':
+        observation=dict(observation,native_plan=admission['original_native_channel_plan'],
+                         sample_times_from_trigger_ns_sha256=solver._hash_array(times))
+    codes=np.asarray(metadata['adc_codes'])
+    W.require(solver._hash_array(codes.astype(float)*F.digital._LSB_V)==profile['observed_volts_sha256'],
+              'Retain the exact unmodified measured voltages for the new physical fit.')
+    return observation,metadata,codes,times
 
 
 def prepare(root,declaration_path,output):
@@ -220,8 +404,21 @@ def prepare(root,declaration_path,output):
               output!=root/'.local' and (not output.exists() or not any(output.iterdir())),
               'Use this existing project and a new local fixed-chain fit root.')
     declaration_binding=binding(root,declaration_path);decl=W.read(declaration_path)
+    if decl.get('kind')==measured.KIND+'_declaration':
+        return _prepare_measured(root,declaration_binding,decl,output)
     W.require(decl.get('kind')==DECLARATION_KIND,'Declare one fixed ordered-chain fit explicitly.')
-    decl,initialization_source,initialization_inputs,initial_observation=_initialization(root,decl)
+    profile=None
+    if 'saved_position_onset' in decl:
+        decl,initialization_source,initialization_inputs,initial_observation,profile=_position_start(root,decl)
+        if initialization_source['mapping']['status']=='unavailable_measured_start':
+            result=dict(kind=KIND,status='unavailable_measured_start',plan=None,declaration=declaration_binding,
+                        original_trigger_id=decl['original_trigger_id'],initialization_source=initialization_source,
+                        new_native=0,new_noise=0,new_scores=0)
+            W.require(binding(root,declaration_path)==declaration_binding,'The physical case declaration changed.')
+            save(output/'UNAVAILABLE.json',result)
+            return result
+    else:
+        decl,initialization_source,initialization_inputs,initial_observation=_initialization(root,decl)
     n=decl['vertex_count'];branch=decl['branch']
     W.require(type(n) is int and n>=2 and branch in ('absorption','escape') and
               sorted(decl['interaction_order'])==list(range(n)) and len(decl['cells'])==n and
@@ -252,7 +449,10 @@ def prepare(root,declaration_path,output):
     for item in initialization_inputs:
         W.require(item['ref'] not in files or files[item['ref']]==item,'Conflicting initializer/fit input bindings.')
         files[item['ref']]=deepcopy(item)
-    observation,metadata,codes,times=adc._observation(root,decl,files)
+    if profile is not None:
+        observation,metadata,codes,times=_position_observation(root,profile,files)
+    else:
+        observation,metadata,codes,times=adc._observation(root,decl,files)
     _same_initial_observation(root,initial_observation,observation,codes,times)
     original_plan=W.read(bound(root,observation['native_plan']))
     W.require(decl['geometry']==original_plan['physical_inputs']['geometry'],
@@ -292,6 +492,9 @@ def prepare(root,declaration_path,output):
         'clock_contract':clock_contract,
         'atom_rule':'Original incident/bin/residual-index/residual-value are fixed; no new angular roster ordinal is selected.',
         'scope':'One declared N/order/source/line/atom numerical native proposal fit. No exact ADC score, density/prior, source posterior, event recovery or scientific convergence is supplied.'}
+    if profile is not None:
+        for name in ('gegi_study_artifacts.py','gegi_passive_terminal_integral.py'):
+            plan['source_sha256']['tools/'+name]=W.sha(root/'tools'/name)
     if 'saved_native_sources' in decl:plan['saved_native_sources']=saved_native_sources
     W.require(binding(root,declaration_path)==declaration_binding,'The fit declaration changed during preparation.')
     save(output/'plan.json',plan)
@@ -299,11 +502,12 @@ def prepare(root,declaration_path,output):
             'original_trigger_id':decl['original_trigger_id'],'new_native':0,'new_noise':0,'new_scores':0}
 
 
-def _checked(root,output):
+def _checked(root,output,*,allow_measured=False):
     W.require(root==W.ROOT and output.is_relative_to(root/'.local') and output!=root/'.local',
               'Run, stop and resume only this existing project-local fit output.')
     plan=W.read(output/'plan.json')
-    W.require(plan['kind']==KIND+'_plan','Use the explicit fixed-chain fit plan.')
+    W.require(plan['kind']==KIND+'_plan' or (allow_measured and plan['kind']==measured.KIND+'_plan'),
+              'Use the declared fit kind. Measured case execution is separate from fixed-atom sessions.')
     for item in plan['input_bindings']:bound(root,item)
     for ref,digest in plan['source_sha256'].items():bound(root,{'ref':ref,'sha256':digest})
     bound(root,plan['native_request']);bound(root,plan['observation'])
@@ -314,12 +518,12 @@ class _Stopped(Exception):
     pass
 
 
-def _save_arrays(root,output,state,arrays):
+def _save_arrays(root,output,state,arrays,keys=ARRAY_KEYS):
     token=W.digest(state['current_arrays_sha256']);path=output/'checkpoints'/('arrays-'+token+'.npz')
     if not path.exists():
         path.parent.mkdir(parents=True,exist_ok=True)
         temporary=path.with_name(path.name+'.pending-'+secrets.token_hex(12))
-        values={key:np.asarray(arrays[key],dtype=float) for key in ARRAY_KEYS if arrays.get(key) is not None}
+        values={key:np.asarray(arrays[key],dtype=float) for key in keys if arrays.get(key) is not None}
         with temporary.open('xb') as stream:
             np.savez_compressed(stream,**values,metadata_utf8=np.frombuffer(W.encoded(state['current_arrays_sha256']),dtype=np.uint8))
             stream.flush();os.fsync(stream.fileno())
@@ -327,14 +531,14 @@ def _save_arrays(root,output,state,arrays):
     return binding(root,path)
 
 
-def _resume(root,output,plan_binding):
+def _resume(root,output,plan_binding,keys=ARRAY_KEYS):
     path=output/'checkpoint.json'
     if not path.exists():return None
     saved=W.read(path);W.require(saved['plan']==plan_binding,'The solver checkpoint belongs to another plan.')
     with np.load(bound(root,saved['arrays']),allow_pickle=False) as archive:
         hashes=json.loads(archive['metadata_utf8'].tobytes())
         W.require(hashes==saved['solver_state']['current_arrays_sha256'],'Checkpoint array identities changed.')
-        arrays={key:archive[key].copy() if key in archive else None for key in ARRAY_KEYS}
+        arrays={key:archive[key].copy() if key in archive else None for key in keys}
     return {'state':saved['solver_state'],'arrays':arrays}
 
 
@@ -378,6 +582,31 @@ def _session_signature(plan):
         'native_response_identity':deepcopy(plan['native_response_identity']),
         'native_channels':deepcopy(plan['native_channels']),
         'injection_energy_keV':plan['injection_energy_keV']}
+
+
+def _sealed_case_groups(root,output,item,plan,artifacts):
+    """Read all committed groups from a measured or physical case, including failed nodes."""
+    for name in ('native.sqlite','forward-progress.json','native-ready.json'):
+        if name in artifacts:
+            W.require(W.safe_path(root,artifacts[name]['ref'])==output/name,
+                      'Use the authenticated native artifacts of this exact completed case.')
+    W.require('native.sqlite' in artifacts,'Keep the sealed native store even when all nodes were reused.')
+    store=F.native.open_store(output)
+    try:
+        expected={'kind':F.storage.KIND,'identity':{'plan_sha256':item['sha256'],
+                  'request_sha256':plan['native_request']['sha256']}}
+        actual=store.db.execute('SELECT body FROM identity WHERE singleton=1').fetchone()
+        seal=store.db.execute('SELECT body FROM completion WHERE singleton=1').fetchone()
+        W.require(actual is not None and actual[0]==F.storage.encoded(expected) and seal is not None,
+                  'Only the exact completed case Store can become a read-only native cache source.')
+        groups=W.read(bound(root,artifacts['forward-progress.json']))['groups'] if 'forward-progress.json' in artifacts else []
+        keys=list(store.keys());sealed=json.loads(seal[0])
+        W.require(sealed['plan']==item and sealed['native_group_keys']==[list(key) for key in keys] and
+                  keys==[(row['event_id'],0) for row in groups] and
+                  all(type(row['qualified']) is bool and store.has(row['event_id'],0,row['input_sha256']) for row in groups),
+                  'Retain every completed native node and its explicit success/failure input identity.')
+        return groups
+    finally:store.close()
 
 
 def _saved_case(root,output,plan_binding):
@@ -508,21 +737,8 @@ class NativeFitSession:
         plan,item=self.case(self.root,output)
         W.require(plan_binding==item,'The completed native-session case plan changed.')
         output=Path(output);complete,completion_binding=_saved_case(self.root,output,item)
-        artifacts=complete['artifacts'];store=F.native.open_store(output)
-        try:
-            expected={'kind':F.storage.KIND,'identity':{'plan_sha256':item['sha256'],
-                      'request_sha256':plan['native_request']['sha256']}}
-            actual=store.db.execute('SELECT body FROM identity WHERE singleton=1').fetchone()
-            seal=store.db.execute('SELECT body FROM completion WHERE singleton=1').fetchone()
-            W.require(actual is not None and actual[0]==F.storage.encoded(expected) and seal is not None,
-                      'Only the exact completed case Store can become a read-only native cache source.')
-            groups=W.read(bound(self.root,artifacts['forward-progress.json']))['groups'] if 'forward-progress.json' in artifacts else []
-            keys=list(store.keys());sealed=json.loads(seal[0])
-            W.require(sealed['plan']==item and sealed['native_group_keys']==[list(key) for key in keys] and
-                      keys==[(row['event_id'],0) for row in groups] and
-                      all(type(row['qualified']) is bool and store.has(row['event_id'],0,row['input_sha256']) for row in groups),
-                      'Retain every completed native node and its explicit success/failure input identity.')
-        finally:store.close()
+        artifacts=complete['artifacts']
+        groups=_sealed_case_groups(self.root,output,item,plan,artifacts)
         files={'case_plan':deepcopy(item),'COMPLETE.json':completion_binding,
                **{name:deepcopy(artifacts[name]) for name in
                   ('native.sqlite','native-request.json','native-ready.json','forward-progress.json') if name in artifacts}}
@@ -549,15 +765,20 @@ class NativeFitSession:
 
 
 def request_stop(root,output):
-    root,output=Path(root).resolve(),Path(output).resolve();_,item=_checked(root,output)
-    save(output/'STOP.json',{'kind':KIND+'_stop','plan':item})
-    return {'kind':KIND,'status':'stop_requested','plan':item}
+    root,output=Path(root).resolve(),Path(output).resolve()
+    plan,item=_checked(root,output,allow_measured=True)
+    kind=plan['kind'].removesuffix('_plan')
+    save(output/'STOP.json',{'kind':kind+'_stop','plan':item})
+    return {'kind':kind,'status':'stop_requested','plan':item}
 
 
 def run(root,output,*,resume=False,stop=None,native_session=None):
     root,output=Path(root).resolve(),Path(output).resolve()
-    if native_session is None:plan,plan_binding=_checked(root,output)
+    if native_session is None:plan,plan_binding=_checked(root,output,allow_measured=True)
     else:plan,plan_binding=native_session.case(root,output)
+    kind=plan['kind'].removesuffix('_plan')
+    is_measured=kind==measured.KIND
+    array_keys=measured.ARRAY_KEYS if is_measured else ARRAY_KEYS
     complete_path=output/'COMPLETE.json'
     if complete_path.exists():
         if native_session is not None:return native_session.retain(output,plan_binding)
@@ -573,18 +794,23 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
     if marker.exists():
         W.require(W.read(marker)['plan']==plan_binding,'The stop marker belongs to another plan.')
         if resume:marker.unlink()
-        else:return {'kind':KIND,'status':'stopped_before_run','plan':plan_binding}
+        else:return {'kind':kind,'status':'stopped_before_run','plan':plan_binding}
     with np.load(bound(root,plan['observation']),allow_pickle=False) as archive:
-        observed,times=archive['observed_volts'].copy(),archive['times_ns'].copy()
+        if is_measured:
+            W.require(plan['numpy_version']==np.__version__,'Resume with the original NumPy implementation.')
+            observed=archive['full_adc_codes'].astype(float)*F.digital._LSB_V
+            times=archive['sample_times_from_trigger_ns'].copy()
+        else:
+            observed,times=archive['observed_volts'].copy(),archive['times_ns'].copy()
     W.require(F.storage.sha(np.asarray(observed,dtype='<f8',order='C'))==plan['observed_volts_sha256'] and
               times.tolist()==plan['sample_times_ns'] and plan['sigma_V']==F.SIGMA_V,
               'Keep the original full measured ADC volts, clock and nominal residual scale.')
-    saved=_resume(root,output,plan_binding);store=worker=responses=None;session_inputs=None
+    saved=_resume(root,output,plan_binding,array_keys);store=worker=responses=None;session_inputs=None
     monitor=F.Monitor(output);monitor.data['available_memory_before_worker_bytes']=F.available_memory()
     began=time.perf_counter();decl=plan['configuration'];stopped=False
     def checkpoint(state,arrays):
-        item=_save_arrays(root,output,state,arrays)
-        W.write(output/'checkpoint.json',{'kind':KIND+'_checkpoint','plan':plan_binding,
+        item=_save_arrays(root,output,state,arrays,array_keys)
+        W.write(output/'checkpoint.json',{'kind':kind+'_checkpoint','plan':plan_binding,
                                         'solver_state':state,'arrays':item})
         if marker.exists() or (stop is not None and stop()) or (native_session is not None and native_session.stopped()):
             raise _Stopped()
@@ -601,22 +827,28 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
                 worker,old_sources,session_inputs=native_session.attach(output,plan,plan_binding,monitor)
             old_sources=(*old_sources,*_native_source_inputs(root,plan))
             responses=SourceNativeResponses(worker,store,plan['native_channels'],output,monitor,times,old_sources=old_sources)
-            identity={'plan':plan_binding,'original_trigger_id':decl['original_trigger_id'],
-                'observation_identity':plan['observation_identity'],'native_response_identity':plan['native_response_identity'],
-                'kernel':decl['kernel'],'atom_identity':decl['atom_identity'],
-                'external_origin':'original_trigger','clock_contract':plan['clock_contract']}
-            result,arrays=solver.solve_case(decl['start_free_vector'],decl['cells'],observed,times,responses,
-                vertex_count=decl['vertex_count'],interaction_order=decl['interaction_order'],branch=decl['branch'],
-                source_mm=decl['source_mm'],incident_keV=decl['incident_keV'],atom_identity=decl['atom_identity'],
-                electron_rest_keV=decl['electron_rest_keV'],bounds=decl['free_bounds'],
-                parameter_scales=decl['parameter_scales'],config=plan['config'],checkpoint=checkpoint,
-                sigma_V=plan['sigma_V'],identity=identity,resume=saved)
-            relative_onset=result['accepted_free_vector'][-1]
-            save(output/'result.json',{'kind':KIND+'_result','plan':plan_binding,'result':result,
+            if is_measured:
+                result,arrays=measured.solve_case(plan,plan_binding,observed,times,responses,checkpoint,saved)
+            else:
+                identity={'plan':plan_binding,'original_trigger_id':decl['original_trigger_id'],
+                    'observation_identity':plan['observation_identity'],'native_response_identity':plan['native_response_identity'],
+                    'kernel':decl['kernel'],'atom_identity':decl['atom_identity'],
+                    'external_origin':'original_trigger','clock_contract':plan['clock_contract']}
+                result,arrays=solver.solve_case(decl['start_free_vector'],decl['cells'],observed,times,responses,
+                    vertex_count=decl['vertex_count'],interaction_order=decl['interaction_order'],branch=decl['branch'],
+                    source_mm=decl['source_mm'],incident_keV=decl['incident_keV'],atom_identity=decl['atom_identity'],
+                    electron_rest_keV=decl['electron_rest_keV'],bounds=decl['free_bounds'],
+                    parameter_scales=decl['parameter_scales'],config=plan['config'],checkpoint=checkpoint,
+                    sigma_V=plan['sigma_V'],identity=identity,resume=saved)
+            relative_onset=(None if is_measured and result['accepted_response_status']=='unavailable'
+                            else result['accepted_free_vector'][-1])
+            absolute_onset=None if relative_onset is None else plan['clock_contract']['trigger_time_ns']+relative_onset
+            save(output/'result.json',{'kind':kind+'_result','plan':plan_binding,'result':result,
                 'clock_contract':plan['clock_contract'],
                 'accepted_first_interaction_onset_relative_ns':relative_onset,
-                'accepted_first_interaction_onset_absolute_ns':plan['clock_contract']['trigger_time_ns']+relative_onset,
-                'checkpoint':binding(root,output/'checkpoint.json'),'scientific_status':'numerical_proposal_only_accuracy_unresolved',
+                'accepted_first_interaction_onset_absolute_ns':absolute_onset,
+                'checkpoint':binding(root,output/'checkpoint.json'),
+                'scientific_status':'measured_profile_only_unresolved' if is_measured else 'numerical_proposal_only_accuracy_unresolved',
                 'source_posterior_computed':False,'exact_adc_likelihood_computed':False,
                 **({'saved_native_sources':deepcopy(plan['saved_native_sources'])} if 'saved_native_sources' in plan else {})})
             keys=list(store.keys())
@@ -643,19 +875,21 @@ def run(root,output,*,resume=False,stop=None,native_session=None):
     receipt.update(session_evidence)
     W.write(output/'native-reuse.json',receipt)
     if stopped:
-        return {'kind':KIND,'status':'stopped_at_solver_checkpoint','plan':plan_binding,
+        return {'kind':kind,'status':'stopped_at_solver_checkpoint','plan':plan_binding,
                 'checkpoint':binding(root,output/'checkpoint.json'),'native_reuse':receipt}
     artifacts={name:binding(root,output/name) for name in
         ('result.json','checkpoint.json','native.sqlite','native-request.json','native-ready.json','forward-progress.json',
          'native-reuse.json','native-session-inputs.json')
         if (output/name).exists()}
     checkpoint_document=W.read(output/'checkpoint.json');artifacts['accepted-arrays']=checkpoint_document['arrays']
-    complete={'kind':KIND,'status':'completed_numerical_proposal_accuracy_unresolved','plan':plan_binding,
-        'original_trigger_id':decl['original_trigger_id'],'source_mm':decl['source_mm'],'vertex_count':decl['vertex_count'],
+    complete={'kind':kind,'plan':plan_binding,
+        'status':'completed_measured_profile_unresolved' if is_measured else 'completed_numerical_proposal_accuracy_unresolved',
+        'original_trigger_id':decl['original_trigger_id'],'vertex_count':decl['vertex_count'],
+        **({'energy_face':result['energy_face'],'scope':measured.SCOPE} if is_measured else {'source_mm':decl['source_mm']}),
         'optimization_status':result['optimization_status'],'result':binding(root,output/'result.json'),
         'clock_contract':plan['clock_contract'],
-        'accepted_first_interaction_onset_relative_ns':result['accepted_free_vector'][-1],
-        'accepted_first_interaction_onset_absolute_ns':plan['clock_contract']['trigger_time_ns']+result['accepted_free_vector'][-1],
+        'accepted_first_interaction_onset_relative_ns':relative_onset,
+        'accepted_first_interaction_onset_absolute_ns':absolute_onset,
         'native_reuse':receipt,'native_started':worker is not None and worker.started,
         'native_load_seconds':0. if worker is None else worker.load_seconds,
         'elapsed_seconds':time.perf_counter()-began,'artifacts':artifacts,
@@ -746,7 +980,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True);parser.add_argument('--declaration',type=Path)
     parser.add_argument('--resume',action='store_true');args=parser.parse_args()
     if args.stage=='prepare':
-        W.require(args.declaration is not None,'Bind the explicit fixed-chain fit declaration.')
+        W.require(args.declaration is not None,'Bind the explicit measured or fixed-chain fit declaration.')
         result=prepare(args.root,args.declaration,args.output)
     elif args.stage=='stop':result=request_stop(args.root,args.output)
     elif args.stage=='stop-cases':result=request_stop_cases(args.root,args.output)

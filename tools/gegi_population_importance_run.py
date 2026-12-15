@@ -8,7 +8,9 @@ and scientific-stage boundaries, using the established stop.request marker.
 from __future__ import annotations
 
 import argparse
+from itertools import combinations_with_replacement
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -79,6 +81,8 @@ def prepare(output, configuration, *, configuration_binding=None):
     """
     output = _output(output); c = configuration
     W.require(c.get('kind') == CONFIG_KIND, 'Use the explicit population-integral run configuration.')
+    W.require(type(c.get('save_family_voltage_products', False)) is bool,
+              'Use a boolean for the optional source-family voltage products.')
     p, s = c['population_seeds'], c['noise_seeds']; ids = c['selected_original_trigger_ids']
     W.require(type(p) is list and p and type(s) is list and len(p) == len(s) and
         all(type(seed) is int and 0 <= seed < 2**64 for seed in p + s) and len(set(p + s)) == 2 * len(p) and
@@ -152,6 +156,25 @@ class _Stopped(Exception):
     pass
 
 
+def _family_voltage_products(parts, mean, observation):
+    """Keep source cross terms on the original clock before electronics noise or ADC."""
+    pairs=list(combinations_with_replacement(range(len(parts)),2))
+    blocks=[(e['original_trigger_id'],e['union_columns']) for e in observation['events']]
+    if len(blocks)>1:
+        blocks.append((None,slice(None)))  # Shared samples count once in the union.
+    rows=[]
+    for trigger,columns in blocks:
+        traces=[v[:,columns] for v in parts.values()]
+        full=mean[:,columns]
+        products=[float(np.mean(traces[i]*traces[j]))*(1 if i==j else 2) for i,j in pairs]
+        total=float(np.mean(full*full))
+        rows.append(dict(original_trigger_id=trigger,sample_count=full.shape[1],
+                         terms_V2=products,total_V2=total,closure_V2=math.fsum([total,*(-v for v in products)])))
+    return dict(kind='shared_source_voltage_products_v1',families=[list(k) for k in parts],
+                absolute_sample_times_ns_sha256=observation['absolute_sample_times_ns_sha256'],
+                channel_count=mean.shape[0],blocks=rows)
+
+
 def _mean(path, mean, observation):
     if path.exists():
         with np.load(path, allow_pickle=False) as arrays:
@@ -220,14 +243,22 @@ def run(output, *, resume=False, stop_requested=None, on_progress=None):
             W.require(sample['status'] == 'completed_fresh_prior_palm_mixture_draw' and sample['target_population'] == plan['target_population'],
                 'Use the declared fresh Palm population; no scored baseline reuse.')
             boundary(spec['id'], 'response'); response_path = folder / 'response.json'
+            keep_products=plan['configuration'].get('save_family_voltage_products',False)
             if response_path.exists():
                 response = W.read(response_path)
                 W.require(response['identity']['population_roster'] == sample['population_roster'], 'Saved response belongs to another population.')
                 mean = None if response['saved_mean_V'] is None else np.asarray(response['saved_mean_V'], dtype=float)
+                W.require(('family_voltage_products' in response)==(keep_products and mean is not None),
+                          'Resume with the original source-family output setting.')
             else:
+                parts={} if keep_products else None
                 with inventory.InventoryPopulationResponseReader(W.ROOT, plan['target_population'],
                     reference['native_response_identity'], reference['native_channels']) as reader:
-                    response, mean = reader.sample(sample['population_roster'], observation['absolute_sample_times_ns'], trigger_time_ns=0.)
+                    response, mean = reader.sample(sample['population_roster'], observation['absolute_sample_times_ns'],
+                                                   trigger_time_ns=0., family_means=parts)
+                if keep_products and mean is not None:
+                    response['family_voltage_products']=_family_voltage_products(parts,mean,observation['identity'])
+                del parts
                 response['saved_mean_V'] = None if mean is None else mean.tolist()
                 _save(response_path, response)
             _mean(folder / 'mean.npz', mean, observation)

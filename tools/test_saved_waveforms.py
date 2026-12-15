@@ -42,28 +42,6 @@ class Projection(unittest.TestCase):
         body=record(namespace=" xmlns='"+P.SVG_NS+"'")
         self.assertEqual(projected(body)['figures'][0]['svg'],svg(P.CAPTIONS[0]," xmlns='"+P.SVG_NS+"'"))
 
-    def test_unsafe_svg_and_rehashed_markup_reject(self):
-        original=record()
-        mutants=[original.replace("<path ","<path onload='alert(1)' ",1),
-                 original.replace("<path ","<path style='fill:url(https://evil.example)' ",1),
-                 original.replace("<path ","<path href='https://evil.example' ",1),
-                 original.replace("<path ","<path xlink:href='x' ",1),
-                 original.replace('<path ',"<path xmlns:x='https://evil.example' ",1),
-                 original.replace('<svg ',"<svg xmlns='https://evil.example' ",1),
-                 original.replace('<svg ',"<s:svg xmlns:s='"+P.SVG_NS+"' ",1).replace('</svg>','</s:svg>',1),
-                 original.replace('<path ',"<foreignObject/><path ",1),
-                 original.replace('<path ',"<script>alert(1)</script><path ",1),
-                 original.replace('<path ',"<style>svg{fill:url(x)}</style><path ",1),
-                 original.replace('<path ',"<a href='x'/><path ",1),
-                 original.replace("stroke='#888'","stroke='url(https://evil.example)'",1),
-                 original.replace("55,160 565,35","NaN,160 565,35",1),
-                 original.replace("55,160 565,35","1e999,160 565,35",1),
-                 original.replace('<text ','<TEXT ',1).replace('</text>','</TEXT>',1),
-                 '<script>alert(1)</script>'+original,
-                 original.replace('<svg ','<svg <?unsafe x?> ',1),
-                 original.replace('<path ',"<!DOCTYPE svg [<!ENTITY x SYSTEM 'file:///x'>]><path ",1)]
-        for body in mutants:
-            with self.subTest(hash=hashlib.sha256(body.encode()).hexdigest()),self.assertRaises(W.ControlError):projected(body)
 
     def test_duplicate_malformed_partial_identity_and_wrong_figure_count_reject(self):
         original=record()

@@ -1,4 +1,4 @@
-# Bounded new native charge to readout recovery
+# Native charge, readout and recovery
 
 `Run.cmd native-readout -Name NAME` generates new native charge for original AK02
 IDs 0, 2594, 3950 by default, then runs the existing fixed-injection calibration and noiseless
@@ -9,10 +9,8 @@ It is not a spectrum/efficiency measurement or calibrated Li CCE result.
 `-Detector SAP22` explicitly selects the second checked nominal LBNL detector
 and defaults to original IDs 0, 207, 263: three primaries, one true zero, two
 groups and 33 complete Ge deposition rows (29 positive and four zero-energy).
-`-Detector AK02` is also explicit; omitting Detector retains the original AK02
-cohort and legacy plan. Each command creates one detector output. `both` and
-other models refuse. This is a bounded engineering capability using existing
-inputs, not arbitrary detector support or an as-built experimental model.
+Each invocation processes one detector. Use `-Detector AK02` or omit the option
+for the default AK02 cohort.
 
 ```powershell
 .\Run.cmd native-readout -Name example -DryRun
@@ -31,11 +29,9 @@ inputs, not arbitrary detector support or an as-built experimental model.
 Optional `-PrimaryIds` accepts one quoted CSV of canonical decimal IDs from the
 selected detector's checked `cs137-1m` transport contract/cache. It preserves request
 order, original identities, seeds, deposition clocks and every raw row, including
-zeros. Grammar, uniqueness, membership and the limits of 8 whole primaries,
-4 pulse groups and 100 complete raw rows are checked before runtime work or output
-creation. Zero-only selections refuse. Unknown or malformed selections never
-fall back. The selected 0/176/457 example has one true zero, two groups and
-61 raw rows, including four zero-energy rows. It is an engineering example.
+zeros. Select up to 8 distinct primaries, 4 pulse groups and 100 complete raw rows,
+with at least one nonzero group. The 0/176/457 example has one true zero, two
+groups and 61 raw rows, including four zero-energy rows.
 
 The immutable manifest binds the effective selection. Resume verifies its INITIAL
 binding, rebuilds the plan from the original checked inputs and validates saved
@@ -87,56 +83,10 @@ Complete scalar records and bounded display traces are in `electronics/KEY`:
 the earlier accepted AK02 host run saved 600 display points/group from 50,000 internal analog
 samples/group. Independent calibration is in `calibration/DETECTOR`, and the final primary ledger in
 `worker/DETECTOR/scalars.jsonl`. Truth deposits remain separate from reconstructed
-energy. Failures retain attempts/logs. Native unknowns remain null where the
-existing record policy is exercised by fixtures; this fixed entry uses strict abort.
-Uncommitted canonical data, missing witnesses, incomplete initialization and final
-data without COMPLETE are conservatively refused. No orphan adoption or automatic
-recomputation of missing accepted science is provided.
-Historical failures, including SAP22 event 8413 in its different recorded
-context, remain preserved and unresolved. Passing this selected engineering
-example does not resolve those failures or establish detector-wide accuracy.
+energy. The fixed entry stops on native failures and retains attempts and logs.
+Uncommitted data and missing completion records block automatic reuse. SAP22
+event 8413 remains unresolved in its original configuration.
 
-Implementation modifies only optional inventory/session adapter seams; exact
-native and ReadoutProfiles numerical functions and dependency locks are unchanged.
-Prior accepted outputs retain their original base-HEAD provenance, not the new
-source identity. Source snapshots of modified native adapters remain in the new
-implementation evidence. They are not migrated, rebased or declared corrupt.
-
-The coordinator runs the opt-in host harness **after all writers exit** with an
-explicit new source freeze. It creates exactly two new outputs: uninterrupted and
-driver-death/resume. The death is injected after verified first charge commit and
-before ACK, then the same output pauses after its first electronics commit and
-resumes electronics only. Actual `group_ready` log records count executed work;
-session requests are separately labelled planned work. Four native calculations,
-one calibration per output, exact deterministic semantic equality, immutable
-hash/size/mtime preservation and no-op behavior are required. Timings and the digest
-of run-specific calibration timing bytes alone are excluded from comparison.
-Existing M4b validation tolerances are unchanged; cross-run equality is exact.
-
-Software fixtures mock both numerical stages; static import-scope checks do not
-establish Julia parsing/loading. Actual host evidence and independent AI reviews
-remain required. No original radiation/native campaign, field solve, packages,
-PATH/global settings or publication is changed by this route.
-
-The maintained software tests and host harness are
-`tools/test_native_readout_integration.py`. The additional source-only SAP22
-acceptance and unchanged affected suites run through
-`tools/test_native_readout_detector.py --evidence .local/m7-sap22-v1/software/NEW --suite new|integration|legacy`.
-Its new and integration modes explicitly mock native/electronics stages; its Julia
-parser check loads no numerical module and is not simulation acceptance.
-Generated fixtures, logs, partials,
-freezes and numerical outputs stay under
-`.local/native-readout-integration-v1/implementation` for historical integration,
-or `.local/m5-close-v1/implementation` for the closed AK02 selection task. New M7
-software evidence stays under `.local/m7-sap22-v1/software`; root-controlled host
-evidence stays under `.local/m7-sap22-v1/host`. The historical local `run-host.ps1`
-belongs to the earlier acceptance runs. M7 uses the coordinator's local
-`.local/m7-sap22-v1/host-dispatch.ps1`, `host_death.py` and `host-check.py` with its
-own `FREEZE-host.json`. Reference and resume use the normal public command;
-the backend death wrapper reuses the maintained test hook. Preparation of those
-helpers is not completed actual-host acceptance. Select the
-exact current source receipt named in the current implementation/coordinator
-handoff for each future host test, after its writer exits. A candidate source
-freeze is not actual-host acceptance. Preserve historical freezes, sources,
-results and receipts with their original source pins; a later source correction
-does not rebase earlier valid host evidence.
+AK02 and SAP22 results, including failed attempts and their original source pins,
+remain in `.local/native-readout-integration-v1/`, `.local/m5-close-v1/` and
+`.local/m7-sap22-v1/`.

@@ -21,15 +21,12 @@ The original all-primary scalar ledger remains the full-population reference.
 Run from the project root with existing Windows executables (no WSL):
 
 ```powershell
-& 'C:\Program Files\ParaView 6.1.1\bin\pvpython.exe' --disable-registry --no-mpi -B tools/test_native_hdf5_bridge.py
-julia --startup-file=no --threads=2 --project=simulation simulation/test_native_bridge_pilot.jl .local/native-bridge-pilot/test-contracts-001
 & 'C:\Program Files\ParaView 6.1.1\bin\pvpython.exe' --disable-registry --no-mpi -B tools/native_hdf5_bridge.py --export .local/native-bridge-pilot/contracts-v1
 & 'C:\Program Files\ParaView 6.1.1\bin\pvpython.exe' --disable-registry --no-mpi -B tools/native_hdf5_bridge.py --run-pilot .local/native-bridge-pilot/contracts-v1 --output .local/native-bridge-pilot/pilot-v1
 ```
 
-Tests print the actual newly reserved fixture directory; pass that path to Julia.
-All output directories must be new. Failed evidence is retained. Freeze source
-before final export and do not edit while the consumer runs. `--verify DIR`
+Use new output directories. Keep the inputs unchanged while the consumer runs.
+`--verify DIR`
 rechecks the exporter pins and all selected raw rows. Optional
 `--select AK02:0,2594 --select SAP22:0,11163` replaces the million selection with
 1..64 original global IDs per detector; old diagnostic cases remain separate.

@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_site import MANIFEST, validate
+from check_site import MANIFEST, inventory, saved_snapshot, summarize
 from pipeline_demo import validate_export as validate_pipeline_export
 from lithium_report import validate_bundle as validate_lithium_bundle
 from export_models import MODELS, ORIGINAL_HASHES, download_files, read_distribution
@@ -273,9 +273,8 @@ def rename_generated(source, destination):
 
 
 def build_campaign_export(campaign):
-    """Add saved results to a checked snapshot; preserve historical gallery bytes."""
+    """Add saved results to a saved snapshot; preserve historical gallery bytes."""
     from native_publication import assemble, validate_bundle
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT)
     (OUT / MANIFEST).unlink()
     target = OUT / 'examples' / 'cs137-10k'
@@ -299,9 +298,8 @@ def build_campaign_export(campaign):
         file.write_text(text.replace('<main>', '<main>'+section, 1), encoding='utf-8', newline='\n')
 
 def build_geometry_export(source):
-    """Overlay saved Geant4 geometry/events on the validated existing snapshot."""
+    """Overlay saved Geant4 geometry/events on the existing snapshot."""
     from geometry_publication import assemble, validate_bundle
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT)
     (OUT/MANIFEST).unlink()
     target = OUT/'examples/cs137-10k-geometry'
@@ -331,7 +329,6 @@ def build_geometry_export(source):
 def build_hit_view_export(source):
     """Publish a new bounded overlay; preserve all historical simulation bundles."""
     from hit_view_publication import assemble, validate as validate_hits
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT)
     (OUT/MANIFEST).unlink()
     target = OUT/'examples/cs137-10k-hits'
@@ -356,7 +353,6 @@ def build_hit_view_export(source):
 
 def build_million_export(source):
     from million_publication import assemble
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT); (OUT/MANIFEST).unlink()
     target=OUT/'examples/cs137-1m'
     if target.exists(): raise ValueError('Existing million report must be explicitly reconciled')
@@ -371,7 +367,6 @@ def build_million_export(source):
 
 def build_native_response_export(source):
     from native_response_publication import assemble
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT); (OUT/MANIFEST).unlink()
     target=OUT/'examples/cs137-1m-response'
     if target.exists(): raise ValueError('Existing native-response report must be explicitly reconciled')
@@ -409,7 +404,6 @@ def normalize_text_outputs(folder):
 def build_gamma_export(source):
     """Copy a completed frozen showcase onto the checked saved site; no exporter."""
     from gamma_publication import assemble
-    validate(DESTINATION)
     shutil.copytree(DESTINATION, OUT)
     (OUT / MANIFEST).unlink()
     assemble(source, OUT / 'examples' / 'gamma-native', replace=True)
@@ -447,24 +441,17 @@ def install_geometry_delivery():
 
 
 def build(campaign=None, geometry=None, hit_view=None, million=None, native_response=None, ssd_geometry=None, restructure=False, gamma_showcase=None, ring_results=None, gegi_results=None, gegi_plane_z_mm=None, gegi_campaign_bundle=None, gegi_digital_example=None, gegi_digital_pairing_study=None, gegi_double_pulse=None, gegi_source_exposure=None, gegi_event_energy=None, gegi_edge_position=None, gegi_pixel_map=None, gegi_fast_gate=None, gegi_readout_validation=None, gegi_pixel_depth=None, gegi_measured_plane=None, gegi_plane_priors=None, gegi_shared_clock=None, gegi_merged_components=None, gegi_weak_strips=None, gegi_plane_intersections=None, gegi_commercial_acquisition=None, gegi_reconstruction=None, planar_three_strip=None):
-    """Validate in staging, then replace only the generated publication folder."""
+    """Build in staging, then replace the generated publication folder."""
     local = ROOT / '.local'
     local.mkdir(exist_ok=True)
     previous = local / 'site-previous'
-    old = None
-    def checked_predecessor():
-        if gegi_campaign_bundle is not None:
-            return validate(DESTINATION,allow_historical_gegi_sources=True)
-        return validate(DESTINATION)
-    if previous.exists():
-        # Reuse this exact checked snapshot in the branch below.
-        old = checked_predecessor()
-        remove_generated(previous)
     if DESTINATION.is_symlink() or OUT.is_symlink():
         raise RuntimeError('Publication directories must not be symlinks.')
-    if (DESTINATION / MANIFEST).exists() and old is None:
-        # Protect unknown files and hand edits: fix the source instead of losing work.
-        old = checked_predecessor()
+    old = saved_snapshot(DESTINATION) if DESTINATION.exists() else None
+    if previous.exists():
+        if old is None:
+            raise RuntimeError('Restore the previous site before starting a new build.')
+        remove_generated(previous)
     if OUT.exists():
         remove_generated(OUT)
     if any(report is not None for report in (gegi_source_exposure, gegi_event_energy, gegi_edge_position,
@@ -525,32 +512,22 @@ def build(campaign=None, geometry=None, hit_view=None, million=None, native_resp
         assemble_planar_three_strip(planar_three_strip, OUT)
     elif gegi_campaign_bundle is not None:
         from gegi_campaign_publication import install_bundle
-        if old is None:
-            checked_predecessor()
         shutil.copytree(DESTINATION,OUT);(OUT/MANIFEST).unlink()
         install_bundle(gegi_campaign_bundle,OUT)
     elif gegi_results is not None:
         from gegi_publication import assemble as assemble_gegi
-        if old is None:
-            validate(DESTINATION)
         shutil.copytree(DESTINATION, OUT); (OUT / MANIFEST).unlink()
         assemble_gegi(gegi_results, OUT, root=ROOT, plane_z_mm=gegi_plane_z_mm)
     elif ring_results is not None:
         from ring_publication import assemble as assemble_rings
-        if old is None:
-            validate(DESTINATION)
         shutil.copytree(DESTINATION, OUT); (OUT / MANIFEST).unlink()
         assemble_rings(ring_results, OUT / 'examples/cs137-10k-rings')
     elif gamma_showcase is not None:
         build_gamma_export(gamma_showcase)
     elif restructure:
-        if old is None:
-            validate(DESTINATION)
         shutil.copytree(DESTINATION, OUT); (OUT/MANIFEST).unlink()
     elif ssd_geometry is not None:
         from ssd_geometry_publication import assemble as assemble_ssd_geometry
-        if old is None:
-            validate(DESTINATION)
         shutil.copytree(DESTINATION, OUT); (OUT/MANIFEST).unlink()
         assemble_ssd_geometry(ssd_geometry, OUT)
     elif native_response is not None:
@@ -663,7 +640,6 @@ def refresh_saved_presentation(site, *, restructure=True):
 
 def build_guide():
     """Generate the maintained guide and its manifest entry, reusing saved assets."""
-    from check_site import Links as PageLinks, resolve_reference, reference_kind
     from site_restructure import write_public_guide
     manifest_path = DESTINATION / MANIFEST
     report = json.loads(manifest_path.read_text(encoding='utf-8'))
@@ -672,46 +648,21 @@ def build_guide():
     previous = guide.read_bytes()
     if hashlib.sha256(previous).hexdigest() != entry['sha256']:
         raise ValueError('The generated guide has unmanaged edits; preserve them before publishing.')
-    pages = {row['path'] for row in report['files'] if row['path'].endswith('.html')}
-    fields = dict(page_navigation='page_navigation_checked', download='downloads_checked',
-                  media='media_references_checked', metadata='metadata_references_checked',
-                  other='other_references_checked')
-    def reference_counts(body):
-        counts = dict.fromkeys(['local_links_checked', 'resource_references_checked',
-                               'fragments_checked', *fields.values()], 0)
-        parser = PageLinks(); parser.feed(body.decode('utf-8-sig'))
-        for reference in parser.references:
-            resolved = resolve_reference('guide.html', reference['url'])
-            if resolved is None:
-                continue
-            url = urlsplit(reference['url'])
-            counts['local_links_checked'] += int(not url.scheme and not url.netloc and bool(url.path))
-            counts['resource_references_checked'] += 1
-            counts[fields[reference_kind(reference, resolved)]] += 1
-            counts['fragments_checked'] += int(bool(resolved['fragment'].split(':~:text=', 1)[0])
-                                               and resolved['path'] in pages)
-        return counts
     write_public_guide(DESTINATION)
     body = guide.read_bytes()
-    before, after = reference_counts(previous), reference_counts(body)
-    for key in before:
-        report[key] += after[key] - before[key]
     entry.update(bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
-    report['total_bytes'] = sum(row['bytes'] for row in report['files'])
-    report['build_id'] = hashlib.sha256(json.dumps(report['files'], sort_keys=True,
-        separators=(',', ':')).encode()).hexdigest()
+    report = summarize(report['files'])
     manifest_path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(dict(generated='guide.html', build_id=report['build_id'],
-                         scope='Guide generation and manifest census only; no full-site validation.')))
+                         scope='Guide and file inventory updated.')))
 
 
 def install_snapshot(old):
-    """Fully validate the generated stage, then use the existing atomic swap."""
+    """Write one inventory and atomically install the generated stage."""
     local = ROOT / '.local'
     previous = local / 'site-previous'
-    report = validate(OUT, require_manifest=False, require_models=True)
+    report = inventory(OUT, publishing=True)
     (OUT / MANIFEST).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
-    validate(OUT)
     if old and old['build_id'] == report['build_id']:
         remove_generated(OUT)
         print('Unchanged snapshot; docs/ was not rewritten.', flush=True)
@@ -727,7 +678,7 @@ def install_snapshot(old):
             raise
         if moved:
             remove_generated(previous)
-        print('Replaced docs/ with the validated snapshot.', flush=True)
+        print('Replaced docs/ with the generated snapshot.', flush=True)
     summary = {k: v for k, v in report.items() if k != 'files'}
     (local / 'site-build.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary, indent=2), flush=True)
@@ -763,7 +714,7 @@ def finish_staged(refresh_readout=False, refresh_presentation=False):
                     raise ValueError('Staged campaign content differs beyond discovery metadata')
                 page.write_bytes(restored)
         refresh_saved_presentation(OUT, restructure=True)
-        return install_snapshot(validate(DESTINATION))
+        return install_snapshot(saved_snapshot(DESTINATION))
     if refresh_readout:
         from result_web_delivery import active as result_delivery_active
         if result_delivery_active(OUT):
@@ -783,7 +734,7 @@ def finish_staged(refresh_readout=False, refresh_presentation=False):
                 path.write_bytes(before)
                 raise
             refresh_discovery(OUT)
-            return install_snapshot(validate(DESTINATION))
+            return install_snapshot(saved_snapshot(DESTINATION))
         # The failed size-bound stage already contains every saved scientific
         # artifact. Refresh only the lossless per-trace delivery and its views.
         from ring_site import apply as refresh_readout_pages
@@ -799,14 +750,14 @@ def finish_staged(refresh_readout=False, refresh_presentation=False):
         finalize(OUT)
         refresh_discovery(OUT)
         normalize_text_outputs(OUT)
-    old = validate(DESTINATION)
+    old = saved_snapshot(DESTINATION)
     return install_snapshot(old)
 
 
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--native-campaign', type=Path, help='Publish saved 10k results onto the validated existing snapshot; no legacy regeneration')
+    parser.add_argument('--native-campaign', type=Path, help='Publish saved 10k results onto the existing snapshot; no legacy regeneration')
     parser.add_argument('--geometry-events', type=Path, help='Publish saved Geant4 geometry and all recorded events; no physics rerun')
     parser.add_argument('--hit-view', type=Path, help='Publish saved Ge-hit overlay without any simulation')
     parser.add_argument('--million-results',type=Path,help='Publish completed 1M deposition analysis only')

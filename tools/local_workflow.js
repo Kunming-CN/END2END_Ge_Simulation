@@ -315,7 +315,13 @@ function savedGammaEnergy(selection){return selection.gamma_energy_keV??662;}
 function gammaFields(){const c=gammaCapability(),gegi=gegiSelection();$('gamma-controls').hidden=!c&&!gegi;$('gegi-source-controls').hidden=!gegi;$('gamma-energy-keV').disabled=!executableSelection()||!c&&!gegi;if(c&&!$('gamma-energy-keV').value)$('gamma-energy-keV').value=String(c.energy_keV.default);$('gamma-limit').textContent=gegi?'Enter gamma energy from 1 to 10000 keV. The GeGI plan records the source position in detector coordinates.':c?'Enter a finite positive energy in keV. Run uses the checked energy and existing source anchor; the global beam direction ['+c.direction_global.join(', ')+'] and creation time '+c.time_ns+' ns stay fixed.':'';}
 function angleCapability(source=currentSource()){const c=source?.source_angle;return source?.id!=='mono_gamma_662_axis_v1'&&source?.available!==false&&c?.enabled===true&&Number.isFinite(c.min_deg)&&Number.isFinite(c.max_deg)?c:null;}
 function sourceAngle(){if(gegiSelection())return 0;const text=$('angle-deg').value;if(typeof text!=='string'||text.trim()===''||!Number.isFinite(Number(text)))throw Error('Source angle must be a finite number of degrees.');const angle=Number(text),c=angleCapability();if(c?angle<c.min_deg||angle>c.max_deg:angle!==0)throw Error(c?'Source angle must be between '+c.min_deg+' and '+c.max_deg+' degrees.':'This source keeps its fixed position; source angle must be zero.');return angle;}
-function angleFields(){const c=gegiSelection()?null:angleCapability();if(!c)$('angle-deg').value='0';else if(!$('angle-deg').value)$('angle-deg').value='0';$('angle-deg').min=c?.min_deg??0;$('angle-deg').max=c?.max_deg??0;$('angle-limit').textContent=c?(c.nonzero_execution_ready?'Supported source angle: ':'Geometry preview range: ')+c.min_deg+'° to '+c.max_deg+'°. '+c.convention+'. Check plan resolves the pose. '+(c.nonzero_execution_ready?'Run uses the checked pose. Geometry support across this range is not an experimental efficiency validation.':'Nonzero-angle Run is unavailable pending end-to-end acceptance.'):gammaCapability()?'Gamma uses the selected source anchor and fixed beam direction. Source angle is zero.':'This source keeps its legacy fixed position and direction. Source angle is zero.';}
+function angleFields(){
+  const c=gegiSelection()?null:angleCapability(),angle=$('angle-deg');
+  if(!c||!angle.value)angle.value='0';
+  angle.min=c?.min_deg??0;angle.max=c?.max_deg??0;
+  $('angle-limit').textContent=c?'Source angle '+c.min_deg+'° to '+c.max_deg+'°. '+c.convention+'.':
+    gammaCapability()?'The beam direction is fixed at the selected source anchor.':'This source has a fixed direction.';
+}
 function poseText(resolved,label){const s=resolved.selection||{};if(s.cryostat==='gegi_cryostat_v1')return label+' · '+(s.source==='gegi_mono_gamma_v1'?s.gamma_energy_keV+' keV':sourceLabel(s.source))+' · source detector xyz ['+(s.source_position_mm||[]).join(', ')+'] mm';const p=resolved.source_pose,g=resolved.gamma_source_configuration,position=g?.position_global_mm||p?.position_global_mm||resolved.source_position_global_mm;if(s.source==='mono_gamma_662_axis_v1')return label+' · '+(g?.energy_keV??savedGammaEnergy(s))+' keV · '+(g?.source_pose??s.pose??'legacy source')+' anchor'+(position?' · global ['+position.join(', ')+'] mm':' · saved position unavailable')+' · beam ['+(g?.direction_global||[0,-1,0]).join(', ')+'] · creation time '+(g?.time_ns??0)+' ns';return label+' · '+(p?'angle '+p.angle_deg+'°':s.angle_deg?'recorded angle '+s.angle_deg+'°; resolved pose unavailable':'legacy fixed pose')+(position?' · global ['+position.join(', ')+'] mm':' · saved position unavailable')+(p?.capsule_axis_global?' · capsule axis ['+p.capsule_axis_global.join(', ')+']':'')+(p?.coordinate_convention?' · '+p.coordinate_convention:'');}
 function showPose(resolved=null){$('source-pose-preview').textContent=resolved?poseText(resolved,'Checked effective source pose'):executableSelection()?'Start simulation checks the source energy, angle and position.':'No executable source pose for this catalog model.';$('source-pose-identity').textContent=resolved?JSON.stringify({source_pose:resolved.source_pose||null,source_position_global_mm:resolved.source_position_global_mm,...(resolved.selection?.cryostat==='gegi_cryostat_v1'?{source_position_mm:resolved.selection.source_position_mm,gamma_energy_keV:resolved.selection.gamma_energy_keV}:{}),...(resolved.gamma_source_configuration?{gamma_source_configuration:resolved.gamma_source_configuration}:{})},null,2):'No checked source pose.';}
 function exactInteger(text,label,positive=true){if(typeof text!=='string'||! /^[0-9]+$/.test(text))throw Error(label+' must be a decimal integer.');const n=Number(text);if(!Number.isSafeInteger(n)||n<(positive?1:0))throw Error(label+' is outside the exact safe-integer range.');return n;}
@@ -342,7 +348,7 @@ function controls(){
   else if(!runnable)readiness='Simulation unavailable. '+(currentDetector()?.available!==true?
     'View only · '+(currentDetector()?.reason||'No computation connector is available for this model.'):
     'This detector, source or cryostat combination is unavailable.')+' Choose a supported setup.';
-  else if(checked?.execution_enabled===false)readiness='This setup cannot run yet: nonzero-angle acceptance is pending. Choose an admitted zero-angle setup.';
+  else if(checked?.execution_enabled===false)readiness='Choose a supported source and detector configuration.';
   else readiness='Start simulation checks the environment and settings, then starts this run.';
   if($('run-readiness').textContent!==readiness)$('run-readiness').textContent=readiness;
   for(const id of ['source','pose','count','threads','name','use-peak-gate'])$(id).disabled=!runnable;
@@ -412,7 +418,7 @@ async function loadModelPreview(detector){
 }
 function showSelection(){if(!catalog)return;$('count-label').textContent=initialCountLabel({source:$('source').value});$('setup-preview').textContent=executableSelection()?'Current setup · '+$('detector').value+' · '+sourceLabel($('source').value)+(currentSource()?.id==='mono_gamma_662_axis_v1'?' · '+(gammaCapability()?$('gamma-energy-keV').value:662)+' keV · '+$('pose').value+' anchor':'')+' · '+$('count').value+' '+initialCountLabel({source:$('source').value}).toLowerCase()+' · '+$('threads').value+' Julia threads'+(angleCapability()?' · '+$('angle-deg').value+'° source angle':''):'Inspecting catalog model · '+$('detector').value+' · view only; no source or computation selected';}
 function showRun(job){const changed=selectedJob!==job.name||selectedRun?.configuration_sha256!==job.configuration_sha256;if(changed){$('run-stage-details').open=['running','stop_requested'].includes(job.status);eventFindGeneration++;$('event-find-button').disabled=false;resultGeneration++;plotGeneration++;result=null;resetResultOptions();resetGeGIResult();$('result').hidden=true;$('plots').replaceChildren();clearSavedSelection();$('saved-artifacts').replaceChildren();}selectedJob=job.name;selectedRun=job;$('selected').textContent='Selected run · '+job.name+' · '+job.selection.detector+' · '+savedSourceLabel(job.selection)+' · '+job.selection.primary_count+' initial primaries';$('saved-source-pose').textContent=poseText(job,'Selected run source pose');$('run-plan').textContent=JSON.stringify({configuration_sha256:job.configuration_sha256,selection:job.selection,source_pose:job.source_pose||null,source_position_global_mm:job.source_position_global_mm,...(job.gamma_source_configuration?{gamma_source_configuration:job.gamma_source_configuration}:{})},null,2);stageList(job.stages,job.execution_contract==='serial_batches_v3');responseProgress(job);batchProgress(job);}
-function sourceChanged(){const s=currentSource();gammaFields();angleFields();if(!s){options('pose',setupRequired()?[{id:'',label:'Available after setup'}]:[]);if(!$('count').value)$('count').value='500';$('source-details').textContent=setupRequired()?'Complete the setup guide to enable sources for this detector.':'A source cannot be selected until this detector has a checked computation connector.';$('source-identity').textContent='';invalidate();return;}if(gegiSelection()){options('pose',[{id:'custom',label:'Custom detector-coordinate position'}]);$('pose').value='custom';$('count').readOnly=false;$('count-limit').textContent='GeGI accepts 1–10000 initial gamma primaries per run. Start with 100; runtime and storage depend on the selected settings.';$('seed').disabled=false;$('angle-limit').textContent='GeGI uses the three recorded source coordinates. Capsule rotation does not apply.';$('source-details').textContent='Isotropic monoenergetic gamma point source. The count includes every emitted gamma, including misses. Use the two-source acquisition panel for fresh Cs-137 and Co-60 decays on one continuous readout clock.';$('source-identity').textContent=JSON.stringify({source_id:s.id,count_unit:'emitted gamma primaries',coordinate_system:'detector_xyz',position_unit:'mm',energy_unit:'keV',source_contract:s.source_contract},null,2);invalidate();return;}const gamma=gammaCapability(s);options('pose',gamma?gamma.source_poses.map(id=>({id,label:id==='nominal'?'Nominal source anchor':'+5 mm along global y'})):[{id:s.pose,label:s.pose_label||s.pose}]);$('pose').value=s.pose;const batching=batchSelection();$('count').readOnly=!batching;if(!batching)$('count').value=String(s.counts[0]);else if(!$('count').value)$('count').value='500';$('count-limit').textContent=batching?'Enter a positive integer.':'This gamma connector uses 20 photons and a fixed radiation seed.';$('seed').disabled=!batching&&s.fixed_seed!=null;if($('seed').disabled)$('seed').value=String(s.fixed_seed);$('source-details').textContent=[s.details||s.reason,s.count_unit?'Count unit: '+s.count_unit+'.':null,s.position_global_mm?(gamma?'Catalog default anchor':'Catalog fixed or zero-angle position')+' ['+s.position_global_mm.join(', ')+'] mm in the global frame.':null].filter(Boolean).join(' ');$('source-identity').textContent=JSON.stringify({source_id:s.id,count_unit:s.count_unit,position_global_mm:s.position_global_mm,source_angle:s.source_angle,gamma_controls:s.gamma_controls,source_contract:s.source_contract,acceptance:s.acceptance},null,2);invalidate();}
+function sourceChanged(){const s=currentSource();gammaFields();angleFields();if(!s){options('pose',setupRequired()?[{id:'',label:'Available after setup'}]:[]);if(!$('count').value)$('count').value='500';$('source-details').textContent=setupRequired()?'Complete the setup guide to enable sources for this detector.':'Select a detector with a compatible source.';$('source-identity').textContent='';invalidate();return;}if(gegiSelection()){options('pose',[{id:'custom',label:'Custom detector-coordinate position'}]);$('pose').value='custom';$('count').readOnly=false;$('count-limit').textContent='GeGI accepts 1–10000 initial gamma primaries per run. Start with 100; runtime and storage depend on the selected settings.';$('seed').disabled=false;$('angle-limit').textContent='GeGI uses the three recorded source coordinates. Capsule rotation does not apply.';$('source-details').textContent='Isotropic monoenergetic gamma point source. The count includes every emitted gamma, including misses. Use the two-source acquisition panel for fresh Cs-137 and Co-60 decays on one continuous readout clock.';$('source-identity').textContent=JSON.stringify({source_id:s.id,count_unit:'emitted gamma primaries',coordinate_system:'detector_xyz',position_unit:'mm',energy_unit:'keV',source_contract:s.source_contract},null,2);invalidate();return;}const gamma=gammaCapability(s);options('pose',gamma?gamma.source_poses.map(id=>({id,label:id==='nominal'?'Nominal source anchor':'+5 mm along global y'})):[{id:s.pose,label:s.pose_label||s.pose}]);$('pose').value=s.pose;const batching=batchSelection();$('count').readOnly=!batching;if(!batching)$('count').value=String(s.counts[0]);else if(!$('count').value)$('count').value='500';$('count-limit').textContent=batching?'Enter a positive integer.':'This gamma connector uses 20 photons and a fixed radiation seed.';$('seed').disabled=!batching&&s.fixed_seed!=null;if($('seed').disabled)$('seed').value=String(s.fixed_seed);$('source-details').textContent=[s.details||s.reason,s.count_unit?'Count unit: '+s.count_unit+'.':null,s.position_global_mm?(gamma?'Catalog default anchor':'Catalog fixed or zero-angle position')+' ['+s.position_global_mm.join(', ')+'] mm in the global frame.':null].filter(Boolean).join(' ');$('source-identity').textContent=JSON.stringify({source_id:s.id,count_unit:s.count_unit,position_global_mm:s.position_global_mm,source_angle:s.source_angle,gamma_controls:s.gamma_controls,source_contract:s.source_contract,acceptance:s.acceptance},null,2);invalidate();}
 
 function electronics(){for(const key of catalog.electronics_keys){const [name,unit]=labels[key],label=node('label',name+(unit?' · '+unit:''));let input;if(key==='peak_policy'){input=node('select');for(const [value,text] of [['signed_input_positive_peak','Signed input, positive peak'],['legacy_reject_negative_input','Reject negative input']]){const o=node('option',text);o.value=value;input.append(o);}}else{input=node('input');input.type='number';input.step=key==='adc_bits'?'1':'any';}input.id='setting-'+key;label.htmlFor=input.id;input.value=catalog.electronics_defaults[key]??'';input.addEventListener('input',invalidate);label.append(input);$('electronics').append(label);}gateFields();}
 function gateFields(){for(const key of ['peak_gate_start_ns','peak_gate_end_ns'])$('setting-'+key).disabled=!$('use-peak-gate').checked;}
@@ -1240,6 +1246,20 @@ function sourceStudyStatus(text,error=false){$('gegi-study-status').textContent=
 function sourceStudyControls(){
   const blocked=sourceStudyBusy||busy||active||trashBusy;
   const archived=sourceStudy?sourceStudy.archived===true:$('gegi-study-list').value==='archived';
+  const finite=$('gegi-study-finite-source');
+  if(finite)finite.disabled=blocked||archived;
+  const mixed=$('gegi-study-mixed-rates');
+  if(mixed)mixed.disabled=blocked||archived;
+  const jointPosition=$('gegi-study-population-position');
+  if(jointPosition)jointPosition.disabled=blocked||archived;
+  const projectedRates=$('gegi-study-projected-rates');
+  if(projectedRates)projectedRates.disabled=blocked||archived;
+  const incidentButton=$('gegi-study-incident-source');
+  if(incidentButton){
+    const input=$('gegi-study-incident-name');
+    input.disabled=blocked||archived;
+    incidentButton.disabled=blocked||archived||!input.value.trim()||input.value.trim()===sourceStudy?.name;
+  }
   const pointRows=sourceStudyPointRows(),pointsFilled=pointRows.length>0&&pointRows.every(row=>Array.from(row.querySelectorAll('input')).every(input=>input.value.trim()));
   $('gegi-study-add-source-point').disabled=sourceStudyBusy;
   for(const row of pointRows){for(const input of row.querySelectorAll('input'))input.disabled=sourceStudyBusy;row.querySelector('button').disabled=sourceStudyBusy||pointRows.length===1;}
@@ -1247,6 +1267,7 @@ function sourceStudyControls(){
   $('gegi-study-list').disabled=sourceStudyBusy;
   $('gegi-study-refresh').disabled=sourceStudyBusy;
   $('gegi-study-register').disabled=sourceStudyBusy||!$('gegi-study-register-name').value.trim()||!$('gegi-study-manifest').value.trim();
+  $('gegi-study-holdout').disabled=$('gegi-study-register').disabled;
   $('gegi-study-configuration-acquisition').disabled=sourceStudyBusy;
   $('gegi-study-prepared-input').disabled=sourceStudyBusy;
   $('gegi-study-configure').disabled=blocked||!$('gegi-study-configuration-name').value.trim()||!selectedSourceStudyAcquisition()||selectedSourceStudyPrepared()?.status!=='available';
@@ -1588,13 +1609,16 @@ async function inspectSourceStudy(name){
     if(generation===sourceStudyGeneration&&$('gegi-study-name').value===name)showSourceStudy(state);
   }catch(error){if(generation===sourceStudyGeneration)sourceStudyStatus(error.message,true);}
 }
-async function registerSourceStudy(){
+async function registerSourceStudy(holdout=false){
   sourceStudyBusy=true;sourceStudyControls();
   try{
-    const state=await api('/api/workflow/gegi-studies/register',{name:$('gegi-study-register-name').value.trim(),manifest_ref:$('gegi-study-manifest').value.trim()});
+    const name=$('gegi-study-register-name').value.trim(),ref=$('gegi-study-manifest').value.trim();
+    const state=holdout?await api('/api/workflow/gegi-studies/source-holdout',{name,declaration_ref:ref}):
+      await api('/api/workflow/gegi-studies/register',{name,manifest_ref:ref});
     ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();
     $('gegi-study-list').value=state.archived===true?'archived':'active';
     await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+    if(holdout&&state.status==='completed'){sourceStudyBusy=false;await openSourceStudyResults();}
   }catch(error){sourceStudyStatus(error.message,true);}
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
@@ -1754,6 +1778,14 @@ async function saveSourceStudyParentMixture(){
   finally{sourceStudyBusy=false;sourceStudyControls();}
 }
 function sourceStudyText(value){return value===null||value===undefined?'Unavailable':typeof value==='object'?JSON.stringify(value,null,2):String(value).replaceAll('_',' ');}
+function sourceStudyDetails(title,build){
+  const details=node('details');details.append(node('summary',title));
+  details.ontoggle=()=>{
+    if(!details.open)return;
+    build(details);details.ontoggle=null;
+  };
+  return details;
+}
 function sourceStudySection(title,fields){
   const section=node('section');section.append(node('h4',title));
   if(!fields){section.append(node('p','Unsupported · no saved evidence.'));return section;}
@@ -1769,6 +1801,412 @@ function sourceStudySection(title,fields){
     cell.append(node(typeof value==='object'&&value!==null?'pre':'span',sourceStudyText(value)));row.append(label,cell);body.append(row);
   }
   table.append(body);section.append(table);return section;
+}
+function sourceStudyPopulationPositionAction(original){
+  const fields=node('fieldset'),load=node('button','Load registered positions'),body=node('div'),status=node('p','','muted');
+  fields.id='gegi-study-population-position';load.type='button';status.setAttribute('role','status');
+  fields.append(node('legend','Source position and activity on the shared readout'),
+    node('p','Choose a source and any isotopes sharing its location. Other source locations and the observed samples stay fixed.','muted'),
+    load,body,status);
+  const select=(hint,options)=>{
+    const input=node('select');
+    for(const entry of [{title:hint,key:''},...options]){
+      const option=node('option',entry.title);option.value=entry.key;input.append(option);
+    }
+    return input;
+  };
+  const label=(title,control)=>{const l=node('label',title+' ');l.append(control);return l;};
+  const probability=()=>{const input=node('input');input.type='number';input.min='0';input.max='1';input.step='any';return input;};
+  const render=catalog=>{
+    const group=new Map(catalog.choices.map(c=>[c.observation,c.title]));
+    const obs=select('Choose an observation',Array.from(group,([key,title])=>({key,title:title+' · '+key.slice(0,12)})));
+    if(group.size===1)obs.selectedIndex=1;
+    const family=select('Choose a source',catalog.families.map(id=>({key:id,title:id})));
+    const companions=node('div'),editor=node('div');
+    body.replaceChildren(label('Original observation',obs),label('Designated source',family),companions,editor);
+    if(catalog.unavailable.length)body.append(sourceStudySection('Studies that could not be opened',catalog.unavailable));
+    const shared=new Map();
+    const edit=event=>{
+      const knownKey=event?.target?.id==='gegi-study-known-location'?event.target.value:'';
+      editor.replaceChildren();status.textContent='';
+      if(!family.value||!obs.value)return;
+      const together=Array.from(shared.values()).filter(r=>r.input.checked).map(r=>r.source);
+      const positions=new Map();
+      for(const c of catalog.choices){
+        if(c.observation!==obs.value)continue;
+        const point=c.points.find(p=>p.id===family.value);if(!point)continue;
+        const key=JSON.stringify(point.source_mm);
+        if(together.length&&(!c.nuclei[family.value]||!together.every(s=>c.nuclei[s.family_id]===s.source_id&&
+          c.points.some(p=>p.id===s.family_id&&JSON.stringify(p.source_mm)===key))))continue;
+        if(!positions.has(key))positions.set(key,{xyz:point.source_mm,options:[]});
+        const adjustable=c.rate_support&&[...c.rate_support[0].source_activities_Bq,
+          ...(c.fixed_photon_prior?[]:c.rate_support[0].photon_rates)].some(s=>s.source_id!==family.value&&
+            !together.some(t=>t.family_id===s.source_id));
+        if(knownKey===key||adjustable||c.rate_support?.length!==1)positions.get(key).options.push(c);
+      }
+      if(!positions.size){status.textContent='No registered result for the selected sources together on this observation.';return;}
+      const known=positions.has(knownKey);
+      const location=select('Compare possible positions',Array.from(positions,([key,p])=>({
+        key,title:'Known location · '+p.xyz.join(', ')+' mm'
+      })));
+      location.id='gegi-study-known-location';location.onchange=edit;
+      location.value=known?knownKey:'';
+      editor.append(label('Position model',location));
+      const admission=select('Admission unavailable',catalog.admissions.filter(c=>c.observation===obs.value));
+      const coupling=select('Choose the numerical design',[
+        {key:'disjoint',title:'Disjoint numerical streams across positions'},
+        {key:'paired_by_population',title:'Same population and noise seeds across positions within each run'}
+      ]);
+      const prior=node('input'),level=probability(),name=node('input'),save=node('button','Save position comparison');
+      const libraries=node('input');libraries.type='checkbox';
+      const coincidences=node('input');coincidences.type='checkbox';
+      const timing=node('input');timing.type='checkbox';
+      name.maxLength=48;save.type='button';prior.type='checkbox';
+      if(known)save.textContent='Save known-location study';
+      const table=node('table'),head=node('thead'),header=node('tr'),rows=node('tbody'),controls=[];
+      for(const title of [known?'Location ID':'Hypothesis','World XYZ (mm)','Primary','Independent check',...(known?[]:['Prior mass'])]){
+        const th=node('th',title);th.scope='col';header.append(th);
+      }
+      head.append(header);table.append(head,rows);
+      for(const [key,site] of positions){
+        if(known&&key!==knownKey)continue;
+        const {xyz,options}=site;
+        const tr=node('tr'),id=node('input'),primary=select('Missing',options),check=select('Missing',options),mass=probability();
+        id.value='position-'+String(controls.length+1);id.setAttribute('aria-label','Hypothesis at '+xyz.join(', '));
+        for(const input of [id,node('span',xyz.join(', ')),primary,check,...(known?[]:[mass])]){
+          const cell=node('td');cell.append(input);tr.append(cell);
+        }
+        rows.append(tr);controls.push({id,xyz,primary,check,mass});
+      }
+      const complete=controls.length>1&&controls.every(c=>c.primary.options.length>2)&&admission.options.length>1;
+      const rateForm=node('div'),byKey=new Map(catalog.choices.map(c=>[c.key,c]));
+      let rateKey='',rateInputs=[];
+      const validRates=chosen=>{
+        const choices=chosen.flatMap(c=>[c.primary,c.independent_check]).filter(Boolean).map(k=>byKey.get(k));
+        const support=choices.find(c=>c.rate_support)?.rate_support;
+        const savedKey=support?JSON.stringify(support):'';
+        const fixedPhotons=choices.some(c=>c.fixed_photon_prior);
+        const key=savedKey+(support&&fixedPhotons?'_fixed_photons':'');
+        const consistent=!support||choices.every(c=>JSON.stringify(c.rate_support)===savedKey);
+        if((consistent?key:'incompatible')!==rateKey){
+          rateKey=consistent?key:'incompatible';rateInputs=[];rateForm.replaceChildren();
+          if(!consistent){
+            rateForm.append(node('p','Select the same full rate grid in every available lane to integrate source strength.'));
+          }else if(support){
+            rateForm.append(node('h5','Shared rate uncertainty'),
+              node('p','Enter the prior mass of every rate vector before selecting the anchors. Use the same law at every position. The masses must sum to one.','muted'));
+            for(const r of support){
+              const mass=probability();
+              const units=[...r.source_activities_Bq.map(s=>s.source_id+' '+s.activity_Bq+' Bq'),
+                ...r.photon_rates.map(s=>s.source_id+' '+s.energy_keV+' keV · '+s.emitted_photons_per_second+' photons/s')];
+              rateForm.append(label(r.id+' · '+units.join(', ')+' · mass',mass));
+              rateInputs.push({id:r.id,mass});
+            }
+            const optional=[...support[0].source_activities_Bq,...(fixedPhotons?[]:support[0].photon_rates)].filter(s=>known||
+              (s.source_id!==family.value&&!together.some(t=>t.family_id===s.source_id)));
+            if(optional.length){
+              const add=node('button','Add a zero-rate alternative'),extras=node('div');
+              add.type='button';
+              rateForm.append(add,extras);
+              add.onclick=()=>{
+                const row=node('fieldset'),id=node('input'),mass=probability(),remove=node('button','Remove');
+                const base=select('Choose a saved rate vector',support.map(r=>({key:r.id,title:r.id})));
+                remove.type='button';
+                row.append(node('legend','Set selected rates to zero'),
+                  label('New rate ID',id),label('Keep all other rates from',base));
+                const parents=optional.map(s=>{
+                  const box=node('input');box.type='checkbox';
+                  row.append(label(s.source_id+(s.energy_keV==null?' · 0 Bq':' · '+s.energy_keV+' keV · 0 photons/s'),box));
+                  return {key:s.source_id,box};
+                });
+                const alternative={get id(){return id.value.trim();},mass,base,
+                  inactive:()=>parents.filter(r=>r.box.checked).map(r=>r.key)};
+                rateInputs.push(alternative);
+                row.append(label('Prior mass',mass),remove,node('p',
+                  'Linked initial daughter inventories follow the parent. Keep the full external-rate prior for every alternative.','muted'));
+                remove.onclick=()=>{rateInputs=rateInputs.filter(r=>r!==alternative);row.remove();update();};
+                extras.append(row);update();
+              };
+            }
+          }
+        }
+        return consistent&&(!support||(rateInputs.length>=2&&new Set(rateInputs.map(r=>r.id)).size===rateInputs.length&&
+          rateInputs.every(r=>r.id&&(!r.base||(r.base.value&&r.inactive().length))&&r.mass.valueAsNumber>0&&r.mass.valueAsNumber<=1)&&
+          Math.abs(rateInputs.reduce((sum,r)=>sum+r.mass.valueAsNumber,0)-1)<=1e-14));
+      };
+      const missing=node('div'),addMissing=node('button','Record an unavailable position');addMissing.type='button';
+      const read=()=>[...controls.map(c=>({id:c.id.value.trim(),source_mm:c.xyz,primary:c.primary.value||null,independent_check:c.check.value||null})),
+        ...Array.from(missing.children,row=>{
+          const [id,...xyz]=row.querySelectorAll('input');
+          return {id:id.value.trim(),source_mm:xyz.map(input=>input.valueAsNumber),primary:null,independent_check:null};
+        })];
+      const update=()=>{
+        const chosen=read(),ratesReady=validRates(chosen);
+        prior.disabled=!complete||missing.childElementCount>0;
+        if(prior.disabled)prior.checked=false;
+        level.disabled=known?rateInputs.length===0:!prior.checked;
+        for(const c of controls)c.mass.disabled=!prior.checked;
+        const total=controls.reduce((sum,c)=>sum+c.mass.valueAsNumber,0);
+        const knownReady=rateInputs.length?level.valueAsNumber>0&&level.valueAsNumber<=1:coincidences.checked||timing.checked;
+        save.disabled=!ratesReady||!name.value.trim()||name.value.trim()===original||!chosen.some(c=>c.primary)||
+          (known?!knownReady:!coupling.value)||
+          chosen.some(c=>!c.id||!c.source_mm.every(Number.isFinite)||(c.independent_check&&c.independent_check===c.primary))||
+          new Set(chosen.map(c=>JSON.stringify(c.source_mm))).size!==chosen.length||
+          new Set(chosen.map(c=>c.id)).size!==chosen.length||
+          (prior.checked&&(!admission.value||chosen.some(c=>!c.primary||!c.independent_check)||
+            ![level,...controls.map(c=>c.mass)].every(c=>c.valueAsNumber>0&&c.valueAsNumber<=1)||Math.abs(total-1)>1e-14));
+      };
+      addMissing.onclick=()=>{
+        const row=node('div'),id=node('input'),remove=node('button','Remove');remove.type='button';
+        row.append(label('Missing hypothesis',id));
+        for(const axis of ['X','Y','Z']){
+          const input=node('input');input.type='number';input.step='any';row.append(label(axis+' (mm)',input));
+        }
+        remove.onclick=()=>{row.remove();update();};row.append(remove);missing.append(row);update();
+      };
+      editor.append(node('p',known?
+        'Use a coordinate known independently of the signal. Choose the full rate grid for rate estimates, or a fixed model with deposits or drift times below. Both need anchor admission and two independent integrations.':
+        'Each row is one registered physical position. Missing results stay in the comparison. Different rate settings on the same populations cannot serve as independent checks.','muted'),
+        table,...(known?[]:[missing,addMissing]),rateForm,...(known?[]:[label('Numerical streams across positions',coupling)]),label('Saved joint anchor admission',admission),
+        label('Estimate library sampling error. Each library contains independent, equally weighted histories and distinct libraries are independent.',libraries),
+        label('Show coincident energy deposits in the saved parent histories for each original window.',coincidences),
+        label('Show overlapping drift times and residual signals at original trigger samples from saved responses.',timing),
+        ...(known?[]:[label('These are all possible positions. The prior conditions on joint anchor selection. All pre-trigger samples enter the observation.',prior)]),
+        label('Requested credible probability',level),label('New study name',name),save);
+      if(!complete&&!known)editor.append(node('p','Position estimation requires multiple positions, separate integrations at each and an observed-anchor admission.','muted'));
+      editor.oninput=update;update();
+      save.onclick=async()=>{
+        if(save.disabled||sourceStudyBusy||fields.disabled||sourceStudy?.name!==original)return;
+        const slots=read();
+        const request={name:name.value.trim(),source_study:original,family_id:family.value,positions:slots,numerical_coupling:known?'disjoint':coupling.value,
+          anchor_admission:admission.value||null,conditioned_prior:prior.checked?{
+            kind:'exhaustive_positions_given_joint_anchor_selection',credible_mass:level.valueAsNumber,
+            points:slots.map((p,i)=>({id:p.id,source_mm:p.source_mm,mass:controls[i].mass.valueAsNumber}))}:null};
+        if(known){
+          request.known_position={position_id:slots[0].id};
+          if(rateInputs.length)request.known_position.credible_mass=level.valueAsNumber;
+        }
+        if(together.length)request.co_located_sources=together;
+        if(rateInputs.length)request.joint_rate_masses=rateInputs.map(r=>({id:r.id,mass:r.mass.valueAsNumber,
+          ...(r.base?{base_rate_id:r.base.value,inactive_sources:r.inactive()}:{})}));
+        if(libraries.checked)request.library_sampling_law='independent_uniform_complete_mark_libraries';
+        if(coincidences.checked)request.deposit_coincidences=true;
+        if(timing.checked)request.readout_timing=true;
+        sourceStudyBusy=true;sourceStudyControls();status.textContent='Binding original positions, families, clocks and numerical evidence…';
+        try{
+          const state=await api('/api/workflow/gegi-studies/population-position',request);
+          ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+          await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+          sourceStudyBusy=false;await openSourceStudyResults();
+        }catch(error){status.textContent=error.message;sourceStudyStatus(error.message,true);}
+        finally{sourceStudyBusy=false;sourceStudyControls();}
+      };
+    };
+    family.onchange=obs.onchange=()=>{
+      shared.clear();companions.replaceChildren();
+      for(const c of catalog.choices){
+        if(c.observation!==obs.value||!c.nuclei[family.value])continue;
+        const xyz=c.points.find(p=>p.id===family.value)?.source_mm;
+        if(!xyz)continue;
+        for(const p of c.points){
+          if(!catalog.families.includes(p.id)||p.id===family.value||!c.nuclei[p.id]||
+            JSON.stringify(p.source_mm)!==JSON.stringify(xyz))continue;
+          const key=JSON.stringify([p.id,c.nuclei[p.id]]);
+          if(shared.has(key))continue;
+          const input=node('input');input.type='checkbox';input.onchange=edit;
+          shared.set(key,{input,source:{family_id:p.id,source_id:c.nuclei[p.id]}});
+          companions.append(label('Same location as '+family.value+' · '+p.id+' · '+sourceLabel(c.nuclei[p.id]),input));
+        }
+      }
+      if(shared.size)companions.append(node('p','Choose joint locations before entering masses. Only matching saved positions appear below. Record any missing positions separately.','muted'));
+      edit();
+    };
+    if(!group.size)status.textContent='No bound population result on this original acquisition.';
+  };
+  load.onclick=async()=>{
+    if(sourceStudyBusy||fields.disabled||sourceStudy?.name!==original)return;
+    sourceStudyBusy=true;sourceStudyControls();status.textContent='Reading registered studies on this acquisition…';
+    try{
+      const reply=await api('/api/workflow/gegi-studies/population-position-options?'+new URLSearchParams({name:original}));
+      status.textContent='';render(reply);
+    }catch(error){status.textContent=error.message;}
+    finally{sourceStudyBusy=false;sourceStudyControls();}
+  };
+  return fields;
+}
+function sourceStudyMixedRateAction(original,artifacts){
+  const matches=artifacts.filter(r=>r.kind==='gegi_saved_population_selection_refinement_v1'&&r.binding_status==='bound');
+  if(matches.length!==1)return [];
+  const saved=matches[0],roots=saved.summary.source_families.filter(r=>r.family_kind==='new_parent');
+  const nuclei=roots.filter(r=>r.source_id!=='gegi_mono_gamma_v1'),photons=roots.filter(r=>r.source_id==='gegi_mono_gamma_v1');
+  if(!photons.length||!nuclei.length)return [];
+  const fields=node('fieldset'),name=node('input'),label=node('label','New rate study name ');
+  fields.id='gegi-study-mixed-rates';name.maxLength=48;label.append(name);
+  const table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+  const sources=[...nuclei,...photons];
+  const titles=sources.map(r=>r.family_id+' × '+(r.source_id==='gegi_mono_gamma_v1'?
+    r.specification.emitted_photons_per_second+' photons/s':r.specification.activity_Bq+' Bq'));
+  for(const text of ['Point',...titles,'Action']){
+    const th=node('th',text);th.scope='col';header.append(th);
+  }
+  head.append(header);table.append(head,body);
+  const add=node('button','Add rate point'),save=node('button','Save joint rate profile'),status=node('p','','muted');
+  add.type=save.type='button';status.setAttribute('role','status');
+  const marginal=node('input'),option=node('label'),priorFields=node('div'),priorStatus=node('p','','muted');
+  marginal.type='checkbox';
+  option.append(marginal,document.createTextNode(' Integrate a shared external-rate prior declared before observing the group'));
+  const masses=new Map();
+  const prior=()=>({kind:'common_external_rate_prior_before_observation',components:Array.from(masses,
+    ([key,control])=>({photon_rate_scales:JSON.parse(key),mass:control.valueAsNumber}))});
+  const grid=()=>Array.from(body.rows,tr=>{
+    const [id,...inputs]=tr.querySelectorAll('input');
+    const scales=inputs.map((input,i)=>({source_id:sources[i].family_id,scale:input.valueAsNumber}));
+    return {id:id.value.trim(),source_activity_scales:scales.slice(0,nuclei.length),photon_rate_scales:scales.slice(nuclei.length)};
+  });
+  const update=()=>{
+    const rows=grid(),vectors=rows.map(r=>[...r.source_activity_scales,...r.photon_rate_scales].map(s=>s.scale));
+    save.disabled=rows.length<2||!name.value.trim()||name.value.trim()===original||rows.some(r=>!r.id)||
+      new Set(rows.map(r=>r.id)).size!==rows.length||vectors.some(v=>v.some(x=>!Number.isFinite(x)||x<=0))||
+      new Set(vectors.map(v=>JSON.stringify(v))).size!==rows.length;
+    priorFields.hidden=priorStatus.hidden=!marginal.checked;
+    if(!marginal.checked)return;
+    const unique=new Set(rows.filter(r=>r.photon_rate_scales.every(v=>Number.isFinite(v.scale)&&v.scale>0))
+      .map(r=>JSON.stringify(r.photon_rate_scales)));
+    for(const [key,control] of masses){
+      if(!unique.has(key)){control.parentElement.remove();masses.delete(key);}
+    }
+    for(const key of unique){
+      if(masses.has(key))continue;
+      const text=JSON.parse(key).map(v=>v.source_id+' × '+v.scale).join(', ');
+      const label=node('label','Prior mass for '+text+' '),input=node('input');
+      input.type='number';input.min='0';input.max='1';input.step='any';
+      label.append(input);priorFields.append(label);masses.set(key,input);
+    }
+    const count=new Set(rows.map(r=>JSON.stringify(r.source_activity_scales))).size;
+    const law=prior(),total=law.components.reduce((sum,r)=>sum+r.mass,0);
+    const complete=unique.size>=2&&rows.length===count*unique.size;
+    priorStatus.textContent=complete?'Assign positive masses summing to 1 across the external-rate vectors.':
+      'Include at least two external-rate vectors. Use every vector once for each nuclear rate setting.';
+    if(!complete||!law.components.every(r=>r.mass>0&&r.mass<=1)||Math.abs(total-1)>1e-14)save.disabled=true;
+  };
+  function addPoint(baseline){
+    const tr=node('tr');
+    for(const [i,text] of ['Point name',...titles].entries()){
+      const cell=node('td'),input=node('input');input.setAttribute('aria-label',text);
+      if(i){input.type='number';input.min='0';input.step='any';}
+      if(baseline){input.value=i?'1':'baseline';input.readOnly=true;}
+      cell.append(input);tr.append(cell);
+    }
+    const action=node('td');
+    if(!baseline){
+      const remove=node('button','Remove');remove.type='button';
+      remove.onclick=()=>{tr.remove();update();};action.append(remove);
+    }
+    tr.append(action);body.append(tr);update();
+  }
+  add.onclick=()=>addPoint(false);fields.addEventListener('input',update);addPoint(true);addPoint(false);
+  save.onclick=async()=>{
+    if(sourceStudyBusy||fields.disabled||save.disabled||sourceStudy?.name!==original)return;
+    const request={name:name.value.trim(),source_study:original,source_sha256:saved.sha256,activity_grid:grid()};
+    if(marginal.checked)request.background_prior=prior();
+    sourceStudyBusy=true;sourceStudyControls();status.textContent='Using the original complete populations and selection records…';
+    try{
+      const state=await api('/api/workflow/gegi-studies/mixed-rates',request);
+      ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+      await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+      sourceStudyBusy=false;await openSourceStudyResults();
+    }catch(error){status.textContent=error.message;sourceStudyStatus(error.message,true);}
+    finally{sourceStudyBusy=false;sourceStudyControls();}
+  };
+  fields.append(node('legend','Compare nuclear activities and photon emission rates'),
+    node('p','Enter a positive multiplier for every rate at each named point. The fixed baseline preserves the saved rates. '+
+      'Initial barium follows its caesium source. No new histories or noise draws are generated.','muted'),
+    label,table,add,option,priorFields,priorStatus,save,status);
+  return [fields];
+}
+function sourceStudyProjectedRateAction(original){
+  const fields=node('fieldset'),load=node('button','Find matching selections'),body=node('div'),status=node('p','','muted');
+  fields.id='gegi-study-projected-rates';load.type='button';status.setAttribute('role','status');
+  fields.append(node('legend','Use saved projected noise for this rate grid'),
+    node('p','Keep the grid, original population densities and observed-code numerators. Use the admitted code cell once plus the saved weighted selection outside it.','muted'),
+    load,body,status);
+  load.onclick=async()=>{
+    if(sourceStudyBusy||fields.disabled||sourceStudy?.name!==original)return;
+    sourceStudyBusy=true;sourceStudyControls();body.replaceChildren();status.textContent='Reading registered selections…';
+    try{
+      const reply=await api('/api/workflow/gegi-studies/population-position-options?'+new URLSearchParams({name:original}));
+      if(sourceStudy?.name!==original||!fields.isConnected)return;
+      if(!reply.rate_selections.length){
+        status.textContent='No registered stable projected selection shares the original populations of this rate grid.';
+        return;
+      }
+      const choose=node('select'),label=node('label','Rate model and saved selection '),name=node('input');
+      const target=node('label','New study name '),save=node('button','Save projected rates');
+      save.type='button';name.maxLength=48;label.append(choose);target.append(name);
+      for(const row of [{key:'',title:'Choose matching evidence'},...reply.rate_selections]){
+        const option=node('option',row.title);option.value=row.key;choose.append(option);
+      }
+      status.textContent='';body.append(label,target,save);
+      const enable=()=>{save.disabled=!choose.value||!name.value.trim()||name.value.trim()===original;};
+      choose.onchange=name.oninput=enable;enable();
+      save.onclick=async()=>{
+        if(sourceStudyBusy||fields.disabled||save.disabled||sourceStudy?.name!==original)return;
+        sourceStudyBusy=true;sourceStudyControls();status.textContent='Binding saved populations and selection…';
+        try{
+          const state=await api('/api/workflow/gegi-studies/population-rate-selection',
+            {source_study:original,pair:choose.value,name:name.value.trim()});
+          ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+          await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+          sourceStudyBusy=false;await openSourceStudyResults();
+        }catch(error){status.textContent=error.message;sourceStudyStatus(error.message,true);}
+        finally{sourceStudyBusy=false;sourceStudyControls();}
+      };
+    }catch(error){status.textContent=error.message;}
+    finally{sourceStudyBusy=false;sourceStudyControls();}
+  };
+  return fields;
+}
+function sourceStudyPopulationRates(saved){
+  const section=node('section'),table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+  const marginal=(saved.rate_profile_kind||saved.kind)==='gegi_saved_population_zero_marginal_profile_v1';
+  const photons=saved.points.some(p=>p.photon_rates?.length);
+  section.append(node('h4',marginal?'Joint rates with physical zero marks integrated out':'Joint rates on the saved populations'),
+    node('p','Original triggers '+saved.selected_original_trigger_ids.join(', ')+' share a single readout. Each row uses the same '+
+      saved.population_count+' original populations. The initial barium inventory follows its associated caesium source.'),
+    node('p','These finite estimates remain numerically unresolved. Unknown contributions are retained.','muted'));
+  if(saved.stable_selection)section.append(node('p','Selection includes the admitted code cell once and the weighted outside estimate over '+
+    saved.noise_draws_per_population+' saved projected draws per population. The original grid and its earlier selection are preserved.'));
+  const headings=['Point','Nuclear activity (Bq)',...(photons?['External photons per second']:[]),
+    'Known log numerator','Known log selection','Known log ratio','Unknown terms','Effective sample size (numerator / selection)'];
+  for(const text of headings){const th=node('th',text);th.scope='col';header.append(th);}
+  head.append(header);table.append(head,body);
+  const number=v=>Number.isFinite(v)?String(v):'Unavailable';
+  for(const p of saved.points){
+    const tr=node('tr'),th=node('th',p.id+(p.is_baseline?' (baseline)':''));th.scope='row';tr.append(th);
+    const rates=p.source_activities_Bq.map(r=>r.source_id+' '+r.activity_Bq).join(', ');
+    const external=(p.photon_rates||[]).map(r=>r.source_id+' ('+r.energy_keV+' keV) '+r.emitted_photons_per_second).join(', ');
+    const ess=p.concentration;
+    for(const value of [rates,...(photons?[external]:[]),number(p.numerator.log_known_estimate),
+      number(p.selection.log_known_estimate),number(p.conditional_diagnostic.log_ratio_known_part),
+      p.unknown_contributions_present?'Present':'None',
+      number(ess.numerator.effective_sample_size)+' / '+number(ess.selection.effective_sample_size)])tr.append(node('td',value));
+    body.append(tr);
+  }
+  const details=node('details');
+  details.append(node('summary','Family counts, joint weights, unknown contributions and numerical errors'),
+    sourceStudySection('Bound rate profile',saved));
+  section.append(table);
+  if(saved.background_marginal){
+    const mixed=saved.background_marginal;
+    section.append(node('h5','After integrating the shared background rate'),node('p',mixed.scope,'muted'));
+    for(const p of mixed.points){
+      const activities=p.source_activities_Bq.map(r=>r.source_id+' '+r.activity_Bq+' Bq').join(', ');
+      section.append(node('p',activities+' · Known log ratio '+number(p.conditional_diagnostic.log_ratio_known_part)+
+        (p.unknown_contributions_present?' · Unknown contributions remain.':' · Numerically unresolved.')));
+    }
+  }
+  section.append(node('p',saved.scope,'muted'),details);
+  return section;
 }
 function sourceStudyPopulationIntegral(saved){
   const section=node('section'),number=value=>Number.isFinite(value)?String(value):'Unavailable';
@@ -1988,6 +2426,1690 @@ function sourceStudyComparison(comparison){
   const details=node('details');details.append(node('summary','Comparison scope and saved error provenance'),sourceStudySection('Saved comparison metadata',comparison));
   section.append(details);return section;
 }
+function sourceStudyIncidentAction(original){
+  const section=node('section'),label=node('label','New study name '),input=node('input');
+  input.id='gegi-study-incident-name';input.maxLength=48;input.value=original.slice(0,41)+'-source';
+  input.addEventListener('input',sourceStudyControls);label.append(input);
+  const button=node('button','Save common-source evidence'),status=node('p','','muted');
+  button.id='gegi-study-incident-source';button.type='button';status.setAttribute('role','status');
+  button.addEventListener('click',async()=>{
+    if(sourceStudyBusy||sourceStudy?.name!==original)return;
+    const name=input.value.trim();
+    sourceStudyBusy=true;sourceStudyControls();status.textContent='Reading saved paths and pairing original draws…';
+    try{
+      const state=await api('/api/workflow/gegi-studies/incident-source',{source_study:original,name});
+      ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+      await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+      sourceStudyBusy=false;await openSourceStudyResults();
+    }catch(error){
+      status.textContent=error.message;sourceStudyStatus(error.message,true);
+    }finally{sourceStudyBusy=false;sourceStudyControls();}
+  });
+  section.append(node('h4','Compare the saved results at each source position'),
+    node('p','Keep all original triggers and compare the original factors with their period sums. This saves a separate study without new simulations or noise draws.','muted'),
+    label,button,status);
+  return section;
+}
+function sourceStudyFiniteAction(original,saved){
+  const section=node('section'),points=saved.inputs.source_points;
+  section.append(node('h4','Conditional estimate on a finite set of positions'));
+  if(saved.inputs.original_draws_per_event<2||points.length<2||
+     saved.hypotheses.some(h=>h.period_sum.dependence!=='isolated_independent_photons'||
+       h.period_sum.joint_error.status!=='empirical_first_order_only'||
+       h.period_sum.events.some(e=>!e.ratio_available||e.unbounded_pre_indices.length||
+         e.numerator_unknown_indices.length||e.selection_unknown_indices.length))||
+     saved.paired_source_contrasts.some(c=>c.period_sum.numerical_error.status!=='empirical_first_order_only')){
+    section.append(node('p','Unavailable. This study lacks the complete joint evidence and paired numerical errors required for a position estimate.','muted'));
+    return section;
+  }
+  const checks=sourceStudyEntries.filter(row=>row.common_source&&!row.archived&&row.name!==original);
+  if(!checks.length){
+    section.append(node('p','Unavailable. No other registered common-source result is available for an independent numerical comparison.','muted'));
+    return section;
+  }
+  const fields=node('fieldset'),check=node('select'),name=node('input'),confirm=node('input');
+  fields.id='gegi-study-finite-source';name.maxLength=48;confirm.type='checkbox';
+  fields.append(node('legend','Use saved evidence only'));
+  const add=(text,control)=>{const label=node('label',text+' ');label.append(control);fields.append(label);};
+  for(const value of ['',...checks.map(c=>c.name)]){
+    const option=node('option',value||'Choose an independent calculation');option.value=value;check.append(option);
+  }
+  add('Saved calculation on the same observations',check);
+  add('New study name',name);
+  add('These are all possible source positions. The prior masses condition on selection of this group and its pre-trigger frames.',confirm);
+  const mass=label=>{
+    const input=node('input');input.type='number';input.min='0';input.max='1';input.step='any';
+    add(label,input);return input;
+  };
+  const masses=points.map(p=>mass('Prior mass for '+p.id+' at ('+p.source_mm.join(', ')+') mm'));
+  const level=mass('Requested credible probability (0 to 1, excluding 0)');
+  const button=node('button','Save conditional estimate'),status=node('p','','muted');
+  button.type='button';status.setAttribute('role','status');
+  const update=()=>{
+    const total=masses.reduce((s,input)=>s+input.valueAsNumber,0);
+    button.disabled=!check.value||!confirm.checked||!name.value.trim()||[original,check.value].includes(name.value.trim())||
+      ![level,...masses].every(input=>input.valueAsNumber>0&&input.valueAsNumber<=1)||Math.abs(total-1)>1e-14;
+    status.textContent=Number.isFinite(total)?'Total prior mass: '+total+'. Each mass must be positive and the sum must be 1.':
+      'Supply a positive mass for every position. The masses must sum to 1.';
+  };
+  fields.addEventListener('input',update);fields.append(button,status);update();
+  button.addEventListener('click',async()=>{
+    if(button.disabled||fields.disabled||sourceStudyBusy||sourceStudy?.name!==original)return;
+    const prior={kind:'exhaustive_positions_given_selected_group_and_pre_frames',credible_mass:level.valueAsNumber,
+      points:points.map((p,i)=>({id:p.id,source_mm:p.source_mm,mass:masses[i].valueAsNumber}))};
+    sourceStudyBusy=true;sourceStudyControls();status.textContent='Comparing the saved observations, numerical streams and uncertainties…';
+    try{
+      const state=await api('/api/workflow/gegi-studies/finite-source',{source_study:original,
+        independent_study:check.value,name:name.value.trim(),conditioned_prior:prior});
+      ++sourceStudyGeneration;$('gegi-study-results').replaceChildren();$('gegi-study-list').value='active';
+      await refreshSourceStudies();$('gegi-study-name').value=state.name;showSourceStudy(state);
+      sourceStudyBusy=false;await openSourceStudyResults();
+    }catch(error){status.textContent=error.message;sourceStudyStatus(error.message,true);}
+    finally{sourceStudyBusy=false;sourceStudyControls();}
+  });
+  section.append(fields);return section;
+}
+function sourceStudyVoltageProducts(signals,id){
+  const fmt=sourceStudyNumber;
+  const block=signals.blocks.find(r=>r.original_trigger_id===id);
+  const family=i=>signals.families[i][1];
+  const lib=block.terms.some(t=>t.primary.forward_library_error);
+  const table=(label,rows)=>sourceStudyRows([label,'Primary','Error',...(lib?['Library error']:[]),'Second','Error'],
+    rows.map(([title,t])=>[title,fmt(t.primary.mean_V2),sourceStudyError(t.primary.numerical_integration),
+      ...(lib?[sourceStudyError(t.primary.forward_library_error)]:[]),fmt(t.independent_check.mean_V2),
+      sourceStudyError(t.independent_check.numerical_integration)]));
+  return sourceStudyDetails('Source voltages on the selected samples',panel=>{
+    panel.append(node('p','Mean squares across all channels and '+block.sample_count+' samples, in V². Pair terms include the factor of two. A negative term measures cancellation and a positive term measures reinforcement. All terms use complete simulated responses before noise and digitization.','muted'));
+    if(block.grouped?.net_designated){
+      const names={designated:'Designated group',other:'Other families',cross:'Between groups',net_designated:'Total minus other families alone'};
+      panel.append(node('p','Designated group · '+signals.designated_indices.map(family).join(', ')+'. The last row combines this group with its cross term on each population. All weights stay fixed.','muted'),
+        table('Group',Object.entries(names).map(([key,label])=>{
+          const item=block.grouped[key];
+          return [label,item.term_index==null?item:block.terms[item.term_index]];
+        })));
+    }
+    panel.append(table('Source or pair',block.terms.map(t=>{
+        const [i,j]=t.family_indices||[];
+        return [i==null?'Total signal':i===j?family(i):family(i)+' × '+family(j),t];
+      })),
+      node('p','Largest absolute difference between the direct total and sum of terms in either run · '+fmt(block.max_abs_closure_V2)+' V². The total uses the original summed waveform.','muted'));
+  });
+}
+function sourceStudyDepositCoincidences(report){
+  const area=node('section');
+  area.append(node('h5','Simulated histories given the complete readout'),node('p',report.scope,'muted'));
+  const timing=report.readout_timing;
+  const signals=timing?.voltage_products,voltage=node('div');
+  if(signals?.status==='unavailable_saved_family_products'){
+    area.append(node('p','The saved readouts lack complete per-family voltage products. Timing remains available.','muted'));
+  }
+  if(timing?.status==='unavailable_saved_response'){
+    area.append(node('p','Sample timing unavailable for population '+timing.population_id+' in the '+sourceStudyText(timing.lane)+' integration.'));
+  }else if(timing?.anchor_columns){
+    area.append(node('p',timing.sample_count+' distinct samples. Drift spans start at onset and end before the last knot. A history counts once per sample even when several of its drift groups overlap.','muted'));
+  }
+  if(!report.windows.length){
+    area.append(node('p',sourceStudyText(report.status)));return area;
+  }
+  const pair=report.cobalt_line_pair,cs=report.cesium;
+  const labels={all_windows_occupied:'Deposits in every window',
+    multiple_histories_in_union:'At least two histories in the group',
+    multiple_new_isotopes_in_union:'Different new parent isotopes in the group',
+    one_history_in_several_windows:'One history deposits in several windows',
+    one_history_in_all_windows:'One history deposits in every window',
+    shared_step_in_overlapping_windows:'Same deposit in overlapping windows',
+    one_history_in_disjoint_windows:'One history deposits in disjoint windows',
+    no_deposit:'No deposit',multiple_histories:'Two or more separate histories',
+    multiple_new_isotopes:'Different new parent isotopes',
+    multiple_ion_photons_one_history:'Multiple nuclear photon branches of one history',
+    initial_inventory:'Initial daughter inventory',external_photon:'External photon',
+    new_cs_ba137m_descendant:'New Cs-137 · explicit Ba-137m ancestor',
+    new_cs_other_ancestry:'New Cs-137 · no explicit Ba-137m ancestor recorded',
+    new_cs_direct_branch:'Of these · branch from a direct non-ion child of Cs-137',
+    new_and_initial_barium:'New Cs daughter descendants and initial inventory both contribute',
+    cs_then_ba_same_occurrence:'Earlier Cs branch and later Ba-137m descendant · same parent',
+    cs_then_ba_different_occurrences:'Earlier Cs branch and later Ba-137m descendant · different parents',
+    cs_then_initial_barium:'Earlier Cs branch and later initial Ba-137m inventory',
+    cs_shared_parent_given_ordered_pair:'At least one same-parent link given an earlier Cs branch and later identified Ba',
+    co_shared_parent_given_resolved_pair:'At least one shared parent given deposits from both identified lines',
+    co_drift_same_parent:'Both lines by the trigger · one shared parent in drift',
+    co_drift_separate_parents:'Both lines by the trigger · separate parents in drift',
+    co_drift_unknown_line:'Unresolved cobalt line ancestry by the trigger · parent in drift',
+    neither_line:'Neither line',first_line_only:'First line only',second_line_only:'Second line only',
+    same_parent_only:'Both lines · same parent only',different_parents_only:'Both lines · different parents only',
+    same_and_different_parents:'Both lines · both pairings occur',unknown_line_ancestry:'Unknown line ancestry',
+    anchor_no_drift_zero_mean:'Trigger sample · no drift span, zero mean',
+    anchor_tail_only:'Trigger sample · nonzero tail only',
+    anchor_one_drift_history:'Trigger sample · one history in drift span',
+    anchor_multiple_drift_histories:'Trigger sample · multiple histories in drift spans',
+    anchor_drift_before_window:'Trigger sample · all active drift groups started before the window',
+    anchor_drift_in_window:'Trigger sample · all active drift groups started in the window',
+    anchor_drift_both_starts:'Trigger sample · earlier and in-window drift groups',
+    drift_all_have_deposits:'Every drifting history has a deposit by the trigger sample',
+    drift_none_have_deposits:'No drifting history has a deposit by the trigger sample',
+    drift_some_have_deposits:'Some drifting histories have a deposit by the trigger sample',
+    separate_drift_and_deposits:'Drift and deposits come from disjoint histories at a trigger',
+    anchor_overlapping_groups_within_history:'Trigger sample · overlapping drift groups from the same history',
+    overlapping_groups_within_history_at_any_anchor:'One history has overlapping drift groups at a trigger sample',
+    pre_window_drift_at_any_anchor:'At least one trigger sample includes drift from before its window',
+    different_isotopes_in_drift:'Same trigger sample · drift from different new isotopes',
+    inventory_and_new_isotope_in_drift:'Same trigger sample · initial inventory and a new isotope in drift',
+    external_photon_and_new_isotope_in_drift:'Same trigger sample · external photon and a new isotope in drift',
+    drift_overlap_in_window:'Overlapping drift spans at a window sample',
+    drift_overlap_in_union:'Overlapping drift spans at any original sample',
+    drift_overlap_at_any_anchor:'Overlapping drift spans at a trigger sample',
+    tail_only_at_any_anchor:'Nonzero tail only at a trigger sample',
+    same_history_drift_at_multiple_anchors:'One history in drift spans at multiple trigger samples'};
+  const families=report.deposit_families||[];
+  if(report.designated_families){
+    labels.designated_source_deposit='Deposit from the designated group';
+    labels.designated_deposit_in_active_group='Designated deposit by a trigger · its group still in drift';
+    area.append(node('p','Designated group · '+report.designated_families.join(', ')+'. A positive step in any selected window counts once for the group. This includes initial daughters linked to a designated parent. Signals outside the window can still affect the readout.','muted'));
+    const where=report.designated_locations;
+    if(where?.designated_source_deposit)area.append(sourceStudyConditionalPosition(
+      'Location with and without a designated deposit in the observation',where.designated_source_deposit,
+      ['No designated deposit','At least one designated deposit']));
+    if(where?.designated_deposit_in_active_group)area.append(sourceStudyConditionalPosition(
+      'Location by drift of the designated deposit group at a trigger',where.designated_deposit_in_active_group,
+      ['No matching drift group','Matching drift group']));
+  }
+  if(report.pair_locations){
+    const {co_shared_parent_given_resolved_pair:co,cs_shared_parent_given_ordered_pair:cs}=report.pair_locations;
+    area.append(node('p','Each location uses the pair mass at every candidate before combining candidates. A shared parent counts once even when unrelated pairs coexist. Populations without an eligible pair contribute to selection only.','muted'));
+    if(co)area.append(sourceStudyConditionalPosition('Location given both identified Co-60 lines',co,
+      ['Separate parents only','At least one shared parent']));
+    if(cs)area.append(sourceStudyConditionalPosition('Location given ordered Cs-137 and Ba-137m deposits',cs,
+      ['Other origins only, including initial Ba','At least one shared Cs parent']));
+  }
+  const clock=report.readout_timing;
+  if(clock?.drift_deposit_states&&report.designated_families)area.append(node('p','For the designated group and cobalt lines, each matching deposit must belong to the original response group still in drift at that trigger. The other history rows use parent identity alone.','muted'));
+  if(clock?.drift_deposit_states)area.append(node('p','Drift is evaluated at the original trigger sample. These matches count deposits from the first sample through that trigger. Disjoint histories require both drift and deposits at the same observation, with no shared occurrence. The group counts a match at any trigger once.','muted'));
+  const rateStates=new Map(),rateSections=new Map(),rateNames=[],givenActive=[];
+  if(report.rate_deposits?.length){
+    const resolved=report.rate_deposits[0].inactive;
+    area.append(node('p',resolved?
+      'Each optional source has three mutually exclusive states. The rate applies to the whole acquisition. Deposits refer to the selected sample span or union, including linked initial Ba for Cs. One simulated population can support both rate states.':
+      'For each optional source, compare deposits here with the probability of a positive rate for the whole acquisition. Linked initial Ba deposits count with Cs.','muted'));
+    for(const r of report.rate_deposits){
+      if(!r.inactive){
+        labels[r.feature]=sourceStudyActiveLabel(r)+' · at least one deposit. Positive rate probabilities · '+
+          sourceStudyNumber(r.positive_rate_probability)+' and '+sourceStudyNumber(Math.exp(r.independent_positive_rate_log_probability));
+        continue;
+      }
+      const off='inactive_'+r.feature;
+      rateStates.set(off,r.inactive);
+      rateSections.set(off,sourceStudyActiveLabel(r));
+      rateNames.push(off,r.active_without_deposit,r.feature);
+      labels[off]='Zero rate';
+      labels[r.active_without_deposit]='Positive rate · no deposit';
+      labels[r.feature]='Positive rate · at least one deposit';
+      if(r.deposit_given_active){
+        givenActive.push(r.deposit_given_active);
+        labels[r.deposit_given_active]=sourceStudyActiveLabel(r);
+      }
+    }
+  }
+  if(families.length){
+    labels.multiple_deposit_families='Two or more source families';
+    for(const r of families){
+      const label=r.family_id+' · '+sourceLabel(r.source_id)+
+        (r.associated_cs_source_id?' (initial inventory linked to '+r.associated_cs_source_id+')':'');
+      labels[r.alone]=label+' alone';
+      labels[r.shared]=label+' with another family';
+      labels[r.all_windows]=label+' in every window';
+    }
+    area.append(node('p','No deposit, each family alone and two or more families cover all populations. A family can contribute through several histories. In the group view, deposits from different families can fall in different windows.','muted'));
+  }
+  if(pair?.lines){
+    const names=pair.lines.map(r=>r.name+' ('+r.window_keV.join('–')+' keV)');
+    area.append(node('p','Cobalt-60 · '+names.join(' and ')+'. The two windows apply to photon energies at emission. Each simulated population contributes to one line pattern, including unknown ancestry.','muted'));
+    if(pair.drifting_parents)area.append(node('p','The drift rows require a deposit from each line by the same trigger and drift from the contributing parents at that sample. Both pairings can occur. The group counts each pattern once across triggers.','muted'));
+  }else if(pair)area.append(node('p','The saved cobalt libraries have no common pair of line windows.'));
+  if(cs?.ordered_links.length){
+    area.append(node('p','Cs-137 links use a direct non-ion branch in an earlier window ending before the later window starts. A simulated population may contain both same-parent and different-parent links. Each group row counts that population once.','muted'));
+  }
+  if(cs?.conditional_pair)area.append(node('p','Each population with a qualifying pair counts once. The Ba denominator includes initial inventory, which has no new Cs parent.','muted'));
+  if(pair?.conditional_pair)area.append(node('p','The cobalt range assigns all unresolved ancestry to either side. It describes uncertainty about the parent identity. Sampling errors are separate.','muted'));
+  const pick=node('select'),label=node('label','Original observation '),span=node('p'),table=node('table');
+  const head=node('thead'),header=node('tr'),body=node('tbody');
+  const blocks=report.group?[report.group,...report.windows]:report.windows;
+  const library=Object.values(blocks[0].features).some(r=>r.primary.forward_library_error);
+  for(const row of blocks)pick.append(node('option',row.original_trigger_ids?'Group '+row.original_trigger_ids.join(', '):'Trigger '+row.original_trigger_id));
+  for(const title of ['History pattern','Primary probability','Numerical error',...(library?['Library error']:[]),
+    'Second probability','Numerical error','Numerical evidence']){
+    const th=node('th',title);th.scope='col';header.append(th);
+  }
+  head.append(header);table.append(head,body);label.append(pick);
+  const show=()=>{
+    const window=blocks[pick.selectedIndex];body.replaceChildren();
+    voltage.replaceChildren();
+    if(window.deposited_energy)voltage.append(sourceStudyDetails('Energy deposited in germanium',panel=>{
+      const fmt=sourceStudyNumber;
+      const names={first_line:pair?.lines?.[0].name,second_line:pair?.lines?.[1].name,
+        unknown_line_ancestry:'Unresolved line ancestry',other_cobalt_steps:'Other cobalt steps',
+        new_cs_direct_branch:'Direct Cs-137 branch',new_cs_ba137m_descendant:'Ba-137m from new Cs-137',
+        remaining_cs_ancestry:'Other or unresolved Cs-137 ancestry'};
+      const row=(name,t)=>[name,fmt(t.primary.mean_keV),sourceStudyError(t.primary.numerical_integration),
+        ...(library?[sourceStudyError(t.primary.forward_library_error)]:[]),
+        fmt(t.independent_check.mean_keV),sourceStudyError(t.independent_check.numerical_integration)];
+      const rows=[];
+      for(const item of window.deposited_energy){
+        const label=item.associated_cs_source_id?item.family_id+' · Initial Ba-137m linked to '+item.associated_cs_source_id:
+          item.family_id??'Total';
+        rows.push(row(label,item));
+        for(const [name,value] of Object.entries(item.branches||{}))rows.push(row(label+' · '+names[name],value));
+      }
+      panel.append(node('p','Conditional mean deposited energy and standard errors in keV. A shared step counts once in the group. The total includes correlations between families.','muted'),
+        sourceStudyRows(['Source and branch','Primary','Error',...(library?['Library error']:[]),'Second','Error'],rows));
+      if(window.deposited_energy.some(t=>t.branches))panel.append(node('p','Branch rows divide the family total by simulated ancestry. Cobalt line names identify photon birth energies. A secondary shower stays with its original branch.','muted'));
+    }));
+    if(signals?.blocks)voltage.append(sourceStudyVoltageProducts(signals,window.original_trigger_id??null));
+    span.textContent=(window.sample_span_ns?'First to last sample · '+window.sample_span_ns.join(' to ')+' ns. ':
+      'Overlapping windows use the same original sample. ')+
+      'A one-sided sample cannot establish zero or unit probability.';
+    if(window.sample_span_ns&&clock?.trigger_times_ns)span.textContent+=' Drift comparison ends at '+clock.trigger_times_ns[report.windows.indexOf(window)]+' ns.';
+    const entries=Object.keys(window.features),patterns=[...(pair?.patterns||[])];
+    if(pair?.conditional_pair)patterns.push(pair.conditional_pair);
+    if(pair?.drifting_parents)patterns.push(...pair.drifting_parents);
+    const links=cs?cs.ordered_links.filter(k=>entries.includes(k)):[];
+    if(cs?.conditional_pair&&entries.includes(cs.conditional_pair))links.push(cs.conditional_pair);
+    if(links.length&&window.sample_span_ns){
+      const earlier=report.windows.filter(r=>r.sample_span_ns[1]<window.sample_span_ns[0]);
+      span.textContent+=' Earlier windows for Cs-137 links · '+earlier.map(r=>r.original_trigger_id).join(', ')+'.';
+    }
+    const cesium=cs?[...cs.patterns,...links]:[];
+    const familyRows=families.length?['multiple_deposit_families',...families.map(r=>r.alone),
+      ...families.map(r=>r.shared),...(window.original_trigger_ids?families.map(r=>r.all_windows):[])]:[];
+    const grouped=new Set([...patterns,...cesium,...familyRows,...rateNames,...givenActive]);
+    const ordinary=entries.filter(k=>!grouped.has(k));
+    const sections=new Map([...rateSections,[familyRows[0],'Source families contributing deposits'],
+      [cesium[0],'Cs-137 branches and Ba-137m deposits'],[patterns[0],'Cobalt-60 line contributions to deposits']]);
+    if(givenActive.length)sections.set(givenActive[0],'Deposit probability given a positive source rate');
+    if(rateNames.length)sections.set(ordinary[0],'All histories');
+    for(const name of [...rateNames,...givenActive,...ordinary,...familyRows,...cesium,...patterns]){
+      const row=rateStates.get(name)||window.features[name];
+      if(sections.has(name)){
+        const divider=node('tr'),title=node('th',sections.get(name));
+        title.colSpan=header.childElementCount;divider.append(title);body.append(divider);
+      }
+      const tr=node('tr'),th=node('th',labels[name]||sourceStudyText(name));th.scope='row';tr.append(th);
+      for(const lane of [row.primary,row.independent_check]){
+        const cell=node('td',sourceStudyNumber(lane.probability));
+        if(name===pair?.conditional_pair||name===cs?.conditional_pair){
+          const z=lane.log_condition_probability;
+          const support=z==null?'No sampled pair':Math.exp(z)?'Pair mass '+sourceStudyNumber(Math.exp(z)):'Log pair mass '+sourceStudyNumber(z);
+          cell.append(node('div',support,'muted'));
+          if(lane.ancestry_bounds)cell.append(node('div','Ancestry range ['+lane.ancestry_bounds.map(sourceStudyNumber).join(', ')+']','muted'));
+        }
+        tr.append(cell,node('td',sourceStudyNumber(lane.standard_error)));
+        if(library&&lane===row.primary){
+          const e=lane.forward_library_error;
+          tr.append(node('td',e.standard_error==null?sourceStudyText(e.reason||e.status):String(+e.standard_error.toPrecision(6))));
+        }
+      }
+      tr.append(node('td',sourceStudyText(row.status)));body.append(tr);
+    }
+  };
+  const detail=sourceStudyDetails('Original sample counts and log probabilities',
+    box=>box.append(sourceStudySection('All windows',report)));
+  pick.onchange=show;area.append(label,span,voltage,table,detail);show();return area;
+}
+function sourceStudyRows(titles,rows){
+  const table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+  for(const title of titles){
+    const th=node('th',title);th.scope='col';header.append(th);
+  }
+  head.append(header);table.append(head,body);
+  for(const [name,...cells] of rows){
+    const tr=node('tr'),th=node('th',String(name));th.scope='row';tr.append(th);
+    for(const v of cells)tr.append(node('td',v??'Unavailable'));
+    body.append(tr);
+  }
+  return table;
+}
+function sourceStudyNumber(x){return x==null?'Unavailable':String(+x.toPrecision(6));}
+function sourceStudyError(e){
+  return e?.standard_error==null?sourceStudyText(e?.reason||e?.status):sourceStudyNumber(e.standard_error);
+}
+function sourceStudyRateCovariance(label,source){
+  return sourceStudyDetails(label+' · Position and distance correlations',panel=>{
+    const fmt=sourceStudyNumber,share=source.unit==='parent_activity_fraction';
+    const unit=share?'fraction':source.unit==='activity_Bq'?'Bq':'photons/s';
+    const rows=Object.entries(source.spatial_covariance);
+    const lib=rows.some(([,r])=>r.forward_library_error);
+    panel.append(node('p','Covariances and their standard errors use '+unit+' × mm. Correlation is dimensionless and undefined for a fixed coordinate. Each integration uses the full joint distribution.','muted'),
+      sourceStudyRows(['Axis','Covariance','Error','Correlation','Second covariance','Error','Correlation',...(lib?['Library error']:[])],
+        rows.map(([name,r])=>[sourceStudyText(name),fmt(r.primary.covariance),sourceStudyError(r.numerical_integration),
+          fmt(r.primary.correlation),fmt(r.independent_check?.covariance),r.independent_error?sourceStudyError(r.independent_error):'Unavailable',
+          fmt(r.independent_check?.correlation),...(lib?[sourceStudyError(r.forward_library_error)]:[])])));
+  });
+}
+function sourceStudyActivitySpread(model){
+  return sourceStudyDetails('Position and distance uncertainty by parent activity',panel=>{
+    const fmt=sourceStudyNumber,s=model.spatial_spread,lib=!!s.position.within.forward_library_error;
+    const parts=[],centres=[];
+    for(const axis of ['position','distance']){
+      for(const [key,title] of [['within','Within vectors'],['between','Between centres']]){
+        const v=s[axis][key];
+        parts.push([sourceStudyText(axis),title,fmt(v.primary_mm2),sourceStudyError(v.numerical_integration),
+          fmt(v.independent_check_mm2),v.independent_error?sourceStudyError(v.independent_error):'Unavailable',
+          ...(lib?[sourceStudyError(v.forward_library_error)]:[])]);
+      }
+    }
+    for(const row of s.conditional){
+      for(const [lane,label] of [['primary','Primary'],['independent_check','Second']]){
+        const v=row[lane];
+        if(v)centres.push([row.value.join(', '),label,fmt(v.probability),v.source_position_mm.map(fmt).join(', '),
+          fmt(Math.sqrt(v.position_variance_mm2)),fmt(v.source_distance_mm),fmt(Math.sqrt(v.distance_variance_mm2))]);
+      }
+    }
+    panel.append(node('p','The two contributions add to the total variance in mm². Position uses all three coordinates. Distance uses the mean radius. Errors refer to the estimated contributions.','muted'),
+      sourceStudyRows(['Quantity','Contribution','Primary (mm²)','Error','Second (mm²)','Error',...(lib?['Library error']:[])],parts),
+      node('p','Each row pools external photon settings for one complete parent vector. The main position estimate averages over every vector.','muted'),
+      sourceStudyRows([model.family_ids.join(', ')+' (Bq)','Integration','Probability','Mean XYZ (mm)',
+        'Position RMS (mm)','Mean distance (mm)','Distance SD (mm)'],centres));
+  });
+}
+function sourceStudyActiveLabel(r){
+  if(r.parent_family_id)return r.parent_family_id+' · '+sourceLabel(r.parent_isotope);
+  return r.isotope_id?sourceLabel(r.isotope_id):r.photon_family_id?r.photon_family_id+' · '+r.energy_keV+' keV photons':null;
+}
+function sourceStudyRateChoices(choices,components){
+  return sourceStudyDetails('Compare complete rate vectors',panel=>{
+    const rates=new Map(components.map(c=>[c.id,c])),fmt=sourceStudyNumber;
+    for(const [key,model] of Object.entries(choices)){
+      const whole=key==='complete_rates',v=model.vectors,top=model.reference_index;
+      const isotope=sourceStudyActiveLabel(model);
+      const name=i=>isotope?(i?'Present':'Absent'):v[i].component_ids.join(' + ');
+      const reference=name(top),members=new Set(model.credible_set?.values||[]);
+      const library=model.contrasts.some(p=>p.forward_library_error);
+      const rows=v.map((row,i)=>{
+        const c=rates.get(row.component_ids[0]),other=Math.exp(row.independent_log_probability);
+        const parents=c.source_activities_Bq.map(r=>r.source_id+' '+r.activity_Bq+' Bq');
+        const photons=whole?c.photon_rates.map(r=>r.source_id+' '+r.emitted_photons_per_second+' photons/s at '+r.energy_keV+' keV'):[];
+        return [name(i),isotope?row.component_ids.join(', '):[...parents,...photons].join(', '),fmt(row.prior_mass),fmt(row.probability),
+          other?fmt(other):'log p = '+fmt(row.independent_log_probability),...(whole?[members.has(name(i))?'In':'Out']:[])];
+      });
+      panel.append(node('h5',isotope?isotope+' · positive rate':whole?'Declared rates':'Parent activities after summing external photon rates'),
+        sourceStudyRows([...(isotope?['State','Grid IDs']:['Grid IDs','Physical rates']),'Prior','Primary','Second',...(whole?['Credible set']:[])],rows),
+        node('p',model.competing_indices.length?
+          'The primary mode '+reference+' remains unresolved against '+model.competing_indices.map(name).join(', ')+'.':
+          'Both integrations distinguish '+reference+' on these fixed libraries.'));
+      const pairs=model.contrasts.map(p=>[name(p.alternative_index),fmt(p.prior_log_odds),fmt(p.primary_log_odds),
+        sourceStudyError(p.numerical_integration),fmt(p.check_log_odds),sourceStudyError(p.independent_error),
+        ...(library?[sourceStudyError(p.forward_library_error)]:[]),p.separated?'Separated':'Unresolved']);
+      panel.append(sourceStudyRows(['Alternative','Prior log odds','Primary log odds','Error','Second log odds','Error',
+        ...(library?['Library error']:[]),'Fixed libraries'],pairs));
+      if(model.locations)panel.append(sourceStudyConditionalPosition('Position with and without '+isotope+' background',model.locations));
+    }
+    panel.append(node('p','Log odds compare the primary mode with each alternative. Positive values favour the mode. The prior precedes anchor selection. The two integrations use the same observation. Library errors are separate from numerical separation.','muted'));
+  });
+}
+function sourceStudyJointChoice(title,choice,format){
+  const fmt=sourceStudyNumber,ref=choice.vectors[choice.reference_index];
+  const result=choice.competing_indices.length?'Undecided':format(ref.value);
+  return sourceStudyDetails(title+' · '+result,panel=>{
+    const lib=choice.contrasts.some(r=>r.forward_library_error);
+    panel.append(node('p','Reference '+format(ref.value)+' · Probability '+fmt(ref.probability)+
+      ' · Second '+fmt(Math.exp(ref.independent_log_probability))),
+      node('p','Each alternative combines the photon backgrounds at that location and parent activity. Log odds compare the reference to each alternative on the same original draws. Numerical separation uses both integrations with the libraries held fixed.','muted'),
+      sourceStudyRows(['Alternative','Probability','Second','Log odds','Error','Second log odds','Error',...(lib?['Library error']:[]),'Comparison'],
+        choice.contrasts.map(p=>{
+          const r=choice.vectors[p.alternative_index];
+          return [format(r.value),fmt(r.probability),fmt(Math.exp(r.independent_log_probability)),
+            fmt(p.primary_log_odds),sourceStudyError(p.numerical_integration),fmt(p.check_log_odds),
+            sourceStudyError(p.independent_error),...(lib?[sourceStudyError(p.forward_library_error)]:[]),
+            p.separated?'Separated':'Competing'];
+        })));
+  });
+}
+function sourceStudyConditionalPosition(title,locations,states=['Absent','Present']){
+  return sourceStudyDetails(title,panel=>{
+    const [absent,present]=states;
+    if(!locations.present_minus_absent){
+      panel.append(node('p',sourceStudyText(locations.status)));return;
+    }
+    const fmt=sourceStudyNumber,off=locations.absent,on=locations.present;
+    const lib=!!off.means.x.forward_library_error;
+    const rows=[];
+    for(const [name,axes] of [[absent,off.means],[present,on.means],['Second state minus first',locations.present_minus_absent]]){
+      for(const axis of ['x','y','z','distance']){
+        const a=axes[axis];
+        rows.push([name,axis,fmt(a.primary_mm),sourceStudyError(a.numerical_integration),
+          fmt(a.independent_mm),sourceStudyError(a.independent_error),...(lib?[sourceStudyError(a.forward_library_error)]:[])]);
+      }
+    }
+    panel.append(node('p','The difference compares the second state with the first within each integration. Both states use the same original draws and selection weights. All coordinate and distance estimates and their numerical errors are in mm.','muted'),
+      sourceStudyRows(['State','Axis','Primary','Error','Second','Error',...(lib?['Library error']:[])],rows),
+      sourceStudyRows(['Candidate','XYZ (mm)',absent,present,absent+' · second',present+' · second'],
+        off.positions.map((p,i)=>[p.id,p.source_mm.join(', '),fmt(p.probability),fmt(on.positions[i].probability),
+          fmt(Math.exp(p.independent_log_probability)),fmt(Math.exp(on.positions[i].independent_log_probability))])));
+    const regions=[off,on].flatMap((m,i)=>{
+      const u=m.uncertainty,d=u.distance_interval_mm;
+      const bounds=[['Positions',u.position_set,u.position_set.values.join(', ')],
+        ['Distance set (mm)',u.distance_set_mm,u.distance_set_mm.values.map(fmt).join(', ')],
+        ['Central range (mm)',d,fmt(d.lower_mm)+' to '+fmt(d.upper_mm)]];
+      return bounds.map(([name,r,values])=>[states[i],name,values,fmt(r.mass),sourceStudyError(r.numerical_integration),
+        fmt(r.independent_integration?.original_region_mass),sourceStudyError(r.independent_error),
+        ...(lib?[sourceStudyError(r.forward_library_error)]:[])]);
+    });
+    panel.append(node('p','Posterior distance standard deviations in mm · '+states.map((s,i)=>
+      s+' '+fmt([off,on][i].uncertainty.distance_sd_mm)).join(' · ')+'. Both integrations measure the mass of the same primary region.','muted'),
+      sourceStudyRows(['State','Region','Support','Mass','Error','Second mass','Error',...(lib?['Library error']:[])],regions));
+  });
+}
+function sourceStudyActivityEvidence(model){
+  return sourceStudyDetails('How selection and readout change the activity probabilities',box=>{
+    const pick=node('select'),label=node('label','Position '),panel=node('section');
+    const sites=model.position_marginal_update?[model.position_marginal_update,...model.updates_by_position]:model.updates_by_position;
+    for(const row of sites)pick.append(node('option',row.position_id??'All positions combined'));
+    label.append(pick);
+    box.append(label,node('p','Activities in Bq follow '+model.family_ids.join(', ')+
+      '. Each row sums over external photon rates. The combined result weights positions by the selected prior at acceptance and by their posterior after readout.','muted'),panel);
+    const fmt=sourceStudyNumber,se=sourceStudyError;
+    const show=()=>{
+      const site=sites[pick.selectedIndex],vectors=site.vectors;
+      const lib=!!vectors[0].selection.forward_library_error;
+      const name=r=>'('+r.value.join(', ')+')';
+      const mass=z=>Math.exp(z)>0?fmt(Math.exp(z)):'log p = '+fmt(z);
+      panel.replaceChildren(sourceStudyRows(['Parent activities (Bq)','Before selection','After selection','After readout'],
+        vectors.map(r=>[name(r),fmt(r.prior_mass),mass(r.selected_log_probability),mass(r.posterior_log_probability)])),
+        node('p','Minimum effective sample size across selection terms · '+fmt(site.primary_min_selection_ess)+
+          ' and '+fmt(site.check_min_selection_ess)+'. Errors are on the natural log scale.','muted'));
+      const rows=[];
+      for(const v of vectors){
+        for(const [key,title] of [['selection','Selection'],['readout','Readout']]){
+          const e=v[key];
+          rows.push([name(v),title,fmt(e.log_change),se(e.numerical_integration),fmt(e.independent_log_change),
+            se(e.independent_error),...(lib?[se(e.forward_library_error)]:[]),e.qualified?'Agreement':'Unresolved']);
+        }
+      }
+      panel.append(sourceStudyRows(['Parent activities (Bq)','Stage','Log change','Numerical error','Second change',
+        'Second error',...(lib?['Library error']:[]),'Integrations'],rows));
+      for(const [key,title] of [['position_set','Position'],['distance_set_mm','Distance (mm)']]){
+        if(!vectors[0][key])continue;
+        panel.append(sourceStudyDetails(title+' and parent activities after selection and readout',body=>{
+          const items=vectors.flatMap(v=>v[key].map(cell=>{
+            const e=cell.readout;
+            return [cell.coordinate,name(v),mass(cell.selected_log_probability),mass(cell.posterior_log_probability),
+              fmt(e.log_change),se(e.numerical_integration),fmt(e.independent_log_change),se(e.independent_error),
+              ...(lib?[se(e.forward_library_error)]:[]),e.qualified?'Agreement':'Unresolved'];
+          }));
+          body.append(sourceStudyRows([title,'Activities (Bq)','After selection','After readout','Log change','Error',
+            'Second change','Error',...(lib?['Library error']:[]),'Integrations'],items));
+        }));
+      }
+    };
+    pick.onchange=show;show();
+  });
+}
+function sourceStudyOdds(evidence,label,reference,lib){
+  return sourceStudyDetails('Compare '+reference+' with each alternative',box=>{
+    box.append(node('p','Positive log odds favour the reference. The observation change is the posterior log odds minus the prior log odds. Errors apply to both the change and the posterior log odds.'));
+    const errors=lib?.distance_errors||[];
+    const byRadius=new Map(errors.map(r=>[r.distance_mm,r.log_odds_error]));
+    const byPosition=new Map(errors.flatMap(r=>r.positions.map(p=>[p.id,p.log_odds_error])));
+    const error=c=>c.alternative_id!=null?byPosition.get(c.alternative_id):byRadius.get(c.alternative_mm);
+    const pairs=evidence.contrasts.map(c=>[c.alternative_id??c.alternative_mm,
+      ...[c.prior_log_odds,c.observation_log_change,c.primary_log_odds,c.primary_mcse,c.check_log_odds,c.check_mcse].map(sourceStudyNumber),
+      ...(lib?[sourceStudyError(error(c)||{reason:lib.reason||'unavailable'})]:[]),c.separated?'Yes':'No']);
+    box.append(sourceStudyRows([label,'Prior log odds','Observation change','Posterior log odds','Numerical error',
+      'Second log odds','Second error',...(lib?['Library error']:[]),lib?'Resolved on fixed libraries':'Resolved'],pairs));
+    if(lib)box.append(node('p','A shared simulation history contributes once to the difference of the two log probabilities. Library error is separate from integration error.','muted'));
+    if(evidence.independent_streams)box.append(sourceStudySection('Paired log errors and original stream counts',evidence));
+  });
+}
+function sourceStudyDistanceEvidence(report,evidence){
+  const area=node('section'),radius=evidence.reference_mm;
+  area.append(node('h5','Distance evidence'));
+  if(evidence.status==='fixed'){
+    area.append(node('p','All positions are '+radius+' mm from the crystal centre. This design gives no distance choice.'));
+    return area;
+  }
+  const lib=report.forward_library_error,fmt=sourceStudyNumber,se=sourceStudyError;
+  const comparison=evidence.status==='separated'?
+    'Both integrations distinguish '+radius+' mm from each alternative on the declared grid.':
+    'The integrations do not resolve one preferred radius on the declared grid.';
+  area.append(node('p',comparison+' The numerical comparison holds the forward libraries fixed.'));
+  const rows=report.distance_distribution.map((r,i)=>{
+    const a=evidence.primary[i],b=evidence.independent_check[i],base=Math.log(r.prior_mass);
+    return [r.distance_mm,r.ids.join(', '),fmt(r.prior_mass),fmt(r.probability),fmt(a.log_probability-base),
+      se(a.log_probability_error),fmt(b.log_probability-base),se(b.log_probability_error),
+      ...(lib?[se(lib.distance_errors?.[i]?.log_probability_error||lib)]:[])];
+  });
+  area.append(sourceStudyRows(['Radius (mm)','Positions','Prior','Posterior','Log change','Numerical error',
+    'Second log change','Second error',...(lib?['Library error']:[])],rows),
+    node('p','Positions at the same distance are pooled. Errors refer to the natural logarithm of posterior divided by prior probability.','muted'));
+  area.append(sourceStudyOdds(evidence,'Alternative (mm)',radius+' mm',lib));
+  return area;
+}
+function sourceStudyRadiusSpread(report){
+  return sourceStudyDetails('Position uncertainty at equal and different distances',panel=>{
+    const fmt=sourceStudyNumber,spread=report.uncertainty.position_spread,rows=[],tied=[];
+    for(const [label,r] of [['Primary',spread.primary],['Second',spread.independent_check]]){
+      if(!r)continue;
+      const within=Math.sqrt(r.within_distance_mm2),between=Math.sqrt(r.between_centres_mm2);
+      rows.push([label,fmt(within),fmt(between),fmt(Math.hypot(within,between)),fmt(Math.sqrt(r.distance_variance_mm2)),
+        r.position_distance_covariance_mm2.map(fmt).join(', ')]);
+      for(const d of r.tied_distances)tied.push([label,d.distance_mm,d.position_ids.join(', '),fmt(d.probability),
+        d.mean_mm.map(fmt).join(', '),fmt(d.position_rms_mm)]);
+    }
+    panel.append(node('p','The squared position spread equals the sum of the squared spreads within each radius and between the corresponding centres, weighted by radius probability. A known distance can leave several directions possible. These are posterior spreads. Integration errors are listed separately.','muted'),
+      sourceStudyRows(['Integration','Within radii (mm)','Between centres (mm)','Total position RMS (mm)','Distance SD (mm)','X, Y, Z covariance with distance (mm²)'],rows));
+    if(tied.length)panel.append(sourceStudyRows(['Integration','Radius (mm)','Position IDs','Mass','Conditional mean XYZ (mm)','Position RMS (mm)'],tied),
+      node('p','The conditional mean may lie inside the radius. The radius itself uses the original positions.','muted'));
+  });
+}
+function sourceStudyCovariance(first,library){
+  return sourceStudyDetails('Correlations between coordinate and distance errors',panel=>{
+    panel.append(node('p','Each row pairs errors in two reported means. Numerical errors hold the forward library fixed. The library estimate uses the primary integration.','muted'));
+    const pairs=[];
+    for(const [name,lane] of [['Primary',first],['Second',first.mean_comparison],['Library',library]]){
+      for(const pair of lane?.mean_covariance||[]){
+        const value=pair.covariance_mm2!=null?sourceStudyNumber(pair.covariance_mm2):
+          pair.sign?(pair.sign<0?'−':'')+'exp('+sourceStudyNumber(pair.ln_abs_covariance_mm2)+')':sourceStudyText(pair.status);
+        pairs.push([pair.axes.join(' / '),name,value,sourceStudyNumber(pair.correlation)]);
+      }
+    }
+    panel.append(sourceStudyRows(['Pair','Source of error','Covariance (mm²)','Correlation'],pairs),
+      node('p','Fixed coordinates have zero covariance and no correlation coefficient. Posterior spread across possible sources is shown separately.','muted'));
+  });
+}
+function sourceStudyIncidentEnergy(paths){
+  return sourceStudyDetails('Photon energy balance',panel=>{
+    const fmt=sourceStudyNumber,rows=[];
+    const components={incident_keV:'Emitted',active_deposited_keV:'Deposited in Ge',
+      passive_deposited_keV:'Passive recoil',outgoing_keV:'Escaping photon'};
+    const groups=paths.events.map(e=>[e.original_trigger_id,e.energy]);
+    if(paths.group_energy?.primary)groups.unshift(['Whole group',paths.group_energy]);
+    let residual=0;
+    for(const [id,report] of groups){
+      for(const [key,title] of Object.entries(components)){
+        for(const [lane,name] of [['primary','Primary'],['independent_check','Second']]){
+          const t=report[lane].components[key];
+          residual=Math.max(residual,report[lane].max_abs_node_residual_keV);
+          rows.push([id,title,name,fmt(t.after_selection),fmt(t.selection_sd),sourceStudyError(t.selection_error),
+            fmt(t.after_readout),fmt(t.readout_sd),sourceStudyError(t.readout_error),fmt(t.change),sourceStudyError(t.change_error)]);
+        }
+      }
+    }
+    panel.append(node('p','All values are in keV. Spread is the standard deviation across modeled paths and source locations. Error measures numerical sampling of the mean or its change on paired draws. The group shares one source location.','muted'),
+      sourceStudyRows(['Trigger','Energy','Integration','Selected mean','Spread','Error','Readout mean','Spread','Error','Change','Paired error'],rows),
+      node('p','The deposited, passive and escaping terms account for the emitted energy. Largest absolute residual in the saved node ledgers · '+fmt(residual)+' keV.','muted'));
+  });
+}
+function sourceStudyIncidence(paths){
+  return sourceStudyDetails('Incidence, absorption and escape',panel=>{
+    const rows=[],fmt=sourceStudyNumber;
+    const names={direct:'Direct',G4_Al:'Aluminium',G4_AIR:'Air',absorption:'Absorption',escape:'Escape'};
+    const table=data=>sourceStudyRows(['Original trigger','Path','Integration','After selection','After readout','Change','Error of change','Numerical evidence'],data);
+    function append(id,title,item,output=rows){
+      for(const [key,label] of [['primary','Primary'],['independent_check','Second']]){
+        const r=item[key];
+        const prob=(p,logs)=>p==null?'log p = '+fmt(logs[0]):fmt(p);
+        output.push([id,title,label,prob(r.after_selection,r.selection_log_masses),prob(r.after_readout,r.readout_log_masses),
+          fmt(r.change),sourceStudyError(r.change_error),sourceStudyText(item.status)]);
+      }
+    }
+    append('Whole group','At least one passive scatter',paths.at_least_one_passive);
+    append('Whole group','At least one escape',paths.at_least_one_escape);
+    const both=paths.passive_and_escape;
+    if(both)append('Whole group','Passive scattering and escape',both);
+    for(const e of paths.events){
+      for(const [k,item] of Object.entries({...e.paths,...e.terminals}))append(e.original_trigger_id,names[k],item);
+    }
+    panel.append(node('p',paths.scope),node('p','Group probabilities combine events at one position before averaging over positions. The change is readout minus selection. The errors use paired original draws.','muted'),
+      sourceStudyRows(['Emitted energy (keV)','Mass per emitted photon'],paths.emitted_lines.map(l=>[String(l.incident_keV),fmt(l.mass)])),
+      table(rows),sourceStudyDetails('Joint incidence and terminal probabilities',box=>{
+        const joint=[];
+        for(const e of paths.events)for(const c of e.joint){
+          append(e.original_trigger_id,names[c.family]+' → '+names[c.terminal],c.estimate,joint);
+        }
+        box.append(table(joint));
+      }));
+    if(paths.events[0]?.energy)panel.append(sourceStudyIncidentEnergy(paths));
+    if(paths.group_paths)panel.append(sourceStudyDetails('Which photons scatter and escape?',box=>{
+      const joint=[],labels={
+        direct_absorbed:'All direct and absorbed',
+        passive_only:'Passive scattering without escape',
+        escape_only:'Escape without passive scattering',
+        distinct_photons_only:'Both, only on separate photons',
+        same_photon:'Both on at least one photon'
+      };
+      for(const [key,label] of Object.entries(labels)){
+        if(paths.group_paths[key])append('Whole group',label,paths.group_paths[key],joint);
+      }
+      box.append(node('p','Each group belongs to one row in the isolated-photon model. A photon that both scatters in passive material and escapes puts the group in the final row, even if other photons also scatter or escape.','muted'),table(joint));
+      const share=both?.same_given_both;
+      if(share){
+        const data=[];
+        box.append(node('h5','Same photon given both processes'),
+          node('p','The denominator includes every group with both processes. Log odds compare a shared photon with separate photons only. The change uses paired draws across positions. '+sourceStudyText(share.status)+'.','muted'));
+        for(const [label,r] of [['Primary',share.primary],['Second',share.independent_check]]){
+          if(r.one_sided_position_ids){
+            box.append(node('p',label+' · one-sided support at '+r.one_sided_position_ids.join(', ')+'.'));
+            continue;
+          }
+          for(const [name,e] of [['After selection',r.selection],['After readout',r.readout],['Change',r.change]]){
+            const value=e.probability==null&&e.log_probability!=null?'log p = '+fmt(e.log_probability):fmt(e.probability);
+            data.push([label,name,value,sourceStudyError(e.probability_error),fmt(e.log_odds),sourceStudyError(e.odds_error)]);
+          }
+        }
+        if(data.length)box.append(sourceStudyRows(['Integration','Stage','Probability','Error','Log odds','Error'],data));
+      }
+      if(both?.locations)box.append(sourceStudyConditionalPosition('Position when both processes occur',both.locations,
+        ['At most one process','Both processes']));
+      if(both?.photon_locations)box.append(sourceStudyConditionalPosition('Position given both processes',both.photon_locations,
+        ['Separate photons only','At least one shared photon']));
+    }));
+    const passive=paths.at_least_one_passive.locations,escape=paths.at_least_one_escape.locations;
+    if(passive)panel.append(sourceStudyConditionalPosition('Position by incidence across the group',passive,
+      ['All direct','At least one passive scatter']));
+    if(escape)panel.append(sourceStudyConditionalPosition('Position by terminal outcome across the group',escape,
+      ['All absorbed','At least one escape']));
+    if(paths.emitted_lines.length>1)panel.append(sourceStudyDetails('Emission lines and paths',box=>{
+      const lines=[],joint=[];
+      if(paths.group_lines){
+        const group=[],mixed=paths.group_lines.mixed;
+        for(const r of paths.group_lines.uniform)append('Whole group','All '+r.incident_keV+' keV',r.estimate,group);
+        append('Whole group','Two or more different lines',mixed,group);
+        box.append(node('p','The emission energies can coincide even for photons from independent decays. These probabilities combine all original triggers at one source position.'),
+          table(group),sourceStudyConditionalPosition('Location by emission lines across all triggers',mixed.locations,
+            ['One common line','Several lines']));
+      }
+      for(const e of paths.events)for(const line of e.lines){
+        const label=line.incident_keV+' keV';
+        append(e.original_trigger_id,label,line.estimate,lines);
+        for(const c of line.joint)append(e.original_trigger_id,label+' · '+names[c.family]+' → '+names[c.terminal],c.estimate,joint);
+      }
+      box.append(node('p','Each line sums its six paths. Joint probabilities sum to one across all lines and paths for each trigger. Photon fractions do not give isotope activities.'),
+        table(lines),sourceStudyDetails('Joint line and path probabilities',part=>part.append(table(joint))));
+    }));
+    panel.append(sourceStudyDetails('Individual probability errors and sampling support',box=>box.append(sourceStudySection('Path evidence',paths))));
+  });
+}
+function sourceStudyTriggerContrasts(checks,components){
+  return sourceStudyDetails('Evidence from each original trigger',panel=>{
+    const ref=checks.contrast_reference_id,fmt=sourceStudyNumber;
+    if(components){
+      const rows=[];
+      for(const [label,items] of [['Primary',components.primary],['Second',components.independent_check]]){
+        for(const item of items||[]){
+          const data=['x','y','z','distance'].map(name=>{
+            const e=item.coordinates[name];
+            if(e.status==='constant_on_declared_support')return 'Fixed';
+            const se=e.mcse_mm==null?sourceStudyText(e.status):fmt(e.mcse_mm);
+            return e.variance_fraction==null?se:se+' · '+fmt(e.variance_fraction*100)+'%';
+          });
+          rows.push([label,item.original_trigger_id,item.draw_count,...data]);
+        }
+      }
+      panel.append(node('h5','Numerical error by trigger'),
+        node('p','Each entry gives a standard error in mm and its share of the numerical variance of the mean. The variance shares add across independent draw streams. The position and distance estimates use the complete group.','muted'),
+        sourceStudyRows(['Integration','Original trigger','Draws','X','Y','Z','Distance'],rows));
+    }
+    panel.append(node('p','The first declared position '+ref+' is the reference. Each row compares it with an alternative before the position prior. Subtract the selection difference from the numerator difference to obtain the log evidence. Positive evidence favors the reference. Both integrations keep every original trigger.','muted'));
+    for(const pair of checks.contrasts){
+      if(!pair.primary_events)continue;
+      const rows=[];
+      for(const [label,events,total,se] of [
+        ['Primary',pair.primary_events,pair.primary_log_difference,pair.primary_mcse],
+        ['Second',pair.check_events,pair.check_log_difference,pair.check_mcse]]){
+        for(const r of events)rows.push([label,r.original_trigger_id,fmt(r.log_numerator_difference),
+          fmt(r.log_selection_difference),fmt(r.log_difference),sourceStudyError(r.paired_error)]);
+        rows.push([label,'All triggers','—','—',fmt(total),fmt(se)]);
+      }
+      panel.append(node('h5',ref+' compared with '+pair.source_ids[1]),
+        sourceStudyRows(['Integration','Original trigger','Log numerator','Log selection','Log evidence','Paired error'],rows));
+    }
+  });
+}
+function sourceStudyFiniteResult(saved){
+  const section=node('section'),report=saved.summary,u=report.uncertainty;
+  const masses=[];
+  const joint=saved.kind==='gegi_joint_population_source_position_v1';
+  const known=saved.inputs.known_position;
+  const families=[report.family_id,...(saved.inputs.co_located_sources||[]).map(s=>s.family_id)];
+  section.append(node('h4',(joint?'Joint readout · '+families.join(', '):'Finite source model')+' · original triggers '+report.original_ids.join(', ')));
+  if(joint){
+    section.append(node('p',known?
+      'Coordinates and distance are supplied by the known geometry. '+
+        (known.credible_mass?'Requested credible probability '+known.credible_mass+'.':'The saved rate model is fixed for this study.'):
+      'Every row uses the same observed sample group. The other source locations stay fixed. Each position uses its own forward library.'));
+    const table=node('table'),head=node('thead'),columns=node('tr'),body=node('tbody');
+    for(const title of ['Position (mm)','Distance (mm)','Calculation','Populations','Known log ratio','Numerical standard error','Status']){
+      const th=node('th',title);th.scope='col';columns.append(th);
+    }
+    head.append(columns);table.append(head,body);
+    for(const h of saved.hypotheses){
+      for(const lane of ['primary','independent_check']){
+        const r=h[lane],tr=node('tr'),th=node('th',h.source.id+' ('+h.source.source_mm.join(', ')+')');
+        th.scope='row';tr.append(th);
+        const status=r.binding.unavailable_reason||r.issues.map(sourceStudyText).join(', ')||sourceStudyText(r.status);
+        for(const x of [h.distance_from_crystal_center_mm,lane,r.population_count,r.log_ratio,r.mcse,status]){
+          tr.append(node('td',sourceStudyText(x)));
+        }
+        body.append(tr);
+      }
+    }
+    if(known&&!known.credible_mass){
+      const rates=[];
+      for(const lane of ['primary','independent_check']){
+        const run=saved.hypotheses[0][lane],law=run.rates;
+        const targets=new Map([...(law?.nuclei||[]),...(law?.photons||[])].map(x=>[x.source_id,x]));
+        for(const p of run.physical_sources||[]){
+          const photons=p.unit==='emitted_photons_per_second',unit=photons?' photons/s':' Bq';
+          const value=targets.get(p.id)?.[p.unit]??p.baseline_rate;
+          const physical=photons&&law?.external_prior?law.external_prior.components.map(c=>{
+            const scale=c.photon_rate_scales.find(s=>s.source_id===p.id).scale;
+            return sourceStudyNumber(p.baseline_rate*scale)+unit+' (mass '+sourceStudyNumber(c.mass)+')';
+          }).join(' · '):sourceStudyNumber(value)+unit;
+          rates.push([sourceStudyText(lane),p.id,sourceLabel(p.source_id),p.source_mm.join(', '),physical]);
+        }
+      }
+      if(rates.length)section.append(sourceStudyRows(['Integration','Family','Source','World XYZ (mm)','Supplied rate model'],rates));
+    }
+    const detail=sourceStudyDetails('Libraries, joint populations and unknown bounds',
+      box=>box.append(sourceStudySection('Saved results by position',saved.hypotheses)));
+    section.append(table,detail);
+  }
+  if(['conditional_finite_source_only','conditional_joint_population_position_only'].includes(report.status)){
+    section.append(node('p','Mean position in world coordinates: ('+report.source_position_mm.join(', ')+') mm. '+
+      'Mean distance to the crystal centre: '+report.source_distance_mm+' mm. Distance standard deviation: '+u.distance_sd_mm+' mm.'),
+      node('p','Requested probability: '+u.credible_mass+'. Position set: '+u.position_set.values.join(', ')+
+        ' (mass '+u.position_set.mass+'). Distance set: '+u.distance_set_mm.values.join(', ')+' mm (mass '+u.distance_set_mm.mass+').'),
+      node('p','The mean can lie between the declared positions. The sets contain only the listed positions and distances.','muted'));
+    if(u.distance_interval_mm){
+      const d=u.distance_interval_mm;
+      section.append(node('p','Central distance interval ['+d.lower_mm+', '+d.upper_mm+'] mm contains probability '+d.mass+
+        ' on the declared radii. The lower and upper omitted masses are '+d.lower_tail_mass+' and '+d.upper_tail_mass+
+        '. No probability is interpolated between radii.'));
+    }
+    if(u.numerical_integration){
+      const err=u.numerical_integration;
+      for(const [key,title] of [['position_set','Position'],['distance_set_mm','Distance'],['distance_interval_mm','Central distance interval']]){
+        const primary=err.region_mass_errors?.[key],lib=report.forward_library_error;
+        if(primary)masses.push([title,primary.mass,primary,lib?.region_mass_errors?.[key]||lib,
+          u[key].independent_integration,x=>x+(key==='position_set'?'':' mm')]);
+      }
+      const means=err.mean_comparison?.coordinates;
+      const meanError=e=>e.mcse_mm==null?sourceStudyText(e.status):e.status==='constant_on_declared_support'?'Fixed':sourceStudyNumber(e.mcse_mm);
+      section.append(node('h5','Numerical error of the reported means'));
+      if(means){
+        const rows=['x','y','z','distance'].map(k=>{
+          const r=means[k];
+          return [k,sourceStudyNumber(r.primary_mm),meanError(err.coordinates[k]),sourceStudyNumber(r.independent_mm),
+            meanError(r.independent_error),sourceStudyNumber(r.difference_mm),sourceStudyNumber(r.difference_mcse_mm)];
+        });
+        section.append(sourceStudyRows(['Quantity (mm)','Primary mean','Error','Second mean','Second error',
+          'Second minus primary','Error of difference'],rows));
+      }else{
+        section.append(node('p',['x','y','z','distance'].map(k=>k+' '+meanError(err.coordinates[k])).join(' · ')+' (mm)'));
+        if(err.mean_comparison)section.append(node('p','A probability in the second integration is too small to represent. Its mean is unavailable.'));
+      }
+      section.append(node('p',err.scope,'muted'));
+      if(err.mean_covariance)section.append(sourceStudyCovariance(err,report.forward_library_error));
+    }
+    if(report.unresolved_pairs.length)section.append(node('p','Unresolved likelihood differences before applying the position prior · '+
+      report.unresolved_pairs.map(pair=>pair.join(' / ')).join(', ')+'.'));
+    const distanceEvidence=u.numerical_integration?.distance_comparison;
+    const positionErrors=lane=>new Map((lane||[]).flatMap(r=>r.positions.map(p=>[p.id,p.log_probability_error])));
+    const numerical=positionErrors(distanceEvidence?.primary),library=positionErrors(report.forward_library_error?.distance_errors);
+    const titles=['Position','World XYZ (mm)','Distance (mm)','Prior','Posterior','Log change',
+      ...(numerical.size?['Numerical error']:[]),...(library.size?['Library error']:[])];
+    const positions=saved.positions.map(p=>[p.id,p.source_mm.join(', '),p.distance_mm,p.prior_mass,p.probability,
+      p.log_probability_change??(p.prior_mass>0?p.log_probability-Math.log(p.prior_mass):null),
+      ...(numerical.size?[sourceStudyError(numerical.get(p.id))]:[]),...(library.size?[sourceStudyError(library.get(p.id))]:[])]);
+    if(!distanceEvidence&&report.distance_distribution.length<saved.positions.length){
+      for(const r of report.distance_distribution){
+        if(r.prior_mass!=null)positions.push(['Radius total',r.ids.join(', '),r.distance_mm,r.prior_mass,r.probability,r.log_probability_change]);
+      }
+    }
+    section.append(node('h5','Probability at each position'),sourceStudyRows(titles,positions),
+      node('p','Log change compares posterior probability with the declared conditional prior using natural logarithms. Positive values mean the observation increased support. Errors refer to this change.','muted'),
+      sourceStudyDetails('Position records, covariance and distance probabilities',box=>box.append(
+        sourceStudySection('Original positions',saved.positions),
+        sourceStudySection('Position covariance (mm²) and distance probabilities',{covariance:u.position_covariance_mm2,distances:report.distance_distribution}))));
+    const choice=report.position_comparison;
+    if(choice){
+      const label=choice.status==='separated'?
+        'Both integrations distinguish '+choice.reference_id+' from each alternative under the declared prior.':
+        'The leading position '+choice.reference_id+' remains unresolved against '+choice.competing_ids.join(', ')+'.';
+      section.append(node('p',label),sourceStudyOdds(choice,'Alternative position',choice.reference_id,report.forward_library_error));
+    }
+    if(distanceEvidence)section.append(sourceStudyDistanceEvidence(report,distanceEvidence));
+    if(u.position_spread)section.append(sourceStudyRadiusSpread(report));
+    if(saved.checks?.contrast_reference_id!=null)section.append(sourceStudyTriggerContrasts(saved.checks,u.numerical_integration?.mean_comparison?.trigger_components));
+    if(report.incident_paths)section.append(sourceStudyIncidence(report.incident_paths));
+  }else if(report.reasons.length){
+    section.append(node('p',(known?'Rate evidence unavailable. ':'Position, distance and uncertainty unavailable. ')+report.reasons.map(r=>sourceStudyText(r)).join('. ')+'.'));
+  }
+  if(report.deposit_coincidences)section.append(sourceStudyDepositCoincidences(report.deposit_coincidences));
+  if(report.forward_library_error){
+    const lib=report.forward_library_error;
+    section.append(node('h5','Forward-library sampling error'));
+    if(lib.reason)section.append(node('p',sourceStudyText(lib.reason)));
+    else if(known)section.append(node('p',lib.scope,'muted'));
+    else section.append(node('p',['x','y','z','distance'].map(k=>{
+      const e=lib.coordinates[k];
+      return k+' '+(e.mcse_mm==null?sourceStudyText(e.status):e.mcse_mm+' mm');
+    }).join(' · ')),node('p',lib.scope,'muted'));
+  }
+  if(report.joint_strength){
+    const strength=report.joint_strength;
+    section.append(node('h5',known?'Source strength at the supplied location':'Source strength and distance'));
+    if(saved.hypotheses?.some(h=>h.primary.rate_marginal?.inactive_support||h.independent_check.rate_marginal?.inactive_support)){
+      const support=[];
+      for(const h of saved.hypotheses)for(const lane of ['primary','independent_check']){
+        const model=h[lane].rate_marginal;
+        for(const r of model?.inactive_support||[]){
+          support.push([h.source.id,sourceStudyText(lane),r.id,r.inactive_sources.join(', '),sourceStudyText(r.count_basis),
+            r.compatible_rows+' / '+model.population_count,r.positive_numerator_rows,r.positive_selection_rows]);
+        }
+      }
+      if(support.length)section.append(node('h5','Sample support at zero rate'),
+        sourceStudyRows(['Site','Integration','Grid ID','Inactive families','Count used','Compatible / total','Positive readout','Positive selection'],support),
+        node('p','Both lanes retain the full population count. No compatible samples means this integration cannot assess the alternative.','muted'));
+    }
+    if(strength.reason)section.append(node('p','Rate estimates unavailable. '+sourceStudyText(strength.reason)+'.'));
+    else{
+      if(strength.rate_choices){
+        const region=strength.rate_choices.complete_rates.credible_set;
+        masses.push(['Complete rate vectors',region.mass,region.numerical_integration,region.forward_library_error,
+          region.independent_integration,x=>x]);
+        section.append(sourceStudyRateChoices(strength.rate_choices,saved.inputs.joint_rate_prior.components));
+        const active=Object.values(strength.rate_choices).filter(sourceStudyActiveLabel);
+        if(active.length){
+          const lib=active.some(r=>r.vectors[1].forward_library_error);
+          section.append(node('h5','Probability of a positive source rate'),
+            sourceStudyRows(['Isotope or family','Prior','Primary','Error','Second','Error',...(lib?['Library error']:[]),'Choice'],
+              active.map(r=>{
+                const p=r.vectors[1],fmt=sourceStudyNumber;
+                return [sourceStudyActiveLabel(r),fmt(p.prior_mass),fmt(p.probability),sourceStudyError(p.numerical_integration),
+                  fmt(Math.exp(p.independent_log_probability)),sourceStudyError(p.independent_error),
+                  ...(lib?[sourceStudyError(p.forward_library_error)]:[]),
+                  r.competing_indices.length?'Unresolved':r.reference_index?'Present':'Absent'];
+              })),
+            node('p','An isotope is present if any of its parents is active. For repeated isotopes the named family rows refer to one source each. External photons use their own emission rates. Choices use the fixed libraries for the complete observation.','muted'));
+        }
+        if(strength.share_status==='undefined_share_without_active_parent'){
+          section.append(node('p','Isotope shares are undefined for a vector with zero total parent activity.'));
+        }
+      }
+      for(const r of [...strength.sources,...(strength.activity_totals||[]),...(strength.isotope_shares||[])]){
+        const share=r.unit==='parent_activity_fraction';
+        const unit=share?'%':r.unit==='activity_Bq'?' Bq':' photons/s',energy=r.energy_keV==null?'':' at '+r.energy_keV+' keV';
+        const format=x=>share?String(+(100*x).toPrecision(6)):String(x);
+        const label=r.aggregate?(r.source_id?sourceLabel(r.source_id)+' combined activity':'Total parent activity')+
+          ' ('+r.family_ids.join(', ')+')':share?sourceLabel(r.source_id)+' share of total parent activity':r.source_id+energy;
+        const region=r.credible_set;
+        if(region?.numerical_integration)masses.push([label,region.mass,region.numerical_integration,region.forward_library_error,
+          region.independent_integration,x=>format(x)+unit]);
+        section.append(node('p',label+' · Mean '+format(r.mean)+unit+' · Posterior standard deviation '+format(r.sd)+unit+
+          (known||r.spatial_covariance?'.':' · Covariance with distance '+format(r.covariance_with_distance_in_rate_unit_mm)+unit+' × mm.')));
+        if(!known&&r.spatial_covariance)section.append(sourceStudyRateCovariance(label,r));
+        if(r.numerical_integration&&r.distribution.length>1){
+          const describe=e=>e.standard_error==null?sourceStudyText(e.reason||e.status):format(e.standard_error)+unit;
+          section.append(node('p','Primary standard error '+describe(r.numerical_integration)+
+            (r.independent_mean!=null?' · Second mean '+format(r.independent_mean)+unit+' · Second standard error '+describe(r.independent_error):'')+
+            (r.forward_library_error?' · Forward library '+describe(r.forward_library_error):'')));
+        }
+        if(r.credible_set)section.append(node('p','Credible set · '+r.credible_set.values.map(format).join(', ')+unit+
+          ' · Probability '+r.credible_set.mass));
+        else if(r.distribution?.length===1)section.append(node('p','Fixed by the declared grid.'));
+      }
+      const joint=strength.joint_parent_activities_Bq;
+      if(joint?.spatial_spread)section.append(sourceStudyActivitySpread(joint));
+      if(joint?.updates_by_position)section.append(sourceStudyActivityEvidence(joint));
+      if(joint?.credible_set){
+        const region=joint.credible_set,vector=v=>'('+v.join(', ')+') Bq';
+        section.append(node('h5','Joint parent activities · '+joint.family_ids.join(', ')),
+          node('p','Credible set · '+region.values.map(vector).join(' · ')));
+        masses.push(['Joint parent activities',region.mass,region.numerical_integration,region.forward_library_error,
+          region.independent_integration,vector]);
+      }
+      for(const [name,coordinate] of [['position_set','Position'],['distance_set_mm','Distance (mm)']]){
+        const region=joint?.[name];
+        if(!region)continue;
+        const title=coordinate+' and parent activities';
+        section.append(sourceStudyDetails(title+' · '+region.values.length+' combinations in the credible set',box=>{
+          const table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+          for(const label of [coordinate,...joint.family_ids.map(k=>k+' (Bq)'),'Joint probability']){
+            const th=node('th',label);th.scope='col';header.append(th);
+          }
+          head.append(header);table.append(head,body);
+          for(const [i,values] of region.values.entries()){
+            const tr=node('tr');
+            for(const value of [...values,region.member_probabilities[i]])tr.append(node('td',String(value)));
+            body.append(tr);
+          }
+          box.append(table);
+        }));
+        const format=([x,...rates])=>x+(name==='position_set'?'':' mm')+' ('+rates.join(', ')+') Bq';
+        if(region.choice)section.append(sourceStudyJointChoice(title+' · Joint choice',region.choice,format));
+        masses.push([title,region.mass,region.numerical_integration,region.forward_library_error,
+          region.independent_integration,format]);
+      }
+      if(strength.share_status==='fraction_outside_numeric_range')section.append(node('p','The activity shares exceed the available numerical precision.'));
+      const pairs=(strength.rate_pairs||[]).filter(p=>p.correlation!=null);
+      if(pairs.length)section.append(node('p','Posterior rate correlations · '+
+        pairs.map(p=>p.source_ids.join(' and ')+' '+p.correlation.toPrecision(4)).join(' · ')));
+    }
+    const evidence=sourceStudyDetails('Rate prior, numerical checks and joint probabilities',
+      box=>box.append(sourceStudySection('Full grid',{prior:saved.inputs.joint_rate_prior,...strength})));
+    section.append(node('p',strength.scope,'muted'),evidence);
+  }
+  if(masses.length){
+    const table=node('table'),head=node('thead'),header=node('tr'),body=node('tbody');
+    const library=!!report.forward_library_error;
+    for(const name of ['Region','Probability','Integration error',...(library?['Library error']:[]),
+      'Second probability','Membership in second integration']){
+      const th=node('th',name);th.scope='col';header.append(th);
+    }
+    head.append(header);table.append(head,body);
+    const se=e=>e?.standard_error==null?sourceStudyText(e?.reason||e?.status):
+      e.status==='constant_on_declared_support'?'0 (full support)':e.standard_error.toPrecision(4);
+    for(const [label,mass,primary,lib,comparison,format] of masses){
+      const tr=node('tr'),th=node('th',label);th.scope='row';
+      tr.append(th,node('td',String(mass)),node('td',se(primary)));
+      if(library)tr.append(node('td',se(lib)));
+      const changes=[];
+      if(comparison?.added?.length)changes.push('Added '+comparison.added.map(format).join(', '));
+      if(comparison?.removed?.length)changes.push('Removed '+comparison.removed.map(format).join(', '));
+      tr.append(node('td',sourceStudyText(comparison?.original_region_mass)),
+        node('td',comparison?.original_region_mass==null?'Unavailable':changes.join(' · ')||'Unchanged'));
+      body.append(tr);
+    }
+    section.append(node('h5','Probability of each returned region'),table,
+      node('p','Both probabilities and the standard errors use the original region. The last column shows changes when the second integration selects its own region on the same observation.','muted'));
+  }
+  const details=sourceStudyDetails('Numerical agreement and input records',
+    box=>box.append(sourceStudySection('Evidence',saved.checks)));
+  section.append(details,node('p',saved.scope,'muted'));return section;
+}
+function sourceStudyIsotopeScores(section,all){
+  const axes=[...(all.isotopes||[]),...(all.family_presence||[])];
+  if(!axes.length)return;
+  const fmt=sourceStudyNumber;
+  const decisions=[],scores=[];
+  for(const r of axes){
+    const label=sourceStudyActiveLabel(r);
+    for(const block of r.by_truth){
+      const d=block.decisions;
+      decisions.push([label,block.present==null?'Unassigned':block.present?'Present':'Absent',block.denominator,d.present||0,d.absent||0,d.undecided||0,d.unavailable||0]);
+    }
+    scores.push([label,r.scored+' / '+all.denominator,...['brier','second_brier','log_loss','second_log_loss'].map(k=>
+      r.mean[k]==null?'Unavailable':fmt(r.mean[k]))]);
+  }
+  if(scores.length)section.append(node('h5','Positive activity by isotope and source'),
+    sourceStudyRows(['Isotope or source','Truth','Originals','Called present','Called absent','Undecided','Unavailable'],decisions),
+    sourceStudyRows(['Isotope or source','Scored','Brier','Second Brier','Log loss','Second log loss'],scores),
+    node('p','Lower scores indicate more probability on the true state. Both integrations use the same cases. A probability can be scored even when the decision is undecided.','muted'));
+}
+function sourceStudyFamilyErrors(section,all){
+  const fmt=sourceStudyNumber;
+  if(all.given_true_activity)section.append(sourceStudyDetails('Location errors given the recorded parent activities',panel=>{
+    const scores=all.given_true_activity,rows=[];
+    for(const [key,name] of [['primary','Primary'],['matched_primary','Matched primary'],['matched_second','Matched second']]){
+      const r=scores[key];
+      if(!r.available||(key==='matched_primary'&&r.available===scores.primary.available))continue;
+      for(const axis of ['position','distance']){
+        const v=r[axis];
+        rows.push([sourceStudyText(axis),name,r.available+' / '+scores.denominator,fmt(Math.sqrt(v.marginal_mm2)),
+          fmt(Math.sqrt(v.conditional_mm2)),fmt(Math.sqrt(v.conditional_variance_mm2))]);
+      }
+    }
+    panel.append(node('p','After sealing the estimates, compare the marginal location with the centre for the known parent vector on the same originals. Only unique assignments qualify. Conditional scores do not enter location decisions or coverage.','muted'),
+      sourceStudyRows(['Quantity','Integration','Cases','Marginal RMSE (mm)','Given activity RMSE (mm)','Given activity RMS spread (mm)'],rows));
+  }));
+  if(all.activity_totals?.length)section.append(node('h5','Combined parent activities'),
+    sourceStudyRows(['Parent group','Families','Scored / original','Ambiguous assignments','Bias (Bq)','RMSE (Bq)',
+      'Matched','Change RMS (Bq)','Covered / original'],all.activity_totals.map(r=>[
+        r.source_id?sourceLabel(r.source_id):'All parents',r.family_ids.join(', '),r.available+' / '+all.denominator,
+        r.ambiguous_family_cases,fmt(r.bias_Bq),fmt(r.rmse_Bq),r.matched,fmt(r.change_rms_Bq),r.coverage.hits+' / '+all.denominator])),
+    node('p','Ambiguous assignments count only when the known family configuration fixes the sum despite indistinguishable individual parents. External photons and initial inventories are excluded.','muted'));
+  if(all.position_rate_errors?.length)section.append(sourceStudyDetails('Joint position and activity errors',panel=>{
+    const rows=[];
+    for(const r of all.position_rate_errors){
+      const share=r.unit==='parent_activity_fraction';
+      const label=share?sourceLabel(r.source_id)+' share':r.aggregate?
+        (r.source_id?sourceLabel(r.source_id)+' total':'All parents'):r.source_id;
+      for(const [key,name] of [['primary','Primary'],['matched_primary','Matched primary'],['matched_second','Matched second']]){
+        if(key==='matched_primary'&&r.matched===r.available)continue;
+        for(const [axis,v] of Object.entries(r[key])){
+          rows.push([label,sourceStudyText(axis),name,(key==='primary'?r.available:r.matched)+' / '+r.denominator,
+            share?'fraction × mm':'Bq × mm',fmt(v.error_product),fmt(v.covariance)]);
+        }
+      }
+    }
+    panel.append(node('p','Each row averages the signed coordinate error times the activity or share error and the corresponding posterior covariance on the same original acquisitions. The error product includes bias. Known coordinates and replays are excluded.','muted'),
+      sourceStudyRows(['Source','Axis','Integration','Cases','Units','Mean error product','Mean covariance'],rows));
+  }));
+  if(all.families?.length){
+    section.append(node('h5','Activity errors for individual sources'),
+      sourceStudyRows(['Family','Isotope','XYZ (mm)','Returned / original','Bias (Bq)','RMSE (Bq)',
+        'Matched','Change RMS (Bq)','Covered / original'],all.families.map(f=>[
+        f.family_id,sourceLabel(f.source_id),f.source_mm?.join(', ')||'Localized group',f.available+' / '+all.denominator,
+        fmt(f.bias_Bq),fmt(f.rmse_Bq),f.matched,fmt(f.change_rms_Bq),f.coverage.hits+' / '+all.denominator])),
+      node('p','Bias and root mean square error use returned estimates. The change compares both integrations on matched originals. Only variable rates are scored.','muted'));
+  }
+}
+function sourceStudySourceHoldout(saved){
+  const section=node('section'),summary=saved.summary,all=summary.independent;
+  if(summary.known_position){
+    const site=summary.known_position,cov=all.joint_activity_coverage,fmt=sourceStudyNumber;
+    section.append(node('h4','Held-out parent activities · designated site '+site.source_mm.join(', ')+' mm'),
+      node('p',all.denominator+' original acquisitions. '+summary.repeated_cases+' replays. '+saved.scope));
+    if(summary.forward_overlap_case_ids.length)section.append(node('p','Shared transport seeds. Scores withheld for '+
+      summary.forward_overlap_case_ids.join(', ')+'.'));
+    if(summary.missing_forward_seed_case_ids.length)section.append(node('p','Unknown forward seeds for '+
+      summary.missing_forward_seed_case_ids.join(', ')+'. Descriptive results only.'));
+    sourceStudyIsotopeScores(section,all);
+    sourceStudyFamilyErrors(section,all);
+    section.append(node('h5','Joint parent activity set'),
+      node('p','Requested probability '+site.credible_mass+'. Returned and covered '+cov.hits+' / '+cov.denominator+
+        '. Missed '+cov.misses+'. Unavailable '+cov.unavailable+'. Bounds including missing outcomes ['+
+        cov.completion_bounds.map(fmt).join(', ')+'].'));
+    if(cov.simultaneous_returned_and_covered_bounds)section.append(node('p','Sampling bounds at confidence '+
+      summary.coverage_confidence+' ['+cov.simultaneous_returned_and_covered_bounds.map(fmt).join(', ')+'].'));
+    section.append(sourceStudyDetails('Original cases and replays',box=>box.append(sourceStudySection('Acquisitions',saved.cases))));
+    return section;
+  }
+  const families=[summary.designated_source?.family_id,...(summary.co_located_sources||[]).map(s=>s.family_id)];
+  section.append(node('h4',summary.designated_source?'Held-out positions of '+families.join(', '):'Held-out source positions'),
+    node('p',all.denominator+' original acquisitions at '+summary.distinct_truth_positions+' distinct known positions. '+
+      summary.no_unique_position+' acquisitions have no unique position. '+summary.repeated_cases+' repeats are listed separately.'),
+    node('p','Requested probability: '+summary.credible_mass+'. The bounds show the effect of missing outcomes. Errors use available estimates only.','muted'));
+  if(summary.forward_overlap_case_ids?.length)section.append(node('p','Forward-library independence is unresolved for '+
+    summary.forward_overlap_case_ids.join(', ')+'. These cases remain unavailable and sampling bounds are withheld.'));
+  if(summary.missing_forward_seed_case_ids?.length)section.append(node('p','Missing forward-library seeds for '+
+    summary.missing_forward_seed_case_ids.join(', ')+'. Only descriptive results are available for this roster.'));
+  function byPosition(labels,columns,target=section){
+    const rows=[all,...summary.by_truth_position].map(row=>[
+      row.source_mm?row.source_mm.join(', '):'All original cases',...columns(row)]);
+    target.append(sourceStudyRows(['True position (mm)',...labels],rows));
+  }
+  const coverage=c=>c?c.hits+' / '+c.denominator+' · bounds ['+c.completion_bounds.join(', ')+']':null;
+  byPosition(['Available / original','Wrong / undecided','Position set','Distance set',
+    ...(all.distance_interval_coverage?['Distance interval','Mean width (mm)']:[]),'Position error (mm)','Distance bias (mm)'],
+    row=>[row.available+' / '+row.denominator,row.choice_counts.wrong+' / '+row.choice_counts.undecided,
+      coverage(row.position_coverage),coverage(row.distance_coverage),
+      ...(row.distance_interval_coverage?[coverage(row.distance_interval_coverage),row.available_mean_interval_width_mm]:[]),
+      row.available_position_rmse_mm,row.available_distance_bias_mm]);
+  section.append(node('p','Position error is the root mean square of the three-dimensional displacement. '+saved.scope,'muted'));
+  sourceStudyIsotopeScores(section,all);
+  sourceStudyFamilyErrors(section,all);
+  if(summary.by_other_active_isotopes){
+    const named=summary.by_other_active_isotopes.some(r=>Object.keys(r.fixed_family_states||{}).length);
+    section.append(node('h5','Localization by background configuration'),
+      sourceStudyRows(['Other active isotopes',...(named?['Fixed sources of repeated isotopes']:[]),'Returned / original','Position RMSE (mm)','Distance RMSE (mm)',
+        'Position set','Distance set','Distance interval'],summary.by_other_active_isotopes.map(r=>[
+        r.other_active_isotopes.map(k=>sourceLabel(k)).join(', ')||'None',
+        ...(named?[Object.entries(r.fixed_family_states).map(([k,v])=>k+' '+(v==null?'unassigned':v?'on':'off')).join(', ')]:[]),
+        r.available+' / '+r.denominator,
+        sourceStudyNumber(r.position_rmse_mm),sourceStudyNumber(r.distance_rmse_mm),
+        coverage(r.position_coverage),coverage(r.distance_coverage),coverage(r.distance_interval_coverage)])),
+      node('p','All estimates average over the declared background alternatives. Grouping uses configured parent activities after estimation. These descriptive bounds include missing cases.','muted'));
+  }
+  if(all.matched_means)section.append(sourceStudyDetails('Compare estimates on the same held-out acquisitions',panel=>{
+    panel.append(node('p','Both columns use only originals with estimates from both integrations. The change is the root mean square distance between estimates. All errors are in mm.'));
+    for(const axis of ['position','distance']){
+      panel.append(node('h5',axis==='position'?'Position':'Distance to the crystal centre'));
+      byPosition(['Matched / original','Primary error','Second error','Change'],row=>{
+        const m=row.matched_means,e=m?.[axis];
+        return [(m?.available||0)+' / '+row.denominator,...[e?.primary_rmse_mm,e?.second_rmse_mm,e?.change_rms_mm].map(sourceStudyNumber)];
+      },panel);
+    }
+  }));
+  if(saved.cases?.some(r=>r.displacement_errors))section.append(sourceStudyDetails('Uncertainty in the position error of each original acquisition',panel=>{
+    panel.append(node('p','The position error is the distance from the estimated mean to the known position. Its uncertainty uses all three coordinate errors and their correlations. When the two positions coincide there is no direction to project onto.'));
+    const rows=[];
+    for(const r of saved.cases){
+      if(r.input.repeat_of!=null)continue;
+      if(!r.displacement_errors){
+        rows.push([r.input.case_id,'Unavailable',null,null,null]);
+        continue;
+      }
+      for(const [key,title] of [['primary','Primary'],['independent_check','Second'],['forward_library','Library']]){
+        const v=r.displacement_errors[key];
+        if(v)rows.push([r.input.case_id,title,sourceStudyNumber(v.displacement_mm),
+          v.standard_error_mm==null?sourceStudyText(v.status):sourceStudyNumber(v.standard_error_mm),
+          sourceStudyNumber(v.correlation_with_distance_error)]);
+      }
+    }
+    panel.append(sourceStudyRows(['Acquisition','Source of error','Position error (mm)','Standard error (mm)','Correlation with signed distance error'],rows));
+  }));
+  if(all.truth_log_scores){
+    section.append(node('h5','Change in log probability at the true source'),
+      node('p','Positive values mean the observation raised the probability of the truth. Means use scoreable original cases only. Both integrations use those same cases.','muted'));
+    const pick=node('select'),label=node('label','Score '),panel=node('div');
+    const scores=[['position','Position'],['distance','Distance'],['within_radius','Position at the true distance']];
+    if(all.truth_log_scores.activity_marginal)scores.push(['activity_marginal','Parent activities over all positions']);
+    if(all.truth_log_scores.activity_at_position)scores.push(['activity_at_position','Parent activities at the true position']);
+    if(all.truth_log_scores.activity_joint_position)scores.push(['activity_joint_position','Position and parent activities together']);
+    if(all.truth_log_scores.activity_joint_distance)scores.push(['activity_joint_distance','Distance and parent activities together']);
+    for(const [key,title] of scores){
+      const option=node('option',title);option.value=key;pick.append(option);
+    }
+    label.append(pick);section.append(label,panel);
+    const show=()=>{
+      panel.replaceChildren();
+      if(pick.value.startsWith('activity_')){
+        const unresolved=all.truth_log_scores[pick.value].numerically_unresolved;
+        const reference={activity_at_position:'parent activities at the true position',activity_marginal:'parent activities over all positions',
+          activity_joint_position:'the joint position and parent activities',activity_joint_distance:'the joint distance and parent activities'};
+        panel.append(node('p','The reference uses '+reference[pick.value]+' after anchor selection. '+
+          unresolved+' original cases have unresolved numerical changes and remain in the unavailable count.'));
+      }
+      byPosition(['Scored / original','Fixed','Unavailable','Mean change (nats)','Second mean (nats)','Both increased','Both decreased'],row=>{
+        const s=row.truth_log_scores[pick.value];
+        return [s.available+' / '+s.denominator,s.fixed,s.unavailable,s.mean_gain,s.mean_second_gain,s.both_increased,s.both_decreased];
+      },panel);
+    };
+    pick.onchange=show;show();
+  }
+  if(all.radius_counts){
+    section.append(node('h5','Distance choices after combining positions at the same radius'));
+    const labels=['correct','wrong','undecided','fixed','unavailable'];
+    byPosition(['Correct','Wrong','Undecided','Fixed by design','Unavailable'],
+      row=>labels.map(key=>row.radius_counts[key]));
+    const methods=all.radius_methods;
+    if(methods?.paired_projection)section.append(node('p',methods.paired_projection+
+      ' cases use original paired draws to calculate the error after pooling positions at each radius.','muted'));
+    if(!methods||methods.legacy_triangle_bound)section.append(node('p',(methods?methods.legacy_triangle_bound+' cases':'Older estimates')+
+      ' use the conservative upper bound from the available position contrasts.','muted'));
+  }
+  if(all.parent_choice_counts){
+    section.append(node('h5','Joint parent activity choices'),
+      node('p','Each original acquisition counts once. Photon backgrounds are summed before comparing activities. Choices use numerical separation on the same fixed forward libraries.','muted'));
+    byPosition(['Correct','Wrong','Undecided','Unavailable'],row=>
+      ['correct','wrong','undecided','unavailable'].map(k=>row.parent_choice_counts[k]));
+    section.append(sourceStudyDetails('Actual and returned activity vectors',panel=>{
+      const order=summary.joint_rate_prior.components[0].source_activities_Bq.map(s=>s.source_id);
+      panel.append(node('p','Family order · '+order.join(', '),'muted'));
+      const show=v=>v?'('+v.join(', ')+')':null;
+      const rows=saved.cases.filter(r=>r.input.repeat_of==null).map(r=>[r.input.case_id,
+        show(r.joint_truth_Bq),show(r.chosen_activities_Bq),r.competing_activities_Bq?.map(show).join(' · '),
+        sourceStudyText(r.parent_choice_status==='unavailable'&&r.joint_activity_status!=='available'?
+          r.joint_activity_status:r.parent_choice_status)]);
+      panel.append(sourceStudyRows(['Acquisition','True (Bq)','Returned (Bq)','Competing (Bq)','Outcome'],rows));
+    }));
+  }
+  for(const field of ['activity','share']){
+    if(!all[field])continue;
+    const share=field==='share',unit=share?'percentage points':'Bq',suffix=share?'':'_Bq';
+    const scale=x=>x==null?null:share?100*x:x;
+    section.append(node('h5',share?'Share of total parent activity · '+sourceLabel(summary.designated_source.source_id):
+      'Parent activity · '+summary.designated_source.family_id));
+    byPosition(['Available / original','Bias ('+unit+')','Root mean square error ('+unit+')','Set coverage'],row=>{
+      const s=row[field];
+      return [s.available+' / '+s.denominator,scale(s['bias'+suffix]),scale(s['rmse'+suffix]),coverage(s.coverage)];
+    });
+    if(all[field].matched_means)byPosition(['Matched / original','Primary RMSE ('+unit+')','Second RMSE ('+unit+')','RMS change ('+unit+')'],row=>{
+      const m=row[field].matched_means;
+      return [(m?.available||0)+' / '+row.denominator,...[m?.primary_rmse,m?.second_rmse,m?.change_rms].map(scale)];
+    });
+  }
+  const details=sourceStudyDetails('Bias, root mean square errors and all case records',
+    box=>box.append(sourceStudySection('Acquisitions, repeats and unavailable outcomes',saved)));
+  const joint=[['Joint parent activity set','joint_activity_coverage'],['Position and activities','position_activity_coverage'],
+    ['Distance and activities','distance_activity_coverage']].filter(([,key])=>all[key]);
+  if(joint.length){
+    section.append(node('h5','Joint coverage by true position'));
+    byPosition(joint.map(([title])=>title),row=>joint.map(([,key])=>coverage(row[key])));
+    for(const [label,key] of [['Position','position_activity_choices'],['Distance','distance_activity_choices']]){
+      if(!all[key])continue;
+      section.append(node('h5',label+' and parent activities selected together'));
+      byPosition(['Both correct',label+' wrong','Activities wrong','Both wrong','Undecided','Unavailable'],row=>
+        ['correct','wrong_coordinate','wrong_activities','both_wrong','undecided','unavailable'].map(k=>row[key][k]||0));
+    }
+  }
+  if(all.distance_interval_coverage){
+    const regions=[['Position set',all.position_coverage],['Distance set',all.distance_coverage],['Central distance interval',all.distance_interval_coverage]];
+    if(all.activity?.coverage)regions.push(['Parent activity set',all.activity.coverage]);
+    if(all.share?.coverage)regions.push(['Isotope share set',all.share.coverage]);
+    for(const [title,key] of joint)regions.push([title,all[key]]);
+    section.append(node('h5','Containment and returned probability'));
+    for(const [title,c] of regions){
+      const band=c.simultaneous_returned_and_covered_bounds,paired=c.integration_comparison;
+      section.append(node('p',title+' · '+(c.conditional_on_available==null?'No scoreable result.':
+        'Containment among scoreable cases '+c.conditional_on_available+'. Mean probability in the returned region '+c.mean_mass_on_available+'.')+
+        ' Fraction returned and covering the truth among all originals '+c.returned_and_covered_fraction+'.'+
+        (band?' Simultaneous bounds ['+band.join(', ')+'].':'')+
+        (paired?.paired?' Of '+paired.paired+' cases with both integrations, '+paired.only_primary+
+          ' covered truth only in the first and '+paired.only_second+' only in the second.':'')));
+    }
+    if(summary.sampling_bounds)section.append(node('p','Simultaneous confidence level '+summary.coverage_confidence+
+      ' over '+summary.sampling_bounds.comparison_count+' comparisons. '+summary.sampling_bounds.scope,'muted'));
+  }
+  if(all.reported_spread)section.append(sourceStudyDetails('Reported spread and actual errors',panel=>{
+    const fmt=sourceStudyNumber,rows=[];
+    for(const group of [all,...summary.by_truth_position]){
+      const place=group.source_mm?.join(', ')||'All original cases',r=group.reported_spread;
+      const lanes=[['Primary',r.primary]];
+      if(r.matched_primary.available&&r.matched_primary.available!==r.primary.available)lanes.push(['Matched primary',r.matched_primary]);
+      if(r.matched_second.available)lanes.push(['Matched second',r.matched_second]);
+      for(const [name,lane] of lanes){
+        rows.push([place,name,lane.available+' / '+r.denominator,...['position','distance'].flatMap(axis=>{
+          const v=lane[axis];
+          return [fmt(v?.spread_rms_mm),fmt(v?.error_rms_mm),fmt(v?.excess_mm2)];
+        })]);
+      }
+    }
+    panel.append(node('p','For each row, spread is the square root of the mean posterior variance. Error is the root mean square displacement from the configured source. Excess is mean squared error minus mean variance on those same cases. A positive value means the observed errors were larger. The mix of held-out positions affects this comparison.','muted'),
+      sourceStudyRows(['True XYZ (mm)','Integration','Scored / original','Position spread (mm)','Error (mm)','Excess (mm²)','Distance spread (mm)','Error (mm)','Excess (mm²)'],rows));
+  }));
+  if(all.distance_intervals)section.append(sourceStudyDetails('Distance interval misses and accuracy',panel=>{
+    const prior=summary.distance_interval_prior,fmt=sourceStudyNumber;
+    panel.append(node('p','A nearer source falls below the lower endpoint. A farther source lies beyond the upper endpoint. Mean gaps use misses on that side only. Tail masses use every returned interval.','muted'));
+    byPosition(['Returned / original','Nearer','Mean gap (mm)','Near tail mass','Farther','Mean gap (mm)','Far tail mass'],row=>{
+      const m=row.distance_intervals;
+      return [m.returned+' / '+m.denominator,...[m.nearer,m.farther].flatMap(t=>[t.count,fmt(t.mean_miss_mm),fmt(t.mean_tail_mass)])];
+    },panel);
+    panel.append(node('p','Endpoint changes are mean absolute differences in mm between the two integrations on matched originals.','muted'));
+    byPosition(['Matched / original','Lower change','Upper change','Nearer in second','Farther in second'],row=>{
+      const m=row.distance_intervals;
+      return [m.matched+' / '+m.denominator,fmt(m.mean_absolute_change_lower_mm),fmt(m.mean_absolute_change_upper_mm),
+        m.nearer.second_count,m.farther.second_count];
+    },panel);
+    if(prior.credible_mass===1||prior.distinct_radii===1){
+      panel.append(node('p',prior.distinct_radii===1?'Distance is fixed on this support.':'The full probability range has no finite interval penalty.'));
+      return;
+    }
+    panel.append(node('p','The prior interval runs from '+fmt(prior.lower_mm)+' to '+fmt(prior.upper_mm)+
+      ' mm. The interval score adds width to twice the miss distance divided by one minus the requested probability. Lower scores are better. Positive improvement means a lower score than the prior. All scores are in mm.','muted'));
+    byPosition(['Scored / original','Prior','Primary','Improvement','Matched','Matched primary','Matched second'],row=>{
+      const s=row.distance_intervals.scores;
+      return [s.available+' / '+row.denominator,fmt(s.prior_mm),fmt(s.primary_mm),fmt(s.improvement_mm),s.matched,
+        fmt(s.matched_primary_mm),fmt(s.matched_second_mm)];
+    },panel);
+  }));
+  if(summary.by_truth_distance) section.append(sourceStudyDetails('Distance choices and coverage at each radius',panel=>{
+    const grid=summary.by_truth_distance,fmt=sourceStudyNumber;
+    const joint=!!grid[0]?.distance_activity_coverage;
+    const count=c=>c.denominator?c.hits+' / '+c.denominator+' · '+c.unavailable+' missing':'No cases';
+    panel.append(node('p','These decisions pool the probabilities of all positions at a common distance before choosing a radius. Each original acquisition appears once. '+summary.source_confusion.unassigned_truth_case_ids.length+
+      ' cases lack a unique position on the declared grid and stay in the overall denominator. All distances and errors are in mm.','muted'),
+      sourceStudyRows(['True distance','Position IDs','Returned / original','Bias','RMSE','Distance set','Central interval',...(joint?['Distance and activities']:[])],
+        grid.map(r=>[r.truth_mm,r.source_ids.join(', '),r.available+' / '+r.denominator,fmt(r.bias_mm),fmt(r.rmse_mm),
+          count(r.distance_coverage),count(r.distance_interval_coverage),...(joint?[count(r.distance_activity_coverage)]:[])])));
+    if(grid.length===1)panel.append(node('p','The declared positions share one fixed radius. There is no distance choice to score.'));
+    else panel.append(sourceStudyRows(['True distance',...grid.map(r=>'Chose '+r.truth_mm),'Undecided','Unavailable','Originals'],
+      grid.map(r=>[r.truth_mm,...r.choices.map(c=>c.count),r.undecided,r.unavailable,r.denominator])));
+    if(summary.sampling_bounds){
+      const bounds=c=>c.simultaneous_returned_and_covered_bounds?.map(fmt).join(' to ')||'No cases';
+      panel.append(node('p','The sampling bounds for returning a region that covers truth combine the simultaneous position bounds by original case count. Their confidence level remains '+summary.coverage_confidence+'.','muted'),
+        sourceStudyRows(['True distance','Distance set bounds','Central interval bounds',...(joint?['Distance and activities']:[])],
+          grid.map(r=>[r.truth_mm,bounds(r.distance_coverage),bounds(r.distance_interval_coverage),
+            ...(joint?[bounds(r.distance_activity_coverage)]:[])])));
+    }
+  }));
+  const matrix=summary.source_confusion,choices=node('table'),axes=node('tr'),columns=node('thead'),counts=node('tbody');
+  for(const title of ['True source',...matrix.candidate_ids.map(id=>'Chose '+id),'Undecided','Unavailable','Original cases']){
+    const th=node('th',title);th.scope='col';axes.append(th);
+  }
+  columns.append(axes);choices.append(columns,counts);
+  for(const row of matrix.rows){
+    const tr=node('tr'),th=node('th',row.truth_id+' ('+row.truth_position_mm.join(', ')+') mm');
+    th.scope='row';tr.append(th);
+    for(const count of [...row.choices.map(c=>c.count),row.undecided,row.unavailable,row.denominator])tr.append(node('td',String(count)));
+    counts.append(tr);
+  }
+  section.append(node('h5','Source choices by true position'),choices,
+    node('p',matrix.unassigned_truth_case_ids.length+' original cases lack a unique true position on this grid. '+
+      matrix.rows.reduce((sum,row)=>sum+row.wrong_at_same_radius,0)+' wrong choices had the correct distance.','muted'),details);
+  return section;
+}
+function sourceStudyIncidentSource(saved){
+  const section=node('section'),n=saved.inputs.original_draws_per_event;
+  section.append(node('h4','Common source across the original triggers'),
+    node('p','Source position, distance and statistical uncertainty remain unresolved. Each coordinate below is a tested hypothesis. Distances are measured from the crystal centre.'),
+    node('p',n===1?'One outer draw per trigger cannot estimate sampling error. The period sum reuses those draws.':
+      'Each trigger has '+n+' outer draws. The period sum reuses them. Monte Carlo standard error describes numerical integration only.','muted'));
+  const factor=r=>Number.isFinite(r.log_ratio)?String(r.log_ratio):sourceStudyText(r.status);
+  const precision=r=>{
+    if(Number.isFinite(r.first_order_log_ratio_mcse))return String(r.first_order_log_ratio_mcse);
+    if(r.linear_mcse_underflow&&r.status==='available_first_order_empirical_log_moment')
+      return 'Below numeric range (natural log '+r.ln_empirical_first_order_log_ratio_mcse+')';
+    return 'Unavailable';
+  };
+  for(const h of saved.hypotheses){
+    section.append(node('h5',h.source.id+' · ('+h.source.source_mm.join(', ')+') mm · '+h.distance_from_crystal_center_mm+' mm from centre'));
+    const table=node('table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    for(const title of ['Original trigger','Original log factor','Period-summed log factor','Period-summed Monte Carlo standard error']){
+      const th=node('th',title);th.scope='col';labels.append(th);
+    }
+    head.append(labels);table.append(head,body);
+    const append=(label,a,b,c)=>{
+      const row=node('tr'),th=node('th',String(label));th.scope='row';
+      row.append(th,node('td',a),node('td',b),node('td',c));body.append(row);
+    };
+    h.original.events.forEach((event,i)=>append(event.original_trigger_id,factor(event),
+      factor(h.period_sum.events[i]),precision(h.period_sum.paired_errors[i])));
+    const joint=h.period_sum.joint_error;
+    append('Joint model',factor(h.original.joint),factor(h.period_sum.joint),
+      Number.isFinite(joint.log_ratio_mcse)?String(joint.log_ratio_mcse):
+      Number.isFinite(joint.ln_log_ratio_mcse)?'Below numeric range (natural log '+joint.ln_log_ratio_mcse+')':'Unavailable');
+    const details=sourceStudyDetails('Event conditions, missing terms and numerical errors',
+      box=>box.append(sourceStudySection('Original draws',h.original),sourceStudySection('Period sum',h.period_sum)));
+    section.append(table,details);
+  }
+  if(saved.paired_source_contrasts.length){
+    section.append(sourceStudyDetails('Paired numerical uncertainty between tested positions',box=>{
+      box.append(node('p','Each pair shares spatial draws. Its uncertainty uses the difference for each draw before combining triggers. A missing error leaves the log difference unavailable.','muted'));
+      for(const pair of saved.paired_source_contrasts){
+        box.append(sourceStudySection(pair.source_ids.join(' minus '),{original:pair.original,period_sum:pair.period_sum}));
+      }
+    }));
+  }
+  section.append(node('p',saved.scope,'muted'));
+  return section;
+}
+function sourceStudyEmptyPositions(report){
+  const panel=node('section'),fmt=sourceStudyNumber;
+  const weighted=report.alternatives.every(a=>a.support[report.moving_family].census);
+  const rows=report.alternatives.map(a=>{
+    const s=a.summary,g=a.support[report.moving_family];
+    return [a.source.id,a.source.source_mm.join(', '),fmt(Math.hypot(...a.source.source_mm)),
+      g.groups,s.in_window_parents,fmt(s.numerator_ess),fmt(s.selection_ess),
+      s.zero_empirical_signal?'No signal in this library and time window':sourceStudyText(s.status)];
+  });
+  panel.append(node('h4','Paired source positions with fixed background'),
+    node('p',(weighted?'Each position uses a weighted whole-decay library with the original parent clocks. ':'The same parent ordinals and absolute times select different physical histories at each position. ')+'The final ADC sample is at '+fmt(report.last_sample_ns/1e6)+' ms.'),
+    sourceStudyRows(['Case','Input xyz (mm)','Distance (mm)','Source pulse groups','Parent onsets through last sample','Readout ESS','Selection ESS','Status'],rows),
+    node('p','ESS is effective sample size across the original populations. An all-zero finite library cannot exclude a physical position. No position or uncertainty has been inferred.','muted'));
+  if(weighted){
+    panel.append(node('h4','Ge energy deposits per emitted parent'),
+      sourceStudyRows(['Case','Raw nonzero / total','Weighted probability','Sampling error','Deposit ESS','Unknown response IDs','Unknown probability mass'],
+        report.alternatives.map(a=>{
+          const g=a.support[report.moving_family],c=g.census;
+          return [a.source.id,c.nonzero_parents+' / '+c.initial_parents,fmt(c.hit_probability_estimate),
+            fmt(c.hit_standard_error),fmt(c.hit_weight_ess),g.unknown_parent_ids.join(', ')||'None',fmt(g.unknown_parent_mass)];
+        })),
+      node('p','Angular sampling changes raw counts. The weighted probabilities describe energy deposition before triggering. The two cases share emissions. Unknown waveforms retain their probability mass.','muted'));
+  }
+  if(report.alternatives.every(a=>a.summary.guided_nonzero_by_id)){
+    panel.append(node('h4','Conditional emission sampling at the original arrival times'),
+      sourceStudyRows(['Case','Original trigger','Available nonzero parents'],report.alternatives.flatMap(a=>
+        a.summary.guided_nonzero_by_id.map(e=>[a.source.id,e.original_trigger_id,e.parents]))),
+      node('p','These counts describe simulated marks in each time interval. They do not identify a measured parent. All clocks, zero deposits and unknown waveforms remain in the model.','muted'));
+  }
+  if(report.alternatives.every(a=>a.summary.reused_noise_residuals!=null)){
+    panel.append(node('h4','Selection on the current waveforms'),
+      sourceStudyRows(['Case','Reused noise vectors','All anchors retained','Unknown decisions','New anchor evaluations'],
+        report.alternatives.map(a=>{
+          const s=a.summary;
+          return [a.source.id,s.reused_noise_residuals,s.selected,s.unknown_selection,s.new_selector_evaluations];
+        })),
+      node('p','The two positions share the original Gaussian residuals. Selection frequencies under the proposal are not physical detection probabilities.','muted'));
+  }
+  return panel;
+}
+function sourceStudyEmptyStart(result){
+  const panel=node('section'),fmt=sourceStudyNumber,s=result.summary;
+  panel.append(node('h4','Mixed-source readout from an empty initial inventory'),
+    node('p','The input locations and activities are fixed. New decays include their delayed products. All triggers share one ADC history.'),
+    sourceStudyRows(['Source family','Input xyz (mm)','Input activity (Bq)'],
+      result.inputs.map(f=>[f.family_id,f.coordinates_mm.join(', '),fmt(f.activity_Bq)])),
+    sourceStudyRows(['Population','Parents','Zero deposit','Initial daughters removed','Log numerator','Log selection'],
+      result.populations.map(p=>[p.id,p.counts.drawn_initial_parents,p.counts.zero_deposit_parents,
+        p.initial_deaths_marginalized,fmt(p.log_numerator),fmt(p.log_selection)])),
+    node('p','Effective sample size of '+fmt(s.numerator_ess)+' for readout and '+fmt(s.selection_ess)+
+      ' for selection, from '+s.population_count+' original populations. '+s.reused_cell_draws+
+      ' reused noise draws. Location and uncertainty remain unresolved.','muted'));
+  return panel;
+}
+function sourceStudyEnergyIntegral(paths){
+  const panel=node('section'),fmt=sourceStudyNumber,s=paths.summary,c=s.counts;
+  const rows=paths.sources.flatMap(p=>p.events.map(e=>[p.source.id,fmt(Math.hypot(...p.source.source_mm)),e.original_trigger_id,
+    fmt(e.log_numerator_bounds[0]),fmt(e.log_selection_bounds[0]),fmt(e.log_ratio),sourceStudyText(e.status)]));
+  panel.append(node('h4','Joint energy and trigger calculation'),
+    node('p',c.direct_reused+' direct contributions and '+s.energy_pairs+' upstream energy pairs. Each pair shares the analog response across source positions.'),
+    sourceStudyRows(['Hypothesis','Input distance (mm)','Trigger','Log numerator · lower','Log selection · lower','Log ratio','Status'],rows),
+    node('p',s.original_draws_per_event+' spatial draw(s) per trigger. Fixed energy and angle rules. The original trigger windows, noise and arrival phases are shared. Position and uncertainty remain unresolved.','muted'));
+  const ref=paths.configuration_reference;
+  if(ref)panel.append(node('h4','Original acquisition settings'),
+    node('p','Reference only. These settings were read after the calculation. Individual triggers have no assigned parent here.','muted'),
+    sourceStudyRows(['Configured source','Activity (Bq)','World xyz (mm)','Radius (mm)','Position tested','Radius tested'],
+      ref.sources.map(s=>[s.source_id,fmt(s.activity_Bq),s.coordinates_mm.join(', '),fmt(s.distance_mm),
+        s.position_tested?'Yes':'No',s.radius_tested?'Yes':'No'])));
+  return panel;
+}
+function sourceStudyEnergyProfile(report){
+  const panel=node('section'),fmt=sourceStudyNumber,data=report.summary,rows=[];
+  for(const e of data.events){
+    const id=e.original_trigger_id;
+    if(e.status!=='conditional_kinematics'){
+      rows.push([id,sourceStudyText(e.status),fmt(e.measured_free_rms),'Unavailable','Unavailable']);
+      continue;
+    }
+    const row=(name,r)=>[id,name,fmt(e.measured_free_rms),fmt(r.absorption),fmt(r.escape)];
+    for(const p of e.direct)rows.push(row(p.source_id+' · direct',p));
+    rows.push(row('Any direct direction',e.any_direct_direction),row('One upstream scatter · free angles',e.one_upstream_scatter));
+  }
+  panel.append(node('h4','Photon energy constraints at the measured sites'),
+    node('p','Residual RMS in nominal noise units. The free energy reference uses the saved fit order. Each constrained column takes the lowest residual across both declared lines and all six orders at the same first arrival.','muted'),
+    sourceStudyRows(['Trigger','Incidence','Free reference','Absorption','Escape'],rows));
+  for(const e of data.events)if(e.center_only_slots.length)panel.append(node('p',
+    'Trigger '+e.original_trigger_id+' uses a hypothetical centre for slot '+e.center_only_slots.join(', ')+'.'));
+  if(data.common_direct.length)panel.append(sourceStudyRows(['Common direct source','Input distance (mm)','Pooled residual RMS'],
+    data.common_direct.map(p=>[p.source_id,fmt(p.distance_mm),fmt(p.rms)])));
+  panel.append(node('p','Free angles omit material placement. Pooled residuals compare disjoint windows and do not supply source probabilities or distance estimates.','muted'));
+  if(report.vertices){
+    const paths=report.vertices.summary.flatMap(p=>p.events.map(e=>[p.source_id,e.original_trigger_id,
+      e.witnessed+' / '+e.profiles,e.G4_Al?fmt(e.G4_Al.rms):'—',e.G4_AIR?fmt(e.G4_AIR.rms):'—']));
+    panel.append(node('h4','Single upstream scatter at the energy minima'),
+      sourceStudyRows(['Source','Trigger','Physical paths','Best RMS in Al','Best RMS in air'],paths),
+      node('p','Counts cover line, order and terminal combinations with an explicit vertex. A missing vertex at the minimum leaves other energies open.','muted'));
+  }
+  if(report.transfer){
+    const t=report.transfer,ids=t.source_points.map(s=>s.id);
+    const pairs=t.summary.flatMap(e=>e.paired.map(row=>[e.original_trigger_id,row.order.join(' → '),
+      fmt(row.incident_keV),row.terminal,...ids.map(id=>Number(row.densities[id]).toExponential(4))]));
+    panel.append(node('h4','Upstream scatter and first Ge interaction'),
+      node('p','Paired conditional density ('+t.density_units+') at fixed energies and measured coordinates. '
+        +t.points_per_material+' angular nodes per available material. Later interactions, energy integration and trigger selection are omitted.','muted'),
+      sourceStudyRows(['Trigger','Slot order','Line (keV)','Terminal',...ids],pairs));
+    for(const e of t.summary){
+      const count=Object.entries(e.statuses).filter(([key])=>key.startsWith('unknown')).reduce((n,[,v])=>n+v,0);
+      if(count)panel.append(node('p','Trigger '+e.original_trigger_id+' has '+count+' unresolved transfer terms.'));
+    }
+  }
+  return panel;
+}
+function sourceStudyClusterCones(report,noise,response,readout){
+  const panel=node('section'),fmt=sourceStudyNumber,g=report.geometry;
+  const points=[...report.points].sort((a,b)=>a.distance_mm-b.distance_mm);
+  panel.append(node('h4','Common source geometry across measured cells'),
+    node('p','Slots with the same strip pair share one energy centroid. '+report.nominal_triples+
+      ' line and order combinations give '+points.length+' nominal external intersections. '+
+      report.unresolved_triples+' combinations are numerically unresolved.'),
+    sourceStudyRows(['Trigger','Strip pair','Slots','Energy (keV)','Centroid XYZ (mm)'],report.events.flatMap(e=>
+      e.clusters.map(c=>[e.original_trigger_id,c.cell.join(', '),c.slots.join(', '),fmt(c.energy_keV),c.position_mm?.map(fmt).join(', ')]))),
+    node('p','At '+fmt(report.model.tolerance_deg)+'° angular tolerance the far field is '+
+      sourceStudyText(g.far_field?.status??'unknown')+'. These bands show geometric compatibility only.'),
+    sourceStudyRows(['From centre (mm)','To (mm)','Status'],g.radial_summary.map(b=>
+      [fmt(b.radial_mm[0]),fmt(b.radial_mm[1]),sourceStudyText(b.status)])));
+  if(!points.length)return panel;
+  const label=node('label','Inspect an intersection by distance '),pick=node('select'),detail=node('div');
+  points.forEach((p,i)=>pick.append(new Option((i+1)+' · '+fmt(p.distance_mm)+' mm',String(i))));
+  label.append(pick);
+  const show=()=>{
+    const p=points[Number(pick.value)],rows=report.events.map((event,i)=>{
+      const b=event.branches[p.branch_indices[i]];
+      return [event.original_trigger_id,fmt(b.incident_keV),b.order.map(k=>event.clusters[k].cell.join(',')).join(' → '),
+        fmt(b.cone.half_angle_deg),fmt(p.radial_derivative_mm_per_degree?.[i])];
+    });
+    detail.replaceChildren(node('p','Detector-centred XYZ (mm)  '+p.real_mm.map(fmt).join(', ')),
+      sourceStudyRows(['Trigger','Line (keV)','Strip-pair order','Cone angle (°)','Local radial change (mm/°)'],rows));
+    const index=report.points.indexOf(p),local=noise?.points[index];
+    if(local?.status==='local_noise_only'){
+      const parts=local.radial_variance_by_trigger_mm2.map((v,i)=>
+        report.events[i].original_trigger_id+' · '+fmt(Math.sqrt(v))+' mm');
+      detail.append(node('p','Local radial noise scale '+fmt(local.radial_noise_scale_mm)+
+        ' mm. Individual trigger contributions in quadrature  '+parts.join(', ')));
+    }else if(local)detail.append(node('p','Noise sensitivity unavailable ('+sourceStudyText(local.status)+').'));
+    if(response){
+      const factors=response.points[index].factors.map(f=>{
+        const event=report.events.find(e=>e.original_trigger_id===f.original_trigger_id);
+        const branch=event.branches[f.branch_index];
+        const order=branch.order.map(k=>event.clusters[k].cell.join(',')).join(' → ');
+        return [f.original_trigger_id,fmt(branch.incident_keV),order,sourceStudyText(f.status),
+          fmt(f.incoming_optical_depth),fmt(f.cosine_residual),fmt(f.log_cosine_delta_coefficient),fmt(f.log_local_guide)];
+      });
+      detail.append(node('h4','Two-scatter escape at this position'),
+        sourceStudyRows(['Trigger','Line (keV)','Strip-pair order','Status','Optical depth','Cosine residual',
+          'ln coefficient','ln noise guide'],factors),
+        node('p','The coefficient multiplies the exact cone constraint in cosine (mm⁻⁶ keV⁻² per emitted photon). The local guide spreads that constraint using nominal electronic noise. Neither column includes trigger selection or source probabilities.','muted'));
+    }
+    if(readout){
+      const rows=readout.events.flatMap((e,j)=>e.orders.flatMap(o=>{
+        const order=o.order.map(k=>report.events[j].clusters[k].cell.join(',')).join(' → ');
+        const prefix=[e.original_trigger_id,order,fmt(e.first_positive_ns),fmt(o.unrestricted_rms)];
+        if(o.status!=='available')return [[...prefix,'—','—','—',sourceStudyText(o.status)]];
+        return o.curves.filter(c=>c.point_index===index).map(c=>[
+          ...prefix,fmt(c.incident_keV),fmt(c.limiting_second_deposit_keV),fmt(c.minimum_rms),
+          sourceStudyText(c.minimum_location??c.status)]);
+      }));
+      detail.append(node('h4','Full waveform at fixed cell positions and onset'),
+        sourceStudyRows(['Trigger','Strip-pair order','Onset (ns)','Free RMS','Line (keV)','Second recoil (keV)','Escape RMS','Minimum'],rows),
+        node('p','Root mean square (RMS) residuals use nominal noise units. Free RMS allows both energies to vary. Escape RMS fixes the first recoil from the source direction and restricts the second to the Compton range. A boundary limit may be unattainable.','muted'));
+    }
+  };
+  pick.onchange=show;show();
+  panel.append(label,detail,node('p','The list is ordered by distance. Each derivative varies one cone opening angle while holding the others fixed. No probability or calibrated interval is assigned.','muted'));
+  if(noise)panel.append(node('p','Noise scales hold the cell grouping and branch fixed at the saved fits. They exclude model error, source ambiguity and selection effects.','muted'));
+  return panel;
+}
+function sourceStudyRecoil(report){
+  const panel=node('section'),s=report.summary;
+  panel.append(node('h4','Sensitivity to bound-electron motion'),
+    node('p','Each column counts directions where the highest first-recoil energy density favors a finite location or the far field. The second energy is unrestricted.'),
+    sourceStudyRows(['Trigger','Stationary electron · finite / far','Bound electron · finite / far'],
+      report.records.filter(r=>r.terms).map(r=>[r.original_trigger_id,r.stationary.join(' / '),r.empirical.join(' / ')])),
+    node('p',s.known+' of '+s.terms+' energy responses available. The count compares models on the same rays. It does not measure source probability.','muted'));
+  return panel;
+}
+function sourceStudyQuietClock(clock,trigger){
+  const panel=node('section'),pct=x=>(100*x).toFixed(3)+'%',lower=x=>pct(Math.floor(x*1e5)/1e5);
+  panel.append(node('h4','Background current across all original windows'),
+    node('p','Each parent is counted once across the shared clock. Earlier pulses can still contribute voltage when no current enters a window.'),
+    sourceStudyRows(['Background','No additional current','Unresolved mass','No earlier signal guaranteed'],
+      clock.positions.map(p=>[p.source.id,lower(p.summary.quiet_probability_bounds[0])+' – '+pct(Math.ceil(p.summary.quiet_probability_bounds[1]*1e5)/1e5),
+        pct(p.summary.unresolved_probability),pct(p.summary.no_possible_start_probability)])));
+  if(trigger)panel.append(node('h4','Retention of the fixed pulse additions'),
+    sourceStudyRows(['Pattern','Background','All anchors retained, at least','Maximum −log retention'],
+      trigger.groups.flatMap((g,i)=>g.alternatives.map(a=>[i+1,a.source.id,lower(a.joint_retention_bounds[0]),
+        sourceStudyNumber(a.max_log_selection_adjustment)]))),
+    node('p','The lower bounds include tail voltages, noise, digitization and multistrip selection. Other histories may also pass. The conditions apply only to the injected patterns.','muted'));
+  return panel;
+}
+function sourceStudyTwoCellUnion(report,adc,transfer,predictions){
+  const panel=node('section'),fmt=sourceStudyNumber,events=report.events,s=report.summary;
+  const unknown=s.unresolved_original_trigger_ids;
+  panel.append(node('h4','Original two-site positions on the full readout clock'),
+    node('p',s.nominal_points+' nominal intersections from '+s.triples+' line and order combinations. '+
+      (unknown.length?'The original reconstruction remains unresolved for '+unknown.join(', ')+'. ':'')+
+      'These intersections are conditional guides. They do not establish source positions or a distance interval.'),
+    sourceStudyRows(['Trigger','Original fit','First onset (ns)','Strip-pair order','Deposits (keV)','Free RMS'],
+      events.flatMap(e=>e.orders.map(o=>[e.original_trigger_id,sourceStudyText(e.fit_status),fmt(e.first_active_ns),
+        o.order.map(i=>e.cells[i].join(',')).join(' → '),o.deposits_keV?.map(fmt).join(', '),fmt(o.unrestricted_rms)]))));
+  if(adc){
+    const groups=adc.groups;
+    panel.append(node('p','At the fixed energy peaks, the '+adc.summary.points+' intersections give '+
+      groups.length+' distinct pulse patterns. Locations within one pattern share the same electronic response.'),
+      sourceStudyRows(['Pattern','Locations','Background','Selected / used','Unknown decisions','Effective samples (signal / selection)'],
+        groups.flatMap((g,i)=>g.alternatives.map(a=>{
+          const v=a.summary;
+          return [i+1,g.point_indices.length,a.background_source_id,v.selected+' / '+v.reused_residuals,
+            v.unknown,fmt(v.numerator_ess)+' / '+fmt(v.selection_ess)];
+        }))),
+      node('p','Each pattern is added to the complete saved background before digitization. Counts use shared noise samples. Missing native responses and concentrated weights prevent a source ranking.','muted'));
+  }
+  if(report.points.length){
+    const label=node('label','Inspect a conditional location '),pick=node('select'),detail=node('div');
+    const entries=report.points.map((p,i)=>({p,i})).sort((a,b)=>a.p.distance_mm-b.p.distance_mm);
+    for(const {p,i} of entries){
+      const group=adc?.groups.findIndex(g=>g.point_indices.includes(i));
+      pick.append(new Option((group>=0?'Pattern '+(group+1)+' · ':'')+fmt(p.distance_mm)+' mm',String(i)));
+    }
+    const show=()=>{
+      const p=report.points[Number(pick.value)];
+      detail.replaceChildren(node('p','XYZ (mm)  '+p.position_mm.map(fmt).join(', ')+
+        '. Radial noise scale with positions and clocks held fixed  '+fmt(p.fixed_position_radial_noise_mm)+' mm.'),
+        sourceStudyRows(['Trigger','Line (keV)','First strip pair','Second strip pair','Escape (keV)'],
+          events.map((e,i)=>{
+            const b=e.branches[p.branch_indices[i]];
+            return [e.original_trigger_id,fmt(b.incident_keV),...b.order.map(k=>e.cells[k].join(',')),fmt(b.escape_keV)];
+          })));
+      const entry=transfer?.points[Number(pick.value)];
+      if(entry)detail.append(sourceStudyRows(['Trigger','Optical depth','Transmission','ln coefficient'],
+        entry.factors.map((f,i)=>[events[i].original_trigger_id,fmt(f.incoming_optical_depth),
+          fmt(f.incoming_optical_depth==null?null:Math.exp(-f.incoming_optical_depth)),fmt(f.log_cosine_delta_coefficient)])),
+        node('p','Log of local source volume per three first-recoil energies (mm³/keV³)  '+fmt(entry.log_volume)+
+          '. The per-photon coefficients multiply cone constraints. Neither quantity gives a source probability.','muted'));
+      if(predictions){
+        const summary=predictions.summary;
+        detail.append(node('h4','Other triggers along this direction'),
+          node('p',summary.available+' of '+summary.prediction_ids+' other windows have two-site responses. '+
+            summary.fitted+' have a resolved original fit. Compare the selected location with a parallel beam along the same ray.'),
+          sourceStudyRows(['Trigger','Original status','Compatible / saved modes','Finite RMS','Far-field RMS'],
+            predictions.records.map(r=>{
+              const pair=r.rms[Number(pick.value)];
+              return [r.original_trigger_id,sourceStudyText(r.fit_status),r.compatible_modes+' / '+r.modes,
+                fmt(pair?.[0]??null),fmt(pair?.[1]??null)];
+            })),
+          node('p','Each entry is the smallest projected waveform residual in nominal noise units across available orders, lines, modes and terminal outcomes. Sites and onsets are held fixed. These same-acquisition comparisons cannot establish common membership or calibrated distance.','muted'));
+      }
+    };
+    label.append(pick);pick.onchange=show;show();panel.append(label,detail);
+  }
+  return panel;
+}
+function sourceStudyClusterHistory(report,linear){
+  const panel=node('section'),fmt=sourceStudyNumber,s=report.summary,bounds=report.conditional_bounds;
+  const range=(key,index)=>{
+    const values=bounds[key].map(r=>r.unrestricted_rms[index]);
+    return fmt(Math.min(...values))+' – '+fmt(Math.max(...values));
+  };
+  panel.append(node('h4','Shared readout across '+report.selected_original_trigger_ids.join(', ')),
+    node('p',s.sample_codes+' original codes and '+s.backgrounds+' fixed backgrounds. Earlier current extends into '+
+      s.earlier_support_windows+' of '+s.windows+' windows. Other pulses start within '+s.overlapping_windows+' windows.'),
+    node('p','Largest earlier contribution in nominal noise units before and after removing the two decays  '+
+      fmt(s.max_earlier_raw_rms)+' → '+fmt(s.max_earlier_projected_rms)+'.'),
+    sourceStudyRows(['Background','Population','Raw RMS','Earlier only, projected','Full, projected'],
+      report.histories.map((h,i)=>[h.source_id,h.id,range('raw',i),range('earlier_projected',i),range('projected',i)])),
+    node('p','Each range covers '+s.order_combinations+' order combinations with unrestricted signal energies. Backgrounds are fixed examples on the same clock. These residuals cannot assign a parent or identify overlap in a measured event.','muted'));
+  if(linear)panel.append(node('h4','Local response of the saved three-site fits'),
+    sourceStudyRows(['Trigger','Saved RMS','Free energy and onset','All linear terms','Within position and onset bounds','Positive energies'],
+      linear.events.map(e=>[e.original_trigger_id,fmt(e.original_rms),fmt(e.energy_and_onset_rms),fmt(e.orthogonal_rms),
+        sourceStudyText(e.support?.inside_box),sourceStudyText(e.support?.positive_face)])),
+    node('p','Only '+linear.summary.within_box_and_positive+' of '+linear.summary.expected+
+      ' constrained linear minima respect the bounds and positive energies. The linear response can extrapolate beyond its valid range. The original fits are unchanged.','muted'));
+  return panel;
+}
+function sourceStudyMeasuredProfiles(artifacts){
+  const fits=artifacts.filter(r=>r.binding_status==='bound'&&r.kind==='gegi_measured_position_onset_fit_v1').map(r=>r.summary);
+  if(!fits.length)return [];
+  const panel=node('section'),rows=[],sites=[],fmt=sourceStudyNumber;
+  for(const r of fits){
+    const order=r.configuration.interaction_order,tid=r.original_trigger_id;
+    const start=r.initialization_source;
+    rows.push([tid,start.alternative_index,order.join(' → '),fmt(r.accepted_first_interaction_onset_relative_ns),
+      fmt(r.native_weighted_residual_rms),r.accepted_steps+' / '+r.attempted_steps,sourceStudyText(r.optimization_status)]);
+    for(const [i,slot] of order.entries()){
+      const held=r.energy_face?.held_sites.includes(i),energy=r.accepted_energies_keV?.[i];
+      const coordinates=r.accepted_response_status==='available'&&!held&&energy>0?
+        r.accepted_free_vector.slice(3*i,3*i+3).map(fmt).join(', '):held?'Held at zero energy':'Unavailable';
+      sites.push([tid,slot,r.configuration.cells[slot].join(', '),fmt(energy),coordinates]);
+    }
+  }
+  panel.append(node('h4','Measured positions and first arrival'),
+    node('p','Time is relative to each original trigger. Residual RMS uses nominal noise units across all contacts and samples. These local fits leave source position unresolved.','muted'),
+    sourceStudyRows(['Trigger','Alternative','Slot order','Arrival (ns)','Residual RMS','Accepted / tried','Stop'],rows),
+    sourceStudyRows(['Trigger','Slot','Strip pair','Energy (keV)','Fitted XYZ (mm)'],sites));
+  return [panel];
+}
 async function openSourceStudyResults(){
   if(!sourceStudy||sourceStudyBusy)return;
   const name=sourceStudy.name,generation=sourceStudyGeneration;sourceStudyBusy=true;sourceStudyControls();
@@ -1997,9 +4119,34 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
+      ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions)]:[]),
+      ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),
+      ...(reply.two_cell_recoil?[sourceStudyRecoil(reply.two_cell_recoil)]:[]),
+      ...sourceStudyMeasuredProfiles(reply.artifacts),
+      ...(reply.clustered_history?[sourceStudyClusterHistory(reply.clustered_history,reply.clustered_linear)]:[]),
+      ...(reply.clustered_source_geometry?[sourceStudyClusterCones(reply.clustered_source_geometry,reply.clustered_source_sensitivity,reply.clustered_escape_response,reply.clustered_readout)]:[]),
+      ...(reply.population_empty_start?[sourceStudyEmptyStart(reply.population_empty_start)]:[]),
+      ...(reply.empty_start_positions?[sourceStudyEmptyPositions(reply.empty_start_positions)]:[]),
+      ...(reply.incident_paths?.kind==='gegi_energy_incidence_integral_v1'?[sourceStudyEnergyIntegral(reply.incident_paths)]:[]),
+      ...(reply.measured_incident_energy_profile?[sourceStudyEnergyProfile(reply.measured_incident_energy_profile)]:[]),
+      ...(reply.measured_incident_finite_source?[sourceStudyFiniteResult(reply.measured_incident_finite_source)]:[]),
+      ...(reply.joint_population_source_position?[sourceStudyFiniteResult(reply.joint_population_source_position)]:[]),
+      ...(reply.config.source_model==='finite_inventory_parent_population_joint_adc_importance'
+        ?[sourceStudyPopulationPositionAction(name)]:[]),
+      ...(reply.measured_incident_common_source?[sourceStudyIncidentSource(reply.measured_incident_common_source),
+        ...(!reply.measured_incident_finite_source?[sourceStudyFiniteAction(name,reply.measured_incident_common_source)]:[])]:[]),
+      ...(!reply.measured_incident_common_source&&reply.artifacts.some(row=>row.binding_status==='bound'&&
+        ['gegi_measured_incident_phase_v1','gegi_measured_incident_site_fit_v1'].includes(row.kind))
+        ?[sourceStudyIncidentAction(name)]:[]),
       sourceStudySection('Declared inputs',{source_model:reply.config.source_model,run_name:reply.config.run_name,original_trigger_ids:reply.config.original_trigger_ids,source_points:reply.config.source_points}),
       sourceStudySection('Numerical source result',reply.summary),
-      ...(reply.population_selection_refinement?[sourceStudyPopulationIntegral(reply.population_selection_refinement)]:[]),
+      ...(reply.population_activity_profile?[sourceStudyPopulationRates(reply.population_activity_profile)]:[]),
+      ...(reply.population_zero_marginal?[sourceStudyPopulationRates(reply.population_zero_marginal)]:[]),
+      ...(reply.population_rate_selection?[sourceStudyPopulationRates(reply.population_rate_selection)]:[]),
+      ...((reply.population_activity_profile||reply.population_zero_marginal)&&!reply.population_rate_selection
+        ?[sourceStudyProjectedRateAction(name)]:[]),
+      ...(reply.population_selection_refinement?[sourceStudyPopulationIntegral(reply.population_selection_refinement),
+        ...sourceStudyMixedRateAction(name,reply.artifacts)]:[]),
       ...(reply.population_importance_integral?[sourceStudyPopulationIntegral(reply.population_importance_integral)]:[]),
       ...((reply.parent_arrival_anchor_refinements||[]).length?[sourceStudyArrivalAnchorRefinements(reply.parent_arrival_anchor_refinements)]:[]),
       ...((reply.parent_arrival_diagnostics||[]).length?[sourceStudyParentArrivals(reply.parent_arrival_diagnostics)]:[]),
@@ -2021,14 +4168,18 @@ async function openSourceStudyResults(){
         sourceStudySection('Modeled-subset conditional result',reply.independent_event_likelihood.modeled_subset),
         sourceStudySection('Saved per-event factors',reply.independent_event_likelihood.per_event_factors)]:[]),
       ...(reply.source_comparison?[sourceStudyComparison(reply.source_comparison)]:[]),
-      sourceStudySection('Independent evidence',reply.m4),sourceStudySection('Model support',reply.m5),sourceStudySection('Saved tasks and reopening',reply.m6));
+      ...reply.m4.filter(r=>r.kind==='gegi_source_position_holdout_v1').map(sourceStudySourceHoldout),
+      sourceStudySection('Independent interaction evidence',reply.m4.filter(r=>r.kind!=='gegi_source_position_holdout_v1')),
+      sourceStudyDetails('Model support',box=>box.append(sourceStudySection('Supported models and limits',reply.m5))),
+      sourceStudyDetails('Saved tasks and reopening',box=>box.append(sourceStudySection('Task records',reply.m6))));
     if(reply.artifacts.length){
       const saved=node('section');saved.append(node('h4','Saved evidence files'));
       for(const entry of reply.artifacts){
-        const item=node('details'),reference=node('p','Saved file: ');
-        reference.append(node('code',entry.ref));
-        item.append(node('summary',entry.title+' · task '+sourceStudyText(entry.execution_status)+' · scientific status '+sourceStudyText(entry.scientific_status)),
-          reference,sourceStudySection('Saved numerical summary',entry.summary));saved.append(item);
+        const title=entry.title+' · task '+sourceStudyText(entry.execution_status)+' · scientific status '+sourceStudyText(entry.scientific_status);
+        saved.append(sourceStudyDetails(title,box=>{
+          const reference=node('p','Saved file: ');reference.append(node('code',entry.ref));
+          box.append(reference,sourceStudySection('Saved numerical summary',entry.summary));
+        }));
       }
       target.append(saved);
     }
@@ -2891,7 +5042,8 @@ function openSourceStudies(){openRunList();if($('gegi-studies').open)void refres
 $('gegi-studies').ontoggle=()=>{if($('gegi-studies').open&&!sourceStudyBusy)void refreshSourceStudies();};
 $('gegi-study-from-candidates').onclick=openSourceStudies;
 $('gegi-study-refresh').onclick=refreshSourceStudies;
-$('gegi-study-register').onclick=registerSourceStudy;
+$('gegi-study-register').onclick=()=>registerSourceStudy();
+$('gegi-study-holdout').onclick=()=>registerSourceStudy(true);
 $('gegi-study-configuration-name').oninput=sourceStudyControls;
 $('gegi-study-configuration-acquisition').onchange=sourceStudyPreparedInputs;
 $('gegi-study-prepared-input').onchange=showSourceStudyPreparedInput;
@@ -3663,7 +5815,7 @@ $('event-previous').onclick=()=>moveSavedEvent(-1).catch(e=>notice(e.message,tru
 $('event-next').onclick=()=>moveSavedEvent(1).catch(e=>notice(e.message,true));
 $('group').onchange=showGroup;
 $('setup').onclick=checkPrerequisites;
-$('check').onclick=async()=>{if(busy||active||!executableSelection())return;const version=selectionVersion,button=$('check'),focused=document.activeElement===button;busy=true;checked=null;showPose();controls();try{const submitted=config(),serialized=JSON.stringify(submitted),batched=batchSelection(),gegi=gegiSelection();const reply=await api(gegi?'/api/workflow/check-gegi':batched?'/api/workflow/check-batches':'/api/workflow/check',batched?{request:batchRequest(submitted)}:{config:submitted});if(version!==selectionVersion||JSON.stringify(config())!==serialized){notice('Selection changed while Check was pending. Check the current setup.');return;}if(gegi&&(reply.kind!=='local_gegi_workflow_v1'||reply.status!=='checked_configuration'||typeof reply.check_id!=='string'))throw Error('Check did not authorize this GeGI configuration.');const pendingAngle=batched&&submitted.angle_deg!==undefined&&submitted.angle_deg!==0&&reply.execution_enabled===false&&reply.resolved?.source_pose;if(batched&&(reply.kind!=='local_scenario_batch_execution_v3'||reply.schema_version!==3||(!pendingAngle&&(reply.execution_enabled!==true||typeof reply.check_id!=='string'))))throw Error('Check did not authorize batch execution.');checked=reply;$('checked-plan').textContent=JSON.stringify(checked.resolved,null,2);showPose(checked.resolved);notice(gegi?'GeGI configuration checked. Run records the selected source, all readout channels and signal-based imaging.':pendingAngle?'Angle and geometry inputs checked. Nonzero-angle execution is unavailable: the fixed pilot failed source-position identity; end-to-end acceptance is pending.':batched?'Exact count checked: '+submitted.primary_count+' initial primaries in '+checked.resolved.batching.batch_count+' serial batches. Run uses this checked plan.':'Gamma configuration checked. Run uses its checked energy, source anchor and 20-primary settings.',false,true);}catch(e){if(version===selectionVersion){checked=null;notice(e.message,true);}}finally{busy=false;controls();if(focused&&button.isConnected&&!button.disabled&&document.activeElement===document.body)button.focus({preventScroll:true});}};
+$('check').onclick=async()=>{if(busy||active||!executableSelection())return;const version=selectionVersion,button=$('check'),focused=document.activeElement===button;busy=true;checked=null;showPose();controls();try{const submitted=config(),serialized=JSON.stringify(submitted),batched=batchSelection(),gegi=gegiSelection();const reply=await api(gegi?'/api/workflow/check-gegi':batched?'/api/workflow/check-batches':'/api/workflow/check',batched?{request:batchRequest(submitted)}:{config:submitted});if(version!==selectionVersion||JSON.stringify(config())!==serialized){notice('Selection changed while Check was pending. Check the current setup.');return;}if(gegi&&(reply.kind!=='local_gegi_workflow_v1'||reply.status!=='checked_configuration'||typeof reply.check_id!=='string'))throw Error('The GeGI configuration is unavailable.');if(batched&&(reply.kind!=='local_scenario_batch_execution_v3'||reply.execution_enabled!==true||typeof reply.check_id!=='string'))throw Error('The batch plan is unavailable.');checked=reply;$('checked-plan').textContent=JSON.stringify(checked.resolved,null,2);showPose(checked.resolved);notice(gegi?'GeGI configuration checked. Run records the selected source, all readout channels and signal-based imaging.':batched?'Exact count checked: '+submitted.primary_count+' initial primaries in '+checked.resolved.batching.batch_count+' serial batches. Run uses this checked plan.':'Gamma configuration checked. Run uses its checked energy, source anchor and 20-primary settings.',false,true);}catch(e){if(version===selectionVersion){checked=null;notice(e.message,true);}}finally{busy=false;controls();if(focused&&button.isConnected&&!button.disabled&&document.activeElement===document.body)button.focus({preventScroll:true});}};
 $('start').onclick=async()=>{
   if(busy||active||!executableSelection())return;
   const version=selectionVersion;
@@ -3709,7 +5861,7 @@ function copyAsNewRun(job){
   const selection=importedConfig(job.selection,job.execution_contract==='serial_batches_v3');
   applyConfiguration({...selection,name:uniqueRunName(job.name+'-copy')});
   showTask('standard');showPage('new');
-  notice('Copied '+job.name+' with its saved source, seed and electronics. Review the new name and settings, then Start simulation.');
+  notice('Copied '+job.name+' with its saved source, seed and electronics. Start simulation when ready.');
 }
 $('load').onclick=()=>{if(!busy&&!active)$('import').click();};
 $('import').onchange=async()=>{
@@ -3724,7 +5876,7 @@ $('import').onchange=async()=>{
     }
     applyConfiguration(selection);
     showTask('standard');showPage('new');
-    notice('Configuration loaded. Review the settings, then Start simulation.');
+    notice('Configuration loaded.');
   }catch(e){
     if(generation===importGeneration)notice(e.message,true);
   }finally{

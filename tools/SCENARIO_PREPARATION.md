@@ -26,11 +26,9 @@ mm/ns/keV/deg/V/K units. The native overlap check uses 10000 samples and seed
 26092632. A prepared beamOn command is an input, not an emitted event census.
 
 Original model temperature is 78 K, contact 1/readout is 0 V, and contact 2 is
-+500 V for AK02 / +700 V for SAP22. Check binds exact model/catalog/include/profile
-bytes and reviewed metadata using only the Python standard library. It performs
-no fresh YAML physics parse, private-upstream lookup, output creation, subprocess
-or runtime lookup. Prepare independently calls the existing model parser in the
-existing locked Linux environment. No 77 K override or carrier calculation occurs.
++500 V for AK02 or +700 V for SAP22. Check reads model, catalog, include and
+profile metadata using the Python standard library. Prepare calls the model
+parser in the locked Linux environment and retains the 78 K setting.
 
 From the project root, use an explicitly selected **existing** Python interpreter:
 
@@ -100,9 +98,3 @@ source_macro_prepared, transport_not_executed, charge_not_executed and
 readout_not_executed. Unknown activity, energy closure, experimental geometry and
 acquisition limitations remain explicit. Native preparation is not new-source
 transport/full-chain acceptance, calibrated Li CCE or experimental validation.
-
-`transport/test_scenario_prepare.py` uses pure configuration and mocked native
-tests; retained fixtures are under `.local/m11a-preparation/mock-tests/`. These
-tests do not execute Geant4, remage, Julia or installed environments. Later actual
-geometry checks must be recorded separately, after source writers have exited.
-M7a's accepted SAP22 chain is reused; M8/M9 still await the owner's second computer.

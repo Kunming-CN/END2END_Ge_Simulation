@@ -1,9 +1,7 @@
 # Maintaining the project
 
 For a maintained-guide-only change, run `python -B tools/build_site.py --guide-only`.
-It generates `guide.html` and updates that page's manifest entry and reference
-census while reusing all saved site assets. It does not rebuild or validate the
-full site. Other presentation changes retain the existing generator modes.
+It updates the guide and its file inventory using the saved site assets. Other presentation changes retain the existing generator modes.
 
 The website and the local workflow have different jobs. The public site is a
 saved-results browser; `Control.cmd` is the primary local application. The older
@@ -969,7 +967,11 @@ lists, and positive `noise_count`. Both seed lists have the same length and all
 2N uint64 values are distinct. The native reference may be any matching saved
 document containing `native_response_identity` and `native_channels`; no old
 case, source point or path is hard-coded. Optional fields are
-`noise_batch_size` (default32) and a `resources_before_execution` binding.
+`noise_batch_size` (default32), a `resources_before_execution` binding
+and `save_family_voltage_products` (default false). The last option
+retains compact voltage products during the original response sum.
+It adds no extra response or noise draws. A completed aggregate waveform
+cannot supply the missing family products later.
 
 ```text
 python -B tools/gegi_population_importance_run.py prepare .local/my-population-run --config .local/my-population-run-config.json
@@ -1173,9 +1175,40 @@ weighted-population selection refinement. Its declaration kind is
 `source_refinement` and `target_population`, the full ordered
 `selected_original_trigger_ids`, and `activity_grid` entries
 `{id, source_activity_scales:[{source_id, scale}]}`. Supply a positive scale for
-every original parent source and include the all-one baseline. Activities are
-reported in Bq; initial Ba inventory scales only with its declared associated
-Cs source. It is not an independently adjustable third source.
+every nuclear source in original order and include the all-one baseline.
+Activities are reported in Bq. Initial Ba inventory scales only with its
+declared associated Cs source.
+
+If the original target includes external monoenergetic photon backgrounds,
+each grid point also needs `photon_rate_scales` with one `{source_id, scale}`
+entry per emission source in its original order. Keep both lists separate.
+Each photon scale multiplies its own saved positive emission rate in
+photons per second. Retain the original photon energy, position, emission
+origin, complete mark library, zero deposits and failures. The legacy
+population count `new_source_parent_decays` includes all new origins.
+Use the separate families for decay and emission counts. An isotope-only
+population cannot acquire a new background by rate scaling. The existing
+zero-mark marginal operator also requires its original support and executed
+code evidence. It cannot silently replace a missing joint target.
+Control exposes `Save joint rate profile` only on a registered weighted
+selection result with both nuclear and external photon components. Enter
+a new study name and add explicitly named positive multipliers for all
+sources. The fixed all-one row preserves the original rates. Reopening
+the saved result reads the declared grid and its complete populations.
+
+An optional `background_prior` integrates uncertainty in the photon
+rates. Use kind `common_external_rate_prior_before_observation` and
+`components` containing `photon_rate_scales` and a positive `mass` for
+each distinct vector. The masses sum to one. Declare this law before
+observing the group. In Control the option is initially off. Fill the
+complete grid with the same set of two or more external rate vectors for
+every nuclear setting. One vector applies to the whole acquisition.
+The density ratio for each saved population is the prior-weighted sum
+of the complete component density ratios, including the compensator for
+each rate. Apply it to numerator, selection and both unknown bounds before
+dividing the original population means. Keep individual component results
+and the shared-population covariance. The zero-mark consumer inherits the
+same law and uses its own nonzero intensities. No nominal rate is inferred.
 The complete marked-Poisson density ratio includes all zero and nonzero marks
 and inventory counts, reweighting both numerator and selection against the
 unchanged original proposal and population denominator. No population, native,
@@ -1186,8 +1219,15 @@ Register it through the existing Advanced saved-study entry with role
 `population_activity_profile`, `stages: []`, the original acquisition/source
 points and `finite_inventory_parent_population_joint_adc_importance` model.
 Control retains every original ID, explicit activity point, known/unknown terms,
-paired population error and cross-grid covariance; grid points share the same
+paired population error and cross-grid covariance. Grid points share the same
 saved samples. The baseline preserves original rows and aggregates exactly.
+For new profiles the grid comparison shifts the original log contributions
+before adding the count-dependent rate corrections. Common compensators
+cancel only inside the conditional contrasts and normalized influences.
+Subtract influences within each original population in signed log space
+before summing their squares. A missing linear value with an underflow
+flag retains its natural logarithm. Historical grids keep their original
+covariance and numerical limits. Never regenerate them to change this field.
 This remains a numerically unresolved finite-grid diagnostic, without a best
 source, activity estimate or uncertainty/coverage claim.
 The fixed five-point saved profile has been registered and reopened as
@@ -1435,6 +1475,41 @@ append the indicated suffix to `gegi_measured_incident_path_integral_v1`.
   additionally uses d³r at that vertex with its own proposal correction.
   Exterior samples retain zero mass. The uniform time density cancels
   its own proposal and source flight enters once.
+  Optionally add a nonempty top-level `measured_position_guides` list.
+  Each entry gives `original_trigger_id`, the bound `hypothesis_result`,
+  its zero-based `alternative_index` and a bound `completion` for one
+  measured position/onset fit. Each original alternative can be updated
+  once. Omit the list to use the unchanged center mixture. Keep the entire
+  original trigger group in either case.
+
+  The fit records xyz in flight order. Preparation puts each xyz back in
+  its original slot by index, even for repeated strip pairs. The plan
+  retains the original center, the active proposal mean, the measured
+  stopping status and the complete roster. Both sampling and the full
+  six-permutation density use the updated mixture. The measured onset,
+  energies and voltage residual supply no time draw, weight or selection
+  factor. By default all three fitted sites must be active. For a
+  partial proposal update declare `active_slots` on that entry, using
+  the sorted zero-based original slot indices with positive energy.
+  For example, `[1, 2]` updates only the last two numerical means
+  and keeps the original centre for slot zero. That centre remains
+  unmeasured. A mismatch with the actual positive slots, a missing
+  completion or an ineligible fit leaves the group unavailable before
+  sampling. Physical chain starts still require all three active sites.
+  Conflicting identities and duplicate updates are refused. Resume and
+  Control reopen the same bindings. The `position_guidance` summary follows
+  the incidence, combined, phase and site-fit results.
+
+  To allocate a separate share of draws to the listed fits, supply
+  `proposal.measured_component` with a numerical `mass` strictly between
+  zero and one and a positive `position_sigma_mm`. Each trigger needs a
+  listed fit. The component samples these fits uniformly. The new scale
+  applies only to their positive slots. Held slots retain the original
+  centre and broad Gaussian width. The remaining mass uses the complete
+  Gaussian and radial proposal. Each of the six ordered densities includes
+  both components, regardless of which generated the point. Omit the
+  component to keep the existing sampling stream. A saved draw keeps its
+  original density.
 * `requirements` (`_requirements_declaration`, new JSON file) takes
   `prepared` pointing to prepared.json and `passive_rates` receipts.
   Initialize only explicitly declared missing energies separately.
@@ -1526,6 +1601,963 @@ original anchor for changed signals. Never shift observed ADC codes or
 adopt a nearby trigger. The translated terms share noise and spatial
 draws. Reopen phase COMPLETE.json as `measured_incident_phase`. No
 new independent histories or evidence of convergence follow.
+
+### Common-source positions and numerical uncertainty
+
+In Control, open Results for a study bound to one measured period sum
+or its site-energy comparison. Choose a separate study name and select
+`Save common-source evidence`. This explicit action reads the original
+integral and its period sum, saves a derived study and opens its results.
+Reopening reuses the saved result. It starts no detector, noise or
+selection job. The command-line equivalent for the result file is
+
+```
+python -B tools/gegi_incident_source.py --phase-result PHASE_DIR/COMPLETE.json --output NEW_JSON
+```
+
+The role is `measured_incident_common_source`. Bind the original archive,
+ordered ID group, incident model and source points. Each row of the
+source table holds one position fixed across every trigger. Positions are
+in world mm and distances are Euclidean distances to the crystal centre
+in the bound detector geometry. They describe the tested hypotheses.
+The original and period-summed factors share draws. Keep them separate.
+Only the declared isolated-photon model with a valid observation partition
+and all event factors can give a joint conditional log ratio.
+
+The numerical errors use one contribution per original outer draw in
+each lane. Sum over orders, families, lines and terminals within each
+draw before computing the paired log-ratio moments. Unknown terms keep
+their original indices. Within one estimator, different trigger IDs use
+separate numerical streams. Source comparisons subtract the two signed
+influences at each shared draw before forming the variance. A single
+outer draw cannot provide this error. No log difference is reported when
+the paired error is unavailable. A numerical error on a log ratio supplies
+no statistical interval on source location. This diagnostic preserves
+unavailable location and uncertainty fields alongside the reasons.
+
+For a separate conditional analysis, open the registered common-source
+study. Control offers a finite estimate only when paired errors and another
+saved common-source study exist. Supply a new name and explicitly select
+the independent calculation on the same observations. Confirm exhaustive
+support and enter each prior mass conditional on selection of the group and
+the observed pre-trigger frames. Enter the requested probability in (0,1].
+No prior or check is selected automatically.
+
+The equivalent command is
+`python -B tools/gegi_incident_finite_source.py --declaration DECLARATION --output NEW_JSON`.
+Use kind `gegi_measured_incident_finite_source_v1_declaration`. The fields
+`primary` and `independent_check` bind the two common-source results by
+`ref` and `sha256`. Set `conditioned_prior.kind` to
+`exhaustive_positions_given_selected_group_and_pre_frames`, include
+`credible_mass` and supply `points` with each original `id`, `source_mm`
+and positive `mass` in order, summing to one. A null prior or check
+records unavailability. Reopen as `measured_incident_finite_source`.
+
+Both runs need complete isolated-event factors, separate numerical
+streams and the same observation and physical model. Compare each event,
+joint log factor and paired source contrast. Individual Monte Carlo
+standard errors must be positive and at most one. Differences must be
+within twice the combined error. The check contributes no likelihood.
+The primary period sum enters once per group with one prior mass per
+position. Results retain unresolved pairs, the mean position and covariance,
+mean crystal-centred distance and standard deviation, and discrete credible
+sets including ties. Combine equal radii before constructing distance sets.
+The mean distance can differ from the distance to the mean position.
+Both runs use the same terminal quadrature. Its bias remains unassessed.
+No continuous interval or experimental coverage follows from this analysis.
+
+**Evidence from each original trigger** compares the first declared
+position with each alternative. The log evidence is the log numerator
+difference minus the log selection difference. For each lane keep
+the saved offset, maximum shifted row and log relative sum separate
+until summing all signed terms. This preserves small changes alongside
+large common log factors within the precision of the saved terms.
+The first position fixes the additive offset only. The posterior keeps
+the declared prior and every trigger. The table also shows each trigger
+stream's contribution to the numerical variance of the mean coordinates
+and distance. Combine variances across streams, keeping paired positions
+within a draw. These contributions describe integration noise.
+
+For the complete population model the numerator and selection apply
+to the entire sample union. A saved rate-grid contrast omits the
+unchanged baseline maxima within one position. Restore each position's
+own two maxima before forming any cross-position difference. Keep
+the original conditional ratio, unknown bounds and row counts. The
+shared readout supplies no independent per-trigger error components.
+For comparisons between rate vectors, center each weighted population
+column on a supported original row. Keep its baseline log weight and
+rate correction apart until comparing totals. Use the same reference
+rule independently for selection and readout, then apply the declared
+pre-selection masses once.
+
+**Position uncertainty at equal and different distances** groups the
+original world positions at identical distances. The total mean squared
+position spread equals the weighted sum of the within-radius position
+variances and the variance of the conditional centres. The latter
+depends on direction as well as distance. The distance variance uses
+the actual radii, even when a conditional centre lies between positions.
+The three covariances with distance use world x, y and z in that order.
+The two integrations use their own conditional masses.
+
+Open **Incidence, absorption and escape** on an eligible isolated-photon
+result to compare the distribution after anchor selection with the one
+after observing the codes. For each original trigger the six cells cross
+direct incidence, aluminium scatter and air scatter with absorption and
+escape. Multiple incident lines also give a joint line and path table.
+The declared masses refer to emitted photons. Inferring isotope activities
+requires the parent model. No cell assigns a path to a measured trigger.
+
+For several triggers and several emitted energies, **Emission lines
+and paths** gives the probability that every photon has one particular
+energy, plus the probability of at least two distinct energies. These
+alternatives partition the group. A common line may come from many
+decays. Both location distributions use all six path cells at every
+trigger and all original positions. The comparison keeps the same
+selected-group prior and the same original denominators.
+
+**Photon energy balance** uses the original physical node ledger in
+keV. Absorption has zero outgoing energy. Escape retains the actual
+outgoing photon energy and its original quadrature weight. Each shifted
+clock uses the same physical ledger with its own readout and selection
+mass. For each trigger the emitted energy equals the active Ge deposit,
+passive recoil and escaping energy combined, up to rounding.
+
+For the whole group, add the conditional means and variances at a
+fixed source position under the isolated-photon assumption. Then mix
+over positions, retaining the variance of those conditional means.
+The numerical errors on means and changes use the original paired
+draws, including the effects of every trigger on the common position.
+They exclude the systematic error of the fixed integration rule.
+
+Each term already contains the emitted line weight. Split its saved
+period sum between absorption and escape using the relative node masses
+in that lane. The escape energy width is already in the node. Sum all
+orders, shifts and nodes within their original draw. For a group, form
+the probability of at least one passive scatter or at least one escape
+at each shared position before averaging over positions. Selection uses
+the declared conditioned prior. Observed codes update both the path
+fractions and the position weights. Paired errors retain these effects
+on each original draw across positions. A one-sided sample leaves the
+class probability numerically unresolved. The second integration
+provides a separate estimate and shares the fixed quadrature rule.
+
+Open **Position by incidence across the group** or **Position by terminal
+outcome across the group** for the two conditional comparisons. All
+direct and at least one passive scatter partition the first comparison.
+All absorbed and at least one escape partition the second. Multiply
+each position probability by its corresponding group fraction after
+readout and normalize across the same positions. The second state
+minus the first uses both estimates on the same original draw. Vary
+one trigger's contribution at a time and retain the other triggers'
+mean factors at that position. Both states retain the initial selection
+denominator. No term supplies a measured path label or an extra event.
+When either state lacks numerical support, the marginal result stays
+available independently of this comparison.
+
+**Which photons scatter and escape?** uses the six joint path masses
+of each trigger at each position. A group can have neither process,
+scattering only, escape only, both on distinct photons only, or at
+least one photon with both processes. A photon with both takes
+precedence even when other photons in the group scatter or escape.
+One trigger in this isolated-photon model cannot realize the
+distinct-photons alternative.
+
+For the shared-photon probability given both processes, divide the
+last mass by the sum of the last two after mixing positions. Each
+position keeps its own selection denominator. The same draw contributes
+to both alternatives and both integration stages before the variance
+is formed. The conditional position summaries retain the joint masses
+before normalizing across positions. These comparisons are descriptive
+within the declared isolated-photon model.
+
+The distance result also gives a central credible interval with endpoints
+on the declared radii. Group equal radii first. Retain an entire boundary
+atom when its cumulative probability reaches the tail limit. Each omitted
+tail has at most half the probability outside the requested level. The
+interval can include a low-probability radius absent from the highest-mass
+set. The mass between endpoints comes solely from the declared support.
+
+Both finite-position models also report the first-order Monte Carlo
+standard error of the primary posterior means for X, Y, Z and distance
+in mm. For a quantity f at position i, the derivative of its mean with
+respect to the log likelihood is `p_i (f_i - mean(f))`. Multiply by the
+saved paired influence of the original numerical draw, subtracting the
+same reference influence from every position before summing. Add variances
+only across separate numerical streams. Preserve zero empirical variance
+and underflow as unavailable, except that a coordinate fixed by the
+declared support is exactly constant. The check contributes no extra
+observation or increase in sample size. These errors measure numerical
+integration and stay separate from the posterior covariance and width.
+
+### Projected selection on a saved rate grid
+
+In a registered activity or zero-marginal profile open `Find matching
+selections`. Choose a stable projected-noise result on the same original
+populations and give the new study a distinct name. The read-only lookup
+requires both inputs to be registered. Only `Save projected rates` forms
+the derived quantities. Neither opening a study nor picking an option
+launches transport, native response, a noise stream or a selector.
+
+The file-based entry is
+`python -B tools/gegi_population_rate_selection.py --declaration DECLARATION --output NEW_JSON --study NEW_STUDY_JSON`.
+The declaration contains only `kind=gegi_saved_population_rate_selection_v1_declaration`,
+`rate_profile` and `stable_selection`. Bind each input by project-relative
+`ref` and `sha256`. The optional manifest registers as
+`population_rate_selection` on the original acquisition.
+
+The original complete or zero-marginal population factors and ADC numerators
+remain fixed. A projected selection row already contains the admitted ADC
+cell once and the weighted outside estimate over all declared noise draws.
+Apply the saved population density ratio to the entire selection and its
+unknown upper term. The same ratio is already in the saved numerator.
+Preserve the projected noise count, streams and unknowns independently of
+the original profile. The unit-rate point copies the projected result and
+its stable paired error. Other points use the same population order and
+signed influences for covariance and contrasts. An existing external-rate
+marginal supplies its saved per-population mixture factors. Zero-mark
+conditioning also requires the matching original response proof and
+executed mean-only noise operator. A small error underflow or a log ratio
+of zero cannot establish quantitative precision.
+
+### A designated source on a shared population readout
+
+Use this path when several decays or emissions contribute on the same
+clock. Open a saved joint population study in Control and choose
+`Load registered positions`. Select one observation and a designated
+family. For a source containing several isotopes, select the families
+at the same location before entering masses. Each position comes from
+the source table of a registered calculation. Specify the primary result
+and independent check per position.
+Missing evidence remains visible. One projection, its stable error result
+and rate points built on the same populations cannot count as independent
+integrations. Other source locations stay fixed. Moving a Cs source also
+requires a separately simulated initial Ba inventory at its new location.
+Use `Record an unavailable position` for declared alternatives with no
+registered calculation. Their absence keeps quantitative output unavailable.
+
+The default `numerical_coupling` is `disjoint`. An explicitly declared
+`paired_by_population` design instead requires the same ordered original
+population IDs, population seeds, noise seeds and inner counts across
+positions within each run. It subtracts the signed influences for each
+paired population before estimating contrast uncertainty. Keep the actual
+rosters and forward libraries distinct. The primary run and its independent
+check still require disjoint streams across all positions. Partial matches,
+missing paired errors or zero empirical contrast variance stay unresolved.
+
+For an explicit roster, use
+`python -B tools/gegi_population_position.py --declaration DECLARATION --output NEW_JSON --study NEW_STUDY_JSON`.
+Register the optional manifest as a separate study. Use declaration kind
+`gegi_joint_population_source_position_v1_declaration`. Set `family_id`
+to the physical parent family ID. Bind `observation` to the original
+deduplicated ADC observation, and `anchor_admission` to the existing
+observed-cell result on the same selector or null if absent. Every file
+binding uses project-relative `ref` and `sha256`. Each ordered member of
+`positions` has a distinct hypothesis `id`, actual world `source_mm`,
+`primary` and `independent_check`. Each lane contains a `result` binding
+or an explicit `unavailable_reason`. For an activity profile, also name
+one `rate_point_id` or `background_marginal_id`. Keep the complete
+declared source roster and all original IDs, even when no result exists.
+
+The optional `co_located_sources` lists the additional parents by
+`family_id` and isotope `source_id`. Each needs its own complete forward
+library at the declared point in both integrations. They share one
+position prior and one observed readout. Preserve every separate decay
+clock, rate and initial inventory. Omitting the list keeps the original
+single-family comparison.
+
+For unknown source strength choose `integrate the full rate grid` for
+every available lane. Enter a positive prior mass for each saved rate
+vector, summing to one. Missing positions remain explicit. All positions
+and both runs must use the same physical rates and masses. In a file
+declaration set `integrate_rates=true` beside each available `result`
+and add a top-level `joint_rate_prior` with
+`kind=common_joint_rate_prior_before_anchor_selection` and ordered
+`components`. Each entry names its rate point `id`, `mass`,
+`source_activities_Bq` (each `source_id`, `activity_Bq`) and
+`photon_rates` (each `source_id`, `energy_keV`,
+`emitted_photons_per_second`, or an empty list for nuclear-only inputs).
+Use the original physical family IDs in both lists.
+
+The rate law describes one whole acquisition at each position before
+anchor selection. For each population, sum prior mass times the saved
+density ratio over all rates. Multiply both original lanes and unknown
+upper terms by that sum, then divide the two population means. This keeps
+the rate dependence of the selection probability. The connected initial
+Ba process follows its Cs rate in every component. If an external-rate
+law already exists, its conditional masses must be preserved and enter
+only once. The separately declared position prior below is conditional
+on selection under this rate law.
+
+If the coordinate is known independently, choose **Known location**
+under **Position model**. Select the full grid and enter its prior
+masses and the requested credible probability. The file equivalent
+uses one entry in `positions`, a null `conditioned_prior`, disjoint
+streams and a `known_position` object containing the matching
+`position_id` and `credible_mass`. Supply the same `joint_rate_prior`
+as above. A lone registered position never selects this mode implicitly.
+
+Here the complete accepted codes imply selection. At the supplied site,
+the posterior weight of a rate vector is proportional to its original
+prior mass times its numerator. The selection-only distribution uses
+the same masses times the selection factors. Do not divide each rate
+weight by its own selection probability again. Missing admission or
+independent evidence leaves rates unavailable. Optional library errors
+apply to activities and history probabilities. The supplied coordinate
+and distance do not enter position estimates or position coverage.
+
+To compare a parent or external photon source with zero rate, select
+**Add a zero-rate alternative** under the full rate grid. Choose a saved
+vector, a new ID and the families to switch off. Enter a positive prior mass
+for every vector, including the original grid. For a position comparison
+only fixed backgrounds may be switched off. At a supplied location
+the designated parent may also be switched off. In a file, append the complete vector
+to `joint_rate_prior.components`, set `base_rate_id` to the original ID
+and set the specified rates to zero Bq or zero photons/s. Keep every other rate,
+energy and family in its original order. If an external photon prior
+exists, it fixes the photon support. Include its entire support and
+conditional masses at each new nuclear vector. Use at least two
+distinct vectors in total.
+
+For a disabled family with original integrated intensity Λ, the density
+ratio against the original population is exp(Λ) for count zero and
+exactly zero otherwise. The full model counts all marks. The saved
+zero-marginal model uses its nonzero count and nonzero integrated
+intensity, including nonzero marks outside the windows. Apply this rule
+separately to the associated initial Ba deaths when switching off Cs.
+The saved population, all original unknowns and both denominators stay
+intact. No compatible samples in either lane leaves the comparison
+unavailable. Control shows these counts even when no estimate is returned.
+
+For each isotope that can be absent, sum over all rates and positions
+where any parent of this isotope has positive activity. The resulting
+probability includes the specified prior. **Compare complete rate vectors**
+also shows the two alternatives and their log odds. The decision uses
+the same paired errors and independent comparison as the full grid.
+A vector with no active parents has undefined isotope shares. Its
+probability and the presence comparisons remain in the calculation.
+When several families use one isotope, the named on/off rows also
+isolate each switchable family. A fixed background can therefore be
+compared even when the localized source always emits the same isotope.
+The pooled and named rows describe the same populations. Do not add them.
+Photon emission is compared separately for each family at its bound
+energy. A nonzero rate can still produce zero emissions in the window.
+With deposits enabled, each optional source has three states. Its rate
+is zero, its rate is positive without a deposit, or its rate is positive
+with at least one deposit. Only the latter two depend on the selected
+window or union. Include linked initial Ba deposits with Cs. Each original
+population contributes its rate weights to the appropriate states.
+Supporting row counts can overlap across the two no-deposit states.
+Probabilities sum to one in each integration.
+
+The separate conditional row gives the probability of a deposit given
+a positive rate and the full recorded signal. Combine the positive-rate
+terms over all positions before normalizing. The error uses the same
+population for both terms and includes the selection weight. For the
+zero-marginal law, the library error also accounts for changes in the
+relative rates inside a population as the nonzero mark mass changes.
+One-sided support leaves the empirical precision unresolved. These rows
+describe simulated histories and do not identify the cause of a trigger.
+
+For spatial estimates open **Compare complete rate vectors** to see
+the position with and without each optional background. Sum the joint
+probability over all matching rate cells at each site, then normalize
+over positions within that state. The original priors and selection
+already enter those cells. Differences between the two mean locations
+and mean radii use the same underlying populations and shared libraries.
+Each state retains its own position probabilities, covariance, central
+distance interval and comparison with the second integration. These
+are conditional results on the declared grid. Correlations in the prior
+can also move the conditional means.
+
+To study a saved rate point at a known location, select the original
+model, one fixed point or a saved external-rate marginal. Request deposit
+coincidences, readout timing or both. Use only `position_id` inside
+`known_position` and omit `joint_rate_prior` and `credible_mass`.
+Both integrations must describe the same rate model. The display keeps
+the physical units, original population counts, unknowns and source
+bindings. The complete rows remain in the saved result.
+The all-one rate point retains the original population law. It can be
+compared with a direct estimate of that law only on independent streams.
+Reopening the same original populations under two names adds no evidence.
+
+When comparing unknown positions, use a null `conditioned_prior` for
+diagnostics. For a quantitative position result
+use `kind=exhaustive_positions_given_joint_anchor_selection` and provide
+the ordered `points` and `credible_mass` as in the finite-source workflow.
+Here all observed pre-trigger samples enter the joint ADC factor. The
+prior conditions only on joint anchor acceptance. The isolated-photon
+prior conditions on pre-trigger frames as well and cannot be substituted.
+The second numerical integration never contributes another observation.
+
+The numerical checks retain all unknown bounds and disallow promotion
+of missing, concentrated or incompatible evidence. A known log cell ratio
+above zero stays recorded, with its physical inconsistency flagged.
+Only stable paired errors on complete populations can support quantitative
+output. Compare the joint scores and position contrasts with the existing
+numerical limits. Inference is conditional on finite forward libraries.
+
+When the original transport design supports it, set
+`library_sampling_law=independent_uniform_complete_mark_libraries`.
+`gegi_population_library_error.py` propagates finite library sampling
+error to the position and distance means. At fixed proposal, the score
+for original parent j is M times its count minus the family total for
+a library of size M. The zero-marginal version uses the positive marks
+and the rate-dependent exposure term from the saved zero proof. A
+shared library contributes once across all positions and families.
+For position log odds, difference the two effects of each original
+mark before squaring. The radius comparison pools its positions first.
+Distinct libraries that share a seed, truth file or record set leave
+this error unavailable. Keep it separate from integration error and
+posterior spread. Experimental accuracy remains unassessed.
+
+For simulated deposit coincidences, tick **Show coincident energy
+deposits** or set `deposit_coincidences=true` in a joint position
+declaration. This optional summary uses the complete population histories
+and the original position posterior. An unavailable position keeps the
+summary unavailable. The first and last actual sample instants delimit
+each closed span in ns. Earlier pulses still enter the saved readout.
+The summaries count positive Ge deposits in those spans, without
+attributing a measured trigger to any of them.
+
+**Energy deposited in germanium** averages the original positive steps
+in keV for each complete family. Include zero-deposit draws. A step in
+two windows enters each window and only once in the union. Total energy
+is formed within each population before estimating its sampling error.
+These energies come directly from the saved transport marks and require
+no voltage products.
+For cobalt, the two original photon lines, unresolved line ancestry
+and all remaining steps partition each family total. Without common
+birth windows only the family total is available. For new Cs-137 the
+energy partition separates direct branches, explicit Ba-137m
+descendants and the remaining steps. The initial inventory has a
+separate family total, including when it shares an activity parameter
+with a new Cs source. A secondary shower stays on its original branch.
+Only the family totals enter the combined energy.
+
+Each drawn parent, external photon or initial inventory death counts
+once per span. Drawing the same mark twice represents two occurrences.
+Within one history, the photon count tracks distinct photon branches
+emitted along the nuclear chain. Secondary showers keep their ancestral
+branch. This measures simulated ancestry, not cascade calibration.
+
+The designated group includes the named source, its co-located
+families and linked initial inventories. For an unknown location,
+compare the positions conditional on any designated deposit in the
+union and on none. With timing enabled a second comparison requires
+the deposited step to be in the original response group still in
+drift at that window's trigger. Use steps through the trigger only.
+A population enters each side at most once. Reweight its readout
+numerator and retain the original joint selection denominator.
+Both comparisons keep the marginal result and use the paired
+populations for changes in coordinates and distance. An unsupported
+state at any location leaves the comparison unavailable.
+
+For multiple families, every population falls into one of three cases
+within each window or its union. It has no deposit, deposits from one
+specified family alone, or deposits from multiple families. Repeated
+births of the same family still count as one family. New Cs parents and
+initial Ba daughters keep distinct identities even though their rates
+are linked. Rows for a family together with others can overlap. Presence
+in every window allows different occurrences of that family. None of
+these indicators requires the drift spans to overlap at one sample.
+For a new Cs-137 parent only an explicit Ba-137m ancestor (1000561371)
+of the depositing track identifies a daughter descendant. Among other
+steps, the direct branch requires a non-ion child of the original Cs
+track. Descendants of that child stay on the branch. An untagged step
+alone gives no timing or branch assignment.
+
+For each later window the Cs rows combine all earlier windows whose
+last sample precedes its first sample. The selector lists their original
+IDs. Compare the direct branches in those earlier spans with the later
+Ba descendants using the new parent occurrence IDs. The same population
+can contain both same-parent and different-parent pairs. Initial Ba
+deaths have a separate row and use their sampled death time once.
+
+The conditional Cs row asks whether at least one direct branch and a
+later identified Ba descendant share a new parent. Its denominator is
+the union of the ordered pair indicators, including initial inventory.
+A population with several pairings enters once. The cobalt row uses
+only resolved populations with deposits from both lines, including
+populations that exhibit both shared and separate parents. Each
+conditional probability combines the numerator and denominator over
+all positions before division. A missing denominator stays unavailable.
+Keep the numerical and shared library errors on this same ratio.
+
+For a spatial study, the shared-parent and other-parent centres use
+the absolute mass of each eligible state at each position. Normalize
+across positions within the state. A population without an eligible
+pair contributes to the original selection denominator and to neither
+state numerator. The marginal estimate still includes the full roster.
+
+The cobalt ancestry range places all unresolved mass first in the
+separate-parent class and then in the shared-parent class. If only
+unresolved line histories have support, the range spans zero to one
+and the resolved probability remains unavailable. These extremes
+describe ambiguous ancestry at the sampled weights. They provide no
+sampling confidence level or measured event assignment.
+
+With readout timing enabled, the cobalt drift rows require each
+step's original group to be in drift at one shared trigger sample.
+Use only deposits from that window's first sample through this trigger.
+The group combines qualifying triggers after matching each separately.
+A single parent can have several response groups. The condition does
+not decompose measured charge into individual photon signals.
+Each group row counts a population once across all qualifying pairs.
+Touching or overlapping windows can share a step and cannot form an
+ordered pair. The group still reports shared steps separately.
+
+When cobalt-60 is present, the result also partitions simulated
+populations by which of its two diagnostic lines contribute deposits.
+Use the closed emission windows in the bound source contract. Trace
+each step back through secondary showers to the original photon created
+by RadioactiveDecay. Count the population occurrence rather than the
+library record, so drawing a record twice gives two different parents.
+A population can have line pairs from the same parent, different
+parents, or both. The other categories retain single lines, neither
+line and unresolved ancestry. These categories are exclusive within
+each window and the group. No energy cut is applied to observed samples.
+
+For timing alone, select **Show overlapping drift times** or set
+`readout_timing=true` independently of `deposit_coincidences`. This reads
+the saved responses one population at a time. For each group a sample
+is in its drift span from onset inclusive to the last native knot
+exclusive. Overlap requires two distinct histories at the same actual
+sample. The calculation merges intervals within a history, skips gaps
+in the recorded union and uses each original trigger column exactly.
+For each trigger, compare the physical onset of every active drift
+group with the first sample in that trigger's own window. A group
+starting exactly on the first sample belongs to the window. Earlier
+and in-window groups can come from the same parent. Overlapping groups
+from one occurrence count as one history. The table reports this
+overlap separately from overlap between different histories. Reaching the
+final native knot ends the drift span even if the voltage persists.
+At an anchor with no active drift span, a nonzero saved mean on any
+channel comes from free decay under the quiet-start model. A zero sum
+can include cancellation. Timing alone gives no per-parent amplitude
+or measured trigger assignment. A missing response leaves timing
+unavailable while separately requested deposit results remain usable.
+For mixed origins, both spans must include the same trigger sample.
+The group takes the union over these per-trigger coincidences. Source
+families of the same isotope count as one isotope. Initial daughter
+inventory and external photons remain separate from new decays.
+
+When both integrations saved `save_family_voltage_products` on
+every population, **Source voltages on the selected samples** shows
+the expected mean square of each family's signed response and twice
+the mean product for each pair. Each average uses the 34 channels
+and all samples of the selected window, including tails. The union
+counts shared columns once. New parents, initial inventories and
+external photons have separate terms. A negative pair term reduces
+the total, and a positive one increases it. These quantities have
+units of V². They describe signal overlap before noise, digitization
+and selection, conditioned on the complete observation. They do not
+measure deposited energy or assign a measured pulse to one family.
+
+The designated group includes its linked initial inventories.
+With other families present, compare the group, the other families,
+and their signed cross term. The final difference adds the group
+mean square and cross term within each population before propagating
+errors. It keeps the original selection and readout weights. A
+zero-activity hypothesis requires the separate population rate law.
+
+The total comes directly from the summed response. The saved closure
+difference compares it with the sum of all diagonal and doubled pair
+terms before averaging populations. Errors use each original weighted
+population once with its own selection contribution. The optional
+library error retains shared marks. Missing products withhold only
+this view. Never regenerate an old response to populate it.
+
+With both controls selected, the drift comparison counts positive Ge
+steps from the first sample through the trigger time, including both
+endpoints. It joins on the parent or inventory occurrence and family.
+Among histories drifting at that trigger, all, some or none may have
+deposited energy in this span. The disjoint row requires two nonempty
+sets with no shared occurrence at that trigger. The group counts the
+union of those cases. Later deposits still enter the full-window rows.
+An occurrence can contain several physical interaction groups.
+
+The group view evaluates the joint indicator on each complete population.
+It never multiplies per-window estimates. At each position use the
+weighted observed-cell numerator to average indicators. Average those
+fractions with the position probabilities. Numerical errors include the
+paired selection term through the position weights. Optional library
+errors combine the contributions from the same original mark before
+squaring. Each integration retains the original population counts and
+positive and matching row counts by position. Paired positions share
+sampling units. One-sided samples, unresolved errors and disagreement between
+integrations stay visible. Empirical zeros and ones do not prove certainty.
+
+With a common pre-selection rate prior, `summary.joint_strength` combines
+the position probabilities with rate probabilities at each position.
+The latter are proportional to the prior times the observed-code numerator.
+The observed cell already implies selection, so there is no second
+selection divisor. The two numerical runs must agree on the conditional
+probabilities and paired rate contrasts. Unresolved rates leave a usable
+position intact. The mean, standard deviation and covariance with distance
+retain Bq for parent activity and photons per second for photon emission.
+Pool equal rates across the other source and background settings before
+forming the discrete credible set at the declared mass. Include ties and
+report the probability actually returned. A fixed input has no rate set.
+The pairwise covariance uses the full rate vectors, in the product of
+the two reported units. Correlations are dimensionless and undefined for
+a fixed rate. They describe the joint posterior including its prior.
+
+For each variable rate or defined isotope share, open **Position and
+distance correlations**. Each integration uses every position and
+complete rate vector once. The cross moment averages the product of
+the centred coordinate and centred rate. Coordinates include the
+radius itself. Rates use Bq, photons/s or an activity fraction from
+zero to one. A fixed coordinate has zero covariance and no correlation.
+The standard errors refer to covariance. The two integrations and
+any shared library estimate retain their separate sampling units.
+Known locations supply no spatial moments.
+
+Open **Compare complete rate vectors** to see the original combinations
+of Bq and photons per second. The credible set includes all ties.
+Where several photon rates share a parent vector, a second table sums
+their probabilities before comparing nuclear activities. The reference
+is the largest primary probability. Each alternative stays unresolved
+unless the log odds favour the reference by more than two numerical
+standard errors in both integrations and the paired contrasts meet the
+usual agreement limits. This comparison conditions on the fixed forward
+libraries. Any library sampling error appears separately.
+
+**Joint choice** compares the most probable combination of location
+and parent activities with all other declared combinations, retaining
+the same samples across each log odds comparison. Pool the photon
+settings within each combination. For distance, also pool all sites
+at the same radius. The marginal winners need not form the joint
+winner. A fixed location or radius supplies no choice on that axis.
+
+For variable parent activities, expand **How selection and readout
+change the activity probabilities**. Select one position or keep
+**All positions combined** to include location uncertainty. Each vector
+has three probabilities. The first is its specified mass before anchor
+selection. The second weights each rate point by its joint acceptance
+probability. The third weights the original mass by the probability of
+the observed codes. Normalize each column at this position and pool the
+external photon settings for the same nuclear vector. The change from
+column two to three isolates the readout contribution. Dividing the
+third column by acceptance again would change the result.
+
+The combined acceptance column averages over the declared position
+prior conditional on acceptance. The combined readout column instead
+sums the joint posterior over positions. Keep each selection law
+normalized at its own position. For the readout use a single normalizer
+over all positions and rates. Within a shared stream, combine the
+influences of the contributing positions before estimating the error.
+
+Under **All positions combined**, expand the joint position or
+distance rows. The reference mass of a position and activity vector
+is the accepted position prior times the activity probability after
+acceptance at that position. The readout mass sums the corresponding
+posterior cells. For tied distances, sum each law over the contributing
+positions before taking the log change. The joint error uses the same
+population or library mark for the selection term and the observation
+normalizer. Held-out scores read the true combination only after
+sealing these laws. An unresolved comparison stays out of the mean
+score and in the original denominator.
+
+The two changes use natural logarithms. Their errors share the original
+population draws. Subtract the stored rate-specific log ratio influence
+from the joint rate influence to recover the selection term. Apply the
+same intensity correction to the two lanes of each rate when propagating
+empirical library error. Old grids without paired moments retain their
+original summaries. A concentrated or unresolved selection term leaves
+the changes descriptive and does not invalidate a usable position.
+
+For an isotope share, sum the parent activities of its families in each
+rate vector and divide by that vector's total parent activity. Average
+the resulting fractions using the joint probabilities. Exclude the
+initial daughter inventory and external photon rates. This quantity
+describes source activity, not the fraction of accepted triggers.
+
+For total activity in Bq, sum inside each complete vector before
+averaging. Report a subtotal for each repeated isotope and a combined
+total across isotopes. Count every new parent once. A vector with no
+active parent still contributes its zero total even when the share is
+undefined. The same joint weights determine the spread of the sum,
+location covariance, credible set and numerical error.
+
+The joint parent activity set contains complete vectors in the displayed
+family order, in Bq. Sum over positions and external photon rates for
+each distinct vector before selecting the set. Combining separate marginal
+sets could introduce activity vectors absent from the declared model.
+For holdout containment, exactly one vector must match all configured
+active isotopes, locations and activities. Ambiguous family assignments stay
+unavailable. The joint containment is descriptive.
+
+For varying activity vectors, the position and activity set retains
+each position ID with its actual vector. The distance and activity set
+also pools positions at the same radius before selecting members. Both
+sum out the external photon rates at each combination. The errors
+use a separate membership indicator on every position and rate cell.
+Control lists each included combination and its probability. A single
+fixed radius supplies no independent distance choice.
+
+For variable parent activities and inferred geometry, first pool the
+external photon settings within each complete nuclear vector. The
+position variance in mm² is the mean squared displacement around the
+conditional centres plus the weighted squared displacements of those
+centres from the marginal mean. Apply the same rule to radius itself.
+The numerical error of the second term includes the movement of the
+conditional centres. Use separate estimates for the two integrations.
+
+Each mean and returned region has its own primary integration error.
+For joint strength, add the conditional rate and position log influences
+of each original population before estimating the variance. The optional
+library estimate combines contributions from the same simulated parent
+across positions, rates and families before squaring. Keep the two errors
+separate from posterior spread. Mean errors use the axis units. Region
+errors are dimensionless and hold the original membership fixed.
+The second integration uses the same observations and prior. It reports
+the probability inside the original region and which values enter or
+leave when the region is constructed again.
+
+Control shows the declared conditional prior, posterior and natural
+logarithm of their posterior-to-prior ratio. For an equal radius, sum
+both masses across all member positions before taking the log ratio.
+A single declared radius has zero change by design. Large study records
+and tables are rendered when opened.
+
+### Held-out source positions
+
+Freeze a separate `gegi_source_position_holdout_v1_roster` before inspecting
+estimation outcomes. Use `coordinate_frame=canonical_transport_world_mm`,
+`crystal_center_mm=[0,0,0]` and the same explicit `conditioned_prior` as
+above. Record `held_out_from_development=true` only for independently held
+cases. List all development acquisition report bindings under
+`development_acquisitions`. Each ordered entry in `cases` has a unique
+`case_id`, an `acquisition` binding to the completed candidate-acquisition.json,
+`selected_original_trigger_ids` and `repeat_of`. Use null for an original
+and the preceding original case ID for a replay of that history. Bind
+files by project-relative `ref` and `sha256` throughout.
+
+For a separate rate study at known geometry, set `conditioned_prior`
+to null. Use a `known_position` object with the original `position_id`,
+`source_mm` and `credible_mass`. Use `designated_source` and
+`co_located_sources` for families at that location. For either known or
+unknown geometry, list any other nuclear families under `fixed_parents`
+with their `family_id`, isotope `source_id` and world `source_mm`.
+Each fixed coordinate must agree across positions and integrations.
+Freeze the identical `joint_rate_prior` for every case. Positive grids
+support activity error and set containment. Include explicit zero rates
+for an on/off comparison. Use **Score held-out acquisitions**.
+The configured positive parent activities supply truth. A repeated
+history adds no independent case. An off-grid activity, wrong site,
+missing estimate or reused forward seed remains unavailable.
+
+The positive and negative truth rows retain false positives, false
+negatives, undecided and unavailable outcomes. For each returned
+probability the binary Brier score is the squared probability of the
+wrong state. Log loss is the negative natural logarithm of the true
+state probability. Both include undecided cases with finite probabilities.
+Report both integrations on the same originals. Ambiguous assignments
+among families of one isotope leave the joint activity containment
+unavailable while retaining the isotope comparison. For repeated
+isotopes, the source decision uses the number of active parents at
+each location. Partial occupancy among indistinguishable parents is
+unassigned. Variable sources with a unique full activity assignment
+have separate bias, root mean square error and paired changes in Bq.
+At known geometry any requested
+sampling bounds cover the single joint activity set outcome. Supplied
+positions never enter the spatial coverage table.
+
+For a joint estimate with uncertain strength also freeze the identical
+`joint_rate_prior` in the holdout roster. The central distance interval,
+distance set and position set are scored separately. Compare containment
+among scoreable outcomes with the mean probability actually returned in
+each region. Discrete ties can push this probability above the requested
+level. Missing intervals remain unavailable even if a distance set exists.
+
+**Joint position and activity errors** uses only originals with a
+uniquely matched nuclear vector. Compare the mean product of the two
+signed errors with the mean posterior covariance on those same cases.
+The product includes bias. Matching the second integration does not
+add observations. The acquisition records parent activities, so
+external photon rates have no truth score here.
+
+**Distance interval misses and accuracy** compares the closed central
+interval with the configured distance. Nearer and farther count truths
+below and above its endpoints. The gap is the distance to the nearest
+endpoint in mm. At requested probability m below one, the interval
+score in mm is width + 2 × gap / (1 − m), with zero gap inside. Compare
+it with the same central interval rule on the frozen position prior
+after pooling equal radii. A positive improvement is the prior score
+minus a smaller fitted score. A single radius or full support probability
+has no score. The two integrations use matched cases for endpoint and
+score changes. All originals remain in the coverage denominator.
+
+**Distance choices and coverage at each radius** pools the reported
+radial decisions over cases with the same true distance. The decision
+uses all candidate probabilities at that distance. The best single
+position may lie at a different radius. Unassigned or off-grid cases
+stay in the overall counts. When simultaneous sampling bounds exist,
+weight the position-specific lower and upper endpoints by each
+position's share of originals at that distance. These bounds describe
+the recorded mix of directions. They add no independent observations.
+
+**Reported spread and actual errors** compares posterior variance
+with squared error on the same returned cases. Position variance is
+the trace of the spatial covariance in mm². Distance variance refers
+to the radius about the crystal centre. The reported excess is the
+mean squared error minus mean variance. A mismatch can reflect the
+design of the held-out roster, model error or sample fluctuations.
+The second integration uses only matched originals. Missing intervals
+and missing locations retain their original counts.
+
+The designated isotope's configured parent activity enters only after
+estimation. The pooled and per-position summaries report the bias and root
+mean square error of the posterior mean in Bq over scoreable originals.
+Keep the original denominator and status counts. A fixed rate, an off-grid
+truth, an ambiguous parent or an unresolved estimate contributes no error
+value. The separate initial daughter inventory follows its parent's rate.
+Individual parent activity and share containment are descriptive.
+The full nuclear vector and joint spatial sets are handled separately.
+For an isotope share the full active isotope and activity roster must
+match a declared nuclear combination. Control displays errors in percentage
+points. For each group of regions, compare membership under both numerical
+integrations on the same cases. Count each original only once.
+
+For held-out activity choices, compare the saved nuclear vector with the
+unique truth assignment in the same family order. The result retains
+competing vectors and missing choices. Error comparisons for activity
+and isotope share use only matched originals, with their count shown
+against the complete denominator. A known-coordinate rate study cannot
+enter this position holdout.
+When the position or distance is chosen together with the activity
+vector, report whether just the coordinate, just the vector or both
+were wrong. A competing combination stays undecided.
+
+If identical isotope and position labels prevent assigning individual
+families, a matched complete configuration still determines isotope
+and total activity. Score those sums and their signed products with
+location errors on the same originals. At known geometry use only
+the activity scores. With a unique vector, compare the marginal and
+conditional position errors on the same originals after sealing. The
+conditional score uses known activities and cannot replace the blind
+location estimate or contribute to its coverage.
+
+When the spatial study includes zero-rate alternatives, the original
+cases are also grouped by other configured active parent isotopes.
+For repeated isotopes the grouping includes each optional fixed
+family's state, including unassigned truth.
+The position estimate still averages over the declared rate vectors.
+This descriptive comparison uses no fitted background decisions or
+external photon labels as truth. Each group keeps all missing outcomes
+and reports errors on returned estimates only.
+
+Optionally specify `coverage_confidence` strictly between zero and one
+and `independent_acquisitions_given_frozen_protocol=true` only when
+justified before scoring. Simultaneous Hoeffding bounds cover the mean
+probability of returning a scoreable region that contains truth over the
+fixed acquisition design. Count a missing outcome as no success for this
+metric. With N originals, confidence C and K comparisons, the half-width
+is `sqrt(log(2 K / (1 - C)) / (2 N))`. Multiply the number of targets
+by one plus the declared position count to include the pooled results.
+The three spatial targets are the position set, distance set and
+central distance interval. For variable nuclear vectors add the joint
+position and activity set, the joint distance and activity set when
+radii differ, and the activity vector set when there are several
+parents. The saved target list keeps this comparison family explicit.
+Previous results without a list cover the three spatial targets.
+No sampling bound is assigned to
+an off-grid subgroup. A transport seed shared with any joint forward
+library leaves that case unscored and withholds sampling bounds. A missing
+library seed limits the roster to descriptive results. The
+separate completion bounds describe the possible effect of missing
+outcomes on the observed roster.
+
+After reconstruction, bind this `roster` in a separate
+`gegi_source_position_holdout_v1_declaration`. Attest
+`estimates_sealed_before_truth=true` only if true. Include one entry
+in `outcomes` per original or repeat, in roster order. Supply `case_id`,
+`finite_source` and `unavailable_reason`. Bind the saved finite-source
+result and use a null reason, or retain a null result with the failure
+reason. An unavailable result that exists still needs its binding.
+The roster and declarations document the protocol. Distinct archives,
+ADC digests, transport and clock seeds cannot prove blinding on their own.
+
+In Control open **Register a study or score held-out acquisitions**,
+enter a new name and the project-relative declaration path under
+`.local/`, then choose **Score held-out acquisitions**. This creates
+`.local/gegi-source-studies/NAME/holdout.json` and registers the study.
+**Register study** opens an existing manifest without scoring it.
+The command-line equivalent is
+`python -B tools/gegi_source_position_holdout.py --declaration DECLARATION --output NEW_JSON --study NEW_STUDY_JSON`.
+The scorer takes truth
+only from the source configuration of the bound acquisition. Multiple
+active positions, out-of-support truths and missing reconstructions stay
+unavailable. Context links never identify a unique parent. Positions and
+distances use separate discrete sets. Report hits and missing-outcome
+bounds over all independent cases and per true position. Bias uses estimate
+minus truth, with a separate available-case denominator. Wrong-source
+counts require a unique posterior mode separated from each competitor by
+more than two numerical standard errors in both calculations. Ties and
+unresolved alternatives remain undecided. The source confusion matrix
+uses the true position as the row and the chosen position as the column.
+Each named row includes undecided and unavailable cases. The original
+denominator also retains every acquisition with no unique in-grid truth.
+A wrong choice can have the correct radius. A replay cannot increase
+the independent denominator. This is distinct from the six-cell interaction study.
+
+For each world coordinate and the mean radius, Control gives both
+estimates in mm and the second minus the primary mean. The error of
+this difference combines independent numerical errors in quadrature
+with the common libraries held fixed. The holdout comparison uses the
+same original cases for each root mean square error and for the change
+between estimates. It retains the matched and original denominators.
+
+The six cross terms of the coordinate and mean-radius errors use
+the same original draws as the four variances. Keep the signed
+covariances in mm² separately for the two integrations and the optional
+shared library calculation. A constant coordinate has no correlation
+coefficient. For each scored acquisition, project the coordinate
+covariance onto the unit vector from truth to the estimated mean to
+obtain the first-order variance of the position error magnitude. The
+coordinate–radius cross terms give its correlation with signed distance
+error. A zero displacement has no first-order direction. Missing or
+cancelled variance remains unavailable. The posterior spatial covariance
+describes spread across the candidate sources and stays separate.
+
+Control compares the primary position mode directly with every other
+position. An unresolved alternative remains listed even when the same
+two positions have different prior probabilities. The position and
+radius comparisons show prior odds, the change due to the observation
+and posterior odds on the natural log scale.
+
+For distance, first sum probabilities at each exact radius. Within each
+original draw, average the log score influences with the direction
+probabilities conditional on that radius. Difference these averages
+before taking a variance. Each integration uses its own probabilities
+and original sample count. To choose a radius both runs must favour it
+over every competitor by more than twice their respective numerical
+standard errors. Each error must be at most one and the two log odds
+must agree within twice their combined error. Keep ties undecided and a
+single radius fixed. Older records with position contrasts alone use
+the conservative triangle bound weighted by both direction probabilities.
+
+Held-out log scores compare posterior with prior mass at the true position,
+its radius and the position conditional on that radius. The latter two
+changes add to the first. Combine their influences on each original draw
+before squaring. For a varying activity vector at the true position the
+reference is its probability after selection. Score the readout change
+separately with position unknown and at the true position. Each score
+requires agreement for the corresponding full vector grid before
+looking up the true vector. Report means in nats over scoreable original acquisitions, with
+fixed and unavailable counts separate. The two runs use the same cases.
+Keep numerical and optional library errors per case.
+
+For a joint population holdout, also freeze `designated_source` containing
+the population `family_id` and the acquisition isotope contract `source_id`.
+Use the joint-selection prior and bind each sealed joint position result
+in `finite_source`. For a group, freeze the same `co_located_sources` list
+on the roster. The configured active sources must match the declared
+isotopes and counts at one common position. Keep the original multi-source
+configuration, including all other sources. Missing
+or ambiguous designated truth remains unavailable. This does not assign
+any trigger to an isotope. The default common-source holdout still requires
+one configured position across all active sources.
 
 To compare the physical energies with a relaxed fit at the exact same
 sites, run `python -B tools/gegi_incident_site_fit.py --declaration FIT_JSON --output NEW_JSON`.
@@ -1641,6 +2673,205 @@ Reopen its `COMPLETE.json` using existing Advanced study role
 the complete original-ID list. The read-only result keeps every ID/N/topology,
 center optimizer outcome, unknown reason and saved ADC projection. It imports
 no fitting engine and reports no modeled/reconstructed coverage or source ratio.
+
+For a single measured three-site profile use the same runner's `prepare`,
+`run`, `stop` and `run --resume` commands with declaration kind
+`gegi_measured_position_onset_fit_v1_declaration`. Bind `initialization`
+to the saved center `COMPLETE.json`, then name a `saved_initialization`
+with the original `hypothesis_result` binding and zero-based
+`alternative_index`. Keep the integer `original_trigger_id` and its
+`anchor` record with matching `original_trigger_id`, `anchor_admission`,
+`full_context_prepared` and `onset_support_ns`. The `interaction_order`
+lists the three original slot indices in flight order, including repeated
+strip pairs. Provide the same `geometry`, `native_request`, solver `config`
+and any explicit `saved_native_sources`. The rows of `free_bounds` give
+the lower and upper limits for three ordered xyz positions in mm and
+the first active arrival in ns relative to this trigger. Supply ten
+positive `parameter_scales` in that order. Preparation reads the full
+original window and creates one plan. It never starts a case or a batch.
+
+The measured fit uses all 34 contacts and profiles two homogeneous poles
+per contact and three shared nonnegative energies. The detector clock
+includes each internal flight once. Coordinates of zero-energy sites are
+held and remain in the flight path. Saturated windows are unsupported.
+An unavailable profile has no fitted onset. The Control role
+`measured_position_onset` binds the case `COMPLETE.json` with the same
+roster and source-model metadata as `photon_chain_initialization`.
+One manifest can contain several measured completions. Control shows
+each original trigger, order, first arrival, stop, and the energy and
+coordinates of each site. Held positions remain unmeasured. Opening
+the profiles does not add likelihood factors.
+It retains the optimization status, unknowns and full initialization
+provenance. This voltage residual gives no exact ADC probability, source
+likelihood, multiplicity or distance estimate.
+
+For fixed measured coordinates use
+`python -B tools/gegi_incident_energy_profile.py --declaration DECLARATION --output NEW_JSON`
+in the existing scientific environment. Bind the position guide, original
+IDs, guide indices, completions and any hypothetical centre slots.
+Use separate declarations and fresh outputs for `--passive-vertices`
+(energy profile and geometry) and `--passive-transfer` (vertices,
+geometry, angular rule, points per material and exact material receipts).
+A transfer `resume` binds the original result and reuses completed
+terms. Keep the three artifacts together in Control with roles
+`measured_incident_energy_profile`, `measured_incident_passive_witness`
+and `measured_passive_transfer`. Each density is conditional per emitted
+line, first Ge volume, two energies and outgoing solid angle. These
+values omit downstream interactions and trigger selection.
+
+For an integration over the two energies entering and leaving the first
+Ge scatter, use `gegi_incident_energy_integral.py --prepare --declaration PREP --output INPUTS`
+with the original period sum and its angular order. Initialize only
+missing exact coefficients. Run the same program without `--prepare`
+with the bound inputs, cumulative receipts and a fresh or incomplete
+output directory. Control role `measured_energy_incidence` reads the
+completion. An optional original acquisition report shows which configured
+positions and radii were tested. It never supplies a trigger assignment.
+
+For a mixed readout with no initial daughters, run
+`gegi_population_empty_start.py --declaration MODEL --output DIRECTORY`.
+Bind the original projected result, its complete parent model, all
+original IDs and zero initial daughter count. The saved noise cells
+retain their original full-union proposal and fixed anchor decisions.
+Their target probabilities use the new-parent subtotal. Register the
+completion as `population_empty_start` with model
+`empty_start_parent_population_joint_adc` at the fixed library positions.
+For matched position alternatives, `gegi_empty_start_positions.py`
+uses the same command options and the sealed empty-start result. Bind
+one full parent model per position with the same fixed families, rates,
+mark counts and timing laws. Changing a position selects the corresponding
+new library at each original ordinal. Register as `empty_start_positions`
+under model `empty_start_paired_positions`. A library entirely outside
+the time window supplies no empirical signal. Preserve it in the result.
+
+For a new declared prompt Co60 angular bank, use the existing transport
+environment and `tools/gegi_guided_cobalt.py` with `prepare`, `propagate`
+and `export` on its local directory. Build the serial generator there
+using `gegi_photon_steps.build_remage_extension` with
+`transport/gegi_emission_generator.cc`, output directory `build`,
+name `gegi-emissions` and kind `gegi_emission_generator_build_v1`.
+Only decay-tree leaves enter the new transport. Each position keeps
+the original parent denominator and the full angular density per sr.
+Use `gegi_parent_history_native.py` to prepare and collect the paired
+batch. Bind its completion as `guided_native` and each deposit manifest
+as `guided_deposits` in the paired position declaration. The weighted
+bank has its own reader in `gegi_guided_cobalt_positions.py`. Its
+positive-deposit masses are w/N, including failures. Their complement
+is the zero-voltage atom. The registered study shows both the raw
+census and the weighted estimate of a deposit before selection.
+
+For conditional emission sampling, the paired positions declaration
+includes `conditional_marks` with the previous paired result, Palm law,
+observed union and physical mixture mass. At every Co arrival in a
+declared anchor support the proposal uses the original measured window
+and the earlier pulses. The physical floor retains the zero and unknown
+atoms. Both lanes use the sequential mark corrections and the original
+marginal Palm weight. A later `response_selection` declaration binds
+that result and the original projected-noise result. It recovers the
+saved voltage sum, translates each full-union Gaussian residual to its
+new component centre and evaluates only changed anchor inputs. The
+integer-cell denominator uses the entire mixture. The two computations
+use separate output directories and share the original noise stream.
+
+For three measured profiles with exactly two positive strip-pair totals
+each, `gegi_clustered_source.py --declaration INPUT --output DIRECTORY`
+reads the sealed measured fits and the original geometry domain and
+shell rule. It preserves every line and order choice. Each nominal
+intersection is checked on the unsquared cone sheets. Its radial
+derivative pertains to the selected branch only. Bind the completion
+as `clustered_source_geometry` alongside the original measured profiles.
+
+For local noise propagation, `gegi_clustered_sensitivity.py --declaration INPUT --output DIRECTORY`
+uses those exact profiles, geometry, observation and native request.
+It computes missing spatial derivatives on the positive energy face
+using saved fields. Onset differences reuse the original centre nodes.
+Bind the resulting `clustered_source_sensitivity` with the geometry in
+the same study. Control matches intersections in the original order
+before displaying them by distance. Each radial scale conditions on
+one branch of the stopped fits and excludes model and selection effects.
+
+Use the existing transport environment for `gegi_clustered_response.py`.
+The `prepare` action takes a declaration binding the sensitivity,
+physical experiment, GDML, material receipts and azimuth order. Its
+output file lists the exact missing energies. The `run` action takes
+a declaration binding these inputs, the complete receipts and the
+full intersection list policy. Both accept `--declaration` and `--output`.
+The run directory stores source-independent secondary paths once.
+`response_at` accepts arbitrary admissible detector-centred coordinates.
+Bind the result as `clustered_escape_response` alongside the original
+geometry and sensitivity. Retain the exact coefficient and the local
+electronic-noise guide separately when interpreting the display.
+
+`gegi_clustered_readout.py --declaration INPUT --output DIRECTORY`
+uses the native environment and the bound escape response. It reuses
+original single-positive sites, collects missing energy centroids
+and stores the two ordered voltage columns per trigger. Bind the result
+as `clustered_readout` alongside the response. For an allowed second
+deposit E in keV the projected sum of squared residuals is
+`minimum_unbounded_sse + curvature_per_keV2 * (E - centre_keV)**2`.
+The limiting recoil may be on the boundary. A free-energy minimum bounds
+only the residual at the fixed cell positions and first positive onset.
+
+For shared-clock readout use `gegi_clustered_history.py` on a bound
+two-cell readout, saved complete background sums and observation union.
+Its joint matrices retain cross terms before digitization. The optional
+`gegi_clustered_linear.py` reads the earlier measured three-slot
+derivatives. Out-of-box or negative-energy changes remain unavailable
+as physical fits. The independent `gegi_two_cell_union.py` reads the
+original M1 native records and full ADC union, retaining incompatible
+records as conditional guides. These three commands take
+`--declaration INPUT --output DIRECTORY` in the native environment.
+
+Use the transport analysis environment for `gegi_two_cell_adc.py` with
+the same options. It evaluates each distinct fixed addition once per
+background. `gegi_two_cell_transfer.py prepare` writes an input file
+for the missing rate keys and `run` takes the complete receipts and
+an output directory. Bind results in order as `clustered_history`,
+`clustered_linear`, `two_cell_union`, `two_cell_adc`, `two_cell_transfer`.
+Only electronic patterns are shared across positions. Keep per-photon
+transfer and local coordinate derivatives separate from source inference.
+
+For the same two fixed signals, run `gegi_quiet_clock.py` followed by
+`gegi_quiet_trigger.py` in the native environment. Both accept
+`--declaration INPUT --output DIRECTORY`. Bind the results as `quiet_clock`
+and `quiet_trigger`. The former saves parent intervals and conditional
+pole moments. The latter bounds joint selection for these specific
+additions. Earlier voltages survive the absence of current.
+`gegi_two_cell_predictions.py` takes the same options and the original
+all-candidate study, comparison and two-cell union. Attach the result
+as `two_cell_predictions`. Choose a location to compare its other
+measured records with a parallel beam on the same central ray.
+Missing two-site records stay visible. The projection is conditional
+on fixed sites, without a product of trigger probabilities.
+The optional `gegi_two_cell_recoil.py` uses the transport analysis
+environment with the same options. Bind its result as `two_cell_recoil`.
+The finite and parallel counts compare the best first-energy densities
+at equal directions using either stationary or bound Ge electrons.
+The second coefficient is unconstrained in this marginal.
+
+For a physical three-site fit initialized from a completed measured
+profile, use the physical declaration below with `saved_position_onset`.
+For absorption this object contains only `completion`, a binding to the
+measured `COMPLETE.json`. For escape it also requires `last_deposit_keV`,
+the independently chosen deposit in the last Ge interaction. Omit
+`cells`, `start_free_vector` and `saved_initialization`. Declare the same
+original trigger, full context, onset support, interaction order, detector
+and native request. Declare the physical source, line, atom, kernel,
+branch, bounds, scales and solver settings separately. The nine positions
+are already in flight order. The original strip slots remain unchanged.
+The relative first arrival stays last, after any escape deposit. The
+physical embedding computes its own energies and internal flight times.
+
+Preparation returns `unavailable_measured_start` and writes only
+`UNAVAILABLE.json` for a held site, an ambiguous energy solution, known
+rank loss, unavailable response or failed solve. It does not choose another
+start. An eligible point retains its unresolved numerical stop, even when
+its last derivative is pending. Binding the profile also binds its sealed
+native nodes and explicitly recorded cache sources for exact read-only
+reuse, including failures. Each physical case keeps its own writable store.
+For the shared detector reference of 26/30/31, the saved admission supplies
+each trigger's actual ADC window, pre frames and clock. Reopening through
+`photon_chain_fit` retains the complete measured roster and that distinction.
 
 `gegi_photon_chain_fit_runner.py` provides explicit `prepare`, `run`, `stop` and
 `run --resume` for `gegi_photon_chain_fit.solve_case(...)`. Declaration kind
@@ -3918,7 +5149,7 @@ models and lockfiles keep exact Git bytes. No developer tests, publication tools
 saved results or standalone demonstration entry points belong in this package.
 
 Runtime delivery changes use an immutable `student-runtime-<commit>` release
-created with the existing GitHub CLI. The current ZIP and one compact delivery
+created with the existing GitHub CLI. The builder writes the ZIP in one pass from the source list. The ZIP and delivery
 receipt stay under `.local/student-runtime-p1/`. Creating or opening the package
 does not install dependencies, start science or require private autonomy state.
 A full developer clone retains website/source/history; its GitHub source ZIP
@@ -4051,7 +5282,7 @@ settings, with no measured hardware or physical-resolution claim.
 | Windows/macOS setup and run guide | `tools/site_guide.html`; enter through `#platform-choice` |
 | Contributions, software citation and rights scope | Root `CONTRIBUTING.md`, `CITATION.cff`, `THIRD_PARTY_NOTICES.md`; `.github/PULL_REQUEST_TEMPLATE.md` |
 | Catalog inspection in Control | Existing scenario_workflow.catalog() projects models/catalog.json, site_detector_pages.TYPE_LABELS and the capability registry into all seventeen selectable models. local_workflow.js separates viewing from execution; local_ui.saved_model_preview() serves only a known catalog PNG after catalog equality, manifest byte/hash and safe-path checks. Source presets are projected from the single source registry; no general docs file server. Saved rotatable geometry opens the existing public viewer. |
-| Shared source presets and anchors | `scenarios/source-presets.json` owns immutable source physics/policy metadata, including the legacy Cs137/gamma display records. `scenarios/placement-anchors.json` owns the reused nominal world, detector frames and source anchor. Additive `transport/decay_source.py`, `tools/decay_workflow.py`, `tools/decay_validation.py`, `simulation/decay_stream.jl` and `workflow_decay_response.jl` compose the same world/detector/source contracts for all five registered connectors. `detector-capabilities.json` source admission changes only after source-specific positive terminal acceptance; preserve old saved receipts and legacy producer contracts. `scenario_workflow.py` source dispatch and `local_workflow.js` metadata projection share Check/import/identity rules. CLI `--bootstrap-source` is the explicit first-acceptance gate, unavailable to GUI requests. |
+| Shared source presets and anchors | `scenarios/source-presets.json` and `scenarios/placement-anchors.json` define the source and placement contracts. Control and the command line use the same adapters in `scenarios/detector-capabilities.json`. Keep the original source, threshold and geometry records with saved runs. |
 | Angular source geometry and execution | `transport/source_pose.py`, `source_angle.py`, `cryostat_angle_export.cc`, `angle_exporter_setup.py` and `angle_exporter/CMakeLists.txt` add a versioned capsule-only transform. Zero retains the original route. `Run.cmd setup -BuildAngleSourceExporter` explicitly builds in the existing locked runtime. `source_angle.py` owns precise angular GPS formatting; `transport/test_gps_precision.cc` and its minimal `test_gps_precision/CMakeLists.txt` test actual Geant4 commands without events, building under `.local/m2a/`. Shared backend readiness feeds Control capability text and independent admission. One new +30°/500 SAP22/Cs137 full-chain example passed; the earlier raw-position failure stays immutable locally. This is not physical validation of every supported combination. |
 | Loopback simulation application | `Control.cmd`, `tools/local_ui.ps1`, `local_ui.py`, `local_workflow.html`, `local_workflow.js`, `local_ui_workflow_jobs.py`, `scenario_workflow.py`, `workflow_settings.ps1`, `workflow_inspection.py`, `workflow_recovery.py`, `saved_waveforms.py`, `simulation/scenario_response.jl`, `transport/workflow.sh`; shared checked GUI/CLI configuration, original transport/SSD/readout backends. Retained `local_ui_jobs.py` and `local_ui_gamma_jobs.py` own saved legacy jobs. No public execution service. |
 | Exact count, serial batch preview and execution | `tools/workflow_batches.py` owns the retained v2 preview; `tools/batch_execution.py`, `transport/batch_source.py` and additive `simulation/batch_*.jl` own v3 execution/global native seeding. Shared `scenario_workflow.py` CLI and protected `local_ui_workflow_jobs.py`/`local_ui.py` Control routes use the same count, sealed-stage recovery and lazy event-page contract; see [batch contract](BATCH_PREVIEW.md). Old v1 saved validators and fixed20 gamma remain unchanged. Historical WIP/restore receipts are retained, not current blockers. |
@@ -4066,7 +5297,7 @@ settings, with no measured hardware or physical-resolution claim.
 | Saved gamma public examples | `tools/gamma_showcase.py` and `gamma_showcase.html` retain the original six responses. `gamma_complete_example.py` and `simulation/gamma_complete_example.jl` own the full40 saved-input completion; `gamma_complete_showcase.py` and `.html` publish its checked bundle. `gamma_publication.py` dispatches the two versions. Do not edit their frozen science/export sources during a presentation-only update. |
 | Selected teaching signals | `tools/teaching_examples.py` and `teaching_examples.html` own `spectra/pipeline.html` and its compact JSON. Six exact positive groups from the completed four-case Cs137 10K publications; all original ledgers, source settings and old bare-gamma archives remain intact. Reuse `focused_plots.js`; no physics or analog replay. |
 | Focused saved waveform presentation | `tools/focused_plots.js`, `saved_focus_waveforms.py`, `saved_focus_pages.py`, `pipeline_focus.html`; complete saved charge supplies exact original-bin current while sparse analog samples remain sparse. `saved_focus_pages.py` owns receipt-bound display upgrades of the two accepted readers, preserving numerical downloads and original producer/export pins. `simulation/saved_collection_edge.jl` and `saved_control_edge.jl` own explicitly labelled electronics-only display derivatives. Keep full original signed samples, peaks and calibration distinct. |
-| Publication tooling | `publish.mjs`; retained `tools/publication_preflight.mjs` and `test_publication_preflight.mjs` source tools. |
+| Publication tooling | `Publish.cmd` builds from the saved snapshot and commits only website files under `docs/`. |
 | Saved-run validation and inspection | `tools/native_run_validation.ps1`, `inspect_native_run.ps1`; see [INSPECT_RUNS.md](INSPECT_RUNS.md) |
 | Bounded NEW native-charge group commits | `tools/native_group_checkpoints.py`, `simulation/native_groups.jl`; see [charge-only scope](NATIVE_GROUP_CHECKPOINTS.md). Host acceptance is separate. |
 | Local file/result index | `tools/build_local_dashboard.py`, `local_paths.py`, `open_workspace.ps1` |
@@ -4139,7 +5370,7 @@ The content-addressed geometry assets preserve old published versions.
 
 ## Normal publication
 
-From the project root, use `Publish.cmd`. For a source-only navigation update,
+Use `Publish.cmd` on main with the existing project origin. Use `Publish.cmd --build-only` for a local build. For a navigation update,
 the underlying command is `python tools/build_site.py --restructure`: it starts
 from the saved `docs/` snapshot rather than rerunning simulations. New saved
 geometry exports use the explicit `--ssd-geometry` publication mode. Normal

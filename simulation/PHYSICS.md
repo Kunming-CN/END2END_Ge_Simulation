@@ -101,7 +101,7 @@ continuum windows can constrain an effective spectral response, but do not
 uniquely identify mobility, diffusion, trapping, recombination and shaping losses.
 Report nuisance-parameter degeneracy and use withheld features where possible.
 
-## Electronics validation gate
+## Electronics calibration
 
 Identify the actual preamp/shaper/ADC and obtain pulser response, noise, sample
 interval, polarity, trigger/selection and gain records before fitting hardware.
@@ -124,8 +124,7 @@ is not an entire Cs137 source. Preserve its existing interface-test identity.
 independent electrostatic/bulk-signal cross-check, not a replacement for calibrated
 Li-layer transport. Further implementations should distinguish mathematical
 verification, numerical sensitivity, parameter inference and experimental validation.
-The next bounded tests are chosen in PROGRESS.md; no reference curve is silently
-promoted into an AK02 fit or a universal three-region collection-efficiency table.
+Reference curves retain their original detector and operating assumptions.
 
 The owner's dissertation baseline-equipment table identifies an LBNL Square
 preamp (BF862, nominal0.6pF), ORTEC671 shaper, ORTEC927 MCA and Keysight
@@ -253,11 +252,10 @@ retain daughter/track/row identities and split finite electronics windows withou
 dropping late deposits or summing minute-scale decay chains into one charge pulse.
 A real source capsule is not the Am241 capsule found in the upstream LBNL example.
 
-The next readout extension will use named, versioned profiles separate from the
-frozen demonstration. Changes must pass independent charge-injection/impulse tests,
-then reuse the same detector event set for parameter comparisons. Do not tune each
-event to its deposited truth or confuse an analog RC pole with a manufacturer's
-front-panel shaping setting.
+Versioned readout profiles use independent charge injection and a common set of
+detector events for comparison. Calibrate the gain independently of deposited
+truth. The manufacturer's front-panel shaping setting can differ from an analog
+RC time constant.
 
 | Profile stage | First adjustable controls | Required independent check |
 |---|---|---|
@@ -289,7 +287,6 @@ precision, or use a validated precomputed mean-response/kernel with interpolatio
 checks. Physical pair statistics, trapping fluctuations and electronics noise
 must be modeled separately without double counting. Simply drawing 32 weighted
 trajectories for every deposited site could add artificial spectral broadening.
-This is an additional campaign gate, not a reason to discard the diagnostic curves.
 
 ## Why a lithium contact is not simply a dead slab
 

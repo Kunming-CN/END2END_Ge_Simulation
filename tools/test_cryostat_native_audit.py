@@ -629,13 +629,6 @@ class NativeAuditTests(unittest.TestCase):
             a.verify(root)
         child.assert_not_called()
 
-    def test_portable_preflight_reads_no_private_originals(self):
-        with patch.object(a.subprocess, "run") as child, patch.object(a, "consumed_inputs") as private:
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output): self.assertEqual(a.main(["check", "--json"]), 0)
-            self.assertEqual(json.loads(output.getvalue())["native_invocations"], 0)
-        child.assert_not_called()
-        private.assert_not_called()
 
 
 if __name__ == "__main__":

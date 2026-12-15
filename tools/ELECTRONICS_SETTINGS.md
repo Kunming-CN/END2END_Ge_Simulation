@@ -165,60 +165,25 @@ UI selection. Source-incompatible historical receipts remain untouched. This rev
 changes settings-source hashes, so older saves may fail compatibility checks; do not
 edit/rebase their provenance to bypass that check.
 
-A 10000/model request requires a completed clean 500/model pilot with positive
-native integration for every requested detector. The verifier first validates the
-pilot's own saved binding and child artifacts, then compares the full effective
-electronics to the request and checks compute dependencies. Display names and copy
-paths do not define physics equality. A canonical pilot cannot authorize changed
-electronics. Historical orchestration revisions remain recorded; supported legacy
-unguarded pilot validation stays explicitly labelled.
-Legacy unguarded verification does not authorize a NEW guarded campaign request;
-that request requires a guarded pilot with the current compute dependencies.
-
-Evidence is bounded, source-only, mocked public-CLI/driver execution, not
-uninstrumented full-chain acceptance. The test clone intercepts runtime readiness,
-child processes and disk-capacity reporting; it runs the actual dispatch, argument
-construction, snapshot, receipt and validation code. The fixture's synthetic receipts
-are not scientific results. No production simulation or electronics rerun is part of
-this implementation milestone; numerical injection acceptance is a separate check.
-
-Resume uses recorded configuration and rejects explicit preset, detector, seed,
-pilot, scenario and electronics-profile overrides, including explicit defaults.
-The underlying driver also rejects explicit resume configuration overrides and
-loads the recorded values itself. No old receipt
-is changed by settings comparison.
+A 10,000-event request uses the completed 500-event pilot for each detector
+with matching electronics and compute dependencies. Resume restores the saved
+configuration, including detector, seed, scenario and electronics profile.
 The interactive main menu also rejects these command-line overrides; choose
 its prompted values or use an explicit `run` command.
 
-Comparison always separates three claims:
-
-- **Dependency-based theoretical reuse:** electronics-only changes do not require
-  new radiation, fields or charge, provided compatible complete charge waveforms,
-  identities, timing, units and producer settings are available.
-- **Artifact-verified supported reuse:** `NOT_CHECKED` by settings comparison.
-  `Run.cmd inspect` checks terminal saved campaigns using their recorded canonical
-  or custom binding. Configuration equality alone verifies no scientific artifacts.
-- **Automatic electronics replay in settings comparison/coupled run:** the
-  comparison retains its `NOT_IMPLEMENTED` status. The coupled response driver
-  does not automatically reuse charge. A comparison never starts either
-  configuration. The separate `replay-readout` command supports compatible
-  saved-charge derivatives under [CHARGE_REUSE.md](CHARGE_REUSE.md).
+Settings comparison identifies changes to the electronics. Use `Run.cmd inspect`
+for saved artifacts and [replay-readout](CHARGE_REUSE.md) to apply new electronics
+to compatible saved charge. Comparison alone starts no simulation.
 
 Threshold changes affect acceptance, never the event census. Every independently
 executed electronics configuration requires injection calibration, not an
 event-by-event gain fitted to truth energy. Synthetic electronics are not an
 experimental resolution or charge-collection validation.
 
-## Additional preflight limits
+## Settings limits
 
-Unknown command-line flags and excess positional arguments are rejected before
-settings or run dispatch. A misspelled `-SettingsFile` must never check the default
-profile silently. Every saved ancestor is checked recursively against its own
-profile, resolved configuration, source and input bindings. Changed or missing
-ancestors invalidate derived saves. Cycles are rejected; a chain may contain at
-most 16 input files, counting the current save and original raw profile. Saving
-beyond that bound fails without creating a file. All read ancestor hashes are
-checked again before save or comparison returns. Original receipts are not rebased.
+A saved configuration can reference up to 16 input files including itself and
+the original raw profile. Keep each saved source unchanged.
 
 Structural validity is not numerical readiness. For example, a 0--1 ns peak gate
 contains only one point on the 2 ns grid, and 50 us shaping requests 500001

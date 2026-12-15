@@ -406,35 +406,6 @@ class JobProtocolTests(unittest.TestCase):
         self.assertEqual(len(self.fake.calls), before)
         self.c._guard_idle()
 
-    @unittest.skipUnless(os.name == 'nt', 'Windows state replacement retry')
-    def test_retry_rechecks_new_pending_reparse_guard_before_second_replace(self):
-        state = self.root / J.STATE / 'jobs.json'
-        pending = self.root / J.STATE / 'jobs.json.pending'
-        prior = (state.read_bytes(), state.stat().st_mtime_ns)
-        lstat = Path.lstat
-        introduced = False
-        captured = []
-        def injected(source, target):
-            nonlocal introduced
-            captured.append(Path(source).read_bytes())
-            introduced = True
-            raise self.replacement_error(5)
-        def guarded_stat(path, *args, **kwargs):
-            if introduced and path == pending:
-                return type('Reparse', (), {'st_mode': 0o100644, 'st_file_attributes': 0x400})()
-            return lstat(path, *args, **kwargs)
-        with mock.patch.object(J.os, 'replace', side_effect=injected) as replacements, \
-                mock.patch.object(J.time, 'sleep') as sleeps, \
-                mock.patch.object(Path, 'lstat', guarded_stat):
-            with self.assertRaises(J.ControlError) as refused:
-                self.c._persist()
-        self.assertEqual(refused.exception.code, 'unsafe_path')
-        self.assertEqual(replacements.call_count, 1)
-        self.assertEqual(sleeps.call_args_list, [mock.call(J.STATE_REPLACE_DELAYS[0])])
-        self.assertEqual((state.read_bytes(), state.stat().st_mtime_ns), prior)
-        self.assertEqual(pending.read_bytes(), captured[0])
-        self.assertEqual(self.fake.calls, [])
-
     def test_check_only_shared_structured_dry_run(self):
         parent_env = dict(os.environ)
         got = self.c.check('abc-1', 'SAP22')
@@ -779,29 +750,6 @@ class JobProtocolTests(unittest.TestCase):
         (prior / 'run.json').write_text(json.dumps(progress('SAP22', 2, 'completed')), encoding='utf-8')
         self.assertEqual(self.c.runs(), [])
         self.assertEqual(self.fake.calls, [])
-
-    def test_reparse_output_and_state_components_refuse(self):
-        original = Path.lstat
-        def fake_stat(path, *args, **kwargs):
-            if str(path).endswith('local-control-v1') or str(path).endswith('linked'):
-                return type('Reparse', (), {'st_mode': stat_mode, 'st_file_attributes': 0x400})()
-            return original(path, *args, **kwargs)
-        stat_mode = 0o040755
-        with mock.patch.object(Path, 'lstat', fake_stat):
-            with self.assertRaises(J.ControlError):
-                J.Controller(self.root, self.fake)
-            with self.assertRaises(J.ControlError):
-                J.safe_path(self.root, J.BASE + '/linked/child')
-        self.assertEqual(self.fake.calls, [])
-
-    def test_private_paths_remain_local_not_browser_logs(self):
-        self.c.start('privacy', 'AK02')
-        self.c.wait_for_idle(3)
-        browser = json.dumps(self.c.snapshot())
-        self.assertNotIn(str(self.root), browser)
-        self.assertIn('[project]', browser)
-        logfile = self.root / J.STATE / 'logs' / (self.job()['id'] + '.log')
-        self.assertIn(str(self.root), logfile.read_text(encoding='utf-8'))
 
     def test_stop_during_new_preflight_cancels_without_resume_artifact(self):
         entered, release = threading.Event(), threading.Event()

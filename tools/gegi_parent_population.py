@@ -221,7 +221,7 @@ class PopulationResponseReader:
             reader.close()
         self.readers.clear()
 
-    def sample(self, roster_binding, times_from_trigger_ns, *, trigger_time_ns):
+    def sample(self, roster_binding, times_from_trigger_ns, *, trigger_time_ns, family_means=None):
         """Return one summed all34 mean, or None if any complete parent is unknown."""
         roster = _read(self.root, roster_binding); times = np.asarray(times_from_trigger_ns, dtype=float)
         W.require(roster['kind'] == ROSTER_KIND and roster['population_model'] == self.binding and
@@ -229,6 +229,8 @@ class PopulationResponseReader:
             times.ndim == 1 and len(times) >= 3 and np.isfinite(times).all() and np.all(np.diff(times) > 0.) and
             empirical._finite(trigger_time_ns), 'Bind the complete saved population and original increasing absolute ADC clock.')
         total = np.zeros((34, len(times))); receipts, unknown, identities = [], [], set()
+        if family_means is not None:
+            family_means.update({('new_parent',sid):np.zeros_like(total) for sid in self.sources})
         source_counts = {sid: 0 for sid in self.sources}; source_zero = {sid: 0 for sid in self.sources}
         previous_time = -math.inf
         for ordinal, entry in enumerate(roster['parents']):
@@ -254,6 +256,8 @@ class PopulationResponseReader:
                 unknown.append(deepcopy(saved))
             else:
                 total += mean
+                if family_means is not None and parent['deposition_status']!='zero_deposit':
+                    family_means['new_parent',sid] += mean
         W.require(len(roster['source_counts']) == len(self.sources) and
             {row['source_id'] for row in roster['source_counts']} == set(self.sources),
             'Keep every declared source count exactly once, including zero-count sources.')
@@ -268,6 +272,8 @@ class PopulationResponseReader:
             'Keep the complete population denominator and finite all34 shared mean.')
         status = 'unknown_population_response' if unknown else 'available_zero_population_response' if not receipts else 'available_population_response'
         mean = None if unknown else total
+        if unknown and family_means is not None:
+            family_means.clear()
         if mean is not None:
             mean.setflags(write=False)
         absolute = times + trigger_time_ns

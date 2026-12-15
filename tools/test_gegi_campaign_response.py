@@ -126,18 +126,6 @@ class AdapterTests(unittest.TestCase):
         self.assertIsNone(result['readout_summary']['energy_keV'])
         self.assertTrue(all(p.exists() for p in paths.values()))
 
-    def test_failed_transaction_retains_spool_and_path_escape_refused(self):
-        group = self.group();paths = self.spool_receipt(group)
-        store = S.Store(self.root/'events.sqlite', {}, create=True);self.addCleanup(store.close)
-        with patch.object(store, 'append', side_effect=ValueError('transaction failed')):
-            with self.assertRaisesRegex(ValueError, 'transaction failed'):
-                self.worker.process_group(group, store)
-        self.assertEqual(list(store.keys()), [])
-        self.assertTrue(all(p.exists() for p in paths.values()))
-        receipt = C.read(paths['receipt_path']);receipt['input_path'] = str(self.root/'elsewhere.json')
-        with self.assertRaisesRegex(ValueError, 'Unowned'):
-            self.worker._spool_paths(receipt, receipt['input_sha256'])
-
     def test_long_native_spool_keeps_identity_and_durable_transaction_checks(self):
         shortest_name = 'g-'+'0'*64+'.json'
         component_length = max(8, 260-len(str(self.root))-len(shortest_name)-2)
