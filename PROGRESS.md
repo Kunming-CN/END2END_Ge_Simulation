@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Right-near archive and initial barium.** In `spatial-input-dec15`,
+archive declaration ea6621a51ae3c0d22687df99efa6223ed900a15358c3b27ead9d83aa2021d9b9
+and session 87730 processed all 30 original Co blocks. Result
+ef112a7eb04216a264c1e5684e180fd6397d590a10afe3a21076e6a8e1932cfc
+keeps 300000 parents, 276662 zeros, 529 quiet and 397 unknown.
+Of 22412 first triggers, 4286 candidates gave 3779 conditional
+positions, 425 allocation failures and 82 incomplete fits.
+Background declaration
+6a06fceb9c31c5169900e8fff7da5ff9fb4e3a10e842705a85400a3ac72d4783
+and session 86427 used those same rules on all 12 initial inventories.
+Result f7f9932764508911cd905aebd3acdfe0da787a56cf3914765564aa4071c67796
+keeps 14328 deaths, 13993 zeros, 23 quiet, five unknown and 307 first
+triggers. Of 54 candidates, 48 yielded conditional positions, five
+failed allocation and one was incomplete. Preserve all non-candidates
+and the original ADC identities. These are isolated calibration inputs.
+
 **Measured two-cell alternatives.** In `spatial-input-dec15/sites`
 declaration 5d35ff7b94827758103143520cbe0bafa11b712ec31b6cee3974bd7658dad589
 and session 29471 used the 216 corrected centers and both original

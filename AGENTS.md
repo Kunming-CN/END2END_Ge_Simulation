@@ -9,6 +9,11 @@ The spatial-input-dec15/sites measurement is sealed. Keep all 372
 branches, 605 modes, 22 failed allocations and eight missing center
 cases. The 211 conditional positions have substantial ADC residuals.
 Do not count alternatives as independent observations.
+The right-near archive and all 12 initial Ba inventories are now
+complete in spatial-input-dec15/archive and background. Preserve
+3779 and 48 conditional positions, respectively. Keep every original
+failure and current unknown. The archived emission population is
+shared with the direct calibration.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76

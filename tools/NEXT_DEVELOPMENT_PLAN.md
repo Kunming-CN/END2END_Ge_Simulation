@@ -99,7 +99,8 @@ estimates. With free activities every nominal modeled center retains
 the whole correct ray under the frozen bands. End work on this
 estimator. All 1081 isolated calibration windows are now available.
 The 211 conditional two-cell results retain joint alternatives for
-paired faces, orders and finite vertices. Next evaluate whether the
+paired faces, orders and finite vertices. The remaining right-near
+and initial Ba columns are sealed. Next evaluate whether the
 measured vertices resolve parallax between the two known ranges.
 Freeze all alternatives before joining geometry. Use the original
 response masses and preserve the far-field limit and unknowns.

@@ -4142,6 +4142,18 @@ on a single photon under either measured-sum absorption or two scatters
 and escape. The same parent can supply many alternatives and its mass
 must only enter the denominator once.
 
+Use `python tools/gegi_spatial_archive.py --declaration INPUT` with
+`gegi_spatial_archive_v1_declaration`, the measured sites, archived
+marks and software hashes. Each original block gets one checkpoint.
+Run `python tools/gegi_spatial_background.py --declaration INPUT`
+with `gegi_spatial_background_v1_declaration`, the same sites, the
+source calibration and software hashes. Keep all initial Ba donors on
+their own exposure clocks. Both commands recover only absent eligible
+two-cell windows and verify the full original ADC digest before fitting.
+Keep each parent once even if it admits multiple orders or lines.
+The background receives the same photon hypotheses as cobalt, without
+using the known simulated isotope to decide which interaction occurred.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
