@@ -63,6 +63,10 @@ The equal-parent Co control with measured energies and 34 step
 contacts is complete. Keep the original fixed split. Use its sealed
 calibration to estimate both rates on independent isolated marks,
 alongside the earlier frozen count estimator. Retain both outcomes.
+The measured-mark mixture interface is ready. After the isolated fit
+use its output and original rows with the measured-mark-range-dec15
+declaration. Continue the independent continuous inference path using
+complete simulated electronics traces and their actual parent clocks.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

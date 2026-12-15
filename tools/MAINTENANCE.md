@@ -3506,6 +3506,27 @@ through the interior fit, sharing each calibration record across poses.
 The selected side, segment, boundaries and model errors lie outside
 this linear calculation. Held-out combinations share some records.
 
+For new isolated measurements use `gegi_measured_mark_range.py
+--calibration RUN/calibration.json --observation INPUT.json --output RESULT.json`.
+Set `kind` to `gegi_measured_mark_range_v1_observation` and `seconds` to
+the equal exposure per pose. The `views` object has keys `a`, `b_minus`,
+`b_plus` in the original geometry. Positions in mm are (0,0,0),
+(−120,0,120), (120,0,120), with Y rotations 0°, 180°, 180°.
+The initial Ba position is (−40,0,40) mm. Each view supplies an integer
+`unknown` parent count and a `triggers` array, including every known
+first trigger. Entries contain `first_step_contacts` (unique IDs 1–34),
+`energy_keV` (number or null), `guard` (boolean) and `energy_flags`
+(string array). Keep the original isolated standard readout at zero
+phase without added noise. Continuous cards require a different model.
+
+For the interior comparison, replace `--observation` with `--count-fit
+RESULT/COMPLETE.json` and specify an output directory. This exports the
+combined observations without truth labels. Register `measured_mark_range`
+with `marked_pose_range` and `interior_measurement`. The outer segments use
+the unit norm per unknown mark and the kernel's common count coordinate
+to bound the change in residual at any possible optimum. They express
+missing-record uncertainty separately from sampling variability.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector

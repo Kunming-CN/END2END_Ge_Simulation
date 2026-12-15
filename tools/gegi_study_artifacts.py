@@ -96,6 +96,7 @@ POSE_RANGE_RESPONSE = 'gegi_pose_range_response_v1'
 POSE_RANGE_PROFILE = 'gegi_pose_range_profile_v1'
 POSE_RANGE_INFORMATION = 'gegi_pose_range_information_v1'
 MARKED_POSE_RANGE = 'gegi_marked_pose_range_v1'
+MEASURED_MARK_RANGE = 'gegi_measured_mark_range_v1'
 INTERIOR_MEASUREMENT = 'gegi_interior_pose_v1_result'
 INTERIOR_STREAM = 'gegi_interior_stream_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
@@ -245,6 +246,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'pose_range_profile': POSE_RANGE_PROFILE,
                'pose_range_information': POSE_RANGE_INFORMATION,
                'marked_pose_range': MARKED_POSE_RANGE,
+               'measured_mark_range': MEASURED_MARK_RANGE,
                'interior_measurement': INTERIOR_MEASUREMENT,
                'interior_stream': INTERIOR_STREAM,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
@@ -2968,6 +2970,19 @@ def _identity(root, config, value, path, read):
             W.require(c['totals']['observed']==c['marked']['observed']==[sum(v['marks'].values()) for v in cols]
                       and c['totals']['unknown']==c['marked']['unknown']==[v['unknown'] for v in cols],
                       'Use the same reserved parents for both distance estimates.')
+        return 'bound'
+    if kind==MEASURED_MARK_RANGE:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,count=read(value['count_fit'])
+        _,original=read(refs['marked_pose_range'])
+        _,measurement=read(value['observation'])
+        views=[measurement['views'][k] for k in ('a','b_minus','b_plus')]
+        W.require(value['count_fit']==refs.get('interior_measurement')
+                  and value['calibration']==original['calibration'] and value['source_mm']==count['source_mm']
+                  and measurement['seconds']==count['seconds']==value['seconds']
+                  and [len(v['triggers']) for v in views]==value['profile']['observed']==[sum(c[:-1]) for c in count['counts']]
+                  and [v['unknown'] for v in views]==value['profile']['unknown']==[c[-1] for c in count['counts']],
+                  'Compare marked and count estimates from the same isolated exposure.')
         return 'bound'
     if kind==INTERIOR_STREAM:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6183,6 +6198,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         cases=[dict(case=c['case'],source_mm=c['source_mm'],**{mode:_pick(c[mode],('best','status','observed','unknown'))
                for mode in ('totals','marked')}) for c in value['cases']]
         return dict(result,cases=cases)
+    if kind==MEASURED_MARK_RANGE:
+        return dict(result,errors=value['errors'],**_pick(value['profile'],('best','observed','unknown','completion')))
     if kind==INTERIOR_STREAM:
         views={key:dict(_pick(r,('status','count','committed','committed_candidates')),missing=len(r['missing']))
                for key,r in value['recordings'].items()}
@@ -7867,6 +7884,8 @@ def results(root, config):
             if r['kind']==POSE_RANGE_INFORMATION and r['binding_status']=='bound'),None)
         mixed_activity['marked_pose_range']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_RANGE and r['binding_status']=='bound'),None)
+        mixed_activity['measured_mark_range']=next((r['summary'] for r in artifacts
+            if r['kind']==MEASURED_MARK_RANGE and r['binding_status']=='bound'),None)
         mixed_activity['interior_measurement']=next((r['summary'] for r in artifacts
             if r['kind']==INTERIOR_MEASUREMENT and r['binding_status']=='bound'),None)
         mixed_activity['interior_stream']=next((r['summary'] for r in artifacts
