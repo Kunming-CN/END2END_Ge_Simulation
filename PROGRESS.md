@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous sample response.** In `spatial-mixed-clock-dec15`,
+anonymous samples 42d28653a5f0b06540e134b055ef4877c32eed11c55b3f40732be2ec673ad0c6
+give 1247/29/667 distinct ADC frames with 34 contacts per frame.
+All 67 windows reproduced their original signed bytes. In `forward`,
+declaration 895edfabdd4ec45f3dd03f083a94d59ccc722e6e674d64dc26784c249d9d5a49
+and session 27856 gave
+49201b354493a9dfa0df13201aae3d40c92ef376ce68e88e79f55261d4dc4818.
+The sealed histories use 46/1/23 groups before each view's horizon.
+On the retained frames both pole calculations agree within
+2.78e-17 V. Of 66062 codes, 10759 receive a contribution greater
+in magnitude than one LSB from currents already ended at the first
+sample of the connected span. Carried RMS is 4.512/0/3.412 mV.
+The full predicted voltage differs from the measured codes by
+15.172/14.797/15.132 microvolts RMS. No rail codes. The known
+history is used solely to check the forward model. No selection
+normalizer, source probability or location estimate follows.
+
 **Continuous mixed capture.** In `spatial-mixed-clock-dec15` declaration
 a3f7a08d5a07f500c56d7e8bb7d01a1ca574e51be5033da259f3fefd1264b500,
 schedule 98d0aadc59809aa7a6a32af2eae83318ffd4ead396e00b32050e86758896af1e,

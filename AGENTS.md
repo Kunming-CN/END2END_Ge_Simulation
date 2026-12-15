@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The anonymous mixed ADC export and conditional forward check in
+spatial-mixed-clock-dec15 are complete. Keep all 66062 measured
+codes and the two open clocks. Only samples.json supplies measured
+input. No history, simulated orientation, true timing or parent
+assignment from the forward check can enter the reconstruction.
+
 The single-clock recorder is complete in spatial-mixed-clock-dec15.
 Reuse 43 and 1 committed contexts on the two open views and 23
 on the complete view. Preserve both pole states, all three missing

@@ -4364,6 +4364,22 @@ and the spatial windows from one digitizer per view. The view
 summary distinguishes committed prefixes from complete counts.
 Keep each open checkpoint together with its linked spatial snapshot.
 
+Export `gegi_spatial_samples.py --recording COMPLETE --output FILE`
+from a continuous capture. Only anonymous measured fields are included.
+Each view stores signed little-endian frames in time-major order
+along with the original sample indices, event spans and overlap links.
+`unpack(view)` returns absolute times in ns and a contact-by-time
+matrix. It verifies every window digest, including shared frames.
+
+Use `gegi_spatial_window_response.py --declaration INPUT` with
+`gegi_spatial_window_response_v1_declaration`, recording, samples,
+scope and software for a separate history-assisted forward check.
+`response(view,components,live_ns)` accepts prepared native pulses
+with onset in ns and scale, including all prior tails. The log mass
+uses the existing quantized Gaussian bins on the unique retained
+sample times. The event-dependent window selection and unrecorded
+parts of the stream are outside this score.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

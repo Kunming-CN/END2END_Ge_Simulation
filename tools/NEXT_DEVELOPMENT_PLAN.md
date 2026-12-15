@@ -120,18 +120,15 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The new continuous spatial recorder is complete. The first
-shared-clock readout of the 99 angular cohort groups is sealed
-in spatial-mixed-clock-dec15. A and B-minus stay open. B-plus
-is complete. Reuse the 67 captured contexts on the existing clocks.
-No extra independent acquisition or endpoint refit. Next export
-the measured windows without parent, source or history fields.
-Retain one sample per clock index and channel with overlap links,
-the original flags, timing, missed input boundaries and both pole
-states. Keep raw calibration and scoring identities out of the
-measured input. Use the saved signals for the physical response
-on those measured samples, preserving earlier pole contributions.
-Short-window probabilities alone omit selection and quiet intervals.
+The 67 measured windows and known-history response are
+sealed. Use the anonymous spatial-mixed-clock-dec15/samples.json
+directly. Preserve all 66062 codes. Earlier currents give substantial
+decaying voltage in A and B-plus. Next account for both homogeneous
+poles in the continuous position fit using measured samples alone.
+Model overlapping samples once. Keep all other triggers, both open
+watermarks and the full three-view availability separate. No truth
+from the forward check can enter the measured position fit. Fixed
+sample probabilities do not include the trigger selection law.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
