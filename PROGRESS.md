@@ -59,6 +59,35 @@ PR153 merged as 24e6934cc814f6bc01e0c9ce467e93aafb2c749e. The shared
 software release student-runtime-6984d3cf997e includes the count-stop model.
 PR154 merged as 05229b6d19acc01b76888cac9af7c668a395adc3. The shared
 software release student-runtime-2dcfc31e6ab6 includes independent mixed cases.
+PR155 merged as 5bf46b38244b2c6b2e7397e048f5980c4c055a5a. The shared
+software release student-runtime-4f1758078fe2 includes mixed three-view clocks.
+
+**Three views with pre-existing Ba137m.** Session 83135 used the installed
+secular law at the same 185 kBq Cs137 point, inventory seeds 261219001–012
+and one Geant4 block with seed 261219101. The original exposures exclude
+the 10 µs readout tail. Of 14,328 initial daughter deaths, 13,993 had zero
+Ge deposit. All 335 positive groups entered the readout window. New Cs137
+families retain their own daughters. Session 22074 reused existing fields
+in 145.28 s. Of 335 groups, 330 qualified. Keep step_limit in ba-equal-1-0
+ID 40, 1-1 ID 971, 4-0 ID 554 and 4-1 IDs 268 and 369, plus the earlier
+Co60 failure. No incomplete current was treated as zero.
+
+Session 39158 combined the three stores with original noise. Eleven traces
+changed. The four added signals for equal-4-2 all follow its existing
+missing onset, so reuse its open prefix. Seven complete recordings changed
+from 54 to 202 accepted triggers, with 78 candidates after superposition.
+Keep the five open prefixes. The two complete triplets give (69,16,4)
+for left near and (74,16,17) for right far. Both retain just the two near
+points under the frozen pure-Co comparison. This misses the true distance
+in the second triplet. Do not transfer pure-Co coverage to these data.
+Control reopened initial-inventory-poses-dec14. Bindings under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/initial-inventory-poses-dec14/` follow.
+declaration.json 5d18fde12ae44021af5598a66d0d81a05219bd3749510c9017907cefc5b4f6f7.
+inputs/schedule.json 67806e38c10fc3d110accd64aae6d131d74ec363710f51ded15f04108aa52bbb.
+inputs/batch.json 30127a5e3e3336fa302b1b616f68d28fc0be9dffdb1ff7e9d113c6c272aa6d75.
+native/COMPLETE.json 1f425807bd95cdd42c4abe49e61919be9871b784d39253ee6892358710943bdc.
+execution/COMPLETE.json 4d6419d4af91c5351a1342839d2745e704bef5bd610638470d526a68ee8c3ea4.
+study.json c92c344ea4cd66fe08fcfbb13c55c9e39008d1fa07d6dfffbdd9a846c853e965.
 
 **Independent mixed three-view exposures, empty inventory.** Session 6988
 simulated 14,867 new Cs137 parents with Geant4 11.3.2 at the three

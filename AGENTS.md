@@ -157,6 +157,12 @@ These twelve Cs137 exposures are complete. All 294 groups arrive
 after the recording. Do not repeat them. The distinct initial Ba137m
 inventory must use its existing pinned nuclear law, without duplicating
 any new Cs parents or assuming electronic equilibrium.
+The initial inventory is now complete. Keep 14,328 deaths, 335 groups,
+five new step limits, seven closed records, five open prefixes and the
+right-far distance failure. Reuse the original continuous records.
+Next separate the two contributions to the mixed three-view rate.
+Each case can use the other three independent initial inventories for
+background calibration. Keep the observation out of its own calibration.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.

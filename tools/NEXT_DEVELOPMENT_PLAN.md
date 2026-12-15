@@ -389,6 +389,19 @@ Reuse every original Cs and Co clock, charge response and noise seed.
 Add initial daughters once. Do not repeat the earlier finite 230-root
 calibration or infer steady electronics from the nuclear inventory.
 
+The inventory calculation and continuous three-store superposition
+are sealed. The right-far example was assigned the near distance by
+pure-Co ordering. Use two physical responses in the next model.
+Read each new initial Ba137m group once with the existing isolated
+parent electronics. Retain all zeros and unknowns. Estimate its three
+efficiencies for each case from the other three independent exposures
+at each pose. Use the original frozen Co calibration and isolated
+Co outcomes. Only combined observed counts may enter the position fit.
+Account for finite calibration and both unknown rates. Keep isolated
+parent and continuous observations separate. Do not infer individual
+trigger isotopes, use the true point in a fit, or transfer uncertainty
+to the original single-view data. Preserve each miss and ambiguous set.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
