@@ -24,6 +24,8 @@ RADIAL = '.local/gegi-saved-inputs/three-view-radial.json'
 CS_DELAYS = '.local/gegi-saved-inputs/three-view-cs-delays.json'
 CS_COMMON = '.local/gegi-saved-inputs/three-view-cs-common.json'
 CS_ACTIVITY = '.local/gegi-saved-inputs/three-view-cs-activity.json'
+PORTABLE = '.local/gegi-saved-inputs/three-view-activity-model.json'
+PORTABLE_KIND = 'gegi_cs_activity_model_v1'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -235,8 +237,26 @@ def link_cs_activity(path):
     preserve(safe_path(W.ROOT,CS_ACTIVITY),ref)
 
 
+def observation_profile(root,method):
+    path = safe_path(root,PROFILES[method])
+    if method=='mixed' and not path.is_file():
+        model = safe_path(root,PORTABLE)
+        W.require(model.is_file(),'Install the matching three-view calibration first.')
+        data = W.read(model)
+        W.require(data['kind']==PORTABLE_KIND and data.pop('content_sha256')==W.digest(data),
+                  'Use the original three-view activity model.')
+        ref = dict(ref=PORTABLE,sha256=W.sha(model))
+        return dict(files=dict(cs_activity=ref),template=data['template'],segments=data['segments'])
+    W.require(path.is_file(),'Install the matching three-view calibration first.')
+    return W.read(path)
+
+
 def observation_files(root,method,profile,raw=None):
     files = dict(profile['files'])
+    if set(files)=={'cs_activity'}:
+        W.require(isinstance(raw,dict) and raw.get('fit_activities') is True,
+                  'Use the unknown-activities template with the compact calibration.')
+        return files
     if method=='mixed':
         for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK),('radial_response',RADIAL)):
             link = safe_path(root,path)
@@ -305,12 +325,19 @@ def options(root):
                                  method=entry.get('method','marginal')))
     methods = [key for key in ('paired','cascade','marginal','stream','prediction','spatial','mixed','matched')
                if safe_path(root,PROFILES[key]).is_file()]
+    compact = 'mixed' not in methods and safe_path(root,PORTABLE).is_file()
+    if compact:
+        methods.append('mixed')
     reply = dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
     for method in ('stream','prediction','spatial','mixed'):
         if method in methods:
-            reply[method+'_template'] = W.read(safe_path(root,PROFILES[method]))['template']
+            reply[method+'_template'] = observation_profile(root,method)['template']
     delays = safe_path(root,CS_DELAYS)
-    if 'mixed' in methods and delays.is_file():
+    if compact:
+        from gegi_spatial_mixed_response import fit_template
+        reply['activity_only'] = True
+        reply['mixed_template'] = reply['activity_fit_template'] = fit_template(reply['mixed_template'])
+    elif 'mixed' in methods and delays.is_file():
         model = W.read(asset(root,W.read(delays)))
         reply['cs_delay_reference'] = dict(model['reference'],cs_Bq=model['reference_Bq'])
         if safe_path(root,CS_COMMON).is_file() and safe_path(root,CS_ACTIVITY).is_file():
@@ -342,13 +369,11 @@ def results(root,key):
 def analyze(studies,raw,method='marginal'):
     """Reserve the existing workflow while the installed scientific Python runs."""
     root,workflow = studies.root,studies.workflow
-    profile = safe_path(root,PROFILES[method])
-    W.require(profile.is_file(),'Install the matching three-view calibration first.')
-    settings = W.read(profile)
+    settings = observation_profile(root,method)
     files = observation_files(root,method,settings,raw)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed
-        clean = mixed.clean(raw,settings['template'],files)
+        clean = mixed.clean(raw,settings['template'],files,segments=settings.get('segments'))
     elif method=='spatial':
         import gegi_spatial_stream_control as spatial
         clean = spatial.clean(raw,settings['template'])
@@ -410,7 +435,7 @@ def estimate(key,method='marginal'):
     folder = directory(root,key)
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     raw = W.read(observed)
-    files = observation_files(root,method,W.read(safe_path(root,PROFILES[method])),raw)
+    files = observation_files(root,method,observation_profile(root,method),raw)
     required = {'cascade':('limits',),'stream':('calibration',),'prediction':('calibration','prediction'),
                 'spatial':('calibration','prediction'),'mixed':tuple(files),
                 'matched':('limits','blank')}.get(method,INPUTS)

@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The compact Cs and Co activity model retains the original count
+steps by training row. Use the complete linked installation when
+available. No science observations or raw inputs belong in the
+model. Compare any additional portable functionality only with
+the existing software fixtures.
+
 The first blind activity comparison in m5-blind-activity-dec15
 is sealed. Preserve all five fits, both open views, the three
 pending triggers and the lower residual at zero Co. No replacement,

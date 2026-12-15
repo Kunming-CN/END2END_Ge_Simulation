@@ -1,6 +1,7 @@
 """Local Co and equilibrium Cs fits on the common continuous training readout."""
 from __future__ import annotations
 
+from bisect import bisect_right
 import math
 from pathlib import Path
 
@@ -25,6 +26,8 @@ def inputs(model,index,paired,clock,library,views,column):
         observed = views[pose]
         stop = math.ceil(observed['stop_ns']/index['sample_period_ns'])
         def counts(uid):
+            if 'steps' in index:
+                return [bisect_right(curve,stop) for curve in index['steps'][uid]]
             trace = model['updated'].get(uid,index['records'][uid])
             return activity.joint.times.counts(trace['entries'],stop)
         ids = index['banks'][key]
@@ -107,7 +110,7 @@ def solve(blocks,bounds,point,library):
                 co_Bq=co,cs_Bq=cs)
 
 
-def fit(files,index,paired,clock,views):
+def training(files):
     library = read(files['cs_activity'])
     model = read(files['cs_common'])
     W.require(library['producer']==bind(Path(activity.__file__)) and library['kind']==activity.KIND
@@ -115,6 +118,15 @@ def fit(files,index,paired,clock,views):
               and model['delays']==files['cs_delays'] and library['paired']==files['paired']
               and library['common']==files['cs_common'] and library['transfer']==files['transfer'],
               'Use the original common timelines and paired training response.')
+    return library,model
+
+
+def fit(files,index,paired,clock,views):
+    library,model = training(files)
+    return solve_views(library,model,index,paired,clock,views)
+
+
+def solve_views(library,model,index,paired,clock,views):
     missing = [j for j,v in enumerate(views) if v['stop_ns']<=0]
     report = dict(kind=KIND,producer=bind(Path(__file__)),missing_views=missing,solutions=[],
                   initial_co_Bq=library['co_Bq'],initial_cs_Bq=library['cs_Bq'],numerical_tolerance=TOL)

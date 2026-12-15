@@ -2,17 +2,20 @@
 
 ## Continuous source inference — 2026-12-15
 
-The common-readout activity workflow and first independent
-non-reference measurement are complete. Keep all saved
-hypotheses, including zero Co, and any missing or boundary
-results. Do not repeat or tune the measurement. The local
-calibration currently depends on development files outside
-the student package. Make the existing fitted-activity model
-usable on a clean installation with a separate compact
-calibration for the three measured views. Reuse the measured categories
-and paired training counts, including settled prefixes. Check agreement on software inputs
-only. Preserve the full local model and all old links. Keep raw
-signals, private paths and observation files local.
+The M5 common-readout inference, independent blind comparison
+and separate unknown-activity calibration are complete. Both open
+and complete measurements use the frozen local estimator. Preserve
+the lower zero-Co residual in the blind measurement. No further
+measurements, tuning, replacement trials or accuracy claims.
+
+The full installation also offers forward predictions at supplied
+Cs and Co activities. Make those same common-readout predictions
+available to student installations with derived calibration alone.
+Keep the initial inventory and new-family contributions distinct.
+Reuse the existing paired weights, timing, conditional support
+and software examples. Do not transfer decision limits to the new
+family response. No raw data in the release. End this portability
+step when the supported predictions agree and both modes are usable.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

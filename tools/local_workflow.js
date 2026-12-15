@@ -4374,7 +4374,10 @@ async function observationInventory(selected){
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
-  $('gegi-fit-input').hidden=!v.activity_fit_template;
+  $('gegi-compact-fit').hidden=!v.activity_only;
+  $('gegi-supplied-rates').hidden=!!v.activity_only;
+  $('gegi-mixed-export').hidden=!!v.activity_only;
+  $('gegi-fit-input').hidden=!!v.activity_only||!v.activity_fit_template;
   $('gegi-fit-unavailable').hidden=!!v.activity_fit_template;
   $('gegi-fit-template').textContent=v.activity_fit_template?JSON.stringify(v.activity_fit_template,null,2):'';
   const delays=$('gegi-cs-delay-reference');
