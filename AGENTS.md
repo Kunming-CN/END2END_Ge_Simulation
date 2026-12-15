@@ -200,6 +200,9 @@ The joint outer projections are now complete. Both radii remain in
 all four cases. Next fit the full measured contact marks jointly with
 finite calibration. Keep any known-only estimate separate from the
 uncertainty including all unresolved outcomes.
+The 16 exact-mark fits are sealed. All four chose left near. No restart
+or tuning. Next use independent archived simulation inputs for the
+missing detector response. Keep detector, source and pose identities.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

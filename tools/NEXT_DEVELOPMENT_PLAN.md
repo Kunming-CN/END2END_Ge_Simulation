@@ -525,6 +525,15 @@ use no pseudocounts or truth labels. A known-trigger fit can guide model
 development but cannot replace the all-completion outer sets. Keep any
 optimization limits, ambiguity and held-out position errors visible.
 
+The known-trigger likelihood is complete. At the leading iterates
+302/399 observed marks have no corresponding entry in either calibration
+column. End the sparse free-response fits. Inspect the sealed large Co
+and monoenergetic archives for independent position and detector inputs.
+Keep the original native boundary model and the current model distinct.
+Do not reuse a source at a different position or transfer a single
+photon calibration to a whole decay. Address a missing physical response
+before attempting a new source comparison.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

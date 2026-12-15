@@ -4315,6 +4315,18 @@ function sourceStudyMixedActivity(data){
           interval(c.fits[k].initial_barium_mean_rate_per_s)]))),
       node('p',fmt(100*g.confidence)+'% outer sets apply separately to each isolated case on this grid. Each rate interval is a projection. The endpoints need not hold jointly. Continuous pileup is outside this model.','muted'));
   }
+  if(data.parent_mark_likelihood){
+    const rows=data.parent_mark_likelihood.cases;
+    panel.append(node('h4','Isolated known triggers · joint response fit'),
+      node('p','The fit estimates two rates and the measured pattern probabilities together. Unseen means neither calibration sample contains the observed pattern at that pose.'),
+      sourceStudyRows(['Simulated source (mm)','Highest iterate (mm)','Position error (mm)','Known triggers','Unresolved','Unseen at highest'],
+        rows.map(c=>[position(c.example),positions(c.highest)||'Unavailable',c.errors.map(e=>fmt(e.position_mm)).join(' / ')||'—',
+          c.known_triggers,c.unresolved_by_view.reduce((a,b)=>a+b,0),c.highest.map(k=>c.fits[k].unseen_triggers).join(' / ')||'—'])),
+      sourceStudyRows(['Case','Candidate (mm)','Co-60 (Bq)','Initial Ba-137m (/s)','Relative log likelihood','Updates','Stop'],
+        rows.flatMap(c=>Object.entries(c.fits).map(([k,f])=>[c.case_id,position(k),f.cobalt_Bq?.toPrecision(4)??'—',
+          f.initial_barium_mean_rate_per_s?.toPrecision(4)??'—',f.log_relative?.toFixed(3)??'—',f.updates??'—',f.status]))),
+      node('p','Each value is relative to saturated calibration and observed counts. A small update can occur at a poor fit. The bounds above retain the remaining unknowns.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

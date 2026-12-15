@@ -85,6 +85,23 @@ PR166 merged as f5537e0c73a0dd85fd2af5f708578aced02e4e50. Release
 student-runtime-a9fbb6b3fe7e includes three-view pattern comparisons.
 PR167 merged as ae40107f610ed11a104c4dc2760d4a4713af1a59. Release
 student-runtime-f20522938d0f includes the isolated response matrix.
+PR168 merged as 0afbdfbc594204ad78dfac064f910122faa20547. Release
+student-runtime-a60ab7b8e506 includes joint response regions.
+
+**Extended known-trigger likelihood.** In `parent-mark-likelihood-dec14/`
+reuse declaration 9e1aaa1a7091ffd6c0411615ac4f4f8aff906e59b0365bd8662a803ad67a461b,
+execution/COMPLETE.json
+64352070c289fda922710c5f4d7ff72c2989756c2c00ebc598e1b71ae9a1ca1e,
+reopened study 98f979883a4adad42720c662f2b19a7e14ea4944fbeb20ee14b87a3a715175c4.
+All 16 fits reached small objective changes after 13–16 updates. Each
+highest iterate chose left near. Position errors in mm are 56.569, 0,
+126.491 and 80.0. Far radii were underestimated by 56.569 mm. Of
+104/91/109/95 known triggers, 79/65/90/68 had no matching joint marks
+in either corresponding calibration column at those highest iterates.
+The fit pushed the initial Ba mean rate below 0.001/s and cobalt to
+186.6–222.9 kBq. Keep this failure and all six unresolved observations.
+The EM stop establishes neither a global optimum nor calibrated accuracy.
+The conservative response regions are unchanged.
 
 **Joint response sets.** Under `parent-response-sets-dec14/` reuse
 declaration ab14ffad05143e4be427b8872de3de79b85427d7bd6af03c6cff45057f553644,

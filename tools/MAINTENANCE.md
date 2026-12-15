@@ -3281,6 +3281,18 @@ The separate equal-response construction uses the earlier calibration
 limits, including repeated local positions. Register
 `parent_response_sets` alongside `single_parent_matrix`.
 
+`gegi_parent_mark_likelihood.py --declaration INPUT --output RUN`
+fits two Poisson intensities and multinomial calibration probabilities
+using the known triggers only. Equal marks share one likelihood term.
+At each expectation step split each count by its modeled component
+intensities. For a component with n calibration parents, k known
+triggers and z assigned counts, the efficiency is the smaller root of
+μe² − (n+z+μ)e + k+z = 0. Solve μ sum(e) = sum(z) over poses. Keep
+quiet and unknown calibration mass separate. The objective compares
+each response and observation to its saturated likelihood. Register
+`parent_mark_likelihood` alongside `parent_response_sets`. The highest
+local iterate cannot replace the all-completion outer regions.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
