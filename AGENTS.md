@@ -118,8 +118,11 @@ directions, three are unavailable. Reuse all 20,000 fresh parents,
 161 native records, five unresolved traces and four outcomes. The
 uncensored prefixes and full-count completion bounds are sealed.
 All four positions remain possible in the three partial cases.
-Never tune the rank or regenerate the original 76 draws. Next address
-activity and distance on the actual mixed-source clock.
+Never tune the rank or regenerate the original 76 draws. The two
+activity assignments are complete. Reuse all 152 reference recordings.
+The original clock constrains total activity only. Both right-hand
+radii survive across assignments. Address the missing early Cs137
+response and keep the independent cases out of the calibration data.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

@@ -2964,6 +2964,23 @@ full count from below. Inverting the original 19-reference rank over all
 integer extensions can exclude positions. A surviving integer pair is
 only an algebraic witness. It need not be physically achievable.
 
+Use `gegi_mixed_position_activity.py --declaration INPUT --output DIRECTORY`
+in the analysis environment to compare both assignments of the existing
+activity magnitudes. The `gegi_mixed_position_activity_v1_declaration`
+binds `reference` to the original mixed count result and `control` to
+the independent physical cases. Set `source_rate_order` to
+`["as_configured","exchange_activities"]` and `clock_confidence` to 0.95.
+The last birth time excludes the readout tail. With a homogeneous
+Poisson source and known count N, the product of total activity and
+last birth time in seconds has the unit-rate Gamma(N) law.
+Its equal-tailed interval applies only to the total activity.
+
+Register the resulting completion as `mixed_position_activity` with
+the original report, candidate archive, candidate IDs and full grid.
+Control displays the paired ranks, allowed activity assignments,
+distance set and independent records. Projection takes the union
+across assignments. A missing readout remains unavailable.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

@@ -71,6 +71,7 @@ QUIET_TRIGGER = 'gegi_quiet_trigger_v1'
 TWO_CELL_PREDICTIONS = 'gegi_two_cell_predictions_v1'
 TWO_CELL_RECOIL = 'gegi_two_cell_recoil_v1'
 TWO_CELL_TERMINAL = 'gegi_two_cell_terminal_v1'
+MIXED_POSITION_ACTIVITY = 'gegi_mixed_position_activity_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -177,6 +178,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'two_cell_predictions': TWO_CELL_PREDICTIONS,
                'two_cell_recoil': TWO_CELL_RECOIL,
                'two_cell_terminal': TWO_CELL_TERMINAL,
+               'mixed_position_activity': MIXED_POSITION_ACTIVITY,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2708,6 +2710,26 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==MIXED_POSITION_ACTIVITY:
+        _,cfg=read(value['declaration'])
+        _,ref=read(cfg['reference'])
+        _,base=read(ref['declaration'])
+        _,control=read(cfg['control'])
+        _,protocol=read(control['declaration'])
+        W.require(cfg['kind']==kind+'_declaration' and ref['kind']=='gegi_mixed_position_readout_v1'
+                  and control['kind']=='gegi_independent_mixed_cases_v1' and protocol['reference']==cfg['reference']
+                  and base['acquisition']==config['acquisition']['report']
+                  and base['archive']==config['acquisition']['candidate_archive']
+                  and [r['id'] for r in ref['observed']['rows'] if r['decision']=='candidate']==config['original_trigger_ids']
+                  and ref['positions_mm']==value['positions_mm']=={p['id']:p['source_mm'] for p in config['source_points']}
+                  and ref['observed']['counts']==value['observed']['counts']
+                  and ref['comparisons']==value['observed']['as_configured']
+                  and value['status']=='conditional_two_assignments_only',
+                  'Keep the full measured card census, acquisition, grid and original rank comparison.')
+        for row,old in zip(value['independent'],control['rows'],strict=True):
+            W.require(all(row[k]==old[k] for k in ('case_id','status','recording')),
+                      'Preserve the unavailable independent observations.')
+        return 'bound'
     if kind==INCIDENT_PASSIVE_TRANSFER:
         _,cfg=read(value['declaration'])
         origin,vertices=read(value['vertices'])
@@ -5542,7 +5564,9 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind == PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION:
+    if kind==MIXED_POSITION_ACTIVITY:
+        result.update(_pick(value,('clock','activities_Bq','positions_mm','observed','independent')))
+    elif kind == PHOTON_CHAIN_NATIVE_ENERGY_PREPARATION:
         plan,model,source,basis,packet=chain_proposal
         result.update(_pick(value,('plan','declaration','model','model_status','model_reason','source_model','source_preparation',
             'site_basis_complete','full_context_prepared','position_time_samples','proposal_samples','proposal_source_kind',
@@ -6515,7 +6539,8 @@ def results(root, config):
                 and r['binding_status']=='bound' and r['summary']['vertices']==_pick(vertices,('ref','sha256'))),None)
     empty_start=next((r['summary'] for r in artifacts if r['kind']==POPULATION_EMPTY_START and r['binding_status']=='bound'),None)
     paired_positions=next((r['summary'] for r in artifacts if r['kind']==EMPTY_START_POSITIONS and r['binding_status']=='bound'),None)
-    current = joint_position or finite_source or incident_source or paired_positions or empty_start or energy_profile or measured_position or incident_paths or passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
+    mixed_activity=next((r['summary'] for r in artifacts if r['kind']==MIXED_POSITION_ACTIVITY and r['binding_status']=='bound'),None)
+    current = mixed_activity or joint_position or finite_source or incident_source or paired_positions or empty_start or energy_profile or measured_position or incident_paths or passive_terminal_integral or passive_terminal_response or passive_escape_energy or current
     summary = dict(title=config.get('title', config['run_name']), run_name=config['run_name'],
         selected_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']),
         source_points=copy.deepcopy(config.get('source_points', [])), source_model=config.get('source_model'),
@@ -7065,7 +7090,12 @@ def results(root, config):
         summary.update(scientific_status=paired_positions['status'],source_inference_status='numerically_unresolved',
                        execution_status='completed_empty_start_positions',ratio_available=False,
                        unresolved_original_trigger_ids=copy.deepcopy(config['original_trigger_ids']))
+    if mixed_activity:
+        summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
+                       execution_status='completed_mixed_position_activity',ratio_available=False,
+                       hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
+                mixed_position_activity=mixed_activity,
                 empty_start_positions=paired_positions,
                 population_empty_start=empty_start,
                 population_importance_integral=population_integral,

@@ -36,6 +36,30 @@ mixed-source finite-grid comparison.
 PR143 merged as 04c4c2bd7eae8aee885a5b589d41702b0a0876ad. The shared
 software release student-runtime-ef808ab32789 includes the independent
 mixed physical cases.
+PR144 merged as b845efc7489672a90251ef86bdafdc34624d6998. The shared
+software release student-runtime-2a549bf02592 includes the causal bounds.
+
+**M3 activity and distance.** The original acquisition has 5,000 births
+in 0.022542158190979045 s before the readout tail. For the configured
+homogeneous Poisson clock, the total activity maximum likelihood estimate
+is 221,806.624 Bq with a marginal equal-tail 95% interval of
+[215,700.695, 227,996.585] Bq. The clock does not measure isotope fractions.
+
+Session 12926 retained the original 76 references and ran only the
+exchanged activity assignment. The detector, positions, parent uniforms,
+clocks and noise realizations stay coupled. At 185/37 kBq Cs137/Co60 the
+original 24/46 counts admit only (40,0,40) mm, rank 13/20. At 37/185 kBq
+the counts admit only (80,0,80) mm, rank 2/20. All other ranks are 1/20.
+The projected distance set contains 56.569 and 113.137 mm. This is a
+direct activity-distance ambiguity on a finite grid. Neither rank is
+a source probability. The sole available independent case still keeps
+both far directions. Preserve the other three unavailable observations.
+Control reopened `mixed-position-activity-dec14` with the original
+25 candidate IDs and the 70-card measurement. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-position-activity-dec14/`,
+declaration.json c7ba8a4117308a018683cedd14c97aed5a37c50f69625bdb0585e661a53adf36.
+execution/COMPLETE.json f5a26c50353970ed4c235f19cb58aa355a39493b43fe04b4767c2df0ed6ec720.
+study.json a8582846e209dced793f0cd474b07c059a59ca719ddfa60b42be9ddc970846e9.
 
 **Partial observations before missing current.** The pinned GeGI_3D
 model has semiconductor half-width 45 mm and guard outer half-width
