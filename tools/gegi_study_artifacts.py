@@ -83,6 +83,7 @@ INVENTORY_POSE_READOUT = 'gegi_inventory_pose_readout_v1'
 INVENTORY_LOCATION = 'gegi_initial_inventory_location_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
+LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -204,6 +205,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'inventory_location': INVENTORY_LOCATION,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
+               'line_topologies': LINE_TOPOLOGIES,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2738,6 +2740,23 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==LINE_TOPOLOGIES:
+        _,cfg=read(value['declaration'])
+        _,spectra=read(value['spectra'])
+        _,single=read(value['single'])
+        W.require(value['spectra']==cfg['spectra']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                                        if a.get('role')=='continuous_spectra'),None)
+                  and spectra['single']==value['single'] and
+                  [(r['id'],r['candidate'],r['energy_keV']) for r in single['cards']]==
+                  [(r['id'],r['candidate'],r['energy_keV']) for r in value['events']],
+                  'Keep measured energies and every accepted trigger in recorded order.')
+        for row in value['events']:
+            if 'topology' in row:
+                _,done=read(row['topology']['complete'])
+                W.require(done['selected_original_trigger_ids']==[row['id']]
+                          and done['site_counts']==[row['topology']['site_count']],
+                          'Use the declared topology for this candidate.')
+        return 'bound'
     if kind==CLOCK_SPECTRA:
         _,cfg=read(value['declaration'])
         _,spectra=read(value['spectra'])
@@ -5787,6 +5806,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,cases=cases,**_pick(value,('original','views','positions_mm')))
     if kind==CLOCK_SPECTRA:
         return dict(result,**_pick(value,('positions_mm','original','assignments','divisor')))
+    if kind==LINE_TOPOLOGIES:
+        return dict(result,windows=value['windows'],total=len(value['events']),
+                    missing=sum(r['energy_keV'] is None for r in value['events']),
+                    rows=[r for r in value['events'] if r['windows']])
     if kind==COUNT_STOP_HOLDOUT:
         return dict(result,positions_mm=value['positions_mm'],
                     cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
@@ -7361,6 +7384,8 @@ def results(root, config):
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CLOCK_SPECTRA and r['binding_status']=='bound'),None)
+        mixed_activity['line_topologies']=next((r['summary'] for r in artifacts
+            if r['kind']==LINE_TOPOLOGIES and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

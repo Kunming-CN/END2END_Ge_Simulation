@@ -4161,6 +4161,17 @@ function sourceStudyMixedActivity(data){
     select.addEventListener('change',show);
     show();
     panel.append(node('h4','Measured energy spectra'),select,plot);
+    if(data.line_topologies){
+      const ls=data.line_topologies;
+      panel.append(node('h4','Single view · measured strip pairings'),
+        node('p','The original diagnostic windows are '+ls.windows.map(w=>w.window_keV.join('–')).join(', ')+
+          ' keV. Of '+ls.total+' accepted triggers, '+ls.missing+' have no assigned energy.'),
+        sourceStudyRows(['ID','Energy (keV)','X / Y strips','Site model','Pairings','Unresolved','Smallest worst pair gap (keV)'],
+          ls.rows.map(r=>[r.id,r.energy_keV.toFixed(3),r.x_strips.length+' / '+r.y_strips.length,
+            r.topology?.site_count??'Summary only',r.topology?.pairs.length??'—',r.topology?.unresolved??'—',
+            r.topology?.minimum_maximum_difference_keV.toFixed(3)??'—'])),
+        node('p','The gap is the largest absolute X–Y energy difference in a pairing, minimized over all pairings. It does not select a pairing or prove full absorption. Strip sharing and interaction order remain unresolved.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));

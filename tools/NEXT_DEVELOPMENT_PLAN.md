@@ -438,6 +438,24 @@ their measured strips. Keep all pairings, ambiguous outcomes, actual
 clocks and the rejected 59 summary. These inputs are conditional models.
 They do not assign isotope, select multiplicity or replace 26/30/31.
 
+The [M3 source localization review](M3_SOURCE_LOCALIZATION.md) compares
+published near-field imaging, GeGI measurements, mobile localization
+and available reconstruction code. Report axial image width, 3D position
+error and interval coverage as different quantities. The literature
+provides no direct performance guarantee for the original 70 triggers.
+
+Use the new saved finite-site states to connect geometry to the original
+signals. Under a separately declared single-photon full-absorption
+hypothesis, retain all photon orders, energy and timing bookkeeping.
+The second and subsequent scatters have incident directions constrained
+by earlier sites. Compare their energy-implied angles with the actual
+finite-site geometry before projecting the first cone. Treat a center
+residual as a model comparison only. Keep the signed face discrepancies,
+unknowns and charge-sharing alternatives. Do not select a best pairing
+by its gap, add a site ladder, or replace an unresolved event with a
+summary. Preserve source-strength ambiguity and compare the finite
+first-vertex response to its parallel limit at the same direction.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
