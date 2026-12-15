@@ -51,6 +51,31 @@ PR149 merged as 315e6caa35dd6bbb9500273ca51f03e17baf8743. The shared
 software release student-runtime-50dd2f0392d6 includes the three poses.
 PR150 merged as 828db9e70568a42df048b389e44f1d09c253a64f. The shared
 software release student-runtime-300a1e7fe4ae includes equal-time views.
+PR151 merged as af95e622933865ffeb8a498b7328b2fedb097ba5. The shared
+software release student-runtime-da9b28c00a50 includes continuous views.
+
+**Joint source activity and position profile.** Control reopened
+marked-poisson-location-dec14. The joint isolated-parent likelihood
+uses the three finite calibrations at each candidate, Poisson trigger
+counts and the original conditional X1–8 marks. It profiles source
+activity and response probabilities together. All six observation
+completions across four cases were retained, including all three for
+the missing fourth-case parent. No new draws or detector work.
+
+Left far and right far maximize at the configured positions at
+29.603 and 28.106 kBq respectively. Left near incorrectly maximizes
+at right near with 44.936 kBq. Its actual left point has relative
+likelihood 0.2733. Right near maximizes at right near at 30.484–31.780
+kBq across completions. All maximizers get the radius right on this
+grid. Do not turn maxima into probabilities or replace the original
+order sets. At input 37 kBq, the separate 95% activity envelopes over
+all four points in case order are [4.988,142.406], [13.625,252.743],
+[6.342,161.415], [8.213,192.431] kBq. These wide bounds do not give
+joint coverage for position or transfer to continuous trigger counts.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/marked-poisson-location-dec14/`,
+declaration.json 133fd2e8cd611f43482c31ac2424e98fa9871d5450bcc35adcf679dfc751f7e2.
+execution/COMPLETE.json 4d2ca53ce4357f751997cf0688628dbc2e2e195aad40a40c04c0b316d823ecb2.
+study.json 1fa4797cbff456bf65ebbd25e4a104d96c7a025bdd4e3095640fea1556ecfeb3.
 
 **Continuous three-pose electronics.** Session 73837 replayed only the
 new independent clocks and saved signed currents with the original

@@ -78,6 +78,7 @@ TWO_POSE_DISTANCE = 'gegi_two_pose_distance_v1'
 THREE_POSE_LOCATION = 'gegi_three_pose_location_v1'
 EQUAL_TIME_LOCATION = 'gegi_equal_time_location_v1'
 CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
+MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -191,6 +192,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'three_pose_location': THREE_POSE_LOCATION,
                'equal_time_location': EQUAL_TIME_LOCATION,
                'continuous_pose_readout': CONTINUOUS_POSE_READOUT,
+               'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2722,6 +2724,19 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==MARKED_POSE_LIKELIHOOD:
+        _,cfg=read(value['declaration'])
+        _,old=read(cfg['reference'])
+        W.require(cfg['reference']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                          if a.get('role')=='equal_time_location'),None)
+                  and cfg['fixed']==old['fixed'] and value['positions_mm']==old['positions_mm']
+                  and value['exposure_seconds']==old['exposure_seconds'] and value['confidence']==old['confidence']
+                  and all(r['views']==s['views'] and r['example']==s['example'] and r['order_set']==s['retained']
+                          and r['by_position'].keys()==old['positions_mm'].keys()
+                          for r,s in zip(value['cases'],old['cases'],strict=True))
+                  and value['status']=='isolated_marked_poisson_profile',
+                  'Keep the isolated input, original position sets and separate profile estimates.')
+        return 'bound'
     if kind==CONTINUOUS_POSE_READOUT:
         _,cfg=read(value['declaration'])
         _,old=read(value['reference'])
@@ -5660,6 +5675,10 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==MARKED_POSE_LIKELIHOOD:
+        return dict(result,**_pick(value,('positions_mm','confidence','exposure_seconds')),
+                    cases=[_pick(r,('case_id','example','views','order_set','maximizers','by_position',
+                                    'activity_envelope_Bq')) for r in value['cases']])
     if kind==CONTINUOUS_POSE_READOUT:
         return dict(result,**_pick(value,('positions_mm','cases','recordings','live_time_ns','poses')))
     if kind==EQUAL_TIME_LOCATION:
@@ -7214,6 +7233,8 @@ def results(root, config):
             if r['kind']==EQUAL_TIME_LOCATION and r['binding_status']=='bound'),None)
         mixed_activity['continuous_pose']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_POSE_READOUT and r['binding_status']=='bound'),None)
+        mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
+            if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])

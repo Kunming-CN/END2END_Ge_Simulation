@@ -142,6 +142,9 @@ radius and no position was unique. Continuous readout of these signals
 is also complete. Keep 11 closed records and one open prefix. Do not
 treat trigger counts as independent parents. Next use the saved isolated
 mark and count data for joint unknown activity and position estimation.
+That joint fit is now sealed. Preserve the wrong left-near maximum,
+all original sets and all activity intervals. Return to the single-view
+mixed count-stop observation using its actual birth law and both isotopes.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.

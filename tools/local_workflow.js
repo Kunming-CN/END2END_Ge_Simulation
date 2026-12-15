@@ -4130,6 +4130,21 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.marked_profile){
+    const s=data.marked_profile;
+    const range=([lo,hi],div=1)=>fmt(lo/div)+(lo===hi?'':' – '+(hi==null?'unbounded':fmt(hi/div)));
+    panel.append(node('h4','Estimated Co-60 position and activity'),
+      node('p','The isolated model combines three views using the number of triggered parents and the X1–8 strip mark. It estimates one source activity across the views.'),
+      sourceStudyRows(['Simulated source (mm)','Maximum likelihood (mm)','Activity at maximum (kBq)','Activity envelope (kBq)'],
+        s.cases.map(r=>[position(r.example),positions(r.maximizers),
+          r.maximizers.map(k=>range(r.by_position[k].activity_Bq,1000)).join(' or '),range(r.activity_envelope_Bq,1000)])),
+      node('p','The '+fmt(100*s.confidence)+'% activity envelope includes all positions and unknown completions. A maximum can select the wrong side. Relative likelihood is not a source probability.','muted'),
+      sourceStudyDetails('All candidate positions and relative likelihoods',box=>{
+        box.append(sourceStudyRows(['Simulated source (mm)','Candidate (mm)','Relative likelihood','Activity (kBq)','Interval (kBq)'],
+          s.cases.flatMap(r=>Object.entries(r.by_position).map(([key,p])=>[position(r.example),position(key),
+            range(p.relative_likelihood),range(p.activity_Bq,1000),range(p.activity_interval_Bq,1000)]))));
+      }));
+  }
   if(data.continuous_pose){
     const study=data.continuous_pose;
     const display=id=>{
