@@ -4162,6 +4162,13 @@ command above. The display preserves tied solutions, the zero-cobalt
 case and any extrapolation beyond the calibration. No distance
 interval is available for this local response model.
 
+Open **Compare saved results against held-out source positions** to
+read linked scores without running a fit. Equal sets of signal exposure
+IDs occupy one group even when one method also uses a separate blank.
+Overlap between groups includes background IDs. Missing links to
+validation data are listed separately. The table covers linked records
+only. Use the sealed roster and its score for the full denominator.
+
 For a saved `gegi_interior_stream_v1` recording use
 `python tools/gegi_observation_export.py --recording STREAM/COMPLETE.json
 --calibration RUN/COMPLETE.json --output .local/observed-stream.json`.

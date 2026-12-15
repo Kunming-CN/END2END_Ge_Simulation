@@ -2,6 +2,34 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**First independent whole-record prediction.** In
+`prediction-holdout-dec15`, protocol
+bea9cd4225c0ace16a139dcbfc0e8e152c026559e665693fcf7020c2593110a9
+and declaration a04d517670874e6321ceb78b45866765914b76dc3372b55004d72373f2c13fda
+fixed one signal and its noise at source a10f7a0552f0. Session 61442
+transported 245/223/252 Co parents and 1145/1207/1180 initial Ba
+decays. Native sessions 35121 and 65584 qualified 24/26 and 81/81
+groups. At A the unresolved Co parents 91 and 110 reached the step
+limit at 27 electron endpoints on y = 45, z = 5.5 mm and 13 hole
+endpoints at z = 5.447–5.500 mm respectively. No contact was assigned.
+The 69/21/17 schedule was saved before a state-file sharing error.
+The pending state was verified and installed without replay.
+Session 74277 left A open at 2584138.907 ns with 29 committed
+triggers. The second missing onset was 2955926.896 ns. B-minus
+and B-plus closed at 20 and 17. Control sealed 8ba27a70 as open
+(3807400e1762b27c56d86eb7e4fcf76d75584ca3054f9d5f916b296f0cc7130a)
+before reading truth, right 97.676315 mm. Score
+710866932bb2d40ab5d9a08e67cb8adcd6a736722e625a02ffe87fc0af12b7bd
+counts one unknown and no hits or misses. No distance is estimated.
+Reopened and displayed through Control. No replacement sample.
+
+**M4 comparisons.** Control grouped five scored analyses by four
+distinct signal exposure sets. The two matched results share one
+signal even though only one uses a separate blank. The earlier
+paired and cascade continuous records are open. Their linked results
+stay with the original signals. The comparison request and rendering
+were checked without changing saved records or invoking a fit.
+
 **Whole-record inversion and Control.** The separate prediction
 method shares the measured continuous template. All three training
 hulls constrain one common pair of rates. Both source rays retain

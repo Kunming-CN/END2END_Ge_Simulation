@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import math
 from pathlib import Path
 
@@ -66,7 +67,48 @@ def attachment(root,key):
     return safe_path(root,control.OUTPUTS+'/'+key+'/validation.json')
 
 
-def summary(root,receipt,links):
+def comparisons(root):
+    """Describe sealed results by physical signal exposure, without pooling methods."""
+    groups,unavailable = {},[]
+    for item in reversed(control.options(root)['saved']):
+        key = item['id']
+        try:
+            path = attachment(root,key)
+            if not path.is_file():
+                continue
+            saved = control.results(root,key)
+            linked = summary(root,saved['receipt'],W.read(path),include_clocks=True)
+            row = linked['case']
+            clocks = set(linked['exposures'])
+            signal = clocks
+            if item['method']=='matched':
+                region = saved['result']['region']
+                signal = set(region['signal_exposures'])
+                W.require(clocks==signal.union(region['blank']['exposures']),
+                          'Keep the shared blank separate from signal clocks.')
+            W.require(signal,'A scored measurement requires signal exposures.')
+            observation = dict(id=key,method=item['method'],case=row['id'],point=row['point'],
+                               shared=bool(row['shared'] or row['reused_result']),
+                               **{k:row.get(k) for k in ('distance_mm','side','group','error_mm','wrong_side',
+                                   'position_retained','distance_retained','full_range','radial_width_mm')})
+            decision = row.get('decision')
+            observation['status'] = (row.get('prediction') or row.get('continuous')
+                                     or (decision or {}).get('status',row['point']))
+            if 'stream' in linked:
+                observation['related'] = 'open_with_prefix'
+            elif 'continuous' in linked:
+                observation['related'] = linked['continuous']['status']
+            cohort = groups.setdefault(frozenset(signal),dict(all_clocks=set(),rows=[]))
+            cohort['all_clocks'].update(clocks)
+            cohort['rows'].append(observation)
+        except (OSError,KeyError,ValueError,TypeError,ControlError):
+            unavailable.append(key)
+    uses = Counter(clock for cohort in groups.values() for clock in cohort['all_clocks'])
+    return dict(groups=[dict(rows=g['rows'],overlap=any(uses[c]>1 for c in g['all_clocks']))
+                        for g in groups.values()],unavailable=unavailable)
+
+
+def summary(root,receipt,links,*,include_clocks=False):
     def load(ref):
         path = safe_path(root,ref['ref'])
         W.require(ref['ref'].startswith('.local/') and W.sha(path)==ref['sha256'],
@@ -80,6 +122,8 @@ def summary(root,receipt,links):
               source['observation']==receipt['id'] and source['result_sha256']==receipt['result_sha256'],
               'Match the sealed estimate and scored case to this observation.')
     result = dict(case=row,scores_sha256=links['scores']['sha256'])
+    if include_clocks:
+        result['exposures'] = source['exposures']
     if receipt.get('method') in ('stream','prediction'):
         key = 'continuous' if receipt['method']=='stream' else 'prediction'
         W.require(row[key]==source[key] and row['views']==source['views']

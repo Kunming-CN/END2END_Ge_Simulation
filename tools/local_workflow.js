@@ -4181,11 +4181,43 @@ function observationExtensions(box,reply){
     }
   }));
 }
+function showObservationComparisons(panel,data){
+  const fmt=sourceStudyNumber;
+  const retained=v=>v==null?'Undecided':v?'Retained':'Excluded';
+  const rows=[];
+  data.groups.forEach((g,i)=>g.rows.forEach(v=>{
+    const status=v.status.replaceAll('_',' ');
+    const side=v.group==='on_support'?v.side+' · '+fmt(v.distance_mm):v.group.replaceAll('_',' ');
+    const error=v.error_mm==null?'—':(v.error_mm>0?'+':'')+fmt(v.error_mm)+(v.wrong_side?' · Wrong side':'');
+    const hasRange=v.method!=='stream'&&v.group==='on_support';
+    const span=v.radial_width_mm;
+    const width=v.full_range?'Full range':span?(span[0]===span[1]?fmt(span[0]):fmt(span[0])+' – '+fmt(span[1])):'—';
+    const related=v.related==='open_with_prefix'?'Continuous view open · Prefix only':v.related?'Continuous · '+v.related.replaceAll('_',' '):'';
+    rows.push([String(i+1)+(g.overlap||v.shared?' · Shared':''),v.case,observationMethods[v.method],side,status,error,
+      hasRange?retained(v.position_retained)+' / '+retained(v.distance_retained):'—',width,related||'—']);
+  }));
+  panel.replaceChildren(node('p',data.groups.length+' distinct signal exposure sets · '+rows.length+' saved analyses'));
+  if(rows.length){
+    panel.append(sourceStudyRows(['Exposure set','Case','Model','True side · mm','Outcome','Range error (mm)',
+      'Position / distance','Retained width (mm)','Same exposure'],rows));
+    panel.append(node('p','Rows with the same signal clocks share one exposure set. The Shared label flags overlap between sets, including background measurements, or a repeated result. Positive errors place the source farther away. A full range gives no distance resolution. Width bounds include undecided segments in the upper value.'),
+      node('p','Only linked results are shown. Different models and repeated exposures cannot be pooled into one accuracy or coverage figure.','muted'));
+  }
+  if(data.unavailable.length)panel.append(node('p','Validation links unavailable for '+data.unavailable.map(k=>k.slice(0,8)).join(', '),'notice'));
+}
+async function observationComparisons(){
+  if(!$('gegi-held-out').open)return;
+  const panel=$('gegi-held-out-rows');
+  panel.replaceChildren(node('p','Reading sealed comparisons…'));
+  try{showObservationComparisons(panel,await api(observationRoute+'/comparisons'));}
+  catch(e){panel.replaceChildren(node('p',e.message,'notice'));}
+}
 async function observationInventory(selected){
   const v=await api(observationRoute);
   const extra=$('gegi-open-readouts');
   extra.replaceChildren();
   observationExtensions(extra,v);
+  if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template};
   if(v.blank){
@@ -6285,6 +6317,7 @@ function selectObservation(upload){
   observationControls();
 }
 $('gegi-observation-file').onchange=()=>selectObservation(true);
+$('gegi-held-out').ontoggle=observationComparisons;
 $('gegi-observation-method').onchange=()=>selectObservation(true);
 $('gegi-observation-list').onchange=()=>selectObservation(false);
 $('gegi-observation-analyze').onclick=()=>openObservation(true);

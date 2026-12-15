@@ -90,11 +90,13 @@ allows the left example at 97.59–119.96 kBq. The first prospective
 matched measurement is complete. Its isolated interval retains both
 rays and zero Co. The same signal on the continuous clock returned
 a local fit with a −10.7622 mm range error. End work on that case.
-The whole-record calibration and prediction intervals are available
-in Control. Next take one prospective independent three-pose
-simulation with the existing exposure, geometry and initial Ba law.
-Seal its result before scoring. Keep an open or out-of-support
-result as unavailable. Count full ranges separately. Keep the original
+The first independent whole-record prediction is sealed. A is open
+with two incomplete Co inputs. The full-window result stays unavailable.
+The five linked analyses on four exposure sets are now visible in
+Control. Do not add replacement trials. Next address incomplete views
+using the fixed whole-record model. Bound compatible distances for
+arbitrary missing records separately from full-view estimates and
+preserve all unresolved inputs. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,
 preserve paired backgrounds, include every side and retain an explicit
