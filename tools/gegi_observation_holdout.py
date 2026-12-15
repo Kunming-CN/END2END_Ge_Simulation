@@ -30,8 +30,18 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
-            region = fit['region']
-            if receipt.get('method')=='cascade':
+            if receipt.get('method')=='stream':
+                views = fit['views']
+                opened = any(v['count'] is None for v in views)
+                require(fit['kind']=='gegi_observed_stream_range_v1' and len(views)==3
+                        and receipt['observed']==[v['committed'] for v in views]
+                        and opened==(fit['status']=='open_observation') and not (opened and fit['best']),
+                        'Keep all three continuous records and every open view.')
+                hashes = dict(calibration=fit['calibration']['sha256'],estimator=fit['solver']['sha256'],
+                              continuous=fit['producer']['sha256'])
+                row.update(continuous=fit['status'],views=views,best=fit['best'],background='not_applied')
+            elif receipt.get('method')=='cascade':
+                region = fit['region']
                 require(region['kind']=='gegi_direct_pair_response_v1_region' and fit['decision']==region['decision'],
                         'Keep the measured cascade region and its decision together.')
                 hashes = dict(region=fit['region_sha256'],estimator=region['producer']['sha256'])
@@ -47,7 +57,9 @@ def seal(roster,root=ROOT):
             hashes.update(adapter=receipt['worker_sha256'])
             require(version is None or version==hashes,'Keep analysis and calibration versions separate.')
             version = hashes
-            row.update(result_sha256=receipt['result_sha256'],decision=fit['decision'],regions=region['regions'])
+            row.update(result_sha256=receipt['result_sha256'])
+            if 'continuous' not in row:
+                row.update(decision=fit['decision'],regions=fit['region']['regions'])
         rows.append(row)
     uses = Counter(x for r in rows for x in r['exposures'])
     results = Counter(r['observation'] for r in rows if r['observation'])
@@ -94,6 +106,9 @@ def evaluate(row,xyz):
     item['point'] = ('interval_only' if row.get('interval_only') else
                      'unavailable' if row.get('failure') or not peaks else 'tie' if len(peaks)>1
                      else 'position' if unique else 'no_cobalt')
+    if 'continuous' in row:
+        item.update(continuous=row['continuous'],views=row['views'],
+                    extrapolated=any(p['status']=='extrapolated' for p in peaks))
     if xyz is None:
         return dict(item,group='background')
     require(type(xyz) is list and len(xyz)==3 and all(type(x) in (int,float) and math.isfinite(x) for x in xyz),
@@ -110,6 +125,8 @@ def evaluate(row,xyz):
         best = peaks[0]
         item.update(wrong_side=best['side']!=side,error_mm=best['distance_mm']-distance,
                     position_error_mm=math.dist(xyz,best['source_mm']))
+    if 'continuous' in row:
+        return item
     regions = row['regions']
     radial = ranges(r for rows in regions.values() for r in rows)
     full = union(r['segment_mm'] for rows in regions.values() for r in rows)
@@ -145,6 +162,25 @@ def summary(rows):
                 full_range=contains('full_range'))
 
 
+def continuous_summary(rows):
+    """Distance residuals outside calibration stay separate from local estimates."""
+    on = [r for r in rows if r['group']=='on_support']
+    bg = [r for r in rows if r['group']=='background']
+    def errors(status):
+        points = [r for r in on if r.get('continuous')==status and 'error_mm' in r]
+        def mean(values):
+            return math.fsum(values)/len(points) if points else None
+        return dict(n=len(points),wrong_side=sum(r['wrong_side'] for r in points),
+                    bias_mm=mean(r['error_mm'] for r in points),
+                    mean_absolute_error_mm=mean(abs(r['error_mm']) for r in points),
+                    mean_position_error_mm=mean(r['position_error_mm'] for r in points))
+    return dict(total=len(rows),on_support=len(on),off_support=len(rows)-len(on)-len(bg),
+                background_only=len(bg),background_outcomes=Counter(r.get('continuous','missing') for r in bg),
+                outcomes=Counter(r.get('continuous','missing') for r in rows),
+                on_support_outcomes=Counter(r.get('continuous','missing') for r in on),
+                local_fit=errors('local_fit'),extrapolated=errors('extrapolated'))
+
+
 def score(sealed,truth):
     data = read(sealed)
     require(data['kind']==KIND+'_sealed' and data['producer_sha256']==sha(__file__),
@@ -153,8 +189,15 @@ def score(sealed,truth):
     require(type(labels) is dict and set(labels)=={r['id'] for r in data['cases']},
             'Provide one configured position or background designation for every sealed ID.')
     rows = [evaluate(r,labels[r['id']]) for r in data['cases']]
+    unshared = [r for r in rows if not r['shared'] and not r['reused_result']]
+    if 'continuous' in (data['version_sha256'] or {}):
+        return dict(kind=KIND,sealed_sha256=sha(sealed),truth_sha256=sha(truth),rows=rows,
+                    all_cases=continuous_summary(rows),unshared_cases=continuous_summary(unshared),
+                    scope='Continuous three-view local fits. Only unique on-ray estimates have errors. '
+                          'Extrapolations are separate. No distance intervals or coverage. '
+                          'Distinct clock IDs alone do not establish independence from calibration.')
     return dict(kind=KIND,sealed_sha256=sha(sealed),truth_sha256=sha(truth),rows=rows,
-                all_cases=summary(rows),unshared_cases=summary([r for r in rows if not r['shared'] and not r['reused_result']]),
+                all_cases=summary(rows),unshared_cases=summary(unshared),
                 scope='Descriptive results within the two calibrated rays. Point errors condition on a unique '
                       'known-trigger estimate. Retention includes full ranges and zero-Co solutions. '
                       'Unresolved bands and missing estimates bound the descriptive fractions. '

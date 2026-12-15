@@ -80,6 +80,11 @@ def summary(root,receipt,links):
               source['observation']==receipt['id'] and source['result_sha256']==receipt['result_sha256'],
               'Match the sealed estimate and scored case to this observation.')
     result = dict(case=row,scores_sha256=links['scores']['sha256'])
+    if receipt.get('method')=='stream':
+        W.require(row['continuous']==source['continuous'] and row['views']==source['views']
+                  and not any(k in links for k in ('prefix','measurement','continuous')),
+                  'Use the matching full-clock validation without an isolated comparison.')
+        return result
     if 'continuous' in links:
         fit,measurement = load(links['continuous']),load(links['measurement'])
         recording = load(fit['recording'])

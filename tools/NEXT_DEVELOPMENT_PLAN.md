@@ -78,9 +78,10 @@ seven open readout extensions are complete. Reuse all original
 recordings. Control now links all seven extensions to their saved
 measurements. Independent continuous observations can now be imported
 and fit in Control. Keep their clock, calibration and results separate
-from isolated first triggers. Extend the existing M4 measurement
-scorer to preserve open views, ties, extrapolations and zero-Co
-outcomes from continuous imports. Reuse saved records without
+from isolated first triggers. The M4 measurement scorer preserves
+open views, ties, extrapolations and zero-Co outcomes for continuous
+imports. Export accepted continuous cards directly from the saved
+recording without truth labels. Reuse saved records without
 refitting. Keep shared measurements out of independent denominators.
 Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.

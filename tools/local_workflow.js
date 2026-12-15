@@ -4246,7 +4246,7 @@ function observationValidation(box,point,evidence){
   }
   box.append(node('p','Source coordinates were compared after the estimate was sealed. Positive range error means the estimate lies farther from the detector.','muted'));
 }
-function showStreamObservation(box,r){
+function showStreamObservation(box,r,reply){
   const fmt=sourceStudyNumber;
   const status={open_observation:'Incomplete recording · Distance unavailable',unidentified:'Position unresolved',
     extrapolated:'Extrapolation beyond the calibration',local_fit:'Local continuous fit',ambiguous:'Multiple minima',
@@ -4263,6 +4263,20 @@ function showStreamObservation(box,r){
   }else if(r.status==='open_observation'){
     box.append(node('p','A missing signal interrupts at least one view. Committed triggers give lower bounds. The fit needs all three full recordings.'));
   }
+  if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+  if(reply.validation){
+    const row=reply.validation.case;
+    box.append(node('h5','Held-out comparison · '+row.id));
+    if(row.group==='background')box.append(node('p','Barium only. No cobalt distance was configured.'));
+    else if(row.group==='off_support')box.append(node('p','The source is outside the two modeled rays.'));
+    else{
+      box.append(sourceStudyRows(['Configured side','Distance (mm)','Signed range error (mm)','Position error (mm)'],
+        [[row.side,fmt(row.distance_mm),fmt(row.error_mm),fmt(row.position_error_mm)]]));
+      if(row.error_mm==null)box.append(node('p','This case has no unique distance estimate and stays in the validation count.'));
+      else box.append(node('p',(row.extrapolated?'This error is reported separately for extrapolation. ':'')+
+        'A positive range error places the fitted source farther from the detector.'));
+    }
+  }
   box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{
     panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+r.id,
       observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,solver_sha256:r.solver.sha256},null,2)));
@@ -4270,7 +4284,7 @@ function showStreamObservation(box,r){
 }
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
-  if(reply.receipt.method==='stream')return showStreamObservation(box,r);
+  if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
     excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
   const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};

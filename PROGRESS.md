@@ -2,6 +2,16 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous verification outcomes.** The M4 scorer now accepts
+saved continuous imports as a separate method. It reports errors
+for unique local estimates and extrapolations separately. A software
+roster with an open case, a zero-Co case, a repeated open case and a
+missing result retained four rows, two unshared, with no error mean.
+Two additional artificial point errors were checked algebraically,
+alongside tied and unidentified cases. Both isolated fixture regions
+retain their earlier counts. No archived observation was refit or
+rescored. No continuous interval coverage is available.
+
 **Measured continuous import.** Control now accepts independent
 three-view trigger records against the existing 532-row response
 0309a5698966373646fcd618c89c348ba9d04308d58d03e867fe63ae96cad4e8.

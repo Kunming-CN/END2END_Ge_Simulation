@@ -3681,6 +3681,14 @@ It writes only a local reference beside the unchanged receipt.
 Reopening a saved analysis displays the comparison. An upload never
 reads source labels or the validation link.
 
+For measured continuous imports use a separate roster with the same
+`gegi_observation_holdout.py seal` and `score` commands. Link its
+scores with `--sealed`, `--scores` and `--case` alone. Both the
+full and unshared reports count all outcomes. For sources on the
+modeled rays a unique fit gives a signed range error. Extrapolations
+have their own denominator. An open recording never contributes a
+zero residual. The continuous model supplies no interval coverage.
+
 For a scored interval-only case with a full-clock analysis, use
 `--measurement MEASURED/COMPLETE.json --continuous RANGE/COMPLETE.json`.
 The continuous comparison reports committed counts and unknown

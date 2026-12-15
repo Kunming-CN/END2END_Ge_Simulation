@@ -17,6 +17,8 @@ The continuous three-view Control import is linked and tested with
 two software fixtures. Keep these out of scientific validation.
 Use the distinct continuous method when recording validation
 outcomes. Open records have no full-time position estimate.
+Continuous M4 scoring keeps extrapolations separate. Do not use
+its point residuals as distance intervals or rescore prior cases.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one
