@@ -229,6 +229,9 @@ Consume newly completed measured blocks via the existing contact join.
 Use the original emission population for the direct joint response.
 Keep realized detector histories and measured marks at their actual
 position and preserve the entire aggregate denominator.
+The joint direct response and 41 missing material keys are complete.
+Use the direct probabilities as a declared geometric term only.
+Keep the original calibration and reserved halves separate.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

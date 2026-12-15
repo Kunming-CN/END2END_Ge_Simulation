@@ -599,6 +599,15 @@ never any realized deposit, charge signal or measured mark. Preserve
 the dependence between positions when computing numerical errors.
 Keep this physical term separate from the trigger model.
 
+The joint direct term is sealed. Use it as an explicit geometric
+factor in a measured whole-parent model. Pool the original calibration
+halves across eight local positions with one common factor per
+exclusive measured category. Keep the second halves held out and
+compare actual and predicted counts. Carry the disjoint barium
+calibrations and preserve all unknowns when projecting position and
+source rates. Condition on the finite direct model. Keep its sampling
+covariance separate and report model failures without tuning.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

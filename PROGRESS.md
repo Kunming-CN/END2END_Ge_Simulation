@@ -103,6 +103,25 @@ PR175 merged as 05fbcff7c5e61f163e86714e4af9fe354633e6da. Release
 student-runtime-1b5725ca0635 includes the independent Ba constraints.
 PR176 merged as cae589837ffd6e6dc300d02920899bd0e4f06da7. Release
 student-runtime-d94aed54458b includes the full emission geometry.
+PR177 merged as 95a8da86e648b567aeca9ec9161dfe822738d851. Release
+student-runtime-8c7368968ee3 includes the whole-parent contact join.
+
+**Direct response per decay.** In `cobalt-direct-parent-dec14/`
+the 41 exact energy keys were missing. Rate declaration
+0c11d9530d72cca61fececaa9a0e51bd5f937f5c898f3429c4f4363e0966af69,
+rates/passive-rates.json f45c3db944e1eab6e2fb0ae216ffd73949b121636cfb9cc58c327f59014e2db9,
+zero primaries. Direct declaration
+52182ec3ec5e33d574e2e39a37aba931b281505642a19316769756bfa647ff87,
+session 30800 exit 0, execution/COMPLETE.json
+106d3e2f95d2770c538a047c4314b49db4ab8645ccab5ed62127754b58e8f27f,
+reopened study d27e9eb9502bbfdc5add034ed1f8494a3b109de593316b32f890ec60cc8b2ce7.
+The same 300000 emissions at eight positions give direct interaction
+probabilities per decay of 7.1885 ± 0.0247% left near, 7.1858 ± 0.0247%
+right near, 1.9454 ± 0.0138% left far and 1.9171 ± 0.0137% right far.
+Errors reflect emission sampling. Retain the joint covariance, exact
+line and X profiles, and zero/one/multiple photon probabilities.
+Multiple direct photons contribute 0.1396% of all right-near decays.
+This is a physical offset for a response model, not a trigger probability.
 
 **Whole-parent contact response in progress.** Use the declaration
 `cobalt-contact-response-dec14/declaration.json` with SHA256

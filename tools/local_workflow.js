@@ -4438,6 +4438,17 @@ function sourceStudyMixedActivity(data){
       select,table,node('p','Each decay contributes once. Contacts can occur together on the first trigger. The ranges cover missing responses at this one simulated position and exclude sampling error.','muted'));
     showContact();
   }
+  if(data.cobalt_direct_parent){
+    const g=data.cobalt_direct_parent,pct=x=>(100*x).toFixed(4)+'%';
+    panel.append(node('h4','Direct interactions per Co-60 decay'),
+      node('p','Each position uses the same '+g.parents+' simulated emissions. The calculation keeps the directions and energies of all photons in each decay together.'),
+      sourceStudyRows(['Local XYZ (mm)','At least one ± sampling error','One photon','Multiple photons','Mean photons per decay'],
+        Object.entries(g.summary).map(([k,r])=>['('+g.positions_mm[k].join(', ')+')',pct(r.any)+' ± '+pct(r.sampling_se),
+          pct(r.one),pct(r.multiple),r.expected_photons.toFixed(6)])),
+      sourceStudyRows(['World XYZ (mm)','A share','B− share','B+ share'],
+        Object.entries(g.poses).map(([k,p])=>[position(k),...p.equal_time.map(pct)])),
+      node('p','The equal-time shares count decays with a direct Ge interaction. Earlier scattering, secondary entry and electronic selection are outside this model. Errors here describe sampling of emissions only.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
