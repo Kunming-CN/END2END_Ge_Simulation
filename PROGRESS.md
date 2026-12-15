@@ -27,6 +27,44 @@ response and the independent transport entry point.
 PR140 merged as 560af5eb318d4b871702e0311ddaca4b7521b419. The shared
 software release student-runtime-79fb12c182f3 contains the four-position
 photon analysis.
+PR141 merged as 37c58229d02ef8d62dff9c2e58d2c5276cc99964. The shared
+software release student-runtime-95f3e3805e85 includes the whole-parent
+Co60 comparison.
+
+**M3 mixed-source position result, finite empirical model.** Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-position-readout-dec14/`
+session 68181 finished all 76 continuous 34-channel readouts. The
+original corrected-m3-5000-dec03 measurement has 70 accepted cards,
+including 25 candidates and 45 noncandidates. The measured card field
+x_collecting_strips gives 24 triggers with X1–8 and 46 without.
+Original IDs 26/30/31 are retained, with marks false/true/true. No
+parent association is used. This is a coarser observation than the
+full ADC windows. It does not repair their earlier unresolved integrals.
+
+The model conditions on the 5,000th birth at 22,542,158.190979045 ns
+and the 10,000 ns readout tail. Initial daughter inventory is empty.
+New Cs137 and Co60 have known rates 185,000 and 37,000 Bq respectively.
+The four Co60 and one fixed Cs137 libraries supply complete parents
+with replacement. All original zeros and daughter delays are retained.
+Every recording has 1,127,608 sample frames before preamble. Between
+139 and 203 groups per recording begin beyond the observation window.
+Use the 19 independent indices with coupled clocks, uniforms and noise
+across positions. No new transport, native drift or field solutions.
+
+The mean (marked, unmarked) counts and symmetric upper ranks are
+(17.947,47.158) and 13/20 for (40,0,40), (38.105,23.421) and 1/20
+for (-40,0,40), (5.842,11.684) and 1/20 for (80,0,80), and
+(11.421,2.053) and 1/20 for (-80,0,80) mm. The predeclared p>0.05
+rule retains only (40,0,40) mm at 56.5685425 mm. The other three
+are exactly at the coarsest rejection threshold. The configured
+geometry and original trigger count were already known. A rank of
+0.65 is not a source probability. Exchangeability under the finite
+empirical model, finite library accuracy, independent coverage and
+continuous position uncertainty remain unestablished. The empirical
+simulator used NumPy 2.5.3 and the original acquisition used 1.26.4.
+Reuse the original 76 checkpoints and ADC digests. No seed ladder.
+declaration.json 1fa33d78a7c663f05543f3bf5da768e5f7d48025921a577e1a3192de672e44f1.
+execution/COMPLETE.json 519eaef015839c9249fd5030280f816533d6ae6426bca9d61fa66bad80ae5c19.
 
 **Whole Co60 finite grid.** In
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/cobalt-position-holdout-dec14/`,
