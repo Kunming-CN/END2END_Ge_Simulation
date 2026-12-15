@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Background clock at zero Co.** Declaration
+deda864dfee2c39731c1f8491a66887464b6fd88a47fc9371239f096ceab0c4d
+and session 63384 in `spatial-reference-windows-dec15/clock-patterns/background`
+produced 9e4477428047d2cb220cab83c35134db5dedb1da93934adc83d400b18bf65684.
+The 57 reserved controls reused eight existing and 30 original
+recordings. The missing 19 A records used the original background
+and noise with no Co input. They accounted for 985 of 1304 accepted
+triggers. There were no rejected rises. All 19 group maxima were in
+the A other class. The maximum of 28.105263157895187 triggers
+occurred in replicate 16, tick 326927, equal-2-0. Direct raw summation
+gave 23 versus 51.105263157895. The mixed and blank maxima share
+a schedule and noise, so they cannot be counted independently.
+Control fixture c2a651d3 gave 12 mixed and three blank rows for
+the same settled support. The empty view supplied neither. Saving,
+reopening and rendering with the two distinct references passed.
+
 **Simultaneous trigger count comparison.** Under
 `spatial-reference-windows-dec15/clock-patterns/reserved`, declaration
 783d1b0f232f0ed689ae5b054c1213128ca3ee3c9651149d9cc15fd8c13f84dd

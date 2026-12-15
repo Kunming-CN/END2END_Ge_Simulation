@@ -19,6 +19,7 @@ PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-pai
             'spatial':'.local/gegi-saved-inputs/three-view-spatial.json',
             'mixed':'.local/gegi-saved-inputs/three-view-mixed.json'}
 PREFIX = '.local/gegi-saved-inputs/three-view-mixed-prefix.json'
+BA_CLOCK = '.local/gegi-saved-inputs/three-view-ba-clock.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -158,12 +159,24 @@ def link_prefix(path):
     preserve(safe_path(W.ROOT,PREFIX),ref)
 
 
+def link_ba_clock(path):
+    import gegi_observed_stream_range as stream
+    ref = stream.bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    W.require(model['kind']=='gegi_spatial_background_clock_v1'
+              and model['producer']==stream.bind(W.ROOT/'tools/gegi_spatial_background_clock.py')
+              and model['mixed']==W.read(safe_path(W.ROOT,PREFIX)),
+              'Link the matching mixed clock comparison first.')
+    preserve(safe_path(W.ROOT,BA_CLOCK),ref)
+
+
 def observation_files(root,method,profile):
     files = dict(profile['files'])
     if method=='mixed':
-        link = safe_path(root,PREFIX)
-        if link.is_file():
-            files['prefix'] = W.read(link)
+        for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK)):
+            link = safe_path(root,path)
+            if link.is_file():
+                files[key] = W.read(link)
     return files
 
 
@@ -388,6 +401,7 @@ if __name__=='__main__':
     commands.add_parser('link-spatial').add_argument('--prediction',type=Path,required=True)
     commands.add_parser('link-mixed').add_argument('--timeline',type=Path,required=True)
     commands.add_parser('link-prefix').add_argument('--prefix',type=Path,required=True)
+    commands.add_parser('link-ba-clock').add_argument('--clock',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -407,6 +421,8 @@ if __name__=='__main__':
         link_stream(args.timeline,'mixed')
     elif args.mode=='link-prefix':
         link_prefix(args.prefix)
+    elif args.mode=='link-ba-clock':
+        link_ba_clock(args.clock)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

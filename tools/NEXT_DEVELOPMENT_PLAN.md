@@ -120,16 +120,15 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The simultaneous mixed-clock reference is sealed. All 19 group
-maxima occurred in the residual class. Do not vary categories,
-the time grid, thresholds or rates. Keep this comparison separate
-from position inference. Next construct the matched background-only
-reference for the same reserved groups with zero Co at the original
-initial Ba rate. Use the 76 training controls for expected counts.
-Reuse the eight current and 30 original reserved background records.
-Only the 19 missing A-view controls need a new electronic readout.
-Keep all four recorded mixtures untouched. Retain the existing rank,
-five classes, donor identities and complete time support.
+The fixed-rate mixed and zero-Co clocks are both calibrated.
+Retain all 57 held controls, 76 training controls and 304 mixtures.
+The two largest discrepancies share the same reserved A clock and
+tick. Do not add their scores or interpret them as independent.
+For new Control inputs only, summarize each of the five hypotheses
+across the three views. Keep both B-plus inventories and report
+disagreement. A missing view, a partial recording or a changed rate
+must remain explicit. A single surviving reference does not
+establish a distance interval or a result at unknown activity.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

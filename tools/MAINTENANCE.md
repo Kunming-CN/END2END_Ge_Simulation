@@ -4512,6 +4512,13 @@ still give forward predictions but skip the fixed-rate comparison.
 A comparison row describes a count difference in one inventory.
 It cannot identify a location or give a calibrated range interval.
 
+Add the matched zero-Co reference with `gegi_observation_control.py
+link-ba-clock --clock RESULT` after linking the mixed comparison.
+The background row holds the supplied initial Ba rate fixed and
+sets Co to zero. Only the original Ba rate has this calibration.
+The two comparisons reuse clocks. Never combine them as independent
+tests or use a simulated control as an observed background.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

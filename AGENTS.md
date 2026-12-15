@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+All 57 reserved initial-Ba controls are now complete. Retain both
+calibrations and the common peak at tick 326927. Use the two
+references on new inputs only. Never add their discrepancies.
+
 The mixed reference clock maximum is complete at rank 19 of 19.
 Do not rescore prior observations or tune the reference. Use the
 same reserved clocks separately for the missing Ba-only comparison.

@@ -140,6 +140,15 @@ def infer(files,path):
                   and calibration['producer']==bind(Path(prefix.__file__)) and calibration['labels']==template['labels'],
                   'Keep the simultaneous clock calibration attached to its original timelines.')
         actual['prefix'] = files['prefix']
+    background = None
+    if 'ba_clock' in files:
+        import gegi_spatial_background_clock as ba_clock
+        background = read(files['ba_clock'])
+        W.require(background['kind']==ba_clock.KIND and background['producer']==bind(Path(ba_clock.__file__))
+                  and background['mixed']==actual.get('prefix') and background['timeline']==files['timeline']
+                  and background['rates_per_s']==[0.,template['ba_initial_per_s']],
+                  'Use the pure Ba reference on its original paired schedules.')
+        actual['ba_clock'] = files['ba_clock']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -166,8 +175,10 @@ def infer(files,path):
                 if bank['pose']==i:
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],data['ba_initial_per_s']))
     check = compare_prefix(calibration,data,views,paired) if calibration else None
+    # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
+    blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None
     return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
-                prefix_check=check,sample_period_ns=data['sample_period_ns'],
+                prefix_check=check,ba_clock_check=blank,sample_period_ns=data['sample_period_ns'],
                 labels=data['labels'],co_Bq=data['co_Bq'],ba_initial_per_s=data['ba_initial_per_s'],banks=banks,
                 points=['initial_ba',*paired['points']],positions_mm=paired['positions_mm'],
                 scope='Conditional forward response at supplied rates. Open views only use settled pivots. '
