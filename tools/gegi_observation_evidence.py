@@ -388,6 +388,8 @@ def attachment(root,key):
 
 def range_outcome(row):
     """Separate coverage of a smaller distance set from simple retention of the full domain."""
+    if 'activity' in row:
+        return row['activity']['status']
     if row['group']!='on_support':
         return row['group']
     if row.get('failure') or row.get('prediction') in ('open_observation','outside_support'):
@@ -464,6 +466,10 @@ def comparisons(root):
             decision = row.get('decision')
             observation['status'] = (row.get('prediction') or row.get('continuous')
                                      or (decision or {}).get('status',row['point']))
+            if 'activity' in row:
+                info = row['activity']
+                observation.update(status=info['status'],activity={k:info.get(k) for k in
+                                   ('co_Bq','cs_Bq','source_mm','errors_Bq','truth_supported')})
             if 'stream' in linked:
                 observation['related'] = 'open_with_prefix'
             elif 'continuous' in linked:
@@ -496,6 +502,12 @@ def summary(root,receipt,links,*,include_clocks=False):
         result['exposures'] = source['exposures']
         if 'blank_sha256' in source:
             result['blank_sha256'] = source['blank_sha256']
+    if receipt.get('method')=='mixed':
+        W.require(scores['kind']=='gegi_observation_holdout_v1_activities' and 'activity_status' in source
+                  and row['activity']['alternatives']==source['solutions']
+                  and not any(k in links for k in ('prefix','measurement','continuous')),
+                  'Link only the matching post-fit activity comparison.')
+        return result
     if receipt.get('method') in ('stream','prediction','spatial'):
         key = 'continuous' if receipt['method']=='stream' else 'prediction'
         W.require(row[key]==source[key] and row['views']==source['views']

@@ -4190,9 +4190,16 @@ function showObservationComparisons(panel,data){
   const retained=v=>v==null?'Undecided':v?'Retained':'Excluded';
   const outcomes={full_range:'Full range',narrowed:'Narrowed · retained',missed:'Missed distance',
     unavailable:'Unavailable',undecided:'Undecided',point_only:'Point only',background:'Background',off_support:'Off support'};
-  const rows=[];
+  const rows=[],activities=[];
   data.groups.forEach((g,i)=>g.rows.forEach(v=>{
     const status=v.status.replaceAll('_',' ');
+    if(v.activity){
+      const a=v.activity,err=a.errors_Bq;
+      activities.push([String(i+1)+(g.overlap||v.shared?' · Shared':''),v.case,
+        a.source_mm?a.source_mm.join(', '):'Zero Co',fmt(a.cs_Bq/1000),fmt(a.co_Bq/1000),
+        err?fmt(err.cs/1000):'—',err?fmt(err.co/1000):'—',a.truth_supported===false?'Outside support · '+status:status]);
+      return;
+    }
     const side=v.group==='on_support'?v.side+' · '+fmt(v.distance_mm):v.group.replaceAll('_',' ');
     const error=v.error_mm==null?'—':(v.error_mm>0?'+':'')+fmt(v.error_mm)+(v.wrong_side?' · Wrong side':'');
     const hasRange=v.method!=='stream'&&v.group==='on_support';
@@ -4202,7 +4209,9 @@ function showObservationComparisons(panel,data){
     rows.push([String(i+1)+(g.overlap||v.shared?' · Shared':''),v.case,observationMethods[v.method],side,status,error,
       outcomes[v.range_outcome],hasRange?retained(v.position_retained)+' / '+retained(v.distance_retained):'—',width,related||'—']);
   }));
-  panel.replaceChildren(node('p',data.groups.length+' distinct signal exposure sets · '+rows.length+' saved analyses'));
+  panel.replaceChildren(node('p',data.groups.length+' distinct signal exposure sets · '+(rows.length+activities.length)+' saved analyses'));
+  if(activities.length)panel.append(sourceStudyRows(['Exposure set','Case','Co position (mm)','Cs (kBq)','Co (kBq)','Cs error (kBq)','Co error (kBq)','Fit status'],activities),
+    node('p','Activity errors use fitted minus configured rates at the configured position or zero Co. Rows with shared clocks are dependent.'));
   if(rows.length){
     panel.append(sourceStudyRows(['Exposure set','Case','Model','True side · mm','Outcome','Range error (mm)',
       'Distance interval','Position / distance','Retained width (mm)','Same exposure'],rows));
@@ -4705,7 +4714,21 @@ function showMixedResponse(box,r){
 }
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
-  if(reply.receipt.method==='mixed')return showMixedResponse(box,r);
+  if(reply.receipt.method==='mixed'){
+    showMixedResponse(box,r);
+    const a=reply.validation?.case?.activity;
+    if(a){
+      const error=a.errors_Bq;
+      box.append(node('h5','Activity comparison after fitting'),
+        node('p',(a.source_mm?'Configured Co position ('+a.source_mm.join(', ')+') mm':'Zero Co')+' · '+a.status.replaceAll('_',' ')+
+          (a.truth_supported===false?' · Configured rates outside training support':'')),
+        sourceStudyRows(['Source','Configured (kBq)','Fitted minus configured (kBq)'],
+          [['Cs-137',fmt(a.cs_Bq/1000),error?fmt(error.cs/1000):'—'],['Co-60',fmt(a.co_Bq/1000),error?fmt(error.co/1000):'—']]),
+        node('p','Errors refer to the configured hypothesis only. All alternatives were saved before the comparison.'));
+    }
+    if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
+    return;
+  }
   if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
   if(['prediction','spatial'].includes(reply.receipt.method))return showPrediction(box,r,reply);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',

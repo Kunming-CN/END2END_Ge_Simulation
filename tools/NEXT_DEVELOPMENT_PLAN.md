@@ -2,18 +2,18 @@
 
 ## Continuous source inference — 2026-12-15
 
-M5 now supports both supplied activities and a local unknown-rate
-fit for new three-view measurements in Control. End estimator
-changes here. Preserve every hypothesis, boundary solution and
-unavailable input. The independent pair tested fixed strengths
-only. Do not run the new fit on that pair or on earlier results.
-Keep new measured inputs separate from any truth comparison.
-For the next independent activity evidence, use the saved result
-and measurement identity after fitting. Compare Cs and Co errors
-under the configured hypothesis, retain all competitors and
-unavailable cases, and keep shared exposures grouped. Reuse
-the existing validation interface where applicable. No threshold
-optimization, parameter sweep or replacement exposure.
+The M5 common-readout software path is complete for supplied
+and unknown activities, including the post-fit truth comparison.
+The remaining scientific question is how the frozen unknown-rate
+fit performs on a genuinely independent input. Use the existing
+non-reference software case (200 kBq Cs, 32 kBq Co) as the
+specified strengths for the first independent unknown-activity
+measurement. Match the pre-existing Ba law to that Cs activity
+and add independent new Cs parent clocks. Keep the original
+exposure, three poses and detector. One predeclared blind
+comparison is enough for this step. Keep every failure, boundary
+and missing time. Seal before joining truth. No refitting,
+replacement, repetition of the fixed-rate pair or accuracy claim.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

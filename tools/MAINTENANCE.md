@@ -3781,6 +3781,30 @@ reported activity estimate. The table compares local solutions.
 It supplies no likelihood, activity confidence limits, detection
 decision or measured range.
 
+### Compare a saved activity fit to separate source data
+
+Use `gegi_observation_holdout.py seal --roster ROSTER --output
+SEALED` on saved unknown-activity fits. Each list item supplies
+`id`, `exposures` (all actual clock identifiers) and `observation`
+(the Control ID). For missing results supply a null observation
+and a failure reason in `failure`. Keep these rosters separate
+from position fits. Supplied-rate predictions have no fitted
+activities to compare.
+
+Only after sealing, use `gegi_observation_holdout.py score
+--sealed SEALED --truth TRUTH --output SCORES`. The truth file
+maps each case ID to `co_Bq`, `cs_equilibrium_Bq` and
+`source_mm` for the Co position. Use null for the position when
+Co activity is zero. Cs uses the calibrated position and
+equilibrium assumption. Link an available observation with
+`gegi_observation_evidence.py --sealed SEALED --scores SCORES
+--case ID` and reopen it in Control. The displayed signed error
+is the fitted activity minus the configured activity at the
+matching hypothesis. All alternative solutions stay in the
+record. Repeated and overlapping measurements stay separate
+from the unshared summary. No fitted distance or detection
+decision follows from this comparison.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The
