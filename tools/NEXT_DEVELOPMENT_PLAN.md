@@ -107,11 +107,11 @@ ray. Keep all 172 bands, the two Ba transitions and the right
 identity failure. Stop sign, count and spectrum variations.
 The eight-location link between measured spatial windows and Co
 line families is complete. The two-line fraction is a parent-level
-quantity. Next use the original saved track and step records for a
-physical response to the fitted two-cell observations. Distinguish
-gamma interaction sites from electron steps before connecting the
-history to both measured cells. If the exported history cannot
-establish the interaction, preserve that case as unknown.
+quantity. Parent histories, original photon steps and charge collection
+are complete. Use the 44 saved components to determine how two fitted
+cells relate to distinct photon origins. For an actual two-site response
+quantify measured geometric errors against the change in viewing angle
+from moving the source. Keep the physical reference in calibration only.
 Keep multi-site energy, additional photons, merged contacts and
 unresolved origins. This is a calibration diagnostic only. Never pass
 an observed event's simulated history into reconstruction or use it

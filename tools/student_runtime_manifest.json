@@ -272,6 +272,8 @@
       "tools/gegi_spatial_calibration.py",
       "tools/gegi_spatial_transfer.py",
       "tools/gegi_spatial_cascade.py",
+      "tools/gegi_merged_native_charge.py",
+      "tools/gegi_spatial_history.py",
       "tools/gegi_category_identifiability.py",
       "tools/gegi_cascade_endpoint_rates.py",
       "tools/gegi_matched_background.py",

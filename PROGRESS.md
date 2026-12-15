@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Photon histories and terminal charge.** In `spatial-input-dec15/histories`,
+declaration 11e83a40da36f9e70405a61ab8e39dd421ee5c9ac6927a79404c5a9a8f1ebb0b
+and session 63012 closed all 14 paired components. The first archive
+block stopped because the historical decay_photons field also includes
+secondary photons. Recovery
+69b0feacc4fe4d96b4aefa12c1aa832ad7af92f9019f5a39adfc937c888d4282
+and session 49789 retained the original checkpoints, verified all
+photon IDs and processes and used RadioactiveDecay for archive roots.
+Result 62ea74d19f1dc28a750dfd569952fb9eeb46ee06fc1e936d12932eba249f0faf
+covers 3986 comparable parents. All 155226 positive Ge steps checked
+against the input, family energy and actual terminal contact rows.
+Of 8422 original photon steps contributing energy via their families,
+ten have no local photon deposit. Preserve all other chords and the
+123 parents with unassigned contributions. No new transport or drift.
+A parent, a deposit, an interaction origin and a collector pair are
+different objects. Never use simulated origins as measurement input.
+
 **Frozen spatial records and both cobalt lines.** Declaration
 aaccf7a7cbc465364bcd0998d86c372047017b36dc84b954c65ccdb2f4aa6aaf
 in `spatial-input-dec15/cascade` gave result

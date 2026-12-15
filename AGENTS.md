@@ -25,6 +25,11 @@ Do not infer accuracy from total variation.
 The spatial-input-dec15/cascade link is complete across eight Co
 locations. Reuse the original two-line deposits and comparable parent
 IDs. The two-line flag cannot identify the photon of either cell.
+The 44 saved history components in spatial-input-dec15/histories
+cover all 3986 spatial calibration parents. Keep all 155226 positive
+steps, 8422 photon origins with recorded family energy and 123 cases
+with unassigned contributions. Ten active origins deposit no energy
+directly. Preserve the original 14 checkpoints and archive recovery.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76

@@ -4203,6 +4203,23 @@ population weights. Keep the calibration-only origin labels outside
 inference. A deposit from each line family does not identify the
 photon that contributed to a given strip or the number of vertices.
 
+Use `python tools/gegi_spatial_history.py --declaration INPUT` with
+`gegi_spatial_history_v1_declaration`, the sealed cascade join and
+the software references. This is a calibration step in the transport
+environment. Each component and original archive block has its own
+checkpoint. Keep the block-local parent, track IDs, Ge STEP row IDs,
+time in ns and energy in keV. Convert original local meters to mm.
+The old Co decay_photons inventory also contains secondary photons.
+Only radioactive decay photons or their guided primary equivalents
+start families. Save all original primary photon Ge steps. A direct
+photon deposit belongs to its own row. For descendants use the first
+child of the original photon and require a unique compatible Ge post
+position within the existing 1e-6 mm tolerance, after the step starts.
+Unlinked energy remains explicit. A family can include a secondary
+photon that transports energy away from the origin. Per-step terminal
+contacts record where charge is collected. Neither a photon chord nor
+the number of charged-particle steps establishes a scatter count.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
