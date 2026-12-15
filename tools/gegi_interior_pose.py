@@ -1,4 +1,4 @@
-"""Independent Co and initial Ba transport between the two-ray response knots."""
+"""Independent Co and initial Ba transport for two-ray position measurements."""
 from __future__ import annotations
 
 import argparse
@@ -24,13 +24,23 @@ def schedule(declaration, folder):
         bound(item)
     positions = cfg['source_mm']
     nodes = response['profiles'][cfg['side']]['nodes']
-    W.require(cfg['kind']==KIND+'_declaration' and calibration['matrix']==response['matrix']
-              and co['native_reference']==ba['native_reference'] and len(cfg['views'])==3
-              and positions[1]==0 and abs(positions[0])==positions[2]
-              and positions[0]*nodes[0]['source_mm'][0]>0
-              and nodes[0]['source_mm'][2]<positions[2]<nodes[-1]['source_mm'][2]
-              and all(n['source_mm']!=positions for n in nodes),
-              'Use an interior non-knot source with the original calibrated detector.')
+    W.require(calibration['matrix']==response['matrix'] and co['native_reference']==ba['native_reference']
+              and len(cfg['views'])==3 and positions[1]==0 and abs(positions[0])==positions[2]
+              and positions[0]*nodes[0]['source_mm'][0]>0,'Use the calibrated detector and declared source ray.')
+    if cfg['kind']=='gegi_spatial_endpoint_transport_v1_declaration':
+        angular = read(cfg['angular'])
+        protocol = read(cfg['protocol'])
+        point = angular['endpoints'][cfg['endpoint']]
+        W.require(angular['kind']=='gegi_spatial_crossings_v1' and point['side']==cfg['side']
+                  and point['source_mm']==positions and positions in (nodes[0]['source_mm'],nodes[-1]['source_mm'])
+                  and all(angular[k]==calibration[k] for k in ('poses_mm','rotation_y_deg'))
+                  and protocol['calibration']==cfg['angular'] and protocol['endpoint']==cfg['endpoint']
+                  and protocol['views']==cfg['views'] and protocol['ba_transport_seed']==cfg['ba_transport_seed'],
+                  'Keep the predeclared angular endpoint, pose order and independent protocol.')
+    else:
+        W.require(cfg['kind']==KIND+'_declaration' and nodes[0]['source_mm'][2]<positions[2]<nodes[-1]['source_mm'][2]
+                  and all(n['source_mm']!=positions for n in nodes),
+                  'Use an interior non-knot source with the original calibrated detector.')
     old_seeds = {v[k] for c in co['cases'] for v in c['views'] for k in ('seed','clock_seed')}
     old_seeds.update([ba['transport_seed'],*ba['inventory_seeds'].values()])
     new_seeds = [cfg['ba_transport_seed']]+[v[k] for v in cfg['views'] for k in ('seed','clock_seed','inventory_seed')]

@@ -115,12 +115,12 @@ endpoint centers are sealed. No endpoint gives a unique localization
 under the current calibration bands including background alone.
 End variations on these signals. Control reopens all eight
 angular comparisons. The anonymous paired pattern exporter passed
-a synthetic electronics fixture. Next use one independent M4 endpoint
-simulation at the existing duration, geometry and activity with the
-two fixed angular models. Freeze the selection and both fits before
+the software fixture. Transport is complete for the one fixed M4
+angular simulation. Reuse its 23 Co and 76 initial Ba groups. Finish
+the isolated measurement, anonymous export and both models before
 scoring. Preserve zero support and unknown outcomes. No replacement
-observation. Keep the independent views outside the calibration and
-preserve parallel support without interpolating unsupported rates.
+observation. Keep these views outside calibration and preserve parallel
+support without interpolating unsupported rates.
 The reference subset, cell
 order and simulated interaction locations cannot enter as observed
 fields. Reuse the original and transverse modes. No sign, RMS or

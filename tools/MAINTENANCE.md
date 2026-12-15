@@ -4327,6 +4327,14 @@ other triggers and unresolved currents separately. Pass only the
 saved `observation.json` as the observation in the endpoint declaration.
 Local `COMPLETE.json` preserves the measurement link and alternatives.
 
+The existing `gegi_interior_pose.py` transport accepts a separate
+`gegi_spatial_endpoint_transport_v1_declaration` for an independent
+endpoint measurement. Supply angular (the measured crossing response),
+endpoint (its exact roster key) and protocol with the same calibration,
+endpoint, views and Ba transport seed. Keep the original detector,
+exposure and view transformations. The original interior mode continues
+to require a source between knots.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

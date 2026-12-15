@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 angular simulation.** One prospective isolated measurement
+in `angular-holdout-dec15`. Fixed the software and endpoint selection
+with protocol 29f34d72f3e8030c0bcec366e2eb755f4dc7017e716ab9e817c18bfb251276c1
+and declaration 17c2107cdb3d29cdaaa9317a103b927f8724ab2e1590e12456963a0b715ff444.
+Session 61618 produced transport
+0707df30a99e4d50fde7f5524c06e5b6311b20bdddb1c53653c9b28e5d4130a8.
+A, B-minus and B-plus have 249/231/230 Co parents and 1224/1211/1193
+initial Ba deaths. 23 and 76 groups have positive deposits. Both
+native plans are prepared. Preserve the 687 and 3552 physical zeros.
+The endpoint declaration uses the original acquisition law and the
+new signed angular calibration. Earlier off-grid declarations retain
+their own source identity and separate non-knot condition.
+
 **Angular export.** `gegi_spatial_observation.py` recovers anonymous
 two-cell windows from isolated measurements. Session 47589 tested
 the fitted and encoded stages with a synthetic 34-contact window
