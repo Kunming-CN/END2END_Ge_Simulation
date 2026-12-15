@@ -57,6 +57,28 @@ PR152 merged as 51c19158ad9b5d0d574d569a6316c15121141be4. The shared
 software release student-runtime-dcf94e3db1ba includes joint activity.
 PR153 merged as 24e6934cc814f6bc01e0c9ce467e93aafb2c749e. The shared
 software release student-runtime-6984d3cf997e includes the count-stop model.
+PR154 merged as 05229b6d19acc01b76888cac9af7c668a395adc3. The shared
+software release student-runtime-2dcfc31e6ab6 includes independent mixed cases.
+
+**Independent mixed three-view exposures, empty inventory.** Session 6988
+simulated 14,867 new Cs137 parents with Geant4 11.3.2 at the three
+detector-relative points (−40,0,40), (−80,0,80) and (160,0,80) mm.
+The world source stays at (−40,0,40) mm. Preserve the twelve clocks
+261218001–012, transport seeds 261218101–112, 185 kBq Cs137 and the
+original 37 kBq Co60 histories. Of 14,867 births, 14,573 gave no
+deposit and 294 gave one group each. All 294 onsets were after
+6,766,756.756756757 ns, including the tail. No drift worker or new
+electronics ran. All 12 records were reused, including the open
+equal-4-2 prefix and 89 accepted triggers in the 11 closed windows.
+This finite startup observation does not describe an equilibrated source.
+Control reopened mixed-equal-time-dec14. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-equal-time-dec14/`,
+declaration.json 3fb42e3e5a27db308fc56c6c0cd28b3aa46d371323ec69e907f7296dc986cc2e.
+schedule.json 9f18732084ba529cc2e1f608bbeb840b7974fb195c23e6dcfe6f225b83d9e805.
+inputs/batch.json 220d2fd04caa2ae9678c328e17e204e5ca12e81a1641a725e575fb6f9876eb03.
+native/COMPLETE.json 26f765cedc3df65b215ee816657c546b59ef231432cc1c8993a4257442510c96.
+execution/COMPLETE.json 70caeab41a92c38bbde0c44af0336e7c644ca385c2f1953e804f506ceb054b76.
+study.json 2a23ed69c757deab5adb06d183fa7f579344bc3ac00945d25bb8ab50dd09ed2d.
 
 **Independent mixed count-stop cases.** Session 95663 reused the four
 5,000-parent libraries and 161 current records. All 156 qualified groups

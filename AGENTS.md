@@ -153,6 +153,10 @@ Independent single-view predictions are complete. Both far cases give
 the wrong distance. Do not tune these marks. Extend the independent
 three-view physical exposures to the actual mixed source with separate
 Cs137 input. Reuse the Co60 clocks, currents and existing readout.
+These twelve Cs137 exposures are complete. All 294 groups arrive
+after the recording. Do not repeat them. The distinct initial Ba137m
+inventory must use its existing pinned nuclear law, without duplicating
+any new Cs parents or assuming electronic equilibrium.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.

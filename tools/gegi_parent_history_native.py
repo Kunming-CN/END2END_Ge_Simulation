@@ -49,7 +49,8 @@ def _decay_batch(batch):
     """Share one worker across whole-parent blocks with distinct local IDs."""
     declared=W.read(bound(batch['declaration']))
     old=W.read(bound(declared['reference_library']))
-    timed=declared.get('kind')=='gegi_poisson_pose_exposure_v1_schedule'
+    mixed_pose=declared.get('kind')=='gegi_cesium_pose_exposure_v1_schedule'
+    timed=mixed_pose or declared.get('kind')=='gegi_poisson_pose_exposure_v1_schedule'
     clocks={r['id']:r['births_ns'] for r in declared['exposures']} if timed else {}
     parents=[]
     census={}
@@ -74,7 +75,13 @@ def _decay_batch(batch):
                 row['parent_origin_absolute_ns']=clocks[name][event['event_id']]
             event['event_id']+=offset
             parents.append(row)
-    return dict(parents=parents,census=census,initial_parent_count=len(parents)),old
+    result=dict(parents=parents,census=census,initial_parent_count=len(parents))
+    if mixed_pose:
+        W.require(old['source_id']=='cs137_point_decay_v1','Require the independent Cs137 parent input.')
+        result['live_time_ns']=declared['live_time_ns']
+        for entry in census.values():
+            entry.update(in_window=0,after_window=0)
+    return result,old
 
 
 def prepare(output,library_binding,reference_full_binding):
@@ -125,6 +132,7 @@ def prepare(output,library_binding,reference_full_binding):
               library['model_contract']['model_sha256']==expected['model_sha256'],
               'The complete parent transport geometry/model differs from the declared ADC detector; do not move or relabel deposits.')
     groups=[]
+    timed_cesium=decay and 'live_time_ns' in admitted
     for parent in admitted['parents']:
         if parent['deposition_status']=='zero_deposit':continue
         event=deepcopy(parent['transport_event'])
@@ -140,8 +148,13 @@ def prepare(output,library_binding,reference_full_binding):
             W.require(storage.encoded(group['steps'])==storage.encoded(original['expected_transport_steps']) and
                 group['group_origin_time_ns']==original['onset_from_parent_ns'],
                 'The native request must preserve every original transport step and internal parent clock.')
-            if (holdout or cesium) and parent['parent_origin_absolute_ns']+group['group_origin_time_ns']>=admitted['live_time_ns']:
-                continue
+            if holdout or cesium or timed_cesium:
+                late=parent['parent_origin_absolute_ns']+group['group_origin_time_ns']>=admitted['live_time_ns']
+                if timed_cesium:
+                    counts=admitted['census'][parent['source_parent_identity'][0]]
+                    counts['after_window' if late else 'in_window']+=1
+                if late:
+                    continue
             groups.append({'parent_id':parent['parent_id'],'source_parent_identity':parent['source_parent_identity'],
                 'original_group_id':group['group_id'],'input_sha256':storage.sha(storage.encoded(group)),'group':group})
     output.mkdir(parents=True,exist_ok=True)
@@ -182,6 +195,11 @@ def prepare(output,library_binding,reference_full_binding):
     if decay:
         plan.update(decay_position_batch=True,
                     scope='Independent whole-parent position blocks. Preserve each block denominator and all descendants.')
+    if timed_cesium:
+        W.require(all(v['in_window']+v['after_window']==v['original_drift_groups']
+                      for v in admitted['census'].values()),'Account for all delayed Cs137 groups.')
+        plan.update(cesium_pose_batch=True,live_time_ns=admitted['live_time_ns'],
+                    scope='All Cs137 parents at each view. Compute only currents starting before the readout end.')
     if isolated:
         plan.update(isolated_line_batch=True,
             zero_parent_policy='Keep every zero in its original position and line denominator.',
