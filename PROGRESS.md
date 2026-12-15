@@ -2,6 +2,27 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 variable equilibrium activity.** The 76 schedules and the
+44 changed traces in the common readout enter one joint transfer.
+Declaration e111479ee7b5fc69e4b223d00fdf40a5365798d7716043c1cbdc39f566d59f67
+in `m5-cs-activity-dec15/transfer` gave
+14f9067e265956f11d01371113cb943f2486525b8a5101003d2b7a9555823b0a.
+At zero Co the common Cs training support is 159.696 to 221.950
+kBq. At 185 kBq Cs the positive Co intervals are 18.540 to
+55.269, 21.106 to 53.754, 21.577 to 47.453 and 22.953 to
+46.641 kBq in left far, left near, right far, right near order.
+These are calibration limits only.
+
+Software input 1cdcfa2e at 32 kBq Co and 200 kBq Cs gave 20
+supported predictions. Direct per-schedule sums matched means
+and signed changes within 5.33e-15 counts. At both rates zero
+only one bank has support (432794cb). The reference fixture
+f711d268 preserved all 15 settled means, standard deviations
+and the two old comparisons. Control import, reopening and
+display passed. No acquisitions, changes to held observations
+or new decision thresholds. PR 215 merged at 5f67a3c and
+student-runtime-507e6b817e26 shipped.
+
 **M5 independent common readout.** In `m5-independent-common-dec15`
 protocol e1a3848f98ae77cc2bcdf221faa4354b8e8b9d1ed525c8097a67cb8bdaf775a2
 fixed one three-view pair. Simulated 761 Co and 3748 new Cs

@@ -23,6 +23,7 @@ BA_CLOCK = '.local/gegi-saved-inputs/three-view-ba-clock.json'
 RADIAL = '.local/gegi-saved-inputs/three-view-radial.json'
 CS_DELAYS = '.local/gegi-saved-inputs/three-view-cs-delays.json'
 CS_COMMON = '.local/gegi-saved-inputs/three-view-cs-common.json'
+CS_ACTIVITY = '.local/gegi-saved-inputs/three-view-cs-activity.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -221,6 +222,19 @@ def link_cs_common(path):
     preserve(safe_path(W.ROOT,CS_COMMON),ref)
 
 
+def link_cs_activity(path):
+    from gegi_observed_stream_range import bind
+    ref = bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    files = W.read(safe_path(W.ROOT,PROFILES['mixed']))['files']
+    W.require(model['kind']=='gegi_cs_activity_transfer_v1'
+              and model['producer']==bind(W.ROOT/'tools/gegi_cs_activity_transfer.py')
+              and model['common']==W.read(safe_path(W.ROOT,CS_COMMON))
+              and all(model[k]==files[k] for k in ('paired','transfer')),
+              'Use the Cs activity support for these paired training schedules.')
+    preserve(safe_path(W.ROOT,CS_ACTIVITY),ref)
+
+
 def observation_files(root,method,profile,raw=None):
     files = dict(profile['files'])
     if method=='mixed':
@@ -234,6 +248,9 @@ def observation_files(root,method,profile,raw=None):
             common = safe_path(root,CS_COMMON)
             if common.is_file():
                 files['cs_common'] = W.read(common)
+                activity = safe_path(root,CS_ACTIVITY)
+                if activity.is_file():
+                    files['cs_activity'] = W.read(activity)
     return files
 
 
@@ -467,6 +484,7 @@ if __name__=='__main__':
     commands.add_parser('link-radial').add_argument('--response',type=Path,required=True)
     commands.add_parser('link-cs-delays').add_argument('--response',type=Path,required=True)
     commands.add_parser('link-cs-common').add_argument('--timeline',type=Path,required=True)
+    commands.add_parser('link-cs-activity').add_argument('--transfer',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -494,6 +512,8 @@ if __name__=='__main__':
         link_delays(args.response)
     elif args.mode=='link-cs-common':
         link_cs_common(args.timeline)
+    elif args.mode=='link-cs-activity':
+        link_cs_activity(args.transfer)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

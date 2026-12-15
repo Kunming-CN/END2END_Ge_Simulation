@@ -2,18 +2,15 @@
 
 ## Continuous source inference — 2026-12-15
 
-M5 fixed-reference software now runs from independent populations
-through common electronics, anonymous measurement and saved
-comparison. Stop the fixed-rate tests here. It does not validate
-source identification. The next missing M5 capability is joint
-activity support for the new-family term away from the reference
-rates. Reuse the existing clocks and signed changes. The same Cs
-activity drives the initial Ba inventory and new Cs parent process
-under the equilibrium assumption. Weight complete histories, keep
-the zero-Co and arrival strata and show where the library cannot
-support a rate. Preserve the supplied-rate route and the original
-conditional limits. No refits of the paired observations, extra
-grids or new production data.
+M5 common-readout prediction at supplied Co and equilibrium Cs
+activities is implemented. The training law is fixed. Reuse all
+76 schedules including the 44 changed traces. Advance the unknown
+activity question for new input by first identifying which Co
+and Cs combinations can be supported across all views, keeping
+the zero-Co case separate. Use the continuous arrival geometry
+and the original paired histories. Preserve the difference
+between training support and measured evidence. No grid,
+replacement exposure, new threshold or prior case refit.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

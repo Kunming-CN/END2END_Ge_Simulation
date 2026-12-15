@@ -4546,7 +4546,7 @@ function showMixedResponse(box,r){
   if(r.cs_clock){
     const b=r.cs_clock;
     box.append(node('h5','Cs-137 in secular equilibrium'),
-      node('p','The supplied '+sourceStudyNumber(b.cs_Bq/1000)+' kBq of Cs-137 sets the initial Ba-137m rate. The detector prediction includes cobalt and this initial inventory only.'),
+      node('p','The supplied '+sourceStudyNumber(b.cs_Bq/1000)+' kBq of Cs-137 sets the initial Ba-137m rate and the rate of new Cs families.'),
       sourceStudyRows(['Expected Ba-137m decays per view','During exposure','During the readout tail'],
         [['Initial inventory',sourceStudyNumber(b.initial_deaths),'Input stopped'],
          ['New Cs-137 families',sourceStudyNumber(b.new_by_stop),sourceStudyNumber(b.new_in_tail)]]),
@@ -4558,21 +4558,28 @@ function showMixedResponse(box,r){
         panel.append(node('p','Available at Cs-137 '+fmt(d.cs_Bq/1000)+' kBq and Co-60 at zero or '+fmt(d.co_Bq/1000)+' kBq. No rate extrapolation.'));
         return;
       }
-      panel.append(node('p','Mean counts over each settled interval, conditional on available currents. Changes use the same initial Ba, cobalt and noise. Columns follow the measured angular patterns.'),
+      const label=v=>v.point?source(v.point):'Cs with initial Ba';
+      const residual=(bank,v)=>Math.max(...v.mean.map((x,i)=>Math.abs(x-r.views[bank.pose].patterns[i])));
+      if(d.support){
+        const range=pair=>pair?pair.map(x=>fmt(x/1000)).join(' to '):'Unavailable';
+        panel.append(node('p','The training clocks cover Cs-137 from '+range(d.support.cs_Bq)+' kBq for the zero-Co control. The table shows positive Co-60 support at the supplied Cs activity. These limits describe simulated arrivals only.'),
+          sourceStudyRows(['Co location','Positive Co-60 support (kBq)'],
+            Object.entries(d.support.positive_co_Bq).map(([key,pair])=>[source(key),range(pair)])));
+      }
+      panel.append(node('p','Mean counts over each settled interval, conditional on available currents. Changes use the same initial Ba, cobalt, noise and schedule weights. Columns follow the measured angular patterns.'),
         sourceStudyRows(['View','Training bank','Source',...head,'Total change','Max absolute residual','All currents available'],d.banks.flatMap(bank=>
-          bank.predictions.map(v=>[names[bank.pose],bank.key,v.point?source(v.point):'Cs with initial Ba',...v.mean.map(fmt),
-            fmt(v.delta.reduce((a,b)=>a+b,0)),fmt(Math.max(...v.mean.map((x,i)=>Math.abs(x-r.views[bank.pose].patterns[i])))),
-            fmt(100*v.no_unknown)+'%']))),
+          bank.predictions.map(v=>[names[bank.pose],bank.key,label(v),
+            ...(v.mean?v.mean.map(fmt):['Outside support','—','—','—','—']),
+            v.mean?fmt(v.delta.reduce((a,b)=>a+b,0)):'—',v.mean?fmt(residual(bank,v)):'—',fmt(100*v.no_unknown)+'%']))),
         node('p','The largest absolute difference between measured and mean counts uses all five categories in this view. It has no calibrated decision threshold.'),
         node('p',d.counts.changed_schedules+' training clocks with new currents, '+d.counts.reused_schedules+' unchanged. Availability refers to the full simulated window. Shared clocks preserve dependence between positions. The original decision limits apply only to the original model.'));
       if(new Set(d.banks.map(bank=>bank.pose)).size<3){
         panel.append(node('p','Three-view comparison unavailable because at least one view has no settled interval.'));
         return;
       }
-      const scores=d.banks[0].predictions.map((v,j)=>Math.max(...d.banks.map(bank=>
-        Math.max(...bank.predictions[j].mean.map((x,i)=>Math.abs(x-r.views[bank.pose].patterns[i]))))));
       panel.append(sourceStudyRows(['Source','Maximum across the three views (counts)'],
-        d.banks[0].predictions.map((v,j)=>[v.point?source(v.point):'Cs with initial Ba',scores[j].toFixed(4)])));
+        d.banks[0].predictions.map((v,j)=>[label(v),d.banks.every(bank=>bank.predictions[j].mean)?
+          Math.max(...d.banks.map(bank=>residual(bank,bank.predictions[j]))).toFixed(4):'Outside support'])));
     }));
   }
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
