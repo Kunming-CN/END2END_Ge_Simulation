@@ -53,10 +53,12 @@ outcome with all measured IDs and responsible unknowns in Control.
 Keep its simulated parent-count timing interval separate from
 individual source estimates. The M5 common readout now has an exact
 partition in the Cs fraction, conditional on the original clocks.
-Finish the single checkpointed worker. Invert the original rank
-rule over the complete portion and retain the remaining suffix
-as unresolved. Keep disjoint intervals and the pure-Cs case with
-no Co location. Do not rescore old cases or add a position scan.
+Finish the single checkpointed worker. Left far is sealed over
+the complete portion. Collect remaining columns with the same
+execution file, reopen the finished study in Control and retain
+the missing suffix as unresolved. Keep disjoint intervals and the
+pure-Cs case with no Co location. Do not rescore old cases or add
+a position scan.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

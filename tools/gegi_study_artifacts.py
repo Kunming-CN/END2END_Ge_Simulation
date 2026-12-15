@@ -124,6 +124,7 @@ THREE_VIEW_PATTERNS = 'gegi_three_view_strip_patterns_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 SINGLE_OUTCOME = 'gegi_single_acquisition_outcome_v1'
+READOUT_REGION = 'gegi_common_readout_region_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
@@ -284,6 +285,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'single_acquisition_outcome': SINGLE_OUTCOME,
+               'common_readout_region': READOUT_REGION,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
@@ -2816,6 +2818,31 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==READOUT_REGION:
+        _,execution=read(value['execution'])
+        _,plan=read(execution['plan'])
+        _,decl=read(plan['declaration'])
+        _,done=read(value['readout'])
+        read(done['store'],binary=True)
+        result=value['outcome']
+        single=next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                     if a.get('role')=='single_acquisition_outcome'),None)
+        W.require(single==decl['single']==value['single'] and done['execution']==value['execution']
+                  and result['positions_mm']==plan['positions_mm']==read(single)[1]['outcome']['positions_mm']
+                  and result['columns'].keys()==value['columns'].keys()==plan['positions_mm'].keys()
+                  and result['observations']==plan['counts'] and result['new']==done['completed']==execution['needed']
+                  and result['reused']==done['reused']==execution['reused']
+                  and result['complete_through']==execution['complete_through']==result['unresolved'][0]['level']
+                  and result['references']==len(plan['clocks'])==19 and result['pure_cs']['cobalt_position_mm'] is None,
+                  'Keep the fraction analysis with its original recording, paired clocks and unresolved signals.')
+        for k,item in value['columns'].items():
+            _,record=read(item)
+            column=result['columns'][k]
+            W.require(record['key']==k and record['execution']==value['execution']
+                      and record['bands']==column['bands'] and record['ranks'][0][1]==column['pure_co_rank']
+                      and record['ranks'][-1][0]==result['complete_through'] and len(record['ranks'])==column['cells'],
+                      'Use the saved intervals and count ranks at this position.')
+        return 'bound'
     if kind==SINGLE_OUTCOME:
         from gegi_single_acquisition import assemble
         _,cfg=read(value['declaration'])
@@ -6349,7 +6376,7 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
-    if kind==SINGLE_OUTCOME:
+    if kind in (SINGLE_OUTCOME,READOUT_REGION):
         return dict(result,**value['outcome'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
@@ -8155,8 +8182,12 @@ def results(root, config):
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
     single=next((r['summary'] for r in artifacts if r['kind']==SINGLE_OUTCOME and r['binding_status']=='bound'),None)
     if single:
+        region=next((r['summary'] for r in artifacts if r['kind']==READOUT_REGION and r['binding_status']=='bound'),None)
+        if region:
+            single=dict(single,readout_fraction=region)
         summary.update(scientific_status=single['status'],source_inference_status=single['status'],
-                       execution_status='completed_single_acquisition_outcome',ratio_available=False,
+                       execution_status='completed_common_readout_region' if region else 'completed_single_acquisition_outcome',
+                       ratio_available=False,
                        unresolved_original_trigger_ids=single['candidate_ids'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
                 single_acquisition_outcome=single,

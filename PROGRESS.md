@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**First complete M5 column.** The running common readout has
+sealed left far in `common-readout-fraction-dec15/column-0.json`
+83a45e37a4ba26c04113bf79804450112c647ac99dff4c703f96952cdbdfc48f.
+All 382 joint cells over [0,0.2509671958447153] have rank 1 of 20.
+The exchanged assignment uses its archived decision. At larger Cs
+fractions the position remains possible because the references
+are incomplete. Preserve ordinal 20 in replicate 9 (no contact)
+and ordinal 477 in replicate 3 (step limit). No position decision
+follows across the full domain. Keep the original finite libraries.
+
+The collector handles tied switches and endpoint equality on a
+software example. The Control renderer showed the first complete
+column, both missing thresholds and the standalone acquisition.
+After the worker exits with readout.json, collect the remaining
+columns and reopen the complete study over HTTP. The complete
+region and that final registration remain pending.
+
 **M5 original common-readout fraction.** In
 `common-readout-fraction-dec15`, declaration
 9408b08ac3edd98e2ce8465663ede3ca62eca42925208bbc363efa2416c34689

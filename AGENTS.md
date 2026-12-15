@@ -102,6 +102,9 @@ threshold. Check common-readout-fraction-dec15, session state and
 responses.sqlite before resuming. One writer only. Process the
 4617 new complete-reference inputs once. Retain the unresolved
 suffix without simulating the 12574 non-decisive signals.
+Keep the left-far column and archived rank. Use the same execution
+with gegi_fraction_region.py after readout.json is complete.
+Do not treat the first missing threshold as a measured fraction.
 
 ## Current owner update — 2026-12-14
 

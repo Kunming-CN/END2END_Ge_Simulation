@@ -4265,6 +4265,29 @@ async function openObservation(upload){
   }catch(error){info.textContent=error.message;}
   finally{observationBusy=false;observationControls();}
 }
+function sourceStudyReadoutFraction(r){
+  const panel=node('section'),pct=x=>Number((100*x).toPrecision(8))+'%';
+  const xyz=id=>'('+r.positions_mm[id].map(sourceStudyNumber).join(', ')+')';
+  const band=b=>(b.include_lower?'[':'(')+pct(b.lower)+', '+pct(b.upper)+']';
+  const columns=Object.entries(r.columns);
+  const retained=c=>c.bands.filter(b=>b.status==='retained').map(band).join(' or ')||'None';
+  panel.append(node('h5','Cesium share of total activity on the shared readout'),
+    node('p','Each cobalt position uses the same '+r.references+' reference clocks. The recorded strip mark splits the accepted cards into '+
+      r.observations.join(' and ')+'. All references are complete through '+pct(r.complete_through)+' cesium.'),
+    sourceStudyRows(['Co XYZ (mm)','Pure cobalt','Cs share retained in the complete range','Intervals evaluated'],
+      columns.map(([id,c])=>[xyz(id),c.pure_co_rank===1?'Excluded':'Retained',retained(c),String(c.cells)])),
+    node('p','Above '+pct(r.complete_through)+' at least one reference has a missing current. All positions remain unresolved there. '+
+      'This boundary describes the simulation inputs. It does not estimate the isotope ratio. At 100% cesium there is no cobalt source to locate.'),
+    sourceStudyDetails('Exact fraction boundaries and missing inputs',section=>{
+      section.append(node('p','The lower endpoint is open except for the first interval. Each upper endpoint is included. '+
+        'Fractions use the original empirical libraries and clocks. The rank test uses '+r.new+' new readouts and '+r.reused+' saved readouts.'),
+        sourceStudyRows(['Co XYZ (mm)','Cs fraction of total activity','Decision'],
+          columns.flatMap(([id,c])=>c.bands.map(b=>[xyz(id),(b.include_lower?'[':'(')+b.lower+', '+b.upper+']',b.status]))),
+        sourceStudyRows(['Reference index','Parent ordinal','Missing above Cs fraction','Reason'],
+          r.unresolved.map(m=>[String(m.index),String(m.ordinal),String(m.level),m.reason.at(-1).replaceAll('_',' ')])));
+    }));
+  return panel;
+}
 function sourceStudySingleOutcome(data){
   const panel=node('section'),fmt=sourceStudyNumber,clock=data.total_activity;
   const rate=x=>fmt(x/1000),xyz=v=>'('+v.map(fmt).join(', ')+')';
@@ -4276,6 +4299,7 @@ function sourceStudySingleOutcome(data){
       clock.interval_Bq.map(rate).join(' – ')+' kBq. It uses '+clock.parent_count+' simulated parent decays and the last birth at '+
       fmt(clock.last_birth_s*1000)+' ms. The recorded trigger count alone cannot provide this estimate.'),
     node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
+    ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
     node('h5','Competing cobalt positions'),
     sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
       ['Isolated counts · fixed response',positions(data.isolated.maximizers)],

@@ -3494,6 +3494,15 @@ Above the first missing Cs threshold the original test cannot exclude
 a point. Keep this suffix unresolved without computing the remaining
 reference rows. The threshold is a property of the coupled simulation.
 
+Run `python tools/gegi_fraction_region.py --execution EXECUTION` in
+the same environment to collect complete position columns. It only
+reads the response database. A column is saved once and matched to
+its original counts on subsequent calls. After readout.json has been
+sealed, collect the remaining columns and register study.json in
+Source studies. The calculation sweeps shared thresholds in reverse,
+uses the saved rank for each original complete assignment and keeps
+the missing suffix distinct from both retention and exclusion.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`
