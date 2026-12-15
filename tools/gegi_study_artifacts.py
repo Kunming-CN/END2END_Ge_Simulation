@@ -78,6 +78,7 @@ TWO_POSE_DISTANCE = 'gegi_two_pose_distance_v1'
 THREE_POSE_LOCATION = 'gegi_three_pose_location_v1'
 EQUAL_TIME_LOCATION = 'gegi_equal_time_location_v1'
 CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
+MIXED_POSE_READOUT = 'gegi_mixed_pose_readout_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -194,6 +195,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'three_pose_location': THREE_POSE_LOCATION,
                'equal_time_location': EQUAL_TIME_LOCATION,
                'continuous_pose_readout': CONTINUOUS_POSE_READOUT,
+               'mixed_pose_readout': MIXED_POSE_READOUT,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2728,6 +2730,21 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==MIXED_POSE_READOUT:
+        _,clock=read(value['schedule'])
+        _,cfg=read(clock['declaration'])
+        _,native=read(value['native'])
+        _,prior=read(value['prior'])
+        W.require(value['prior']==cfg['continuous']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                                      if a.get('role')=='continuous_pose_readout'),None)
+                  and native['initial_parent_count']==value['summary']['initial_source_parents']
+                  and clock['live_time_ns']==value['live_time_ns']==prior['live_time_ns']
+                  and value['positions_mm']==prior['positions_mm'] and value['poses']==prior['poses']
+                  and value['recordings'].keys()==prior['recordings'].keys()
+                  and all(v['prior']==prior['recordings'][k]['record'] for k,v in value['recordings'].items())
+                  and value['status']=='mixed_view_response_only',
+                  'Bind each mixed recording to its own original view and the common source clock.')
+        return 'bound'
     if kind==COUNT_STOP_HOLDOUT:
         _,cfg=read(value['declaration'])
         _,fixed=read(cfg['model'])
@@ -5708,6 +5725,8 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==MIXED_POSE_READOUT:
+        return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
     if kind==COUNT_STOP_HOLDOUT:
         return dict(result,positions_mm=value['positions_mm'],
                     cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
@@ -7272,6 +7291,8 @@ def results(root, config):
             if r['kind']==EQUAL_TIME_LOCATION and r['binding_status']=='bound'),None)
         mixed_activity['continuous_pose']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_POSE_READOUT and r['binding_status']=='bound'),None)
+        mixed_activity['mixed_pose']=next((r['summary'] for r in artifacts
+            if r['kind']==MIXED_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

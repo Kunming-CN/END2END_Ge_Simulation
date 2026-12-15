@@ -4165,6 +4165,16 @@ function sourceStudyMixedActivity(data){
             range(p.relative_likelihood),range(p.activity_Bq,1000),range(p.activity_interval_Bq,1000)]))));
       }));
   }
+  if(data.mixed_pose){
+    const study=data.mixed_pose,s=study.summary;
+    const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
+    panel.append(node('h4','Cs-137 and Co-60 · three views'),
+      node('p','Cs-137 stays at ('+study.cesium_world_mm.join(', ')+') mm. With no initial daughters, '+s.in_window+
+        ' of '+s.original_drift_groups+' cesium signal groups enter the readout. '+s.after_window+' start after it ends.'),
+      sourceStudyRows(['Cobalt XYZ (mm)','Cs groups A / B− / B+','Co alone','Mixed triggers','Retained positions (mm)'],
+        study.cases.map(r=>[position(r.example),display(r,'cesium_in_window'),display(r,'prior_count'),display(r,'count'),positions(r.retained)])),
+      node('p',s.reused+' recordings reused and '+s.recalculated+' recalculated with the original noise. Open records have no final count. This comparison cannot identify an isotope from an individual trigger.','muted'));
+  }
   if(data.continuous_pose){
     const study=data.continuous_pose;
     const display=id=>{

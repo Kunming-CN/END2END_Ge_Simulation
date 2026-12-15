@@ -378,6 +378,17 @@ times and late daughters. Only changed signals need continuous readout.
 Keep the prior pure-Co decisions as comparisons. A mixed trigger is not
 an identified isotope, and pure-Co uncertainty does not transfer.
 
+The empty-inventory comparison is sealed. The twelve Cs137 clocks
+contribute zero in-window currents in this realization. Preserve them.
+For the separate secular-inventory model use the existing
+transport/gegi_source_inventory.py contract at the same Cs position
+and activity. Draw independent initial populations and their deaths
+in the original exposures, retaining the decay clocks and null parent
+identities. Transport only these new Ba137m roots and keep all zeros.
+Reuse every original Cs and Co clock, charge response and noise seed.
+Add initial daughters once. Do not repeat the earlier finite 230-root
+calibration or infer steady electronics from the nuclear inventory.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

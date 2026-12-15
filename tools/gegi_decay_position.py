@@ -1,4 +1,4 @@
-"""Isolated Co-60 parent blocks on a finite source grid."""
+"""Whole-parent transport for isolated positions and shared detector poses."""
 from __future__ import annotations
 
 import argparse
@@ -10,12 +10,62 @@ import gegi_isolated_line_response as lines
 W,bind,read,save=lines.W,lines.bind,lines.read,lines.save
 KIND='gegi_decay_position_v1'
 POISSON='gegi_poisson_pose_exposure_v1'
+CESIUM='gegi_cesium_pose_exposure_v1'
+
+
+def cesium_schedule(declaration,cfg,folder):
+    """Transform one fixed world source into each original detector frame."""
+    import numpy as np
+    live=read(cfg['continuous'])
+    protocol=read(live['declaration'])
+    report=read(protocol['report'])
+    old=read(protocol['schedule'])
+    exposure=read(old['declaration'])
+    geometry=read(exposure['fixed'])
+    src=report['identity']['source_config']
+    cs,co=src['sources']
+    duration=exposure['exposure_seconds']*1e9
+    prior={v[k] for v in old['exposures'] for k in ('clock_seed','seed')}|set(protocol['noise_seeds'].values())
+    seeds={v[k] for v in cfg['views'] for k in ('clock_seed','seed')}
+    W.require(live['kind']=='gegi_continuous_pose_readout_v1' and live['poses']==geometry['poses']
+              and geometry['rotation_about_y_degrees']==[0,180,180]
+              and duration+protocol['tail_ns']==live['live_time_ns']
+              and cs['id']=='cs137_point_decay_v1' and cs['activity_Bq']==cfg['activity_Bq']
+              and cs['position_global_mm']==cfg['source_world_mm'] and co['activity_Bq']==exposure['activity_Bq']
+              and src['initial_state']['policy']=='new_parent_decays_empty_daughters_at_start'
+              and cfg['native_reference']==exposure['native_reference']
+              and len(seeds)==2*len(cfg['views']) and not seeds&prior
+              and not (folder/'schedule.json').exists(),'Use separate Cs137 clocks at the actual Co60 poses.')
+    for item in cfg['inputs']:
+        lines.bound(item)
+    blocks=[]
+    views=[]
+    for new,prev in zip(cfg['views'],old['exposures'],strict=True):
+        j=prev['pose']
+        W.require(new['view']==prev['id'] and prev['id'] in live['recordings'],'Keep the original view order.')
+        dx,dy,dz=[x-c for x,c in zip(cfg['source_world_mm'],geometry['poses'][j],strict=True)]
+        xyz=[-dx,dy,-dz] if j else [dx,dy,dz]
+        rng=np.random.Generator(np.random.PCG64(new['clock_seed']))
+        n=int(rng.poisson(cfg['activity_Bq']*exposure['exposure_seconds']))
+        births=np.sort(rng.uniform(0,duration,n)).tolist()
+        row=dict(**new,case_id=prev['case_id'],pose=j,source_mm=xyz,n=n)
+        views.append(dict(**row,births_ns=births))
+        if n:
+            blocks.append(row)
+    folder.mkdir(parents=True,exist_ok=True)
+    save(folder/'schedule.json',dict(kind=CESIUM+'_schedule',producer=bind(Path(__file__)),
+         declaration=declaration,live_time_ns=live['live_time_ns'],numpy_version=np.__version__,
+         reference_library=cfg['reference_library'],native_reference=cfg['native_reference'],
+         exposures=views,cases=blocks))
+    print([(r['view'],r['source_mm'],r['n']) for r in views])
 
 
 def schedule(declaration,folder):
     """Freeze all birth clocks, including empty exposures, before transport."""
     import numpy as np
     cfg=read(declaration)
+    if cfg['kind']==CESIUM+'_declaration':
+        return cesium_schedule(declaration,cfg,folder)
     fixed=read(cfg['fixed'])
     template=read(fixed['declaration'])
     old=read(read(template['cobalt'])['declaration'])
@@ -63,12 +113,14 @@ def transport(declaration,folder):
     inputs=old['provenance']['transport_inputs']
     base=read(inputs['prepared.json'])['selection']
     cases=cfg['cases']
-    timed=cfg['kind']==POISSON+'_schedule'
-    W.require((cfg['kind']==KIND+'_declaration' or timed) and old['source_id']=='co60_point_decay_v1'
+    cesium=cfg['kind']==CESIUM+'_schedule'
+    timed=cfg['kind']==POISSON+'_schedule' or cesium
+    isotope='cs137_point_decay_v1' if cesium else 'co60_point_decay_v1'
+    W.require((cfg['kind']==KIND+'_declaration' or timed) and old['source_id']==isotope
               and len({r['seed'] for r in cases}|{base['seed']})==len(cases)+1
               and len({r['id'] for r in cases}|{old['library_id']})==len(cases)+1
               and (timed or len({tuple(r['source_mm']) for r in cases}|{tuple(base['source_position_mm'])})==len(cases)+1)
-              and not (folder/'batch.json').exists(),'Use new independent cobalt positions.')
+              and not (folder/'batch.json').exists(),'Use distinct declared parent blocks.')
     blocks=[]
     for case in cases:
         key=case['id']

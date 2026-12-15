@@ -3101,6 +3101,26 @@ Register the result as `continuous_pose_readout` with `equal_time_location`.
 Pulse overlap can change the distribution of the counts. This use of
 the isolated decision rule has no calibrated error guarantee.
 
+For mixed observations with an empty daughter inventory, bind the
+continuous cobalt result, Cs137 forward library, world point, original
+activity and distinct seeds for each view in a
+`gegi_cesium_pose_exposure_v1_declaration`. Use the same
+`gegi_decay_position.py --schedule-only` and transport commands as for
+equal-time cobalt. The schedule applies the detector rotation after
+subtracting each centre. Keep all Cs137 parents and descendant times.
+The whole-parent collector only needs groups starting before the
+original recording end, including the tail. An empty list of groups
+is a valid result with no new drift.
+
+Run `gegi_mixed_pose_readout.py --schedule RUN/schedule.json --native
+RUN/native/COMPLETE.json --output RUN/execution`. Register the output
+as `mixed_pose_readout` alongside `continuous_pose_readout`. The two
+signal stores retain separate event IDs. The combined analog stream
+uses one original noise realization. Reuse a closed observation when
+no extra current enters it. Reuse an open prefix only when no new
+current precedes its missing onset. The original position comparisons
+remain exploratory and do not identify the isotope of a trigger.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
