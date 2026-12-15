@@ -55,6 +55,28 @@ PR151 merged as af95e622933865ffeb8a498b7328b2fedb097ba5. The shared
 software release student-runtime-da9b28c00a50 includes continuous views.
 PR152 merged as 51c19158ad9b5d0d574d569a6316c15121141be4. The shared
 software release student-runtime-dcf94e3db1ba includes joint activity.
+PR153 merged as 24e6934cc814f6bc01e0c9ce467e93aafb2c749e. The shared
+software release student-runtime-6984d3cf997e includes the count-stop model.
+
+**Independent mixed count-stop cases.** Session 95663 reused the four
+5,000-parent libraries and 161 current records. All 156 qualified groups
+received their previously absent isolated marks. The same five responses
+remain unknown in the original three incomplete continuous cases. Known
+trigger/mark counts were 19/9, 52/26, 10/6, 70/17. The 21, 210, 63, 63
+combinations of observation and calibration completions are alternatives
+for four cases, never 357 independent observations.
+
+The maxima were left near, left near, left near and right near. Both
+near points are correct. Left far has wrong radius. Right far has wrong
+side and radius. These outcomes hold for every completion. Even with
+isolated data the count and X1–8 mark do not reliably resolve distance
+at unknown strength. Do not tune this estimator or repeat the exposures.
+Control reopened mixed-count-holdout-dec14. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-count-holdout-dec14/`,
+declaration.json 7f04d9436e8f04f1f3efa1d27dbd43ab5c2d7babfc452ad5460200d940cf86f7.
+execution/readout.json ac328686287cbdd02923eaa851a659a89afbbb054e8ee8a6a3ea4daa6041b364.
+execution/COMPLETE.json 6615493fbb1264a5f9fa00fa4723f7669e903491357bc5eec2d257af90b7f082.
+study.json 2b09f1dc240200f84e7bbe3019ef388c91e49bfd15bd2ff7906d68a2ef56b337.
 
 **Original single-view count-stop mixture.** Session 85561 reused all
 70 accepted cards, 24 marked and 46 unmarked. The separate isolated
