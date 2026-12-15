@@ -4172,6 +4172,17 @@ function sourceStudyMixedActivity(data){
             r.topology?.minimum_maximum_difference_keV.toFixed(3)??'—'])),
         node('p','The gap is the largest absolute X–Y energy difference in a pairing, minimized over all pairings. It does not select a pairing or prove full absorption. Strip sharing and interaction order remain unresolved.','muted'));
     }
+    if(data.ordered_line_geometry){
+      const g=data.ordered_line_geometry;
+      panel.append(node('h4','Single view · Compton geometry at strip centers'),
+        sourceStudyRows(['ID','Paths','Allowed angles','Outside model','Unknown paths','Orders without states','Best internal gap (°)'],
+          g.events.map(e=>[e.id,e.known_paths,e.admissible,e.unsupported,e.unresolved_paths,e.missing_orders,
+            e.internal_minimum?.gap_deg.toFixed(3)??'—'])),
+        sourceStudyRows(['Source (mm)','Finite gap (°)','Parallel gap (°)'],
+          Object.entries(g.common).map(([key,v])=>[g.positions_mm[key].join(', '),
+            v.max_abs_deg.toFixed(3),v.parallel_max_abs_deg.toFixed(3)])),
+        node('p','Each path uses measured strip averages and full absorption. Each event minimizes its largest scatter angle discrepancy. The table shows the worst event at each position. Energy disagreement between faces can remain large even at a small angular gap. These gaps carry no calibrated probability.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));

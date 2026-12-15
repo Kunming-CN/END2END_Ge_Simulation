@@ -3208,6 +3208,16 @@ minimum cover retains each signed strip energy difference. Neither the
 minimum worst pair mismatch nor the number of starts assigns an order,
 an isotope or a physical site count.
 
+`gegi_ordered_line_geometry.py --declaration RUN/declaration.json
+--output RUN/execution` takes the measured topologies, the saved source
+positions and the original missing-cell response. The declared model uses
+paired strip averages and all retained center states. Each cover records
+the ordered energy ledger, intersite flight offsets, internal residuals
+and first cone at finite and parallel incidence. Resume with the same
+inputs and code. Register the completed `ordered_line_geometry` file
+alongside `line_topologies`. The minimum over orders and maximum across
+events summarize conditional geometry without assigning a probability.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

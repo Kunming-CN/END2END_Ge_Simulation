@@ -71,6 +71,25 @@ PR159 merged as f68dc64b761154a8f4497a383351c3f5a0ad77f6. The shared
 software release student-runtime-5381a6d49beb includes count-stop spectra.
 PR160 merged as cf88011c028f78385bf14ec40caef12e50eb338a. The shared
 software release student-runtime-bf5345e1c01b includes measured pairings.
+PR161 merged as e726c39d1effae89754ffd609102e3145896798f and records the
+missing center response.
+
+**Measured order geometry, original 47 and 62.** Under
+`ordered-line-geometry-dec14/`, declaration
+6f1a64720177e9702ff0591ba20b9d04dd5324823a006fe528e0897a02edc938,
+session 93167 exit 0, execution/COMPLETE.json
+b4a86394f1b12ff23ca16dd006c22f505177f4da9d86c21175f167b856f21dad
+and reopened Control study
+dfcfcd757a0170ec4c6c39d7ea18b57fb5f381931d89bdd47a1460c98c5f1491.
+With measured sums 1332.51336 and 1332.57463 keV, 254/330 and
+4734/10464 paths have supported free-electron angles. Keep 76 and
+5730 unsupported paths, 12 missing orders for 47 and summary-only 59.
+Minimum worst internal discrepancies are 2.687° and 2.024°. Across
+both events the best available worst angular gaps are 47.202°/44.451°
+at left near/far and 13.002°/14.619° at right near/far. Parallel limits
+are 44.451° left and 16.418° right. At right near, the angular witnesses
+have peak X–Y gaps of 106.706 and 0.059 keV respectively. Neither the
+geometric preference nor window membership identifies a physical source.
 
 **Missing X14/Y02 calibration for 47.** Contact IDs (14,19) were absent
 from both source archives of the 216-cell center calibration. Session

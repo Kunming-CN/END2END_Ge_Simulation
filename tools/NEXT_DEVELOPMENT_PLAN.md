@@ -456,6 +456,14 @@ by its gap, add a site ladder, or replace an unresolved event with a
 summary. Preserve source-strength ambiguity and compare the finite
 first-vertex response to its parallel limit at the same direction.
 
+The ordered comparison is complete. At right near, the angular witness
+for 47 retains a 106.706 keV face mismatch. Next allow adjacent strips on
+each face to carry parts of a common signal. Enumerate contiguous groups
+and their assignments from measured charges. Keep split and unsplit cases,
+both faces and all unknowns. Use the group footprint to propagate position
+ambiguity into the source geometry. No centroid is a measured interaction
+vertex and charge balance alone does not identify a grouping.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
