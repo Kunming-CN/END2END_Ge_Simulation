@@ -63,6 +63,35 @@ PR155 merged as 5bf46b38244b2c6b2e7397e048f5980c4c055a5a. The shared
 software release student-runtime-4f1758078fe2 includes mixed three-view clocks.
 PR156 merged as 0c60cf003c9f48127049cb255496ed8109f6052e. The shared
 software release student-runtime-dd7207a64cae includes the initial inventory.
+PR157 merged as 827bbae972002577b6759e61f63b33a1622cd583. The shared
+software release student-runtime-c91c98510fab includes the two-rate fit.
+
+**Continuous three-view spectra.** The single-view archive stores 25
+candidates and 45 rejected summaries, distinct from the 24/46 strip
+partition. Retain all 70 identifiers, including 26/30/31. The 58 measured
+energies reproduce the combined 20 keV spectrum. Twelve energies are null.
+Only candidates have full timestamps and face sums in that archive.
+Session 98037 used the original 250-parent Co60 calibration halves and
+independent ordered uniform clocks 261220001–012 on the original physical
+exposures. Each of the four hypotheses shares the same Ba137m and noise
+within a view. The 48 templates use 44 new continuous waveforms and
+reuse identical background-only records. No new native or transport work.
+
+All 12 observed mixed records retain their original triggers and five
+open prefixes. For each case use the other three background exposures.
+The closest mean cumulative spectrum gives left far, left near, right
+far and left far in case order. The last result is wrong for right near.
+Its settled windows end at 3.03940, 1.35648 and 1.84062 ms. Different
+backgrounds change individual decisions in three cases. This compares
+finite templates and supplies no coverage or off-grid accuracy.
+Control reopened continuous-spectra-dec14. Bindings under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/continuous-spectra-dec14/` follow.
+declaration.json aa1d199a7ea997557a0e6b97a48ed099dd7dd42427884997d14da1a16f7edc32.
+calibration/schedule.json 329c64fc0dbfe953920ddcea2bcfec375bccadce186ee5d0aa8d6420ed9a77c3.
+calibration/COMPLETE.json 7a6d68b7328e3c6c849494f5165e614d0c477f7cbd624e4a166a53fda2c161a8.
+execution/single.json e563dbf8f4cbffff5e10fd0e0ef3bfd5449b66427d428a030d29b7e6487d3be2.
+execution/COMPLETE.json 6e36f06568f6bd93b614c5db5630132d46322b4a9b2a5c6cfa8a06be718862fd.
+study.json 4fdff8b79afc92fa7ad6f0b366ff3190064efee34acd55095c39b5ac73963759.
 
 **Isolated two-rate position fit.** Session 8031 reused all 335 initial
 Ba137m groups and completed 330 isolated electronics responses. Of these,

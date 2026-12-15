@@ -168,6 +168,10 @@ and the four-position outer sets. End count and strip variations.
 Next use measured energies in continuous mixed-source readout, including
 noncandidates, guard channels, overlap, flags and the five open prefixes.
 Keep calibration independent and preserve zero and unknown outcomes.
+The continuous spectral comparison is sealed. Keep the right-near
+failure and all five open observations. The original 70-card spectrum
+is available separately. Use its count-stop clock and empty initial
+inventory for the original single-view spectral inference.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
