@@ -4516,6 +4516,20 @@ function sourceStudyMixedActivity(data){
     panel.append(node('p','Interval includes the source — '+(g.retains_source==null?'undecided':g.retains_source?'yes':'no')+
       '. One simulated exposure cannot establish interval coverage.','muted'));
   }
+  if(data.measured_mark_range){
+    const g=data.measured_mark_range, envelope=g.completion;
+    panel.append(node('h4','Independent fit with measured energy and contacts'),
+      node('p','Known triggers by pose — '+g.observed.join(' / ')+'. Unknown parents — '+g.unknown.join(' / ')+'.'));
+    if(g.status==='known_only'){
+      panel.append(sourceStudyRows(['XYZ (mm)','Range (mm)','Co (Bq)','Initial Ba mean (/s)','Local SD (mm)','Range error (mm)'],
+        g.best.map((m,i)=>[m.source_mm.map(fmt).join(', '),fmt(m.distance_mm),fmt(m.co_Bq),fmt(m.mean_ba_per_s),
+          m.local?fmt(m.local.sd_mm):'Boundary',fmt(g.errors[i].distance_error_mm)])));
+    }else panel.append(node('p','No unique source range is available. '+g.status.replaceAll('_',' ')+'.'));
+    if(envelope.retained)panel.append(sourceStudyRows(['Possible side','Segment (mm)'],
+      envelope.retained.map(x=>[x.side,x.distance_mm.map(fmt).join(' – ')])));
+    panel.append(node('p','Unknown-parent calculation — '+envelope.status.replaceAll('_',' ')+
+      '. The retained segments bound the effect of missing marks. They have no statistical coverage level.','muted'));
+  }
   if(data.interior_stream){
     const g=data.interior_stream;
     panel.append(node('h4','Continuous readout of the same interior exposure'),

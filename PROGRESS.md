@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR193 merged as ba1777f5a8796e19aced124d8d48eda841969cd6. Release
+student-runtime-69609cec86ef contains the reserved marked comparison.
+Readout session 35104 completed block 19. Twenty native blocks
+retain 15662 groups, 15397 qualified and 265 unresolved.
+
+**Independent marked mixture.** The standalone isolated measurement
+interface and the original interior count-fit adapter are implemented.
+Under `measured-mark-range-dec15/`, declaration
+015c9ee8ba71ef952a0d85618eba91cc8cc4e1951d9a40da16c2c1162bb6f32f
+binds the sealed calibration and same off-grid transport. Use the
+saved count fit and its measured rows once they exist. Its first
+marks alone enter the new fit. The completion envelope for missing
+parents is distinct from local sampling error. The new mixed fit
+and its Control display await the 96 pending currents.
+
 PR192 merged as cc4a22316f7e5b48bfc33a31284157f99389b190. Release
 student-runtime-25373db8307b includes the continuous interior readout.
 Session 83248 completed measured archive block 18. The first 19 blocks
