@@ -3726,6 +3726,33 @@ view leaves the three-view comparison unavailable. All tied
 minima are retained. A smaller discrepancy describes these
 measurements only. There is no calibrated classification threshold.
 
+Use `gegi_cs_activity_transfer.py --declaration FILE` to build
+activity support from the linked common timeline, original paired
+training schedules and transfer. Install its result with
+`gegi_observation_control.py link-cs-activity --transfer COMPLETE.json`.
+For new mixed observations, supply `co_Bq` and `cs_equilibrium_Bq`.
+Direct initial Ba inputs retain their own model.
+
+At equilibrium the ratio of supplied to reference Cs activity
+multiplies both the mean initial Ba arrivals and the mean arriving
+new Cs families. A schedule with b initial Ba and f new families
+has relative weight proportional to that ratio raised to b + f.
+One family can contain multiple currents. Normalize over whole
+schedules within the zero and positive Co strata and retain the
+Poisson mass of each stratum. The original and changed traces
+use identical weights in each signed comparison. Missing-current
+probabilities refer to the full window even for a settled prefix.
+
+Control shows the common Cs range for the zero-Co background and
+the supported positive Co interval for each point at the supplied
+Cs rate. The positive domain requires the conditional mean counts
+to lie within each training bank's joint convex hull. The zero-Co
+case uses only the background count range. A missing bank rules
+out the three-view discrepancy for that hypothesis. These ranges
+describe numerical support in the simulation library. They have
+no confidence level. Unlinked installations retain the fixed-rate
+calculation.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

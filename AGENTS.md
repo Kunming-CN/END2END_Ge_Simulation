@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The supplied-rate common prediction is complete. Use the sealed
+m5-cs-activity-dec15/transfer response. The common Cs rate scales
+both initial Ba and complete new families. Their summed arrivals
+are the sufficient counts for rate transfer at equilibrium.
+No confidence claim follows from the range of simulated inputs.
+
 The independent common-readout pair in m5-independent-common-dec15
 is sealed. Both configured models have the smallest discrepancy.
 All old decision limits still accept both observations. Keep the

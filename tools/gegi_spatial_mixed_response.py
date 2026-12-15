@@ -190,8 +190,8 @@ def bank_response(index,paired,rates,clock,key,stop,co,ba,view,geometry):
                 calibration_covariance=covariance)
 
 
-def common_response(files,index,rates,paired,data,banks,views):
-    """Apply the frozen weights to the same clocks with new Cs currents, only at simulated rates."""
+def common_response(files,index,rates,paired,data,banks,views,clock=None):
+    """Compare complete training schedules at each measured stopping time."""
     import gegi_cs_family_timeline as joint
     import numpy as np
     model = read(files['cs_common'])
@@ -199,33 +199,61 @@ def common_response(files,index,rates,paired,data,banks,views):
               and model['timeline']==files['timeline'] and model['delays']==files['cs_delays']
               and [model['co_Bq'],model['ba_initial_per_s']]==rates['rates_per_s'],
               'Use matching Cs, Co and initial Ba reference times and rates.')
+    co,cs = data['co_Bq'],data['cs_equilibrium_Bq']
+    nominal = (cs==model['cs_Bq'] and data['ba_initial_per_s']==model['ba_initial_per_s']
+               and co in (0,model['co_Bq']))
     out = dict(cs_Bq=model['cs_Bq'],co_Bq=model['co_Bq'],counts=model['counts'],banks=[])
-    if (data['cs_equilibrium_Bq']!=model['cs_Bq'] or data['ba_initial_per_s']!=model['ba_initial_per_s']
-            or data['co_Bq'] not in (0,model['co_Bq'])):
+    library = None
+    if 'cs_activity' in files:
+        import gegi_cs_activity_transfer as activity
+        library = read(files['cs_activity'])
+        W.require(library['kind']==activity.KIND and library['producer']==bind(Path(activity.__file__))
+                  and library['common']==files['cs_common'] and library['paired']==files['paired']
+                  and library['transfer']==files['transfer'],'Match the paired Cs activity support.')
+        out.update(support=activity.section(library,cs),cs_Bq=cs,co_Bq=co)
+        if clock is None:
+            clock = read(paired['clock'])
+    elif not nominal:
         return dict(out,status='different_rates')
+    points = paired['points']
     for item in banks:
         key,pose = item['key'],item['pose']
         stop = math.ceil(views[pose]['stop_ns']/index['sample_period_ns'])
-        def totals(uid):
-            trace = model['updated'].get(uid,index['records'][uid])
-            return joint.times.counts(trace['entries'],stop)
         hist = index['banks'][key]
-        base = np.array([totals(r['background']) for r in hist])
-        points = paired['points']
-        weights = rates['banks'][key]
+        def vectors(changed):
+            def totals(uid):
+                record = index['records'][uid]
+                if changed:
+                    record = model['updated'].get(uid,record)
+                return joint.times.counts(record['entries'],stop)
+            return np.array([[totals(uid) for uid in [r['background'],*r['mixed']]] for r in hist])
+        values = vectors(True)
+        if library:
+            weights = activity.weights(library['banks'][key],paired['banks'][key],clock['views'][key],points,co,cs)
+            differences = values-vectors(False)
+        else:
+            stored = rates['banks'][key]
+            weights = [stored['background'][points[0]]]+[stored['nominal'][p] for p in points if co]
         rows = []
-        for j in range(1+len(points) if data['co_Bq'] else 1):
-            point = points[max(0,j-1)]
-            w = weights['nominal' if j else 'background'][point]
-            mixed = np.array([totals(r['mixed'][j-1]) for r in hist]) if j else base
-            value,_ = moments(base,mixed,w)
-            before = item['predictions'][j]['mean']
-            delta = [a-b for a,b in zip(value['mean'],before,strict=True)]
-            rows.append(dict(point=point if j else None,mean=value['mean'],delta=delta,
-                             record_sd=value['record_sd'],
-                             no_unknown=w['no_unknown_probability']*model['no_unknown'][pose]))
+        for j,w in enumerate(weights):
+            row = dict(point=points[j-1] if j else None,mean=None,delta=None,record_sd=None,
+                       no_unknown=w['no_unknown_probability']*(1. if library else model['no_unknown'][pose]))
+            rows.append(row)
+            if library:
+                row.update(status=w['status'],background_effective_schedules=w.get('background_effective_schedules'),
+                           positive_effective_schedules=w.get('positive_effective_schedules'))
+                if not w['supported'] or w['mean'] is None:
+                    continue
+            value,_ = moments(values[:,0],values[:,j],w)
+            if library:
+                # Compare each trace to its own control under exactly the same schedule weights.
+                delta = (np.asarray(w['background_weights'])@differences[:,0]+
+                         np.asarray(w['mixed_weights'])@differences[:,j]).tolist()
+            else:
+                delta = [a-b for a,b in zip(value['mean'],item['predictions'][j]['mean'],strict=True)]
+            row.update(mean=value['mean'],delta=delta,record_sd=value['record_sd'])
         out['banks'].append(dict(key=key,pose=pose,predictions=rows))
-    return dict(out,status='reference_rates')
+    return dict(out,status='reference_rates' if nominal else 'transferred_rates')
 
 
 def compare_prefix(model,data,views,paired):
@@ -269,7 +297,7 @@ def equilibrium_budget(clock,template,activity):
     budget = inventory.decay_budget(activity,params['feeding_probability'],params['mean_lifetime_ns'],
                                     inputs['exposure_ns'],inputs['live_time_ns'])
     return dict(budget,parameters_sha256=law['parameters_sha256'],producer=bind(Path(inventory.__file__)),
-                scope='Counts include initial Ba and Co only. New Cs families contribute to the source clock only.')
+                scope='Nuclear clock only. The separate common readout includes new Cs currents when available.')
 
 
 def infer(files,path):
@@ -307,6 +335,8 @@ def infer(files,path):
         actual['cs_delays'] = files['cs_delays']
         if 'cs_common' in files:
             actual['cs_common'] = files['cs_common']
+            if 'cs_activity' in files:
+                actual['cs_activity'] = files['cs_activity']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template,files)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -351,7 +381,7 @@ def infer(files,path):
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
                                                data['ba_initial_per_s'],views[-1],geometry))
     if 'cs_common' in files:
-        extra['cs_readout'] = common_response(files,index,rates,paired,data,banks,views)
+        extra['cs_readout'] = common_response(files,index,rates,paired,data,banks,views,clock)
     check = compare_prefix(calibration,data,views,paired) if calibration else None
     # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
     blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None
