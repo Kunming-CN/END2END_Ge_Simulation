@@ -132,7 +132,11 @@ Do not tune the mark, confidence rule or simulation count.
 The separate matched two-pose examples resolve the radius only on
 each declared known ray. Reuse both paired examples and their original
 half splits. Keep new multi-view simulation separate from the original
-one-view data. Address the unknown direction with common detector poses.
+one-view data. The A, B-minus and B-plus common design and four off-axis
+inputs are now complete. Reuse all eight blocks and frozen comparisons.
+The four examples share evaluation blocks. Both near points remain
+ambiguous. Next use independent equal-time Poisson exposures with
+the same geometry, source model and original calibration. No tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

@@ -4130,6 +4130,17 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.three_pose){
+    const study=data.three_pose;
+    const counts=rows=>rows.map(b=>b[0]===b[1]?String(b[0]):b.join('–')).join(' / ');
+    panel.append(node('h4','Three detector poses · isolated Co-60'),
+      node('p','Counts are in detector order A, B−, B+ at '+study.poses.map(p=>'('+p.join(', ')+')').join(', ')+
+        ' mm. Both B poses turn 180° around Y. The comparison uses the same poses for all four possible sources.'),
+      sourceStudyRows(['Simulated source (mm)','A / B− / B+','Retained positions (mm)','Distances (mm)'],
+        study.cases.map(r=>[position(r.example),counts(r.counts),positions(r.retained),
+          r.distances_mm.map(fmt).join(' or ')||'No retained radius'])),
+      node('p','The three views require equal numbers of emitted parents. Rows share simulated blocks and cannot measure coverage. The mixed one-view result is separate.','muted'));
+  }
   if(data.two_pose){
     const count=b=>b[0]===b[1]?String(b[0]):b.join('–');
     const pair=r=>count(r.first)+' / '+count(r.second);

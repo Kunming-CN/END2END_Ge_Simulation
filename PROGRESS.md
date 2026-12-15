@@ -45,6 +45,33 @@ PR146 merged as e85f8e90a2ddde65380b65ff56ad53af06b82cb7. The shared
 software release student-runtime-d5381e912b8c includes the early Cs137 bank.
 PR147 merged as fcf4ef98127eb260a2402839384d0e510319d251. The shared
 software release student-runtime-3e6e4a4de515 includes the strip profiles.
+PR148 merged as 160d6245f35037f6e68d3261299b6b7972ade15e. The shared
+software release student-runtime-174b8de73a5c includes the two poses.
+
+**Three fixed detector poses, unknown side and matched emission counts.**
+In `.local/gegi-reconstruction-v1/m3-candidates-dec03/three-pose-location-dec14/`,
+session 89144 simulated only the four missing Co60 local positions,
+(−160,0,80), (−200,0,40), (160,0,80) and (200,0,40) mm using seeds
+261216311–314. Preserve all 2,000 parents including 1,986 zeros.
+Session 58709 used saved fields and completed 14/14 native groups
+in 53.34 s. Of these 13 triggered in isolated readout. The original
+four blocks were reused at matching local positions. The first 250
+parents of each block calibrate and the other 250 enter the examples.
+
+All cases use the same A, B− and B+ poses. Held-out counts are
+(5,22,0) for left far, (22,5,4) for left near, (5,1,19) for right far
+and (19,3,5) for right near. The simultaneous order comparisons retain
+only the correct far point for each far example. Each near example
+retains both near points. All four sets resolve the radius on this
+two-radius grid. Examples share saved blocks. This is not a coverage
+estimate or a location for the one-view 70-card record. Control
+reopened three-pose-location-dec14 with all four decisions.
+declaration.json 2f5c5558bc6a48f7324e4cbd6de4d74c1b731d839e60be0872b406f62b945850.
+inputs/batch.json 26bcb2f73978def6910f643db63cbd7dfedf3377d782601421815776b5935916.
+native/COMPLETE.json 20c6e8211cd8010220db663caf9581c364ced63d5ef27c73613a41155d22ad47.
+execution/readout.json 2400ac6b0459237d770c592c961cd0a5e8167d2454a6b96d54d6bf3b05fe4190.
+execution/COMPLETE.json af5f7b1339b3833a90c0bd35b416b5934e4d1f784ed72f85e1a7864cf149ba56.
+study.json 65766294901248c220e8cef433baa8146356136a0dc36de6d22c0ce9843c061f.
 
 **Matched exposures along a known ray.** Control reopened
 two-pose-distance-dec14. Pose A is at the origin, B at (±120,0,120)

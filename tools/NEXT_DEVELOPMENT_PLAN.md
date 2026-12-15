@@ -310,6 +310,21 @@ decision across the three poses with a common unknown exposure. Do not
 select the detector pose based on truth. This controlled design cannot
 add missing views to the 70-card single-view measurement.
 
+The common three-pose study is complete. All four examples separated
+the radii, only the two far points resolved the side. Reuse the sealed
+calibration, pair order rule and all original results. The samples in these
+examples overlap. Next address genuinely independent equal-live-time
+exposures for the same four positions and all three poses. With isolated
+Co60 and a common homogeneous Poisson intensity, thinning gives a fair
+conditional binomial under equal detection probabilities. Keep this
+law separate from equal fixed parent counts. Use the original 37 kBq
+Co60 rate and 250 expected births per view to set one common live time.
+Draw each independent parent count once before transport. Do not resample
+or replace any realization, infer exposure from the source truth, feed
+test data into calibration or change the thresholds. Preserve all unknowns.
+This addresses independence and unknown strength under the isolated model.
+Continuous mixed-source inference remains a separate scientific requirement.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
