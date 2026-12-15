@@ -3643,6 +3643,20 @@ for Co. The unresolved suffix and zero-Co case are separate.
 The timing interval has marginal coverage only. The two displayed
 projections cannot be combined as independent activity intervals.
 
+### Fixed windows in a simulated mixture
+
+Open `mixed-window-contributions-dec15` in saved studies. The
+simulation table follows the sealed measured result. It counts
+native current overlaps and digital changes separately. A tail
+can change a code after a pulse ends. The expanded table shows
+the number and peak magnitude of changes at the same saved times
+and noise for each omitted isotope. Unstored windows stay unknown.
+
+`gegi_mixed_window_contributions.py --declaration` reads the
+original archive and native store. It checks generator states,
+baseline and digital equality before writing the comparison.
+It never runs the trigger selector on the modified voltages.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`

@@ -128,6 +128,7 @@ READOUT_REGION = 'gegi_common_readout_region_v1'
 LINE_SUPPORT = 'gegi_common_line_support_v1'
 INVENTORY_SUPPORT = 'gegi_common_inventory_support_v1'
 LINE_VALIDATION = 'gegi_common_line_validation_v1'
+WINDOW_CONTRIBUTIONS = 'gegi_mixed_window_contributions_v1'
 CASCADE_SUPPORT = 'gegi_common_cascade_support_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
@@ -293,6 +294,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'common_line_support': LINE_SUPPORT,
                'common_inventory_support': INVENTORY_SUPPORT,
                'common_line_validation': LINE_VALIDATION,
+               'mixed_window_contributions': WINDOW_CONTRIBUTIONS,
                'common_cascade_support': CASCADE_SUPPORT,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
@@ -2837,6 +2839,24 @@ def _identity(root, config, value, path, read):
                   and data['two_lines']==sum(len(b['rows']) for b in value['blocks'])
                   and data['original']==lines['support']['co_law'][cfg['position']]['cascade']['capable'],
                   'Keep the matched archive separate from the smaller empirical estimator.')
+        return 'bound'
+    if kind==WINDOW_CONTRIBUTIONS:
+        _,cfg=read(value['declaration'])
+        _,validation=read(cfg['validation'])
+        _,source=read(validation['declaration'])
+        _,single=read(source['single'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')}
+        c=value['comparison']
+        ids=[r['id'] for r in c['rows']]
+        W.require(cfg['validation']==refs['common_line_validation']
+                  and validation['region']==refs['common_readout_region']
+                  and source['single']==refs['single_acquisition_outcome']
+                  and source['archive']==config['acquisition']['candidate_archive']
+                  and c['status']=='simulation_truth_only' and ids==single['outcome']['candidate_ids']
+                  and sorted(ids+c['unavailable'])==single['outcome']['trigger_ids']
+                  and c['total']==len(ids)+len(c['unavailable'])
+                  and set(c['sources'])==set(validation['comparison']['by_source']),
+                  'Match simulated voltage contributions to the original recorded windows.')
         return 'bound'
     if kind==LINE_VALIDATION:
         _,cfg=read(value['declaration'])
@@ -6450,7 +6470,7 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,**value['outcome'])
     if kind in (LINE_SUPPORT,INVENTORY_SUPPORT,CASCADE_SUPPORT):
         return dict(result,**value['support'])
-    if kind==LINE_VALIDATION:
+    if kind in (LINE_VALIDATION,WINDOW_CONTRIBUTIONS):
         return dict(result,**value['comparison'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
@@ -8256,6 +8276,9 @@ def results(root, config):
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
     single=next((r['summary'] for r in artifacts if r['kind']==SINGLE_OUTCOME and r['binding_status']=='bound'),None)
     line_validation=next((r['summary'] for r in artifacts if r['kind']==LINE_VALIDATION and r['binding_status']=='bound'),None)
+    windows=next((r['summary'] for r in artifacts if r['kind']==WINDOW_CONTRIBUTIONS and r['binding_status']=='bound'),None)
+    if line_validation and windows:
+        line_validation=dict(line_validation,windows=windows)
     if single:
         support=next((r['summary'] for r in artifacts if r['kind']==LINE_SUPPORT and r['binding_status']=='bound'),None)
         if support:

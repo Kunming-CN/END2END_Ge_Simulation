@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The fixed-window omission study is complete. Reuse all 68850
+digital values and the original 72 inputs. Keep the three Cs
+tail-only changes distinct from the one current overlap. The
+other 45 waveforms are unavailable. Never assign a trigger from
+the simulation comparison.
+
 The coupled M5 activity projections are complete. Preserve the
 sum clock and the unresolved Cs suffix. Keep simulation ancestry
 out of measured source inference.
