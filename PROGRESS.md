@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Joint angular response.** Under `spatial-input-dec15/angular/response`,
+declaration 715592eb28f9ecff0baf4a7f0ec3beeef3140b82dc777ec628953ece6f93e7cc
+and session 63683 gave
+d5c04be9bc2b15d9307280062f99aafca1bac1ed0bf6d6aca5b8c83b94c0a05b.
+All 15 pose columns are sealed. A signed cone meets neither finite
+segment, one side or both, with other triggers kept separately.
+The 20015 roots across both models and all views include 167 cases
+of two roots for a single cone and segment. Maximum angle mismatch
+was 2.36e-11 degrees on reopening. Tangency and false opposite-cone
+checks also passed. At pose A the centered right-near archive has
+232 left-only, 804 right-only, 140 both and 2599 neither among 3775
+usable records. Another 18637 lack complete angles. The 397 unresolved
+currents remain in the bounds. Nominal masses vanish in 15 of 150
+cells. Keep all upper limits. The 95% simultaneous allocation uses
+686 tails at 1/13720, including one future three-view measurement.
+No inference from treating crossings or repeated poses as independent.
+
 **Measured cone inputs.** Under `spatial-input-dec15/angular/initial`,
 declaration 593bc32f09625fad2d337b04d61aa053bf30f5ce11c676a575373832fa92a422
 and session 45471 gave

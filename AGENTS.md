@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The two-segment angular response is sealed in angular/response.
+Reuse 15 pose columns, 20015 intersections and all 686 tails.
+Keep the two measured models dependent. Intersection is a measured
+pattern and cannot by itself exclude any physical origin.
+
 The initial Ba offsets and common angular inputs in
 spatial-input-dec15/angular are complete. Keep all 11 columns,
 23800 known first triggers and unresolved masses. The 69126

@@ -4281,6 +4281,18 @@ a local vector toward the source for the far-field limit. A null
 residual retains an unavailable alternative. Both position models
 share triggers and must be analyzed separately.
 
+Run `gegi_spatial_crossings.py --declaration INPUT` with
+`gegi_spatial_crossings_v1_declaration`, angular, confidence, scope
+and software. For each pose the same two world segments are used
+for all possible Co and Ba columns. The signed cone equation along
+the segment has at most one internal extremum of the cosine. Split
+there, solve each monotone part and keep each radius in mm. Count the
+union over alternatives once per first trigger. A complete set missing
+both segments is distinct from unavailable geometry. Calibration
+uses the original direct membership, conditional and complementary
+probabilities and pooled Ba inventory. Both models share a simultaneous
+allocation with three reserved future measured views.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

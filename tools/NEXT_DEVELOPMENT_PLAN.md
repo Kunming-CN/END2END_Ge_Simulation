@@ -110,14 +110,12 @@ line families is complete. The two-line fraction is a parent-level
 quantity. Parent histories, original photon steps and charge collection
 are complete. Two-cell geometry and reference errors are sealed.
 The missing axial responses are complete across the 216 measured
-cells. The transverse correction worsened right far.
-Keep both models. The common measured angular inputs for all Co and
-Ba columns are complete. Next use the intersections of each measured
-set of cones with the two registered finite source segments as a joint
-observable. Calibrate the entire pattern, including neither, both and
-missing geometry, before profiling unknown Co and Ba intensity. Use
-the original endpoint calibration only where available. A missing
-intersection does not exclude a source. Preserve parallel support.
+cells. Both spatial models and the measured two-segment
+patterns are calibrated. Next profile the four registered positions
+with unknown Co and Ba intensities. Keep the measured Poisson fit
+separate from the simultaneous outer region. Check identifiability
+at the calibrated means before any new exposure. Preserve parallel
+support without inventing an intermediate or far-field rate.
 The reference subset, cell
 order and simulated interaction locations cannot enter as observed
 fields. Reuse the original and transverse modes. No sign, RMS or
