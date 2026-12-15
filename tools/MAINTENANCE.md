@@ -3505,6 +3505,23 @@ deaths are independent of new parents and are outside the count stop.
 The lower bound uses definite line deposits with d shorter than the
 tail. Its confidence is separate from that of the empty-start bound.
 
+For the independent matched Co archive use
+`python tools/gegi_common_cascade_support.py --declaration INPUT`.
+Bind the line prediction, measured archive, position key and confidence.
+The emission tracks and per-track deposited energies identify two
+distinct contributing line photons in a single decay. Only parents
+whose last Ge step fits inside the tail contribute to the lower bound.
+The original small response libraries remain fixed.
+
+After the full measured region is sealed, run
+`python tools/gegi_common_line_validation.py --declaration INPUT
+--region REGION --cascade CASCADE`. The optional cascade file is
+displayed alongside the comparison. The scorer reads complete transport
+streams bound to the original acquisition database. It checks the
+entire group ledger including delayed groups. It never infers trigger
+ancestry from nearby signals. Register the new study.json separately.
+Keep truth in validation only, outside the measurement and estimator.
+
 In the existing Linux analysis environment run
 `python tools/gegi_common_readout_fraction.py --declaration INPUT --output FOLDER`.
 The declaration binds the single-view result, prompt mixed response and

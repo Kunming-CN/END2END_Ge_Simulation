@@ -4265,6 +4265,32 @@ async function openObservation(upload){
   }catch(error){info.textContent=error.message;}
   finally{observationBusy=false;observationControls();}
 }
+function sourceStudyCascadeSupport(r){
+  const panel=node('section'),fmt=sourceStudyNumber;
+  panel.append(node('h5','Independent cobalt calibration at ('+r.position_mm.map(fmt).join(', ')+') mm'),
+    node('p','Both cobalt lines deposited energy in '+r.two_lines+' of '+r.parents+' archived decays. The original library at this position contained '+
+      r.original+' such decays out of '+r.original_parents+'. The four-position estimate still uses the original libraries.'),
+    sourceStudyRows(['Cs share','Chance of at least one two-line decay in the recording','One-sided '+fmt(100*r.confidence)+'% lower bound'],
+      Object.values(r.assignments).map(a=>[fmt(100*a.cs_fraction)+'%',fmt(100*a.empirical)+'%',fmt(100*a.lower)+'%'])),
+    node('p','The bound uses decays that fit within the electronics tail. In the separate isolated readout, '+
+      (r.isolated.triggered||0)+' triggered, '+(r.isolated.quiet||0)+' were quiet and '+(r.isolated.unknown||0)+
+      ' were incomplete. Two gamma lines in one decay need not produce two triggers.'));
+  return panel;
+}
+function sourceStudyLineValidation(r){
+  const panel=node('section'),fmt=sourceStudyNumber;
+  const labels={cs137_point_decay_v1:'Cesium-137',co60_point_decay_v1:'Cobalt-60'};
+  const decision={unresolved_reference:'unresolved due to incomplete references',excluded:'excluded',retained:'retained'};
+  panel.append(node('h4','Simulation truth after the estimate was sealed'),
+    node('p','The simulated input had '+fmt(100*r.configured_fraction)+'% cesium activity and cobalt at ('+
+      r.configured_mm.map(fmt).join(', ')+') mm. The sealed test left this combination '+decision[r.configured_decision]+
+      '. These inputs are separate from the measured estimate.'),
+    sourceStudyRows(['Source','All decays','Zero deposits','Groups after recording','Groups in recording','Decays with a line deposit','Unresolved ancestry'],
+      Object.entries(r.by_source).map(([k,v])=>[labels[k],v.parents,v.zero,v.delayed_groups,v.active_groups,v.line_parents,v.unknown_ancestry].map(String))),
+    node('p','The comparison covers all '+r.blocks+' simulation blocks. It counts energy deposits inside the recording, including partial energy loss. '+
+      'It does not label any recorded trigger or provide another independent measurement.'));
+  return panel;
+}
 function sourceStudyInventorySupport(r,lines){
   const panel=node('section'),fmt=sourceStudyNumber,rows=Object.entries(r.assignments);
   panel.append(node('h5','Separate prediction with initial barium-137m'),
@@ -4342,6 +4368,7 @@ function sourceStudySingleOutcome(data){
     ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
     ...(data.line_support?[sourceStudyLineSupport(data.line_support,data.positions_mm)]:[]),
     ...(data.inventory_support?[sourceStudyInventorySupport(data.inventory_support,data.line_support)]:[]),
+    ...(data.cascade_support?[sourceStudyCascadeSupport(data.cascade_support)]:[]),
     node('h5','Competing cobalt positions'),
     sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
       ['Isolated counts · fixed response',positions(data.isolated.maximizers)],
@@ -5177,6 +5204,7 @@ async function openSourceStudyResults(){
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
       ...(reply.single_acquisition_outcome?[sourceStudySingleOutcome(reply.single_acquisition_outcome)]:[]),
+      ...(reply.common_line_validation?[sourceStudyLineValidation(reply.common_line_validation)]:[]),
       ...(reply.mixed_position_activity?[sourceStudyMixedActivity(reply.mixed_position_activity)]:[]),
       ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions,reply.two_cell_terminal)]:[]),
       ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),

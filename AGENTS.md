@@ -96,14 +96,11 @@ single-acquisition-outcome-dec15. Preserve the 70 trigger IDs,
 25 candidates, 12 missing energies, separate conditional models and
 unavailable source-specific estimates. The last-birth interval is
 only for total activity. Keep all original analyses sealed.
-The M5 common-readout fraction partition is sealed. Keep all 19
-paired clocks, both activity assignments and the first missing Cs
-threshold. Check common-readout-fraction-dec15, session state and
-responses.sqlite before resuming. One writer only. Process the
-4617 new complete-reference inputs once. Retain the unresolved
-suffix without simulating the 12574 non-decisive signals.
-Keep the left-far column and archived rank. Use the same execution
-with gegi_fraction_region.py after readout.json is complete.
+The M5 common-readout fraction result is sealed. All 4617 new
+readouts, 76 reused signals and four columns are complete. Keep
+all 19 paired clocks, both activity assignments and the first
+missing Cs threshold. Retain the unresolved suffix without
+simulating the 12574 non-decisive signals.
 Do not treat the first missing threshold as a measured fraction.
 The left-near column and mixed-line-support-dec15 are sealed.
 Use the two Cs line parents, all 95 other early parents and 19
@@ -112,6 +109,10 @@ Keep a pre-existing Ba inventory separate from this empty start.
 The matched equilibrium line prediction and right-far fraction
 column are complete. Keep all 4764 initial deaths distinct from
 new parents. Do not reinterpret the measured trigger archive.
+The right-near archive contains 499 whole parents with both lines.
+Keep the 16 unknown responses. Preserve the separate small banks.
+The post-seal line-validation study is complete. Never use its
+simulated 5 Cs and 67 Co groups to fit or label measured cards.
 
 ## Current owner update — 2026-12-14
 

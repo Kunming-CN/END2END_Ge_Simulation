@@ -2,6 +2,48 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Post-seal simulation comparison.** Declaration
+9eaafdc73534bd43645e63f8f2af038340868d875fc8d0d4bb74a18543e11067
+preceded the final readout. Only after sealing and reopening the
+estimate, the separate comparison read the 100 bound transport
+streams. Result ba59fea11360c988fe84cd1af2b942c9efb1568e51aaa01c38b3da4783ad52a8
+reopened in Control as `line-validation` with separate truth and
+measured displays. Of 4146 simulated Cs parents, 3935 were silent,
+206 groups came too late and five contributed in time. None of the
+five was a descendant of the 661.7 keV line. Of 854 Co parents,
+787 were silent and 67 contributed in time, 34 from the first line
+and 33 from the second. No double-line parent occurred in this one
+realization. These are 72 input groups for 70 qualified cards.
+There is no assignment to individual triggers. The configured
+right-near point at 5/6 remains unresolved. Keep this result out
+of fitting and calibration. It supplies no independent coverage case.
+
+**Complete common readout.** Session 34628 exited normally at
+11:17 UTC. All 4617 new responses and 76 prior signals are bound
+by readout 23d417c58021b4750a8c94644dae1221b4e6cdcaa7c98ce9d61bc0bdbceebae5.
+Result e57a07039558a443ad6d24f1146c88bb95a278193298d58e437a16b282edb509
+reopened as `common-readout-fraction-dec15` with all four columns.
+The 1931 right-near cells were excluded over the complete domain.
+Only right far retains a band there. Above 0.2509671958447153
+all four points remain unresolved. In particular the original
+Cs fraction of 5/6 is unresolved, with no measured position or
+distance. The pure-Cs case has no Co location.
+
+**Independent Co cascade support.** Under
+`common-readout-fraction-dec15/cascade-support`, declaration
+f834a20b9e11ccd52a9745c4a88aaf900e0126c6152234afbdcdf352a1c6c5d3
+gave result 1dc852176e3d1f423e2b618fe8476e7ea0d326e4e30992d341bb869dde785c49.
+At (40,0,40) mm, both Co line photons contributed Ge energy in
+499 of 300000 archived decays, compared with zero of 500 in the
+frozen small library. The last positive step in each of the 499
+fits even in the original tail. The saved isolated responses have
+483 triggers and 16 unknown outcomes. For the original activity
+assignment, the archive predicts a 75.0002% chance of at least one
+such parent, with a one-sided 95% lower limit of 72.3596%. The
+exchanged assignment gives 99.9027% and 99.8392%. This is a separate
+forward prediction. Neither the position estimator nor its denominator
+was changed. Never infer two measured triggers from the two photons.
+
 **Initial barium at the original geometry.** The separate study in
 `common-readout-fraction-dec15/inventory-support` uses declaration
 5122fb2755be6b0e1a26faf8ac3678df5fd5fa7c2522d4812b89552f793f92d9.

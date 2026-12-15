@@ -53,20 +53,20 @@ outcome with all measured IDs and responsible unknowns in Control.
 Keep its simulated parent-count timing interval separate from
 individual source estimates. The M5 common readout now has an exact
 partition in the Cs fraction, conditional on the original clocks.
-Finish the single checkpointed worker. Both left columns are sealed over
-the complete portion. Collect remaining columns with the same
-execution file, reopen the finished study in Control and retain
-the missing suffix as unresolved. Keep disjoint intervals and the
+All 4617 new signals and four columns are sealed and reopened.
+Retain the missing suffix as unresolved. Keep disjoint intervals and the
 pure-Cs case with no Co location. Do not rescore old cases or add
 a position scan.
 The original whole-parent line support is now complete. New Cs
 decays seldom contribute a 661.7 keV line deposit during this clock.
 The matched initial Ba prediction is complete. Keep it separate
 from the original empty inventory, clock and measured data.
-Right far is sealed. Collect right near after the live job exits.
-After sealing the joint result, compare the forward line support
-with the recorded simulated deposits only as a separate validation.
-Keep the measured estimate unchanged. No assignment from proximity.
+The separate simulation comparison is complete. Keep the measured
+estimate unchanged. No assignment from proximity. Next use the
+whole-parent cascade response from the matching right-near archive
+and the existing guided position libraries. Preserve the paired
+emission weights and unknowns. Do not swap one response column
+into the sealed estimator or use observed truth as calibration.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
