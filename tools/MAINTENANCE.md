@@ -4343,6 +4343,13 @@ evidence linker. Control shows the common exposure once, reports
 each nominal fit and distinguishes the positive-Co positions from
 background-only compatibility. No truth enters the fit.
 
+When a separate mixed readout uses these same native inputs, add
+`--mixed-windows POSITIONS --mixed-response FORWARD` to the score
+link command. Both are COMPLETE files. Control verifies the common
+cohort, clocks, sample identity and recorded IDs. The continuous
+panel separates incomplete counts, conditional crystal coordinates
+and the response check based on simulated current histories.
+
 For new continuous measurements use
 `gegi_spatial_stream.Windows(channels, observe=existing_callback)`
 as the streaming readout context callback. Call `snapshot(stats)`

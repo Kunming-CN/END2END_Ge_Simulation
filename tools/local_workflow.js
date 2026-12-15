@@ -4282,6 +4282,27 @@ function showAngularCenters(result){
     }
   });
 }
+function showMixedWindows(result){
+  const {rows,median_rms_V:medians}=result;
+  const view=['A','B−','B+'];
+  const ms=ns=>(ns/1e6).toFixed(3)+' ms';
+  const rms=v=>v==null?'Unavailable':(v*1e6).toFixed(2)+' µV';
+  const reason=Object.entries(result.unavailable).map(([k,n])=>n+' '+k.replaceAll('_',' ')).join(' · ');
+  return sourceStudyDetails('Mixed Co and Ba on a continuous clock',panel=>{
+    panel.append(node('p','Same decays as the isolated angular observation · '+ms(result.exposure_ns)+' exposure per view · '+ms(result.live_ns)+' including the readout tail. An open view ends before the first missing current. Its full count remains unknown.'),
+      sourceStudyRows(['Pose','Readout through','Confirmed triggers','Full count','Rejected rises','Missing currents'],
+        rows.map((r,i)=>[view[i],ms(r.stop_ns)+(r.status==='open'?' · open':' · complete'),r.committed,r.count??'Unknown',r.rejected,r.missing])),
+      node('h4','Interaction positions from measured waveforms'),
+      sourceStudyRows(['Pose','One cell','Two cells','Unavailable','Fits at a limit'],
+        rows.map((r,i)=>[view[i],r.single,r.double,r.other,r.boundary])),
+      node('p','Each fit allows two residual voltages per contact. Median waveform RMS over fitted allocations · one cell '+rms(medians[0])+' · two cells '+rms(medians[1])+' · nominal noise '+rms(result.sigma_V)+'. The fits estimate interaction sites inside the crystal. Source distance remains unresolved.'));
+    if(reason)panel.append(node('p','Unavailable · '+reason+'.'));
+    panel.append(node('h4','Separate check using the simulated current history'),
+      sourceStudyRows(['Pose','Unique samples','Earlier voltage above one code','Prediction RMS'],
+        rows.map((r,i)=>[view[i],r.codes,r.carried,rms(r.history_rms_V)])),
+      node('p','This check includes all earlier currents on the same clock. It uses simulation information withheld from the fits. These readings add no independent trial.'));
+  });
+}
 function showSpatialCalibration(reply){
   const section=$('gegi-spatial'),box=$('gegi-spatial-rows');
   const rows=reply.spatial;
@@ -4293,6 +4314,7 @@ function showSpatialCalibration(reply){
   const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
   const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
   if(reply.spatial_angular)box.append(showAngularCenters(reply.spatial_angular));
+  if(reply.spatial_mixed)box.append(showMixedWindows(reply.spatial_mixed));
   if(reply.spatial_origins?.length)box.append(showSpatialOrigins(reply.spatial_origins));
   const cal=reply.spatial_calibration;
   if(cal){

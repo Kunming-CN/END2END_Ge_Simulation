@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 import math
 from pathlib import Path
+from statistics import median
 
 import gegi_observation_control as control
 from local_ui_jobs import ControlError, safe_path
@@ -17,6 +18,7 @@ ORIGINS = '.local/gegi-saved-inputs/spatial-origins.json'
 AXIS_RESULT = '.local/gegi-saved-inputs/spatial-axis-comparison.json'
 ANGULAR_RESULT = '.local/gegi-saved-inputs/spatial-angular-endpoints.json'
 ANGULAR_SCORE = '.local/gegi-saved-inputs/spatial-angular-score.json'
+MIXED_WINDOWS = '.local/gegi-saved-inputs/spatial-mixed-windows.json'
 
 
 def spatial_gain_floor(view):
@@ -168,7 +170,62 @@ def angular_validation(root,ref,score_ref):
     return dict(source=[points[k] for k in order].index(score['source']),rows=rows)
 
 
-def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_score=None):
+def mixed_summary(root,score_ref,links):
+    """Join the two readings of the same decays only after both results have been sealed."""
+    def load(link):
+        return W.read(control.asset(root,link))
+    score = load(score_ref)
+    isolated = load(load(load(score['export'])['declaration'])['measurement'])
+    fit,check = load(links['positions']),load(links['forward'])
+    measured,history = load(fit['declaration']),load(check['declaration'])
+    samples,record = load(measured['samples']),load(history['recording'])
+    schedule = load(record['schedule'])
+    inputs = load(schedule['declaration'])
+    clocks = load(load(inputs['transport'])['co_schedule'])
+    poses = {r['pose']:record['recordings'][r['id']] for r in clocks['exposures']}
+    W.require(fit['kind']=='gegi_spatial_stream_positions_v1' and check['kind']=='gegi_spatial_window_response_v1'
+              and measured['samples']==history['samples'] and inputs['cohort']==score['protocol']
+              and inputs['transport']==isolated['transport'] and samples['live_time_ns']==record['live_time_ns']
+              and samples['exposure_ns']==schedule['exposure_ns']
+              and all(record['native'][k]==isolated[k+'_native'] for k in ('co','ba')),
+              'Use the same mixed source clocks and native responses for both analyses.')
+    rows,unavailable = [],Counter()
+    residuals = {1:[],2:[]}
+    for i,name in enumerate(('a','b_minus','b_plus')):
+        view = samples['views'][name]
+        result,forward = fit['views'][name],check['views'][name]
+        source = poses[i]
+        stop = view['input_watermark_ns'] if view['status']=='open' else samples['live_time_ns']
+        W.require(all(source[k]==view[k]==result[k] for k in ('committed','count','status'))
+                  and view['status']==forward['clock'] and stop==forward['stop_ns']
+                  and view['input_watermark_ns']==result['input_watermark_ns']
+                  and len(view['indices'])*len(samples['contact_ids'])==forward['codes']
+                  and [(e['id'],e['window_span']) for e in view['events']]==
+                      [(r['id'],r['window_span']) for r in result['rows']],
+                  'Keep the original trigger roster and each open input watermark.')
+        counts = Counter()
+        for row in result['rows']:
+            if row['status']!='conditional_positions':
+                unavailable[row['status']] += 1
+                counts['other'] += 1
+                continue
+            n = max(row['shape'])
+            counts[n] += 1
+            fits = [a['waveform']['fit'] for a in row['alternatives'] if 'waveform' in a]
+            residuals[n].extend(f['projected_rms_V'] for f in fits)
+            counts['boundary'] += any(f['boundary_parameters'] for f in fits)
+        rows.append(dict(status=view['status'],stop_ns=stop,committed=view['committed'],count=view['count'],
+                         rejected=len(view['events'])-view['committed'],missing=len(source['missing']),
+                         single=counts[1],double=counts[2],other=counts['other'],boundary=counts['boundary'],
+                         codes=forward['codes'],carried=forward.get('carried_above_one_code',0),
+                         history_rms_V=forward.get('rms_V')))
+    return dict(rows=rows,exposure_ns=samples['exposure_ns'],live_ns=samples['live_time_ns'],
+                sigma_V=check['sigma_V'],unavailable=unavailable,
+                median_rms_V=[median(v) if v else None for v in residuals.values()])
+
+
+def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_score=None,
+                 mixed_windows=None,mixed_response=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
@@ -184,11 +241,17 @@ def link_spatial(path,transfer=None,origins=None,axes=None,angular=None,angular_
         if angular_score:
             score = dict(ref=angular_score.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(angular_score))
             angular_validation(W.ROOT,response,score)
+    if mixed_windows:
+        links = {key:dict(ref=p.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(p))
+                 for key,p in [('positions',mixed_windows),('forward',mixed_response)]}
+        mixed_summary(W.ROOT,score,links)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
     if angular:
         control.preserve(safe_path(W.ROOT,ANGULAR_RESULT),response)
         if angular_score:
             control.preserve(safe_path(W.ROOT,ANGULAR_SCORE),score)
+            if mixed_windows:
+                control.preserve(safe_path(W.ROOT,MIXED_WINDOWS),links)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
     if origins:
@@ -256,6 +319,9 @@ def options(root):
                 score = safe_path(root,ANGULAR_SCORE)
                 if score.is_file():
                     reply['spatial_angular']['validation'] = angular_validation(root,W.read(angular),W.read(score))
+                    linked = safe_path(root,MIXED_WINDOWS)
+                    if linked.is_file():
+                        reply['spatial_mixed'] = mixed_summary(root,W.read(score),W.read(linked))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -428,7 +494,13 @@ if __name__=='__main__':
     parser.add_argument('--axes',type=Path)
     parser.add_argument('--angular',type=Path)
     parser.add_argument('--angular-score',type=Path)
+    parser.add_argument('--mixed-windows',type=Path)
+    parser.add_argument('--mixed-response',type=Path)
     args = vars(parser.parse_args())
+    positions = args.pop('mixed_windows')
+    forward = args.pop('mixed_response')
+    if (positions or forward) and not (positions and forward and args['angular_score']):
+        parser.error('Supply --mixed-windows and --mixed-response with the matching --angular-score.')
     angular = args.pop('angular')
     angular_score = args.pop('angular_score')
     if angular_score and not angular:
@@ -443,7 +515,7 @@ if __name__=='__main__':
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer,origins,axes,angular,angular_score)
+        link_spatial(parallax,transfer,origins,axes,angular,angular_score,positions,forward)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):

@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+Control reopens the shared continuous acquisition beside its isolated
+angular observation. Keep measured positions and forward diagnostics
+separate. Reuse the sealed roster and paired schedules for spatial
+calibration. No complete acquisition replay or new seed.
+
 The mixed continuous two-pole site fits in spatial-mixed-clock-dec15
 are complete. Preserve all 67 measured rows, 50 conditional fits
 and 17 unavailable results. Do not refit or use simulated histories

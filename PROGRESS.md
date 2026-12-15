@@ -2,6 +2,15 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Control mixed readout.** Saved link
+97938f1dfa9a87e46dadd35af3604083a55b20018c27ca276626c6a99243b943
+matches the same original Co and initial Ba native responses and
+angular cohort. Local HTTP and renderer checks under
+`spatial-mixed-clock-dec15` reopened 43/1/23 committed triggers,
+two unknown full counts, 38/12 measured single/double fits,
+15 boundary solutions and 17 unavailable windows. The history
+comparison has its own columns. No additional independent trial.
+
 **Measured continuous positions.** In `spatial-mixed-clock-dec15/positions`,
 declaration e0aa47c12a80e76af40d7aa594c1f39fe40335cc90219f248bd21adce1721b01
 and session 73178 produced
