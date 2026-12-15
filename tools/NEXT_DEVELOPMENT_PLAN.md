@@ -120,19 +120,17 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-New continuous mixed exports now preserve the measured radial
-sets. The analytic two-ray and Control fixtures are complete.
-Use those sets and the existing radial training index to model
-the cumulative number of crossing triggers on each world ray.
-Retain both set relations, entirely contained and intersecting,
-at every original radius. No distance bins, chosen root, assumed
-source assignment or free weighting of alternatives. Match the
-observation and training time support. Keep Ba alone and all four
-positions on paired schedules at common strengths. Check that
-the complete segments agree with the current five-category model.
-Keep any label-only input explicitly unresolved. Preserve every
-sealed observation and do not turn geometric support into a
-physical source likelihood or an independent distance interval.
+The 40 radial count curves at the reference rates and zero Co
+are complete. Reuse all 1341 changes and all original solutions.
+Next link these responses to the mixed Control workflow for new
+measurements. Compare both radial set relations on the same
+settled support per view using whole paired histories. Keep
+label-only crossings unresolved over the full corresponding
+segment. Separate the training expectation and observation.
+Do not infer a radius from a single intersection or split multiple
+solutions into independent photons. Do not rescore old data,
+refit angles or tune the rates. The remaining scientific target
+is distance with unknown activities, not another fixed-rate test.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

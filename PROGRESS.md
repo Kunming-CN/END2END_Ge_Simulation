@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Paired radial count response.** In
+`spatial-reference-windows-dec15/clock-patterns/radial/response`
+declaration fd6a7a3e2c4ea0afa2ba94e745152a681ac9a7bac07b2369aa84c68f08d74ddf
+gave b52db5cd36ace657dac8bb5134ab5096a50ad48fefd631ec8c7a6e31439c3644.
+The four banks, five hypotheses and two rays give 40 profiles at
+the nominal strengths and zero Co. A trigger intersects once at
+its first solution on each ray. Only a single-sided trigger can
+be fully contained, at its last radius. Both counts recover the
+original five-category means at the ends of all segments.
+Directly counting every alternative at each of the 1341 changes
+gave a maximum absolute discrepancy of 1.34e-15 counts or less.
+These curves describe measured cone geometry on training records.
+They do not establish the true distance of any trigger or source.
+
 **Measured cone export and Control.** The synthetic two-site
 fixture in `spatial-reference-windows-dec15/clock-patterns/radial/control`
 uses a 662 keV sum, sites (0,5,0) and (0,12,0) mm, and a scatter

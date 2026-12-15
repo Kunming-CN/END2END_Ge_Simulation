@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+All 40 training curves of radial counts are complete. Reuse
+the stored 1341 changes and paired schedules. Keep geometric
+set relations separate from source likelihood.
+
 Anonymous mixed-source exports preserve the signed intersections.
 Reuse the analytic fixture and current Control reader. Prior
 label-only crossings have unknown radii. Never impute them.

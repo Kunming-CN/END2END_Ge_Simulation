@@ -4539,6 +4539,11 @@ trigger ID in Measured cone crossings by trigger. Each item retains
 its mode, order, ray and one or two radii, or a coincident segment.
 Older cards keep their label without inferred radii. Pending cards
 retain their solutions in the input only.
+`gegi_spatial_radial_response.py` supplies the expected cumulative
+counts on each ray. Each threshold is a world radius in mm.
+The two values count triggers with all finite solutions inside
+the requested segment or at least one solution inside it.
+They describe geometry, without estimating source uncertainty.
 
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
