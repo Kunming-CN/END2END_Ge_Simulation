@@ -163,6 +163,11 @@ right-far distance failure. Reuse the original continuous records.
 Next separate the two contributions to the mixed three-view rate.
 Each case can use the other three independent initial inventories for
 background calibration. Keep the observation out of its own calibration.
+The isolated two-rate fit is sealed. Keep both near-point failures
+and the four-position outer sets. End count and strip variations.
+Next use measured energies in continuous mixed-source readout, including
+noncandidates, guard channels, overlap, flags and the five open prefixes.
+Keep calibration independent and preserve zero and unknown outcomes.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.

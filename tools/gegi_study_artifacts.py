@@ -80,6 +80,7 @@ EQUAL_TIME_LOCATION = 'gegi_equal_time_location_v1'
 CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
 MIXED_POSE_READOUT = 'gegi_mixed_pose_readout_v1'
 INVENTORY_POSE_READOUT = 'gegi_inventory_pose_readout_v1'
+INVENTORY_LOCATION = 'gegi_initial_inventory_location_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -198,6 +199,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'continuous_pose_readout': CONTINUOUS_POSE_READOUT,
                'mixed_pose_readout': MIXED_POSE_READOUT,
                'inventory_pose_readout': INVENTORY_POSE_READOUT,
+               'inventory_location': INVENTORY_LOCATION,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2732,6 +2734,18 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==INVENTORY_LOCATION:
+        _,cfg=read(value['declaration'])
+        _,study=read(value['inventory'])
+        _,stage=read(value['readout'])
+        W.require(cfg['inventory']==value['inventory']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                                       if a.get('role')=='inventory_pose_readout'),None)
+                  and stage['native']==study['native'] and stage['declaration']==value['declaration']
+                  and value['positions_mm']==study['positions_mm'] and value['confidence']==cfg['confidence']
+                  and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']]
+                  and all(set(r['views']).isdisjoint(k for group in r['donors'] for k in group)
+                          for r in value['cases']),'Bind the original cases and independent barium calibration.')
+        return 'bound'
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         first=kind==MIXED_POSE_READOUT
         key,role,count,status=(('continuous','continuous_pose_readout','initial_source_parents','mixed_view_response_only')
@@ -5732,6 +5746,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==INVENTORY_LOCATION:
+        cases=[dict(_pick(r,('example','observation','maximizers','unavailable','retained','distances_mm','outer')),
+                    completions=len(r['completions'])) for r in value['cases']]
+        return dict(result,cases=cases,confidence=value['confidence'],positions_mm=value['positions_mm'])
     if kind==COUNT_STOP_HOLDOUT:
         return dict(result,positions_mm=value['positions_mm'],
                     cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
@@ -7300,6 +7318,8 @@ def results(root, config):
             if r['kind']==MIXED_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['inventory_pose']=next((r['summary'] for r in artifacts
             if r['kind']==INVENTORY_POSE_READOUT and r['binding_status']=='bound'),None)
+        mixed_activity['inventory_location']=next((r['summary'] for r in artifacts
+            if r['kind']==INVENTORY_LOCATION and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

@@ -61,6 +61,31 @@ PR154 merged as 05229b6d19acc01b76888cac9af7c668a395adc3. The shared
 software release student-runtime-2dcfc31e6ab6 includes independent mixed cases.
 PR155 merged as 5bf46b38244b2c6b2e7397e048f5980c4c055a5a. The shared
 software release student-runtime-4f1758078fe2 includes mixed three-view clocks.
+PR156 merged as 0c60cf003c9f48127049cb255496ed8109f6052e. The shared
+software release student-runtime-dd7207a64cae includes the initial inventory.
+
+**Isolated two-rate position fit.** Session 8031 reused all 335 initial
+Ba137m groups and completed 330 isolated electronics responses. Of these,
+307 triggered and 23 stayed quiet. Keep the five unknowns and 13,993
+zero deposits. The same Co60 calibration and isolated measurements were
+reused. Each observation used mixed marked and unmarked counts only.
+The initial daughter calibration used the other three cases at each pose.
+No new transport, drift or random draws. Cases share calibration data.
+
+All 162, 60, 60 and 486 count completions had a supported fit.
+The plug-in maxima for left far and right far recover those points.
+Left near gives right near. Right near gives either far point across
+completions. Preserve both failures. The per-case conservative 95%
+outer projection allows all four positions and both 56.569 and 113.137 mm
+in each case. It accounts for finite calibration under the independent
+isolated model only. Quantitative source position remains unresolved.
+The separate continuous records, incomplete signals and original 26/30/31
+remain unchanged. Control reopened initial-inventory-location-dec14.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/initial-inventory-location-dec14/`,
+declaration.json aee954de85dc1dc7e69b6d8b19f665c03d563e3ab06f3724e723d45a816a5ef0.
+execution/readout.json e02a8ac28686d5312decdf85b180649823d497e78f08078cb97892e97865d081.
+execution/COMPLETE.json d821f0e8ed2bde994812452043b1db291a268a74ee1367c0fb60d95104f5fbdd.
+study.json 75d1a043a57d3d3959120746404ac5834d5c27cfe5dfe0584d31a77e5fc22cc9.
 
 **Three views with pre-existing Ba137m.** Session 83135 used the installed
 secular law at the same 185 kBq Cs137 point, inventory seeds 261219001–012
