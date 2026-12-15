@@ -193,6 +193,7 @@
       "tools/gegi_cs_family_readout.py",
       "tools/gegi_cs_family_timeline.py",
       "tools/gegi_cs_activity_transfer.py",
+      "tools/gegi_cs_activity_fit.py",
       "tools/gegi_cs_common_holdout.py",
       "tools/gegi_cs_common_comparison.py",
       "tools/gegi_single_parent_matrix.py",

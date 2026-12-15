@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+Control can now fit both activities on new common recordings.
+The numerical fixtures in m5-cs-activity-dec15/transfer/fit
+are software evidence only. Preserve the earlier independent
+pair at its supplied rates. Use only separately sealed new inputs
+for unknown-activity validation. Stop fit variations.
+
 The supplied-rate common prediction is complete. Use the sealed
 m5-cs-activity-dec15/transfer response. The common Cs rate scales
 both initial Ba and complete new families. Their summed arrivals

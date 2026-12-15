@@ -3753,6 +3753,34 @@ describe numerical support in the simulation library. They have
 no confidence level. Unlinked installations retain the fixed-rate
 calculation.
 
+### Unknown activities on a common recording
+
+In the continuous mixed source method, open **Unknown activities**
+and copy the template. It includes `"fit_activities": true` and
+omits all supplied rates. Fill the three measured views. To export
+from anonymous positions use `gegi_spatial_mixed_response.py
+--timeline ORIGINAL --positions POSITIONS --fit-activities
+--output FILE`. Import and reopen in Control as usual. This
+method requires the equilibrium Cs transfer. The fixed-rate
+template remains available for prediction.
+
+Every candidate has one Cs activity across all views and one Co
+activity at a fixed calibrated position. The zero-Co hypothesis
+has no source position. Each fit uses one constrained sequential
+least squares programming (SLSQP) solve from the reference rates.
+It minimizes the maximum absolute discrepancy in the five settled
+counts over the four training banks. Only the training arrival
+support constrains the rates. Each open view uses the same cutoff
+for data and predictions. A view without any settled interval
+leaves the joint fit unavailable.
+
+A boundary label includes numerical contact within 1e-6 in the
+scaled activity or arrival constraints. Inspect the saved margin
+and solver status for numerical details. A failed solve has no
+reported activity estimate. The table compares local solutions.
+It supplies no likelihood, activity confidence limits, detection
+decision or measured range.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

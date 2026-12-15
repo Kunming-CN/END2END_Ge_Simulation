@@ -4365,6 +4365,9 @@ async function observationInventory(selected){
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
+  $('gegi-fit-input').hidden=!v.activity_fit_template;
+  $('gegi-fit-unavailable').hidden=!!v.activity_fit_template;
+  $('gegi-fit-template').textContent=v.activity_fit_template?JSON.stringify(v.activity_fit_template,null,2):'';
   const delays=$('gegi-cs-delay-reference');
   delays.replaceChildren();
   if(v.cs_delay_reference)delays.append(showCsDelay(v.cs_delay_reference,v.cs_delay_reference.cs_Bq));
@@ -4538,6 +4541,29 @@ function showMixedResponse(box,r){
   const names=['A','B−','B+'],head=['Neither','Left only','Right only','Both','Other'];
   const fmt=v=>v==null?'—':v.toFixed(2);
   const source=k=>k==='initial_ba'?'Ba alone':'Co at ('+r.positions_mm[k].join(', ')+') mm';
+  if(r.activity_fit){
+    const fit=r.activity_fit;
+    box.replaceChildren(node('h4','Joint Cs-137 and Co-60 activity fits'),
+      node('p','Cs-137 in secular equilibrium supplies the initial Ba-137m inventory and new Cs families. Each row fits one pair of activities across all three views using the common readout.'),
+      sourceStudyRows(['View','Settled time (ms)','Pending',...head],r.views.map((v,i)=>[
+        names[i],fmt(v.stop_ns/1e6),v.pending_ids.length,...v.patterns])));
+    if(fit.missing_views.length){
+      box.append(node('p','No settled time for '+fit.missing_views.map(i=>names[i]).join(', ')+'. Joint activity fit unavailable.'));
+      return;
+    }
+    const labels={interior:'Interior',boundary:'Training boundary',solver_failed:'Solver failed',no_reference_support:'Outside support'};
+    const location=v=>v.point?source(v.point):'Zero Co';
+    box.append(sourceStudyRows(['Model','Cs-137 (kBq)','Co-60 (kBq)','Max residual (counts)','Fit status'],
+      fit.solutions.map(v=>[location(v),v.cs_Bq==null?'—':fmt(v.cs_Bq/1000),v.co_Bq==null?'—':fmt(v.co_Bq/1000),
+        fmt(v.maximum),labels[v.status]])),
+      node('p','Each local fit minimizes the largest absolute count residual across all training banks and categories. A boundary marks a limit of the simulated inputs. These comparisons have no calibrated confidence level or source classification threshold.'),
+      sourceStudyDetails('Residuals by training bank',panel=>{
+        panel.append(sourceStudyRows(['Model','View','Bank',...head,'All currents available'],fit.solutions.flatMap(v=>
+          (v.banks||[]).map(x=>[location(v),names[x.pose],x.key,...x.residual.map(fmt),fmt(100*x.no_unknown)+'%']))),
+          node('p','Each residual is the observed count minus its fitted mean over the settled interval. Availability covers the full simulated window.'));
+      }));
+    return;
+  }
   box.replaceChildren(node('h4','Mixed source response at supplied activities'),
     node('p','Co · '+fmt(r.co_Bq/1000)+' kBq · Initial Ba · '+fmt(r.ba_initial_per_s/1000)+' thousand decays/s. Each row uses the same clocks for the observation and the calibration. These are forward predictions. No source position is selected.'),
     sourceStudyRows(['View','Input limit (ms)','Compared through (ms)','Committed','Pending',...head],r.views.map((v,i)=>[

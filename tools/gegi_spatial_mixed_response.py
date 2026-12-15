@@ -59,15 +59,27 @@ def clean_hits(hits,label,segments):
     return result
 
 
+def fit_template(template):
+    return dict({k:v for k,v in template.items() if k not in ('co_Bq','ba_initial_per_s','cs_equilibrium_Bq')},
+                fit_activities=True)
+
+
 def clean(raw,template,files=None):
-    W.require(isinstance(raw,dict) and ('ba_initial_per_s' in raw)!=('cs_equilibrium_Bq' in raw),
-              'Supply either the initial Ba rate or the Cs activity in secular equilibrium.')
-    key = 'cs_equilibrium_Bq' if 'cs_equilibrium_Bq' in raw else 'ba_initial_per_s'
-    W.require(all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf for k in ('co_Bq',key)),
-              'Give nonnegative finite rates in decays/s.')
-    expected = dict(template,co_Bq=raw['co_Bq'])
+    W.require(isinstance(raw,dict),'Provide a mixed-source measurement.')
+    expected = dict(template)
     del expected['ba_initial_per_s']
-    expected[key] = raw[key]
+    if 'fit_activities' in raw:
+        W.require(raw['fit_activities'] is True and not {'co_Bq','cs_equilibrium_Bq','ba_initial_per_s'}&raw.keys(),
+                  'For a joint fit, omit all supplied source rates.')
+        expected = fit_template(template)
+    else:
+        W.require(('ba_initial_per_s' in raw)!=('cs_equilibrium_Bq' in raw),
+                  'Supply either the initial Ba rate or the Cs activity in secular equilibrium.')
+        key = 'cs_equilibrium_Bq' if 'cs_equilibrium_Bq' in raw else 'ba_initial_per_s'
+        W.require(all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf for k in ('co_Bq',key)),
+                  'Give nonnegative finite rates in decays/s.')
+        expected.update(co_Bq=raw['co_Bq'])
+        expected[key] = raw[key]
     data = spatial.clean(raw,expected)
     segments = None
     for j,name in enumerate(NAMES):
@@ -375,11 +387,19 @@ def infer(files,path):
         views.append(dict(status=v['status'],committed=len(v['cards']),patterns=settled,pending_ids=pending,
                           stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark,
                           radial=radial,missing_radial_ids=missing_geometry))
-        if stop:
+        if stop and not data.get('fit_activities'):
             for key,bank in paired['banks'].items():
                 if bank['pose']==i:
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
                                                data['ba_initial_per_s'],views[-1],geometry))
+    if data.get('fit_activities'):
+        import gegi_cs_activity_fit as fit
+        W.require('cs_activity' in files,'Install the common equilibrium activity response.')
+        result = fit.fit(files,index,paired,clock,views)
+        return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
+                    activity_fit=result,labels=data['labels'],positions_mm=paired['positions_mm'],
+                    scope='Local conditional fits on the supported training histories. No source selection, '
+                          'calibrated interval or classification threshold.')
     if 'cs_common' in files:
         extra['cs_readout'] = common_response(files,index,rates,paired,data,banks,views,clock)
     check = compare_prefix(calibration,data,views,paired) if calibration else None
@@ -394,13 +414,17 @@ def infer(files,path):
                       'No source selection, distance interval or experimental validation.')
 
 
-def export(timeline,positions,co,ba=None,*,cs=None):
+def export(timeline,positions,co=None,ba=None,*,cs=None,fit=False):
     files,template = linked(timeline)
     data = spatial.export(files,positions,include_intersections=True)
     inputs = read(read(read(positions)['declaration'])['samples'])
     W.require(inputs['sample_period_ns']==template['sample_period_ns']
               and all(v['phase_ns']==template['phase_ns'] for v in inputs['views'].values()),
               'Keep the original zero phase and ADC period.')
+    if fit:
+        W.require(co is None and ba is None and cs is None,'Omit all rates for a joint fit.')
+        raw = dict(fit_template(template),views=data['views'])
+        return clean(raw,template,files)
     W.require((cs is None)!=(ba is None),'Select one source activity for the initial inventory.')
     raw = dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba)
     if cs is not None:
@@ -413,12 +437,13 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--timeline',type=Path,required=True)
     parser.add_argument('--positions',type=Path,required=True)
-    parser.add_argument('--co-Bq',dest='co',type=float,required=True)
+    parser.add_argument('--co-Bq',dest='co',type=float)
     rate = parser.add_mutually_exclusive_group(required=True)
+    rate.add_argument('--fit-activities',action='store_true',help='Fit both rates under secular equilibrium')
     rate.add_argument('--ba-initial-per-s',dest='ba',type=float)
     rate.add_argument('--cs-equilibrium-Bq',dest='cs',type=float,help='Cs activity supplying the initial Ba inventory')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
     path = args.output.resolve()
     W.require(path.is_relative_to(W.ROOT/'.local') and not path.exists(),'Use a fresh local export path.')
-    preserve(path,export(bind(args.timeline),bind(args.positions),args.co,args.ba,cs=args.cs))
+    preserve(path,export(bind(args.timeline),bind(args.positions),args.co,args.ba,cs=args.cs,fit=args.fit_activities))
