@@ -3586,6 +3586,21 @@ groups all hypotheses sharing a simulated background and noise.
 The fit flags extrapolation outside each training count hull.
 An open observation retains its committed prefix without a full-time fit.
 
+For a measurement without truth labels, export the detector settings with
+`gegi_observed_stream_range.py --prepared RUN/prepared.json --output
+.local/three-view-template.json`. Use a copy for each independent input.
+Each of `a`, `b_minus`, `b_plus` needs a status of `completed` or `open`.
+Set `missing` to the missing current onset times in ns for an open view.
+Use an empty list for a closed view. Supply every accepted trigger in
+time order under `cards`, including noncandidates. Each card has `id`,
+`trigger_time_ns`, `energy_keV` (number or null), `event_energy_flags`,
+`guard_contact_ids`, `x_collecting_strips` and `y_collecting_strips`.
+Keep the original 1–34 contact numbering. Use the same continuous
+electronics, background location, pose transforms and recording duration.
+Run `gegi_observed_stream_range.py --calibration RUN/COMPLETE.json
+--observation INPUT --output .local/three-view-result.json`. No Co
+truth coordinate, parent list or source activity goes into the fit.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector
