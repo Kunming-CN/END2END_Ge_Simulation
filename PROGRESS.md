@@ -87,6 +87,24 @@ PR167 merged as ae40107f610ed11a104c4dc2760d4a4713af1a59. Release
 student-runtime-f20522938d0f includes the isolated response matrix.
 PR168 merged as 0afbdfbc594204ad78dfac064f910122faa20547. Release
 student-runtime-a60ab7b8e506 includes joint response regions.
+PR169 merged as 79cc5946957d948d7b4032d85f82e8c916481f6d. Release
+student-runtime-d094990fac57 includes isolated known-trigger likelihoods.
+
+**Current-boundary cobalt archive collection started.** Under
+`archive-cobalt-response-dec14/` the declaration is
+25c32526c50b82e7c68815958ed32f027ac48439997bb26500a646605d2c82c7,
+native/plan.json c96a445f1d22f23008502ce579edd8efd7cdc51ebe39679854ad44999e653b82.
+The first metadata preparation used a path where the native identity
+requires a basename. This was corrected before plan creation. All 30
+original Co-60 blocks have the same transport model, geometry, decay law,
+materials and (+40,0,+40) mm position as the independent pilot. Keep all
+300,000 parents, 276,662 zeros and 23,338 positive groups. Archived drift
+uses a different producer. Retain its 256 failures and original results.
+One resident worker started with the current analytic boundary and
+saved fields. The first 36 new transactions were observed in block 0.
+Use state and actual SQLite progress for live counts. No new transport,
+emission, field solve or production acquisition. This single reference
+position cannot stand in for the remaining seven local positions.
 
 **Extended known-trigger likelihood.** In `parent-mark-likelihood-dec14/`
 reuse declaration 9e1aaa1a7091ffd6c0411615ac4f4f8aff906e59b0365bd8662a803ad67a461b,

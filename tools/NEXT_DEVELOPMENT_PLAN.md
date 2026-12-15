@@ -534,6 +534,15 @@ Do not reuse a source at a different position or transfer a single
 photon calibration to a whole decay. Address a missing physical response
 before attempting a new source comparison.
 
+The 300,000-parent Co-60 right-near transport archive matches one local
+position. Its original drift used a different boundary producer. The
+current-boundary worker reuses the archived transport and field cache.
+Use each completed block once for isolated measured-energy and joint
+contact response with the original electronics, parent timing and marks.
+The full denominator includes quiet and unresolved parents. Keep the
+right-near benchmark independent of the original matrix and sources at
+other positions. It cannot establish full-grid localization precision.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
