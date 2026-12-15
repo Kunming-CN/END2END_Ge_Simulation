@@ -10,10 +10,17 @@ Preserve the original two open clocks, all boundary solutions,
 the lower residual at zero Co and the two unresolved Ba currents.
 End changes to the interface, endpoints and local fit.
 
-The current independent positive-Co example does not establish
-activity precision or Co detection. The earlier paired control
-used supplied rates. Keep both studies sealed. No production
-acquisition, refitting or replacement of the failed case.
+The independent Cs-only control for the unknown-activity fit
+is complete. At 200 kBq Cs with zero Co, the right-near Co
+boundary solution had a smaller maximum count residual than
+zero Co. On the earlier positive-Co case the reverse occurred.
+Do not use the smallest residual as a detection rule. Keep both
+results, the two separate supplied-rate controls, all incomplete
+views and all failed comparisons. No new seed, fit or exposure
+variation. The current M3 through M5 software round is complete.
+M6 operation and saved records remain in place. No production
+acquisition. Quantitative claims still require independent
+evidence and a calibrated decision or uncertainty model.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

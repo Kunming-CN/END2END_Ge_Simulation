@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The single independent unknown-activity Cs-only control is
+sealed in m5-cs-only-dec15. Retain all six unknown Ba currents,
+the two incomplete views, the lower residual with positive Co
+and the opposite error on f7488fac. No classification by minimum
+residual, replacement case, parameter changes or rerun.
+
 The M5 software round includes detector geometry on new anonymous
 samples. Keep the declared pose order, translations and rotations
 from the acquisition. Legacy files assume the calibrated geometry.
