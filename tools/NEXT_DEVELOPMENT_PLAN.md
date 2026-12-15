@@ -59,6 +59,10 @@ readout separate from the isolated observation model.
 The shared-clock acquisition is now scheduled. Use the saved order
 and the two forthcoming current stores to read all three views once.
 Register the continuous result beside the independent isolated fit.
+The equal-parent Co control with measured energies and 34 step
+contacts is complete. Keep the original fixed split. Use its sealed
+calibration to estimate both rates on independent isolated marks,
+alongside the earlier frozen count estimator. Retain both outcomes.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

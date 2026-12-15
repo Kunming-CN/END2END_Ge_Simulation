@@ -4493,6 +4493,16 @@ function sourceStudyMixedActivity(data){
       node('p','SD means standard deviation for a locally unbiased distance estimate under the assumed response. The ranges span possible outcomes of the unknown calibration events. These bounds do not describe realized errors, confidence intervals or fits using energy and strip information.','muted'));
     side.onchange=showInformation;repeats.oninput=showInformation;showInformation();
   }
+  if(data.marked_pose_range){
+    const g=data.marked_pose_range;
+    const displayFit=m=>m.best.map(r=>r.source_mm?r.side+' '+fmt(r.distance_mm)+' mm'+
+      (r.local?' (local SD '+fmt(r.local.sd_mm)+' mm)':' (boundary)'):'Unconstrained').join(' or ')||m.status;
+    panel.append(node('h4','Energy and contact information in reserved cobalt observations'),
+      sourceStudyRows(['Simulated XYZ (mm)','Triggers A / B− / B+','Unknown','Totals alone','Energy and contacts'],
+        g.cases.map(c=>[c.source_mm.map(fmt).join(', '),c.marked.observed.join(' / '),c.marked.unknown.join(' / '),
+        displayFit(c.totals),displayFit(c.marked)])),
+      node('p','Equal parent counts and no background. Cases reuse some views. An endpoint can be the exact answer because of the imposed range limits. Local standard deviations omit side and segment changes.','muted'));
+  }
   if(data.interior_measurement){
     const g=data.interior_measurement,r=g.report;
     panel.append(node('h4','Independent interior exposure'),
