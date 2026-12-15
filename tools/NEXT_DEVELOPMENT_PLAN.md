@@ -226,7 +226,7 @@ counterparts retain both radii conditional on triggering. The known
 exposure distinguishes the radii. Keep this controlled geometry
 separate from blind testing. Do not change strip cuts or sample sizes.
 
-Next use all four saved Co60 parent blocks with the fixed independent
+The shared-clock comparison uses all four saved Co60 parent blocks with the fixed independent
 Cs137 library, the actual relative activities, initial empty daughter
 state and shared observation clock. The original 5,000-parent run has
 70 accepted triggers before the candidate filter. Preserve the original
@@ -235,6 +235,21 @@ electronic overlap and finite observation endpoints through the same
 readout before comparing aggregate observations. Do not count quiet
 isolated responses as actual mixed triggers or use the true parent links.
 No production acquisition or new native group for a stored parent.
+
+The 76 mixed continuous readouts are complete. Only (40,0,40) mm
+is retained by the declared finite empirical test on all 70 cards.
+The other three upper ranks are exactly 1/20. No change to the mark,
+statistic, simulation budget or cutoff. Independent evidence is now
+the most important missing input. Keep the recorded last birth time
+and 5,000-parent stop. Generate one independent mixed holdout per
+declared position with fresh full nuclear transport, clocks and noise.
+Use the existing separate forward-source workflow and model settings.
+Simulate the readout from the resulting held-out currents. Reuse
+the 19 original count pairs per candidate, replacing only the
+observation in each symmetric pooled rank. Attach true labels after
+forming the sets. Record unavailable and wrong outcomes in the
+original four-case denominator. This controlled comparison cannot
+validate continuous intervals or unknown-activity localization.
 
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.

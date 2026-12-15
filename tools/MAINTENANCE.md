@@ -2907,6 +2907,30 @@ initial decay. Its prompt products share one signal. Multiple time groups
 within one decay are unavailable in this isolated readout. Each parent
 contributes at most once and no line label enters either comparison.
 
+For the mixed count-stop study run `gegi_mixed_position_readout.py
+--declaration INPUT --output DIRECTORY`. The
+`gegi_mixed_position_readout_v1_declaration` binds the acquisition
+report and matching trigger archive, the whole-decay cobalt comparison
+and a native-bound cesium library. The calculation needs the complete
+accepted card census, including summaries of triggers rejected by the
+candidate filter. It uses the measured `x_collecting_strips` field.
+The two counts distinguish accepted triggers with and without a strip
+in 1–8. No parent links enter these observations.
+
+The known activities set family probabilities. Conditional on the last
+parent time, the earlier arrivals follow the ordered uniform law. Draw
+whole parents with replacement, preserving zeros and group delays. Mix
+their currents before digitization and apply noise on the common clock.
+Each of 19 independent replicate indices shares times, family draws,
+parent uniforms and noise across positions. Resume with the same command
+and numerical environment. Each position and replicate has its own
+checkpoint. The statistic uses squared distance to the pooled centroid
+of all 20 count pairs, including the observation. Ties contribute to
+the upper rank. Retain a position when its rank exceeds one. The 0.05
+resolution is coarse. The rank interpretation requires exchangeability
+under the finite empirical model. Bank error, physical mismatch and
+choice of the grid are outside that model.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
