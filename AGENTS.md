@@ -187,8 +187,10 @@ coexist with a large face imbalance. The 50 grouped assignments and 2,148
 path attempts are complete. Retain all results. Right near, right far and
 parallel all have joint witnesses under the measured group rule. All 115
 radial families are sealed. The right ray has full geometric support over
-the declared open domain. Next connect those paths to the original pulse
-measurements. Keep split signals distinct from single-point native inputs.
+the declared open domain. The 28 native bases and all nine waveform
+comparisons are sealed. The best grouped RMS remains 14.98 and 52.33.
+End the two-event optimization. Next use measured spatial marks in the
+separate continuous three-view data. Keep misses and undecided outcomes.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

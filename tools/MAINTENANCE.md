@@ -3240,6 +3240,18 @@ and intersect across events. The stored families and `at_radius` recover
 actual paths. Register `strip_ray_bands` with `strip_footprint`. Finite
 support is restricted to the nearest input through the world screen.
 
+For a declared `gegi_measured_strip_site_basis_v1_declaration`, use
+`gegi_photon_chain_site_basis.py prepare --declaration INPUT --output BASIS`,
+then `collect --output BASIS` with the current single-worker cached-field
+request. Use `gegi_strip_pulses.py --declaration INPUT --native
+BASIS/COMPLETE.json --output RUN/execution` for full and grouped pulse
+comparisons. The signed response scales with deposit energy in this
+independent-carrier model. Each effective location generates one pulse.
+Only internal flight offsets follow the first onset. After projecting
+the two baseline poles, sum adjacent electrodes on each face and divide
+by the square root of the number summed. Keep the full residual at the
+same onset. Register `strip_pulses` with `strip_ray_bands`.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

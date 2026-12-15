@@ -77,6 +77,33 @@ PR162 merged as 492583e2921681281bb2c1c1137973fefb9947e6. Release
 student-runtime-1508672a0cdc includes all-order geometry.
 PR163 merged as 577950c869492024b299a81f75561ca8c6d84652. Release
 student-runtime-ae3d1b875dcb includes measured strip footprints.
+PR164 merged as b347d24d3c347e6d65f1917d8b567f06c7c82210. Release
+student-runtime-814aa6710638 includes the continuous radial families.
+
+**Waveform evidence for the nine original strip witnesses.** In
+`strip-pulses-dec14/` preserve the pre-native startup failure 64860.
+The old request pinned an earlier tools/scenario_workflow.py. No events
+were written to site-basis/native.sqlite. Keep its failure and stderr,
+original declaration fa3bd1739030218f1332f1ca37b376084c9a2dc18ae92cc967f3a9d7134346ac
+and plan 91458b19f5af6b24669456b125a283c6f9824a5695192adc7e8f6bf2cb31bcaf.
+Only that launch source binding changed in the request. All 28 node
+records matched exactly. Reuse current-declaration.json
+e89d090ee635911a0e8ca0b1be2d7ad0322755da3e15e78eff66b13c4b7c091f,
+active-basis/plan.json d8d3858aa6cdebb957d682ee4622b90ee379cb6ff9338fcfd40e27bc22a9cdde,
+active-basis/COMPLETE.json 5384a0e043e8c12d5cd5e7751b0cee3ca9c3b665228a5821a2eecbb0a7c5d73d.
+Session 9851 completed 28/28 new qualified 34-channel signals in 43.35 s
+with no field solve. execution/COMPLETE.json
+10f745dbb8e27c7e0eed0cc09b18a19152a7f152a56a55cd808e91a3586e4c29
+and reopened study b26eef1ce3f2b343addeaf826e7645e8176ee0d15f6e6a8cc13a9d2e1837fbc5.
+
+Measured 34×81 windows, nominal 15.1608 µV noise, fixed path energies
+and internal delays, original first-onset interval [−40,20] ns. The
+smallest grouped RMS for near/far/parallel is 14.98/56.24/98.86 for 47
+and 52.33/71.39/87.32 for 62. For 47 the near full-channel RMS is 201.48.
+Its single point per group omits split charge. The three 62 order 0
+solutions hit +20 ns. The saved paths are examples, not global position
+fits. Neither their ordering nor residual size estimates distance.
+No change to 26/30/31 or to the original calibration failures.
 
 **Continuous ambiguity in the original single view.** Reuse
 `strip-ray-bands-dec14/`, declaration
