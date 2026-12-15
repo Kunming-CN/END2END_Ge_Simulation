@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The first blind activity comparison in m5-blind-activity-dec15
+is sealed. Preserve all five fits, both open views, the three
+pending triggers and the lower residual at zero Co. No replacement,
+refit, selection or precision claim. Use software examples only
+for the separate portable calibration.
+
 The independent activity scoring interface is delivered for new
 measurements. Preserve both signed errors and every alternative.
 The software fixtures are outside science data. Do not retest

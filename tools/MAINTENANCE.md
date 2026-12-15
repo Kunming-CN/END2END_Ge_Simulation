@@ -3805,6 +3805,26 @@ record. Repeated and overlapping measurements stay separate
 from the unshared summary. No fitted distance or detection
 decision follows from this comparison.
 
+### Independent mixed measurement at new activities
+
+For a single blind exposure use a separate
+`gegi_m5_activity_holdout_v1_protocol` with positive `cs_Bq`
+and `co_Bq` and `recording_order` equal to `["mixed"]`.
+Link this same protocol from the angular transport declaration
+and the new Cs schedule. The Co rate sets the three Co clocks.
+The equilibrium Cs activity sets both the initial Ba-137m
+population law and the rates of new Cs-137 parents. Retain all
+delayed families beyond the exposure in the transport census.
+
+Keep the original duration, readout tail, poses and detector.
+Use the `--protocol` and `--capture` modes of
+`gegi_cs_common_holdout.py` for the new Cs clocks and shared
+readout, respectively. Only the anonymous samples supply
+measured positions. Export with `--fit-activities` and seal
+all saved alternatives before using the configuration to score
+them. The earlier paired control uses its original protocol
+and reference activities.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

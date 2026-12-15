@@ -60,6 +60,14 @@ def transport(declaration,folder):
                   and not set(cfg['inventory_seeds']).intersection(v['view'] for v in clock['exposures']),
                   'Use independent inventory clocks at the same physical background position.')
         clock=dict(live_time_ns=clock['live_time_ns'],exposures=cfg['inventory_views'])
+        if 'activity_protocol' in cfg:
+            trial=read(cfg['activity_protocol'])
+            W.require(trial['kind']=='gegi_m5_activity_holdout_v1_protocol'
+                      and read(cfg['declaration'])['protocol']==cfg['activity_protocol']
+                      and trial['cs_template']==read(prior['schedule'])['declaration']
+                      and trial['exposure_ns']==stop and trial['cs_Bq']>0,
+                      'Use the Cs activity of this independent measurement for its initial inventory.')
+            cs=dict(cs,activity_Bq=trial['cs_Bq'])
     batch=read(read(read(prior['native'])['plan'])['library'])
     paths=read(batch['blocks'][0])['provenance']['transport_inputs']
     meta=read(paths['prepared.json'])

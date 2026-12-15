@@ -37,6 +37,12 @@ def schedule(declaration, folder):
                   and protocol['calibration']==cfg['angular'] and protocol['endpoint']==cfg['endpoint']
                   and protocol['views']==cfg['views'] and protocol['ba_transport_seed']==cfg['ba_transport_seed'],
                   'Keep the predeclared angular endpoint, pose order and independent protocol.')
+        if protocol['kind']=='gegi_m5_activity_holdout_v1_protocol':
+            W.require(0<protocol['co_Bq'] and 0<protocol['cs_Bq'] and
+                      protocol['exposure_ns']==co['exposure_seconds']*1e9,
+                      'Preserve the original exposure at the independently declared activities.')
+            co = dict(co,activity_Bq=protocol['co_Bq'])
+            ba = dict(ba,activity_protocol=cfg['protocol'])
     else:
         W.require(cfg['kind']==KIND+'_declaration' and nodes[0]['source_mm'][2]<positions[2]<nodes[-1]['source_mm'][2]
                   and all(n['source_mm']!=positions for n in nodes),

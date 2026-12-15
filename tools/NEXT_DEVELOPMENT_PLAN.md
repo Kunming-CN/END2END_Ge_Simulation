@@ -2,18 +2,17 @@
 
 ## Continuous source inference — 2026-12-15
 
-The M5 common-readout software path is complete for supplied
-and unknown activities, including the post-fit truth comparison.
-The remaining scientific question is how the frozen unknown-rate
-fit performs on a genuinely independent input. Use the existing
-non-reference software case (200 kBq Cs, 32 kBq Co) as the
-specified strengths for the first independent unknown-activity
-measurement. Match the pre-existing Ba law to that Cs activity
-and add independent new Cs parent clocks. Keep the original
-exposure, three poses and detector. One predeclared blind
-comparison is enough for this step. Keep every failure, boundary
-and missing time. Seal before joining truth. No refitting,
-replacement, repetition of the fixed-rate pair or accuracy claim.
+The common-readout activity workflow and first independent
+non-reference measurement are complete. Keep all saved
+hypotheses, including zero Co, and any missing or boundary
+results. Do not repeat or tune the measurement. The local
+calibration currently depends on development files outside
+the student package. Make the existing fitted-activity model
+usable on a clean installation with a separate compact
+calibration for the three measured views. Reuse the measured categories
+and paired training counts, including settled prefixes. Check agreement on software inputs
+only. Preserve the full local model and all old links. Keep raw
+signals, private paths and observation files local.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
