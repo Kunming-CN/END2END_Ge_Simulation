@@ -4638,6 +4638,14 @@ function sourceStudyMixedActivity(data){
         }))),
       node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));
   }
+  if(data.background_controls){
+    const cases=data.background_controls.cases;
+    panel.append(node('h4','Initial barium compatibility on cobalt-only controls'),
+      sourceStudyRows(['Configured XYZ (mm)','Known triggers','Unknown','Upper p-value','Background test'],
+        cases.map(c=>[c.source_mm.map(fmt).join(', '),c.observed.join(' / '),c.unknown.join(' / '),
+          c.p_upper.toPrecision(4),c.decision.replaceAll('_',' ')])),
+      node('p','Each control is evaluated at the '+fmt(100*cases[0].alpha)+'% level. They share one reference. Rejecting the barium model does not identify an isotope or determine distance.','muted'));
+  }
   if(data.midpoint){
     const cases=data.midpoint.cases,rows=[],reports=[],rates=[];
     const intervals=(group,key)=>{

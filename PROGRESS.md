@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Archived Co-only positive controls.** The background test was frozen
+at d70e9c2b6c804e6dfcc3be4338d0d0ba01b6dfae. Under
+`background-controls-dec15` declaration
+30d803c22ac8227e12dbf1bd7b5dc8b1bdc78b8bba4b485237a02c4de9821587,
+execution/COMPLETE.json
+57d7584d01fa6c89932497ce5c4ae0e5bae1097d229d2893988e82ba39a4e970
+and reopened Control study
+b763adc1ae133c72b48c8e5d083468002cf57b0470a189460b395b4976e8702c
+retain all twelve independent Co exposures, 3,003 initial parents
+and the one unresolved record. The observed marks came from the
+original Co-only readout, separate from the Ba donors with the same
+pose IDs. No earlier position estimate or mixed case was recomputed.
+
+The left far, left near, right far and right near controls have
+16/34/19/23 known triggers. At the fixed 5% level, upper p-values
+6.10204e-6, 0.346188, 1.19902e-8 and 0.988037 reject the specified
+Ba law for the two far cases only. Keep both near non-rejections.
+These controls share a calibration. No general sensitivity, isotope
+identification, range resolution or coverage follows.
+
 **Conditional test for initial Ba alone.** In `background-test-dec15`
 declaration 921933752098c23a529dce05de00e3efca01c004068aede85ac0db8acbd37353,
 reference 544a2f7e238ceb9541f0a0ad59e9bda7e52f23242ac38a015ddf9d8d4d4694ba

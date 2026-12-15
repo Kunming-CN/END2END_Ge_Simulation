@@ -3685,6 +3685,12 @@ over the unknown outcomes and counts ordered label paths exactly.
 The resulting decision concerns the specified background law alone.
 A rejection does not establish a particular source or distance.
 
+Use `gegi_background_controls.py --declaration INPUT --output RUN`
+for the archived Co-only exposures. It joins the original trigger
+records and reconstructed energies by parent and waveform digest.
+Register `background_controls` alongside `aligned_cobalt_response`.
+The original location estimates stay separate from this test.
+
 For the symmetry comparison use `gegi_midpoint.py --inputs INPUTS
 --output RUN`. The first case comes from the separately saved Ba
 store. The other two add newly transported Co at symmetric detector

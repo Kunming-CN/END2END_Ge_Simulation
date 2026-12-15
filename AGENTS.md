@@ -64,6 +64,9 @@ Retain the Ba-only false positive point optimum, both 84.853 mm cases,
 the right boundary, all zero-Co solutions and the three unknown signals.
 The three examples share Ba and cannot establish conditional coverage.
 Keep detection and localization decisions separate. No case refits.
+The conditional Ba test and its Co-only controls are complete. Keep
+the two far rejections and both near non-rejections. Use the saved
+reference on future isolated inputs. No score or threshold tuning.
 
 ## Current owner update — 2026-12-14
 

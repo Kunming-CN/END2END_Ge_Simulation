@@ -27,12 +27,14 @@ Use the sealed position-region calibration for new observations.
 The initial Ba control and two midpoint observations are complete.
 All three allow background alone. Even the Ba-only point optimum
 reports a nonzero Co rate. Retain every fit and region as recorded.
-The background-only test with free activity and the finite Ba
-reference is frozen. Use all four separate Co-only equal-time
-exposures as positive controls for this test only. They do not share
-parents with the Ba calibration. Preserve existing location scores.
-Keep evidence for a source separate from coverage. Avoid further
-position scans, test tuning or refits of the shared mixed cases.
+The fixed background-only test rejected the Ba law in the two
+far Co-only controls but missed both near cases. Stop the comparison
+sequence. Preserve the frozen models for independent evidence.
+Next connect an unlabeled three-view observation directly to the
+joint position, activity and background results in Control. Reuse
+the existing application and measurement schema. Keep source truth
+out of the analysis and separate model compatibility from coverage.
+Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
