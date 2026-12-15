@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 independent common readout.** In `m5-independent-common-dec15`
+protocol e1a3848f98ae77cc2bcdf221faa4354b8e8b9d1ed525c8097a67cb8bdaf775a2
+fixed one three-view pair. Simulated 761 Co and 3748 new Cs
+parents and 3544 initial Ba deaths. All 89 new Cs groups were
+late. No new-family current was tested by this observation.
+Of 33 Co groups one reached the step limit at B-minus parent 177.
+All 72 Ba groups completed. Capture f66a25e73d2f368e3747e9ac58b8ac0eea69c15ce9fcb6a6482f3ee185c32ab9
+retains all six recordings and the open B-minus input at
+4744068.726203 ns. Its settled support ends at 4580140 ns.
+
+Anonymous samples yielded 57/81 and 46/66 conditional positions.
+Sealed 6120b092 and e6f3d9a0 under identical reference inputs
+before comparison 44a92f5e04b9f685e7057ab9b49bc2bfc665feaac6689a69902fd6f98be85d5f.
+The configured left-far Co at (-80,0,80) mm gives the smallest
+maximum absolute count residual (3.3799 versus 9.1579 for zero Co)
+on the 59/19/3 measurement. The zero-Co control (49/16/1) gives
+10.5263 versus 13.3799 for the closest nonzero alternative.
+Every original conditional prefix limit still accepts both
+measurements. This is one paired example with unequal durations,
+no classification threshold, accuracy estimate or range evidence.
+Both Control records reopened. Rendering matched all ten scores
+and the missing-view fixture. The test driver needs the saved
+method receipt for dispatch. PR 214 merged at 57e2272 and
+student-runtime-6bf7cddb6f43 shipped.
+
 **M5 joint continuous response.** In `m5-cs-activity-dec15/common`,
 protocol 9e93c8207312849bf5a9829af34cde378e1aa8520bdc1510a89d463547e494aa
 gave b21b1f39033e4433fff770ae9ec733fd09ad857b40ae29d9152883aedfa9e7e7.
