@@ -125,6 +125,7 @@ MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 SINGLE_OUTCOME = 'gegi_single_acquisition_outcome_v1'
 READOUT_REGION = 'gegi_common_readout_region_v1'
+LINE_SUPPORT = 'gegi_common_line_support_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
@@ -286,6 +287,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'single_acquisition_outcome': SINGLE_OUTCOME,
                'common_readout_region': READOUT_REGION,
+               'common_line_support': LINE_SUPPORT,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
@@ -2818,6 +2820,23 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==LINE_SUPPORT:
+        _,cfg=read(value['declaration'])
+        _,plan=read(cfg['plan'])
+        _,single=read(cfg['single'])
+        _,report=read(cfg['acquisition'])
+        data=value['support']
+        W.require(cfg['single']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                        if a.get('role')=='single_acquisition_outcome'),None)
+                  and cfg['acquisition']==config['acquisition']['report']
+                  and data['live_ns']==report['live_time_ns']
+                  and data['last_birth_ns']==data['live_ns']-report['identity']['readout_tail_ns']
+                  and data['n']==report['source']['initial_parents']
+                  and data['references']==len(value['paired'])==len(plan['clocks'])
+                  and data['co_law'].keys()==plan['positions_mm'].keys()==single['outcome']['positions_mm'].keys()
+                  and {k:v['fraction'] for k,v in data['assignments'].items()}==plan['anchors'],
+                  'Keep the forward line contributions with their original clock, whole-parent banks and positions.')
+        return 'bound'
     if kind==READOUT_REGION:
         _,execution=read(value['execution'])
         _,plan=read(execution['plan'])
@@ -6378,6 +6397,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (SINGLE_OUTCOME,READOUT_REGION):
         return dict(result,**value['outcome'])
+    if kind==LINE_SUPPORT:
+        return dict(result,**value['support'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
     if kind==CONTINUOUS_RATE_PROFILE:
@@ -8182,6 +8203,9 @@ def results(root, config):
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
     single=next((r['summary'] for r in artifacts if r['kind']==SINGLE_OUTCOME and r['binding_status']=='bound'),None)
     if single:
+        support=next((r['summary'] for r in artifacts if r['kind']==LINE_SUPPORT and r['binding_status']=='bound'),None)
+        if support:
+            single=dict(single,line_support=support)
         region=next((r['summary'] for r in artifacts if r['kind']==READOUT_REGION and r['binding_status']=='bound'),None)
         if region:
             single=dict(single,readout_fraction=region)

@@ -2,6 +2,35 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Shared clock and line ancestry.** In
+`common-readout-fraction-dec15/line-support`, declaration
+43f78dfc48f2291d84bb0735015aec2586194a3b64a9b2ef7c785480a34cd475
+gave result 81049af7583bb256f0a4c6789567a7eabc22420aed584eb72d39a228b72e2ec9.
+Control registered and reopened `mixed-line-support-dec15`.
+The renderer showed both assignments, upper limits, all four Co
+positions and the shared clocks. The 97 early Cs parents include
+95 without line ancestry and two with line deposits. Parent 276105
+first deposits at 9.230257 ms with 245.608932 keV total and 279706
+at 5.569710 ms with 661.657283 keV total. Neither can arrive after
+the fixed last birth within the 10 µs tail. The 19 paired reference
+clocks contain no such Cs contribution at any fraction. No parent
+in the four 500-decay Co banks deposits via both lines. These zeros
+describe the finite histories only.
+
+At the configured Cs/Co rates of 185/37 kBq, the empirical chance
+of any Cs Ge deposit is 73.77%. At least one Cs line parent gives
+1.84945% and two or more give 0.0172054%. The corresponding one-sided
+95% conservative upper bounds for line contributions are 8.37277%
+and 0.360661%, assuming independent transport parents. With swapped
+rates the empirical line probabilities are 0.372657% and 0.000695093%.
+These are pre-readout predictions with empty initial daughters. No
+trigger assignment, photopeak efficiency or source distance follows.
+
+The second completed fraction column, left near, is sealed as
+6c47bc032a5ad2925b9964be06432cca0b496f74be1ac62a5238129562a55b47.
+All 1819 joint cells through the first missing threshold were excluded.
+Both left positions remain unresolved above it. The worker continues.
+
 **First complete M5 column.** The running common readout has
 sealed left far in `common-readout-fraction-dec15/column-0.json`
 83a45e37a4ba26c04113bf79804450112c647ac99dff4c703f96952cdbdfc48f.

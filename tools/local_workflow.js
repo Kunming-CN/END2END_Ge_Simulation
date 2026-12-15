@@ -4265,6 +4265,29 @@ async function openObservation(upload){
   }catch(error){info.textContent=error.message;}
   finally{observationBusy=false;observationControls();}
 }
+function sourceStudyLineSupport(r,positions){
+  const panel=node('section'),pct=x=>Number((100*x).toPrecision(5))+'%';
+  const rows=Object.values(r.assignments),fmt=sourceStudyNumber;
+  panel.append(node('h5','Can both isotopes contribute gamma lines?'),
+    node('p','The simulated source starts with no daughter nuclei. Of '+r.cs_parents+' cesium parents, '+
+      r.cs_law.any.capable+' could deposit energy in germanium during '+fmt(r.live_ns/1e6)+
+      ' ms if born at the start. Only '+r.cs_law.line.capable+' had a deposit traced to the 661.7 keV line.'),
+    sourceStudyRows(['Cs activity share','Any Cs deposit','At least one Cs line parent','Two or more Cs line parents'],
+      rows.map(a=>[pct(a.fraction),pct(a.cs.any.at_least_one),pct(a.cs.line.at_least_one),pct(a.cs.line.at_least_two)])),
+    node('p','These probabilities describe the whole recording before charge collection. A partial energy deposit counts. '+
+      'No observed trigger has been assigned to an isotope.'),
+    sourceStudyDetails('Finite calibration and joint line support',section=>{
+      section.append(node('p','A one-sided '+pct(r.confidence)+' binomial upper limit allows for finite Cs calibration. '+
+        'It gives every new cesium parent the entire recording window. The cobalt cascade column counts decays with deposits from both emitted lines. '+
+        'A zero in a finite library still permits a physical contribution.'),
+        sourceStudyRows(['Cs share','Upper limit for one or more Cs line parents','Upper limit for two or more'],
+          rows.map(a=>[pct(a.fraction),pct(a.cap_one),pct(a.cap_two)])),
+        sourceStudyRows(['Cs share','Co XYZ (mm)','Both isotopes contribute lines','Paired clocks with both','Co cascade parents in library'],
+          rows.flatMap(a=>Object.entries(a.positions).map(([id,v])=>[pct(a.fraction),'('+positions[id].map(fmt).join(', ')+')',
+            pct(v.both_sources),v.paired_both+' / '+r.references,r.co_law[id].cascade.capable+' / '+r.co_parents[id]]))));
+    }));
+  return panel;
+}
 function sourceStudyReadoutFraction(r){
   const panel=node('section'),pct=x=>Number((100*x).toPrecision(8))+'%';
   const xyz=id=>'('+r.positions_mm[id].map(sourceStudyNumber).join(', ')+')';
@@ -4300,6 +4323,7 @@ function sourceStudySingleOutcome(data){
       fmt(clock.last_birth_s*1000)+' ms. The recorded trigger count alone cannot provide this estimate.'),
     node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
     ...(data.readout_fraction?[sourceStudyReadoutFraction(data.readout_fraction)]:[]),
+    ...(data.line_support?[sourceStudyLineSupport(data.line_support,data.positions_mm)]:[]),
     node('h5','Competing cobalt positions'),
     sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
       ['Isolated counts · fixed response',positions(data.isolated.maximizers)],

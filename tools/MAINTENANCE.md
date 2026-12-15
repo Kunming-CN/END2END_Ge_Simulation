@@ -3471,6 +3471,27 @@ inputs distinct from the four-position count and spectrum models.
 
 ### Continuous isotope fraction on one readout
 
+For the forward line calculation use
+`python tools/gegi_common_line_support.py --declaration INPUT` with
+the original acquisition, single outcome, mixed plan, Cs and Co libraries,
+prompt response, activity assignments and confidence. Register COMPLETE.json
+as `common_line_support` alongside `single_acquisition_outcome` in a study.
+An emission must have the recorded radioactive-decay creator, original
+line energy and a descendant with positive Ge deposition before the end.
+This allows passive interactions and partial energy deposits. Use the first
+such step per parent. For two lines of a single cascade use the later of
+the two first steps. Keep source and electronic identification separate.
+
+For delay d, live time L and last birth T, a uniform birth has exposure
+weight max(0, min(1, (L−d)/T)). The final birth contributes only for
+d < L−T. Combine the first N−1 exchangeable labels with that single
+last parent. The joint no-hit probability uses the sum of disjoint
+per-parent isotope probabilities. For a conservative finite-library
+upper limit, take the one-sided exact binomial limit for all parents
+that could contribute if born at zero, then allow all N births this
+full window. This assumes independent transport parents at fixed
+geometry. It does not bound detector systematics or identify a card.
+
 In the existing Linux analysis environment run
 `python tools/gegi_common_readout_fraction.py --declaration INPUT --output FOLDER`.
 The declaration binds the single-view result, prompt mixed response and

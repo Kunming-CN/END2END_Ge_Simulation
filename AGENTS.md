@@ -105,6 +105,10 @@ suffix without simulating the 12574 non-decisive signals.
 Keep the left-far column and archived rank. Use the same execution
 with gegi_fraction_region.py after readout.json is complete.
 Do not treat the first missing threshold as a measured fraction.
+The left-near column and mixed-line-support-dec15 are sealed.
+Use the two Cs line parents, all 95 other early parents and 19
+clocks without assigning line identity to any recorded trigger.
+Keep a pre-existing Ba inventory separate from this empty start.
 
 ## Current owner update — 2026-12-14
 
