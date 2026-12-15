@@ -3489,6 +3489,23 @@ cards separately from the isolated counts used for the fit.
 
 ### Continuous exposure clocks
 
+Use `gegi_marked_pose_range.py --declaration INPUT --output RUN` with
+the isolated calibration and two-ray response. Register `marked_pose_range`
+alongside `single_parent_matrix` and `pose_range_response`. The saved
+`calibration.json` excludes the reserved Co records. It scales first
+triggers per direct opportunity by the sign of detector-frame X. This
+assumes a common measured spectrum and contact distribution on each
+side. The constant kernel retains total counts. The joint term compares
+the step contacts, guard and missing flags and integrated agreement
+over measured energy thresholds. No energy bin or mask needs a floor.
+
+In each segment the two nonnegative Co endpoint coefficients sum
+to the fitted number of parents per view. Their ratio sets the range.
+Local standard deviations propagate empirical parent fluctuations
+through the interior fit, sharing each calibration record across poses.
+The selected side, segment, boundaries and model errors lie outside
+this linear calculation. Held-out combinations share some records.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector

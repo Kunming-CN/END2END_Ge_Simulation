@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR192 merged as cc4a22316f7e5b48bfc33a31284157f99389b190. Release
+student-runtime-25373db8307b includes the continuous interior readout.
+Session 83248 completed measured archive block 18. The first 19 blocks
+retain 14884 groups, 14633 qualified and 251 unresolved.
+
+**Measured energy and contacts in the reserved Co halves.** Under
+`marked-pose-range-dec15/`, declaration
+134041a04eafbe14c2a5a61dc3d92fc568aec752ca2a9ebfd6ff13cb189f6bc3,
+execution/calibration.json 0304bda35bbae996df3a0e01f37e75cd3646ca5bbe7617e5ac4db8c7fde3eecc,
+execution/COMPLETE.json 8864522a7324bc41570e342ca3bbca85d031759d712f266ecbd1d0dcbfd25a9d,
+Control reopened study da5bafe9f1654837ef8d7cccae38655a8b99fbbb62da0a0790cef07d75415c7e.
+Use the 48 calibration triggers and 59 disjoint reserved triggers
+from 2000 parents per half. No extra transport, currents or readout.
+The four original three-view rosters share some of these reserved
+blocks. Their trigger totals were (5,22,0), (22,5,4), (5,1,19),
+(19,3,5). The Co-only fit shares an unknown parent scale across views.
+Both the count and joint energy/contact kernels select the correct
+side for all four. Left far, left near and right far land exactly on
+the allowed endpoints. Right near gives 57.04468 vs 56.69273 mm at
+56.56854 mm truth. Local standard deviations are 10.1930 vs 10.2772 mm.
+These condition on the selected branch and segment. No repeatable
+gain or submillimetre precision is established. The left-hand marked
+fits also overestimate the 250 parents at 358.27 and 362.60.
+Keep this calibration frozen for the independent mixed exposure.
+
 PR191 merged as 3955e6f7d531a300960c72bdc96889ac1c2bbf92. Release
 student-runtime-0ea1ab4c6442 contains the count precision study.
 Through native block 17 the archive has 14123 groups, 13886 qualified

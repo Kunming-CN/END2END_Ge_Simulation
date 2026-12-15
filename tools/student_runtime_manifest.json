@@ -193,6 +193,7 @@
       "tools/gegi_pose_range_response.py",
       "tools/gegi_pose_range_profile.py",
       "tools/gegi_pose_range_information.py",
+      "tools/gegi_marked_pose_range.py",
       "tools/gegi_pooled_pose_response.py",
       "tools/gegi_measured_pose_inference.py",
       "tools/gegi_interior_pose.py",

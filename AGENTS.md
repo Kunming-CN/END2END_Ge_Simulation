@@ -41,6 +41,9 @@ calibration. Preserve the independent exposure for actual inference.
 The continuous interior schedule is also sealed. Reuse its 67/11/18
 inputs with the same 25 Co and 71 Ba responses after collection.
 Only the isolated measurement enters the existing range estimator.
+Reuse the marked-pose-range calibration and all four reserved Co
+comparisons. Three endpoint matches give no resolution estimate.
+Keep independent mixed observations outside this calibration.
 
 ## Current owner update — 2026-12-14
 

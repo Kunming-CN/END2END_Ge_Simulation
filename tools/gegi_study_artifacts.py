@@ -95,6 +95,7 @@ COBALT_DIRECT_PARENT = 'gegi_cobalt_direct_parent_v1'
 POSE_RANGE_RESPONSE = 'gegi_pose_range_response_v1'
 POSE_RANGE_PROFILE = 'gegi_pose_range_profile_v1'
 POSE_RANGE_INFORMATION = 'gegi_pose_range_information_v1'
+MARKED_POSE_RANGE = 'gegi_marked_pose_range_v1'
 INTERIOR_MEASUREMENT = 'gegi_interior_pose_v1_result'
 INTERIOR_STREAM = 'gegi_interior_stream_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
@@ -243,6 +244,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'pose_range_response': POSE_RANGE_RESPONSE,
                'pose_range_profile': POSE_RANGE_PROFILE,
                'pose_range_information': POSE_RANGE_INFORMATION,
+               'marked_pose_range': MARKED_POSE_RANGE,
                'interior_measurement': INTERIOR_MEASUREMENT,
                'interior_stream': INTERIOR_STREAM,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
@@ -2948,6 +2950,24 @@ def _identity(root, config, value, path, read):
                   and [(r['side'],r['segment']) for r in value['results']]==
                       [(k,i) for k,p in response['profiles'].items() for i in range(len(p['nodes'])-1)],
                   'Bind each range segment to the original detector and measured background calibration.')
+        return 'bound'
+    if kind==MARKED_POSE_RANGE:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,cal=read(value['calibration'])
+        _,original=read(value['matrix'])
+        _,cfg=read(value['declaration'])
+        _,response=read(value['response'])
+        W.require(cal['declaration']==value['declaration'] and cal['producer']==value['producer']
+                  and value['response']==refs.get('pose_range_response')==cfg['response']
+                  and value['matrix']==refs.get('single_parent_matrix')==response['matrix']
+                  and cal['profiles']==response['profiles']
+                  and {c['case']:c['views'] for c in value['cases']}==original['roster'],
+                  'Bind the original held-out three-view combinations and geometric response.')
+        for c in value['cases']:
+            cols=[original['reserved'][k] for k in c['views']]
+            W.require(c['totals']['observed']==c['marked']['observed']==[sum(v['marks'].values()) for v in cols]
+                      and c['totals']['unknown']==c['marked']['unknown']==[v['unknown'] for v in cols],
+                      'Use the same reserved parents for both distance estimates.')
         return 'bound'
     if kind==INTERIOR_STREAM:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6159,6 +6179,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,views=views,**_pick(value,('exposure_ns','live_ns')))
     if kind==POSE_RANGE_INFORMATION:
         return dict(result,**_pick(value,('seconds','co_Bq','mean_ba_rate','results')))
+    if kind==MARKED_POSE_RANGE:
+        cases=[dict(case=c['case'],source_mm=c['source_mm'],**{mode:_pick(c[mode],('best','status','observed','unknown'))
+               for mode in ('totals','marked')}) for c in value['cases']]
+        return dict(result,cases=cases)
     if kind==INTERIOR_STREAM:
         views={key:dict(_pick(r,('status','count','committed','committed_candidates')),missing=len(r['missing']))
                for key,r in value['recordings'].items()}
@@ -7841,6 +7865,8 @@ def results(root, config):
             if r['kind']==POSE_RANGE_PROFILE and r['binding_status']=='bound'),None)
         mixed_activity['pose_range_information']=next((r['summary'] for r in artifacts
             if r['kind']==POSE_RANGE_INFORMATION and r['binding_status']=='bound'),None)
+        mixed_activity['marked_pose_range']=next((r['summary'] for r in artifacts
+            if r['kind']==MARKED_POSE_RANGE and r['binding_status']=='bound'),None)
         mixed_activity['interior_measurement']=next((r['summary'] for r in artifacts
             if r['kind']==INTERIOR_MEASUREMENT and r['binding_status']=='bound'),None)
         mixed_activity['interior_stream']=next((r['summary'] for r in artifacts
