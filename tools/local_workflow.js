@@ -4561,6 +4561,16 @@ function showMixedResponse(box,r){
       const label=count===rows.length?'Within limit':count===0?'Outside limit':'Banks disagree';
       return view.status==='open'?label+' (partial)':label;
     };
+    if(r.prefix_check?.status==='compared'&&r.ba_clock_check?.status==='compared'&&r.views.every(v=>v.stop_ns>0)){
+      const inside=(check,point)=>r.banks.every(b=>check.rows.some(v=>v.point===point&&v.bank===b.key&&v.within));
+      const points=r.points.filter(p=>p!=='initial_ba');
+      const count=points.filter(p=>inside(r.prefix_check,p)).length;
+      const blank=inside(r.ba_clock_check,'initial_ba');
+      const support=r.views.some(v=>v.status==='open')?'Over the settled portions of the three views':'Over the three full views';
+      box.append(node('p',support+', '+count+' of '+points.length+' cobalt positions stay within every reference limit. '+
+        (blank?'Barium alone stays within every limit.':'Barium alone exceeds at least one limit.')+
+        (blank&&count?' These counts cannot distinguish the mixture from barium alone.':'')));
+    }
     box.append(node('h5','Reference comparisons by view'),
       sourceStudyRows(['Source',...names],r.points.map(point=>[source(point),...names.map((_,pose)=>byView(point,pose))])),
       node('p','Each cell compares the same settled time interval. Both B+ banks must agree for a shared result. The rows share noise and background. They cannot be counted as independent tests. Distance at unknown activity remains undetermined.'));

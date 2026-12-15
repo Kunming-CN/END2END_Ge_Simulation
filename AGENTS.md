@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The independent M5 paired inventory exercise is now sealed under
+m5-paired-inventory-dec15. Keep all 115 native groups, three step
+limits, four open views, two complete views and both Control IDs.
+Both observations meet every limit. Count one pair. No refit or
+new draw. Keep initial Ba independent of the new Cs families.
+
 The sole M5 count-stop retention boundary is explained by
 one Co group removed from reference 18. End analysis of this
 recording. Use a distinct paired initial Ba control and Co addition

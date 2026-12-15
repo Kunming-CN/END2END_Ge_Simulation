@@ -2,16 +2,17 @@
 
 ## Continuous source inference — 2026-12-15
 
-The empty-start count-stop mixture is closed for this round.
-All joint activity pieces, the one change of decision, missing
-upper fraction range and the saved waveform comparison are sealed.
-No new clocks for that observation. Next exercise M5 with a
-separate independent initial Ba control and its paired Co addition
-at the frozen reference strengths. Use the existing continuous
-three-view input and common noise. Declare the inputs before any
-simulation. Keep the two recordings paired and compare each to
-both frozen references without isotope labels in the measurement.
-Do not fit rates, choose a new threshold or replace an open run.
+The empty-start count stop and the independent paired initial Ba
+control are closed for this round. Both control recordings met
+every reference limit. Keep the original failures and unequal
+recording lengths across views. Do not use the pair for training.
+Next connect the M5 three-view Cs parent activity to the existing
+initial inventory and separately delayed new families. Reuse the
+12 recorded Cs clocks and all initial Ba controls. Use their actual
+birth windows and the readout tail. Keep the initial inventory
+assumption explicit. A finite zero for early deposits cannot erase
+the contribution of new families in the physical source law.
+Do not repeat the old exposures, rescore them or tune thresholds.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
