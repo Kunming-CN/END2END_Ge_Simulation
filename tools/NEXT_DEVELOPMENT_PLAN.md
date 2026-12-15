@@ -69,8 +69,10 @@ which both emitted line rays intersect the Ge volume is now
 transported. All seven positions have double deposits. Preserve
 the conditional support and the sparse off-axis limits. The native
 plan, isolated readout, paired complement and combined simultaneous
-calibration are complete. Link the new interval method in Control
-for independent measurements. Keep the original
+calibration are complete. Control imports and reopens the new
+interval method. Carry interval-only results into independent
+validation without inventing a best point or background test.
+Keep the original
 seven paired columns and independent archive intact. Do not
 change the sealed estimator or use observed truth as calibration.
 

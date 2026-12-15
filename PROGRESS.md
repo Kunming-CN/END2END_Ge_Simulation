@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Control cascade intervals.** Linked the measured three-view
+profile 30c23c664b9224764b32a1f315b9391e831acb1df463614ffe4f5392f349b04c.
+The software example in `direct-pair-stratum-dec15/isolated/ui-fixture`
+has receipt 0779f9d8a60b1e0474df61a1622769907e3d3c48a9e5f2306dc8880d8002a223
+and result 21b649890684bef5ba45d21d07de92b8f5d8e62607642c50658d4d1342edaf83.
+The single-file profile now keys the result by the installed
+limits. The initial comparison assumed the formatted command-line
+input and canonical Control file had identical bytes. Each digest
+matches its own file. The parsed measurements and all region fields
+agree. Saved reuse preserved file times. The new region-only report
+and both older reports rendered in the scripted display check.
+
 **Isolated direct-pair response.** Native session 45238 closed after
 680.13 s with 715 qualified groups and nine step limits, global
 events 13, 23, 39, 251, 422, 424, 804, 1241 and 1320. Completion

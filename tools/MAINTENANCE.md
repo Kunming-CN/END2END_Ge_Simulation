@@ -3877,6 +3877,15 @@ method first. Choose the method before importing an observation. The
 saved result uses the digest of its own limits and retains the original
 choice. A record created before this selector uses marginal bounds.
 
+For the combined direct-pair calibration run
+`python tools/gegi_observation_control.py link-cascade --limits CALIBRATION`
+with the file exported by `gegi_direct_pair_response.py`. Choose
+**Cobalt cascade intervals** for an independent isolated measurement.
+The saved result uses the cleaned observation and one calibration
+digest. This method gives distance and activity regions, including
+any zero-Co solution. The other methods keep their own marked point
+fit and separate background test. Each method reopens its own results.
+
 For independent position validation, fix the case IDs and exposure
 identities before fitting. Use the original clocks of all components,
 including shared background. Fill in the analysis IDs after fitting.

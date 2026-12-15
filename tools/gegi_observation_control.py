@@ -11,7 +11,8 @@ from local_ui_jobs import safe_path
 import scenario_workflow as W
 
 PROFILE = '.local/gegi-saved-inputs/three-view.json'
-PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-paired.json'}
+PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-paired.json',
+            'cascade':'.local/gegi-saved-inputs/three-view-cascade.json'}
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -91,13 +92,26 @@ def link(calibration,limits,reference):
     preserve(path,data)
 
 
+def link_cascade(path):
+    """The isolated cascade intervals have their own self-contained response."""
+    ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
+    data = W.read(asset(W.ROOT,ref))
+    W.require(data['kind']=='gegi_direct_pair_response_v1_calibration',
+              'Select the simultaneous direct-pair calibration.')
+    for name in ('producer','solver'):
+        item = data[name]
+        W.require(item['ref'].startswith('tools/') and W.sha(safe_path(W.ROOT,item['ref']))==item['sha256'],
+                  'Use the matching cascade response and paired solver.')
+    preserve(safe_path(W.ROOT,PROFILES['cascade']),dict(kind=KIND+'_inputs',files=dict(limits=ref)))
+
+
 def directory(root,key):
     W.require(type(key) is str and ID.fullmatch(key),'Select a saved three-view observation.')
     return safe_path(root,OUTPUTS+'/'+key)
 
 
 def identity(raw,files):
-    return W.digest(dict(kind=KIND,measurement=raw,files={k:files[k]['sha256'] for k in INPUTS}))
+    return W.digest(dict(kind=KIND,measurement=raw,files={k:v['sha256'] for k,v in files.items()}))
 
 
 def options(root):
@@ -112,7 +126,7 @@ def options(root):
                 entry = W.read(receipt)
                 rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed'],
                                  method=entry.get('method','marginal')))
-    methods = [key for key in ('paired','marginal') if safe_path(root,PROFILES[key]).is_file()]
+    methods = [key for key in ('paired','cascade','marginal') if safe_path(root,PROFILES[key]).is_file()]
     return dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
 
 
@@ -186,26 +200,35 @@ def estimate(key,method='marginal'):
     root = W.ROOT
     folder = directory(root,key)
     files = W.read(safe_path(root,PROFILES[method]))['files']
-    paths = {k:asset(root,files[k]) for k in INPUTS}
+    paths = {k:asset(root,files[k]) for k in (('limits',) if method=='cascade' else INPUTS)}
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
     dest = folder/'result.json'
     if not dest.exists():
-        fit = (paired_fit(paths,observed) if method=='paired' else
-               joint.infer(paths['calibration'],paths['limits'],observed))
-        test = background.infer(paths['calibration'],W.read(paths['reference']),observed)
-        W.require(fit['observation_sha256']==test['observation_sha256']==W.sha(observed)
-                  and fit['point']['observed']==test['observed'] and fit['point']['unknown']==test['unknown'],
-                  'Use identical isolated measurements for the two decisions.')
+        cal = W.read(paths['limits'])
         profiles = {k:[dict(distance_mm=n['distance_mm']) for n in p['nodes']]
-                    for k,p in W.read(paths['limits'])['profiles'].items()}
-        W.write(dest,dict(fit,id=key,profiles=profiles,background=test,
-                          reference_sha256=files['reference']['sha256']))
+                    for k,p in cal['profiles'].items()}
+        if method=='cascade':
+            import gegi_direct_pair_response as cascade
+            bounds = cascade.infer(cal,W.read(observed))
+            fit = dict(kind=KIND+'_cascade',region=bounds,decision=bounds['decision'],
+                       observation_sha256=W.sha(observed),region_sha256=files['limits']['sha256'])
+        else:
+            fit = (paired_fit(paths,observed) if method=='paired' else
+                   joint.infer(paths['calibration'],paths['limits'],observed))
+            test = background.infer(paths['calibration'],W.read(paths['reference']),observed)
+            W.require(fit['observation_sha256']==test['observation_sha256']==W.sha(observed)
+                      and fit['point']['observed']==test['observed'] and fit['point']['unknown']==test['unknown'],
+                      'Use identical isolated measurements for the two decisions.')
+            fit.update(background=test,reference_sha256=files['reference']['sha256'])
+        W.write(dest,dict(fit,id=key,profiles=profiles))
     report = W.read(dest)
+    fields = {'limits':'region_sha256','reference':'reference_sha256','calibration':'calibration_sha256'}
     W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
-              and [report[k+'_sha256'] for k in ('calibration','region','reference')]==
-                  [files[k]['sha256'] for k in INPUTS],'Resume the same measurement and calibration.')
-    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=report['point']['observed'],
+              and all(report[fields[k]]==files[k]['sha256'] for k in paths),
+              'Resume the same measurement and calibration.')
+    counts = [sum(v['marks'].values()) for v in report['region']['observations']]
+    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
             observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
 
 
@@ -215,11 +238,14 @@ if __name__=='__main__':
     setup = commands.add_parser('link')
     for field in INPUTS:
         setup.add_argument('--'+field,type=Path,required=True)
+    commands.add_parser('link-cascade').add_argument('--limits',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
     run.add_argument('--method',choices=tuple(PROFILES),default='marginal')
     args = parser.parse_args()
     if args.mode=='link':
         link(args.calibration,args.limits,args.reference)
+    elif args.mode=='link-cascade':
+        link_cascade(args.limits)
     else:
         estimate(args.id,args.method)

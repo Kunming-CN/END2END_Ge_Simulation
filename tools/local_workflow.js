@@ -4148,7 +4148,7 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',marginal:'Original marginal bounds'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds'};
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
@@ -4211,25 +4211,30 @@ function showObservation(reply){
     excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
   const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};
   box.replaceChildren(node('h4',headings[r.decision.status]||'Position unresolved'));
-  const metrics=featureMetrics([['Exposure per view',fmt(1000*p.seconds)+' ms'],['Known triggers · A / B− / B+',p.observed.join(' / ')],
-    ['Unresolved parents',p.unknown.join(' / ')],['Barium-only test',test[t.decision]]]);
-  box.append(metrics);
-  if(r.decision.zero_co_permitted)box.append(node('p','The joint region includes zero cobalt activity. A fitted point can appear even when no cobalt is present.'));
-  if(t.decision!=='unavailable')box.append(node('p','The separate background test has an upper p-value of '+fmt(t.p_upper)+
+  const metrics=[['Exposure per view',fmt(1000*b.seconds)+' ms'],['Known triggers · A / B− / B+',reply.receipt.observed.join(' / ')],
+    ['Unresolved parents',b.observations.map(v=>v.unknown).join(' / ')]];
+  if(t)metrics.push(['Barium-only test',test[t.decision]]);
+  box.append(featureMetrics(metrics));
+  if(r.decision.zero_co_permitted)box.append(node('p','The joint region includes zero cobalt activity.'+
+    (p?' A fitted point can appear even when no cobalt is present.':'')));
+  if(!t)box.append(node('p','This calibration accounts for both cobalt photons in the same decay. It reports joint distance and activity intervals using measured trigger categories.'));
+  else if(t.decision!=='unavailable')box.append(node('p','The separate background test has an upper p-value of '+fmt(t.p_upper)+
     ' at the '+fmt(100*t.alpha)+'% level. A rejection alone does not identify a source or give a distance.','muted'));
   else box.append(node('p','Too few known triggers for a background comparison.','muted'));
   const method=observationMethods[reply.receipt.method||'marginal'];
   box.append(node('h5',fmt(b.confidence*100)+'% nominal outer region · '+method),
     sourceStudyRangeTable(r.profiles,[['Measured',b]]),
     node('p','These ranges allow for finite calibration, observation noise from counting statistics and unknown signals within the two modeled rays. Other directions and distances are outside this model.','muted'));
-  box.append(node('h5','Best fit using known triggers'));
-  if(!p.best.length)box.append(node('p','The fit could not distinguish the input responses.'));
-  else box.append(sourceStudyRows(['Side','XYZ (mm)','Distance (mm)','Co (kBq)','Mean Ba (thousand/s)','Local SD (mm)'],
-    p.best.map(x=>[x.source_mm?x.side:'No cobalt',x.source_mm?x.source_mm.map(fmt).join(', '):'—',
-      x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
-      x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
-  box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
-  if(reply.validation)observationValidation(box,p,reply.validation);
+  if(p){
+    box.append(node('h5','Best fit using known triggers'));
+    if(!p.best.length)box.append(node('p','The fit could not distinguish the input responses.'));
+    else box.append(sourceStudyRows(['Side','XYZ (mm)','Distance (mm)','Co (kBq)','Mean Ba (thousand/s)','Local SD (mm)'],
+      p.best.map(x=>[x.source_mm?x.side:'No cobalt',x.source_mm?x.source_mm.map(fmt).join(', '):'—',
+        x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
+        x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
+    box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
+    if(reply.validation)observationValidation(box,p,reply.validation);
+  }
   if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
   const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
   box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{
@@ -4254,7 +4259,8 @@ async function openObservation(upload){
     if(upload){
       const file=$('gegi-observation-file').files[0];
       if(!file||file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
-      const route=observationRoute+($('gegi-observation-method').value==='paired'?'/paired':'');
+      const method=$('gegi-observation-method').value;
+      const route=observationRoute+(method==='marginal'?'':'/'+method);
       const response=await fetch(route,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
       reply=await response.json();
       if(!response.ok)throw Error(reply.error||'Could not analyze this observation.');
