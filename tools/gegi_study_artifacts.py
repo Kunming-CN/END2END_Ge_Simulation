@@ -93,6 +93,7 @@ COBALT_INCIDENCE = 'gegi_cobalt_incidence_v1'
 COBALT_CONTACT_RESPONSE = 'gegi_cobalt_contact_response_v1'
 COBALT_DIRECT_PARENT = 'gegi_cobalt_direct_parent_v1'
 POSE_RANGE_RESPONSE = 'gegi_pose_range_response_v1'
+POSE_RANGE_PROFILE = 'gegi_pose_range_profile_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -237,6 +238,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'cobalt_contact_response': COBALT_CONTACT_RESPONSE,
                'cobalt_direct_parent': COBALT_DIRECT_PARENT,
                'pose_range_response': POSE_RANGE_RESPONSE,
+               'pose_range_profile': POSE_RANGE_PROFILE,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -2930,6 +2932,15 @@ def _identity(root, config, value, path, read):
             and value['views'].keys()==study['recordings'].keys()
             and all(r['observation']['record']==study['recordings'][k]['record'] for k,r in value['views'].items()),
             'Retain the original acquisition cutoffs, committed cards and independent calibration.')
+        return 'bound'
+    if kind==POSE_RANGE_PROFILE:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,p=read(value['pooled'])
+        W.require(value['pooled']==refs.get('pooled_pose_response')
+                  and value['response']==refs.get('pose_range_response')
+                  and [(c['case_id'],c['unknown']) for c in value['cases']]==
+                      [(c['case_id'],c['unknown']) for c in p['cases']],
+                  'Preserve the isolated observations, unknowns and calibrated pose response.')
         return 'bound'
     if kind==POSE_RANGE_RESPONSE:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6095,6 +6106,9 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
                       cobalt={p:_pick(t,('known','unavailable')) for p,t in r['cobalt'].items()})
                for k,r in value['views'].items()}
         return dict(result,views=views,**_pick(value,('exposure_ns','live_ns')))
+    if kind==POSE_RANGE_PROFILE:
+        cases=[_pick(c,('case_id','status','example','maxima','region','unknown')) for c in value['cases']]
+        return dict(result,cases=cases,confidence=value['confidence'])
     if kind==POSE_RANGE_RESPONSE:
         profiles={k:[_pick(n,('source_mm','distance_mm','offsets')) for n in row['nodes']]
                   for k,row in value['profiles'].items()}
@@ -7762,6 +7776,8 @@ def results(root, config):
             if r['kind']==COBALT_DIRECT_PARENT and r['binding_status']=='bound'),None)
         mixed_activity['pose_range_response']=next((r['summary'] for r in artifacts
             if r['kind']==POSE_RANGE_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['pose_range_profile']=next((r['summary'] for r in artifacts
+            if r['kind']==POSE_RANGE_PROFILE and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts

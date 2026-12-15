@@ -3458,6 +3458,16 @@ three offsets before computing equal-exposure shares. Register
 and `single_parent_matrix`. The range control is conditional on either
 of the two known rays and describes direct interactions only.
 
+`gegi_pose_range_profile.py --declaration INPUT --output RUN` combines
+the above `response` and the original `pooled` isolated measurements.
+Each segment joins two nonnegative Co columns in the presence of a
+separate Ba column. Profile the two intensities and solve for the
+interior maximum or an endpoint. The confidence construction reuses
+any stored feasible zero-Co solution. It certifies that the entire
+modeled range remains possible. Without this certificate the region
+is unresolved. Register `pose_range_profile` with `pose_range_response`
+and `pooled_pose_response`.
+
 `gegi_continuous_source_clock.py --declaration INPUT --output RUN`
 retains the input watermark, settled prefix and original ADC state.
 For an empirical mark with delay d, the last possible parent time

@@ -2,6 +2,30 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR187 merged as af79679ad818f2d56f1ba8a73e15af0fb68cef03. Release
+student-runtime-a89420b385db includes the geometric range control.
+Session 95366 completed measured block 13. First 14 blocks have
+10905 positive groups, 10714 qualified. Keep joins 0–10 and wait
+for native collection and readout to exit before the remaining joins.
+
+**Continuous distance in the isolated observation model.** Under
+`pose-range-profile-dec15/` declaration
+1ed2fa9794c9ff60bd1b629ffa59ab80d6b2f8feebb4913f926b48dbbea4f6eb,
+execution/COMPLETE.json
+0e40218c22305883c9c5f1b64c5a4bd76c1498e2dcb70d9393728e1f69e8ef7f,
+reopened study 05483f2e87bec69575dfb9d8b0e481e2bc367f4fcc63fcf971b87c7f99b5526c.
+For case 2 the known-only maximum is on the left at 61.413 mm
+(configured 56.569 mm), Co 63.349 kBq and mean initial Ba 116229/s.
+For case 3 the maximum is on the right at 109.848 mm (configured
+113.137 mm), Co 32.776 kBq and mean initial Ba 224341/s. Cases 1
+and 4 remain unsupported by the calibration categories. All four
+cases have saved feasible background-only solutions with zero Co
+activity and zero Co intensity in each category. These witnesses
+remain valid for every interpolated offset. Both entire segments
+remain in the conditional simultaneous regions. The two errors
+cannot characterize localization precision. No new input, transport
+or readout. Preserve the separate continuous-acquisition failures.
+
 PR186 merged as ac46958f0afec3ed8e6730ff53449fe7d78cb5e6. Release
 student-runtime-10372ea8a152 includes the continuous two-rate fit.
 Session 29047 completed measured block 12. Through the first 13
