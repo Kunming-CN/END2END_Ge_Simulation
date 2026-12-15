@@ -82,11 +82,14 @@ from isolated first triggers. The M4 measurement scorer preserves
 open views, ties, extrapolations and zero-Co outcomes for continuous
 imports. Anonymous continuous export is complete. Reuse saved records without
 refitting. Keep shared measurements out of independent denominators.
-To decide whether observation statistics alone can resolve distance,
-use the final direct-pair calibration with unknown Co and initial Ba
-rates. For each ray test possible coincidence of all 15 exact category
-rates at its two endpoints. Use one common response, all paired
-constraints and no observed cases. Do not change the estimator.
+Exact-rate comparison under the final direct-pair calibration is
+complete. See tools/M3_SOURCE_LOCALIZATION.md for the left ambiguity
+and the right exclusion. Next use a matched independent background
+observation in the joint position interval. Preserve its own exposure,
+clock, calibration uncertainty and missing marks. Keep any transfer
+of the initial Ba rate explicit. Neither configured rates nor
+previous calibration donors are independent background measurements.
+No tuning or re-evaluation of sealed observations.
 Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.
 Keep the original

@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Exact endpoint rates with both strengths free.** In
+`cascade-endpoint-rates-dec15`, declaration
+980be35a10ccc1acc9bb2e405cc0a93808bff732895ff9d3e83666a6c1b406af
+precedes result 85378cb8148e777e926d5b4d299e76cbb3489c58f1cc85acb99c36393294cde8.
+An independent decimal and rational check
+bac134b1022bde67855d57d2b4b385bb25571d9659a625fd8cc1b38cdbbaf1d5
+verified all 66 intervals, 42 differences and 15 identical left
+rates at 56.5685 and 113.1371 mm. Near Co and Ba (1,1) and far
+(0.5,2.56446105) use one shared response. In this outer set the
+worst-case mean absolute distance error of a point estimator is
+at least 28.2843 mm. Equality requires a Ba difference of at least
+0.387728 times the sum of Co strengths. On the right equality
+would require an above fraction at most 0.118149 against a calibrated
+minimum of 0.390052. See tools/M3_SOURCE_LOCALIZATION.md. Applies
+only to the isolated five-category model. No acquired cases entered
+this check and no physical resolution was estimated.
+
 **Anonymous continuous export.** The original paired and cascade
 readouts yielded 72/33/2 and 46/15/25 committed cards in
 `observation-control-dec15/stream`. The final paired view and first

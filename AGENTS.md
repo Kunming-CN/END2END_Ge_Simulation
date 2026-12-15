@@ -22,6 +22,10 @@ its point residuals as distance intervals or rescore prior cases.
 Reuse the two anonymous continuous exports. For the exact-rate
 question retain one shared response across poses and both hypotheses,
 all five categories, the simultaneous limits and paired differences.
+The exact endpoint question is sealed. Left equality with free rates
+is possible within the current isolated bounds. Right equality is
+excluded. Use independent background evidence for the remaining
+ambiguity. Do not treat configured Ba activity as measured data.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

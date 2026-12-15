@@ -261,6 +261,8 @@
       "tools/gegi_direct_pair_support.py",
       "tools/gegi_direct_pair_complement.py",
       "tools/gegi_direct_pair_response.py",
+      "tools/gegi_category_identifiability.py",
+      "tools/gegi_cascade_endpoint_rates.py",
       "tools/gegi_fraction_readout.py",
       "tools/gegi_fraction_region.py",
       "tools/gegi_count_stop_holdout.py",

@@ -3964,6 +3964,17 @@ distances. By the triangle inequality at least one of the two mean
 absolute radial errors is at least half their separation. This
 worst-case statement concerns the saved category bounds only.
 
+For the direct-pair calibration with unknown source and background
+intensities use `python tools/gegi_cascade_endpoint_rates.py
+--declaration INPUT` in the transport environment. The declaration
+links the frozen calibration and specifies `co_near`, `co_far` and
+`ba_near` as strings `1`, `1/2` and `1`. Compare the two aligned
+views that exchange the endpoints. The analytic exclusion permits
+any positive cobalt ratio. Else seek one common calibration at the
+declared ratio, verifying every probability, difference and rate by
+exact arithmetic. Failure to construct a witness leaves the case
+undecided. See [the derivation](M3_SOURCE_LOCALIZATION.md).
+
 For a separate paired projection use the existing scientific Python
 environment. Run `gegi_paired_trigger_difference.py --source CAL.json
 --limits BOUNDS.json --output DIFF.json`, then
