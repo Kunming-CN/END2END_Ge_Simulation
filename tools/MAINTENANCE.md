@@ -4527,6 +4527,13 @@ seen on only one schedule. A paired schedule counts once per outcome.
 The count law is conditional on the modeled currents. A training
 zero cannot eliminate a source.
 
+For continuous training data, `gegi_spatial_radial_records.py`
+joins the saved cone intersections to the timeline by trigger ID.
+Use the linked timeline for all accepted triggers, including other
+and neither. The radial index contains only finite crossings. Its
+bounds count whole triggers whose solutions are entirely or partly
+within a closed interval in world mm before an exclusive ADC tick.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

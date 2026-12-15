@@ -120,20 +120,16 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The discrete joint count law is complete. In view A each complete
-vector is supported by just one training schedule within its source
-hypothesis. End exact count matching. Do not fit rates to these
-empirical zeros or add pseudocounts. Keep the measured angular
-information needed for distance. In the continuous training records
-the original signed-cone crossings already contain world radii in
-mm. The five categories discard the radius. Recover the entire
-set of positions on each ray per accepted trigger, with the
-original time, every viable ordering, tangencies and double roots.
-Use the saved intersections without new angle fits. Keep separate
-the triggers with no usable cone, those with no finite crossing,
-and the initial Ba controls. Do not make independent photons from
-multiple alternatives. Use paired training schedules only, preserve
-the held calibration, and do not use a single crossing as a position.
+The signed radial solutions are linked to all 361 training records.
+Preserve the original crossing modes, both roots, side and the
+per-trigger identity. The full-segment counts recover the original
+categories. Next make radial measurements available for new
+anonymous continuous exports. Preserve old label-only files and
+never infer a missing radius. Use the installed geometry, the
+original fitted order alternatives and only settled triggers. Keep
+the set of radial solutions together for each trigger and compare
+whole records under the paired activity model. Preserve purely
+geometric support separately from the likelihood of a source.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

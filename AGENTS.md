@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+Continuous training radii are linked to all 361 recordings.
+Keep all 2185 signed solutions on 547 triggers. No new fit or
+single-root choice. Leave prior label-only measurements unchanged.
+
 The joint count law has no repeated complete A-view outcomes
 across training clocks within any one hypothesis. End exact count
 matching. Preserve the signed radial solutions already stored for

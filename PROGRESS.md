@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous radial geometry.** In
+`spatial-reference-windows-dec15/clock-patterns/radial` declaration
+1dfb7cfdb542142e07bf39b7f42b0cd51d261850f00b7740198a87ec0cb113f2
+produced 0730475b31eea88e93d5d4c63c04d619f781a6dbccc0c9b4a8327cb56e5258c6.
+The 361 distinct training histories have 8292 other and 809 neither
+triggers. Of 547 with finite crossings, 186 reach only the left
+ray, 224 only the right and 137 both. The 2140 cone and ray pairs
+give 2185 solutions including 45 double roots. The 76 paired
+background controls contain 64 of the 547 crossing triggers.
+Full-ray exclusive and inclusive counts agreed for every recording.
+For each trigger with a crossing, the span across all stored radii
+has median 0.000192738 mm and maximum 50.4035 mm. Of the 547, 527
+have more than one numerically distinct radius. This includes
+near-identical fitted alternatives. Neither the span nor the number
+of roots measures distance uncertainty. No held sample was read.
+
 **Finite whole-record response.** In
 `spatial-reference-windows-dec15/clock-patterns/record-law` declaration
 b0bd9ecc60ab4b12f2eecc2281349810aae37e302d9a2c4d5a92d131df2373a0

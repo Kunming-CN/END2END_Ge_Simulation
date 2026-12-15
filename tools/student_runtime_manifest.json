@@ -294,6 +294,7 @@
       "tools/gegi_spatial_stream_angles.py",
       "tools/gegi_spatial_stream_control.py",
       "tools/gegi_spatial_prefix_calibration.py",
+      "tools/gegi_spatial_radial_records.py",
       "tools/gegi_spatial_rate_transfer.py",
       "tools/gegi_spatial_record_law.py",
       "tools/gegi_spatial_recording.py",
