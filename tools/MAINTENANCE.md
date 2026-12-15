@@ -3394,6 +3394,18 @@ probabilities because the emission sample is shared. The three-view
 share covariance uses first-order propagation. Register
 `cobalt_direct_parent` alongside `cobalt_incidence`.
 
+`gegi_pooled_pose_response.py --declaration INPUT --output RUN`
+uses one common scale per exclusive trigger category multiplied by
+the direct geometric offset. Calibrate on the eight original first
+halves and compare with the reserved second halves. Invert the sum
+of independent unequal binomials for each common scale. The joint
+region shares the products of Co rate and category scale across poses,
+with separate Ba donor constraints. It conditions on fixed simulated
+geometric offsets. The empirical maximum uses known marks only. A
+missing calibration category can prevent that estimate while the
+region remains available. Register `pooled_pose_response` alongside
+`cobalt_direct_parent`, `single_parent_matrix` and `parent_response_sets`.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
