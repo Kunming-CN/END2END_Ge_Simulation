@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Paired trigger constraints.** Under `paired-trigger-difference-dec15`
+declaration fdc4a62e336ec02707d5a2ea1a18e010b9a8df4846b692cc7d837e224cad81ba,
+differences 423267f5eab41a92c07100d69d903be0541c1cbc6292515a7aac95150a7c8aad,
+calibration 3ba4a71ab226e29a236bae3cdabe1d55da0e45a0447eba56a235cdf59aae2348
+and algebra 761c97b0619338aceda7af5ec5723d9ff4dbc60ea26d5d98e386fdb8ddc2acd1
+are sealed. The same 500 coupled guided decays at seven locations
+give 42 one-sided trigger differences. The 168 marginal tails
+were recomputed at the common 1/4200 allocation. All unknown mass
+is included. The left near minus far probability has bounds
+[0.0202497, 0.127602] under this independent-ordinal model.
+
+At unit Co amplitude and zero Ba, the exact left equality witness
+was feasible at each endpoint under the reallocated marginals alone.
+Adding the paired constraints excluded it at each endpoint. Each
+of the 20 segment models admits positive Co with free observations.
+Empty input still permits zero Co on both rays. This is a structural
+gain within the model. It supplies no held-out distance error or
+experimental coverage. No prior observation was refit. The new
+paired CLI uses a separate calibration from the Control default.
+
 **Exact-rate ambiguity of the five-category calibration.** Under
 `category-identifiability-dec15`, declaration
 fac3bab9701207e3dd31ba06ffb65c3297bd0fcccf70f85c3078b551adf11f9d

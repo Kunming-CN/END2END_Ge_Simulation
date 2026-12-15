@@ -75,6 +75,9 @@ The shared-column category equality check is sealed. Preserve the
 left-endpoint witness and right conflict. Its worst-case bound is
 conditional on the saved marginal response set. Keep the original
 calibration unchanged when exploiting paired trigger information.
+The 42 guided differences and separate paired projection are complete.
+Use the new joint allocation for the paired method. Preserve the old
+Control profile and all results. No new position or threshold scan.
 
 ## Current owner update — 2026-12-14
 

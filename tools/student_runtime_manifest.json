@@ -216,6 +216,8 @@
       "tools/gegi_position_pair.py",
       "tools/gegi_aligned_cobalt_response.py",
       "tools/gegi_position_region.py",
+      "tools/gegi_paired_trigger_difference.py",
+      "tools/gegi_paired_trigger_region.py",
       "tools/gegi_joint_position.py",
       "tools/gegi_background_test.py",
       "tools/gegi_background_controls.py",

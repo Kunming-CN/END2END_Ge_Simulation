@@ -36,9 +36,11 @@ fixture is separate from science data. M4 now scores sealed estimates
 against separate position truth. Preserve missed sides, non-detections,
 uninformative ranges and unknowns in the denominator. Exact category
 rates can coincide on the left under the saved marginal limits.
-Next use the seven guided columns' paired decay ordinals to bound
-trigger differences directly. Keep the original response version
-and all held-out measurements sealed. Preserve the joint error budget.
+The coupled calibration excludes that equality with a common
+1/4200 allocation across 210 tails. Next expose the paired projection
+for new independent measurements in Control, retaining the original
+profile, identities, point fit and separate background test. Freeze
+the paired version before using any new independent holdout.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

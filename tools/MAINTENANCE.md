@@ -3713,6 +3713,27 @@ distances. By the triangle inequality at least one of the two mean
 absolute radial errors is at least half their separation. This
 worst-case statement concerns the saved category bounds only.
 
+For a separate paired projection use the existing scientific Python
+environment. Run `gegi_paired_trigger_difference.py --source CAL.json
+--limits BOUNDS.json --output DIFF.json`, then
+`gegi_paired_trigger_region.py export --source CAL.json --limits
+BOUNDS.json --differences DIFF.json --output PAIRED.json`. Supply
+local paths. For new isolated data run `gegi_paired_trigger_region.py
+infer --calibration PAIRED.json --observation INPUT.json --output
+RESULT.json`. Retain the original Control profile alongside it.
+
+For each pair let D be the normalized trigger-weight difference
+multiplied by the parent denominator. For independent ordinals and
+weight cap C, the expected product of C+D is bounded by the nth
+power of C plus the average expected difference, by the arithmetic
+and geometric mean inequality. Invert Markov's inequality using
+the lower product after unresolved outcomes. A common tail of
+1/4200 covers 42 ordered contrasts and 168 marginal tails together
+at nominal 95%. A bound on p(X)−p(Y) becomes linear after multiplying
+both sides by the same nonnegative endpoint amplitude. Only columns
+active together in that amplitude are linked. The region remains
+an outer projection for the two isolated rays.
+
 For one combined measurement run `gegi_joint_position.py --calibration
 CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
 Pass the derived aligned calibration, its matching simultaneous bounds
