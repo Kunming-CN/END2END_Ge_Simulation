@@ -14,6 +14,9 @@ groups, the original 20/17 closed views and the M4 comparison of five
 analyses on four distinct signals. No replacement trial or refitting.
 For future incomplete inputs keep the separate complete-view outer
 set out of full-record scoring. No completion is imputed.
+The free-rate center projection is complete. At reference rates all
+nominal centers permit the entire correct ray under the current bands.
+Reuse the 440 projections. End variations on this estimator.
 
 The 194 missing carrier times in 13 original groups were recovered
 at the unchanged drift cap. Reuse unfinished-clock-dec15, the

@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Free-rate range ambiguity.** The same center calculation with
+different feasible rates per candidate is sealed. Declaration
+60177b37d3c9e0719ed55a90835fe8ff12e7a9cf4d5d89fef3b9f68d8418ebe4
+and result 6271d291aace6e04e29b543a3a8b5c3234f771f745ced904fc3a0f050ea1aefe
+are under `continuous-uncertainty-dec15/centers`. For every nominal
+source on either ray the full correct ray survives. Both entire rays
+survive for true distances 56.5685–111.1320 mm on the left and
+60.3884–103.5693 mm on the right. The 20 by 22 projection retained
+435 nonempty intervals and five empty ones. An independent check
+of 870 ends, 6090 coordinate residuals and the hulls found a maximum
+standardized discrepancy of 2.50165408425336 and a maximum numerical
+hull excess of 7.11e-15. Left nominal strengths alone span 2.2741
+scales. The right solutions at all same-ray endpoints have positive
+Co. Right far admits right near at 43.1105 kBq and 166744.89 initial
+Ba decays/s. All statements concern the calibrated mean model at
+fixed band width. No measurement was refit and no physical resolution
+or required exposure follows. End that comparison.
+
 **Continuous model centers.** In `continuous-uncertainty-dec15/centers`
 declaration c95760e9a69c8dc603e628e77d4269dbec2a0616967e5bf8a8b8596bb3c11118
 fixed the 37 kBq and initial 175193.8858/s reference strengths, the

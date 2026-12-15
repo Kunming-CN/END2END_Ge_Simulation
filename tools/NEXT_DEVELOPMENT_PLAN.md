@@ -95,10 +95,12 @@ with two incomplete Co inputs. The full-window result stays unavailable.
 The five linked analyses on four exposure sets are now visible in
 Control. Do not add replacement trials. For new open recordings
 the complete views give an outer set separate from full-view
-estimates. The fixed-rate spans and universal rate pair test are
-complete. For actual separation at the modeled means let competing
-activities vary by position. Use the fixed reference centers under
-the original hulls. No new draws or observation fits. Keep the original
+estimates. With free activities every nominal modeled center retains
+the whole correct ray under the frozen bands. End work on this
+estimator. For the next source constraint use spatial information
+from the measured interactions themselves. Start with saved signals,
+keep joint alternatives for paired faces, orders and finite vertices.
+Do not rerun the previous 26/30/31 or 47/62 analyses. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,
 preserve paired backgrounds, include every side and retain an explicit

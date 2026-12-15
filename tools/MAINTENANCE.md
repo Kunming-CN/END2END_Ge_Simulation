@@ -4168,6 +4168,20 @@ rate pair explaining every knot pair is sufficient for full ambiguity.
 Its absence alone cannot establish resolution. Rates are free to
 differ between competing hypotheses in the actual interval calculation.
 
+Then run the same script with `--profile --declaration PROFILE`.
+Bind `centers` to the previous support file and include the current
+software hashes and scope. The two source rates are now independent
+between candidate knots. At each knot the two cobalt columns coincide.
+Use one cobalt amplitude, one initial barium amplitude and the fractional
+coordinate of the true model center along its segment. The constraints
+are linear. Project both ends of the feasible fraction and intersect
+over all candidate knots on a ray. With positive cobalt at adjacent
+knots, convex combinations of endpoint solutions sweep every intermediate
+distance in amplitude coordinates. Zero cobalt permits the whole ray.
+`profiled.json` reports ranges of **true center distances** that keep
+every candidate on the specified ray. This is a property of the fixed
+model bands. No experimental observations are used.
+
 To use the original local fit in Control, run
 `python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
 In **Analyze a three-view observation**, select **Continuous readout ·
