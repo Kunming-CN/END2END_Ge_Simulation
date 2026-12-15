@@ -2981,6 +2981,27 @@ Control displays the paired ranks, allowed activity assignments,
 distance set and independent records. Projection takes the union
 across assignments. A missing readout remains unavailable.
 
+For the archived Cs137 parent law use `gegi_prompt_cesium.py
+--declaration INPUT --output DIRECTORY`. The
+`gegi_prompt_cesium_v1_declaration` binds the saved activity comparison,
+campaign completion, ordered complete block receipts, model inputs
+and current native reference. Use the original `cs137-left` group.
+Retain the sparse positive roster, zero mass and all group delays.
+Prepare and collect batch.json with the existing parent native worker.
+Only groups capable of entering the original recording need currents.
+
+Run `gegi_prompt_mixed_position.py --declaration INPUT --native COMPLETE.json
+--output DIRECTORY` in the original readout environment. The original
+Cs bank has no early pulses. Unchanged in-window histories reuse the
+previous count pairs. A missing pulse keeps its entire affected
+reference unknown. A known reference pair at or below the observation
+in both coordinates can certify retention if it ties or exceeds the
+observed distance for the componentwise minimum possible centroid.
+The distance difference then increases or stays fixed for every
+completion. Other incomplete tests remain unresolved. Register the
+result as `prompt_mixed_position` alongside the original
+`mixed_position_activity` to see both comparisons in Control.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

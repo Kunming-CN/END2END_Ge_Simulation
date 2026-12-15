@@ -4130,7 +4130,24 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
-  panel.append(node('h4','Mixed-source position and activity'),
+  if(data.prompt){
+    const {census,summary,observed,independent}=data.prompt;
+    const outcome=r=>r.upper_rank!=null?rank(r)+(r.status==='excluded'?' excluded':' retained'):
+      (r.status==='retained_for_all_completions'?'Retained':'Unresolved')+' ('+r.missing+' incomplete)';
+    panel.append(node('h4','Mixed positions with early Cs-137 signals'),
+      node('p',census.early+' of '+census.groups+' signal groups from '+census.parents+
+        ' cesium decays can enter this recording. The comparison reused '+summary.reused+' readouts, calculated '+
+        summary.simulated+' with new signals and left '+summary.unavailable+' unavailable.'),
+      node('p','Cobalt positions still possible in mm are '+positions(observed.possible)+
+        '. The two activity columns give Cs-137 / Co-60 in kBq.'),
+      sourceStudyRows(['Cobalt XYZ (mm)',rates('as_configured'),rates('exchange_activities')],
+        Object.keys(data.positions_mm).map(id=>[position(id),outcome(observed.tests.as_configured[id]),
+          outcome(observed.tests.exchange_activities[id])])),
+      node('p','Ranks above 1 / 20 are retained. Unresolved entries have missing signals. These positions cannot be excluded.','muted'),
+      sourceStudyRows(['Independent case','Possible positions (mm)'],independent.map(r=>
+        [r.case_id,r.status==='available'?positions(r.possible):'Missing charge response'])));
+  }
+  panel.append(node('h4',data.prompt?'Original reference without early Cs-137 signals':'Mixed-source position and activity'),
     node('p','Retained cobalt positions in mm are '+positions(obs.projection.retained)+
       '. Distances from the detector centre in mm are '+(obs.projection.distance_set_mm.map(fmt).join(' or ')||'unavailable')+'.'),
     node('p','Of '+(obs.counts[0]+obs.counts[1])+' accepted triggers, '+obs.counts[0]+

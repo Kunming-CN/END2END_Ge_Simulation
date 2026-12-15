@@ -38,6 +38,34 @@ software release student-runtime-ef808ab32789 includes the independent
 mixed physical cases.
 PR144 merged as b845efc7489672a90251ef86bdafdc34624d6998. The shared
 software release student-runtime-2a549bf02592 includes the causal bounds.
+PR145 merged as 25f2cb54148222ff58829594e01bbaa5f0419033. The shared
+software release student-runtime-38610ac19d79 includes the two activity
+assignments in Control.
+
+**Early Cs137 response in the mixed acquisition.** Reused all 30
+archived cs137-left transport blocks from gegi-10m. Of 300,000 parents,
+285,682 give zero and 14,318 give 14,326 groups. The parent clock puts
+14,229 beyond the live window even at birth time zero. Session 69611
+computed the other 97 using the current boundary model and saved fields
+in 93 s. Preserve all 92 qualified responses and five incomplete ones.
+Block/local IDs 6/4026, 16/9948 and 18/3113 reached the step limit.
+6/9443 and 7/4881 stopped without contact. No new transport or field solve.
+
+Session 51922 reused 80 complete readouts, computed 64 with new currents
+and retained eight unknown. With Cs137/Co60 at 185/37 kBq, replicates
+3 and 9 (zero based) used 6/4026 and 7/4881 respectively at all four
+positions. The lower rank is 1/20 in all four comparisons, leaving each
+unresolved. With 37/185 kBq only (80,0,80) mm is retained at 2/20.
+The union still allows both sides and 56.569 or 113.137 mm. The first
+independent observation also admits all four in the outer set. Three
+others remain unavailable. No continuous location or coverage claim.
+Control reopened mixed-prompt-cesium-dec14 alongside the earlier model.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-prompt-cesium-dec14/`,
+declaration.json df66069e3db08f8f5657f0cbb211bf6a50f215c7ca008bf94141f5f1f5547e9c.
+inputs/batch.json 9b32b561cc0f6d126a949a6d368419085f5ae9ef32b7c4ffe03d7dc133ccdeb0.
+native/COMPLETE.json a7b9d5db555ea87d115a17a2be0d7dce085d1115c0a42dfc45e00d9b661a60d2.
+position/COMPLETE.json e1d4ed523af24f29d2c0b302c03e749a0ce65db09c87d76b93fdddfc23fba19b.
+study.json 8f55bf88b2f9c5a9de51aa5639bdad44ba3d29dff1a677dcaba779b61ddea58f.
 
 **M3 activity and distance.** The original acquisition has 5,000 births
 in 0.022542158190979045 s before the readout tail. For the configured

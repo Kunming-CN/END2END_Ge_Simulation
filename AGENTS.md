@@ -121,8 +121,12 @@ All four positions remain possible in the three partial cases.
 Never tune the rank or regenerate the original 76 draws. The two
 activity assignments are complete. Reuse all 152 reference recordings.
 The original clock constrains total activity only. Both right-hand
-radii survive across assignments. Address the missing early Cs137
-response and keep the independent cases out of the calibration data.
+radii survive across assignments. The separate early Cs137 response
+is now complete. Reuse the 300,000 archived parents, 97 native groups,
+80 reused and 64 changed readouts. Keep all five incomplete currents
+and eight unavailable comparisons. The four positions remain possible.
+Keep independent cases out of calibration. Address the relation between
+unknown activity and position using measured strip and guard information.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
