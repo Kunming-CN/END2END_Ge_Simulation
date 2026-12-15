@@ -3537,6 +3537,14 @@ proposal with their original weights and denominator. The native
 batch uses the existing guided transport interface. A pair of
 intersections does not imply two deposits or two triggers.
 
+`python tools/gegi_direct_pair_support.py --declaration INPUT`
+uses the exported transport and the original position-region
+calibration. It joins the two emitted roots to the deposited energy
+of their descendants and checks energy closure. Split the tail
+budget over membership and conditional double deposits across
+positions. These bounds apply to simulated direct contributions.
+Keep this classification separate from all measured inputs.
+
 After the full measured region is sealed, run
 `python tools/gegi_common_line_validation.py --declaration INPUT
 --region REGION --cascade CASCADE`. The optional cascade file is

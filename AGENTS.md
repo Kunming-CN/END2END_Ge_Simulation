@@ -2,7 +2,8 @@
 
 ## Current continuation — 2026-12-15
 
-The 1341 direct-pair transports are sealed. Keep all 617 zero
+The 1341 direct-pair transports and 134 double deposits are sealed.
+Keep ancestry outside the measured estimator. Keep all 617 zero
 deposits. Resume only missing groups in the 724-group native plan
 under direct-pair-stratum-dec15. For the complement reuse the original
 paired guides outside the two-ray intersection mask, with their

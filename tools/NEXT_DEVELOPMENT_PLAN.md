@@ -66,7 +66,9 @@ estimate unchanged. No assignment from proximity. The paired
 whole-parent cascade response is complete. Six of seven guided
 positions have no observed double contribution. The stratum in
 which both emitted line rays intersect the Ge volume is now
-transported. Complete its original native plan and apply the same
+transported. All seven positions have double deposits. Preserve
+the conditional support and the sparse off-axis limits. Complete
+the original native plan and apply the same
 isolated first-trigger rule. Retain the paired calibration for
 its complement including scattered photons. Keep the original
 seven paired columns and independent archive intact. Do not

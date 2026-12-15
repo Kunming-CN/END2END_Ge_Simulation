@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Direct double deposits.** Under `direct-pair-stratum-dec15`,
+declaration 6f0cf4bf544f04fa7edceea32fd3f871753a209d02192354cf91f94663011033
+precedes support 8f5da7789aad30c8e2507e85ca3ddb9daa9f9b05b587401b7e388d77c6ac7c37.
+All 724 positive groups close in Ge energy and track ancestry.
+The two line photons both deposit in 3, 7, 7, 2, 39, 30 and 46
+parents in the transport order below. There are 134 such responses
+over seven positions with shared emissions. Left near has direct
+mass 0.00139698 with simultaneous 95% limits [0.0008133, 0.0022201].
+Left far has 0.00015333 with [0.00008399, 0.00025974]. These limits
+cover only direct-pair deposits under the per-position independent
+decay model. No double deposit was observed in the complementary
+guide sample. Its physical probability is still open. No trigger
+or measured-source assignment follows from simulated ancestry.
+
 **Direct-pair transport.** The new calibration in
 `direct-pair-stratum-dec15` uses declaration
 b0bcad2438c41e61fafcaa622645e0d3a55eed00b724d96a6e00e9d87b39ceb0.
