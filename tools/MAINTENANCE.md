@@ -2874,6 +2874,25 @@ counts by line and exposure. Retain the full set of plausible coordinates
 including possible completions of missing decisions. Unknown source
 strength or background mixtures require a different observation model.
 
+To extend the position grid, declare the additional independent blocks
+with a `reference` binding to the original count study's COMPLETE.json.
+Use the same transport, export and native sequence for new positions only.
+In the readout declaration use kind `gegi_line_position_v1_declaration`,
+the same reference, and mark `first_trigger_any_step_contact_1_through_8`.
+Run the same count command in a new output directory. The old native
+currents provide the missing contact lists. The replay must reproduce
+every saved ADC hash and decision. The two analyses share the split.
+`known_exposure` compares trigger fractions by incident line.
+`conditional_on_trigger` compares the fractions of triggered photons
+whose first accepted coincidence has a positive step on any X strip 1–8.
+An unknown response can contribute no trigger, an unmarked trigger or
+a marked trigger. The possible set includes any location retained in
+at least one completion. The definite set requires every completion.
+Each method inverts separate two-sided Fisher tests with Bonferroni
+correction across lines. Report both sets separately. These methods
+require isolated events and known line blocks. They cannot assign
+sources in mixed acquisitions.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
