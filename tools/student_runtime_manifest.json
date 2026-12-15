@@ -165,6 +165,8 @@
       "tools/gegi_decay_position.py",
       "tools/gegi_decay_position_readout.py",
       "tools/gegi_mixed_position_readout.py",
+      "tools/gegi_independent_mixed_cases.py",
+      "tools/gegi_mixed_case_readout.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",
       "tools/gegi_parent_onset_proposal.py",

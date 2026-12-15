@@ -30,6 +30,45 @@ photon analysis.
 PR141 merged as 37c58229d02ef8d62dff9c2e58d2c5276cc99964. The shared
 software release student-runtime-95f3e3805e85 includes the whole-parent
 Co60 comparison.
+PR142 merged as 7e12393bdd6a0bb0305590dbd04d7d86f1ea665b. The shared
+software release student-runtime-2926d13cd12f includes the continuous
+mixed-source finite-grid comparison.
+
+**M3/M4 independent mixed observations.** In
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/independent-mixed-cases-dec14/`,
+session 2573 supplied eight fresh isotope-specific transport blocks.
+The four positions in frozen case order are (-80,0,80), (-40,0,40),
+(80,0,80) and (40,0,40) mm. Each recording consumes each fresh parent
+once. The four (Cs137,Co60) counts are (4141,859), (4181,819),
+(4213,787), (4190,810). Of 20,000 initial parents 19,038 have no
+deposit, 962 have deposits, and 801 groups start after the recording.
+Only 161 groups need drift. The four Cs137 groups inside the window
+have parent-relative delays of 0.1314, 0.2780, 0.1940 and 0.1485 ns.
+The frozen 500-parent Cs137 reference has no such early Ge group.
+Preserve this finite-library limitation. Do not add validation parents
+to the calibration library or change the original rank threshold.
+declaration.json 4a2c5cc904aa849c8c5de8b08e8ab44d2b13d6b4c441eb7bbd517cbdd13b9f7d.
+inputs/batch.json c7e49ba50c97619d540da517ba3a1fa5d11802f5a77200180acaa77756be2662.
+
+Session 44671 used the original fields for all 161 groups in 144.32 s.
+156 qualified, 5 remain unknown. The Co60 failures are case 2 local
+IDs 266 and 416 (step_limit), 269 (stopped_without_contact), case 3
+ID 202 and case 4 ID 25 (step_limit), all group 0. Saved endpoints
+for 266, 269 and 25 include electrons at x or y = -45 mm and z = 5.5 mm
+in detector coordinates. Cases 2/416 and 3/202 also show unresolved
+carriers near the broad faces away from that edge. Preserve every
+partial trace and both charge species. They are not completed contacts.
+
+Session 91625 retained all four independent cases and reused all 76
+frozen reference counts. Case 1 had 9 marked and 10 unmarked triggers.
+The upper ranks in case order are 2,1,10,1 out of 20. Both points
+at 113.137 mm remain, including the configured point. Cases 2–4 are
+unavailable due to the five response failures. Outcome over all four
+cases is zero unique correct, zero unique wrong, one multi-position
+set containing truth and three unavailable. No coverage estimate or
+validated position uncertainty follows from one available case.
+native/COMPLETE.json 8a932550721095f170e2eb73d25aeebb4465330e170e0a979854f54071f8bc3d.
+evaluation/COMPLETE.json 15fbf1cefd082dcc1431f8b3e5f08dc014c45827e87f07afe8dd4d6145757f3d.
 
 **M3 mixed-source position result, finite empirical model.** Under
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/mixed-position-readout-dec14/`

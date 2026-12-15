@@ -83,7 +83,12 @@ def prepare(output,library_binding,reference_full_binding):
     guided=library.get('kind')=='gegi_guided_cobalt_v1_native_batch'
     isolated=library.get('kind')=='gegi_isolated_line_response_v1_batch'
     decay=library.get('kind')=='gegi_decay_position_v1_batch'
-    if decay:
+    holdout=library.get('kind')=='gegi_independent_mixed_cases_v1_batch'
+    if holdout:
+        import gegi_mixed_case_readout as cases
+        W.require(library['native_reference']==reference_full_binding,'Keep the independent case detector.')
+        admitted,library=cases.native_batch(library)
+    elif decay:
         W.require(library['native_reference']==reference_full_binding,'Use the original decay response.')
         admitted,library=_decay_batch(library)
     elif isolated:
@@ -126,6 +131,8 @@ def prepare(output,library_binding,reference_full_binding):
             W.require(storage.encoded(group['steps'])==storage.encoded(original['expected_transport_steps']) and
                 group['group_origin_time_ns']==original['onset_from_parent_ns'],
                 'The native request must preserve every original transport step and internal parent clock.')
+            if holdout and parent['parent_origin_absolute_ns']+group['group_origin_time_ns']>=admitted['live_time_ns']:
+                continue
             groups.append({'parent_id':parent['parent_id'],'source_parent_identity':parent['source_parent_identity'],
                 'original_group_id':group['group_id'],'input_sha256':storage.sha(storage.encoded(group)),'group':group})
     output.mkdir(parents=True,exist_ok=True)
@@ -154,6 +161,10 @@ def prepare(output,library_binding,reference_full_binding):
             zero_parent_policy='Keep all zeros with their original angular weights. No density is assigned by this worker.',
             scope='One store for the two complete weighted position libraries. Separate denominators and local parent IDs.')
         plan['source_sha256']['tools/gegi_guided_cobalt.py']=W.sha(cobalt.__file__)
+    if holdout:
+        plan.update(independent_mixed_cases=True,live_time_ns=admitted['live_time_ns'],
+                    scope='Fresh independent cases with original parent clocks. Groups at or beyond the recording end stay in the transport census.')
+        plan['source_sha256']['tools/gegi_mixed_case_readout.py']=W.sha(cases.__file__)
     if decay:
         plan.update(decay_position_batch=True,
                     scope='Independent whole-parent position blocks. Preserve each block denominator and all descendants.')
@@ -239,7 +250,7 @@ def collect(output):
 def export(output,library_output):
     """Attach completed bindings in a new library; original records stay unchanged."""
     output,plan=checked(output,require_current_producers=False);library_output=Path(library_output).resolve()
-    W.require(not plan.get('importance_batch') and not plan.get('isolated_line_batch') and not plan.get('decay_position_batch'),
+    W.require(not any(plan.get(k) for k in ('importance_batch','isolated_line_batch','decay_position_batch','independent_mixed_cases')),
               'Keep distinct position measures separate from a uniform parent library.')
     W.require(library_output.is_relative_to(W.ROOT/'.local') and library_output!=bound(plan['library']),
               'Export a new project-local native-bound library; preserve the original source declaration.')

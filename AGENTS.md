@@ -112,9 +112,12 @@ Reuse all 2,000 parents, 98 groups and 94 triggered parents. Both
 radii remain possible at unknown strength. The mixed acquisition
 comparison on all 70 accepted trigger cards is complete. Preserve
 all 76 continuous readouts. Its unique finite-grid result assumes
-known activities and an empirical parent law. Next use independent
-fresh physical holdouts against the frozen comparison. Never tune
-the rank statistic or regenerate the original 76 draws.
+known activities and an empirical parent law. Independent physical
+holdouts are complete. One returned the correct radius with both
+directions, three are unavailable. Reuse all 20,000 fresh parents,
+161 native records, five unresolved traces and four outcomes. Address
+the missing surface charge response in the plan. Never tune the
+rank statistic or regenerate the original 76 draws.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
