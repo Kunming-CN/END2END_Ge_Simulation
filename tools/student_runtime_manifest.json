@@ -182,6 +182,7 @@
       "tools/gegi_initial_inventory_location.py",
       "tools/gegi_spectral_calibration.py",
       "tools/gegi_continuous_spectra.py",
+      "tools/gegi_clock_spectra.py",
       "tools/gegi_marked_pose_likelihood.py",
       "tools/gegi_count_stop_mixture.py",
       "tools/gegi_count_stop_holdout.py",

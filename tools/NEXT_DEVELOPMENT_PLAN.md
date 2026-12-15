@@ -427,6 +427,17 @@ Do not replay their electronics or repeat the original acquisition.
 Use the same measured spectral statistic and keep the alternative
 activity assignment separate. No inference of equilibrium for this case.
 
+The original single-view comparison is sealed. Neither activity split
+identified the correct side. Stop varying scalar spectra or rates.
+Use the existing line windows only to assess the inputs needed for
+near-field Compton reconstruction. The original 1332 keV region contains
+IDs 47, 59 and 62. Only 47 and 62 have candidate waveforms. Neither
+has a two-cell topology. Use the existing measured finite-site engine
+once with three and four sites respectively, the minimum covers for
+their measured strips. Keep all pairings, ambiguous outcomes, actual
+clocks and the rejected 59 summary. These inputs are conditional models.
+They do not assign isotope, select multiplicity or replace 26/30/31.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

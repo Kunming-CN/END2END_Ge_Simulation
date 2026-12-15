@@ -65,6 +65,27 @@ PR156 merged as 0c60cf003c9f48127049cb255496ed8109f6052e. The shared
 software release student-runtime-dd7207a64cae includes the initial inventory.
 PR157 merged as 827bbae972002577b6759e61f63b33a1622cd583. The shared
 software release student-runtime-c91c98510fab includes the two-rate fit.
+PR158 merged as 0323df990b09e3b81a6018d32ab9f180d321c4ca. The shared
+software release student-runtime-17f58e4e3a8f includes continuous spectra.
+
+**Original count-stop spectral comparison.** Session 28344 used the
+original 5,000-parent stopping rule conditional on the final arrival,
+empty initial inventory, 300,000 archived cesium parents, the original
+500-parent Co60 banks and one common paired clock and noise realization
+(541281901 and 541281902). Keep the entire input bank including its five
+unresolved early Cs groups. All eight new spectral readouts closed.
+The configured Cs/Co 185/37 kBq split drew 4,195 Cs parents. Its closest
+spectrum was left near with gap 571/152. The exchanged split drew 824 Cs
+parents. Its closest was left far with gap 1060/152. The original configured
+point is right near. Both miss the side, and the radius changes when
+activities are exchanged. This is a single paired template comparison.
+No calibration accuracy or confidence interval follows. The source clock
+still estimates only total activity. Control reopened clock-spectra-dec14.
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/clock-spectra-dec14/`,
+declaration.json 46082de8a1d7e276fe207034772aa8ec6fc9445e69296a3bf5ee4c3783e346b1.
+execution/schedule.json 040a8b70ec6eb0de14377e4c103f661f6b3e5129ef1942ed2b230bbe3204202b.
+execution/COMPLETE.json 4632fc8c7e3cbaf4b67c8f321bacbd25d1f6fff91767c081c0fe043e4235d1f7.
+study.json 773aae3827ce2fde1b64ae3234442af33d173b2c6d2285b8e13c4618b4a5d5e4.
 
 **Continuous three-view spectra.** The single-view archive stores 25
 candidates and 45 rejected summaries, distinct from the 24/46 strip

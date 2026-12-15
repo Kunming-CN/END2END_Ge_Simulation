@@ -3182,6 +3182,19 @@ gap in triggers without an energy, and sum over poses. The closest mean
 across backgrounds is a descriptive match. The original count-stop
 spectrum remains separate and includes summaries of rejected candidates.
 
+For the original count stop, bind the above `spectra`, the archived
+`prompt` cesium results and `activity` assignments in a
+`gegi_clock_spectra_v1_declaration`. Include the new `random_seed`,
+`noise_seed`, producer `inputs` and `scope`. Run
+`gegi_clock_spectra.py --declaration RUN/declaration.json --output RUN/execution`
+and register as `clock_spectra` alongside `continuous_spectra`.
+The paired signal templates condition on the last recorded parent time,
+with common ordered uniform arrival times for the other parents and a
+common isotope draw, library draw and noise realization across hypotheses.
+The original schedules and the three-view calibration are retained.
+The comparison reports the closest spectrum separately by activity
+assignment. Unknown currents leave the affected comparison open.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
