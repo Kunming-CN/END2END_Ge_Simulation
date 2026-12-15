@@ -70,6 +70,7 @@ QUIET_CLOCK = 'gegi_quiet_clock_v1'
 QUIET_TRIGGER = 'gegi_quiet_trigger_v1'
 TWO_CELL_PREDICTIONS = 'gegi_two_cell_predictions_v1'
 TWO_CELL_RECOIL = 'gegi_two_cell_recoil_v1'
+TWO_CELL_TERMINAL = 'gegi_two_cell_terminal_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -175,6 +176,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'quiet_trigger': QUIET_TRIGGER,
                'two_cell_predictions': TWO_CELL_PREDICTIONS,
                'two_cell_recoil': TWO_CELL_RECOIL,
+               'two_cell_terminal': TWO_CELL_TERMINAL,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -3286,6 +3288,23 @@ def _identity(root, config, value, path, read):
             W.require(not value['basis_records'] and not value['native_started'] and value['native_channels'] is None,
                       'An unrequested/unavailable basis has no fabricated native channels or waveforms.')
         return 'bound'
+    if kind==TWO_CELL_TERMINAL:
+        _,cfg=read(value['declaration'])
+        _,base=read(cfg['recoil'])
+        _bound(root,cfg['physical_input_profile'])
+        W.require(cfg['kind']==kind+'_declaration' and cfg['recoil']==next((_pick(a,('ref','sha256'))
+                  for a in config['artifacts'] if a.get('role')=='two_cell_recoil'),None)
+                  and base['kind']==TWO_CELL_RECOIL and base['archive']==value['archive']
+                  and base['all_original_trigger_ids']==value['all_original_trigger_ids']
+                  and value['selected_original_trigger_ids']==config['original_trigger_ids']
+                  and value['status']=='conditional_continuation_only','Keep the original two-site clock and first recoil.')
+        for r,p in zip(value['records'],base['records'],strict=True):
+            _,row=read(r['result'])
+            W.require(row['declaration']==value['declaration'] and row['first']==p['result']
+                      and row['original_trigger_id']==r['original_trigger_id']==p['original_trigger_id']
+                      and r['terms']==p['terms'] and r['atoms']==p['atoms'],
+                      'Retain the full energy support and both original site orders.')
+        return 'bound'
     if kind==TWO_CELL_RECOIL:
         _,cfg=read(value['declaration'])
         _,base=read(cfg['predictions'])
@@ -5697,6 +5716,21 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
             native_event_id_policy=plan['native_event_id_policy'],
             execution_status='completed_saved_fixed_stratum_proposal_preparation',
             analysis_scope='one_fixed_stratum_physical_target_proposal_preparation_only')
+    elif kind==TWO_CELL_TERMINAL:
+        result['summary']=value['summary']
+        result['records']=[]
+        for r in value['records']:
+            row=W.read(_bound(W.ROOT,r['result']))
+            points=[]
+            for p in row['points']:
+                best={}
+                for key in ('finite','parallel'):
+                    options=[b[key]['empirical'] for b in p['branches'] if b[key]['status']=='available']
+                    best[key]=_pick(max(options,key=lambda a:a['combined_voltage_log_per_mm3']),
+                        ('combined_voltage_log_per_mm3','absorption_known_log_per_mm3_keV2',
+                         'escape_known_log_per_mm3_keV2')) if options else None
+                points.append(best)
+            result['records'].append(dict(original_trigger_id=r['original_trigger_id'],points=points))
     elif kind==TWO_CELL_RECOIL:
         result['summary']=value['summary']
         result['records']=[_pick(r,('original_trigger_id','stationary','empirical','terms')) for r in value['records']]
@@ -6427,6 +6461,7 @@ def results(root, config):
     quiet_trigger=next((r['summary'] for r in artifacts if r['kind']==QUIET_TRIGGER and r['binding_status']=='bound'),None)
     two_cell_predictions=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_PREDICTIONS and r['binding_status']=='bound'),None)
     two_cell_recoil=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_RECOIL and r['binding_status']=='bound'),None)
+    two_cell_terminal=next((r['summary'] for r in artifacts if r['kind']==TWO_CELL_TERMINAL and r['binding_status']=='bound'),None)
     photon_chain_fit=next((row['summary'] for row in artifacts
         if row['kind']==PHOTON_CHAIN_FIT and row['binding_status']=='bound'),None)
     photon_chain_fit_session=next((row['summary'] for row in artifacts
@@ -6773,6 +6808,8 @@ def results(root, config):
             summary.update(scientific_status='conditional_extra_records_only',execution_status='completed_two_cell_predictions')
             if two_cell_recoil is not None:
                 summary.update(scientific_status='conditional_recoil_only',execution_status='completed_two_cell_recoil')
+                if two_cell_terminal is not None:
+                    summary.update(scientific_status='conditional_continuation_only',execution_status='completed_two_cell_terminal')
     if photon_chain_adc is not None:
         factor=photon_chain_adc;tid=factor['original_trigger_id'];available=factor['log_probability'] is not None
         ids=config['original_trigger_ids'];covered=[tid] if factor['observation'] is not None else []
@@ -7069,6 +7106,7 @@ def results(root, config):
                 quiet_trigger=quiet_trigger if quiet_clock is not None else None,
                 two_cell_predictions=two_cell_predictions if two_cell_union is not None else None,
                 two_cell_recoil=two_cell_recoil if two_cell_union is not None and two_cell_predictions is not None else None,
+                two_cell_terminal=two_cell_terminal if two_cell_union and two_cell_predictions and two_cell_recoil else None,
                 measured_incident_energy_profile=energy_profile,
                 photon_chain_fit_session=photon_chain_fit_session,
                 photon_chain_initialization=photon_chain_initialization,

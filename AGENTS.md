@@ -97,13 +97,15 @@ and parallel predictions on the existing 23 locations. Retain the 11
 unavailable records and 12 stored alternatives for the other 11. None
 is a resolved additional reconstruction. The empirical first-recoil
 marginal is complete on all 2,208 terms. Retain the stored bin weights,
-all modes and stationary comparison. Continue with the conditional
-second-interaction response in the plan.
+all modes and stationary comparison. The correlated second-interaction
+response and Ge exit survival are complete. Reuse all 2,208 terms.
 The independent known-fluence two-position simulation also completed.
 Reuse all four precise blocks, 104 native groups and the two held-out
 decisions. The original rounded GPS energies are preserved separately.
 When the main scientific result needs missing physical inputs, run the
 appropriate declared simulation. Avoid repeated proxy comparisons.
+Continue with independent directional observations and the separation
+of source strength from distance in the current development plan.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

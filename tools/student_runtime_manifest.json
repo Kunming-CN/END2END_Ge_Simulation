@@ -159,6 +159,7 @@
       "tools/gegi_quiet_trigger.py",
       "tools/gegi_two_cell_predictions.py",
       "tools/gegi_two_cell_recoil.py",
+      "tools/gegi_two_cell_terminal.py",
       "tools/gegi_isolated_line_response.py",
       "tools/gegi_line_count_distance.py",
       "tools/gegi_parent_source_mixture.py",

@@ -18,6 +18,25 @@ was excluded by the transport source allowlist. Include that source
 with the manifest. No calibration or scientific data are part of the ZIP.
 PR137 merged as 23fd6dc15692f22fa00e42baf5d4db79d04d60c7. The shared
 software release student-runtime-2727be631686 was published.
+PR138 merged as 1e56705263508b98d5983a2584873f985fcd12a0. The shared
+software release student-runtime-944f5bd92c4e includes the precision fix
+and the independent fixed-direction distance study.
+
+**M3 two-energy continuation.** Control reopened 17 bound artifacts
+in `measured-two-cell-terminal-dec14`. Session 20509 completed under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/two-cell-terminal-dec14/`.
+All 2,208 conditional terms retained all 2,060,274 empirical atom uses,
+the stationary controls, and the original 11 absent two-site records.
+The off-diagonal covariance sets the conditional second-energy centre.
+Two positive probability-space nodes per nonempty Gaussian half and
+eight azimuths preserve physical recoil support and Ge exit attenuation.
+Both rates and attenuation use the original initialized Ge tables. All
+terms have support. No convergence, incoming flux, full ADC probability,
+trigger normalization or source ranking follows. No missing coefficient
+run is needed. Reuse the 22 checkpoints and Control output.
+declaration.json 3fe339ae54907e72bf14a355abac0bbcd15f3e912c09862f14f7ba9feb0e31da.
+execution/COMPLETE.json b6cda5e645c294b84909bf83a7022b9bf154ab1fdd7e82c36d69754efa495f98.
+Continue with the independent transverse mono-photon positions in the plan.
 
 **Independent known-fluence distance measurement.** Under
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/isolated-line-holdout-dec14/`
@@ -62,7 +81,7 @@ measure source odds. Preserve the missing Windows SciPy import in
 startup-failure.json. The existing transport environment completed it.
 declaration.json 62a9da31a9a432ebc5877b67a30067a6dd596d4a586d3f4fb0206dc9efdd0817.
 execution/COMPLETE.json 2d18d6dbbea2ce45830e9d7e6e1ebe93098dcf7bec232a170a3412d6088bca00.
-Next use the second energy as specified in the current plan.
+The second-energy calculation is recorded above.
 
 **M3 finite-clock background and predictions on the remaining original records.**
 Control reopened `measured-quiet-trigger-dec14` (14 bound artifacts)

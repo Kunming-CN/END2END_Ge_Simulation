@@ -4004,7 +4004,7 @@ function sourceStudyQuietClock(clock,trigger){
     node('p','The lower bounds include tail voltages, noise, digitization and multistrip selection. Other histories may also pass. The conditions apply only to the injected patterns.','muted'));
   return panel;
 }
-function sourceStudyTwoCellUnion(report,adc,transfer,predictions){
+function sourceStudyTwoCellUnion(report,adc,transfer,predictions,terminal){
   const panel=node('section'),fmt=sourceStudyNumber,events=report.events,s=report.summary;
   const unknown=s.unresolved_original_trigger_ids;
   panel.append(node('h4','Original two-site positions on the full readout clock'),
@@ -4048,6 +4048,19 @@ function sourceStudyTwoCellUnion(report,adc,transfer,predictions){
           fmt(f.incoming_optical_depth==null?null:Math.exp(-f.incoming_optical_depth)),fmt(f.log_cosine_delta_coefficient)])),
         node('p','Log of local source volume per three first-recoil energies (mm³/keV³)  '+fmt(entry.log_volume)+
           '. The per-photon coefficients multiply cone constraints. Neither quantity gives a source probability.','muted'));
+      if(terminal){
+        detail.append(node('h4','Two-energy response including escape from Ge'),
+          node('p','For each trigger, the strongest available continuation at fixed sites uses the measured energy covariance. Columns show natural logs of relative waveform factors per mm³ and the escape to absorption ratio at the finite point.'),
+          sourceStudyRows(['Trigger','Finite log factor','Far-field log factor','Log escape / absorption'],
+            terminal.records.map(r=>{
+              const q=r.points[Number(pick.value)],v=q?.finite;
+              const ratio=v?.escape_known_log_per_mm3_keV2!=null&&v?.absorption_known_log_per_mm3_keV2!=null
+                ?v.escape_known_log_per_mm3_keV2-v.absorption_known_log_per_mm3_keV2:null;
+              return [r.original_trigger_id,fmt(v?.combined_voltage_log_per_mm3??null),
+                fmt(q?.parallel?.combined_voltage_log_per_mm3??null),fmt(ratio)];
+            })),
+          node('p','The incident flux and first angular density are separate. These factors alone do not rank source positions.','muted'));
+      }
       if(predictions){
         const summary=predictions.summary;
         detail.append(node('h4','Other triggers along this direction'),
@@ -4119,7 +4132,7 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
-      ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions)]:[]),
+      ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions,reply.two_cell_terminal)]:[]),
       ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),
       ...(reply.two_cell_recoil?[sourceStudyRecoil(reply.two_cell_recoil)]:[]),
       ...sourceStudyMeasuredProfiles(reply.artifacts),
