@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Finite spatial calibration.** In `spatial-input-dec15/parallax/calibration`
+declaration 2c6a68a3db2c7180cdbd1d3fab3fecaf992052e69aa480a650ca3fb5760f6c67
+and result 32a6bd06191eb0e7e34243e0584f0939e5a574c9a64a59d63552aa70c3c88dfe
+retain 172 marginal bands, 344 tails at 1/6880 for the spatial
+analysis alone. The left allows a common split. The right cross-pose
+identity failed on two initial Ba marks, ambiguous to far and near
+to ambiguous. Preserve this failure. In `transfer`, declaration
+e121b3288156591d222f10ac53c6db6e5bb50bc81af936a1da931f8a65b8b1a7
+and result b26c8cf81fdb1f1c38de82f0c8cfcaa61b41373813a7f8dfc7da3a9cd063a17d
+use exactly those bands and retain the left construction. A separate
+common transition for each right cross-pose center class also works.
+All 172 cells and all unchanged center totals checked. Both known rays
+separately admit zero extra information from this vertex sign in the
+outer sets, including initial Ba. No joint two-ray, energy-resolved
+or continuous waveform equivalence follows. Control reopens the
+result with its fixed-sample comparison. The scripted display test
+initially misdecoded the separator in its copied fixture. The UTF-8
+fixture verified both conclusions, six views and 18 distributions.
+
 **Finite-vertex parallax.** In `spatial-input-dec15/parallax` the first
 declaration b9c805500c2eb7c92bc76ffc774ba4a0dbc1d5ee17730c6a32a84d0242466bcb
 stopped before any cone comparison. The direct count covers only one

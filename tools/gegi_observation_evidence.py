@@ -12,6 +12,7 @@ from local_ui_jobs import ControlError, safe_path
 W = control.W
 EXTENSIONS = '.local/gegi-saved-inputs/open-readouts.json'
 PARALLAX = '.local/gegi-saved-inputs/spatial-response.json'
+TRANSFER = '.local/gegi-saved-inputs/spatial-transfer.json'
 
 
 def spatial_gain_floor(view):
@@ -55,10 +56,23 @@ def spatial_summary(root,ref):
     return rows
 
 
-def link_spatial(path):
+def spatial_uncertainty(root,study,ref):
+    result = W.read(control.asset(root,ref))
+    W.require(result['kind']=='gegi_spatial_transfer_v1' and result['study']==study
+              and set(result['results'])=={'left','right'},'Match the calibration to its original spatial data.')
+    return dict(confidence=result['confidence'],possible={k:v['status']=='common_split_possible'
+                                                         for k,v in result['results'].items()})
+
+
+def link_spatial(path,transfer=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
+    if transfer:
+        extra = dict(ref=transfer.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(transfer))
+        spatial_uncertainty(W.ROOT,ref,extra)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
+    if transfer:
+        control.preserve(safe_path(W.ROOT,TRANSFER),extra)
 
 
 def open_readouts(root,ref):
@@ -104,7 +118,11 @@ def options(root):
     try:
         path = safe_path(root,PARALLAX)
         if path.is_file():
-            reply['spatial'] = spatial_summary(root,W.read(path))
+            ref = W.read(path)
+            reply['spatial'] = spatial_summary(root,ref)
+            transfer = safe_path(root,TRANSFER)
+            if transfer.is_file():
+                reply['spatial_calibration'] = spatial_uncertainty(root,ref,W.read(transfer))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -272,11 +290,15 @@ if __name__=='__main__':
     for name in ('sealed','scores','measurement','prefix','continuous','extensions','parallax'):
         parser.add_argument('--'+name,type=Path)
     parser.add_argument('--case')
+    parser.add_argument('--transfer',type=Path)
     args = vars(parser.parse_args())
+    transfer = args.pop('transfer')
+    if transfer and not args['parallax']:
+        parser.error('--transfer needs the matching --parallax.')
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax)
+        link_spatial(parallax,transfer)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):

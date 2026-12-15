@@ -4222,6 +4222,14 @@ function showSpatialCalibration(reply){
   const pct=value=>(100*(value??0)).toFixed(3)+'%';
   const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
   const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
+  const cal=reply.spatial_calibration;
+  if(cal){
+    const result=side=>cal.possible[side]?'Zero gain allowed':'Inconclusive';
+    box.append(node('h4','Finite calibration · '+(100*cal.confidence).toFixed(1)+'% simultaneous bounds'),
+      node('p','Left ray · '+result('left')+'. Right ray · '+result('right')+'.'),
+      node('p','Each ray is checked separately. Zero gain is possible if the same vertex distribution can follow each center judgment for near cobalt, far cobalt and initial barium. This check is specific to the recorded categories.'),
+      node('h4','Fixed calibration sample'));
+  }
   box.append(node('p','Known ray · '+ranges.join(' versus ')+'. Each row compares two cobalt calibrations, conditional on a known isolated first trigger. The same decay can supply several alternatives but contributes its weight only once.'),
     node('p','Total variation measures separation between the two distributions. Zero means they coincide. The joint column adds the fitted vertex to the detector-center comparison. The last column gives a lower bound on that gain when unresolved currents can produce any outcome.'),
     sourceStudyRows(['Ray and pose','Center','Joint','Gain','Gain floor'],

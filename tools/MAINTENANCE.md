@@ -4174,6 +4174,26 @@ by total possible triggers, subtract the opposite unknown fraction
 from each sign sum and clip at zero to obtain the displayed lower
 bound. This allows arbitrary missing currents at fixed calibration.
 
+For finite calibration, run `python tools/gegi_spatial_calibration.py
+--declaration INPUT` with a `gegi_spatial_calibration_v1_declaration`
+binding the parallax result, original confidence and software hashes.
+The bands use per-parent outcomes including unknown assignments, the
+existing bounded-weight method for the guided complement and binomial
+limits for direct conditional, archived and initial Ba samples.
+A union bound covers all indicated spatial cells in this comparison.
+Keep membership and centered rates fixed for the example. Test one
+shared conditional distribution for each detector-local aligned
+geometry and the observed identity at the offset view. If the offset
+identity fails, retain its transitions. Run
+`python tools/gegi_spatial_transfer.py --declaration INPUT` with
+`gegi_spatial_transfer_v1_declaration` binding the calibration,
+confidence, original tail and software. It uses exact fractions of the
+stored numbers to intersect conditional distributions per center
+class on the incomplete side. No change to any calibrated interval.
+Use `--parallax STUDY --transfer RESULT` together in
+`gegi_observation_evidence.py` to display both. The result concerns
+separate rays and this statistic alone.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

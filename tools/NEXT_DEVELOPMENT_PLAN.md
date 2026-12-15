@@ -101,10 +101,20 @@ estimator. All 1081 isolated calibration windows are now available.
 The 211 conditional two-cell results retain joint alternatives for
 paired faces, orders and finite vertices. The remaining right-near
 and initial Ba columns are sealed. The finite-vertex comparison is
-complete on all six ray and pose combinations. Next propagate finite
-calibration through the frozen marks. Test whether the measured gain
-can vanish within the response uncertainty. Keep the original
-response masses, far-field limit and unknowns.
+complete on all six ray and pose combinations. Finite calibration
+allows the vertex sign to add no information separately on either
+ray. Keep all 172 bands, the two Ba transitions and the right
+identity failure. Stop sign, count and spectrum variations.
+Next recover the physical link between the measured spatial windows
+and their original interaction histories for response calibration.
+Use the sealed parent identities and retain the full set of measured
+alternatives. Resolve how often the two fitted strip cells actually
+receive the two distinct photon interactions assumed by a cone.
+Keep multi-site energy, additional photons, merged contacts and
+unresolved origins. This is a calibration diagnostic only. Never pass
+an observed event's simulated history into reconstruction or use it
+to pick an order. Target the missing spatial response likelihood.
+Keep original response masses, far-field limit and unknowns.
 Do not rerun the previous 26/30/31 or 47/62 analyses. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,

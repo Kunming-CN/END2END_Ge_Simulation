@@ -17,8 +17,11 @@ shared with the direct calibration.
 The six spatial comparisons in spatial-input-dec15/parallax are
 complete. Keep the centered and joint first-trigger distributions,
 parallel residual envelopes, every parent weight and all unassigned
-outcomes. Reversed columns are dependent. Use the same saved marks
-for finite calibration. Do not infer accuracy from total variation.
+outcomes. Reversed columns are dependent. Finite spatial calibration
+and transfer are sealed. Keep the two off-diagonal Ba marks, the
+failed right identity and the distinct common splits. Each ray permits
+zero gain under these marginal bands. End the sign comparisons.
+Do not infer accuracy from total variation.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
