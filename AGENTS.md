@@ -190,7 +190,9 @@ radial families are sealed. The right ray has full geometric support over
 the declared open domain. The 28 native bases and all nine waveform
 comparisons are sealed. The best grouped RMS remains 14.98 and 52.33.
 End the two-event optimization. Next use measured spatial marks in the
-separate continuous three-view data. Keep misses and undecided outcomes.
+separate continuous three-view data. This one comparison is now complete,
+with three unavailable cases and one missed distance. End variations of
+the saved summary statistics. Move to the response model in the plan.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

@@ -79,6 +79,21 @@ PR163 merged as 577950c869492024b299a81f75561ca8c6d84652. Release
 student-runtime-ae3d1b875dcb includes measured strip footprints.
 PR164 merged as b347d24d3c347e6d65f1917d8b567f06c7c82210. Release
 student-runtime-814aa6710638 includes the continuous radial families.
+PR165 merged as 97591cfadf140e6f37d53482cf77ab7494b78066. Release
+student-runtime-a776befa84eb includes the nine waveform comparisons.
+
+**Three-view spatial marks.** Reuse `three-view-strip-patterns-dec14/`,
+declaration 92da5b8957829ecfb9d0c24ab0094b3420ce1842539f5fd4146bf568b8cfa526,
+execution/COMPLETE.json fa851893bc675226b7259d469669748cd4276a0be9fee0b37204872b13aed3af
+and reopened study 811a2d4066f534426916a8572637da0071429c12eba5e0af7abd058ae01b1800.
+All 12 continuous observations and 48 templates retained, with no new
+drift, readout or random draws. Empty measured or predicted prefixes
+prevent a normalized pattern comparison in 2/1/0/1 of nine view pairs
+per case. Three cases remain unavailable. Right far selects right near,
+signed radial error −56.569 mm and position error 56.569 mm. Its three
+individual background choices differ. Preserve the misses and the five
+open recordings. The four cases reuse prior templates and give no
+independent estimate of population accuracy.
 
 **Waveform evidence for the nine original strip witnesses.** In
 `strip-pulses-dec14/` preserve the pre-native startup failure 64860.

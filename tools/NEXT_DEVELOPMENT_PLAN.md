@@ -493,6 +493,19 @@ wrong positions, ambiguous cases and unavailable results. No tuning to
 the earlier scalar spectrum errors. Do not transfer a finite-grid result
 or three-view precision to the original one-view acquisition.
 
+The joint contact distribution comparison is complete. End comparisons
+of summary distances. A zero-trigger exposure has a physical probability
+even when a normalized empirical pattern distribution is unavailable.
+Next implement a position-dependent list-mode detector response from
+the independent single-parent calibration libraries. Start with a
+finite-source response matrix for exclusive measured outcomes including
+silence, guard, missing energy and resolved face patterns. Preserve
+unknown mass and finite calibration uncertainty. Reuse the existing
+isotope, exposure and pose bindings. Keep isolated histories separate
+from continuous pileup. Establish the identifiable source parameters
+before another reconstruction or new simulation. Report failure and
+unavailability alongside position errors on independent cases.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

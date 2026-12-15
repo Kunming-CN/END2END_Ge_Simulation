@@ -3252,6 +3252,14 @@ the two baseline poles, sum adjacent electrodes on each face and divide
 by the square root of the number summed. Keep the full residual at the
 same onset. Register `strip_pulses` with `strip_ray_bands`.
 
+`gegi_three_view_strip_patterns.py --declaration INPUT --output RUN`
+retains the common prefix of each saved continuous comparison. It uses
+the empirical energy distance of the 34 binary contact indicators with
+Euclidean cost. Any empty empirical distribution leaves the required
+comparison unavailable. Register `three_view_strip_patterns` alongside
+`continuous_spectra`. Errors use the simulated position only after the
+choice among response templates.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
