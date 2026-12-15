@@ -2888,6 +2888,15 @@ def _identity(root, config, value, path, read):
     if kind==CONTINUOUS_POSE_RANK:
         _,clock=read(value['clock'])
         _,batch=read(value['reference'])
+        if 'weighted_inputs' in clock:
+            _,prior=read(value['prior_rank'])
+            _,arrivals=read(batch['arrivals'])
+            W.require(arrivals['weighted_inputs']==clock['weighted_inputs']
+                      and batch['prior_rank']==value['prior_rank'] and prior['clock']==clock['base_clock']
+                      and prior['reference']==batch['original']==arrivals['reference']
+                      and value['changed']+value['reused']==sum(len(rows)*len(value['positions_mm'])
+                          for rows in batch['parts'].values()),
+                      'Keep the original comparison and every reused or changed acquisition.')
         W.require(value['clock']==batch['clock']==next(
             (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='continuous_source_clock'),None)
             and value['positions_mm']==clock['positions_mm']
@@ -6043,10 +6052,11 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,banks=banks,updates=[_pick(u,('view','point','bank','expected_deposits'))
                                                 for u in value['updates']])
     if kind==CONTINUOUS_POSE_RANK:
-        cases=[dict(_pick(c,('case_id','views','retained','distances_mm','example','contains_example')),
+        cases=[dict(_pick(c,('case_id','views','retained','distances_mm','example','contains_example',
+                             'prior_retained','updated_points')),
                     by_point={k:_pick(f,('upper_rank','denominator','retained')) for k,f in c['by_point'].items()})
                for c in value['cases']]
-        return dict(result,cases=cases,**_pick(value,('co_Bq','ba_initial_per_s','confidence')))
+        return dict(result,cases=cases,**_pick(value,('co_Bq','ba_initial_per_s','confidence','changed','reused')))
     if kind==CONTINUOUS_SOURCE_CLOCK:
         views={k:dict(**_pick(r,('case_id','pose','observation')),
                       background=_pick(r['background'],('known','unavailable','no_missing')),

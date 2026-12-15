@@ -8,12 +8,19 @@ now have separate off-axis transport with 121 groups ready for native
 response. The ongoing 30-block archive worker owns the native lease.
 The weighted deposit clock is prepared. Reuse it for exactly eight
 changed cells. Keep the 40 other cells, all Ba arrivals and readout
-noise streams, including the held-out observations. Prepare only the
-new Co arrivals from their unused original per-cell streams. Reuse
+noise streams, including the held-out observations. The previously
+unused Co streams now have 148 sealed arrivals. Reuse
 the background readout whenever the qualified Co input stays empty.
 Collect the new groups after the archive worker exits, attach them
 to the weighted clock and process only changed readouts. Preserve
 both comparisons and all unavailable responses.
+
+The existing ranks for two unaffected points already rule out a unique
+correct answer in cases 1, 3 and 4. Complete this calibration without
+further adjustment. Continue work on source strength and position
+together using saved continuous readouts and their actual parent
+clocks. Keep acceptance at a controlled rate separate from inference
+at unknown activity.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

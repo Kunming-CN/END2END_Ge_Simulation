@@ -3471,6 +3471,17 @@ to split available and unavailable currents. The resulting COMPLETE.json
 can serve as the continuous clock in a separate study with the same
 weighted inputs. Keep the original comparison alongside that study.
 
+`gegi_weighted_pose_reference.py --declaration INPUT --output RUN`
+uses the original `reference` and `rank` with `weighted_inputs` from
+the preceding preparation. Keep all original stream indices. Only
+the empty Co streams generate new arrivals. Once currents are attached,
+use `--arrivals RUN/arrivals.json --clock CLOCK/COMPLETE.json --output RUN`
+and then `--reference RUN/COMPLETE.json --output RANK`. Missing currents
+stay in the availability record. A replicate with no new qualified
+current keeps its previous acquisition. Use the derived clock, weighted
+inputs and updated rank in a separate study. Shared observations make
+this a paired comparison of calibrations.
+
 `gegi_continuous_pose_reference.py --declaration INPUT --output RUN`
 generates the declared continuous references with the original
 currents. Each view and replicate stores one arrival schedule.
