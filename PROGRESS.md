@@ -11,6 +11,12 @@ The owner explicitly restored automatic GitHub synchronization on each
 deliverable, including scheduled activations. Continue without waiting for
 the whole M3 milestone. No competing owner, production acquisition or reset.
 
+PR136 merged as 98cf772229c4b50908be708e82c24ca3fed8b6da from
+0d2d4efadb056c78a6703ad1c6b0a146937942b5. The package builder found
+that the existing correlated emission generator named in the manifest
+was excluded by the transport source allowlist. Include that source
+with the manifest. No calibration or scientific data are part of the ZIP.
+
 **M3 first-recoil response with electron motion.** Control reopened
 `measured-two-cell-recoil-dec14` with all 16 artifacts bound. Use
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/two-cell-recoil-dec14/`.
