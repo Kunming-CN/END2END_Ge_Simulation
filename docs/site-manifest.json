@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "build_id": "bdae5567233b811f2bed368664fdb03002dbd4bd07c16d1340ee65a34d0600b8",
-  "file_count": 1948,
-  "total_bytes": 541508280,
-  "html_pages": 131,
+  "build_id": "3bb7460af2fa2206c415e46b1ca248345b1d9c25157c7a6d760ab862db5135dd",
+  "file_count": 1950,
+  "total_bytes": 541533438,
+  "html_pages": 132,
   "files": [
     {
       "path": ".nojekyll",
@@ -73,7 +73,7 @@
     {
       "path": "canonical-views.json",
       "bytes": 6513806,
-      "sha256": "f219aae0289af86e32ff3efc34d0a299b097de41f997504d2dee4034f777f44c"
+      "sha256": "2432e0af481e8e57e2524f1d856acaff2e9bc0b4587262556583b4ca656ef8b7"
     },
     {
       "path": "detectors/AK01/config/source.json",
@@ -7882,8 +7882,8 @@
     },
     {
       "path": "guide.html",
-      "bytes": 163883,
-      "sha256": "3d5a14fc7a26e90e9940b5ed6bc2d5e5cb0cb2c3dfff535ee4da6c552510819b"
+      "bytes": 164155,
+      "sha256": "2e656d000cb25ea0040cfbcda1fe1d73adb91e74fd2f960cfabaf9ed2589327b"
     },
     {
       "path": "index.html",
@@ -9666,9 +9666,19 @@
       "sha256": "c4777f37b7781e8b52ea49b1de69c8bcb8c2ae8efa7eed45c32b9b07a04913a3"
     },
     {
+      "path": "results/gegi-three-view/activity-fits.csv",
+      "bytes": 1196,
+      "sha256": "fcef695791e6a446dc90cad4661c7bd907a125964f4bd3b3cce4c87a13f152f0"
+    },
+    {
+      "path": "results/gegi-three-view/index.html",
+      "bytes": 22973,
+      "sha256": "cae2d3f69e2597d909c468103ec32288e15f55a6372f16610d39dc756a3afa80"
+    },
+    {
       "path": "results/index.html",
-      "bytes": 22217,
-      "sha256": "0a19591b5f6e970a75c4bf06f285cc7d796446b0bd44ab4ec8b5c0f2b447ffdf"
+      "bytes": 22824,
+      "sha256": "051d2ce40383097d376c36bfbef2c622cd6e96327b8aac555a7efa114364327f"
     },
     {
       "path": "results/lithium-diagnostics/index.html",
@@ -9692,8 +9702,8 @@
     },
     {
       "path": "sitemap.xml",
-      "bytes": 5657,
-      "sha256": "8cf2596803d747cb500af36e36aa10d44895a8ee013347a37157fb16b360feac"
+      "bytes": 5767,
+      "sha256": "52704f997a0f860178e9782e565123ebbff1d4ff61126b0fc0a22d7bbd2d5446"
     },
     {
       "path": "spectra/cs137-10k.html",

@@ -1,0 +1,11 @@
+observation_id_prefix,score_sha256_prefix,simulated_cs_Bq,simulated_co_Bq,simulated_co_position,co_model,co_x_mm,co_y_mm,co_z_mm,fitted_cs_Bq,fitted_co_Bq,max_abs_residual_counts,fit_status
+f7488fac,937312c0,200000,32000,Left far,Zero Co,,,,166495.589177,0.0,7.429431658,interior
+f7488fac,937312c0,200000,32000,Left far,Left far,-80,0,80,159695.780937,48355.181537,8.693960481,boundary
+f7488fac,937312c0,200000,32000,Left far,Left near,-40,0,40,167230.305311,25911.17884,17.57784529,boundary
+f7488fac,937312c0,200000,32000,Left far,Right far,80,0,80,159695.780937,30618.20443,9.351757329,boundary
+f7488fac,937312c0,200000,32000,Left far,Right near,40,0,40,161719.727055,33047.596951,18.138661976,boundary
+0bea074e,a0d4fc88,200000,0,Zero Co,Zero Co,,,,214306.086755,0.0,2.515266316,interior
+0bea074e,a0d4fc88,200000,0,Zero Co,Left far,-80,0,80,180594.202929,17250.820027,2.930660825,boundary
+0bea074e,a0d4fc88,200000,0,Zero Co,Left near,-40,0,40,160037.754285,43179.915503,1.923741263,boundary
+0bea074e,a0d4fc88,200000,0,Zero Co,Right far,80,0,80,171290.434472,21335.543783,5.247478779,boundary
+0bea074e,a0d4fc88,200000,0,Zero Co,Right near,40,0,40,165969.043731,29392.670755,1.780514798,boundary

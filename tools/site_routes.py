@@ -38,6 +38,8 @@ FIXED = {
     "results/cs137-1m/index.html": ("Cs137 1M", "results/index.html", "Results", "dataset", "site_restructure"),
     "results/gegi-five-second-reconstruction/index.html": ("GeGI five-second reconstruction", "results/index.html", "Results",
                                                           "study", "gegi_reconstruction_display"),
+    "results/gegi-three-view/index.html": ("GeGI three-view reconstruction", "results/index.html", "Results",
+                                          "study", "gegi_three_view_display"),
     "spectra/pipeline.html": ("Selected signals", "results/index.html", "Results", "reader", "teaching_examples"),
     "examples/gamma-native/gamma.html": ("Cryostat gamma", "results/index.html", "Results", "reader", "saved_focus_pages"),
     "spectra/cs137-10k.html": ("Stage spectra", "results/cs137-10k/index.html", "Results", "reader", "spectrum_display"),

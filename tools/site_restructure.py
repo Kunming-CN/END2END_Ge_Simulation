@@ -175,20 +175,30 @@ def write_methods(site):
 
 def write_public_guide(site):
     """The student and public guide share one maintained task order."""
+    from site_discovery import LANDINGS, write_landing_metadata
     guide=(Path(__file__).parent/'site_guide.html').read_text(encoding='utf-8')
     (site/'guide.html').write_text(guide.replace('__PAGE_NAVIGATION__',page_navigation('guide.html')),
                                   encoding='utf-8',newline='\n')
+    write_landing_metadata(site,'guide.html',LANDINGS['guide.html'])
 
 
 def write_reader_pages(site):
     from gegi_plane_prior_display import SUMMARY, COMMERCIAL_KEY
-    from gegi_reconstruction_display import DATA as RECONSTRUCTION_DATA, PAGE as RECONSTRUCTION_PAGE
+    from gegi_reconstruction_display import DATA as RECONSTRUCTION_DATA
 
     path = site/SUMMARY
     commercial = path.is_file() and COMMERCIAL_KEY in read(path)
     reconstruction = (site/RECONSTRUCTION_DATA).is_file()
     write_page(site/'index.html','GeSignal — HPGe Radiation-to-Readout Simulation',homepage(commercial, reconstruction),0,
                fold_footer=True,extra_style=HOME_STYLE)
+    write_results(site, commercial, reconstruction)
+    write_methods(site)
+    write_public_guide(site)
+
+
+def write_results(site, commercial, reconstruction):
+    from gegi_reconstruction_display import PAGE as RECONSTRUCTION_PAGE
+    import gegi_three_view_display as three_view
 
     def study(ident,title,question,outputs,condition,url,available=True):
         action=('<p><a href="'+url+'">Open study →</a></p>' if available else '<p>Unavailable in this saved snapshot.</p>')
@@ -216,6 +226,12 @@ def write_reader_pages(site):
             'Energy spectra, source-plane images, sampling variation and prior sensitivity.',
             'Archived-library replay in 25 independent 250 ms windows, with electronics reset between windows.',
             'gegi-shared-readout/index.html',commercial)
+    three_view.write_study(site)
+    results+=study('gegi-three-view',three_view.TITLE,
+        'Can three detector views resolve source distance and distinguish cobalt from a cesium background?',
+        'Source geometry, independent distance tests and all five fits for each of two blind activity measurements.',
+        'Both simulations have incomplete readouts. The smallest residual would misidentify cobalt presence in both.',
+        three_view.PAGE.relative_to('results').as_posix())
     results+=study('gegi-campaign','GeGI four independent source acquisitions',
         'Which interaction candidates support a conditional Compton image?',
         'Conditional source-plane images, candidate cones, spectra and signal examples.',
@@ -263,9 +279,6 @@ def write_reader_pages(site):
         results=results.replace('<p><a href="../learn/signals/index.html">Follow six selected 10K events from energy deposits to readout</a>. Each example keeps its model variant, primary and pulse-group identity.</p>',
                                 '<p>The six saved teaching signals are unavailable in this snapshot. <a href="../learn/index.html">Open the learning directory</a>.</p>')
     write_page(site/'results/index.html','Research results · GeSignal',results,1,extra_style=READER_STYLE)
-
-    write_methods(site)
-    write_public_guide(site)
 
 
 def defer_gegi_journey(directory, text, record):
