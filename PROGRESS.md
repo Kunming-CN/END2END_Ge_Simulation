@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous calibration geometry.** In `spatial-reference-windows-dec15/angles`,
+declaration d69ea1fd242c81ce53e85678a77c825ee6f2f7afe8677082407a029f473aaab2
+and session 61163 produced
+b98047207c00e5afb939596d5a34e26268fdad9f722ebb8164cb0e522e925621.
+The two-pole measured fit returned 2290 conditional cone sets,
+210 failed allocations, 17 incomplete alternatives and 38 overlapping
+contexts. Of the 2290, 1333 have no intersection with either finite
+source segment, 301 intersect only left, 436 only right and 220
+both. The remaining 13112 of 15402 triggers belong to other, including
+the 265 unresolved candidate windows. Every distinct recording is
+kept whole. No photon identity or unique source follows from a hit.
+
 **Sparse continuous calibration.** In `spatial-reference-windows-dec15`
 the synthetic check recovered all five original context hashes,
 measured values, overlaps and clipped final window. Declaration

@@ -4407,6 +4407,15 @@ positions share the same original per-channel noise sequence.
 All saved card fields must agree. Each completed schedule is
 resumable and contains one window set per distinct recording.
 
+Run `gegi_spatial_stream_angles.py --declaration INPUT` with
+`gegi_spatial_stream_angles_v1_declaration`, windows, segments
+(the spatial crossings file), center, lines_keV, software and scope.
+Each saved schedule maps its unique recording hashes to measured
+position fits, conditional crossings and five whole-record totals.
+The first four patterns distinguish neither segment, left, right
+and both. Other includes every accepted trigger without a complete
+measured cone set. Keep the counts together on their original clock.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

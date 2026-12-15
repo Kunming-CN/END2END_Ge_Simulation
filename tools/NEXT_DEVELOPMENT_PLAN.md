@@ -120,14 +120,14 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-Sparse recovery is complete on the original 133 paired schedules.
-Preserve all 2555 two-cell windows and 15402 trigger IDs. Reuse
-the 304 training and 228 reserved rows. The one shared recording
-has one measured result. Fit the windows with both free electronic
-states on each contact. Keep overlapping contexts unresolved and
-all failed allocations. Apply the original finite source segments
-to all measured two-cell modes jointly, once per trigger. Use whole
-recordings for continuous calibration. No independent-trigger law.
+Whole-record angular inputs are sealed for all 531 distinct
+continuous calibration recordings. Keep the original 304 training
+and 228 reserved references. The five joint pattern totals per
+recording are the measured vector. Reuse the existing source geometry,
+reference intensities, paired schedule deletion and reserved rank
+to calibrate that vector. Apply it only to the continuous mixed
+positions. Eliminate full-record discrepancies for open views.
+Report a completion envelope separately from full-record estimates.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

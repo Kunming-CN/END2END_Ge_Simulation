@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+All 2290 continuous conditional cone sets are sealed. Keep the 265
+other window outcomes and all 15402 triggers. Use the five pattern
+totals by complete recording. No isolated-event rate transfer.
+
 The continuous reference windows in spatial-reference-windows-dec15
 are complete. Keep the 133 schedule files, including 38 shared
 contexts, and the original training split. Do not re-extract.
