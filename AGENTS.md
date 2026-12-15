@@ -172,6 +172,11 @@ The continuous spectral comparison is sealed. Keep the right-near
 failure and all five open observations. The original 70-card spectrum
 is available separately. Use its count-stop clock and empty initial
 inventory for the original single-view spectral inference.
+The eight original clock templates are complete. Both assignments
+missed the side. Keep those failures. End spectrum-only variations.
+Next recover the missing measured topology inputs at 1332 keV. Preserve
+all 70 IDs and the 26/30/31 work. A diagnostic window does not establish
+an isotope, full absorption or a physical interaction count.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.

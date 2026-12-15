@@ -82,6 +82,7 @@ MIXED_POSE_READOUT = 'gegi_mixed_pose_readout_v1'
 INVENTORY_POSE_READOUT = 'gegi_inventory_pose_readout_v1'
 INVENTORY_LOCATION = 'gegi_initial_inventory_location_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
+CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -202,6 +203,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'inventory_pose_readout': INVENTORY_POSE_READOUT,
                'inventory_location': INVENTORY_LOCATION,
                'continuous_spectra': CONTINUOUS_SPECTRA,
+               'clock_spectra': CLOCK_SPECTRA,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2736,6 +2738,18 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==CLOCK_SPECTRA:
+        _,cfg=read(value['declaration'])
+        _,spectra=read(value['spectra'])
+        _,clock=read(value['clock'])
+        W.require(value['spectra']==cfg['spectra']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                                        if a.get('role')=='continuous_spectra'),None)
+                  and clock['declaration']==value['declaration'] and value['original']==spectra['original']
+                  and value['positions_mm']==spectra['positions_mm']
+                  and clock['rates_Bq']=={k:r['rates_Bq'] for k,r in value['assignments'].items()}
+                  and all(row['records'].keys()==value['positions_mm'].keys() for row in value['assignments'].values()),
+                  'Bind every assignment to the count-stop spectrum, parent clock and position roster.')
+        return 'bound'
     if kind==CONTINUOUS_SPECTRA:
         _,cfg=read(value['declaration'])
         _,study=read(value['inventory'])
@@ -5771,6 +5785,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         cases=[_pick(r,('case_id','example','views','closest','scores','distances_mm','donor_choices'))
                for r in value['cases']]
         return dict(result,cases=cases,**_pick(value,('original','views','positions_mm')))
+    if kind==CLOCK_SPECTRA:
+        return dict(result,**_pick(value,('positions_mm','original','assignments','divisor')))
     if kind==COUNT_STOP_HOLDOUT:
         return dict(result,positions_mm=value['positions_mm'],
                     cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
@@ -7343,6 +7359,8 @@ def results(root, config):
             if r['kind']==INVENTORY_LOCATION and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
+        mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts
+            if r['kind']==CLOCK_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

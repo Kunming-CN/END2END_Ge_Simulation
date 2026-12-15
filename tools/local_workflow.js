@@ -4133,6 +4133,18 @@ function sourceStudyMixedActivity(data){
   if(data.continuous_spectra){
     const study=data.continuous_spectra,select=node('select'),plot=node('div');
     const rows=[{name:'Original single view',summary:study.original}];
+    const scores=[];
+    if(data.clock_spectra){
+      const clock=data.clock_spectra;
+      for(const a of Object.values(clock.assignments)){
+        const label=a.rates_Bq.map(x=>fmt(x/1000)).join(' / ');
+        for(const [key,r] of Object.entries(a.records)){
+          rows.push({name:'Single-view template · '+label+' kBq · '+position(key)+' mm'+(r.gap==null?' · open prefix':''),summary:r.summary});
+          scores.push([label,position(key),r.summary.triggers,r.summary.without_energy,
+            r.gap==null?'Open':fmt(r.gap/clock.divisor),a.closest==null?'Unavailable':a.closest.includes(key)?'Yes':'']);
+        }
+      }
+    }
     for(const r of study.cases)r.views.forEach((id,j)=>{
       const view=study.views[id];
       rows.push({name:position(r.example)+' mm · '+['A','B−','B+'][j]+(view.status==='open'?' · open prefix':''),
@@ -4148,8 +4160,11 @@ function sourceStudyMixedActivity(data){
     };
     select.addEventListener('change',show);
     show();
-    panel.append(node('h4','Measured energy spectra'),select,plot,
-      node('h4','Three views · closest continuous spectra'),
+    panel.append(node('h4','Measured energy spectra'),select,plot);
+    if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
+      sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
+      node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));
+    panel.append(node('h4','Three views · closest continuous spectra'),
       sourceStudyRows(['Simulated Co-60 (mm)','Closest mean spectrum (mm)','Distance (mm)','Choices by background recording (mm)'],
         study.cases.map(r=>[position(r.example),positions(r.closest),r.distances_mm.map(fmt).join(' or '),positions(r.donor_choices)])),
       node('p','Each background comparison uses the common recorded duration for all positions. The closest mean uses the other three cases. Their spread is descriptive. The original single view has a different starting inventory and clock.','muted'));
