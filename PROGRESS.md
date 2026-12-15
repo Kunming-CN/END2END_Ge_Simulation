@@ -2,6 +2,32 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR184 merged as fb2d5ed092e784ff0d40b25af06000aa0eb91e12. Release
+student-runtime-a65b930518f1 includes the weighted deposit clock.
+Session 84960 completed measured block 10. Once it had exited with
+status 0, the next batch joined blocks 9 and 10, resolving the earlier
+deferral. The first eleven blocks now have both measured and contact
+records. Native collection continues from 8575 groups, 8416 qualified.
+
+**Paired reference update.** In `weighted-pose-reference-dec15/`
+declaration b136b282da67123d336abddefc4b64ee0095564a42dba0a13c3d9805b62e87b4,
+execution/arrivals.json
+7e1cfc58fe5ee9e59ccd7695f78c44ce018699fa5ec36a156a68bc61106a9713.
+Used only the previously empty cobalt streams. There are 148 potential
+deposits from 81 distinct weighted parents. At most 89 of the 912
+reference traces change. In B−/B+ order by case, the numbers of
+replicates with additional deposits are 10/17, 9/18, 14/16 and 0/5.
+No new charge calculation or readout from these schedules yet.
+The update and scoring commands are implemented. Wait for the declared
+121 native groups, then use the frozen arrivals once.
+
+Left far and right near have identical inputs to their original
+comparisons. In cases 1 and 4 both points remain admitted, regardless
+of the new signals. In case 3 right near remains admitted despite the
+configured right-far source. Thus only case 2 can become uniquely
+correct under this particular change. These constraints use unchanged
+ranks and are independent of the pending charge response.
+
 PR183 merged as b09ab0fc06145f2009b1691b2477cf54be28c55a. Release
 student-runtime-d4f49682091f includes off-axis emission sampling.
 

@@ -18,6 +18,8 @@ archive worker releases its lease. Keep held-out data separate.
 The eight affected windows now have sealed weighted deposit inputs.
 Preserve the other 40 cells, original background and noise, exact
 failure records and clocks. Do not repeat the full reference ensemble.
+The weighted arrival schedules are also sealed, with at most 89
+changed readouts. Reuse them after collection of all 121 groups.
 
 ## Current owner update — 2026-12-14
 

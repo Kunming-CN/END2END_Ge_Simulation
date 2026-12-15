@@ -4494,6 +4494,12 @@ function sourceStudyMixedActivity(data){
   }
   if(data.continuous_pose_rank){
     const g=data.continuous_pose_rank,keys=Object.keys(g.cases[0].by_point);
+    if(g.status==='weighted_continuous_comparison'){
+      panel.append(node('h4','Effect of the off-axis calibration'),
+        node('p',g.changed+' reference inputs changed and '+g.reused+' were reused. Both comparisons use the same observations, backgrounds, noise and cutoffs.'),
+        sourceStudyRows(['Case','Previous retained XYZ (mm)','Updated retained XYZ (mm)'],
+          g.cases.map(c=>[c.case_id,positions(c.prior_retained),positions(c.retained)])));
+    }
     panel.append(node('h4','Three-view comparison at controlled rates'),
       node('p','The reference model uses '+fmt(g.co_Bq/1000)+' kBq of Co-60 and an initial Ba-137m rate of '+
         fmt(g.ba_initial_per_s/1000)+' thousand decays per second. It compares trigger times, energy categories and collecting contacts over the same measured windows.'),
