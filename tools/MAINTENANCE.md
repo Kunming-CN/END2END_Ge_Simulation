@@ -3527,6 +3527,17 @@ the unit norm per unknown mark and the kernel's common count coordinate
 to bound the change in residual at any possible optimum. They express
 missing-record uncertainty separately from sampling variability.
 
+Use `gegi_stream_mark_calibration.py --declaration INPUT --output RUN`
+for the independent full-duration continuous calibration. Its inputs
+are the original paired references, weighted arrivals and range geometry.
+Use `--prepared RUN/prepared.json --weighted WEIGHTED/COMPLETE.json
+--output RUN` after weighted readout finishes. Only full windows share
+the target duration. Open windows retain their original watermarks.
+Each local model uses an intercept, a Ba input count and separate Co
+input counts by detector-frame X sign. A reused empty trace keeps its
+original paired replicate. Preserve collecting strips, guards and
+missing energies, independently of candidate selection.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector

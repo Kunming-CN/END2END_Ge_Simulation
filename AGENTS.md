@@ -44,6 +44,9 @@ Only the isolated measurement enters the existing range estimator.
 Reuse the marked-pose-range calibration and all four reserved Co
 comparisons. Three endpoint matches give no resolution estimate.
 Keep independent mixed observations outside this calibration.
+The full-clock calibration has 458 prepared entries and 74 pending
+the weighted reference. Use the same paired records and five open
+watermarks. Never supply isolated step contacts as continuous cards.
 
 ## Current owner update — 2026-12-14
 
