@@ -67,6 +67,34 @@ PR157 merged as 827bbae972002577b6759e61f63b33a1622cd583. The shared
 software release student-runtime-c91c98510fab includes the two-rate fit.
 PR158 merged as 0323df990b09e3b81a6018d32ab9f180d321c4ca. The shared
 software release student-runtime-17f58e4e3a8f includes continuous spectra.
+PR159 merged as f68dc64b761154a8f4497a383351c3f5a0ad77f6. The shared
+software release student-runtime-5381a6d49beb includes count-stop spectra.
+
+**Measured line-region inputs and published methods.** See the
+[M3 literature and code comparison](tools/M3_SOURCE_LOCALIZATION.md).
+Among all 70 triggers only 47, 59 and 62 lie in the original 1331–1334 keV
+diagnostic window. The other two windows contain none. ID 59 has a
+single X and Y strip and only a rejected summary. Reuse the old two-cell
+unknowns for 47 and 62. No changes to 26/30/31 or the twelve null energies.
+Session 27444 used the original center config for 47 at three sites.
+All six covers remain, 216 starts and 55 initial states. Two covers lack
+the (14,19) center template and have no starts. Session 96926 used the
+same config for 62 at four sites. All 24 covers, 3,888 starts and 436
+initial states are retained. The smallest possible worst absolute
+X/Y pair discrepancy is 66.67963 keV for 47 and 0.05876 keV for 62.
+These are model-dependent charge comparisons. They cannot establish
+interaction order or full absorption. Control reopened the derived study.
+
+Under `.local/gegi-reconstruction-v1/m3-candidates-dec03/measured-line-topologies-dec14/`,
+declaration.json c385d4622703381bd00deebffc71a65cd0dbadcf0a0c92069f5924ebb0488c0a.
+47/execution/COMPLETE.json 3b47a1d81395c7bb8fb6a471aadf5232ffd58da59e975febce2b4e13872e60f9.
+62/execution/COMPLETE.json 3eaade36c2be0ce67bff943d60a2b1ba991abd5d5c64f6b58cb821180f4de68c.
+Windows denied a hard link on the derived index. Retain the pending file
+484140e9d9a035073113a90f91c7d607a2fbd7bde7799e403906dfb6037a29c8.
+Exclusive creation used both saved inputs. Only the producer binding
+differs from the pending index. No fits repeated.
+COMPLETE.json cfbe7d0961a1cfd725417f62bca3c7e4be83127ade1d2e6779054b85a63e261d.
+study.json ba8851c79e97b264facbbf7e55980630963fc50ce55aa00f8150bad65b7e05ce.
 
 **Original count-stop spectral comparison.** Session 28344 used the
 original 5,000-parent stopping rule conditional on the final arrival,

@@ -3195,6 +3195,19 @@ The original schedules and the three-view calibration are retained.
 The comparison reports the closest spectrum separately by activity
 assignment. Unknown currents leave the affected comparison open.
 
+For measured line-region inputs, use the existing finite-site initializer
+with an explicit count for each candidate. Declare `spectra` from the
+continuous comparison, `prior` from the original two-cell predictions,
+`library` and `cesium` from the source libraries, and `initializations`
+keyed by trigger ID in a `gegi_measured_line_topologies_v1_declaration`.
+Run `gegi_measured_line_topologies.py --declaration RUN/declaration.json
+--complete A/COMPLETE.json B/COMPLETE.json --output RUN/COMPLETE.json`.
+Register `line_topologies` alongside `continuous_spectra`. The line windows
+are descriptive, lower-inclusive and upper-exclusive. Every equal-face
+minimum cover retains each signed strip energy difference. Neither the
+minimum worst pair mismatch nor the number of starts assigns an order,
+an isotope or a physical site count.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
