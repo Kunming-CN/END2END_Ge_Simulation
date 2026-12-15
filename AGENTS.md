@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The independent activity scoring interface is delivered for new
+measurements. Preserve both signed errors and every alternative.
+The software fixtures are outside science data. Do not retest
+the fixed-rate pair or use it to tune the new estimator.
+
 Control can now fit both activities on new common recordings.
 The numerical fixtures in m5-cs-activity-dec15/transfer/fit
 are software evidence only. Preserve the earlier independent

@@ -30,8 +30,17 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
-            require(receipt.get('method')!='mixed','A forward prediction has no fitted source position to score.')
-            if receipt.get('method') in ('prediction','spatial'):
+            if receipt.get('method')=='mixed':
+                measured = fit.get('activity_fit')
+                require(measured and measured['kind']=='gegi_cs_activity_fit_v1'
+                        and receipt['observed']==[v['committed'] for v in fit['views']],
+                        'Score only anonymous activity fits. Supplied-rate predictions have no fitted activities.')
+                hashes = dict(activity=fit['cs_activity']['sha256'],estimator=measured['producer']['sha256'],
+                              response=fit['cs_common']['sha256'],continuous=fit['producer']['sha256'])
+                row.update(activity_status=measured['status'],support=fit['cs_activity'],positions_mm=fit['positions_mm'],
+                           views=[{k:v[k] for k in ('status','stop_ns','committed')} for v in fit['views']],
+                           solutions=[{k:v for k,v in s.items() if k!='banks'} for s in measured['solutions']])
+            elif receipt.get('method') in ('prediction','spatial'):
                 expected = ('gegi_spatial_stream_prediction_v1_control' if receipt['method']=='spatial'
                             else 'gegi_stream_prediction_region_v1')
                 views = fit['views']
@@ -78,7 +87,7 @@ def seal(roster,root=ROOT):
             require(version is None or version==hashes,'Keep analysis and calibration versions separate.')
             version = hashes
             row.update(result_sha256=receipt['result_sha256'])
-            if 'continuous' not in row and 'prediction' not in row:
+            if not {'continuous','prediction','activity_status'}.intersection(row):
                 row.update(decision=fit['decision'],regions=fit['region']['regions'])
         rows.append(row)
     uses = Counter(x for r in rows for x in r['exposures'])
@@ -203,6 +212,49 @@ def continuous_summary(rows):
                 local_fit=errors('local_fit'),extrapolated=errors('extrapolated'))
 
 
+def evaluate_activity(row,truth,library):
+    """Compare only the configured hypothesis, after freezing all alternatives."""
+    require(isinstance(truth,dict) and 'source_mm' in truth and
+            all(type(truth.get(k)) in (int,float) and 0<=truth[k]<math.inf
+                for k in ('cs_equilibrium_Bq','co_Bq')),'Provide configured Cs and Co rates in Bq and the Co position.')
+    cs,co,xyz = truth['cs_equilibrium_Bq'],truth['co_Bq'],truth['source_mm']
+    require((co==0 and xyz is None) or (co>0 and isinstance(xyz,list) and len(xyz)==3
+            and all(type(x) in (float,int) and math.isfinite(x) for x in xyz)),
+            'Use a Co position in mm for positive activity and null when Co is absent.')
+    info = dict(cs_Bq=cs,co_Bq=co,source_mm=xyz,errors_Bq=None,status='missing',alternatives=row.get('solutions',[]))
+    item = dict(id=row['id'],group='activities',point='activity',shared=row['shared'],activity=info,
+                reused_result=row['reused_result'],failure=row.get('failure'))
+    if row.get('failure'):
+        return item
+    positions = row['positions_mm']
+    point = next((k for k,v in positions.items() if v==xyz),None)
+    info.update(point=point,views=row['views'],status=row['activity_status'])
+    if co and point is None:
+        info['status'] = 'unmodeled_position'
+        return item
+    inside = library['cs_Bq_support'][0]<=cs<=library['cs_Bq_support'][1]
+    if co:
+        for bank in library['banks'].values():
+            cell = bank['cells'][point]
+            mu = co/library['co_Bq']*cell['co_known']
+            x = mu/-math.expm1(-mu) if mu else 1.
+            y = cs/library['cs_Bq']*bank['pooled']['known']
+            inside = inside and all(a*x+b*y+c<=0 for a,b,c in cell['hull'])
+    info['truth_supported'] = inside
+    estimate = next((s for s in row['solutions'] if s['point']==point),None)
+    if estimate:
+        info['status'] = estimate['status']
+        if 'maximum' in estimate:
+            info['errors_Bq'] = dict(cs=estimate['cs_Bq']-cs,co=estimate['co_Bq']-co)
+    return item
+
+
+def activity_summary(rows):
+    return dict(total=len(rows),outcomes=Counter(r['activity']['status'] for r in rows),
+                outside_support=sum(r['activity'].get('truth_supported') is False for r in rows),
+                errors_available=sum(r['activity']['errors_Bq'] is not None for r in rows))
+
+
 def score(sealed,truth):
     data = read(sealed)
     require(data['kind']==KIND+'_sealed' and data['producer_sha256']==sha(__file__),
@@ -210,6 +262,16 @@ def score(sealed,truth):
     labels = read(truth)
     require(type(labels) is dict and set(labels)=={r['id'] for r in data['cases']},
             'Provide one configured position or background designation for every sealed ID.')
+    if 'activity' in (data['version_sha256'] or {}) or (not data['version_sha256'] and
+            all(isinstance(x,dict) and 'cs_equilibrium_Bq' in x for x in labels.values())):
+        link = next((r['support'] for r in data['cases'] if 'support' in r),None)
+        library = read(control.asset(ROOT,link)) if link else None
+        rows = [evaluate_activity(r,labels[r['id']],library) for r in data['cases']]
+        unshared = [r for r in rows if not r['shared'] and not r['reused_result']]
+        return dict(kind=KIND+'_activities',sealed_sha256=sha(sealed),truth_sha256=sha(truth),rows=rows,
+                    all_cases=activity_summary(rows),unshared_cases=activity_summary(unshared),
+                    scope='Fitted minus configured activity at the configured hypothesis only. Shared or reused '
+                          'measurements are dependent. No position selection, classification or coverage claim.')
     rows = [evaluate(r,labels[r['id']]) for r in data['cases']]
     unshared = [r for r in rows if not r['shared'] and not r['reused_result']]
     if 'prediction' in (data['version_sha256'] or {}):

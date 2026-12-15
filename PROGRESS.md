@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 separate activity comparison.** Saved anonymous activity
+fits can now be sealed by the existing observation holdout tool
+and compared to a separate Cs and Co truth file. Control reopens
+the errors at the configured hypothesis. Saved alternatives,
+boundary outcomes, missing results and shared clocks are retained.
+The private `transfer/fit/holdout` software example used one
+boundary fit, a missing settled interval and a missing record.
+The reported counts were 3 total, 1 with errors, and 1 unshared
+missing record. Both linked results retained the shared clock.
+Out-of-support strengths and unmodeled positions were flagged.
+No previous scientific observation entered these software checks.
+PR 217 merged at fd0a7e3 and student-runtime-0ffdd80f8e2b shipped.
+
 **M5 unknown-activity software.** Protocol
 2028e58280c0e9ae022aa853bedd8ee01e4a3ff496f5b3d119f95a8b75108380
 in `m5-cs-activity-dec15/transfer/fit` fixed a single constrained
