@@ -2,6 +2,14 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Angular export.** `gegi_spatial_observation.py` recovers anonymous
+two-cell windows from isolated measurements. Session 47589 tested
+the fitted and encoded stages with a synthetic 34-contact window
+from cells (3,23) and (4,29) in the existing six-cell bundle.
+Three fitted modes gave one paired neither mark. The fixture kept
+another trigger without geometry, an unknown and an empty view.
+This does not exercise the independent native-store reader.
+
 **Angular Control display.** The saved local link
 `spatial-angular-endpoints.json` matches the original parallax inputs.
 Local HTTP retrieval and scripted rendering verified all eight sets

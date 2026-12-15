@@ -4318,6 +4318,15 @@ To display response centers, add `--angular RESULT` to the matching
 positions with positive Co separately from the Ba-only explanation
 and identifies zero-mean categories by pose.
 
+Run `gegi_spatial_observation.py --declaration INPUT` with
+`gegi_spatial_observation_v1_declaration`, measurement (isolated),
+calibration (crossings), software and scope. This checks the original
+electronics, first-trigger digests and anonymous census. It applies
+the same energy and position code to eligible windows, retaining
+other triggers and unresolved currents separately. Pass only the
+saved `observation.json` as the observation in the endpoint declaration.
+Local `COMPLETE.json` preserves the measurement link and alternatives.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
