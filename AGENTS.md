@@ -15,6 +15,9 @@ The cross-minus-200 and cross-plus-160 training banks have no Ge
 currents. The off-axis correlated transport for both positions is
 complete. Keep its weights and 121 prepared groups. Collect once the
 archive worker releases its lease. Keep held-out data separate.
+The eight affected windows now have sealed weighted deposit inputs.
+Preserve the other 40 cells, original background and noise, exact
+failure records and clocks. Do not repeat the full reference ensemble.
 
 ## Current owner update — 2026-12-14
 

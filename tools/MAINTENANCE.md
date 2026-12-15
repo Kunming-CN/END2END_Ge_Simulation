@@ -3459,6 +3459,18 @@ Register `continuous_source_clock` with `inventory_pose_readout`,
 `continuous_spectra` and `single_parent_matrix`. Empty empirical
 failure support cannot justify predicting the observed failure time.
 
+`gegi_weighted_source_clock.py --declaration INPUT --output RUN` binds
+the empty local banks of the original `clock` to a guided `transport`
+and its `native_plan`. Register RUN/prepared.json as `weighted_source_clock`
+alongside the original clock. It retains every decay weight. The mean
+in a measured window sums activity times the delay-limited birth time
+in seconds times w/N over positive parents. The rows describe deposits
+before electronics. Once the matching native store is sealed, use
+`--prepared RUN/prepared.json --native STORE/COMPLETE.json --output RUN`
+to split available and unavailable currents. The resulting COMPLETE.json
+can serve as the continuous clock in a separate study with the same
+weighted inputs. Keep the original comparison alongside that study.
+
 `gegi_continuous_pose_reference.py --declaration INPUT --output RUN`
 generates the declared continuous references with the original
 currents. Each view and replicate stores one arrival schedule.

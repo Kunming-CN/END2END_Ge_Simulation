@@ -4483,6 +4483,15 @@ function sourceStudyMixedActivity(data){
       select,table,node('p','Current starts include only available detector responses. Several currents can overlap and produce a single trigger. Missing calculations carry no position score.','muted'));
     showClock();
   }
+  if(data.weighted_source_clock){
+    const g=data.weighted_source_clock,local=b=>'('+b.position_mm.map(fmt).join(', ')+')';
+    panel.append(node('h4','Off-axis Co-60 calibration'),
+      sourceStudyRows(['Local XYZ (mm)','Simulated decays','With Ge deposits','Zero deposits','Weighted deposit probability'],
+        Object.values(g.banks).map(b=>[local(b),b.n,b.positive,b.zero,fmt(100*b.positive_mass)+'%'])),
+      sourceStudyRows(['View','Candidate XYZ (mm)','Local XYZ (mm)','Mean decays with Ge deposits in window'],
+        g.updates.map(u=>[u.view,position(u.point),local(g.banks[u.bank]),fmt(u.expected_deposits)])),
+      node('p','These two calibration sets use preferential photon directions. The probabilities include the angular weights of complete decays. Expected deposits precede charge transport and electronic triggering.','muted'));
+  }
   if(data.continuous_pose_rank){
     const g=data.continuous_pose_rank,keys=Object.keys(g.cases[0].by_point);
     panel.append(node('h4','Three-view comparison at controlled rates'),
