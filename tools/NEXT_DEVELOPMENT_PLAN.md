@@ -113,11 +113,11 @@ The missing axial responses are complete across the 216 measured
 cells. Both angular models and the four exact
 endpoint centers are sealed. No endpoint gives a unique localization
 under the current calibration bands including background alone.
-End variations on these signals. Link the angular result to Control
-and make the independent paired first-trigger import reproducible
-from measured windows. Keep the held-out observations outside the
-calibration and preserve parallel support without interpolating
-unsupported rates.
+End variations on these signals. Control now reopens all
+eight angular comparisons. Next export paired first-trigger patterns
+from independent measured windows with the same fixed calibration.
+Keep the held-out observations outside the calibration and preserve
+parallel support without interpolating unsupported rates.
 The reference subset, cell
 order and simulated interaction locations cannot enter as observed
 fields. Reuse the original and transverse modes. No sign, RMS or

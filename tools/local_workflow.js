@@ -4248,6 +4248,24 @@ function showSpatialOrigins(rows){
     }
   });
 }
+function showAngularCenters(result){
+  const {rows,points,counts}=result;
+  const point=i=>points[i].side+' '+points[i].distance_mm.toFixed(2)+' mm';
+  const view=['A','B−','B+'];
+  return sourceStudyDetails('Can the measured cones separate the four source positions?',panel=>{
+    panel.append(node('p','Calibration means with no counting fluctuations · '+(1000*result.seconds).toFixed(3)+' ms per view · '+
+      (result.co_Bq/1000).toFixed(2)+' kBq of Co-60 · '+Math.round(result.mean_ba_per_s)+' initial Ba decays/s averaged over each view.'),
+      node('p',counts.triggers+' known isolated first triggers · '+counts.center+' complete cone sets at strip centers · '+
+        counts.transverse+' within strips. Each trigger contributes once. We keep intersections with either segment, both or neither, and incomplete geometry.'),
+      sourceStudyRows(['Reconstruction','Model input','Possible positions with positive Co','Ba alone','Zero mean cells'],rows.map(r=>[
+        r.model==='center'?'Strip centers':'Within strips',point(r.source),
+        r.undecided?'Unresolved':r.positive.map(point).join(' · ')||'None',
+        r.background?'Allowed':r.undecided?'Unresolved':'Excluded',
+        r.empty_cells.map(([j,label])=>view[j]+' / '+label).join(', ')||'None'])),
+      node('p','Both rates vary inside the '+(100*result.confidence).toFixed(0)+'% simultaneous calibration bounds. If Ba alone fits, these data cannot establish a Co position. A zero in a finite calibration sample can make a position appear unique.'),
+      node('p','Both reconstructions share the same measurements. These comparisons use exact model means. Distance errors require independent observations.'));
+  });
+}
 function showSpatialCalibration(reply){
   const section=$('gegi-spatial'),box=$('gegi-spatial-rows');
   const rows=reply.spatial;
@@ -4258,6 +4276,7 @@ function showSpatialCalibration(reply){
   const pct=value=>(100*(value??0)).toFixed(3)+'%';
   const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
   const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
+  if(reply.spatial_angular)box.append(showAngularCenters(reply.spatial_angular));
   if(reply.spatial_origins?.length)box.append(showSpatialOrigins(reply.spatial_origins));
   const cal=reply.spatial_calibration;
   if(cal){

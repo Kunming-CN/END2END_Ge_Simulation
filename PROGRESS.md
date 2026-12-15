@@ -2,6 +2,12 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Angular Control display.** The saved local link
+`spatial-angular-endpoints.json` matches the original parallax inputs.
+Local HTTP retrieval and scripted rendering verified all eight sets
+of positive-Co positions, both empty cells and separate background
+decisions. Control receives aggregate model results only.
+
 **Angular likelihood.** `spatial-input-dec15/angular/endpoints`,
 declaration f14d4153c3134877c2d351817dd11a3c3176ecdf400b89cb8f8df778dc2bbbb0,
 result ea2c57d87f95bf39822c2d6c12be20f44533c8388b5c435b4d31aeff302c3efe.

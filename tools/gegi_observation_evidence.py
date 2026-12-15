@@ -15,6 +15,7 @@ PARALLAX = '.local/gegi-saved-inputs/spatial-response.json'
 TRANSFER = '.local/gegi-saved-inputs/spatial-transfer.json'
 ORIGINS = '.local/gegi-saved-inputs/spatial-origins.json'
 AXIS_RESULT = '.local/gegi-saved-inputs/spatial-axis-comparison.json'
+ANGULAR_RESULT = '.local/gegi-saved-inputs/spatial-angular-endpoints.json'
 
 
 def spatial_gain_floor(view):
@@ -97,7 +98,44 @@ def spatial_origins(root,study,ref,axis_ref=None):
     return rows
 
 
-def link_spatial(path,transfer=None,origins=None,axes=None):
+def angular_summary(root,study,ref):
+    """Keep the four calibration centers distinct from observations and nonzero source support."""
+    def load(link):
+        return W.read(control.asset(root,link))
+    result = load(ref)
+    cal = load(load(result['declaration'])['calibration'])
+    marks = load(load(cal['declaration'])['angular'])
+    inputs = load(load(load(marks['declaration'])['inventory_axes'])['declaration'])
+    original = load(load(study)['declaration'])
+    axes = load(inputs['axes'])
+    W.require(result['kind']=='gegi_spatial_endpoint_v1' and result['purpose']=='nominal_centers'
+              and result['endpoints']==cal['endpoints'] and set(result['models'])=={'center','transverse'}
+              and all(axes[k]==original[k] for k in ('sites','archive'))
+              and inputs['background']==original['background'],'Use the same measured angular calibration.')
+    points = result['endpoints']
+    order = sorted(points,key=lambda k:(points[k]['side'],points[k]['distance_mm']))
+    rows = []
+    for model in ('center','transverse'):
+        for k in order:
+            row = result['models'][model][k]
+            W.require(row['regions'].keys()==points.keys(),'Keep the four original endpoint tests.')
+            positive = []
+            for i,key in enumerate(order):
+                fit = row['regions'][key]
+                if fit['status'] in ('retained','background_permitted'):
+                    upper = fit['co_Bq'][1]
+                    if upper is None or upper>0:
+                        positive.append(i)
+            zeros = [[j,label] for j,view in enumerate(row['values'])
+                     for label,x in zip(result['labels'],view,strict=True) if x==0]
+            rows.append(dict(model=model,source=order.index(k),positive=positive,empty_cells=zeros,
+                             background=row['zero_co_permitted'],undecided=row['undecided']))
+    return dict(rows=rows,points=[dict(side=points[k]['side'],distance_mm=points[k]['distance_mm']) for k in order],
+                seconds=result['seconds'],co_Bq=result['co_Bq'],mean_ba_per_s=result['mean_ba_per_s'],
+                counts=marks['counts'],confidence=result['confidence'])
+
+
+def link_spatial(path,transfer=None,origins=None,axes=None,angular=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
@@ -107,7 +145,12 @@ def link_spatial(path,transfer=None,origins=None,axes=None):
         physical = dict(ref=origins.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(origins))
         comparison = dict(ref=axes.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(axes)) if axes else None
         spatial_origins(W.ROOT,ref,physical,comparison)
+    if angular:
+        response = dict(ref=angular.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(angular))
+        angular_summary(W.ROOT,ref,response)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
+    if angular:
+        control.preserve(safe_path(W.ROOT,ANGULAR_RESULT),response)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
     if origins:
@@ -169,6 +212,9 @@ def options(root):
                 axes = safe_path(root,AXIS_RESULT)
                 reply['spatial_origins'] = spatial_origins(root,ref,W.read(physical),
                                                          W.read(axes) if axes.is_file() else None)
+            angular = safe_path(root,ANGULAR_RESULT)
+            if angular.is_file():
+                reply['spatial_angular'] = angular_summary(root,ref,W.read(angular))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -339,18 +385,20 @@ if __name__=='__main__':
     parser.add_argument('--transfer',type=Path)
     parser.add_argument('--origins',type=Path)
     parser.add_argument('--axes',type=Path)
+    parser.add_argument('--angular',type=Path)
     args = vars(parser.parse_args())
+    angular = args.pop('angular')
     axes = args.pop('axes')
     if axes and not args['origins']:
         parser.error('--axes needs the matching --origins.')
     transfer = args.pop('transfer')
     origins = args.pop('origins')
-    if (transfer or origins) and not args['parallax']:
+    if (transfer or origins or angular) and not args['parallax']:
         parser.error('A spatial comparison needs the matching --parallax.')
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer,origins,axes)
+        link_spatial(parallax,transfer,origins,axes,angular)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):
