@@ -40,11 +40,17 @@ def seal(roster,root=ROOT):
                 hashes = dict(calibration=fit['calibration']['sha256'],estimator=fit['solver']['sha256'],
                               continuous=fit['producer']['sha256'])
                 row.update(continuous=fit['status'],views=views,best=fit['best'],background='not_applied')
-            elif receipt.get('method')=='cascade':
+            elif receipt.get('method') in ('cascade','matched'):
                 region = fit['region']
-                require(region['kind']=='gegi_direct_pair_response_v1_region' and fit['decision']==region['decision'],
+                matched = receipt['method']=='matched'
+                kind = 'gegi_matched_background_v1_region' if matched else 'gegi_direct_pair_response_v1_region'
+                require(region['kind']==kind and fit['decision']==region['decision'],
                         'Keep the measured cascade region and its decision together.')
                 hashes = dict(region=fit['region_sha256'],estimator=region['producer']['sha256'])
+                if matched:
+                    require(set(clocks)==set(region['signal_exposures']),'Use the original signal exposure IDs.')
+                    row['exposures'] = clocks+region['blank']['exposures']
+                    row['blank_sha256'] = fit['blank_sha256']
                 views = region['observations']
                 row.update(interval_only=True,observed=[sum(v['marks'].values()) for v in views],
                            unknown=[v['unknown'] for v in views],background='not_applied')

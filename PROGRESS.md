@@ -2,6 +2,32 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Joint independent background input.** Under `matched-ba-rates-dec15`
+declaration 9565f2777b185132ee66cb5891308797ce5b3c87b6db3183677d4c3b345eea4a
+bound the original interior-r54 Ba-only observation. All 71 readout
+records matched, preserving 48/9/7 triggers and 2/0/0 unknowns at
+6.7567567568 ms per pose. Blank
+1f4334becf46a24d36a9c449d1ac1f30a9d29654c5c0f65ef74a87b49494647d
+projects to 61,690.05–310,006.33 mean decays/s. Algebraic elimination
+reproduced both endpoints. Place the 36 original measurement tails
+equally across primary and blank measurements with the same mean
+Ba counts for each pose. Control's separate matched option and the
+holdout roster preserve shared blank identities. Upload, saved reopen,
+render and an empty joint region were verified on an artificial signal.
+Use only for new measurements disjoint from these three Ba clocks.
+
+**Remaining ambiguity.** Declaration
+1a2a4eb9a2d41f5564d1e1f79789785248c30222cda3e105f275c72004e0a706
+bound the left witness and blank. Result
+5343a74fa06dcfe6ba8c46048eea79e3c21ad36c2e899a62cd26903eaaf28e10
+intersects all 36 measured blank intervals for a common near Co
+scale of 97,594.78–119,962.77 Bq. Inserting the midpoint into the
+two sets of 210 joint inequalities gave maximum excess 1.43e-14
+counts or less (262fb9c6cd72cd1e4b7a96104f3c2a22477cb5effc9816dafd317cbb907cc85d).
+This tests equality of the primary rates with finite blank limits.
+Blank expectations differ. The constructed scale is not the 37 kBq
+case. No historical estimate was recomputed.
+
 **Exact endpoint rates with both strengths free.** In
 `cascade-endpoint-rates-dec15`, declaration
 980be35a10ccc1acc9bb2e405cc0a93808bff732895ff9d3e83666a6c1b406af

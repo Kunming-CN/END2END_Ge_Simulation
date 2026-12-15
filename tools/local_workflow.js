@@ -4148,7 +4148,7 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',matched:'Cascade intervals · Matched barium background'};
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
@@ -4156,6 +4156,7 @@ function observationControls(){
   $('gegi-observation-method').disabled=file.disabled;
   const stream=$('gegi-observation-method').value==='stream';
   $('gegi-stream-format').hidden=!stream;
+  $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
   $('gegi-isolated-format').hidden=stream;
   list.disabled=observationBusy;
   $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
@@ -4184,6 +4185,11 @@ async function observationInventory(selected){
   observationExtensions(extra,v);
   observationReady=v.ready;
   $('gegi-stream-template').textContent=v.stream_template?JSON.stringify(v.stream_template,null,2):'';
+  if(v.blank){
+    $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
+    $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
+      signal_exposures:['signal-A','signal-B-minus','signal-B-plus']},null,2);
+  }
   const method=$('gegi-observation-method'),previous=method.value;
   options(method.id,v.methods.map(id=>({id,label:observationMethods[id]})));
   if(v.methods.includes(previous))method.value=previous;
@@ -4293,6 +4299,15 @@ function showObservation(reply){
     ['Unresolved parents',b.observations.map(v=>v.unknown).join(' / ')]];
   if(t)metrics.push(['Barium-only test',test[t.decision]]);
   box.append(featureMetrics(metrics));
+  if(b.blank){
+    const blank=b.blank;
+    box.append(node('h5','Independent barium background'),
+      sourceStudyRows(['View','Blank exposure','Known triggers','Unresolved parents'],
+        blank.counts.map((v,i)=>[['A','B−','B+'][i],blank.exposures[i],Object.values(v.marks).reduce((x,y)=>x+y,0),v.unknown])),
+      node('p','The two recordings share the same expected barium contribution in each view. The interval includes counting uncertainty in the blank.','muted'));
+    if(blank.projection.mean_ba_per_s)box.append(node('p','Blank alone · Mean initial Ba decays/s · '+
+      blank.projection.mean_ba_per_s.map(fmt).join(' – ')));
+  }
   if(r.decision.zero_co_permitted)box.append(node('p','The joint region includes zero cobalt activity.'+
     (p?' A fitted point can appear even when no cobalt is present.':'')));
   if(!t)box.append(node('p','This calibration accounts for both cobalt photons in the same decay. It reports joint distance and activity intervals using measured trigger categories.'));
@@ -4324,7 +4339,7 @@ function showObservation(reply){
   }),sourceStudyDetails('Saved analysis and input identities',panel=>{
     panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+reply.receipt.id,
       observation_sha256:r.observation_sha256,calibration_sha256:r.calibration_sha256,
-      region_sha256:r.region_sha256,background_sha256:r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
+      region_sha256:r.region_sha256,background_sha256:r.blank_sha256??r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
   }));
 }
 async function openObservation(upload){

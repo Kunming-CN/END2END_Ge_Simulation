@@ -26,6 +26,10 @@ The exact endpoint question is sealed. Left equality with free rates
 is possible within the current isolated bounds. Right equality is
 excluded. Use independent background evidence for the remaining
 ambiguity. Do not treat configured Ba activity as measured data.
+The matched blank now uses the three interior-r54 Ba clocks. The
+left witness survives the finite blank bounds at a constructed scale.
+Reuse the blank only for new independent measurements with the same
+initial law and duration. Never rescore the observations that shared it.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

@@ -1328,6 +1328,13 @@
             </div>
             <p id="gegi-observation-status" class="notice" role="status" aria-live="polite"></p>
             <div id="gegi-open-readouts"></div>
+            <details id="gegi-matched-format" hidden>
+              <summary>Matched barium background · Additional fields</summary>
+              <p>Use an independent isolated measurement with the same detector poses, exposure duration and initial barium population law as the linked blank. Include all signal clock IDs. Keep the IDs of the blank separate.</p>
+              <p id="gegi-blank-clocks"></p>
+              <p>Use the isolated JSON format below. Set its seconds field to the value below, include the transfer condition and replace the example IDs with your own.</p>
+              <pre id="gegi-blank-template"></pre>
+            </details>
             <details id="gegi-stream-format" hidden>
               <summary>Continuous readout · Copy the calibrated JSON template</summary>
               <p>Keep the exposure, live time, poses and initial barium position from this template. Set each status to <code>completed</code> or <code>open</code>. For an open view, list the missing signal onset times in ns under <code>missing</code>. Leave that list empty for a completed view.</p>

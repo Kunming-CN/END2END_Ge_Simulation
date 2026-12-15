@@ -3975,6 +3975,31 @@ declared ratio, verifying every probability, difference and rate by
 exact arithmetic. Failure to construct a witness leaves the case
 undecided. See [the derivation](M3_SOURCE_LOCALIZATION.md).
 
+To add an independent initial barium measurement, use the transport
+environment and run `python tools/gegi_matched_background.py
+--declaration INPUT` in the project root. The local declaration
+has kind `gegi_matched_background_v1_declaration`, references
+(`ref`, `sha256`) for the direct-pair `calibration` and isolated
+`background` observation, three distinct `blank_exposures` in
+A, B-minus, B-plus order, and `transfer` set to
+`equal_initial_barium_law_and_exposure`. If a native measurement
+is supplied, also bind its clocks, inventory and measured records.
+Then run `python tools/gegi_observation_control.py link-blank
+--blank RUN/COMPLETE.json` and select the matched barium option.
+Include the same `transfer` and a list of `signal_exposures` with
+the new isolated observation. Keep the blank and signal independent,
+with the same duration, poses, detector, calibration and initial
+inventory distribution. A changing background needs a different
+transfer model. Never use a component extracted from the signal itself.
+
+The joint solver leaves the 272 calibration tails at 1/6160 and
+shares the 36 observation tails between signal and blank, giving
+72 tails at 1/12320. Each pose has one common vector of expected
+Ba trigger counts in both measurements. Use the per-category and
+total constraints jointly. The standalone Ba interval alone discards
+information. The validation roster lists the signal clocks. The
+scorer appends the three blank clocks to track shared observations.
+
 For a separate paired projection use the existing scientific Python
 environment. Run `gegi_paired_trigger_difference.py --source CAL.json
 --limits BOUNDS.json --output DIFF.json`, then

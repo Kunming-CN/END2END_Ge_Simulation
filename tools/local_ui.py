@@ -661,7 +661,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Chunked requests are not supported')
             size = int(self.headers.get('Content-Length', '-1'))
             route = '/api/workflow/gegi-studies/observations'
-            observation = self.path in (route,route+'/paired',route+'/cascade',route+'/stream')
+            observation = self.path in (route,route+'/paired',route+'/cascade',route+'/stream',route+'/matched')
             limit = JSON_BYTES if observation else 4096
             if not 1 <= size <= limit:
                 raise ValueError(f'Request size must be 1..{limit} bytes')

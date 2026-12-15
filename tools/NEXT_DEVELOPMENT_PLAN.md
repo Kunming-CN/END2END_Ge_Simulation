@@ -84,9 +84,15 @@ imports. Anonymous continuous export is complete. Reuse saved records without
 refitting. Keep shared measurements out of independent denominators.
 Exact-rate comparison under the final direct-pair calibration is
 complete. See tools/M3_SOURCE_LOCALIZATION.md for the left ambiguity
-and the right exclusion. Next use a matched independent background
-observation in the joint position interval. Preserve its own exposure,
-clock, calibration uncertainty and missing marks. Keep any transfer
+and the right exclusion. The joint position interval now accepts
+a matched independent background observation. The existing blank
+allows the left example at 97.59–119.96 kBq. For the first prospective
+matched measurement use the existing holdout protocol, one new
+independent three-pose signal and the same initial inventory law.
+Declare the clocks before transport, seal the result before truth
+and keep unknowns, all intervals and any non-detection. No repetition
+or tuning. Preserve the blank's own exposure, clock, calibration
+uncertainty and missing marks. Keep any transfer
 of the initial Ba rate explicit. Neither configured rates nor
 previous calibration donors are independent background measurements.
 No tuning or re-evaluation of sealed observations.
