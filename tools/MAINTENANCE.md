@@ -3456,6 +3456,27 @@ Allowing separate Co calibration scales at the two ends gives a
 conservative outer interval. Retain any undecided segment and its
 solver status. The bounds apply only within the modeled rays.
 
+### Independent interior observation
+
+Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`
+in the transport environment. The declaration binds the measured
+calibration, two-ray response, independent clock seeds, source location
+and the original Co and inventory protocols. A new exposure must lie
+between geometric knots. Reuse the exposure duration, initial Ba law
+and local detector frames. Each isotope has a separate batch in
+`TRANSPORT/co` or `TRANSPORT/ba`. Prepare each with the existing
+`gegi_parent_history_native.py` and the common native reference.
+Collect them serially after any active worker has finished.
+
+Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
+--co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
+to save the measured rows, including unknowns. Then use
+`--measurement MARKS/COMPLETE.json --output RESULT` with the same tool.
+Only the combined measured counts and duration enter the calibrated
+estimator. Register the result as `interior_measurement` with
+`pose_range_response` and `pooled_pose_response`. Report the signed
+range error separately from three-dimensional position error.
+
 ### Continuous exposure clocks
 
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses

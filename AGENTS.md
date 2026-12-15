@@ -31,6 +31,10 @@ The geometry alone does not measure an event or locate the source.
 The isolated two-ray profile is complete. All four simultaneous
 regions allow a zero-Co solution. Preserve the two known-only maxima
 and two unavailable cases. Advance independent range inputs.
+The interior 54 mm per axis Co and initial Ba transports are now
+complete. Preserve the fresh observations and their clocks. Collect
+the prepared 25 and 71 groups serially after the archive and the
+121 guided inputs. The measured fit uses only combined counts.
 
 ## Current owner update — 2026-12-14
 
