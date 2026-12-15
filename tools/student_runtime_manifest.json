@@ -301,6 +301,7 @@
       "tools/gegi_spatial_rate_transfer.py",
       "tools/gegi_spatial_record_law.py",
       "tools/gegi_spatial_recording.py",
+      "tools/gegi_paired_inventory_readout.py",
       "tools/gegi_spatial_reference_windows.py",
       "tools/gegi_spatial_samples.py",
       "tools/gegi_spatial_stream_positions.py",

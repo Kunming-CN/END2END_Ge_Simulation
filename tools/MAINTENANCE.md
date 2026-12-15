@@ -3649,6 +3649,24 @@ Each comparison uses the archived ranks at the boundary and in
 the adjacent interval above it. The parent ordinal belongs to
 the simulated clock. The measured cards remain fixed.
 
+### Paired inventory measurements
+
+In the saved three-view observations, open `80d1a17f` for the
+mixture or `c2f19022` for its initial Ba control. At the reference
+rates Control reports how many cobalt positions satisfy every
+available bank and whether barium alone satisfies its own limit.
+Only settled times contribute. The two records share the same
+initial inventory and electronic noise.
+
+`gegi_paired_inventory_readout.py` takes a continuous schedule,
+both sealed native stores and an output directory. The declaration
+includes the paired noise seeds, original transport protocol,
+recording order, sample exporter and recorder. Each view retains
+its own electronics checkpoint. Only each input's `samples.json`
+enters the position reconstruction. For PowerShell exports quote
+the initial decay rate as `'175193.88581432044'` so the reference
+value arrives unchanged.
+
 ### Fixed windows in a simulated mixture
 
 Open `mixed-window-contributions-dec15` in saved studies. The

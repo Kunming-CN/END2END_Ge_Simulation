@@ -2,6 +2,33 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 paired inventory control.** In `m5-paired-inventory-dec15`,
+protocol 8c9ecd821002b0ecfea3dde90ebf419d21e211a98ccf70e39a9678d30e9c27aa
+fixed the two references, noise and one independent three-pose
+exposure pair. The transport and native stores are complete.
+769 Co births at 37 kBq and 3653 initial Ba deaths supplied 25
+and 90 positive groups. Shared Ba and noise, no new field solve.
+Keep Co B+ parent 134 and Ba A 1023 and B+ 389 as step limits.
+Capture a611619ad590b9febf74af6d6552791806e52764338b1795c7c9f3c2e793870a
+keeps all six readouts. B-minus is complete. A and B-plus stop
+at 5705262.269390 and 2285021.082140 ns on both. Anonymous window
+reconstruction returned 42/75 and 38/66 conditional positions.
+A rounded PowerShell argument was caught before import. Kept
+the first export and passed the declared 175193.88581432044/s
+as a quoted argument with identical measured views.
+
+Both Control estimates were sealed before comparison
+0587b480a23ef7e04d2bf63fa0b2a8b10abaef6debbe81b65adbf9cfa88a994a.
+The right-far (80,0,80) mm signal 80d1a17f has 72 settled
+triggers and three pending. Blank c2f19022 has 64 and two.
+Adding cobalt changed settled totals by 0, 1 and 7 across the
+three views. Both readouts met the Ba-only limit (maxima 8.632
+and 7.421 against 28.105) and all four mixed-position limits
+(largest 20 against 30.842). This comparison cannot distinguish
+the two inputs. The saved API and renderer passed for both.
+One pair with partial time support gives no coverage or accuracy.
+PR 209 merged at b96634b and student-runtime-62810fe964bd shipped.
+
 **M5 common-readout decision.** In `common-readout-fraction-dec15/activity`
 declaration 5c130edcad0188bf925b8ebc2617a6c9483fc0e19b0a7d2364a36c7916dc6c2e
 gave d4054931065eeaeaa2c80a18d0c3efeb894b2efd4fbbd6307ac075ba13dbe4fb.
