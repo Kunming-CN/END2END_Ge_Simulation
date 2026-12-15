@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+The continuous reference windows in spatial-reference-windows-dec15
+are complete. Keep the 133 schedule files, including 38 shared
+contexts, and the original training split. Do not re-extract.
+
 Control reopens the shared continuous acquisition beside its isolated
 angular observation. Keep measured positions and forward diagnostics
 separate. Reuse the sealed roster and paired schedules for spatial

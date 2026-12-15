@@ -120,15 +120,14 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The 67 mixed windows, two-pole check and anonymous fits are
-sealed and reopened in Control. Reuse all 38 single and 12 double
-conditional fits, 17 unresolved records and both open clocks. No
-new independent exposure follows. The continuous reference cards
-preserve IDs and trigger times. For the missing spatial calibration
-extract only the required measured windows at these original times.
-Use the saved native responses, seeds and paired schedule split.
-Validate the voltage origin and digital identity before relying on
-a recovered window. Do not regenerate triggers or refit endpoints.
+Sparse recovery is complete on the original 133 paired schedules.
+Preserve all 2555 two-cell windows and 15402 trigger IDs. Reuse
+the 304 training and 228 reserved rows. The one shared recording
+has one measured result. Fit the windows with both free electronic
+states on each contact. Keep overlapping contexts unresolved and
+all failed allocations. Apply the original finite source segments
+to all measured two-cell modes jointly, once per trigger. Use whole
+recordings for continuous calibration. No independent-trigger law.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

@@ -286,6 +286,7 @@
       "tools/gegi_spatial_score.py",
       "tools/gegi_spatial_stream.py",
       "tools/gegi_spatial_recording.py",
+      "tools/gegi_spatial_reference_windows.py",
       "tools/gegi_spatial_samples.py",
       "tools/gegi_spatial_stream_positions.py",
       "tools/gegi_spatial_window_response.py",

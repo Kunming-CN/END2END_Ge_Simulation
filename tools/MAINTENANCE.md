@@ -4397,6 +4397,16 @@ context, clipped window or missing center stays unresolved. No
 assumption of independent triggers is needed for the local fit.
 Additional active currents are outside the single-onset model.
 
+For historical continuous calibration cards only,
+`gegi_spatial_reference_windows.py --declaration INPUT` accepts
+`gegi_spatial_reference_windows_v1_declaration` with split (the
+original stream prediction declaration), software and scope.
+It computes the missing local ADC support at stored two-cell trigger
+times. Both poles include all prior qualified currents. The four
+positions share the same original per-channel noise sequence.
+All saved card fields must agree. Each completed schedule is
+resumable and contains one window set per distinct recording.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

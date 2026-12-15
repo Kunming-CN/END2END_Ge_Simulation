@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Sparse continuous calibration.** In `spatial-reference-windows-dec15`
+the synthetic check recovered all five original context hashes,
+measured values, overlaps and clipped final window. Declaration
+df454215542d5497976648a79f12c26bff12760f030fdf602ff9086ce5386e30
+and session 65901 produced
+e96e48364334e946134a8ef5dd05ade9255ef81bfb29fff2429186234c630ec3.
+All 2555 two-cell contexts matched the original stored trigger
+fields exactly. The original calibration did not save their raw
+bytes. Recovery used 892172 local support frames with the original
+preamble, paired ADC noise stream and both pole histories, without
+repeating transport, drift or the complete readouts. Across the
+531 distinct closed recordings 15402 triggers were accepted and
+none rejected. Keep the 38 shared contexts, the shared empty Co
+recording, 304 training rows and all 228 reserved rows. No new
+independent comparison follows.
+
 **Control mixed readout.** Saved link
 97938f1dfa9a87e46dadd35af3604083a55b20018c27ca276626c6a99243b943
 matches the same original Co and initial Ba native responses and
