@@ -71,6 +71,9 @@ The full-duration calibration input is sealed. After weighted readout
 assemble only the 74 deferred contributions. Use the measured spectrum
 and collecting strips for an independent continuous range fit. Keep
 input-rate extrapolation and missing currents explicit.
+The independent continuous fit and Control integration are implemented.
+Use the sealed stream-mark-range-dec15 inputs once both dependencies
+complete. Keep the open observation outcome if any view is incomplete.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
