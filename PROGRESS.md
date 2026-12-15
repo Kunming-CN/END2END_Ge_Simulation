@@ -93,6 +93,20 @@ PR170 merged as 8276eccff5446fd8ae238bd30bb16990f126b703. Release
 student-runtime-ff4b63258513 includes the current-boundary archive worker.
 PR171 merged as b912e5ce161c5be4957dd2b030483dbdee7acd2a. Release
 student-runtime-cbe79b7439cc includes the isolated archive measurement.
+PR172 merged as e608c130b3bbae4b767eabc43f564ebdb0cd5e05. Release
+student-runtime-724c13a15deb includes direct photon maps.
+
+**Archived measured strip contrast.** In `photon-strip-contrast-dec14/`
+declaration 03f5330fe2271b1e1636f0418e75e7fa49b752e36bbd7b220b70880b7a4004b7,
+session 53717 exit 0, execution/COMPLETE.json
+992df397e9c09b97e5ebf783fbf4c70d1c475a13f511673269f46d0f552594f5,
+reopened study 475af65e02f136d7f614f582c63938aa6f73fe7d796304d9c428be88bb499849.
+The direct X contrast identified the side in all 20 left and 20 right
+10,000-photon batches at fixed radius. Left/right accepted 9731/9614,
+known rejections 33/29, missing 268/274. Full missing-score envelopes
+per 1000 emitted photons were [−9.642,−6.962] and [6.854,9.594].
+These are deterministic completion ranges under the historical readout.
+Neither single-event accuracy nor a distance measurement follows.
 
 **Direct single-photon response.** Under `first-interaction-map-dec14/`
 the missing 662.0 keV initialization declaration is
@@ -120,6 +134,9 @@ e17758f8ced1d80ce38b60c27fd2afd484cc0a50507e24cd93fb819c27c3442d.
 Session 63758 completed block 0 with 741 positive groups, 728 qualified,
 708 known triggers and 13 unresolved groups. Continue only on newly
 sealed blocks. Full readout and Control reopening are pending.
+Session 77698 completed block 1 with another 776 known triggers and
+22 missing responses. The first two blocks include 1484 known triggers,
+35 completed quiet positive groups and 35 missing among 20000 parents.
 
 **Current-boundary cobalt archive collection started.** Under
 `archive-cobalt-response-dec14/` the declaration is

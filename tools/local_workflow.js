@@ -4380,6 +4380,15 @@ function sourceStudyMixedActivity(data){
       node('p','Full transport counts all photons with a positive Ge deposit, including secondary paths. The two columns measure different outcomes. Only the transport fraction carries a binomial standard error.','muted'));
     showMap();
   }
+  if(data.photon_strip_contrast){
+    const g=data.photon_strip_contrast;
+    panel.append(node('h4','Which side did the 662 keV photons come from?'),
+      node('p','The two direct maps set a fixed weight for each X strip. Each accepted reading contributes the mean weight of its collecting X contacts. Negative totals indicate left, positive totals indicate right.'),
+      sourceStudyRows(['Configured XYZ (mm)','Accepted','Rejected','Unknown','Score per 1,000 photons','Side','Correct batches','Unresolved'],
+        g.summary.map(r=>[position(r.key),r.accepted,r.rejected,r.missing,r.completion.map(x=>(1000*x).toFixed(2)).join(' to '),
+          r.decision,r.correct+' / '+r.batches,r.unresolved])),
+      node('p','Each range allows every missing signal its full score range. It excludes sampling error. Both sources have the same radius. These archived electronics differ from the current decay readout.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
