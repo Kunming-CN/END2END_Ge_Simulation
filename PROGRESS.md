@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Finite-vertex parallax.** In `spatial-input-dec15/parallax` the first
+declaration b9c805500c2eb7c92bc76ffc774ba4a0dbc1d5ee17730c6a32a84d0242466bcb
+stopped before any cone comparison. The direct count covers only one
+stratum. Declaration a797b849303a994c9b6a3358a20c0de092a5237cdd12ec6cf50a500db0e2d6ce
+checks that count and uses the combined first-trigger count with
+unchanged mass. Result
+5faa233ac2db10041b732963644d07fecf86ecb3b1f11252d6cf3b8972eaa25b
+compares nominal near and far responses at each side and pose. At A
+the centered to joint total variations are 0.133228 to 0.143175
+on the left and 0.018433 to 0.020713 on the right. The added separation
+is at least 0.009523 and 0.001715 under arbitrary missing currents
+at fixed calibration. Reversed columns give the same comparison.
+Both cross-pose gains are zero. Control links the local result via
+`.local/gegi-saved-inputs/spatial-response.json`. Local HTTP and
+scripted display checks reopened six comparisons and 18 distributions.
+No sampling error, continuous inference or held-out error is measured.
+
 **Right-near archive and initial barium.** In `spatial-input-dec15`,
 archive declaration ea6621a51ae3c0d22687df99efa6223ed900a15358c3b27ead9d83aa2021d9b9
 and session 87730 processed all 30 original Co blocks. Result

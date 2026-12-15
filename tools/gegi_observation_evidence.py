@@ -11,6 +11,54 @@ from local_ui_jobs import ControlError, safe_path
 
 W = control.W
 EXTENSIONS = '.local/gegi-saved-inputs/open-readouts.json'
+PARALLAX = '.local/gegi-saved-inputs/spatial-response.json'
+
+
+def spatial_gain_floor(view):
+    """Lower bound on TV gain when all missing parents may give arbitrary marks."""
+    near,far,_ = view['projections']
+    def scaled(p):
+        total = p['trigger_mass']+p['unknown_mass']
+        return Counter({k:v/total for k,v in p['mass'].items()}),p['unknown_mass']/total
+    a,u = scaled(near)
+    b,v = scaled(far)
+    # An untriggered share can be padded in the final conditional proportions.
+    # Inside each center class, gain is min(sum positive, sum negative differences).
+    # Either sign can lose at most the entire opposing unknown mass in that class.
+    groups = {}
+    for key in sorted(a.keys()|b.keys()):
+        pair = groups.setdefault(key.split('/')[0],[0.,0.])
+        delta = a[key]-b[key]
+        pair[0] += max(0.,delta)
+        pair[1] += max(0.,-delta)
+    return math.fsum(max(0.,min(pos-v,neg-u)) for pos,neg in groups.values())
+
+
+def spatial_summary(root,ref):
+    """Keep raw events and per-parent projections out of the browser."""
+    result = W.read(control.asset(root,ref))
+    rows = []
+    for view in result['views']:
+        comparison = view['comparison']
+        c = comparison['center']['tv']
+        joint = comparison['joint']['tv']
+        W.require(len(view['projections'])==3 and 0<=c<=1 and 0<=joint<=1
+                  and math.isclose(joint,c+comparison['added_tv'],abs_tol=1e-12),
+                  'Keep the centered and joint distributions together.')
+        rows.append(dict(side=view['side'],pose=view['pose'],radius_mm=view['radius_mm'],
+                         center=c,joint=joint,added=comparison['added_tv'],missing=comparison['unknown_tv_bound'],
+                         gain_floor=spatial_gain_floor(view),vertex=comparison['vertex'],
+                         triggers=[sum(p['counts'].values()) for p in view['projections']]))
+    W.require(result['kind']=='gegi_spatial_parallax_v1' and len(rows)==6
+              and {(r['side'],r['pose']) for r in rows}=={(s,p) for s in ('left','right') for p in range(3)},
+              'Use the six paired spatial comparisons.')
+    return rows
+
+
+def link_spatial(path):
+    ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
+    spatial_summary(W.ROOT,ref)
+    control.preserve(safe_path(W.ROOT,PARALLAX),ref)
 
 
 def open_readouts(root,ref):
@@ -53,6 +101,12 @@ def link_extensions(path):
 
 def options(root):
     reply = control.options(root)
+    try:
+        path = safe_path(root,PARALLAX)
+        if path.is_file():
+            reply['spatial'] = spatial_summary(root,W.read(path))
+    except (OSError,KeyError,ValueError,TypeError,ControlError):
+        reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
         path = safe_path(root,EXTENSIONS)
         if path.is_file():
@@ -215,14 +269,17 @@ def link(sealed,scores,case,measurement=None,prefix=None,continuous=None):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('sealed','scores','measurement','prefix','continuous','extensions'):
+    for name in ('sealed','scores','measurement','prefix','continuous','extensions','parallax'):
         parser.add_argument('--'+name,type=Path)
     parser.add_argument('--case')
     args = vars(parser.parse_args())
     extensions = args.pop('extensions')
-    if extensions and not any(args.values()):
+    parallax = args.pop('parallax')
+    if parallax and not extensions and not any(args.values()):
+        link_spatial(parallax)
+    elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
-    elif not extensions and all(args[k] for k in ('sealed','scores','case')):
+    elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):
         link(**args)
     else:
-        parser.error('Supply --extensions alone or --sealed, --scores and --case with validation evidence.')
+        parser.error('Use --parallax or --extensions alone, or --sealed, --scores and --case with validation evidence.')

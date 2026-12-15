@@ -4212,11 +4212,36 @@ async function observationComparisons(){
   try{showObservationComparisons(panel,await api(observationRoute+'/comparisons'));}
   catch(e){panel.replaceChildren(node('p',e.message,'notice'));}
 }
+function showSpatialCalibration(reply){
+  const section=$('gegi-spatial'),box=$('gegi-spatial-rows');
+  const rows=reply.spatial;
+  section.hidden=!reply.spatial_error&&!rows?.length;
+  box.replaceChildren();
+  if(reply.spatial_error)box.append(node('p',reply.spatial_error,'notice'));
+  if(!rows?.length)return;
+  const pct=value=>(100*(value??0)).toFixed(3)+'%';
+  const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
+  const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
+  box.append(node('p','Known ray · '+ranges.join(' versus ')+'. Each row compares two cobalt calibrations, conditional on a known isolated first trigger. The same decay can supply several alternatives but contributes its weight only once.'),
+    node('p','Total variation measures separation between the two distributions. Zero means they coincide. The joint column adds the fitted vertex to the detector-center comparison. The last column gives a lower bound on that gain when unresolved currents can produce any outcome.'),
+    sourceStudyRows(['Ray and pose','Center','Joint','Gain','Gain floor'],
+      rows.map(r=>[label(r),pct(r.center),pct(r.joint),pct(r.added),pct(r.gain_floor)])),
+    node('p','These results share calibration data. Sampling error, mixed signals and continuous trigger overlap are outside this comparison. The gain does not measure distance accuracy.'),
+    sourceStudyDetails('Which endpoint has the smaller angular residual?',panel=>{
+      panel.append(node('p','A preference requires every retained cone to agree. Ties and opposing orders stay ambiguous. Unavailable includes triggers without a complete geometry. The same rule applies to initial barium.'),
+        sourceStudyRows(['Ray and pose','Calibration','Triggers','Near','Far','Ambiguous','Unavailable'],
+          rows.flatMap(r=>['near','far','background'].map((key,i)=>{
+            const p=r.vertex[key];
+            return [label(r),['Near Co','Far Co','Initial Ba'][i],r.triggers[i],pct(p.near),pct(p.far),pct(p.ambiguous),pct(p.unavailable)];
+          }))));
+    }));
+}
 async function observationInventory(selected){
   const v=await api(observationRoute);
   const extra=$('gegi-open-readouts');
   extra.replaceChildren();
   observationExtensions(extra,v);
+  showSpatialCalibration(v);
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
   observationTemplates={stream:v.stream_template,prediction:v.prediction_template};

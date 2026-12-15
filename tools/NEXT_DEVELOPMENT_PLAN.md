@@ -100,10 +100,11 @@ the whole correct ray under the frozen bands. End work on this
 estimator. All 1081 isolated calibration windows are now available.
 The 211 conditional two-cell results retain joint alternatives for
 paired faces, orders and finite vertices. The remaining right-near
-and initial Ba columns are sealed. Next evaluate whether the
-measured vertices resolve parallax between the two known ranges.
-Freeze all alternatives before joining geometry. Use the original
-response masses and preserve the far-field limit and unknowns.
+and initial Ba columns are sealed. The finite-vertex comparison is
+complete on all six ray and pose combinations. Next propagate finite
+calibration through the frozen marks. Test whether the measured gain
+can vanish within the response uncertainty. Keep the original
+response masses, far-field limit and unknowns.
 Do not rerun the previous 26/30/31 or 47/62 analyses. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,

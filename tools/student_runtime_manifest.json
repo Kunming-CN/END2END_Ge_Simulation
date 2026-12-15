@@ -268,6 +268,7 @@
       "tools/gegi_spatial_sites.py",
       "tools/gegi_spatial_archive.py",
       "tools/gegi_spatial_background.py",
+      "tools/gegi_spatial_parallax.py",
       "tools/gegi_category_identifiability.py",
       "tools/gegi_cascade_endpoint_rates.py",
       "tools/gegi_matched_background.py",

@@ -4154,6 +4154,26 @@ Keep each parent once even if it admits multiple orders or lines.
 The background receives the same photon hypotheses as cobalt, without
 using the known simulated isotope to decide which interaction occurred.
 
+Run `python tools/gegi_spatial_parallax.py --declaration INPUT` with
+`gegi_spatial_parallax_v1_declaration` linking sites, archive,
+background, scope and software hashes. This compares both endpoints
+for each registered world ray at each pose. The parallel limit follows
+the world ray through the detector rotation. The first-trigger mark
+is the sign of the difference between absolute angular residuals for
+every conditional cone. Retain the interval of differences and the
+parallel comparison. No RMS cut or selection of orders is applied.
+Keep each input population in its original normalization. Pool initial
+Ba donors by deaths at each pose. Compare centered and joint marks
+with total variation among known isolated cobalt first triggers.
+Run `python tools/gegi_observation_evidence.py --parallax COMPLETE.json`
+to link the result once. Control reopens six summary rows without
+sending the per-parent projections to the browser. For each center
+class the gain is the smaller sum of positive or negative absolute
+mass differences after splitting by vertex. Scale known contributions
+by total possible triggers, subtract the opposite unknown fraction
+from each sign sum and clip at zero to obtain the displayed lower
+bound. This allows arbitrary missing currents at fixed calibration.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

@@ -14,6 +14,11 @@ complete in spatial-input-dec15/archive and background. Preserve
 3779 and 48 conditional positions, respectively. Keep every original
 failure and current unknown. The archived emission population is
 shared with the direct calibration.
+The six spatial comparisons in spatial-input-dec15/parallax are
+complete. Keep the centered and joint first-trigger distributions,
+parallel residual envelopes, every parent weight and all unassigned
+outcomes. Reversed columns are dependent. Use the same saved marks
+for finite calibration. Do not infer accuracy from total variation.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
