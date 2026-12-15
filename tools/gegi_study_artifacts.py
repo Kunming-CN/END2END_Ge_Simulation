@@ -81,6 +81,7 @@ CONTINUOUS_POSE_READOUT = 'gegi_continuous_pose_readout_v1'
 MIXED_POSE_READOUT = 'gegi_mixed_pose_readout_v1'
 INVENTORY_POSE_READOUT = 'gegi_inventory_pose_readout_v1'
 INVENTORY_LOCATION = 'gegi_initial_inventory_location_v1'
+CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
@@ -200,6 +201,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'mixed_pose_readout': MIXED_POSE_READOUT,
                'inventory_pose_readout': INVENTORY_POSE_READOUT,
                'inventory_location': INVENTORY_LOCATION,
+               'continuous_spectra': CONTINUOUS_SPECTRA,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
@@ -2734,6 +2736,21 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==CONTINUOUS_SPECTRA:
+        _,cfg=read(value['declaration'])
+        _,study=read(value['inventory'])
+        _,stage=read(value['calibration'])
+        _,original=read(value['single'])
+        W.require(value['inventory']==cfg['inventory']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                                        if a.get('role')=='inventory_pose_readout'),None)
+                  and value['declaration']==stage['declaration'] and value['original']==original['summary']
+                  and cfg['archive']==original['archive'] and cfg['report']==original['report']
+                  and value['positions_mm']==study['positions_mm']
+                  and value['views'].keys()==stage['records'].keys()==study['recordings'].keys()
+                  and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
+                  and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
+                  'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
     if kind==INVENTORY_LOCATION:
         _,cfg=read(value['declaration'])
         _,study=read(value['inventory'])
@@ -5750,6 +5767,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         cases=[dict(_pick(r,('example','observation','maximizers','unavailable','retained','distances_mm','outer')),
                     completions=len(r['completions'])) for r in value['cases']]
         return dict(result,cases=cases,confidence=value['confidence'],positions_mm=value['positions_mm'])
+    if kind==CONTINUOUS_SPECTRA:
+        cases=[_pick(r,('case_id','example','views','closest','scores','distances_mm','donor_choices'))
+               for r in value['cases']]
+        return dict(result,cases=cases,**_pick(value,('original','views','positions_mm')))
     if kind==COUNT_STOP_HOLDOUT:
         return dict(result,positions_mm=value['positions_mm'],
                     cases=[{k:v for k,v in r.items() if k!='trials'} for r in value['cases']])
@@ -7320,6 +7341,8 @@ def results(root, config):
             if r['kind']==INVENTORY_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['inventory_location']=next((r['summary'] for r in artifacts
             if r['kind']==INVENTORY_LOCATION and r['binding_status']=='bound'),None)
+        mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
+            if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['marked_profile']=next((r['summary'] for r in artifacts
             if r['kind']==MARKED_POSE_LIKELIHOOD and r['binding_status']=='bound'),None)
         mixed_activity['count_stop']=next((r['summary'] for r in artifacts

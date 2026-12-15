@@ -3160,6 +3160,28 @@ This gives a conservative outer set per case under the isolated model.
 Cases share calibration samples. The intervals do not describe continuous
 triggers, experimental coverage or arbitrary off-grid source positions.
 
+For continuous spectra, declare `gegi_continuous_spectra_v1_declaration`
+with the mixed `inventory` result, `fixed` three-view calibration, original
+`report` and `archive`, ordered-uniform clock `seeds` keyed by view, source
+`inputs` and `scope`. Run `gegi_spectral_calibration.py --declaration
+RUN/declaration.json --output RUN/calibration`, then
+`gegi_continuous_spectra.py --calibration RUN/calibration/COMPLETE.json
+--output RUN/execution`. Register `continuous_spectra` in the same study
+as the inventory readout. The calibration half of each Co60 bank keeps
+its original denominator. Use its 250 emission times with the original
+background and noise for that exposure. The observed case never supplies
+its own background calibration.
+
+Compare each observation with each other case at the same detector pose.
+Use the shortest settled prefix common to all hypotheses in the pair.
+For an open stream, the buffer start precedes every pending context.
+Keep the full native records and unresolved events. At each energy bin
+compare cumulative counts at or above its lower boundary, including
+underflow and overflow. Average the absolute differences, add the absolute
+gap in triggers without an energy, and sum over poses. The closest mean
+across backgrounds is a descriptive match. The original count-stop
+spectrum remains separate and includes summaries of rejected candidates.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

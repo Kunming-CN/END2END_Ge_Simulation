@@ -4130,6 +4130,30 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.continuous_spectra){
+    const study=data.continuous_spectra,select=node('select'),plot=node('div');
+    const rows=[{name:'Original single view',summary:study.original}];
+    for(const r of study.cases)r.views.forEach((id,j)=>{
+      const view=study.views[id];
+      rows.push({name:position(r.example)+' mm · '+['A','B−','B+'][j]+(view.status==='open'?' · open prefix':''),
+        summary:view.summary});
+    });
+    rows.forEach((row,i)=>{const opt=node('option',row.name);opt.value=String(i);select.append(opt);});
+    select.setAttribute('aria-label','Measured spectrum by exposure');
+    const show=()=>{
+      const {name,summary:s}=rows[Number(select.value)];
+      plot.replaceChildren(dualSpectrum(s.histogram,s.triggers,{title:name,denominatorUnit:'accepted triggers'}),
+        node('p',s.triggers+' accepted triggers include '+s.without_energy+' without energy and '+s.guard+
+          ' with guard collection. The comparison keeps missing energies in a separate category.','muted'));
+    };
+    select.addEventListener('change',show);
+    show();
+    panel.append(node('h4','Measured energy spectra'),select,plot,
+      node('h4','Three views · closest continuous spectra'),
+      sourceStudyRows(['Simulated Co-60 (mm)','Closest mean spectrum (mm)','Distance (mm)','Choices by background recording (mm)'],
+        study.cases.map(r=>[position(r.example),positions(r.closest),r.distances_mm.map(fmt).join(' or '),positions(r.donor_choices)])),
+      node('p','Each background comparison uses the common recorded duration for all positions. The closest mean uses the other three cases. Their spread is descriptive. The original single view has a different starting inventory and clock.','muted'));
+  }
   if(data.count_holdout){
     const decision=s=>({wrong_for_all:'Wrong',correct_for_all:'Correct',ambiguous:'Ambiguous'})[s];
     panel.append(node('h4','Single-view mixed sources · independent cases'),

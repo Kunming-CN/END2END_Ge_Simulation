@@ -417,6 +417,16 @@ spectral inputs, and preserve pileup and partial collection. No cuts
 chosen from the observed spectra, truth assignments or extension of
 old simulations. A single energy cannot label an individual isotope.
 
+The three-view continuous spectra and original single-view measurement
+are complete. Keep all 48 templates, three matches and one wrong point.
+Use the original 70-card spectrum with its own 5,000-parent stop,
+last arrival, electronics tail and empty initial inventory. Preserve all
+12 null energies. Reuse the archived prompt Cs137 response and Co60
+libraries. Previous continuous count comparisons retained no spectra.
+Do not replay their electronics or repeat the original acquisition.
+Use the same measured spectral statistic and keep the alternative
+activity assignment separate. No inference of equilibrium for this case.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
