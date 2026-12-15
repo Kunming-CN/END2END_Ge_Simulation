@@ -96,6 +96,7 @@ POSE_RANGE_RESPONSE = 'gegi_pose_range_response_v1'
 POSE_RANGE_PROFILE = 'gegi_pose_range_profile_v1'
 POSE_RANGE_INFORMATION = 'gegi_pose_range_information_v1'
 INTERIOR_MEASUREMENT = 'gegi_interior_pose_v1_result'
+INTERIOR_STREAM = 'gegi_interior_stream_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -243,6 +244,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'pose_range_profile': POSE_RANGE_PROFILE,
                'pose_range_information': POSE_RANGE_INFORMATION,
                'interior_measurement': INTERIOR_MEASUREMENT,
+               'interior_stream': INTERIOR_STREAM,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -2946,6 +2948,27 @@ def _identity(root, config, value, path, read):
                   and [(r['side'],r['segment']) for r in value['results']]==
                       [(k,i) for k,p in response['profiles'].items() for i in range(len(p['nodes'])-1)],
                   'Bind each range segment to the original detector and measured background calibration.')
+        return 'bound'
+    if kind==INTERIOR_STREAM:
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,fit=read(refs['interior_measurement'])
+        _,measurement=read(fit['measurement'])
+        _,schedule=read(value['schedule'])
+        _,cfg=read(schedule['declaration'])
+        W.require(cfg['transport']==measurement['transport'] and value['producer']==schedule['producer']
+                  and value['native']=={k:measurement[k+'_native'] for k in ('co','ba')}
+                  and set(value['recordings'])==set(measurement['views'])==set(schedule['order'])
+                  and value['live_time_ns']==schedule['exposure_ns']+schedule['tail_ns'],
+                  'Compare the same interior clocks and current stores in both readouts.')
+        for key,row in value['recordings'].items():
+            _,view=read(row['record'])
+            rec=view['recording']
+            W.require(view['view']==key and view['native']==value['native'] and view['schedule']==value['schedule']
+                      and view['producer']==value['producer'] and rec['committed']==len(rec['cards'])
+                      and all(rec[k]==row[k] for k in ('status','count','committed','missing'))
+                      and row['committed_candidates']==sum(c['candidate'] for c in rec['cards'])
+                      and rec['count']==(None if rec['missing'] else rec['committed']),
+                      'Keep closed trigger counts separate from unresolved readout prefixes.')
         return 'bound'
     if kind==INTERIOR_MEASUREMENT:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6136,6 +6159,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,views=views,**_pick(value,('exposure_ns','live_ns')))
     if kind==POSE_RANGE_INFORMATION:
         return dict(result,**_pick(value,('seconds','co_Bq','mean_ba_rate','results')))
+    if kind==INTERIOR_STREAM:
+        views={key:dict(_pick(r,('status','count','committed','committed_candidates')),missing=len(r['missing']))
+               for key,r in value['recordings'].items()}
+        return dict(result,views=views,live_time_ns=value['live_time_ns'])
     if kind==INTERIOR_MEASUREMENT:
         report=_pick(value['estimate']['continuous_range'],('status','region','maxima','regions'))
         return dict(result,report=report,**_pick(value,('source_mm','counts','fields','seconds',
@@ -7816,6 +7843,8 @@ def results(root, config):
             if r['kind']==POSE_RANGE_INFORMATION and r['binding_status']=='bound'),None)
         mixed_activity['interior_measurement']=next((r['summary'] for r in artifacts
             if r['kind']==INTERIOR_MEASUREMENT and r['binding_status']=='bound'),None)
+        mixed_activity['interior_stream']=next((r['summary'] for r in artifacts
+            if r['kind']==INTERIOR_STREAM and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts

@@ -56,6 +56,9 @@ The three-count local precision study is complete. More exposure
 alone leaves finite background calibration uncertainty. Use the
 independent observation as declared and keep realistic continuous
 readout separate from the isolated observation model.
+The shared-clock acquisition is now scheduled. Use the saved order
+and the two forthcoming current stores to read all three views once.
+Register the continuous result beside the independent isolated fit.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

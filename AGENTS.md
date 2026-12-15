@@ -38,6 +38,9 @@ the prepared 25 and 71 groups serially after the archive and the
 The isolated three-count information calculation is sealed. Its
 local precision bounds assume exact geometry and finite background
 calibration. Preserve the independent exposure for actual inference.
+The continuous interior schedule is also sealed. Reuse its 67/11/18
+inputs with the same 25 Co and 71 Ba responses after collection.
+Only the isolated measurement enters the existing range estimator.
 
 ## Current owner update — 2026-12-14
 

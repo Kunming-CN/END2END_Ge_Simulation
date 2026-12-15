@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR191 merged as 3955e6f7d531a300960c72bdc96889ac1c2bbf92. Release
+student-runtime-0ea1ab4c6442 contains the count precision study.
+Through native block 17 the archive has 14123 groups, 13886 qualified
+and 237 unresolved. The original worker continues.
+
+**Continuous interior acquisition.** Under `interior-continuous-dec15/`
+declaration b15e86dc3158023085e5781701174c4893c0afe14cae3ea3a63a3ee22e4fa581,
+execution/schedule.json 3dd6377db22c1c30fe88b6440452c2020aa6f3e0a3286d2a2414603db795c513
+orders the same 25 Co and 71 initial Ba currents at the original
+birth times plus the actual group delays. The three views have
+67/11/18 inputs. Keep the original 6756756.756756757 ns exposure
+plus 10000 ns tail and independent noise seeds 261221401–261221403.
+Only preparation has run. Use the same two native completions for
+isolated and continuous readouts. The latter preserves all closed
+trigger cards, strip sets and energies and any open prefix. Register
+both together in Control. No independent distance or continuous
+trigger count has been obtained yet.
+
 PR190 merged as c482dc4a2581bbc2e93438efbe07fac582fb565f. Release
 student-runtime-de747d9ada87 includes the independent exposure workflow.
 Sessions 65128 and 61684 completed measured blocks 15 and 16. Through
