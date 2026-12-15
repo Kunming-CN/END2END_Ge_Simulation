@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Separate truth for three-view validation.** The holdout adapter
+seals a declared list of results and unavailable records before
+reading a distinct truth file. It retains point errors, missing
+outcomes, both radial and spatial containment, full-width bands,
+Ba-only decisions and shared exposures. Under
+`observation-control-dec15/holdout`, synthetic seal
+370d71008495daa60461d03fa6f64eb98fd5ab3797db85fe1ee1947e832df3e3
+and report feb84a271399bfe78e07a713d5847ce278999e42b97f27fc29a23859ebbe8d8e
+exercise one saved software fixture with artificial labels and two
+explicit failures. The mirror example has zero radial error and
+160 mm spatial error. Opposite-ray containment, disjoint intervals,
+undecided bands and ties were checked separately. No new independent
+experimental or simulated cases entered the scientific denominator.
+
 **Three-view measurement in Control.** Under Saved analyses →
 Source studies → Analyze a three-view observation, the existing joint
 position and conditional Ba routines now use the same isolated marks.

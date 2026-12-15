@@ -3677,6 +3677,29 @@ uses the original observation and result digests, even without the
 calibration installed. Calibration and observations stay outside the
 student software archive.
 
+For independent position validation, fix the case IDs and exposure
+identities before fitting. Use the original clocks of all components,
+including shared background. Fill in the analysis IDs after fitting.
+The roster is a JSON array such as
+`[{"id":"run1","exposures":["co1","ba1"],"observation":"<64 hex ID>"}]`.
+For an unavailable result use `"observation":null` and a nonempty
+`"failure"` reason. Before opening the truth file, run
+`python tools/gegi_observation_holdout.py seal --roster ROSTER.json
+--output .local/sealed.json`. Then run
+`python tools/gegi_observation_holdout.py score --sealed .local/sealed.json
+--truth TRUTH.json --output .local/scores.json`. Supply one truth
+entry per ID, e.g. `{"run1":[60,0,60]}` in mm, or null for Ba alone.
+The commands use saved results and never run the estimator.
+
+Read `all_cases` first. `unshared_cases` omits every member of a
+shared exposure or repeated result group. Unique point errors are
+conditional on a returned point. Position containment needs the
+correct ray, distance containment uses the union across both rays.
+Unresolved segments and missing results enter the fraction bounds.
+Full ranges have their own count. A retained radius need not indicate
+a detection or a useful constraint on distance. The exposure IDs
+cannot certify that observations are independent of training.
+
 For one combined measurement run `gegi_joint_position.py --calibration
 CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
 Pass the derived aligned calibration, its matching simultaneous bounds

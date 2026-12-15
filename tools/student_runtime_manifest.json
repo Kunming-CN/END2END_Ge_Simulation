@@ -95,6 +95,7 @@
     "source_study_runtime": [
       "tools/gegi_study_control.py",
       "tools/gegi_observation_control.py",
+      "tools/gegi_observation_holdout.py",
       "tools/gegi_study_artifacts.py",
       "tools/gegi_source_comparison.py",
       "tools/gegi_paired_source_execution.py",

@@ -69,7 +69,8 @@ the two far rejections and both near non-rejections. Use the saved
 reference on future isolated inputs. No score or threshold tuning.
 Control accepts independent three-view measurements. Keep truth
 outside the measured files. The saved adapter fixture is software
-evidence only. Score sealed results separately without refitting.
+evidence only. The M4 adapter scores sealed estimates against separate
+truth without fitting. Keep all failures and shared exposures.
 
 ## Current owner update — 2026-12-14
 
