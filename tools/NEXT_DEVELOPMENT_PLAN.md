@@ -464,6 +464,14 @@ both faces and all unknowns. Use the group footprint to propagate position
 ambiguity into the source geometry. No centroid is a measured interaction
 vertex and charge balance alone does not identify a grouping.
 
+The measured group calculation is complete. Both IDs admit right near,
+right far and the parallel limit. Determine continuous radial support
+from these saved witnesses. Keep the first vertex fixed and rotate the
+whole subsequent chain with the incident direction. Intersect every
+strip and crystal constraint and combine the resulting distance bands
+across the original events. Keep the limit separate and label uncovered
+distances undecided. Do not add source grid points or optimizer starts.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and

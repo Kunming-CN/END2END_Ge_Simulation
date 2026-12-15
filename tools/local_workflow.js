@@ -4183,6 +4183,23 @@ function sourceStudyMixedActivity(data){
             v.max_abs_deg.toFixed(3),v.parallel_max_abs_deg.toFixed(3)])),
         node('p','Each path uses measured strip averages and full absorption. Each event minimizes its largest scatter angle discrepancy. The table shows the worst event at each position. Energy disagreement between faces can remain large even at a small angular gap. These gaps carry no calibrated probability.','muted'));
     }
+    if(data.strip_footprint){
+      const g=data.strip_footprint;
+      const group=p=>'X'+p.x.join('+')+' / Y'+p.y.join('+');
+      const name=v=>(v.parallel?'Parallel toward ':'')+'('+v.source_mm.join(', ')+')';
+      const counts=r=>r.flagged_interior+' / '+r.flagged_tried;
+      panel.append(node('h4','Single view · paths inside strip groups'),
+        node('p','Each face may split one signal across adjacent strips. The energy check uses the larger of '+
+          g.pair_absolute_keV+' keV and '+(g.pair_relative*100)+'% of the larger group total. All assignments remain in the calculation.'),
+        sourceStudyRows(['ID','Assignments','Orders','Outside model','Groups passing the energy check','Peak gap (keV)'],
+          g.events.map(e=>[e.id,e.assignments,e.orders,e.unsupported,
+            e.matches.map(m=>m.pairs.map(group).join(' · ')).join(' | ')||'—',
+            e.matches.map(m=>m.maximum_gap_keV.toFixed(3)).join(' | ')||'—'])),
+        sourceStudyRows(['Source (mm)',...g.events.map(e=>'ID '+e.id+' paths'),'All events'],
+          Object.entries(g.views).map(([k,v])=>[name(v),...g.events.map(e=>counts(e.views[k])),
+            g.common[k]?'Path found':'Undecided'])),
+        node('p','Counts show interior paths found / supported orders tried for groups passing the energy check. A path uses one effective location per group and full absorption. Missing paths remain undecided. Counts do not measure probabilities or resolve charge sharing.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));

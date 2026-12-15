@@ -73,6 +73,26 @@ PR160 merged as cf88011c028f78385bf14ec40caef12e50eb338a. The shared
 software release student-runtime-bf5345e1c01b includes measured pairings.
 PR161 merged as e726c39d1effae89754ffd609102e3145896798f and records the
 missing center response.
+PR162 merged as 492583e2921681281bb2c1c1137973fefb9947e6. Release
+student-runtime-1508672a0cdc includes all-order geometry.
+
+**Grouped strip footprints.** In `strip-footprint-dec14/` reuse declaration
+7a67a61c8250110a32352e70346635f52a6586caff4b8ca6fae6809639036cde,
+session 55299 exit 0, execution/COMPLETE.json
+3b6555d509f1a79a56d45317ac66c773f8b8e4bd6623d6bdeecae290ec6602c8,
+reopened study 2d93d4ea9277010328119ed062f743415be47c2b6d9db270c41f78a63891d3b1.
+47 and 62 retain 8/42 assignments, 40/684 orders and 9/357 unsupported
+orders respectively. Of 2,148 attempted paths across four positions and
+two parallel limits, 47 has 31 interior paths and 62 has 84. All other
+attempts remain undecided. Each event has one assignment meeting the old
+pair rule applied to group sums. For 47 this uses (10,22) and
+(13+14,19+20), 1004.6773 and 327.8361 keV with largest gap 0.118409 keV.
+62 keeps four single-strip pairs with largest gap 0.058762 keV.
+Within those assignments 47/62 have 1/2 interior paths at right near,
+1/2 at right far, 2/1 at right parallel and none found on the left.
+Maximum cosine discrepancy among these paths is 2.23e−16 or less.
+The right ray admits multiple distances under the footprint model.
+No left exclusion, waveform fit, interaction count or isotope follows.
 
 **Measured order geometry, original 47 and 62.** Under
 `ordered-line-geometry-dec14/`, declaration

@@ -3218,6 +3218,17 @@ inputs and code. Register the completed `ordered_line_geometry` file
 alongside `line_topologies`. The minimum over orders and maximum across
 events summarize conditional geometry without assigning a probability.
 
+`gegi_strip_footprint.py --declaration RUN/declaration.json --output
+RUN/execution` uses the ordered geometry, measured strip assignments
+and canonical crystal GDML. Enumerate contiguous partitions on each face
+and all equal-size group bijections. The existing max(2 keV, 2%) rule
+on group totals is reported separately. Every supported order has one
+center-initialized search per view. Propagate the physical cone angles
+from the first proposed point before checking strip and crystal clearance.
+An optimizer miss leaves that case undecided. Register `strip_footprint`
+beside `ordered_line_geometry`. Path counts are conditional constructions,
+independent of any source activity or probability model.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
