@@ -30,6 +30,7 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
+            require(receipt.get('method')!='mixed','A forward prediction has no fitted source position to score.')
             if receipt.get('method') in ('prediction','spatial'):
                 expected = ('gegi_spatial_stream_prediction_v1_control' if receipt['method']=='spatial'
                             else 'gegi_stream_prediction_region_v1')

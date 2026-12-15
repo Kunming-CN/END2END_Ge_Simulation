@@ -1350,7 +1350,8 @@
               <div id="gegi-spatial-card" hidden>
                 <p>Use one measured cone pattern per accepted trigger. Include every trigger in clock order. Choose <code>neither</code>, <code>left</code>, <code>right</code> or <code>both</code> for the segments crossed by any retained cone. Use <code>other</code> when a full cone set is unavailable. Preserve the first missing input time in every open view.</p>
                 <pre>{"id": 1, "trigger_time_ns": 20000, "pattern": "other"}</pre>
-                <p>Export these labels from the measured continuous site fits with <code>gegi_spatial_stream_control.py</code>. The model uses one set of five totals per recording. The reported ranges are conditional on this calibration.</p>
+                <p>Use the continuous site fits and the matching template for the selected method. The cone pattern method uses <code>gegi_spatial_stream_control.py</code> to export full-view inputs.</p>
+                <p id="gegi-mixed-card" hidden>For mixed source response use <code>gegi_spatial_mixed_response.py</code>. Supply the Co activity in Bq and initial Ba rate in decays per second. Keep the detector timing and context capacity unchanged. Open views use only the settled part of the recorded interval. This method compares predicted counts and cannot determine source distance.</p>
               </div>
               <div id="gegi-energy-card">
               <p>Include all accepted triggers under <code>cards</code> in time order, including noncandidates and guard collection. Use null when the measured energy is unavailable. This example shows one card.</p>

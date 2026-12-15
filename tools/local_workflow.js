@@ -4148,7 +4148,7 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',spatial:'Continuous readout · Cone patterns',matched:'Cascade intervals · Matched barium background'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',spatial:'Continuous readout · Cone patterns',mixed:'Continuous readout · Mixed source response',matched:'Cascade intervals · Matched barium background'};
 let observationTemplates={};
 let observationBusy=false,observationReady=false;
 function observationControls(){
@@ -4156,9 +4156,11 @@ function observationControls(){
   file.disabled=observationBusy||!observationReady;
   $('gegi-observation-method').disabled=file.disabled;
   const method=$('gegi-observation-method').value;
-  const stream=['stream','prediction','spatial'].includes(method);
-  $('gegi-spatial-card').hidden=method!=='spatial';
-  $('gegi-energy-card').hidden=method==='spatial';
+  const patterns=['spatial','mixed'].includes(method);
+  const stream=['stream','prediction'].includes(method)||patterns;
+  $('gegi-spatial-card').hidden=!patterns;
+  $('gegi-mixed-card').hidden=method!=='mixed';
+  $('gegi-energy-card').hidden=patterns;
   $('gegi-stream-template').textContent=stream?JSON.stringify(observationTemplates[method],null,2):'';
   $('gegi-stream-format').hidden=!stream;
   $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
@@ -4360,7 +4362,7 @@ async function observationInventory(selected){
   showSpatialCalibration(v);
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
-  observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template};
+  observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template,mixed:v.mixed_template};
   if(v.blank){
     $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
     $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
@@ -4517,8 +4519,31 @@ function showStreamObservation(box,r,reply){
       observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,solver_sha256:r.solver.sha256},null,2)));
   }));
 }
+function showMixedResponse(box,r){
+  const names=['A','B−','B+'],head=['Neither','Left only','Right only','Both','Other'];
+  const fmt=v=>v==null?'—':v.toFixed(2);
+  const source=k=>k==='initial_ba'?'Ba alone':'Co at ('+r.positions_mm[k].join(', ')+') mm';
+  box.replaceChildren(node('h4','Mixed source response at supplied activities'),
+    node('p','Co · '+fmt(r.co_Bq/1000)+' kBq · Initial Ba · '+fmt(r.ba_initial_per_s/1000)+' thousand decays/s. Each row uses the same clocks for the observation and the calibration. These are forward predictions. No source position is selected.'),
+    sourceStudyRows(['View','Input limit (ms)','Compared through (ms)','Committed','Pending',...head],r.views.map((v,i)=>[
+      names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
+    node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
+  if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  for(const bank of r.banks){
+    box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
+      const data=bank.predictions,observed=r.views[bank.pose].patterns;
+      const means=data.map((v,i)=>[source(r.points[i]),v.status.replaceAll('_',' '),...(v.mean||head.map(()=>null)).map(fmt)]);
+      panel.append(sourceStudyRows(['Source','Support',...head],[['Observed','Settled',...observed],...means]),
+        node('p','The record spread describes variation across modeled measurements. The calibration standard error uses paired schedule deletion. Neither is a distance error.'),
+        sourceStudyRows(['Source','Spread',...head],data.flatMap((v,i)=>[
+          [source(r.points[i]),'Record SD',...(v.record_sd||head.map(()=>null)).map(fmt)],
+          [source(r.points[i]),'Calibration SE',...(v.calibration_se||head.map(()=>null)).map(fmt)]])));
+    }));
+  }
+}
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
+  if(reply.receipt.method==='mixed')return showMixedResponse(box,r);
   if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
   if(['prediction','spatial'].includes(reply.receipt.method))return showPrediction(box,r,reply);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',

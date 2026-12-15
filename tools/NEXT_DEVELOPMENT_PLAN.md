@@ -120,15 +120,16 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The 361 distinct closed training timelines are sealed. Reuse
-their 9648 ordered triggers on the existing shared clocks. Keep
-the complete mixed and paired background counts together. For new
-measurements only, use settled trigger pivots before open input
-watermarks. Do not finalize the stream or discard the pending
-counts. Match each training record to the same absolute time
-support, retaining the original full-input arrival weights.
-Keep the no-missing probability separate. Do not use simulated
-failure times as evidence or apply the new model to old signals.
+The mixed forward response is now usable from Control on new
+anonymous measurements. The closed, open and no-settled-frame
+software fixture is complete. Do not refit past observations or
+supply numerical failure times as evidence. Next provide the
+held schedule calibration for new measurements ending at unknown
+watermarks. Keep the same reference rates, fixed 19 groups, donor
+banks and 95 percent rank rule. Bound the joint discrepancy over
+all prefix times directly at the saved changes without a time grid.
+Keep held schedules separate from training and a nominal prediction
+distinct from any unknown-rate or distance interval.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

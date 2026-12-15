@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured mixed response in Control.** Profile
+46d9ac284167bad634b4b889baf669eaeb8af9c909038c3ed1680e7a0dbdae88
+uses the sealed paired training timelines. In
+`spatial-reference-windows-dec15/clock-patterns/control`, synthetic
+case 2fc67e05 supplied one complete view, one with two committed
+triggers but only one settled and one with no settled support.
+The local API, stored measurements, separate inventory results,
+renderer and reopening passed. Complete-view means agreed with
+the sealed model to within 1e-12 counts. The recorded spreads
+and paired calibration standard errors remain separate. The
+fixture is outside measured observations. Forward predictions
+at given rates have no inferred source position to score.
+
 **Continuous training timelines.** In
 `spatial-reference-windows-dec15/clock-patterns` declaration
 85f049dd8a9b8263b87332268942764cc205203b52e42d64e390de3e5db41760

@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The mixed forward method in Control is complete for new inputs.
+Only the unaltered training schedules enter predictions. Reserve
+equal-3 for simultaneous prefix calibration at the original rates.
+Do not repeat the endpoint observations or tune time points.
+
 The 361 training timelines and overlap fixture are complete in
 spatial-reference-windows-dec15/clock-patterns. Use original
 unfinalized input clocks and the declared context capacity for

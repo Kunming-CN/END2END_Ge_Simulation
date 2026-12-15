@@ -269,6 +269,7 @@
       "tools/gegi_spatial_archive.py",
       "tools/gegi_spatial_background.py",
       "tools/gegi_spatial_clock_patterns.py",
+      "tools/gegi_spatial_mixed_response.py",
       "tools/gegi_spatial_paired_background.py",
       "tools/gegi_spatial_paired_response.py",
       "tools/gegi_spatial_parallax.py",

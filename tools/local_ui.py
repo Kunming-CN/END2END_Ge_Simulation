@@ -667,7 +667,7 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length', '-1'))
             route = '/api/workflow/gegi-studies/observations'
             observation = self.path in (route,route+'/paired',route+'/cascade',route+'/stream',
-                                        route+'/prediction',route+'/spatial',route+'/matched')
+                                        route+'/prediction',route+'/spatial',route+'/mixed',route+'/matched')
             limit = JSON_BYTES if observation else 4096
             if not 1 <= size <= limit:
                 raise ValueError(f'Request size must be 1..{limit} bytes')

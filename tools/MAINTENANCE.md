@@ -4491,6 +4491,20 @@ context, one possible overlapping context and the quiet and fast
 filters. All later entries remain pending for this comparison.
 Completed views use the whole live time.
 
+Install the training timeline with `gegi_observation_control.py
+link-mixed --timeline TIMELINE`. Choose Continuous readout · Mixed
+source response in Control. Use the displayed measured card template
+or run `gegi_spatial_mixed_response.py --timeline TIMELINE --positions
+POSITIONS --co-Bq RATE --ba-initial-per-s RATE --output FILE`.
+Enter rates in decays/s, using initial Ba before decay. Keep the
+matching geometry, 20 ns sampling at phase zero and 4096-frame
+context bound. Include every accepted card in chronological order.
+The first missing input limits the comparison. The input remains
+open and later committed IDs are saved. The model reuses whole
+training histories and a paired schedule jackknife. Inspect each
+inventory separately. A requested response outside the empirical
+input hull is labeled extrapolated. No source is chosen.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
