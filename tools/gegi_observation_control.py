@@ -20,6 +20,7 @@ PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-pai
             'mixed':'.local/gegi-saved-inputs/three-view-mixed.json'}
 PREFIX = '.local/gegi-saved-inputs/three-view-mixed-prefix.json'
 BA_CLOCK = '.local/gegi-saved-inputs/three-view-ba-clock.json'
+RADIAL = '.local/gegi-saved-inputs/three-view-radial.json'
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -170,10 +171,24 @@ def link_ba_clock(path):
     preserve(safe_path(W.ROOT,BA_CLOCK),ref)
 
 
+def link_radial(path):
+    import gegi_observed_stream_range as stream
+    ref = stream.bind(path)
+    model = W.read(asset(W.ROOT,ref))
+    records = W.read(asset(W.ROOT,model['radial']))
+    profile = W.read(safe_path(W.ROOT,PROFILES['mixed']))
+    W.require(model['kind']=='gegi_spatial_radial_response_v1'
+              and model['producer']==stream.bind(W.ROOT/'tools/gegi_spatial_radial_response.py')
+              and records['producer']==stream.bind(W.ROOT/'tools/gegi_spatial_radial_records.py')
+              and records['timeline']==profile['files']['timeline'],
+              'Use the radial response for the linked mixed timelines.')
+    preserve(safe_path(W.ROOT,RADIAL),ref)
+
+
 def observation_files(root,method,profile):
     files = dict(profile['files'])
     if method=='mixed':
-        for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK)):
+        for key,path in (('prefix',PREFIX),('ba_clock',BA_CLOCK),('radial_response',RADIAL)):
             link = safe_path(root,path)
             if link.is_file():
                 files[key] = W.read(link)
@@ -402,6 +417,7 @@ if __name__=='__main__':
     commands.add_parser('link-mixed').add_argument('--timeline',type=Path,required=True)
     commands.add_parser('link-prefix').add_argument('--prefix',type=Path,required=True)
     commands.add_parser('link-ba-clock').add_argument('--clock',type=Path,required=True)
+    commands.add_parser('link-radial').add_argument('--response',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -423,6 +439,8 @@ if __name__=='__main__':
         link_prefix(args.prefix)
     elif args.mode=='link-ba-clock':
         link_ba_clock(args.clock)
+    elif args.mode=='link-radial':
+        link_radial(args.response)
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

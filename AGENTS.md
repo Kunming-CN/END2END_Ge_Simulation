@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The owner asks to avoid getting stuck on M3. End this optimization
+round after the measured radial Control integration. Do not claim
+validated accuracy. Proceed directly to M4 independent evidence
+with the unchanged estimators, then M5. Keep the original failures.
+
 All 40 training curves of radial counts are complete. Reuse
 the stored 1341 changes and paired schedules. Keep geometric
 set relations separate from source likelihood.

@@ -111,12 +111,41 @@ def moments(base,mixed,w):
                 positive_effective_schedules=w['positive_effective_schedules']),leave if available else None
 
 
-def bank_response(index,paired,rates,clock,key,stop,co,ba,observed):
+def radial_comparison(view,model,side,limits,step):
+    """Compare two cumulative set counts on their exact common changes, including label-only bounds."""
+    from collections import Counter
+    from gegi_spatial_radial_response import steps
+    counts = Counter()
+    for ray,radius,kind in steps(view['radial'],math.ceil(view['stop_ns']/step)):
+        if ray==side:
+            counts[radius,kind] += 1
+    total = view['patterns'][spatial.LABELS.index(side)]
+    both = view['patterns'][spatial.LABELS.index('both')]
+    unknown = dict(contained=total,intersects=total+both)
+    for (_,kind),n in counts.items():
+        unknown[kind] -= n
+    knots = {v['radius_mm']:v for v in model}
+    values = []
+    current = dict(contained=0,intersects=0)
+    predicted = dict(contained=0.,intersects=0.)
+    for radius in sorted(set(limits)|set(knots)|{r for r,_ in counts}):
+        predicted = knots.get(radius,predicted)
+        row = dict(radius_mm=radius)
+        for kind in current:
+            current[kind] += counts[radius,kind]
+            hi = current[kind]+unknown[kind]
+            lo = hi if radius==limits[1] else current[kind]
+            row[kind] = dict(observed=[lo,hi],expected=predicted[kind])
+        values.append(row)
+    return values
+
+
+def bank_response(index,paired,rates,clock,key,stop,co,ba,view,geometry):
     import gegi_spatial_record_law as records
     import numpy as np
     import gegi_spatial_clock_patterns as times
     bank = paired['banks'][key]
-    view = clock['views'][key]
+    calibration_view = clock['views'][key]
     points = paired['points']
     history = index['banks'][key]
     def totals(uid):
@@ -124,14 +153,24 @@ def bank_response(index,paired,rates,clock,key,stop,co,ba,observed):
     base = np.asarray([totals(r['background']) for r in history])
     mixed = np.asarray([[totals(uid) for uid in r['mixed']] for r in history])
     support = rates['banks'][key]['support']
-    law = times.transfer.estimate(bank,view,points,support,co,ba)
-    blank = times.transfer.estimate(bank,view,points,support,0.,ba)[points[0]]
+    law = times.transfer.estimate(bank,calibration_view,points,support,co,ba)
+    blank = times.transfer.estimate(bank,calibration_view,points,support,0.,ba)[points[0]]
     results,leave = [],[]
     for j,weights in enumerate([blank,*[law[k] for k in points]]):
         signal = mixed[:,max(0,j-1)]
         item,deleted = moments(base,signal,weights)
         # Reuse the full-schedule arrival weights, checking the mean over the settled interval only.
-        item['record_support'] = records.match(base,signal,dict(weights,mean=item.get('mean')),observed)
+        item['record_support'] = records.match(base,signal,dict(weights,mean=item.get('mean')),view['patterns'])
+        if geometry and weights['mean'] is not None:
+            import gegi_spatial_radial_response as response
+            model,archive,segments = geometry
+            point = points[j-1] if j else 'initial_ba'
+            if stop==times.horizon(index['live_ns']) and [co if j else model['rates_per_s'][0],ba]==model['rates_per_s']:
+                curves = model['banks'][key][point]
+            else:
+                curves = response.curves(archive['records'],history,max(0,j-1),weights,stop)
+            item['radii'] = {side:radial_comparison(view,curve,side,segments[bank['pose']][side]['radius_mm'],
+                                                   index['sample_period_ns']) for side,curve in curves.items()}
         results.append(item)
         leave.append(deleted)
     covariance = None
@@ -191,6 +230,16 @@ def infer(files,path):
                   and background['rates_per_s']==[0.,template['ba_initial_per_s']],
                   'Use the pure Ba reference on its original paired schedules.')
         actual['ba_clock'] = files['ba_clock']
+    geometry = None
+    if 'radial_response' in files:
+        import gegi_spatial_radial_response as response
+        model = read(files['radial_response'])
+        archive = read(model['radial'])
+        W.require(model['kind']==response.KIND and model['producer']==bind(Path(response.__file__))
+                  and archive['producer']==bind(Path(response.radial.__file__)) and archive['timeline']==files['timeline']
+                  and archive['segments']==read(files['prediction'])['segments'],'Use the matching measured radii.')
+        geometry = model,archive,read(archive['segments'])['segments']
+        actual['radial_response'] = files['radial_response']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
     data = clean(W.read(path),template,files)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
@@ -209,7 +258,7 @@ def infer(files,path):
             if card['trigger_time_ns']<stop*times.DT:
                 settled[data['labels'].index(card['pattern'])] += 1
                 if card.get('intersections'):
-                    radial.append(card)
+                    radial.append(dict(card,tick=round(card['trigger_time_ns']/times.DT)))
                 elif card['pattern'] in ('left','right','both'):
                     missing_geometry.append(card['id'])
             else:
@@ -221,7 +270,7 @@ def infer(files,path):
             for key,bank in paired['banks'].items():
                 if bank['pose']==i:
                     banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
-                                               data['ba_initial_per_s'],settled))
+                                               data['ba_initial_per_s'],views[-1],geometry))
     check = compare_prefix(calibration,data,views,paired) if calibration else None
     # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
     blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None

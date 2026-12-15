@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M3 implementation handoff to M4.** The radial comparison is
+available on new continuous inputs. The first software check
+caught the calibration view shadowing the measured view. The
+corrected Control example bf8a1a41 under
+`spatial-reference-windows-dec15/clock-patterns/radial/response/control`
+retains the initial error log. Its two-sided trigger enters each
+ray once at sqrt(7200) mm. The other A trigger is pending. The
+old B-plus label admits zero to one trigger before the endpoint
+and exactly one there. All 30 ray endpoints across the three
+available banks and five hypotheses recover the expected class
+counts. The stored result reopened and rendered. This concludes
+the current software round. Unknown-strength distance remains
+unresolved. Further tuning on the same data has low priority.
+Advance independent M4 evidence and retain unavailable
+results and original shared exposures.
+
 **Paired radial count response.** In
 `spatial-reference-windows-dec15/clock-patterns/radial/response`
 declaration fd6a7a3e2c4ea0afa2ba94e745152a681ac9a7bac07b2369aa84c68f08d74ddf

@@ -4583,6 +4583,20 @@ function showMixedResponse(box,r){
     box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
       const data=bank.predictions,observed=r.views[bank.pose].patterns;
       const means=data.map((v,i)=>[source(r.points[i]),v.status.replaceAll('_',' '),...(v.mean||head.map(()=>null)).map(fmt)]);
+      if(data.some(v=>v.radii)){
+        const observedCount=([lo,hi])=>lo===hi?String(lo):lo+'–'+hi;
+        panel.append(node('p','Cumulative trigger counts from the near endpoint through each radius. Contained means every finite solution lies in the segment. Intersecting means at least one does. Count ranges reflect missing radii. Expected counts use the same settled interval and supplied activities.'));
+        data.forEach((v,i)=>{
+          if(!v.radii)return;
+          for(const [ray,rows] of Object.entries(v.radii)){
+            panel.append(sourceStudyDetails(source(r.points[i])+' · '+ray+' ray · '+v.status,detail=>{
+              detail.append(sourceStudyRows(['Radius (mm)','Contained','Expected contained','Intersecting','Expected intersecting'],
+                rows.map(q=>[String(q.radius_mm),observedCount(q.contained.observed),fmt(q.contained.expected),
+                  observedCount(q.intersects.observed),fmt(q.intersects.expected)])));
+            }));
+          }
+        });
+      }
       if(data.every(v=>v.record_support)){
         const percent=x=>x==null?'—':(100*x).toFixed(2)+'%';
         panel.append(node('p','A match requires all five observed counts on this view. A schedule counts once even if its Ba and mixed totals coincide. Unseen combinations can still occur. A single matching schedule cannot establish a source likelihood.'),

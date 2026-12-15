@@ -4544,6 +4544,11 @@ counts on each ray. Each threshold is a world radius in mm.
 The two values count triggers with all finite solutions inside
 the requested segment or at least one solution inside it.
 They describe geometry, without estimating source uncertainty.
+After installing the mixed timeline, use `gegi_observation_control.py
+link-radial --response RESULT`. Each bank then provides the observed
+and expected cumulative counts for each source and ray. An older
+label contributes a range up to the last possible radius. Open
+views use the same settled cutoff in both columns.
 
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in

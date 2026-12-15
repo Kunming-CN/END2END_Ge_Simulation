@@ -120,17 +120,18 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The 40 radial count curves at the reference rates and zero Co
-are complete. Reuse all 1341 changes and all original solutions.
-Next link these responses to the mixed Control workflow for new
-measurements. Compare both radial set relations on the same
-settled support per view using whole paired histories. Keep
-label-only crossings unresolved over the full corresponding
-segment. Separate the training expectation and observation.
-Do not infer a radius from a single intersection or split multiple
-solutions into independent photons. Do not rescore old data,
-refit angles or tune the rates. The remaining scientific target
-is distance with unknown activities, not another fixed-rate test.
+To avoid getting stuck, end this M3 implementation round here.
+Control exposes
+the geometry and measured responses. Unknown-activity location,
+range and calibrated uncertainty remain scientifically unresolved.
+Proceed directly to M4 independent evaluation. Use the current
+observation holdout workflow and sealed pre-truth fits. Account
+for actual distinct exposures, partial views, missing results,
+ties, background-only compatibility and full-distance regions.
+Keep angular, isolated and continuous estimators separate. A
+linked analysis on the same signal is not a new independent trial.
+No repeat signal acquisition, replacement seeds, fitting changes
+or renewed M3 comparison ladder. Continue with M5 afterward.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
