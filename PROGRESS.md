@@ -2,6 +2,27 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR196 merged as df1beedf02d32aa84c5cb68347f4507daef2a2e9. Release
+student-runtime-c4ac339c1b57 contains the continuous range estimator.
+Readout session 79369 completed block 21. The first 22 native blocks
+have 17201 groups, 16913 qualified and 288 unresolved.
+
+**Matched left-hand source.** The left-side strength bias in the
+reserved comparison motivates a paired case at (−54,0,54) mm. Under
+`paired-interior-left-dec15/` declaration
+623e508d0d040f764fdbfc024ac82ae50504549b81ddc45415ffdabb27797808
+was fixed before either off-grid result. Transport session 53278
+completed transport/COMPLETE.json
+4310d6cdd11faa54df5980545f4cdaeb75eb0ec9d0ec96528296a08eff85c595.
+Retain the paired view IDs and all 250/244/246 original Co birth times.
+The detector-frame positions (−54,0,54), (−66,0,66), (174,0,66) mm
+produced 17/6/1 positive Co parents and 233/238/245 silent parents.
+The new native-co/plan.json
+092a4b056fc5d3f4d098f2dafa200bd0697f52217d0d4be79a782618304768c8
+awaits collection after the archive and 121/25/71 prior groups.
+No new Ba inputs, currents or readouts. The two cases share background,
+source clocks and the continuous noise streams. Keep them paired.
+
 PR195 merged as 13506c906dccf474bb41f98a399d1ec91f496cf3. Release
 student-runtime-59b495cb9863 includes continuous calibration. Measured
 session 94088 completed block 20, giving 21 completed readout blocks.

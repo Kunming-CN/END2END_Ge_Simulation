@@ -74,6 +74,10 @@ input-rate extrapolation and missing currents explicit.
 The independent continuous fit and Control integration are implemented.
 Use the sealed stream-mark-range-dec15 inputs once both dependencies
 complete. Keep the open observation outcome if any view is incomplete.
+The opposite-ray counterpart uses the original clocks and background.
+Only its Co position changed. Transport is complete and 24 current
+groups are prepared. Compare both cases with the same frozen estimators.
+Report side, distance, strength and unavailable outcomes jointly.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
