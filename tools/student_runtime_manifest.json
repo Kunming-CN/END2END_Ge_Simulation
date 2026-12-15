@@ -191,6 +191,7 @@
       "tools/gegi_cobalt_contact_response.py",
       "tools/gegi_cobalt_direct_parent.py",
       "tools/gegi_pooled_pose_response.py",
+      "tools/gegi_measured_pose_inference.py",
       "tools/gegi_parent_response_sets.py",
       "tools/gegi_parent_mark_likelihood.py",
       "tools/gegi_spectral_calibration.py",

@@ -107,6 +107,18 @@ PR177 merged as 95a8da86e648b567aeca9ec9161dfe822738d851. Release
 student-runtime-8c7368968ee3 includes the whole-parent contact join.
 PR178 merged as a191a7425e84f8049f844d96c9e0dfdd9eae162f. Release
 student-runtime-4e5c1f0d0bd8 includes direct parent probabilities.
+PR179 merged as 66671f2430dd8a89a46aeb9c0950f23f695e6621. Release
+student-runtime-21aebef3f8ec includes the pooled measured response.
+
+**Independent measurements.** Under `measured-pose-inference-dec14/`
+reuse declaration 65d69f399d37d623300cc936533906012e59df0b5552cb76910d6545ed534776
+and exported execution/COMPLETE.json
+d20d1bc96af8c40f6ad249329844b886e3c9ddf1866831f57ca3b19e40596dfd.
+The standalone inference command takes three measured category vectors
+and live seconds. The export used 4764, 4844 and 4720 Ba deaths once
+at A, B− and B+. No new independent observation has run. The export
+contains donors from every previous case, so those cases cannot be
+evaluated with it. Their disjoint results above and below stand.
 
 **Pooled measured response.** In `pooled-pose-response-dec14/`
 declaration a593d0bdf947a7f6dc6c8fc945039f0887157bba47155eadc735448f450f37fe,

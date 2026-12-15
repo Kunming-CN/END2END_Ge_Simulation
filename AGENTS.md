@@ -235,6 +235,9 @@ Keep the original calibration and reserved halves separate.
 The pooled model comparison is sealed, with two known-only maxima
 and two unavailable. All four point sets are still open. Do not
 replace zero cells or reuse the evaluation observations as donors.
+Use the full Ba calibration export exclusively for new independent
+isolated counts. Keep the continuous record clocks and unknown currents.
+Do not reset electronics across missing intervals.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
