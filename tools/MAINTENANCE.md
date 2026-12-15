@@ -3553,6 +3553,25 @@ reference pools and the direct membership probabilities. The two
 pieces share one error budget with each other and the three views.
 Conditional response intervals are still required before inference.
 
+After the native worker closes its store, bind the completion, plan
+and complement in a local declaration. Run
+`python tools/gegi_direct_pair_response.py export --declaration INPUT`.
+The exporter resumes one saved mark per physical parent and keeps
+zero, rejected and incomplete parents distinct. For each measured
+category, multiply conditional limits by the corresponding endpoints
+of the membership interval and add the complementary limits. In a
+trigger contrast, subtract the upper direct term of the second
+position from the lower direct term of the first. This respects
+shared archive emissions without treating positions as independent.
+
+Use `python tools/gegi_direct_pair_response.py infer --calibration
+CALIBRATION --observation MEASUREMENT --output OUTPUT` on an independent
+isolated three-view observation in the measured mark format. The
+calibration contains no line ancestry. It returns simultaneous
+regions for position and rates conditional on the fixed two rays
+and geometry. Keep the previous point estimator and its sealed
+observations separate from this calibration.
+
 After the full measured region is sealed, run
 `python tools/gegi_common_line_validation.py --declaration INPUT
 --region REGION --cascade CASCADE`. The optional cascade file is

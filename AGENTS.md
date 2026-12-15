@@ -3,11 +3,11 @@
 ## Current continuation — 2026-12-15
 
 The 1341 direct-pair transports and 134 double deposits are sealed.
-Keep ancestry outside the measured estimator. Keep all 617 zero
-deposits. Resume only missing groups in the 724-group native plan
-under direct-pair-stratum-dec15. For the complement reuse the original
-sealed complement with 381 triggers, the original absolute weights
-and the 308-tail allocation. Keep common archive identities.
+Keep ancestry outside the measured estimator. The 724 groups and
+isolated readout are complete. Reuse 617 zeros, 700 triggers, 15
+quiet responses, nine step limits, 381 complementary triggers and
+the 308-tail allocation. Keep common archive identities. Use the
+new simultaneous calibration only on new isolated measurements.
 
 Keep the Dec 14 ownership and automatic delivery rules. All 30 Co
 archive blocks, readouts and contact joins are sealed. Reuse the

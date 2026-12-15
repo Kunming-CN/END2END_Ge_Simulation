@@ -2,6 +2,28 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Isolated direct-pair response.** Native session 45238 closed after
+680.13 s with 715 qualified groups and nine step limits, global
+events 13, 23, 39, 251, 422, 424, 804, 1241 and 1320. Completion
+b3ef2e5e85c7eb761a2394d98343669aaaa4c86f788e2c7ac2ebb92bf31bbb30
+uses the original fields. In `direct-pair-stratum-dec15/isolated`,
+design 029ae75492d2e0440035dd9a65cd63711b762e2571e58957b4d3fedb753221f7
+and declaration d1ffa2961daec8b3b0c28ca5b25922827dc7eeb9486830c00594ed413003fd03
+preceded session 63789. It reduced every group, with 700 first
+triggers, 15 quiet groups and nine unknown outcomes. Among 134
+two-line deposits, 131 triggered and three are unknown. Preserve
+the 617 zeros and all 381 known complementary triggers.
+
+Result a1a707f2eb5c0cc01e0dfb8ecb9de3778c3c91675373b4b2934e898051f5cc3b
+produced calibration b393b34a5d2700fd0a846fc364789d98f787fca3b06c95a4995de17b2a13cf1d.
+Under the single 95% simultaneous construction the left-near
+minus left-far trigger probability per Co decay has lower bound
+0.0216790033. The two marginal bands still overlap. This contrast
+alone cannot separate source activity and range. Only measured
+first-trigger categories enter the new inference. The software
+fixture retained the unresolved input, zero Co and both rays
+over 20 segments. No held-out data were scored.
+
 **Paired guide complement.** Declaration
 7bba3eee3af03e5cbb4820f6396979d1123674182112d57b1c356e9bbc515fa0
 gave 2035689a482fd9fc134511ba5eb3ea497bc84eae1576f2a87f46ebc6b2581408
