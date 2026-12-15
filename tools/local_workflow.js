@@ -4420,6 +4420,24 @@ function sourceStudyMixedActivity(data){
           .map(([name,n])=>[name,n,(100*n/s.parents).toFixed(3)+'%'])),
       node('p','These rays follow the emission directions through the crystal geometry. Material interactions can change their paths. A crossing alone does not predict a measured trigger.','muted'));
   }
+  if(data.cobalt_contact_response){
+    const g=data.cobalt_contact_response,s=g.contributions,select=node('select'),table=node('div');
+    const range=values=>values.map(x=>(100*x).toFixed(3)+'%').join(' to ');
+    select.add(new Option('Any first trigger',''));
+    for(let i=1;i<=34;i++)select.add(new Option('Contact '+i,String(i)));
+    select.setAttribute('aria-label','Trigger or electrode response');
+    function showContact(){
+      table.replaceChildren(sourceStudyRows(['Straight rays crossing Ge','Decays','Known triggers','Quiet','Unknown','Selected response'],
+        Object.entries(g.crossings).map(([k,c])=>[k==='2'?'2 or more':k,c.n,c.triggered,c.quiet,c.unknown,
+          range(select.value?c.contact_bounds[Number(select.value)-1]:c.trigger_bounds)])));
+    }
+    select.onchange=showContact;
+    panel.append(node('h4','Measured contacts by emission geometry'),
+      node('p',s.positive+' decays deposited energy in the crystal. '+s.multiple_source_photons+
+        ' had contributions from multiple source photons. '+s.no_crossing+' deposited energy despite all original straight rays missing the crystal.'),
+      select,table,node('p','Each decay contributes once. Contacts can occur together on the first trigger. The ranges cover missing responses at this one simulated position and exclude sampling error.','muted'));
+    showContact();
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
