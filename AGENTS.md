@@ -232,6 +232,9 @@ position and preserve the entire aggregate denominator.
 The joint direct response and 41 missing material keys are complete.
 Use the direct probabilities as a declared geometric term only.
 Keep the original calibration and reserved halves separate.
+The pooled model comparison is sealed, with two known-only maxima
+and two unavailable. All four point sets are still open. Do not
+replace zero cells or reuse the evaluation observations as donors.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

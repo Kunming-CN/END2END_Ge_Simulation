@@ -105,6 +105,25 @@ PR176 merged as cae589837ffd6e6dc300d02920899bd0e4f06da7. Release
 student-runtime-d94aed54458b includes the full emission geometry.
 PR177 merged as 95a8da86e648b567aeca9ec9161dfe822738d851. Release
 student-runtime-8c7368968ee3 includes the whole-parent contact join.
+PR178 merged as a191a7425e84f8049f844d96c9e0dfdd9eae162f. Release
+student-runtime-4e5c1f0d0bd8 includes direct parent probabilities.
+
+**Pooled measured response.** In `pooled-pose-response-dec14/`
+declaration a593d0bdf947a7f6dc6c8fc945039f0887157bba47155eadc735448f450f37fe,
+execution/COMPLETE.json
+acc82442e00c8c96705454454dbfbb1d1000cce938b4dd25f0d8539f97f90b8a,
+reopened study 322f77e52d30ed42318cb151ccb6f32bb80bbe6a642fca383017f773f03bb15f.
+The common trigger scale was 0.93710445. In the independent reserved
+halves, 48 predicted triggers compare with 59 observed among 2000
+parents. The known-only maxima in cases 2 and 3 select the correct
+left near and right far at 58.704 and 30.412 kBq, respectively.
+Cases 1 and 4 have unsupported observations. The B− missing-energy
+and B+ line categories respectively are absent in both corresponding
+calibration columns. Preserve these failures. All four cases retain
+all four points in the conditional simultaneous regions. Conditioning
+on the finite geometric factor does not establish absolute accuracy.
+Session 3011 completed measured block 5. The geometry join through
+that block is complete. Continue the existing native worker.
 
 **Direct response per decay.** In `cobalt-direct-parent-dec14/`
 the 41 exact energy keys were missing. Rate declaration

@@ -4449,6 +4449,24 @@ function sourceStudyMixedActivity(data){
         Object.entries(g.poses).map(([k,p])=>[position(k),...p.equal_time.map(pct)])),
       node('p','The equal-time shares count decays with a direct Ge interaction. Earlier scattering, secondary entry and electronic selection are outside this model. Errors here describe sampling of emissions only.','muted'));
   }
+  if(data.pooled_pose_response){
+    const g=data.pooled_pose_response;
+    const interval=x=>x?x.map(v=>v==null?'unbounded':fmt(v/1000)).join(' to '):'—';
+    panel.append(node('h4','Calibrated trigger response across poses'),
+      node('p','Each measured category has a common scale multiplying the direct probability per decay. The predictions use the calibration halves. The observed counts use the reserved halves.'),
+      sourceStudyRows(['Local XYZ (mm)','Reserved decays','Predicted triggers','Observed triggers','Unknown'],
+        Object.entries(g.reserved).map(([k,r])=>['('+g.positions_mm[k].join(', ')+')',r.n,fmt(r.expected.trigger),r.actual.trigger,r.unknown])),
+      node('h4','Source estimates and allowed rates'),
+      node('p','The maximum uses known trigger frequencies. A category absent from both calibration samples can prevent a point estimate. The ranges allow calibration uncertainty and unresolved outcomes at the fixed direct probabilities.'),
+      sourceStudyRows(['Simulated XYZ (mm)','Highest likelihood (mm)','Estimated Co (kBq)','Allowed distance (mm)','Unknown'],
+        g.cases.map(c=>[position(c.example),c.highest.length?positions(c.highest):'Unavailable',
+          c.highest.map(k=>fmt(c.fits[k].known.cobalt_Bq/1000)).join(' / ')||'—',c.distances_mm.map(fmt).join(' or ')||'—',
+          c.unknown.reduce((a,b)=>a+b,0)])),
+      sourceStudyRows(['Case','Candidate XYZ (mm)','Co (kBq)','Initial Ba (thousand/s)','Region','Point fit'],
+        g.cases.flatMap(c=>Object.entries(c.fits).map(([k,f])=>[c.case_id,position(k),interval(f.region.cobalt_Bq),
+          interval(f.region.initial_barium_mean_rate_per_s),f.region.status,f.known.status]))),
+      node('p','Each region uses a '+fmt(100*g.confidence)+'% per-case construction. Transfer of measured efficiencies across poses is an assumption. The initial Ba rate is averaged over the exposure.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

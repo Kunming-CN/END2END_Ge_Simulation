@@ -608,6 +608,14 @@ calibrations and preserve all unknowns when projecting position and
 source rates. Condition on the finite direct model. Keep its sampling
 covariance separate and report model failures without tuning.
 
+The pooled calibration experiment is sealed. Keep the two unsupported
+observations visible and avoid filling their empty frequencies. Expose
+the existing estimator for independent equal-time isolated observations
+without requiring source labels. For a new acquisition, all original
+Ba donor blocks may enter calibration once. Never use this full donor
+set to evaluate the earlier cases. Retain the disjoint splits and
+empirical failure evidence for those observations.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
