@@ -89,6 +89,7 @@ FIRST_INTERACTION_MAP = 'gegi_first_interaction_map_v1'
 PHOTON_STRIP_CONTRAST = 'gegi_photon_strip_contrast_v1'
 LINE_POSE_PROJECTION = 'gegi_line_pose_projection_v1'
 POSE_LEAKAGE_BOUND = 'gegi_pose_leakage_bound_v1'
+COBALT_INCIDENCE = 'gegi_cobalt_incidence_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -224,6 +225,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'photon_strip_contrast': PHOTON_STRIP_CONTRAST,
                'line_pose_projection': LINE_POSE_PROJECTION,
                'pose_leakage_bound': POSE_LEAKAGE_BOUND,
+               'cobalt_incidence': COBALT_INCIDENCE,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2853,6 +2855,17 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==COBALT_INCIDENCE:
+        _,cfg=read(value['declaration'])
+        _,plan=read(value['plan'])
+        _,maps=read(value['maps'])
+        W.require(value['maps']==cfg['maps']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='first_interaction_map'),None)
+            and value['plan']==cfg['plan'] and value['source_mm']==plan['source_mm']
+            and value['source_mm'] in maps['positions_mm'].values()
+            and value['summary']['parents']==plan['parents'] and len(value['parts'])==len(plan['blocks']),
+            'Retain every original cobalt block and the source in detector coordinates.')
         return 'bound'
     if kind==POSE_LEAKAGE_BOUND:
         _,cfg=read(value['declaration'])
@@ -5941,6 +5954,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==COBALT_INCIDENCE:
+        return dict(result,summary=value['summary'],lines=value['lines'])
     if kind==POSE_LEAKAGE_BOUND:
         return dict(result,cases=[_pick(c,('case_id','example','retained','ba_share','distances_mm'))
                                   for c in value['cases']],confidence=value['confidence'])
@@ -7582,6 +7597,8 @@ def results(root, config):
             if r['kind']==LINE_POSE_PROJECTION and r['binding_status']=='bound'),None)
         mixed_activity['pose_leakage_bound']=next((r['summary'] for r in artifacts
             if r['kind']==POSE_LEAKAGE_BOUND and r['binding_status']=='bound'),None)
+        mixed_activity['cobalt_incidence']=next((r['summary'] for r in artifacts
+            if r['kind']==COBALT_INCIDENCE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts

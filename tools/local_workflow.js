@@ -4408,6 +4408,18 @@ function sourceStudyMixedActivity(data){
           c.retained.map(k=>c.ba_share[k].map(v=>(100*v).toFixed(1)+'%').join(' to ')).join(' / ')||'—'])),
       node('p','The percentages apply only to above-window triggers. The bound assumes the same barium response at each corresponding pose in calibration and observation.','muted'));
   }
+  if(data.cobalt_incidence){
+    const g=data.cobalt_incidence,s=g.summary;
+    panel.append(node('h4','Co-60 emission geometry at ('+g.source_mm.join(', ')+') mm'),
+      node('p',s.parents+' complete decays emitted '+s.photons+' source photons. '+s.both_windows_once+
+        ' decays emitted exactly one photon in each diagnostic window. Secondary photons are excluded from the emission count.'),
+      sourceStudyRows(['Photon energy (keV)','Emitted photons'],
+        [...g.lines.map((r,i)=>[r.window_keV.join('–'),i?s.second_window:s.first_window]),['Other energies',s.other]]),
+      sourceStudyRows(['Straight rays crossing Ge per decay','Decays','Share'],
+        [['None',s.ray_misses],['One',s.one_crossing],['Two or more',s.multiple_crossings]]
+          .map(([name,n])=>[name,n,(100*n/s.parents).toFixed(3)+'%'])),
+      node('p','These rays follow the emission directions through the crystal geometry. Material interactions can change their paths. A crossing alone does not predict a measured trigger.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

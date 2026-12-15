@@ -582,6 +582,14 @@ Use the saved mapping from transport parents to native groups and
 measured marks. Avoid treating an observed strip as the first vertex
 or multiplying the two lines as independent trigger probabilities.
 
+The original tracks for all 300000 parents have been projected. Reuse
+the sealed incidence blocks. Combine each with its corresponding
+completed measured response, including silent and unresolved parents.
+Use actual source photon track ancestry for the energy ledger, keeping
+unmatched deposits and multi-photon parents. Store both the nominal
+entry geometry and the measured contacts. Preserve all no-crossing
+events even when a secondary or scattered path deposits energy.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
