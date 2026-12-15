@@ -4130,6 +4130,17 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.count_stop){
+    const s=data.count_stop;
+    const range=([lo,hi],scale=1)=>fmt(lo*scale)+(lo===hi?'':' – '+fmt(hi*scale));
+    panel.append(node('h4','Original single view · Cs-137 and Co-60'),
+      node('p','The recording stopped at '+s.clock.parent_count+' decays. The fixed response model fits the isotope split at each cobalt position using all '+(s.observed_counts[0]+s.observed_counts[1])+' accepted cards.'),
+      sourceStudyRows(['Cobalt XYZ (mm)','Co-60 share (%)','Co-60 (kBq)','Cs-137 (kBq)','Relative likelihood'],
+        Object.entries(s.summary).map(([k,p])=>[position(k),range(p.co_fraction,100),range(p.co_Bq,.001),
+          range(p.cs_Bq,.001),range(p.relative_likelihood)])),
+      node('p','The fixed-bank maximum occurs at '+positions(s.maximizers)+' mm. With calibration uncertainty the allowed set is '+positions(s.finite_positions)+' mm.'),
+      node('p','Ranges span '+s.completions+' outcomes for missing currents. They are not confidence intervals. The isolated model can select the wrong distance.','muted'));
+  }
   if(data.marked_profile){
     const s=data.marked_profile;
     const range=([lo,hi],div=1)=>fmt(lo/div)+(lo===hi?'':' – '+(hi==null?'unbounded':fmt(hi/div)));

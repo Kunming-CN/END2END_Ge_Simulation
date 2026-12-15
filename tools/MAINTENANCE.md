@@ -3127,6 +3127,26 @@ This marginal interval does not require choosing a position first. The
 position order sets remain separate. A relative likelihood of one means
 that a point maximized the likelihood, without establishing correctness.
 
+For the single-view count stop use `gegi_count_stop_mixture.py
+--declaration INPUT --output DIRECTORY`. Register `count_stop_mixture`
+with the original strip profile, early cesium and activity artifacts.
+Only the two delayed eligible Cs137 responses need new isolated digital
+marks. Removing whole silent sampling periods preserves the relative
+phase at zero noise. The full delay still determines whether a group
+can start before the recording ends. The isolated approximation counts
+the complete pulse for every eligible onset.
+
+At the Nth birth time T, the first N−1 unsorted birth times are uniform
+on [0,T]. Let p give the corresponding three class probabilities and
+q those at T, for marked, unmarked and quiet parents. The likelihood
+of class counts x is their ordinary multinomial likelihood times
+sum(x_i q_i / p_i) / N. Both probability vectors vary linearly with
+the cobalt fraction. Compare all interior stationary points and both
+endpoints. Each missing-current completion applies at every position.
+The clock estimates total activity independently of this isotope split.
+The resulting ranges reflect only missing responses at fixed calibration.
+Keep the finite-calibration uncertainty and the continuous model separate.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
