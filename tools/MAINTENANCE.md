@@ -3519,6 +3519,13 @@ unavailable and tied solutions. The table compares signed radial
 and activity errors with the actual three-dimensional displacement.
 An equal distance on opposite sides can still imply a large displacement.
 
+Control reads each saved isolated count fit to display the retained
+intervals and total retained width on each ray. Touching intervals
+merge. Gaps stay separate. A solver failure leaves that segment
+undecided and outside the reported retained width. If zero Co is
+allowed, both full modeled rays remain possible. The limits apply
+to the isolated count model only.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use

@@ -4123,6 +4123,30 @@ function sourceStudyMeasuredProfiles(artifacts){
     sourceStudyRows(['Trigger','Slot','Strip pair','Energy (keV)','Fitted XYZ (mm)'],sites));
   return [panel];
 }
+function sourceStudyRangeRows(profiles,label,report){
+  const fmt=sourceStudyNumber;
+  const describe=bands=>bands.map(([a,b])=>a===b?fmt(a):fmt(a)+' – '+fmt(b)).join(' or ')||'None';
+  return Object.entries(profiles).map(([ray,nodes])=>{
+    const low=nodes[0].distance_mm,high=nodes.at(-1).distance_mm;
+    const retained=[],pending=[];
+    if(report.region==='both_entire_rays')retained.push([low,high]);
+    else report.regions[ray].forEach((entry,i)=>{
+      if(entry.status==='undecided'){
+        pending.push([nodes[i].distance_mm,nodes[i+1].distance_mm]);
+      }else if(entry.distance_mm){
+        const [a,b]=entry.distance_mm,last=retained.at(-1);
+        if(last&&a<=last[1])last[1]=Math.max(last[1],b);
+        else retained.push([a,b]);
+      }
+    });
+    const width=retained.reduce((sum,[a,b])=>sum+(b-a),0);
+    return [label,ray,describe(retained),describe(pending),fmt(width)+' / '+fmt(high-low)];
+  });
+}
+function sourceStudyRangeTable(profiles,reports){
+  return sourceStudyRows(['Observation','Ray','Retained (mm)','Undecided (mm)','Retained / modeled width (mm)'],
+    reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
+}
 function sourceStudyMixedActivity(data){
   const panel=node('section'),fmt=sourceStudyNumber,obs=data.observed,clock=data.clock;
   const position=id=>'('+data.positions_mm[id].map(fmt).join(', ')+')';
@@ -4513,8 +4537,12 @@ function sourceStudyMixedActivity(data){
     if(r.maxima.length)panel.append(sourceStudyRows(['Best fit XYZ (mm)','Range (mm)','Range error (mm)','Position error (mm)'],
       r.maxima.map((m,i)=>[m.source_mm.map(fmt).join(', '),fmt(m.distance_mm),
         fmt(g.errors[i].distance_error_mm),fmt(g.errors[i].position_error_mm)])));
-    panel.append(node('p','Interval includes the source — '+(g.retains_source==null?'undecided':g.retains_source?'yes':'no')+
-      '. One simulated exposure cannot establish interval coverage.','muted'));
+    if(!data.paired_range_comparison&&data.pose_range_response){
+      panel.append(sourceStudyRangeTable(data.pose_range_response.profiles,[['Interior',r]]));
+    }
+    panel.append(node('p','The isolated count model uses '+fmt(100*r.confidence)+'% simultaneous limits. '+
+      (r.region==='background_permitted'?'Background alone remains possible, leaving both rays unconstrained.':
+        'True position retained — '+(g.retains_source==null?'undecided':g.retains_source?'yes':'no')+'.'),'muted'));
   }
   if(data.measured_mark_range){
     const g=data.measured_mark_range, envelope=g.completion;
@@ -4578,6 +4606,17 @@ function sourceStudyMixedActivity(data){
         Object.entries(g.comparisons).map(([k,c])=>[labels[k],c.left_minus_right_mm==null?'Unavailable':fmt(c.left_minus_right_mm),
           c.left_minus_right_Bq==null?'Unavailable':fmt(c.left_minus_right_Bq)])),
       node('p','A difference requires one estimate on each side. The shared inputs make the two observations correlated. This pair cannot determine interval coverage.','muted'));
+    if(g.count_intervals&&data.pose_range_response){
+      const cases=Object.entries(g.count_intervals).map(([side,report])=>{
+        const fit=g[side].methods.counts;
+        const outcome=fit.region==='background_permitted'?'unconstrained':
+          fit.retains_source==null?'undecided':fit.retains_source?'truth retained':'truth excluded';
+        return [side+' · '+outcome,report];
+      });
+      panel.append(node('h5','Distances allowed by isolated counts'),
+        sourceStudyRangeTable(data.pose_range_response.profiles,cases),
+        node('p','The first column identifies the true side. Each ray uses the same simultaneous limits. A full width leaves the entire modeled distance possible. Undecided segments remain open and are shown separately.','muted'));
+    }
   }
   if(data.pose_range_profile){
     const g=data.pose_range_profile;
@@ -4588,6 +4627,9 @@ function sourceStudyMixedActivity(data){
           c.maxima.map(m=>fmt(m.fit.cobalt_Bq/1000)).join(' or ')||'—',c.unknown.reduce((s,n)=>s+n,0),
           c.region==='both_entire_rays'?'Both full segments':'Unresolved'])),
       node('p','Point fits use known measurements only. A background-only solution within the simultaneous limits leaves the entire modeled interval possible on both rays. Neither endpoint bounds the distance outside this model.','muted'));
+    if(data.pose_range_response&&g.cases.length&&g.cases.every(c=>c.region==='both_entire_rays')){
+      panel.append(sourceStudyRangeTable(data.pose_range_response.profiles,[['All '+g.cases.length+' cases',g.cases[0]]]));
+    }
   }
   if(data.cobalt_direct_parent){
     const g=data.cobalt_direct_parent,pct=x=>(100*x).toFixed(4)+'%';

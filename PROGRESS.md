@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR201 merged as 01e3606b96f1ab86715b90fbd97edb4a5f8e98a1. Release
+student-runtime-f603b1331191 includes the paired evaluation command.
+
+**Distance intervals in Control.** Reopening the frozen four-case
+`pose-range-profile-dec15` study returned both complete modeled rays
+in every case. Each spans 56.56854 to 113.13708 mm. Background alone
+remains possible under the simultaneous 95% limits. The new table
+shows both ranges and their retained widths separately from point fits.
+The display calculation preserved a gap and an undecided segment in
+an in-memory example. Both interior measurements still await collection.
+
+**Co archive.** Readout session 58824 completed block 24. The first
+25 blocks contain 19,550 groups, 19,224 qualified and 326 unknown.
+
 PR200 merged as aa7238a47e7467e7ddd626a9e3e34554f60e9ca7. Release
 student-runtime-cab3a659e3d8 includes the independent observation input.
 
