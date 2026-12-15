@@ -3880,6 +3880,23 @@ its anonymous samples. The exporter checks a joint digest of the
 calibrated template, segments, angular settings and center file
 hash. It reads no simulated parents or development timeline.
 
+For existing anonymous 34-contact data use
+`tools/gegi_observation_export.py --samples .local/RUN/samples.json --output .local/RUN/patterns.json`
+in the scientific environment. The default center is
+`.local/gegi-corrected-center-calibration.npz`. Pass `--center FILE`
+for the same response at another path. The supplied measurement
+must use the calibrated detector poses, electronics and timing.
+The sample file identifies A, B-minus and B-plus by name and
+does not establish their actual mechanical placement.
+
+The command creates a declaration and `COMPLETE.json` in
+`positions/` beside `samples.json`. For a different input
+basename it uses `BASENAME-positions/`. The original sample
+identity is required to reopen that result. Reusing positions
+requires no new waveform fit. Preserve the samples, declaration
+and position result together. The compact model supplies the
+output geometry and time support.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The

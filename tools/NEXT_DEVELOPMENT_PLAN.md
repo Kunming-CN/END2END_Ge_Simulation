@@ -2,21 +2,23 @@
 
 ## Continuous source inference — 2026-12-15
 
-The three-view common activity software, first blind measurement,
-compact calibration, measured-card exchange and portable position
-converter are complete. Preserve the negative and boundary results.
-No estimator changes, new exposures or repeated observations.
+The portable three-view workflow is complete through existing
+34-contact samples, conditional positions, measured patterns and
+both activity analyses. End this round of student workflow work.
+Keep the sealed first independent activity comparison, including
+its open clocks, lower zero-Co residual and boundary outcome.
+Neither source identification nor distance precision is established.
 
-Connect an existing anonymous three-view samples file to the
-same converter. The current position solver requires a manual
-development declaration even when both calibrations are installed.
-Prepare that input from the original measured clock, the linked
-center response and existing line configuration. Keep saved
-position fits reusable. Use only a small deterministic software
-fixture, with no real measurement or production acquisition.
-Finish when one command can take an anonymous recording through
-positions to the existing import, and a repeated command reuses
-the same result. End the portable workflow there.
+The concrete physical input gap in the independent comparison is
+the lost current at A Ba ordinal 1036 and B-minus Ba ordinal 253.
+Use the original native endpoint and field records to establish
+whether either stop reflects a correctable transport or readout
+defect for future measurements. Reuse existing endpoint analyses
+and the prior common charge limits. Do not repeat the measurement,
+extend its exposure, alter the drift cap, assign a terminal charge,
+or refit the sealed case. Fix only a demonstrable defect. If the
+records only confirm the known physical limit, keep the limitation
+and end that investigation. No parameter or seed scan.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Anonymous samples to measured patterns.** The portable
+`--samples` route prepares the existing position solver from
+the corrected center and the calibrated electronic clock.
+The fixture in `transfer/portable/samples` used artificial
+contact pulses, the existing noise seed 23 and a missing
+B-minus onset at 50,000 ns. A and B-plus each retained a
+29-frame window on all 34 contacts. Both fits were conditional.
+
+The original post-write comparison treated a tuple as different
+from its serialized list. The existing position file 33936e39 was
+complete and reused. The exporter now uses the position solver's
+writer. An all-open software example exercised that writer with
+no additional fit. Repeating the command left all three output
+timestamps and file contents unchanged. The signed pattern file
+f03852ba retained counts 1/0/1. Fit 3a3c293d correctly lacked
+settled B-minus time and prediction 045b7536 kept the three
+available banks. Both re-exported the identical measurement.
+No scientific observations were refit. PR 224 merged at
+068459a and student-runtime-5b2b82df74ac shipped.
+
 **Portable position output.** The observation exporter now
 accepts saved continuous position results with the original
 anonymous event clock. The center and angular settings are
