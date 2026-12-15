@@ -4194,6 +4194,15 @@ Use `--parallax STUDY --transfer RESULT` together in
 `gegi_observation_evidence.py` to display both. The result concerns
 separate rays and this statistic alone.
 
+Run `python tools/gegi_spatial_cascade.py --declaration INPUT` with
+a local `gegi_spatial_cascade_v1_declaration` binding the original
+parallax result and software hashes. This joins comparable parent
+IDs to original two-line deposits after all measurement choices have
+been frozen. It uses each local response only once and preserves the
+population weights. Keep the calibration-only origin labels outside
+inference. A deposit from each line family does not identify the
+photon that contributed to a given strip or the number of vertices.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

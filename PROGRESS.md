@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Frozen spatial records and both cobalt lines.** Declaration
+aaccf7a7cbc465364bcd0998d86c372047017b36dc84b954c65ccdb2f4aa6aaf
+in `spatial-input-dec15/cascade` gave result
+993b7f046453bb9413b87f02de75cc4473446adc4dc2c6d6256133f9284c624f.
+The join used only calibration, after measurement and angle comparison.
+There are no unknown track categories in the direct or guided ledgers.
+At left near/far and right near/far the two-line contributions among
+comparable parents are 8/51, 23/62, 164/3775 and 7/46. With the
+original weights these are 2.244%, 1.624%, 4.344% and 0.557%.
+Cross minus 160/200 and plus 160/200 give 2/13, 0/19, 0/6 and
+1/14 with weighted fractions 0.662%, 0, 0 and 0.448%. These are
+finite calibration estimates only. In the right-near archive 483 of
+22412 first triggers have both line families depositing in Ge and 16
+additional two-line cases have unresolved currents. No cell assignment
+or single-photon purity follows. Preserve all original histories.
+
 **Finite spatial calibration.** In `spatial-input-dec15/parallax/calibration`
 declaration 2c6a68a3db2c7180cdbd1d3fab3fecaf992052e69aa480a650ca3fb5760f6c67
 and result 32a6bd06191eb0e7e34243e0584f0939e5a574c9a64a59d63552aa70c3c88dfe

@@ -105,11 +105,13 @@ complete on all six ray and pose combinations. Finite calibration
 allows the vertex sign to add no information separately on either
 ray. Keep all 172 bands, the two Ba transitions and the right
 identity failure. Stop sign, count and spectrum variations.
-Next recover the physical link between the measured spatial windows
-and their original interaction histories for response calibration.
-Use the sealed parent identities and retain the full set of measured
-alternatives. Resolve how often the two fitted strip cells actually
-receive the two distinct photon interactions assumed by a cone.
+The eight-location link between measured spatial windows and Co
+line families is complete. The two-line fraction is a parent-level
+quantity. Next use the original saved track and step records for a
+physical response to the fitted two-cell observations. Distinguish
+gamma interaction sites from electron steps before connecting the
+history to both measured cells. If the exported history cannot
+establish the interaction, preserve that case as unknown.
 Keep multi-site energy, additional photons, merged contacts and
 unresolved origins. This is a calibration diagnostic only. Never pass
 an observed event's simulated history into reconstruction or use it

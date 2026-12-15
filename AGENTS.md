@@ -22,6 +22,9 @@ and transfer are sealed. Keep the two off-diagonal Ba marks, the
 failed right identity and the distinct common splits. Each ray permits
 zero gain under these marginal bands. End the sign comparisons.
 Do not infer accuracy from total variation.
+The spatial-input-dec15/cascade link is complete across eight Co
+locations. Reuse the original two-line deposits and comparable parent
+IDs. The two-line flag cannot identify the photon of either cell.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
