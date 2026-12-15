@@ -138,8 +138,11 @@ The four examples share evaluation blocks. Both near points remain
 ambiguous. Independent equal-time Poisson exposures with the same
 geometry and frozen calibration are complete. Retain the 3,003 parents,
 12 clocks, 95 groups and one step limit. Two near cases resolved the
-radius and no position was unique. Reuse these physical signals for
-continuous readout. No count, seed, exposure or threshold tuning.
+radius and no position was unique. Continuous readout of these signals
+is also complete. Keep 11 closed records and one open prefix. Do not
+treat trigger counts as independent parents. Next use the saved isolated
+mark and count data for joint unknown activity and position estimation.
+No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.

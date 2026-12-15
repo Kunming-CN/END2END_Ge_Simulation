@@ -175,6 +175,7 @@
       "tools/gegi_two_pose_distance.py",
       "tools/gegi_three_pose_location.py",
       "tools/gegi_equal_time_location.py",
+      "tools/gegi_continuous_pose_readout.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",
       "tools/gegi_parent_onset_proposal.py",
