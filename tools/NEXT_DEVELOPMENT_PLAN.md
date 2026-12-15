@@ -2,26 +2,12 @@
 
 ## Continuous source inference — 2026-12-15
 
-The controlled three-view comparison below is complete. All four
-cases fail to identify a unique correct range. Both empty training banks
-now have separate off-axis transport with 121 groups ready for native
-response. The 30-block archive, measured readout and contact joins
-are complete. The off-axis collection started after lease release.
-The weighted deposit clock is prepared. Reuse it for exactly eight
-changed cells. Keep the 40 other cells, all Ba arrivals and readout
-noise streams, including the held-out observations. The previously
-unused Co streams now have 148 sealed arrivals. Reuse
-the background readout whenever the qualified Co input stays empty.
-Collect the new groups after the archive worker exits, attach them
-to the weighted clock and process only changed readouts. Preserve
-both comparisons and all unavailable responses.
-
-The existing ranks for two unaffected points already rule out a unique
-correct answer in cases 1, 3 and 4. Complete this calibration without
-further adjustment. Continue work on source strength and position
-together using saved continuous readouts and their actual parent
-clocks. Keep acceptance at a controlled rate separate from inference
-at unknown activity.
+The archive, 121 off-axis responses and weighted comparison are
+complete. Updating the two empty training banks left all four
+candidate sets unchanged. Keep the original clocks and failures.
+Use the assembled 532-record calibration for unknown source strength
+and position at the paired interior points. Keep these observations
+out of the fixed-rate calibration. No further rank adjustment.
 
 The local joint rate fit is sealed. All four comparisons involve
 extrapolation and the score differences are unstable. Do not tune
