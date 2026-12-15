@@ -4521,6 +4521,11 @@ tests or use a simulated control as an observed background.
 The reference table shows all hypotheses by view. A partial view
 uses only its settled interval. Open the cumulative count details
 to see the two B-plus inventories when the table reports disagreement.
+Each inventory shows the empirical mass of matching all five counts,
+the number of contributing schedules, and the total mass of outcomes
+seen on only one schedule. A paired schedule counts once per outcome.
+The count law is conditional on the modeled currents. A training
+zero cannot eliminate a source.
 
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in

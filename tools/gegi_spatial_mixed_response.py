@@ -74,7 +74,8 @@ def moments(base,mixed,w):
                 positive_effective_schedules=w['positive_effective_schedules']),leave if available else None
 
 
-def bank_response(index,paired,rates,clock,key,stop,co,ba):
+def bank_response(index,paired,rates,clock,key,stop,co,ba,observed):
+    import gegi_spatial_record_law as records
     import numpy as np
     import gegi_spatial_clock_patterns as times
     bank = paired['banks'][key]
@@ -90,7 +91,10 @@ def bank_response(index,paired,rates,clock,key,stop,co,ba):
     blank = times.transfer.estimate(bank,view,points,support,0.,ba)[points[0]]
     results,leave = [],[]
     for j,weights in enumerate([blank,*[law[k] for k in points]]):
-        item,deleted = moments(base,mixed[:,max(0,j-1)],weights)
+        signal = mixed[:,max(0,j-1)]
+        item,deleted = moments(base,signal,weights)
+        # Reuse the full-schedule arrival weights, checking the mean over the settled interval only.
+        item['record_support'] = records.match(base,signal,dict(weights,mean=item.get('mean')),observed)
         results.append(item)
         leave.append(deleted)
     covariance = None
@@ -130,6 +134,7 @@ def compare_prefix(model,data,views,paired):
 
 
 def infer(files,path):
+    import gegi_spatial_record_law as records
     import gegi_spatial_clock_patterns as times
     actual,template = linked(files['timeline'])
     calibration = None
@@ -173,12 +178,14 @@ def infer(files,path):
         if stop:
             for key,bank in paired['banks'].items():
                 if bank['pose']==i:
-                    banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],data['ba_initial_per_s']))
+                    banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
+                                               data['ba_initial_per_s'],settled))
     check = compare_prefix(calibration,data,views,paired) if calibration else None
     # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
     blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None
     return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
-                prefix_check=check,ba_clock_check=blank,sample_period_ns=data['sample_period_ns'],
+                record_law=bind(Path(records.__file__)),prefix_check=check,ba_clock_check=blank,
+                sample_period_ns=data['sample_period_ns'],
                 labels=data['labels'],co_Bq=data['co_Bq'],ba_initial_per_s=data['ba_initial_per_s'],banks=banks,
                 points=['initial_ba',*paired['points']],positions_mm=paired['positions_mm'],
                 scope='Conditional forward response at supplied rates. Open views only use settled pivots. '

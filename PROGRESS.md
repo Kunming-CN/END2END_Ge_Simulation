@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Finite whole-record response.** In
+`spatial-reference-windows-dec15/clock-patterns/record-law` declaration
+b0bd9ecc60ab4b12f2eecc2281349810aae37e302d9a2c4d5a92d131df2373a0
+produced 0629f8eae7976a13ac2c66ee08cdec2f35cdde7c4c8451238281077dc67cd54c.
+At A the background has 19 distinct five-count outcomes. The
+left far, left near, right far and right near laws have 36, 38,
+38 and 38 respectively. Every one of those outcomes occurs on
+only one paired schedule within that law. These are conditional
+empirical masses, not physical likelihoods. The first synthetic
+check exposed a comparison of partial data to a full-clock mean.
+The correction uses the mean on the same settled interval while
+keeping the original arrival weights. Fixture e37168a7 verified
+all 15 masses and schedule counts by direct summation, including
+absent, single and repeated outcomes. Retain its first error log.
+No held record or former measurement was rescored.
+
 **Control reference table.** The new view groups the original
 paired evidence across A, B-minus and B-plus. The stored synthetic
 case c2a651d3 rendered with A partial, B-minus unavailable and B-plus

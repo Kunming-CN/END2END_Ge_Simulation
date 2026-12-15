@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The joint count law has no repeated complete A-view outcomes
+across training clocks within any one hypothesis. End exact count
+matching. Preserve the signed radial solutions already stored for
+continuous records. Keep every crossing of one trigger together.
+
 All 57 reserved initial-Ba controls are now complete. Retain both
 calibrations and the common peak at tick 326927. Use the two
 references on new inputs only. Never add their discrepancies.

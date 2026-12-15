@@ -120,18 +120,20 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The three-view reference table is complete. The mixed and pure-Ba
-checks are calibration comparisons at fixed strengths. End threshold
-and summary variants. Next implement the discrete whole-record
-probability law for the five measured class totals at each view.
-Use the existing paired training clock and conditional arrival
-weights at common Co and initial Ba rates. At an open watermark
-use only the settled part, never the time of missing input as a mark.
-Keep each trigger vector intact. Account for unobserved outcomes and
-finite support before any joint activity fit. No new rate grid,
-pseudocounts, draws, tuning or external coverage claims. If the
-training records cannot support the measured likelihood, report
-it unavailable. Do not replace missing support with a narrow fit.
+The discrete joint count law is complete. In view A each complete
+vector is supported by just one training schedule within its source
+hypothesis. End exact count matching. Do not fit rates to these
+empirical zeros or add pseudocounts. Keep the measured angular
+information needed for distance. In the continuous training records
+the original signed-cone crossings already contain world radii in
+mm. The five categories discard the radius. Recover the entire
+set of positions on each ray per accepted trigger, with the
+original time, every viable ordering, tangencies and double roots.
+Use the saved intersections without new angle fits. Keep separate
+the triggers with no usable cone, those with no finite crossing,
+and the initial Ba controls. Do not make independent photons from
+multiple alternatives. Use paired training schedules only, preserve
+the held calibration, and do not use a single crossing as a position.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

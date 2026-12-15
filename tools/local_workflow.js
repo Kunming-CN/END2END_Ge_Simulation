@@ -4566,6 +4566,14 @@ function showMixedResponse(box,r){
     box.append(sourceStudyDetails(names[bank.pose]+' · '+bank.key+' · '+bank.schedules+' paired schedules',panel=>{
       const data=bank.predictions,observed=r.views[bank.pose].patterns;
       const means=data.map((v,i)=>[source(r.points[i]),v.status.replaceAll('_',' '),...(v.mean||head.map(()=>null)).map(fmt)]);
+      if(data.every(v=>v.record_support)){
+        const percent=x=>x==null?'—':(100*x).toFixed(2)+'%';
+        panel.append(node('p','A match requires all five observed counts on this view. A schedule counts once even if its Ba and mixed totals coincide. Unseen combinations can still occur. A single matching schedule cannot establish a source likelihood.'),
+          sourceStudyRows(['Source','Matching schedules','Empirical mass','Mass from single schedules'],data.map((v,i)=>{
+            const a=v.record_support;
+            return [source(r.points[i]),a.schedules==null?'Unavailable':String(a.schedules),percent(a.empirical_mass),percent(a.one_schedule_mass)];
+          })));
+      }
       panel.append(sourceStudyRows(['Source','Support',...head],[['Observed','Settled',...observed],...means]),
         node('p','The record spread describes variation across modeled measurements. The calibration standard error uses paired schedule deletion. Neither is a distance error.'),
         sourceStudyRows(['Source','Spread',...head],data.flatMap((v,i)=>[
