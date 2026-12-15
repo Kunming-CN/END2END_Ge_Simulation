@@ -226,7 +226,9 @@ def macro(checked, geometry_only=False):
         lines += ['/geometry/test/recursion_depth -1', '/geometry/test/resolution 10000',
                   '/geometry/test/tolerance 0 mm', '/geometry/test/verbosity true', '/geometry/test/run']
     else:
-        lines += ['/gps/particle gamma', '/gps/pos/type Point',
+        # Geant4's unit messenger otherwise rounds e.g. 1173.228 to
+        # 1173.23 keV before the particle is generated.
+        lines += ['/control/useDoublePrecision true', '/gps/particle gamma', '/gps/pos/type Point',
                   '/gps/pos/centre '+' '.join(format(v, '.17g') for v in selection['source_position_mm'])+' mm',
                   '/gps/ang/type iso', '/gps/ene/type Mono',
                   '/gps/ene/mono '+format(selection['gamma_energy_keV'], '.17g')+' keV',

@@ -2849,6 +2849,25 @@ The finite and parallel counts compare the best first-energy densities
 at equal directions using either stationary or bound Ge electrons.
 The second coefficient is unconstrained in this marginal.
 
+For an independent known-exposure study, use
+`gegi_isolated_line_response.py --stage transport` in the transport
+environment with `--declaration INPUT --output DIRECTORY`. Declare a
+`gegi_isolated_line_holdout_v1_declaration` with a geometry binding, grid
+of id/source_mm pairs and cases containing an id and matching complete
+mono-photon selection. Give every block a distinct stream and an even
+exposure. The `export` stage takes a `gegi_isolated_line_response_v1_declaration`
+binding original, transport and native_reference, with confidence 0.95.
+Send the resulting batch.json through the existing parent history native
+prepare and collect commands. The `gegi_line_count_distance.py` command
+takes `--native COMPLETE.json --declaration INPUT --output DIRECTORY`.
+Its `gegi_line_count_distance_v1_declaration` binds batch and native_plan,
+sets phase_ns to zero, noise_seed to null, trigger_profile to standard,
+endpoint to at_least_one_coincident_trigger and records the scope.
+The first half of each block provides calibration. Each test uses only
+counts by line and exposure. Retain the full set of plausible coordinates
+including possible completions of missing decisions. Unknown source
+strength or background mixtures require a different observation model.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
