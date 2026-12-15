@@ -1,4 +1,4 @@
-"""Control adapter for independent isolated GeGI measurements at the three fixed poses."""
+"""Control adapter for isolated and continuous GeGI measurements at three fixed poses."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,8 @@ import scenario_workflow as W
 
 PROFILE = '.local/gegi-saved-inputs/three-view.json'
 PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-paired.json',
-            'cascade':'.local/gegi-saved-inputs/three-view-cascade.json'}
+            'cascade':'.local/gegi-saved-inputs/three-view-cascade.json',
+            'stream':'.local/gegi-saved-inputs/three-view-stream.json'}
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -105,6 +106,22 @@ def link_cascade(path):
     preserve(safe_path(W.ROOT,PROFILES['cascade']),dict(kind=KIND+'_inputs',files=dict(limits=ref)))
 
 
+def link_stream(path):
+    import gegi_observed_stream_range as stream
+    ref = stream.bind(path)
+    cal = W.read(asset(W.ROOT,ref))
+    W.require(cal['kind']==stream.CALIBRATION and cal['producer']==stream.bind(W.ROOT/'tools/gegi_stream_mark_calibration.py'),
+              'Use the matching full-duration continuous calibration.')
+    data = W.read(asset(W.ROOT,cal['prepared']))
+    clock = W.read(asset(W.ROOT,data['clock']))
+    response = W.read(asset(W.ROOT,cal['response']))
+    asset(W.ROOT,clock['matrix'])
+    W.require(clock['matrix']==response['matrix'] and cal['live_ns']==clock['live_ns']
+              and cal['exposure_ns']==clock['exposure_ns'],'Match the detector poses and continuous clocks.')
+    preserve(safe_path(W.ROOT,PROFILES['stream']),dict(kind=KIND+'_stream',files=dict(calibration=ref),
+             template=stream.template(cal['prepared'])))
+
+
 def directory(root,key):
     W.require(type(key) is str and ID.fullmatch(key),'Select a saved three-view observation.')
     return safe_path(root,OUTPUTS+'/'+key)
@@ -126,8 +143,11 @@ def options(root):
                 entry = W.read(receipt)
                 rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed'],
                                  method=entry.get('method','marginal')))
-    methods = [key for key in ('paired','cascade','marginal') if safe_path(root,PROFILES[key]).is_file()]
-    return dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
+    methods = [key for key in ('paired','cascade','marginal','stream') if safe_path(root,PROFILES[key]).is_file()]
+    reply = dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
+    if 'stream' in methods:
+        reply['stream_template'] = W.read(safe_path(root,PROFILES['stream']))['template']
+    return reply
 
 
 def results(root,key):
@@ -144,10 +164,15 @@ def results(root,key):
 def analyze(studies,raw,method='marginal'):
     """Reserve the existing workflow while the installed scientific Python runs."""
     root,workflow = studies.root,studies.workflow
-    clean = measurement(raw)
     profile = safe_path(root,PROFILES[method])
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
-    files = W.read(profile)['files']
+    settings = W.read(profile)
+    files = settings['files']
+    if method=='stream':
+        import gegi_observed_stream_range as stream
+        clean = stream.clean(raw,settings['template'])
+    else:
+        clean = measurement(raw)
     key = identity(clean,files)
     folder = directory(root,key)
     with workflow._lock:
@@ -195,15 +220,27 @@ def paired_fit(paths,observed):
 
 
 def estimate(key,method='marginal'):
-    import gegi_joint_position as joint
-    import gegi_background_test as background
     root = W.ROOT
     folder = directory(root,key)
     files = W.read(safe_path(root,PROFILES[method]))['files']
-    paths = {k:asset(root,files[k]) for k in (('limits',) if method=='cascade' else INPUTS)}
+    required = {'cascade':('limits',),'stream':('calibration',)}.get(method,INPUTS)
+    paths = {k:asset(root,files[k]) for k in required}
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
     dest = folder/'result.json'
+    def complete(counts):
+        W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
+                observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
+    if method=='stream':
+        import gegi_observed_stream_range as stream
+        if not dest.exists():
+            W.write(dest,dict(stream.infer(files['calibration'],observed),id=key))
+        report = W.read(dest)
+        W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
+                  and report['calibration']==files['calibration'],'Resume the same continuous measurement.')
+        return complete([v['committed'] for v in report['views']])
+    import gegi_joint_position as joint
+    import gegi_background_test as background
     if not dest.exists():
         cal = W.read(paths['limits'])
         profiles = {k:[dict(distance_mm=n['distance_mm']) for n in p['nodes']]
@@ -227,9 +264,7 @@ def estimate(key,method='marginal'):
     W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
               and all(report[fields[k]]==files[k]['sha256'] for k in paths),
               'Resume the same measurement and calibration.')
-    counts = [sum(v['marks'].values()) for v in report['region']['observations']]
-    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
-            observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
+    complete([sum(v['marks'].values()) for v in report['region']['observations']])
 
 
 if __name__=='__main__':
@@ -239,6 +274,7 @@ if __name__=='__main__':
     for field in INPUTS:
         setup.add_argument('--'+field,type=Path,required=True)
     commands.add_parser('link-cascade').add_argument('--limits',type=Path,required=True)
+    commands.add_parser('link-stream').add_argument('--calibration',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
     run.add_argument('--method',choices=tuple(PROFILES),default='marginal')
@@ -247,5 +283,7 @@ if __name__=='__main__':
         link(args.calibration,args.limits,args.reference)
     elif args.mode=='link-cascade':
         link_cascade(args.limits)
+    elif args.mode=='link-stream':
+        link_stream(args.calibration)
     else:
         estimate(args.id,args.method)

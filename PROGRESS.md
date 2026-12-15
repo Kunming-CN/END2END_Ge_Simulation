@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured continuous import.** Control now accepts independent
+three-view trigger records against the existing 532-row response
+0309a5698966373646fcd618c89c348ba9d04308d58d03e867fe63ae96cad4e8.
+It exposes the calibrated template, strips truth labels before
+storage, and uses the original continuous solver. Two software
+fixtures under `observation-control-dec15/stream` passed local HTTP
+upload, reopen, exact reuse and display. The open fixture retained
+its 50,000 ns missing onset. The closed fixture returned zero cobalt.
+The renderer separately displayed tied and extrapolated positions.
+These artificial inputs are outside the measurement inventory and
+supply no new distance or validation result.
+
 **Open recordings in Control.** The three-view panel links all seven
 original checkpoints to their extensions. The local HTTP route and
 renderer reopened the two validation cases separately, each with its

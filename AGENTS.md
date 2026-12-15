@@ -13,6 +13,10 @@ missing part of the count-stop test. Leave its result intact.
 The seven extensions are linked in Control. Use the established
 continuous three-view measurement interface for new input. Retain
 its full clock, missing onsets, guard records and unknown energies.
+The continuous three-view Control import is linked and tested with
+two software fixtures. Keep these out of scientific validation.
+Use the distinct continuous method when recording validation
+outcomes. Open records have no full-time position estimate.
 
 The independent cascade holdout and its continuous recording are
 sealed in Control. Retain 79/15/25 isolated first triggers, one

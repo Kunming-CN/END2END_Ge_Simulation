@@ -4148,12 +4148,15 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit'};
 let observationBusy=false,observationReady=false;
 function observationControls(){
   const file=$('gegi-observation-file'),list=$('gegi-observation-list');
   file.disabled=observationBusy||!observationReady;
   $('gegi-observation-method').disabled=file.disabled;
+  const stream=$('gegi-observation-method').value==='stream';
+  $('gegi-stream-format').hidden=!stream;
+  $('gegi-isolated-format').hidden=stream;
   list.disabled=observationBusy;
   $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
   $('gegi-observation-reopen').disabled=observationBusy||!list.value;
@@ -4180,6 +4183,7 @@ async function observationInventory(selected){
   extra.replaceChildren();
   observationExtensions(extra,v);
   observationReady=v.ready;
+  $('gegi-stream-template').textContent=v.stream_template?JSON.stringify(v.stream_template,null,2):'';
   const method=$('gegi-observation-method'),previous=method.value;
   options(method.id,v.methods.map(id=>({id,label:observationMethods[id]})));
   if(v.methods.includes(previous))method.value=previous;
@@ -4242,8 +4246,31 @@ function observationValidation(box,point,evidence){
   }
   box.append(node('p','Source coordinates were compared after the estimate was sealed. Positive range error means the estimate lies farther from the detector.','muted'));
 }
+function showStreamObservation(box,r){
+  const fmt=sourceStudyNumber;
+  const status={open_observation:'Incomplete recording · Distance unavailable',unidentified:'Position unresolved',
+    extrapolated:'Extrapolation beyond the calibration',local_fit:'Local continuous fit',ambiguous:'Multiple minima',
+    no_cobalt:'Zero fitted cobalt activity · Distance unavailable'};
+  box.replaceChildren(node('h4',status[r.status]||'Continuous readout'));
+  box.append(sourceStudyRows(['View','Committed triggers','Total triggers','Missing signal onsets (ns)'],
+    r.views.map((v,i)=>[['A','B−','B+'][i],v.committed,v.count??'Unknown',v.missing.map(m=>m.onset_ns).join(', ')||'—'])));
+  if(r.best.length){
+    box.append(sourceStudyRows(['Result','Side','Source x, y, z (mm)','Distance (mm)','Co (Bq)','Initial Ba decays/s'],
+      r.best.map(v=>[status[v.status],v.source_mm?v.side:'—',v.source_mm?.map(fmt).join(', ')??'—',
+        fmt(v.distance_mm),fmt(v.co_Bq),fmt(v.ba_initial_per_s)])));
+    if(r.best.some(v=>v.status==='extrapolated'))box.append(node('p','The fitted input rates for at least one view fall outside the calibrated range. Treat extrapolated distances as unresolved.','notice'));
+    box.append(node('p','The three views share the same fitted rates. This local response model has no calibrated distance interval.','muted'));
+  }else if(r.status==='open_observation'){
+    box.append(node('p','A missing signal interrupts at least one view. Committed triggers give lower bounds. The fit needs all three full recordings.'));
+  }
+  box.append(sourceStudyDetails('Saved continuous measurement and calibration',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+r.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration.sha256,solver_sha256:r.solver.sha256},null,2)));
+  }));
+}
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
+  if(reply.receipt.method==='stream')return showStreamObservation(box,r);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
     excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
   const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};
@@ -6183,7 +6210,7 @@ function selectObservation(upload){
   if(upload)$('gegi-observation-list').value='';
   else $('gegi-observation-file').value='';
   $('gegi-observation-report').replaceChildren();
-  $('gegi-observation-status').textContent=upload?'Use Analyze observation to process the selected file.':
+  $('gegi-observation-status').textContent=upload?($('gegi-observation-file').files.length?'Use Analyze observation to process the selected file.':'Choose the matching observation JSON file.'):
     'Use Open saved result to view the selected analysis.';
   observationControls();
 }

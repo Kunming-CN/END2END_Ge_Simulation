@@ -1310,12 +1310,12 @@
           <p id="gegi-study-context" class="muted">Open a GeGI acquisition above to inspect its candidates and saved interactions.</p>
           <details id="gegi-observations">
             <summary>Analyze a three-view observation</summary>
-            <p>Import isolated first triggers from three equal exposures. Cobalt cascade intervals show the allowed distance and activity ranges. The paired and marginal methods also report a point estimate and a separate barium-only test.</p>
+            <p>Choose the model that matches how the three views were recorded. Isolated measurements use first triggers. Continuous measurements use every accepted trigger on the original clock.</p>
             <div class="horizontal">
               <label>Observation JSON
                 <input id="gegi-observation-file" type="file" accept=".json,application/json">
               </label>
-              <label>Bounds for a new analysis
+              <label>Model for a new analysis
                 <select id="gegi-observation-method" disabled></select>
               </label>
               <label>Saved observations
@@ -1328,9 +1328,19 @@
             </div>
             <p id="gegi-observation-status" class="notice" role="status" aria-live="polite"></p>
             <div id="gegi-open-readouts"></div>
-            <p class="muted">Paired bounds use differences measured on shared calibration decays. Both methods use the same point fit and barium test. Saved results retain their original method.</p>
-            <details>
-              <summary>View geometry and JSON format</summary>
+            <details id="gegi-stream-format" hidden>
+              <summary>Continuous readout · Copy the calibrated JSON template</summary>
+              <p>Keep the exposure, live time, poses and initial barium position from this template. Set each status to <code>completed</code> or <code>open</code>. For an open view, list the missing signal onset times in ns under <code>missing</code>. Leave that list empty for a completed view.</p>
+              <pre id="gegi-stream-template"></pre>
+              <p>Include all accepted triggers under <code>cards</code> in time order, including noncandidates and guard collection. Use null when the measured energy is unavailable. This example shows one card.</p>
+              <pre>{"id": 1, "trigger_time_ns": 20000, "energy_keV": null,
+ "event_energy_flags": ["guard_collection", "required_slow_energy_unavailable"],
+ "guard_contact_ids": [17], "x_collecting_strips": [3], "y_collecting_strips": [22]}</pre>
+              <p>Every view must use the calibrated continuous electronics. An open view leaves the full-duration fit unavailable. A complete recording gives a local fit with no calibrated distance interval.</p>
+            </details>
+            <details id="gegi-isolated-format">
+              <summary>Isolated first triggers · Geometry and JSON format</summary>
+              <p>Cobalt cascade intervals give allowed distance and activity ranges. The paired and marginal methods also share a point estimate and a barium-only test. Paired bounds use the same calibration decays across positions.</p>
               <p>Use the calibrated GeGI detector with standard isolated readout, zero phase and no added noise. Positions A, B− and B+ in mm are (0, 0, 0), (−120, 0, 120) and (120, 0, 120). Rotate the two B views 180° about Y. The initial barium position is (−40, 0, 40) mm.</p>
               <p>Supply a common exposure in seconds. Include every known first trigger, with contact IDs 1–34 and energy in keV or null. Count unresolved parents separately. Continuous readout cards require their own acquisition model.</p>
               <pre>{

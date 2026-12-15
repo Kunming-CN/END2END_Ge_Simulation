@@ -76,9 +76,12 @@ and permitted background alone. Its continuous A record is open.
 End comparisons on this case. The common charge intervals and
 seven open readout extensions are complete. Reuse all original
 recordings. Control now links all seven extensions to their saved
-measurements. Next connect the existing continuous three-view import
-and analysis to Control for independent observations. Keep its clock,
-calibration and results separate from isolated first triggers.
+measurements. Independent continuous observations can now be imported
+and fit in Control. Keep their clock, calibration and results separate
+from isolated first triggers. Extend the existing M4 measurement
+scorer to preserve open views, ties, extrapolations and zero-Co
+outcomes from continuous imports. Reuse saved records without
+refitting. Keep shared measurements out of independent denominators.
 Preserve all unknown tails and native failures.
 Do not increase the drift budget or repeat the acquisitions.
 Keep the original

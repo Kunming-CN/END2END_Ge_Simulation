@@ -4069,6 +4069,16 @@ Run `gegi_observed_stream_range.py --calibration RUN/COMPLETE.json
 --observation INPUT --output .local/three-view-result.json`. No Co
 truth coordinate, parent list or source activity goes into the fit.
 
+To use this calibration in Control, run
+`python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
+In **Analyze a three-view observation**, select **Continuous readout ·
+Local fit** and expand the calibrated template. Use a separate JSON
+file per observation. An open view reports the committed count with
+unknown total. Complete measurements use the same estimator as the
+command above. The display preserves tied solutions, the zero-cobalt
+case and any extrapolation beyond the calibration. No distance
+interval is available for this local response model.
+
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses
 the registered first-interaction maps and whole-decay direct response.
 For each local pose it reuses the endpoint probabilities. New detector
