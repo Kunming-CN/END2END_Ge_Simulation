@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR199 merged as 9f9fd127827fdb94a297e7ceacd3e764124fbf05. Release
+student-runtime-a4d51a28761f includes the matched comparison in Control.
+
+**Independent continuous input.** The new three-view interface accepts
+accepted trigger cards without simulated parent labels, true Co position
+or activity. The actual protocol export under
+`stream-mark-calibration-dec15/observation-template.json`
+8143d75d9f48464f5c29a4f92ecc12e8c3a695df3127626bfe1241009df0477f
+preserves the A, B− and B+ positions, rotations, initial Ba position,
+6756756.756756757 ns exposure and 10000 ns electronics tail.
+All views start unfilled. No observed fit was run. It requires the
+completed continuous calibration and matching independent input.
+
 PR198 merged as 6eb473bf7214daf1b3ed4e4656b8c4bce8af4e2e. Release
 student-runtime-0a280b619f82 contains both paired readout consumers.
 
