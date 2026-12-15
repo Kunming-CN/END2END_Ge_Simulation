@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Energy and contact response by position.** `position-mark-response-dec15`
+declaration a5f1292d51484bc0b6180f1697e05e7f687ca009e3c693ff876e2a2edb8b5dc6,
+execution/COMPLETE.json
+0539ffd0d2239a37d9b9ba42dec040e078d671297c18bd908543a72380835820
+and study.json
+4c94f71410b4ec804e9c4ffe5241f8755334cfaf1d0f8bcb1362b0c43895046e
+are sealed. Control reopened the eight-position Gram matrix summary.
+The aligned near anchors and the two guided banks use the original
+measured marks, geometry factors, importance weights and silent parents.
+No reserved or mixed observation was fitted.
+
+Per direct interaction probability the left/right response differences
+are 0.18429/0.13043, with estimated sampling RMS 0.24036/0.13262.
+Given a trigger the shape differences are 0.17063/0.10474 versus
+0.17111/0.08996. The missing marks alone allow 0.04765–0.16183 on
+the right for shape. These dimensionless differences are comparable
+to sampling variation. They cannot isolate angle from distance or
+establish a cause for the wrong side. Keep the shared donor identities.
+The other two cross positions have only three and two training marks.
+
 **Off-axis isolated contacts.** Session 37123 read the saved 121
 guided currents without new transport, fields or noise. Under
 `weighted-contacts-dec15`, declaration

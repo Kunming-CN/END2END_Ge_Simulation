@@ -6,9 +6,12 @@ The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
 continuous fit both select the wrong side for the left position.
 Preserve both full-duration failures and all 152 open reference traces.
-End fit variations on these two examples. The next physical question
-is how well a single response per side predicts the measured contacts
-at distinct incident angles. Use independent calibration records only.
+End fit variations on these two examples. The independent comparison
+of measured contacts across positions is complete. The differences
+are comparable to sampling variation. Preserve the eight-position
+response and the coupled off-axis emissions. Obtain the missing
+matched response at the complementary cross positions using the same
+emission identities, transport settings and parent denominator.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four

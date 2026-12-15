@@ -3545,6 +3545,22 @@ producers. The 34 contact entries use contact ID minus one. The
 envelopes allocate unresolved weight to either outcome. They omit
 sampling error and preserve the shared emission sample.
 
+`gegi_position_mark_response.py --declaration INPUT --output RUN`
+uses the original training halves, replacing the right near column
+with the independent archive and the two empty columns with measured
+guided responses. INPUT binds these three records and the two pairs
+of local positions. Register `position_mark_response` with the
+original `marked_pose_range` and `archive_cobalt_marks` records.
+
+The saved Gram matrix is in the explicit position order and uses
+absolute mass per parent. Compare columns after dividing by the
+direct interaction probability or, separately, by known trigger mass.
+The latter estimates the conditional mark distribution. Sampling RMS
+uses the trace of the estimated covariance, with a ratio linearization
+for conditional shape. The alternating photon guides remain separate
+strata. Unresolved marks contribute a separate triangle-inequality
+envelope. The two comparisons share off-axis emissions.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use
