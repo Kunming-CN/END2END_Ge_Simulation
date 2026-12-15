@@ -218,6 +218,9 @@ The above-window projection is complete. Reuse every completion.
 The left-near maximum selected left far with a large Ba contribution.
 Use the disjoint Ba observations to constrain it without assigning
 isotopes to recorded triggers.
+The disjoint Ba leakage calculation is complete. It leaves the same
+1/4/1/4 candidate counts. Stop the projection sequence. Preserve the
+live Co worker and consume only newly sealed response blocks.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
