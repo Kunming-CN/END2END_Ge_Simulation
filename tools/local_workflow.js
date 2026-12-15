@@ -4229,6 +4229,23 @@ function showSpatialOrigins(rows){
         rows.map(r=>[positions(r),(r.counts.paired_geometry??0)+' / '+r.parents,(100*r.fraction).toFixed(2)+'%',
           ...['lever_deg','error_deg','fixed_xy_error_deg','fitted_z_error_deg'].map(k=>degrees(r.medians[k]))])),
       node('p','Angles are weighted medians for the paired subset. The simulation supplies the reference order and cells for this diagnostic. The estimates omit order ambiguity and energy error. These values cannot establish distance accuracy.'));
+    if(rows.every(r=>r.transverse)){
+      const summary=rows.map(r=>r.transverse);
+      const sum=f=>summary.reduce((a,v)=>a+f(v),0);
+      panel.append(node('h4','Within-strip reconstruction'),
+        node('p','The fit uses all 34 voltage traces and keeps the measured energies, depths and onset fixed. Each transverse coordinate can move by up to 40% of a strip pitch. The two axes use separate responses, with no joint correction.'),
+        node('p',sum(v=>v.estimated)+' of '+sum(v=>v.n)+' reference pairs estimated · '+
+          sum(v=>v.counts.improved??0)+' smaller errors · '+sum(v=>v.counts.worse??0)+' larger · '+
+          sum(v=>v.counts.equal??0)+' unchanged · '+sum(v=>v.n-v.estimated)+' unavailable. '+
+          sum(v=>v.boundary)+' reached a displacement limit and remain in the comparison.'),
+        sourceStudyRows(['Source (mm)','Estimated / paired','At limit','Shift','Center error','Within-strip error','Improved share'],
+          rows.map(r=>{
+            const t=r.transverse,m=t.medians;
+            return [r.source_mm.join(', '),t.estimated+' / '+t.n,t.boundary,degrees(m.shift_deg),
+              degrees(m.before_deg),degrees(m.after_deg),t.estimated_mass?(100*(t.mass.improved??0)/t.estimated_mass).toFixed(2)+'%':'Unavailable'];
+          })),
+        node('p','Each row compares the same estimated pairs before and after correction. The share uses the original calibration weights. Smaller angular errors on this subset do not measure source localization on independent data.'));
+    }
   });
 }
 function showSpatialCalibration(reply){

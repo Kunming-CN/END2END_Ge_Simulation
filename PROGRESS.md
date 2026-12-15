@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Within-strip fits.** Under `spatial-input-dec15/lateral/axes`,
+declaration 5ae160ac0099958bb86b21f06f99c72bd2c61c0408c108aeac6811de25cd8035
+and session 89493 gave
+614738c8adccdd547ff480d9fac8c8db9685771da9af2c67aa03b0777e0361cc.
+The original 34-channel residual was checked before solving four
+bounded transverse offsets. All 3990 parents are retained in 37 parts.
+Of 11385 original mode entries, four were unconverged and two have
+unresolved linear systems. All 11379 estimates were verified across
+the 16 signs and physical bounds. 4765 reached a displacement limit.
+No truth, energy, depth or onset adjustment entered these fits.
+
+In `lateral/comparison` declaration
+97cca02fc083d45f4740d973e86cc6cae911e4ffffefc7f3998a9d75f2d8bcd3
+and result 0b38a489aff0f189f846c1a184b25f88f5417c036d9073f84eafccc7ffcac92e
+retain the original 2040 reference pairs. The measured optimum gives
+1180 smaller and 859 larger geometric angle errors, one unavailable
+at cross-plus-160 and 887 at a limit. Weighted medians in degrees
+before to after are 6.258 to 1.741 left near, 12.741 to 2.556 left far,
+7.228 to 5.570 right near and 3.005 to 8.161 right far. Right far
+has only 19 pairs and its weighted median waveform RMS decreased
+from 38.38 to 21.76 ADC codes despite worse geometric error. Keep
+both results. These are matched reference geometries, not blind
+range estimates. Local HTTP and scripted Control display verified
+all eight results. No dense grid, additional exposures or tuning.
+
 **Within-strip response.** The six previously calibrated crossings
 have both cells for three of the 3990 conditional measurements. There
 are 219 with one and 3768 with neither. The corrected bundle under

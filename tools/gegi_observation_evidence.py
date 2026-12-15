@@ -14,6 +14,7 @@ EXTENSIONS = '.local/gegi-saved-inputs/open-readouts.json'
 PARALLAX = '.local/gegi-saved-inputs/spatial-response.json'
 TRANSFER = '.local/gegi-saved-inputs/spatial-transfer.json'
 ORIGINS = '.local/gegi-saved-inputs/spatial-origins.json'
+AXIS_RESULT = '.local/gegi-saved-inputs/spatial-axis-comparison.json'
 
 
 def spatial_gain_floor(view):
@@ -65,7 +66,7 @@ def spatial_uncertainty(root,study,ref):
                                                          for k,v in result['results'].items()})
 
 
-def spatial_origins(root,study,ref):
+def spatial_origins(root,study,ref,axis_ref=None):
     """Report geometry errors without exposing simulated photon labels to the estimator."""
     def load(link):
         return W.read(control.asset(root,link))
@@ -74,6 +75,10 @@ def spatial_origins(root,study,ref):
     cascade = load(load(histories['declaration'])['cascade'])
     W.require(result['kind']=='gegi_spatial_response_v1' and load(cascade['declaration'])['parallax']==study
               and result['columns'].keys()==cascade['columns'].keys(),'Keep the matching spatial calibration.')
+    paired = load(axis_ref) if axis_ref else None
+    if paired:
+        W.require(paired['kind']=='gegi_spatial_axis_result_v1' and load(paired['declaration'])['reference']==ref
+                  and paired['columns'].keys()==result['columns'].keys(),'Match the original reference geometry.')
     rows = []
     for key,col in result['columns'].items():
         summary = col['summary']
@@ -84,10 +89,15 @@ def spatial_origins(root,study,ref):
         rows.append(dict(source_mm=col['source_mm'],alternate_mm=col['alternate_mm'],parents=n,
                          counts=summary['counts'],fraction=summary['mass'].get('paired_geometry',0)/
                          summary['comparable']['mass'],medians=values))
+        if paired:
+            s = paired['columns'][key]['summary']
+            W.require(s['n']==summary['counts'].get('paired_geometry',0)==sum(s['counts'].values()),
+                      'Keep the original parents in the transverse comparison.')
+            rows[-1]['transverse'] = s
     return rows
 
 
-def link_spatial(path,transfer=None,origins=None):
+def link_spatial(path,transfer=None,origins=None,axes=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
@@ -95,12 +105,15 @@ def link_spatial(path,transfer=None,origins=None):
         spatial_uncertainty(W.ROOT,ref,extra)
     if origins:
         physical = dict(ref=origins.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(origins))
-        spatial_origins(W.ROOT,ref,physical)
+        comparison = dict(ref=axes.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(axes)) if axes else None
+        spatial_origins(W.ROOT,ref,physical,comparison)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
     if origins:
         control.preserve(safe_path(W.ROOT,ORIGINS),physical)
+        if axes:
+            control.preserve(safe_path(W.ROOT,AXIS_RESULT),comparison)
 
 
 def open_readouts(root,ref):
@@ -153,7 +166,9 @@ def options(root):
                 reply['spatial_calibration'] = spatial_uncertainty(root,ref,W.read(transfer))
             physical = safe_path(root,ORIGINS)
             if physical.is_file():
-                reply['spatial_origins'] = spatial_origins(root,ref,W.read(physical))
+                axes = safe_path(root,AXIS_RESULT)
+                reply['spatial_origins'] = spatial_origins(root,ref,W.read(physical),
+                                                         W.read(axes) if axes.is_file() else None)
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -323,7 +338,11 @@ if __name__=='__main__':
     parser.add_argument('--case')
     parser.add_argument('--transfer',type=Path)
     parser.add_argument('--origins',type=Path)
+    parser.add_argument('--axes',type=Path)
     args = vars(parser.parse_args())
+    axes = args.pop('axes')
+    if axes and not args['origins']:
+        parser.error('--axes needs the matching --origins.')
     transfer = args.pop('transfer')
     origins = args.pop('origins')
     if (transfer or origins) and not args['parallax']:
@@ -331,7 +350,7 @@ if __name__=='__main__':
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer,origins)
+        link_spatial(parallax,transfer,origins,axes)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):

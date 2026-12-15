@@ -110,10 +110,15 @@ line families is complete. The two-line fraction is a parent-level
 quantity. Parent histories, original photon steps and charge collection
 are complete. Two-cell geometry and reference errors are sealed.
 The missing axial responses are complete across the 216 measured
-cells. Reuse the original 72 nodes and 2520 new responses. Apply
-the two axial corrections to the measured 34-channel windows with
-fixed original energies, onsets and depths. Retain all alternatives
-and assess only on the unchanged reference subset.
+cells. The fixed-energy transverse fit and reference comparison
+are closed. It reduces the right-near median geometric error but
+worsens right far. Do not promote it to a default. Next use measured
+positions, energies, timing, competing cell pairings and both orders
+in a common physical angular response. Preserve the far-field limit
+and include other topologies explicitly. The reference subset, cell
+order and simulated interaction locations cannot enter as observed
+fields. Reuse the original and transverse modes. No sign, RMS or
+count selection, no re-fit of the previous held-out acquisitions.
 No dense grid expansion or fit budget ladder.
 Keep multi-site energy, additional photons, merged contacts and
 unresolved origins. This is a calibration diagnostic only. Never pass

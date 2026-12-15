@@ -4247,6 +4247,27 @@ Keep the corrected field cache, boundaries, native identity and all
 unavailable endpoints. The six-cell bundle bound to a different
 center calibration cannot supply these corrections.
 
+Use `python tools/gegi_spatial_axes.py --declaration INPUT` with
+`gegi_spatial_axes_v1_declaration`, native plan, native completion,
+scope and software. For each original measurement mode, interpolate
+the positive and negative axial corrections linearly in depth.
+Superpose the voltage increments at the original energy and onset.
+There is no mixed X–Y term. The four offsets have 16 sign combinations.
+Each gives one bounded linear least-squares problem on all 34 channels.
+Orthogonal projection preserves the minimizer. Store every result,
+active bound, rank and original mode. Keep an unresolved outcome if
+a branch fails. The measured stage never uses source or order labels.
+
+Run `python tools/gegi_spatial_axis_result.py --declaration INPUT`
+with `gegi_spatial_axis_result_v1_declaration`, axes result, original
+reference, scope and software. Compare the original reference optimum
+with its correction and keep other modes. Report medians with original
+weights on common pairs and retain unavailable pairs in the counts.
+Link the comparison with `--axes RESULT` alongside the matching
+`--parallax`, `--origins` and optional `--transfer` in
+`gegi_observation_evidence.py`. The Control panel reports both changes
+in angle error and the number of fits reaching a displacement limit.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

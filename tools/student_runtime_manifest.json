@@ -276,6 +276,8 @@
       "tools/gegi_spatial_history.py",
       "tools/gegi_spatial_response.py",
       "tools/gegi_spatial_lateral_native.py",
+      "tools/gegi_spatial_axes.py",
+      "tools/gegi_spatial_axis_result.py",
       "tools/gegi_category_identifiability.py",
       "tools/gegi_cascade_endpoint_rates.py",
       "tools/gegi_matched_background.py",

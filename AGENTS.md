@@ -38,6 +38,11 @@ The missing 2520 axial responses in spatial-input-dec15/lateral/native
 are complete with all 34 channels. Keep the old 72 axes, corrected
 center, fixed field and every original observation. Do not repeat
 the injections or expand the grid.
+The measured within-strip fits and comparison in lateral/axes and
+lateral/comparison are complete. Reuse 37 parts, 11379 estimates,
+four earlier nonconvergences, two unresolved modes and all 2040
+paired calibration records. Preserve the right-far degradation and
+887 limits among 2039 scored pairs. Do not tune or switch defaults.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
