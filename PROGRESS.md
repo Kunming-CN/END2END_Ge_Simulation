@@ -2,6 +2,19 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Activity transfer.** In `spatial-reference-windows-dec15/activity`,
+declaration df2af59584332c88be2e4c0d8ea8e89cee14d8ba4ff7ce8c9b815993f5c7d007
+and session 49246 gave
+054573ab1a71d402cd00f72c19f0f7273e7c3bd21fa92cf3fb104f79285568c2.
+The qualified parent likelihood ratio is one at nominal rates.
+At zero Co only 19/304 rows retain nonzero weights, on 19 of 76
+training schedules. At zero initial Ba only 8 rows on two schedules
+retain mass. Zero observed inputs do not imply zero physical rates.
+The no-missing probability remains separate from the conditional
+weights. Pre-update records add 40 reusable pure Ba traces. Only
+17 schedules lack the pure Ba control. The 228 reserved rows stay
+outside these training calculations.
+
 **Anonymous continuous angular input.** Control profile
 68aab2aac338c258bc3073c90301bc51206ec978db3effe09fb7e44bb3cda654
 links the sealed whole-record spatial model. In

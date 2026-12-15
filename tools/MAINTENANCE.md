@@ -4439,6 +4439,16 @@ An open view includes its first input watermark in missing. The
 full count stays unknown. Keep the exposure identities together
 when sealing a holdout for post-fit scoring.
 
+Use `gegi_spatial_activity.py --declaration INPUT` with
+`gegi_spatial_activity_v1_declaration`, prediction (angular), split
+(the original continuous prediction declaration), software and scope.
+For each species with qualified mean m, arrival count n and rate
+ratio s, the weight is exp(m(1-s)) times s to the power n.
+At zero rate only n=0 has positive weight. A null log weight
+means zero mass. The second moment is exp(m(s-1)^2). Keep the
+no-missing probability apart from the known-input likelihood.
+The result uses training schedules only and keeps every paired row.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

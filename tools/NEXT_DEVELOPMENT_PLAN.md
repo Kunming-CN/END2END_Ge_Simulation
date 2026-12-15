@@ -120,19 +120,14 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-Whole-record angular calibration, anonymous Control import and
-the open mixed projection are complete. Keep all 19 paired held
-groups and both full rays in the measured envelope. No new fit on
-that example. The next physical dependency is the joint Co and
-initial Ba activity response on the continuous clock. Use only
-the original training schedules to represent changes in the two
-arrival intensities at fixed geometry. Keep the exact qualified
-parent law, missing-input probability, shared background and ADC
-noise, and all zero records. Do not apply independent Poisson laws
-to triggers. Determine which activity changes have support before
-using any rate transfer. Preserve the held schedules for prediction
-and the separately sealed population calculations. No parameter
-ladder, threshold, acquisition or refit of the existing cases.
+The continuous Co and initial Ba parent-weight support is sealed.
+Keep 304 training references and the 19 original reserved groups.
+Of 76 training schedules, 19 already have a pure Ba record in the
+weighted calibration. The original pre-update bank has another 40.
+Reuse all 59 traces. Supply only the missing 17 Ba-only readouts
+in equal-2-0 with the existing background, current store and noise.
+Keep the original open clocks and unavailable arrival means separate.
+No new exposure, transport or fit on earlier observations.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

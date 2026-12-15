@@ -279,6 +279,7 @@
       "tools/gegi_spatial_axes.py",
       "tools/gegi_spatial_axis_result.py",
       "tools/gegi_spatial_inventory_axes.py",
+      "tools/gegi_spatial_activity.py",
       "tools/gegi_spatial_angular.py",
       "tools/gegi_spatial_crossings.py",
       "tools/gegi_spatial_endpoint.py",

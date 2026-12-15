@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+The marked arrival support for all training schedules is sealed.
+Use 19 current and 40 original background-only records for the
+paired Ba comparison. Only 17 equal-2-0 Ba readouts are absent.
+
 The continuous cone-pattern import, export and post-fit scoring
 are complete. The two software fixtures are outside science data.
 Keep previous cohort results sealed. For joint activities use the
