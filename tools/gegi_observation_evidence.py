@@ -13,6 +13,7 @@ W = control.W
 EXTENSIONS = '.local/gegi-saved-inputs/open-readouts.json'
 PARALLAX = '.local/gegi-saved-inputs/spatial-response.json'
 TRANSFER = '.local/gegi-saved-inputs/spatial-transfer.json'
+ORIGINS = '.local/gegi-saved-inputs/spatial-origins.json'
 
 
 def spatial_gain_floor(view):
@@ -64,15 +65,42 @@ def spatial_uncertainty(root,study,ref):
                                                          for k,v in result['results'].items()})
 
 
-def link_spatial(path,transfer=None):
+def spatial_origins(root,study,ref):
+    """Report geometry errors without exposing simulated photon labels to the estimator."""
+    def load(link):
+        return W.read(control.asset(root,link))
+    result = load(ref)
+    histories = load(load(result['declaration'])['histories'])
+    cascade = load(load(histories['declaration'])['cascade'])
+    W.require(result['kind']=='gegi_spatial_response_v1' and load(cascade['declaration'])['parallax']==study
+              and result['columns'].keys()==cascade['columns'].keys(),'Keep the matching spatial calibration.')
+    rows = []
+    for key,col in result['columns'].items():
+        summary = col['summary']
+        n = summary['comparable']['count']
+        W.require(summary['comparable']==cascade['columns'][key]['groups']['comparable']
+                  and n==sum(summary['counts'].values())==len(col['rows']),'Preserve all calibration parents.')
+        values = {k:v['median'] for k,v in summary['paired'].items()}
+        rows.append(dict(source_mm=col['source_mm'],alternate_mm=col['alternate_mm'],parents=n,
+                         counts=summary['counts'],fraction=summary['mass'].get('paired_geometry',0)/
+                         summary['comparable']['mass'],medians=values))
+    return rows
+
+
+def link_spatial(path,transfer=None,origins=None):
     ref = dict(ref=path.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
     spatial_summary(W.ROOT,ref)
     if transfer:
         extra = dict(ref=transfer.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(transfer))
         spatial_uncertainty(W.ROOT,ref,extra)
+    if origins:
+        physical = dict(ref=origins.resolve().relative_to(W.ROOT).as_posix(),sha256=W.sha(origins))
+        spatial_origins(W.ROOT,ref,physical)
     control.preserve(safe_path(W.ROOT,PARALLAX),ref)
     if transfer:
         control.preserve(safe_path(W.ROOT,TRANSFER),extra)
+    if origins:
+        control.preserve(safe_path(W.ROOT,ORIGINS),physical)
 
 
 def open_readouts(root,ref):
@@ -123,6 +151,9 @@ def options(root):
             transfer = safe_path(root,TRANSFER)
             if transfer.is_file():
                 reply['spatial_calibration'] = spatial_uncertainty(root,ref,W.read(transfer))
+            physical = safe_path(root,ORIGINS)
+            if physical.is_file():
+                reply['spatial_origins'] = spatial_origins(root,ref,W.read(physical))
     except (OSError,KeyError,ValueError,TypeError,ControlError):
         reply['spatial_error'] = 'Could not reopen the linked spatial response calibration.'
     try:
@@ -291,14 +322,16 @@ if __name__=='__main__':
         parser.add_argument('--'+name,type=Path)
     parser.add_argument('--case')
     parser.add_argument('--transfer',type=Path)
+    parser.add_argument('--origins',type=Path)
     args = vars(parser.parse_args())
     transfer = args.pop('transfer')
-    if transfer and not args['parallax']:
-        parser.error('--transfer needs the matching --parallax.')
+    origins = args.pop('origins')
+    if (transfer or origins) and not args['parallax']:
+        parser.error('A spatial comparison needs the matching --parallax.')
     extensions = args.pop('extensions')
     parallax = args.pop('parallax')
     if parallax and not extensions and not any(args.values()):
-        link_spatial(parallax,transfer)
+        link_spatial(parallax,transfer,origins)
     elif extensions and not parallax and not any(args.values()):
         link_extensions(extensions)
     elif not extensions and not parallax and all(args[k] for k in ('sealed','scores','case')):

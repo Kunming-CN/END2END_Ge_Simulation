@@ -30,6 +30,10 @@ cover all 3986 spatial calibration parents. Keep all 155226 positive
 steps, 8422 photon origins with recorded family energy and 123 cases
 with unassigned contributions. Ten active origins deposit no energy
 directly. Preserve the original 14 checkpoints and archive recovery.
+The origin-response result is sealed. Keep all 3986 outcomes, including
+2040 measured pairs with two consecutive photon origins. Only 1949
+of 3775 right-near parents have this reference. Geometry errors use
+the known order solely for calibration. Keep measurements independent.
 
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76

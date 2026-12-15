@@ -108,10 +108,13 @@ identity failure. Stop sign, count and spectrum variations.
 The eight-location link between measured spatial windows and Co
 line families is complete. The two-line fraction is a parent-level
 quantity. Parent histories, original photon steps and charge collection
-are complete. Use the 44 saved components to determine how two fitted
-cells relate to distinct photon origins. For an actual two-site response
-quantify measured geometric errors against the change in viewing angle
-from moving the source. Keep the physical reference in calibration only.
+are complete. Two-cell geometry and reference errors are sealed.
+Next recover within-strip lateral information from the measured
+electrode windows. Check the available corrected lateral calibration
+against measured cells and the center hash. Use existing detector
+responses first. Keep unsupported cells explicit and retain all
+pairings. Separate measured inference from reference positions.
+No dense grid expansion or fit budget ladder.
 Keep multi-site energy, additional photons, merged contacts and
 unresolved origins. This is a calibration diagnostic only. Never pass
 an observed event's simulated history into reconstruction or use it

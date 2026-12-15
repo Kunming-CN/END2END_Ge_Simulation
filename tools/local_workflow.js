@@ -4212,6 +4212,25 @@ async function observationComparisons(){
   try{showObservationComparisons(panel,await api(observationRoute+'/comparisons'));}
   catch(e){panel.replaceChildren(node('p',e.message,'notice'));}
 }
+function showSpatialOrigins(rows){
+  const total=key=>rows.reduce((n,r)=>n+(r.counts[key]??0),0);
+  const n=rows.reduce((n,r)=>n+r.parents,0);
+  const degrees=x=>x==null?'Unavailable':x.toFixed(2)+'°';
+  const positions=r=>r.source_mm.join(', ')+' → '+r.alternate_mm.join(', ');
+  return sourceStudyDetails('How accurately do two fitted cells represent photon interactions?',panel=>{
+    panel.append(node('p',n+' comparable calibration records · '+total('paired_geometry')+' with two successive photon interactions and separate collecting cells. Each local source is counted once. The counts describe this calibration sample.'),
+      sourceStudyRows(['Other outcomes','Records'],[
+        ['Incomplete attribution',total('incomplete_ancestry')],['Several photons',total('multiple_photons')],
+        ['One interaction origin',total('single_origin')],['More than two origins',total('multiple_origins')],
+        ['Nonconsecutive steps or a gap',total('nonconsecutive_or_gap')],['Charge split across cells',total('split_collection')],
+        ['Other or unavailable',n-['paired_geometry','incomplete_ancestry','multiple_photons','single_origin','multiple_origins','nonconsecutive_or_gap','split_collection'].reduce((a,k)=>a+total(k),0)]]),
+      node('p','Endpoints are detector-local coordinates in mm. Shift is the change in opening angle between source endpoints at fixed interaction points. Error is the change from fitting those points at the original source. The remaining columns isolate the strip centers with true depth and the fitted depth with true lateral coordinates.'),
+      sourceStudyRows(['Source → alternate (mm)','Paired / total','Weighted share','Shift','Error','Centers only','Depth only'],
+        rows.map(r=>[positions(r),(r.counts.paired_geometry??0)+' / '+r.parents,(100*r.fraction).toFixed(2)+'%',
+          ...['lever_deg','error_deg','fixed_xy_error_deg','fitted_z_error_deg'].map(k=>degrees(r.medians[k]))])),
+      node('p','Angles are weighted medians for the paired subset. The simulation supplies the reference order and cells for this diagnostic. The estimates omit order ambiguity and energy error. These values cannot establish distance accuracy.'));
+  });
+}
 function showSpatialCalibration(reply){
   const section=$('gegi-spatial'),box=$('gegi-spatial-rows');
   const rows=reply.spatial;
@@ -4222,6 +4241,7 @@ function showSpatialCalibration(reply){
   const pct=value=>(100*(value??0)).toFixed(3)+'%';
   const label=r=>r.side+' · '+['A','B−','B+'][r.pose];
   const ranges=rows[0].radius_mm.map(x=>x.toFixed(2)+' mm');
+  if(reply.spatial_origins?.length)box.append(showSpatialOrigins(reply.spatial_origins));
   const cal=reply.spatial_calibration;
   if(cal){
     const result=side=>cal.possible[side]?'Zero gain allowed':'Inconclusive';

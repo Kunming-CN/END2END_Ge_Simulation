@@ -4220,6 +4220,20 @@ photon that transports energy away from the origin. Per-step terminal
 contacts record where charge is collected. Neither a photon chord nor
 the number of charged-particle steps establishes a scatter count.
 
+Run `python tools/gegi_spatial_response.py --declaration INPUT` with
+`gegi_spatial_response_v1_declaration`, the histories, scope and
+software hashes. Account for all measured comparable parents. For
+the geometry diagnostic require two consecutive photon steps, known
+secondary creation processes, complete attribution, separate unsplit
+charge collection and a fitted matching cell pair. Compare opening
+angles with the archived local source and its alternate. Use the
+original waveform optimum once, retaining alternate modes. The order
+and branch are simulation references. This comparison does not test
+energy error, topology inference or an experimental range interval.
+Append `--origins RESULT` to the `--parallax` link command in
+`gegi_observation_evidence.py`. Control displays eight aggregate
+calibration summaries and keeps individual histories local.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

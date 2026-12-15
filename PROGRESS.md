@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured geometry and photon origins.** In `spatial-input-dec15/origin-response`,
+declaration fcab5c2e90d7bf0a7d505b234a44e5d26e3a65c7d637cd755605593881e5c45e
+and session 59600 gave result
+a5ffee1451347a3126c84e6ae45b107ae3a8ec73734315e3ac17e37a98ae53bf.
+Of 3986 comparable parents, 2040 have a matched pair of consecutive
+photon origins. There are 851 with more than two origins, 564 with
+one, 197 with multiple contributing photons, 123 incomplete, 119
+split collections and 92 nonconsecutive or gapped. These are raw
+calibration counts. Left near/far, right near/far have 21/51, 22/62,
+1949/3775 and 19/46 paired parents respectively. Weighted medians for
+the right-near subset give a 6.472 degree change between the two
+source endpoints and a 7.228 degree absolute geometric error. Fixed
+lateral coordinates alone give 5.687 degrees and fitted depths alone
+2.332 degrees. These separate medians do not add. All reference angles
+and shifts checked with independent vector cross products. Control
+reopened all eight summaries over local HTTP and in scripted rendering.
+Use known order and cell labels for calibration only. No source error
+or independently measured resolution follows.
+
 **Photon histories and terminal charge.** In `spatial-input-dec15/histories`,
 declaration 11e83a40da36f9e70405a61ab8e39dd421ee5c9ac6927a79404c5a9a8f1ebb0b
 and session 63012 closed all 14 paired components. The first archive
