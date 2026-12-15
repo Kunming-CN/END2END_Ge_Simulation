@@ -1,5 +1,19 @@
 # GeSignal development plan
 
+## Continuous source inference — 2026-12-15
+
+The streaming electronics retain the prior analog state. Preserve
+the five original cutoffs and seven complete records. Use the sealed
+continuous clock law for a physical three-view reference ensemble at
+the original activities. Treat the five horizons as externally fixed
+for this comparison. Match the same open or closed readout operation.
+Use the empirical qualified Poisson process with its original parent
+denominators. Keep rejected and absent marks in the model and preserve
+the unmatched failure support. Compare all committed trigger trains
+jointly, including the timing, missing energies and spatial marks.
+No position score from a drift failure, statistical tuning or claim
+of coverage under an unknown true detector law.
+
 ## One-time direction review and active sequence — 2026-12-14
 
 The owner resumed development here after the pause. The single 20-minute

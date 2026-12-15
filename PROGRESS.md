@@ -1,5 +1,33 @@
 # GeSignal current handoff
 
+## Continuous acquisition — 2026-12-15
+
+PR180 merged as 9c2c997f1b2b275703b3309febfc8d47beb26876. Release
+student-runtime-dd30e3463272 includes the independent measurement command.
+The Co response worker is still active. Blocks 0–7 have both the measured
+readout and the parent join. Session 10802 finished measured block 7.
+
+**Continuous source clock.** In `continuous-source-clock-dec15/`
+declaration 74a2fbb23cf119756cfe7675dec1b0dde8ddf8a28a69d5d13892eabfc1f4c395,
+execution/COMPLETE.json
+6efe18ce634133db81fe5162e0c413cdb4d0138447ea44e6981c64b80a2c51e6,
+reopened study 7e03cf76ccdb42ca3d124086699c12ac44a1ce284d917ee368e8f3668475f653.
+The actual streaming readout propagates two analog poles including
+50 µs feedback. Its baseline, recent samples and ongoing groups persist.
+No finite quiet gap unconditionally recovers them after a missing current.
+The original 12 records have 253 committed triggers. Seven are closed.
+Five retain their exact right-open ADC windows and checkpoints, with
+8182, 260736, 152002, 67856 and 92063 frames before the unavailable
+current. The previous settled intervals also remain intact.
+
+The empirical library law integrates each current onset delay against
+the actual finite Co exposure and decaying initial Ba population.
+Use the original Co training halves and disjoint Ba donors, including
+quiet and unavailable parents. The open equal-4-2 trace has no
+corresponding unavailable mark in its
+empirical calibration. Use its original cutoff as a fixed horizon.
+No position information is assigned to numerical failure times.
+
 ## Continuous local development — 2026-12-14
 
 The owner requested uninterrupted development within each activation.

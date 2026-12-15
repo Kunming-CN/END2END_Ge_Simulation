@@ -3433,6 +3433,20 @@ positions, distances in mm, Co activity in Bq and mean initial Ba
 death rate per second. An unbounded upper endpoint is null.
 Do not apply this calibration to its donors or to continuous streams.
 
+### Continuous exposure clocks
+
+`gegi_continuous_source_clock.py --declaration INPUT --output RUN`
+retains the input watermark, settled prefix and original ADC state.
+For an empirical mark with delay d, the last possible parent time
+is the earlier of the exposure end and the watermark minus d. Use
+zero support if that interval is empty. The expected number of such
+marks is the integrated parent rate divided by the full library size.
+Keep the unqualified process separate by Poisson thinning. The
+independent inventory has exponentially decaying initial intensity.
+Register `continuous_source_clock` with `inventory_pose_readout`,
+`continuous_spectra` and `single_parent_matrix`. Empty empirical
+failure support cannot justify predicting the observed failure time.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
