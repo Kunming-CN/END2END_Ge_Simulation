@@ -2,15 +2,18 @@
 
 ## Continuous source inference — 2026-12-15
 
-M5 common-readout prediction at supplied Co and equilibrium Cs
-activities is implemented. The training law is fixed. Reuse all
-76 schedules including the 44 changed traces. Advance the unknown
-activity question for new input by first identifying which Co
-and Cs combinations can be supported across all views, keeping
-the zero-Co case separate. Use the continuous arrival geometry
-and the original paired histories. Preserve the difference
-between training support and measured evidence. No grid,
-replacement exposure, new threshold or prior case refit.
+M5 now supports both supplied activities and a local unknown-rate
+fit for new three-view measurements in Control. End estimator
+changes here. Preserve every hypothesis, boundary solution and
+unavailable input. The independent pair tested fixed strengths
+only. Do not run the new fit on that pair or on earlier results.
+Keep new measured inputs separate from any truth comparison.
+For the next independent activity evidence, use the saved result
+and measurement identity after fitting. Compare Cs and Co errors
+under the configured hypothesis, retain all competitors and
+unavailable cases, and keep shared exposures grouped. Reuse
+the existing validation interface where applicable. No threshold
+optimization, parameter sweep or replacement exposure.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

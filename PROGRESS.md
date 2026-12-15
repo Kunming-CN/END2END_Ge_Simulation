@@ -2,6 +2,26 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 unknown-activity software.** Protocol
+2028e58280c0e9ae022aa853bedd8ee01e4a3ff496f5b3d119f95a8b75108380
+in `m5-cs-activity-dec15/transfer/fit` fixed a single constrained
+solve per hypothesis using only measured counts. Control accepts
+an activity-free template and preserves all five local outcomes.
+At model means for Cs 200 kBq and Co 32 kBq (or zero) all five
+numerical examples recovered the generating activities to within
+0.001 Bq. This is algebraic consistency only.
+
+The synthetic integer-count input ac13b830 gave five training
+boundary solutions. The smallest numerical support margin was
+about -4e-9 in the scaled constraints. The partial fixture 5d060e46
+has no settled time at B-minus and no fit. The original export
+matched the same position fixture after removing supplied rates.
+A different modified interface example was initially used as the
+export reference and then separated. Saving, reopening and display
+passed. No prior observation was refit. Only supplied activities
+have independent paired evidence. PR 216 merged at 7e48426 and
+student-runtime-c72839071b5e shipped.
+
 **M5 variable equilibrium activity.** The 76 schedules and the
 44 changed traces in the common readout enter one joint transfer.
 Declaration e111479ee7b5fc69e4b223d00fdf40a5365798d7716043c1cbdc39f566d59f67

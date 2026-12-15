@@ -243,7 +243,8 @@ def observation_files(root,method,profile,raw=None):
             if link.is_file():
                 files[key] = W.read(link)
         link = safe_path(root,CS_DELAYS)
-        if isinstance(raw,dict) and 'cs_equilibrium_Bq' in raw and link.is_file():
+        estimate = isinstance(raw,dict) and raw.get('fit_activities') is True
+        if isinstance(raw,dict) and ('cs_equilibrium_Bq' in raw or estimate) and link.is_file():
             files['cs_delays'] = W.read(link)
             common = safe_path(root,CS_COMMON)
             if common.is_file():
@@ -251,6 +252,8 @@ def observation_files(root,method,profile,raw=None):
                 activity = safe_path(root,CS_ACTIVITY)
                 if activity.is_file():
                     files['cs_activity'] = W.read(activity)
+        if estimate:
+            W.require('cs_activity' in files,'Install the common Cs activity transfer to fit unknown activities.')
     return files
 
 
@@ -310,6 +313,9 @@ def options(root):
     if 'mixed' in methods and delays.is_file():
         model = W.read(asset(root,W.read(delays)))
         reply['cs_delay_reference'] = dict(model['reference'],cs_Bq=model['reference_Bq'])
+        if safe_path(root,CS_COMMON).is_file() and safe_path(root,CS_ACTIVITY).is_file():
+            from gegi_spatial_mixed_response import fit_template
+            reply['activity_fit_template'] = fit_template(reply['mixed_template'])
     if 'matched' in methods:
         ref = W.read(safe_path(root,PROFILES['matched']))['files']['blank']
         path = safe_path(root,ref['ref'])
