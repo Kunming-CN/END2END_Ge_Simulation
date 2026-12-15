@@ -2,6 +2,28 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Original mixed single-view outcome in Control.** Open the saved
+`single-acquisition-outcome-dec15` study. Declaration
+81b6c42ebcd6f99bbf4d5c94bd1684fb77b86109d6001158c2ac7a7ac78196dd
+binds seven sealed analyses and the original report and archive.
+Result 69030aea1b73d4aac903fc25746da72a521ae590a3542680f1e7571ca1003e9d
+and manifest eb8775060040a7d15ed791a0e4eb12482c3c2b736120f7de33cf54f4d13a6cbc
+reopened through the local HTTP service. The renderer check included
+the timing interval, four independent cases, both conditional ID
+groups and the position-unavailable status.
+
+All 70 original cards agree in ID, candidate flag and energy.
+Keep the 25 candidates and 12 missing energies. The simulated 5000th
+birth at 22.542158 ms gives total activity 221.807 kBq with a 95%
+interval of 215.701–227.997 kBq. The electronics tail adds 10 µs.
+The fixed response count model prefers right far, both spectral
+assignments prefer the left and finite calibration leaves all four
+points. Both far holdouts miss the radius. The 26/30/31 conditional
+signals have effective sample sizes of one. The separate 47/62
+geometric solutions include parallel incidence. Neither position,
+distance, radial interval nor source-specific activity is established.
+No archived calculation was repeated.
+
 **Linked validation in Control.** Under Saved analyses → Source studies
 → Analyze a three-view observation, reopen the paired 75/33/6 result
 with ID starting 354aa004. Its separate validation link

@@ -3456,6 +3456,19 @@ Allowing separate Co calibration scales at the two ends gives a
 conservative outer interval. Retain any undecided segment and its
 solver status. The bounds apply only within the modeled rays.
 
+### Single-view position and activity outcome
+
+For the original mixed count-stop observation, use
+`python tools/gegi_single_acquisition.py --declaration DECLARATION.json
+--output FOLDER` with local paths. Register the resulting study.json
+in Source studies. The declaration identifies the acquisition, archive,
+single-view cards and seven existing analyses. The assembly preserves
+all original trigger IDs and checks the parent clock separately from
+the recorded live time. It reads saved results without running a fit.
+Only the simulated last birth with known parent count supplies the
+total-activity interval. Keep the conditional two-position signal
+inputs distinct from the four-position count and spectrum models.
+
 ### Independent interior observation
 
 Use `gegi_interior_pose.py --declaration INPUT --output TRANSPORT`

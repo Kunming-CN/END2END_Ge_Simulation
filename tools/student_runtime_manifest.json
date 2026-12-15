@@ -246,6 +246,7 @@
       "tools/gegi_three_view_strip_patterns.py",
       "tools/gegi_marked_pose_likelihood.py",
       "tools/gegi_count_stop_mixture.py",
+      "tools/gegi_single_acquisition.py",
       "tools/gegi_count_stop_holdout.py",
       "tools/gegi_parent_source_mixture.py",
       "tools/gegi_parent_arrival_evaluation.py",

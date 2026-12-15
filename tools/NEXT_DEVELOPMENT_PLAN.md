@@ -47,12 +47,12 @@ unavailable. The conditional B-plus prefix uses the measured
 unfinalized horizon with all 228 original rows and a +18.878 mm
 error. This dependent recording adds no independent trial. Linked
 validation is available when reopening the original saved result.
-End variations on this observation. Next consolidate the existing
-original single-view mixed acquisition into one M3 result with its
-input IDs, position, radial uncertainty and explicit reasons for
-unavailable quantities. Reuse all saved estimates and failed cases.
-Keep it separate from the independent three-view and conditional
-prefix records. Carry these limits forward into joint-source work.
+End variations on this observation. The original single-view mixed
+acquisition now has an explicit unavailable position and distance
+outcome with all measured IDs and responsible unknowns in Control.
+Keep its simulated parent-count timing interval separate from
+individual source estimates. Next carry the measured clock and
+the existing mixed response banks into the M5 common readout model.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

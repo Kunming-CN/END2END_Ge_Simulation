@@ -4265,6 +4265,52 @@ async function openObservation(upload){
   }catch(error){info.textContent=error.message;}
   finally{observationBusy=false;observationControls();}
 }
+function sourceStudySingleOutcome(data){
+  const panel=node('section'),fmt=sourceStudyNumber,clock=data.total_activity;
+  const rate=x=>fmt(x/1000),xyz=v=>'('+v.map(fmt).join(', ')+')';
+  const positions=keys=>keys.map(k=>xyz(data.positions_mm[k])).join(' or ')||'None';
+  panel.append(node('h4','Single-view result · position unavailable'),
+    featureMetrics([['All trigger cards',data.trigger_ids.length],['Candidates',data.candidate_ids.length],
+      ['Without energy',data.without_energy_ids.length],['Total activity',rate(clock.mle_Bq)+' kBq']]),
+    node('p','The '+fmt(clock.confidence*100)+'% timing interval for total activity is '+
+      clock.interval_Bq.map(rate).join(' – ')+' kBq. It uses '+clock.parent_count+' simulated parent decays and the last birth at '+
+      fmt(clock.last_birth_s*1000)+' ms. The recorded trigger count alone cannot provide this estimate.'),
+    node('p','Neither source has a resolved position, distance, uncertainty interval or individual activity. The isolated and continuous models support different choices.'),
+    node('h5','Competing cobalt positions'),
+    sourceStudyRows(['Evidence','Preferred XYZ (mm)'],[
+      ['Isolated counts · fixed response',positions(data.isolated.maximizers)],
+      ...Object.values(data.spectral).map(a=>['Continuous spectrum · Cs / Co '+a.rates_Bq.map(rate).join(' / ')+' kBq',positions(a.closest)])
+    ]),
+    node('p','Accounting for finite calibration retains '+data.finite_positions.length+' of '+
+      Object.keys(data.positions_mm).length+' positions. The isolated model missed the distance in '+
+      data.holdout.filter(x=>x.radius==='wrong_for_all').length+' of '+data.holdout.length+
+      ' independent comparisons. Scores from these different models cannot be combined.'),
+    sourceStudyDetails('Count model and independent comparisons',section=>{
+      section.append(node('p',data.isolated.completions+' possible completions cover '+data.isolated.missing+
+        ' unresolved reference signals. The relative likelihoods below assume fixed empirical responses.'),
+        sourceStudyRows(['Co XYZ (mm)','Relative likelihood','Retained with finite calibration'],
+          Object.entries(data.isolated.profiles).map(([id,m])=>[positions([id]),m.relative_likelihood.map(fmt).join(' – '),
+            data.finite_positions.includes(id)?'Yes':'No'])),
+        sourceStudyRows(['Independent case','Configured XYZ (mm)','Preferred XYZ (mm)','Distance decision'],
+          data.holdout.map(h=>[h.case_id,positions([h.configured]),positions(h.maximizers),h.radius.replaceAll('_',' ')])));
+    }),
+    sourceStudyDetails('Conditional signals and geometry',section=>{
+      const c=data.conditional,g=data.geometry;
+      section.append(node('p','For original IDs '+c.ids.join(', ')+', the two separate signal hypotheses have unresolved parent responses and too few effective samples to rank them.'),
+        sourceStudyRows(['Conditional XYZ (mm)','Numerator effective samples','Selection effective samples','Unresolved parents'],
+          c.attempts.map(a=>[xyz(a.source_mm),fmt(a.numerator_ess),fmt(a.selection_ess),a.unknown_native_parents.join(', ')])),
+        node('p','For original IDs '+g.ids.join(', ')+', geometric compatibility retains parallel incidence. The best grouped residuals are '+
+          g.ids.map(id=>fmt(g.min_group_rms[id])).join(' and ')+' in nominal noise units. These paths do not measure distance.'),
+        sourceStudyRows(['Ray direction','Compatible tested bands (mm)','Parallel incidence'],
+          g.rays.map(r=>[xyz(r.unit),r.common_mm.map(v=>v.map(fmt).join(' – ')).join(' or ')||'None',r.parallel?'Compatible':'Excluded'])));
+    }),
+    sourceStudyDetails('Original trigger IDs',section=>{
+      section.append(node('p','Candidates include signals with missing energy. Every original card stays in the analysis.'),
+        sourceStudyRows(['Selection','Original IDs'],[['All',data.trigger_ids.join(', ')],['Candidates',data.candidate_ids.join(', ')],
+          ['Without energy',data.without_energy_ids.join(', ')]]));
+    }));
+  return panel;
+}
 function sourceStudyMixedActivity(data){
   const panel=node('section'),fmt=sourceStudyNumber,obs=data.observed,clock=data.clock;
   const position=id=>'('+data.positions_mm[id].map(fmt).join(', ')+')';
@@ -5064,6 +5110,7 @@ async function openSourceStudyResults(){
     const target=$('gegi-study-results');target.replaceChildren();
     target.append(node('h3','Saved source-study results'),
       node('p','Task '+reply.status.replaceAll('_',' ')+'. Scientific status: '+sourceStudyText(reply.summary.scientific_status)+'.'),
+      ...(reply.single_acquisition_outcome?[sourceStudySingleOutcome(reply.single_acquisition_outcome)]:[]),
       ...(reply.mixed_position_activity?[sourceStudyMixedActivity(reply.mixed_position_activity)]:[]),
       ...(reply.two_cell_union?[sourceStudyTwoCellUnion(reply.two_cell_union,reply.two_cell_adc,reply.two_cell_transfer,reply.two_cell_predictions,reply.two_cell_terminal)]:[]),
       ...(reply.quiet_clock?[sourceStudyQuietClock(reply.quiet_clock,reply.quiet_trigger)]:[]),

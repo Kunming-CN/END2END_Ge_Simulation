@@ -91,6 +91,11 @@ The matching conditional B-plus prefix is sealed. Keep all 228 rows
 and 199 stored traces. Do not repeat, tune or count a second trial.
 Reopen the linked independent score and continuous comparison in
 Control. Never put source truth into the measurement or estimation.
+The original 5000-birth mixed acquisition is consolidated in
+single-acquisition-outcome-dec15. Preserve the 70 trigger IDs,
+25 candidates, 12 missing energies, separate conditional models and
+unavailable source-specific estimates. The last-birth interval is
+only for total activity. Keep all original analyses sealed.
 
 ## Current owner update — 2026-12-14
 

@@ -123,6 +123,7 @@ STRIP_PULSES = 'gegi_strip_pulses_v1'
 THREE_VIEW_PATTERNS = 'gegi_three_view_strip_patterns_v1'
 MARKED_POSE_LIKELIHOOD = 'gegi_marked_pose_likelihood_v1'
 COUNT_STOP_MIXTURE = 'gegi_count_stop_mixture_v1'
+SINGLE_OUTCOME = 'gegi_single_acquisition_outcome_v1'
 COUNT_STOP_HOLDOUT = 'gegi_count_stop_holdout_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
@@ -282,6 +283,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'three_view_strip_patterns': THREE_VIEW_PATTERNS,
                'marked_pose_likelihood': MARKED_POSE_LIKELIHOOD,
                'count_stop_mixture': COUNT_STOP_MIXTURE,
+               'single_acquisition_outcome': SINGLE_OUTCOME,
                'count_stop_holdout': COUNT_STOP_HOLDOUT,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
@@ -2814,6 +2816,15 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==SINGLE_OUTCOME:
+        from gegi_single_acquisition import assemble
+        _,cfg=read(value['declaration'])
+        W.require(cfg['archive']==config['acquisition']['candidate_archive']
+                  and cfg['acquisition']==config['acquisition']['report']
+                  and value['outcome']['candidate_ids']==config['original_trigger_ids']
+                  and value['outcome']==assemble(cfg,lambda ref:read(ref)[1]),
+                  'Keep the original acquisition, measured IDs and sealed model outcomes.')
+        return 'bound'
     if kind==THREE_VIEW_PATTERNS:
         _,cfg=read(value['declaration'])
         _,spectra=read(value['spectra'])
@@ -6338,6 +6349,8 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==SINGLE_OUTCOME:
+        return dict(result,**value['outcome'])
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
     if kind==CONTINUOUS_RATE_PROFILE:
@@ -8140,7 +8153,13 @@ def results(root, config):
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
+    single=next((r['summary'] for r in artifacts if r['kind']==SINGLE_OUTCOME and r['binding_status']=='bound'),None)
+    if single:
+        summary.update(scientific_status=single['status'],source_inference_status=single['status'],
+                       execution_status='completed_single_acquisition_outcome',ratio_available=False,
+                       unresolved_original_trigger_ids=single['candidate_ids'])
     return dict(summary=summary, artifacts=artifacts, stages=stages, source_comparison=source_comparison,
+                single_acquisition_outcome=single,
                 mixed_position_activity=mixed_activity,
                 empty_start_positions=paired_positions,
                 population_empty_start=empty_start,
