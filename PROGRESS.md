@@ -2,6 +2,27 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 linked Cs activity.** Under `m5-cs-activity-dec15`
+declaration 2d3e43eb755dc8521ddc0508593c7c50a084e93919a65610ed69eb327ecbce26
+gave 6dcf98315da368b51729aaf7bac8387febb875a14c52f3c85ba9e1a0cd877208.
+Reused 14867 Cs births and 14328 initial Ba deaths on twelve
+clocks. At 185 kBq in equilibrium, the initial Ba rate at zero
+is 175193.88581432/s and its exposure average is 175191.20654558/s.
+Mean initial deaths per exposure are 1183.72437. The new isomer
+families add 0.01810317 expected deaths through the birth stop
+and 0.0000535851 in the 10 microsecond readout tail. Initial Ba
+input stops before that tail. Conditional on the actual Cs birth
+times, the chance of any new isomer decay through readout ranges
+from 1.679% to 1.866%. This does not predict a deposit or trigger.
+All 294 archived Cs signal groups still start after readout.
+
+Both saved studies reopened and rendered. The equilibrium rate
+conversion preserves all 16 isolated activity projections. Fifteen
+still allow zero Cs. The projection assumes no in-window current
+from new families and does not describe continuous readout. No
+new exposure, analog replay or fit. PR 210 merged at ce29ee8 and
+student-runtime-5ce363835ffc shipped.
+
 **M5 paired inventory control.** In `m5-paired-inventory-dec15`,
 protocol 8c9ecd821002b0ecfea3dde90ebf419d21e211a98ccf70e39a9678d30e9c27aa
 fixed the two references, noise and one independent three-pose

@@ -5040,10 +5040,10 @@ function sourceStudyMixedActivity(data){
       sourceStudyRows(['Simulated Co-60 (mm)','Possible maxima (mm)','Retained distances (mm)','Completions','No supported fit'],
         study.cases.map(r=>[position(r.example),positions(r.maximizers),r.distances_mm.map(fmt).join(' or ')||'None',r.completions,r.unavailable])),
       node('p',fmt(100*study.confidence)+'% conservative bounds per case include finite calibration uncertainty. The rates below are projections for each retained position under the isolated model.'),
-      sourceStudyRows(['Simulated Co-60 (mm)','Possible Co-60 (mm)','Co-60 (kBq)','Initial Ba-137m (thousand decays/s)'],
+      sourceStudyRows(['Simulated Co-60 (mm)','Possible Co-60 (mm)','Co-60 (kBq)','Mean initial Ba-137m (thousand decays/s)','Equivalent Cs-137 (kBq)'],
         study.cases.flatMap(r=>r.retained.map(id=>[position(r.example),position(id),interval(r.outer[id].cobalt_Bq),
-          interval(r.outer[id].initial_barium_mean_rate_per_s)]))),
-      node('p','Cases share calibration signals. These bounds do not apply to the continuous records below.','muted'));
+          interval(r.outer[id].initial_barium_mean_rate_per_s),interval(r.outer[id].equilibrium_cs_Bq)]))),
+      node('p','The Cs-137 column converts the mean initial Ba rate assuming secular equilibrium and no current from new cesium families. Cases share calibration signals. These bounds do not apply to the continuous records below.','muted'));
   }
   if(data.single_parent_matrix){
     const g=data.single_parent_matrix;
@@ -5563,6 +5563,24 @@ function sourceStudyMixedActivity(data){
       sourceStudyRows(['Cobalt XYZ (mm)','Ba groups A / B− / B+','Empty start triggers','Equilibrium triggers','Candidates recorded'],
         study.cases.map(r=>[position(r.example),display(r,'in_window'),display(r,'prior_count'),display(r,'count'),display(r,'candidates')])),
       node('p','The two runs share the same new parent decays and noise. Open recordings show only candidates observed before the first missing signal.','muted'));
+    const clock=study.activity_clock;
+    if(clock){
+      const b=clock.budget;
+      panel.append(node('h5','Initial inventory and new daughters'),
+        node('p','At '+fmt(b.cs_Bq/1000)+' kBq of Cs-137, the initial Ba-137m rate starts at '+fmt(b.initial_rate_per_s/1000)+
+          ' thousand decays/s and averages '+fmt(b.initial_average_per_s/1000)+' over '+fmt(b.exposure_ns/1e6)+' ms. '+
+          'The empty start has no initial inventory. Both starts include the same new families.'),
+        sourceStudyRows(['Expected Ba-137m decays per view','During exposure','During '+fmt((b.live_ns-b.exposure_ns)/1000)+' µs tail'],
+          [['Initial inventory',fmt(b.initial_deaths),'Input stopped'],['New Cs-137 families',fmt(b.new_by_stop),fmt(b.new_in_tail)]]),
+        sourceStudyDetails('Source clocks for all views',section=>{
+          section.append(node('p','The model uses '+fmt(100*b.feed)+'% isomer feeding and a '+fmt(b.lifetime_ns/1e9)+' s mean lifetime. '+
+            'The last three columns use the actual Cs birth times and average over the possible daughter decays. All values cover the planned clock even if the electronics record is open.'),
+            sourceStudyRows(['View','Empty start','With inventory','Cs births','Initial Ba deaths','Mean new by stop','Mean new in tail','Chance of any new Ba decay through tail'],
+              Object.entries(clock.views).map(([id,v])=>[id,v.empty_status,v.status,String(v.cs_births),String(v.initial_deaths),
+                fmt(v.new_by_stop),fmt(v.new_in_tail),fmt(100*v.any_new)+'%'])));
+        }),
+        node('p','These are nuclear decays. Transport, energy loss and the shared electronics determine which signals produce triggers.','muted'));
+    }
   }
   if(data.mixed_pose){
     const study=data.mixed_pose,s=study.summary;

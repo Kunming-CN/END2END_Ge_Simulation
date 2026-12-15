@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+Reuse the linked twelve Cs and initial Ba clocks in m5-cs-activity-dec15.
+Use the isolated mean Ba rate only for the isolated rate projection.
+Continuous predictions use the rate at time zero. Never add simulated
+daughter deaths to recorded triggers or assume equilibrium at empty start.
+
 The independent M5 paired inventory exercise is now sealed under
 m5-paired-inventory-dec15. Keep all 115 native groups, three step
 limits, four open views, two complete views and both Control IDs.

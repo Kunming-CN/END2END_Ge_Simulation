@@ -3649,6 +3649,22 @@ Each comparison uses the archived ranks at the boundary and in
 the adjacent interval above it. The parent ordinal belongs to
 the simulated clock. The measured cards remain fixed.
 
+### Three-view Cs activity and inventory
+
+Open `initial-inventory-location-dec14` in saved studies. The
+isolated table converts the mean initial Ba-137m rate to Cs-137
+activity when secular equilibrium holds. With feeding fraction
+`p`, exposure `T` and mean lifetime `tau`, the mean initial rate
+per parent becquerel is `p * (1 - exp(-T/tau)) / (T/tau)`.
+The rate at zero uses `p` alone. This conversion has no meaning
+for an empty initial daughter population.
+
+Expand the source clocks to see the separate new-family expectations.
+They condition on Cs birth times and use the installed isomer branch.
+Only descendants of already admitted Cs decays contribute new
+isomer deaths in the readout tail. The source-clock expectation
+remains visible even when the detector record is incomplete.
+
 ### Paired inventory measurements
 
 In the saved three-view observations, open `80d1a17f` for the

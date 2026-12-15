@@ -2,17 +2,15 @@
 
 ## Continuous source inference — 2026-12-15
 
-The empty-start count stop and the independent paired initial Ba
-control are closed for this round. Both control recordings met
-every reference limit. Keep the original failures and unequal
-recording lengths across views. Do not use the pair for training.
-Next connect the M5 three-view Cs parent activity to the existing
-initial inventory and separately delayed new families. Reuse the
-12 recorded Cs clocks and all initial Ba controls. Use their actual
-birth windows and the readout tail. Keep the initial inventory
-assumption explicit. A finite zero for early deposits cannot erase
-the contribution of new families in the physical source law.
-Do not repeat the old exposures, rescore them or tune thresholds.
+The three-view Cs activity conversion is complete for the saved
+isolated rate regions. Initial Ba uses its exposure average there.
+The separate new-family source clock includes the readout tail.
+Retain both initial states. Next accept a parent activity for
+new continuous mixed observations in Control under the declared
+secular equilibrium assumption. Use the instantaneous initial Ba
+rate for this path and preserve direct Ba input. Show the separate
+new-daughter contribution at source level only. No substitution
+for transport, rescoring, extra measurements or rate tuning.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional
