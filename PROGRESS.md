@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR183 merged as b09ab0fc06145f2009b1691b2477cf54be28c55a. Release
+student-runtime-d4f49682091f includes off-axis emission sampling.
+
+**Weighted off-axis clock.** In `weighted-source-clock-dec15/`
+declaration a822617949cd58048b12c024bf5d449ec258d33fb5bdf935e0b00f7ff0bd8e30,
+execution/prepared.json
+58b8fd74145318b87212456d68b9615b64789f5e1668cdf31e6bf853af47bcf0,
+reopened study 5e585a2b901bcf3f7772abf132bb0227e80e79ed750c08840b115ee17381c07f.
+All 1000 raw weights and the exact 121 pulse inputs and delays are
+bound to their two relative positions. For the right-far hypothesis
+at B−, mean positive decays before the original cuts are 0.80925,
+1.04855, 1.04855 and 0.21060 in case order. For left near at B+
+the means are 1.80305, 1.80305, 1.80305 and 0.49134. These are
+predictions before electronics. The other 40 cells are unchanged.
+The source0 emission donor is separate from the twelve observed
+exposures. It shares a numeric seed with the original right-near
+calibration pilot. Do not assume independent calibration errors.
+Attachment to native currents is implemented and awaits collection.
+
 PR182 merged as b5fc7e216c7a3a30c2da35f9086ba1870a6ef078. Release
 student-runtime-e9e3b1cb7d3e includes the three-view rank comparison.
 Native Co block 9 closed at 7766 total groups, 7627 qualified.

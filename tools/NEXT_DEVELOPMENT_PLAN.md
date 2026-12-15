@@ -6,13 +6,14 @@ The controlled three-view comparison below is complete. All four
 cases fail to identify a unique correct range. Both empty training banks
 now have separate off-axis transport with 121 groups ready for native
 response. The ongoing 30-block archive worker owns the native lease.
-Next integrate the weighted banks into the continuous clock. Use the
-actual positive parent mass w/500, timing and complete response status
-of each group. Keep quiet mass by complement, including all zero rows
-in the denominator. Bind each replacement to the same geometry, pose
-and channels. Leave unaffected banks and the controlled experiment
-sealed. Keep the original holdouts separate. Collect the new groups
-after the archive worker exits, then bind the weighted calibration.
+The weighted deposit clock is prepared. Reuse it for exactly eight
+changed cells. Keep the 40 other cells, all Ba arrivals and readout
+noise streams, including the held-out observations. Prepare only the
+new Co arrivals from their unused original per-cell streams. Reuse
+the background readout whenever the qualified Co input stays empty.
+Collect the new groups after the archive worker exits, attach them
+to the weighted clock and process only changed readouts. Preserve
+both comparisons and all unavailable responses.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

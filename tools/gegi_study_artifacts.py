@@ -94,6 +94,7 @@ COBALT_CONTACT_RESPONSE = 'gegi_cobalt_contact_response_v1'
 COBALT_DIRECT_PARENT = 'gegi_cobalt_direct_parent_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
+WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
 CONTINUOUS_POSE_RANK = 'gegi_continuous_pose_rank_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
@@ -235,6 +236,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'cobalt_direct_parent': COBALT_DIRECT_PARENT,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
+               'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
                'continuous_pose_rank': CONTINUOUS_POSE_RANK,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
@@ -2865,6 +2867,23 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==WEIGHTED_SOURCE_CLOCK:
+        _,base=read(value['clock'])
+        _,cfg=read(value['declaration'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        clock_ref=refs.get('continuous_source_clock')
+        if clock_ref!=value['clock']:
+            _,clock=read(clock_ref)
+            W.require(clock['base_clock']==value['clock'] and clock['weighted_inputs']==refs['weighted_source_clock'],
+                      'Use the derived clock for these weighted inputs.')
+        expected={(k,p,t['bank']) for k,v in base['views'].items() for p,t in v['cobalt'].items()
+                  if t['bank'] in value['banks']}
+        W.require(cfg['clock']==value['clock'] and cfg['native_plan']==value['native_plan']
+                  and len(value['updates'])==len(expected)
+                  and {(u['view'],u['point'],u['bank']) for u in value['updates']}==expected
+                  and all(not base['co'][k]['marks'] for k in value['banks']),
+                  'Retain the entire original off-axis roster and clock.')
         return 'bound'
     if kind==CONTINUOUS_POSE_RANK:
         _,clock=read(value['clock'])
@@ -6018,6 +6037,11 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==WEIGHTED_SOURCE_CLOCK:
+        banks={k:dict(**_pick(b,('position_mm','n','zero','positive_mass','quiet_mass')),
+                      positive=len(b['marks'])) for k,b in value['banks'].items()}
+        return dict(result,banks=banks,updates=[_pick(u,('view','point','bank','expected_deposits'))
+                                                for u in value['updates']])
     if kind==CONTINUOUS_POSE_RANK:
         cases=[dict(_pick(c,('case_id','views','retained','distances_mm','example','contains_example')),
                     by_point={k:_pick(f,('upper_rank','denominator','retained')) for k,f in c['by_point'].items()})
@@ -7694,6 +7718,8 @@ def results(root, config):
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SOURCE_CLOCK and r['binding_status']=='bound'),None)
+        mixed_activity['weighted_source_clock']=next((r['summary'] for r in artifacts
+            if r['kind']==WEIGHTED_SOURCE_CLOCK and r['binding_status']=='bound'),None)
         mixed_activity['continuous_pose_rank']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_POSE_RANK and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
