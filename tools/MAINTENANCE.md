@@ -3447,6 +3447,17 @@ Do not apply this calibration to its donors or to continuous streams.
 
 ### Continuous exposure clocks
 
+`gegi_pose_range_response.py --declaration INPUT --output RUN` uses
+the registered first-interaction maps and whole-decay direct response.
+For each local pose it reuses the endpoint probabilities. New detector
+coordinates share a single two-line geometric map. The interpolated
+endpoint ratio converts the nominal sum of line probabilities to an
+approximate whole-decay offset. Within each segment interpolate the
+three offsets before computing equal-exposure shares. Register
+`pose_range_response` with `cobalt_direct_parent`, `first_interaction_map`
+and `single_parent_matrix`. The range control is conditional on either
+of the two known rays and describes direct interactions only.
+
 `gegi_continuous_source_clock.py --declaration INPUT --output RUN`
 retains the input watermark, settled prefix and original ADC state.
 For an empirical mark with delay d, the last possible parent time

@@ -30,6 +30,16 @@ known photon transport factors. Keep geometric probabilities and
 measured response distinct, compare the two sides with both rates
 free and expose all conditional range ambiguity. Predictions at
 intermediate distances require independent evidence for M4.
+The geometric interpolation on both rays is now complete. Next use
+the existing isolated pooled Co response, separate Ba columns and the
+saved three-view observations. Fit each segment continuously using
+nonnegative left- and right-endpoint amplitudes for the Co component
+and a separate initial Ba rate. Their relative Co amplitude specifies
+the interpolation coordinate only when total Co is positive. Retain
+all minima, zero-source ambiguities and unsupported observations.
+For uncertainty project the existing simultaneous response limits
+over each segment, retaining any needed relaxation explicitly. Keep
+the continuous electronics and isolated-parent experiments distinct.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

@@ -2,6 +2,29 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR186 merged as ac46958f0afec3ed8e6730ff53449fe7d78cb5e6. Release
+student-runtime-10372ea8a152 includes the continuous two-rate fit.
+Session 29047 completed measured block 12. Through the first 13
+blocks the current worker recorded 10178 positive groups, 9997
+qualified. Contact joins after block 10 are deferred until exit.
+
+**Direct response along two rays.** In `pose-range-response-dec15/`
+declaration f46fc89b5e06ed7f563ea8459869a0158f38b062b503320ce7fa3b47e47ad35b,
+session 92140 completed execution/COMPLETE.json
+d391903498f9562b2d2c57f91a731b48b8834cb9f209be0539086b54eb0da992,
+reopened study 9882cda6a508200460b59b2109da561a7a3557092c8552f47145b0fb159f7bed.
+The first local comparison indexed the stored nodes as the simplified
+Control array. Reading the actual nodes field confirmed the same saved
+midpoint. No repeat of the calculation. Two rays have 11 nodes each,
+at (±d,0,d) for d from 40 to 80 mm in 4 mm increments. Reused all
+eight old coordinates. The 36 new local maps use the two nominal lines
+at 1173.228 and 1332.492 keV and the original volume rule. At the
+84.853 mm midpoint, A/B−/B+ shares are 46.173/46.173/7.655% on the
+left and 46.133/7.735/46.133% on the right. These are equal exposure
+direct estimates before trigger selection. Preserve the approximations
+of interpolated endpoint corrections and linear segments. No inference
+off the two rays or outside 56.569–113.137 mm.
+
 PR185 merged as 0e579ef8432e613b67ce7d764a315a45b090d9b3. Release
 student-runtime-225a376bd240 includes the paired reference update.
 Session 2354 exited 0 with 12 measured blocks. The automatic reviewer
