@@ -3561,6 +3561,12 @@ for conditional shape. The alternating photon guides remain separate
 strata. Unresolved marks contribute a separate triangle-inequality
 envelope. The two comparisons share off-axis emissions.
 
+Use `gegi_matched_cross_response.py --declaration INPUT --output RUN`
+to add the two complementary current banks to the two measured banks.
+Control shows trigger counts and paired response differences. Each
+position uses the full parent denominator. The covariance traces
+pair all four positions by decay ordinal within each photon guide.
+
 Use `gegi_interior_measurement.py --transport TRANSPORT/COMPLETE.json
 --co-native CO/COMPLETE.json --ba-native BA/COMPLETE.json --output MARKS`
 to save the measured rows, including unknowns. Then use

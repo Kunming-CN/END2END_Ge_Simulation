@@ -103,6 +103,7 @@ STREAM_MARK_RANGE = 'gegi_stream_mark_range_v1'
 PAIRED_RANGE_COMPARISON = 'gegi_paired_range_comparison_v1'
 PAIRED_PREFIX = 'gegi_paired_prefix_v1'
 POSITION_MARK_RESPONSE = 'gegi_position_mark_response_v1'
+MATCHED_CROSS_RESPONSE = 'gegi_matched_cross_response_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -257,6 +258,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'paired_range_comparison': PAIRED_RANGE_COMPARISON,
                'paired_prefix': PAIRED_PREFIX,
                'position_mark_response': POSITION_MARK_RESPONSE,
+               'matched_cross_response': MATCHED_CROSS_RESPONSE,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -2991,6 +2993,19 @@ def _identity(root, config, value, path, read):
                   and [len(v['triggers']) for v in views]==value['profile']['observed']==[sum(c[:-1]) for c in count['counts']]
                   and [v['unknown'] for v in views]==value['profile']['unknown']==[c[-1] for c in count['counts']],
                   'Compare marked and count estimates from the same isolated exposure.')
+        return 'bound'
+    if kind==MATCHED_CROSS_RESPONSE:
+        _,cfg=read(value['declaration'])
+        _,original=read(value['response'])
+        W.require(cfg['response']==value['response']==next(
+            (_pick(a,('ref','sha256')) for a in config['artifacts'] if a['role']=='position_mark_response'),None)
+            and cfg['native']==value['native'] and set(value['order'])==value['columns'].keys()==value['banks'].keys()
+            and cfg['pairs']==[[r['first'],r['second']] for r in value['contrasts']],
+            'Use the original response with its matched cross-position observations.')
+        for key,row in value['columns'].items():
+            W.require(row['position_mm']==original['columns'][key]['position_mm']
+                      and row['parents']==row['zeros']+len(value['banks'][key]),
+                      'Preserve the local coordinates and the full calibration denominator.')
         return 'bound'
     if kind==POSITION_MARK_RESPONSE:
         refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
@@ -6279,6 +6294,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,errors=value['errors'],**_pick(value['profile'],('best','observed','unknown','completion')))
     if kind==STREAM_MARK_RANGE:
         return dict(result,**_pick(value,('errors','best','views','segments')))
+    if kind==MATCHED_CROSS_RESPONSE:
+        return dict(result,**_pick(value,('order','columns','contrasts')))
     if kind==POSITION_MARK_RESPONSE:
         return dict(result,**_pick(value,('order','columns','comparisons')))
     if kind==PAIRED_PREFIX:
@@ -7988,6 +8005,8 @@ def results(root, config):
             if r['kind']==PAIRED_PREFIX and r['binding_status']=='bound'),None)
         mixed_activity['position_mark_response']=next((r['summary'] for r in artifacts
             if r['kind']==POSITION_MARK_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['matched_cross_response']=next((r['summary'] for r in artifacts
+            if r['kind']==MATCHED_CROSS_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts

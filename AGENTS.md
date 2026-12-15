@@ -47,6 +47,10 @@ committed cards. The conditional open-prefix comparison is complete.
 Reuse all 152 A reference prefixes and both unmodified B views.
 Both estimates are on the right. Preserve the wrong-side result
 and all alternative solutions. No new draws or fit adjustments.
+The matched four-position calibration is complete. Keep the original
+121 and complementary 143 guided groups, the 500 shared decay ordinals
+and the three unknown currents. Use joint calibration errors within
+each guide and independent observations for new position estimates.
 
 ## Current owner update — 2026-12-14
 

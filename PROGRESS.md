@@ -2,6 +2,37 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Four matched off-axis responses.** Under `paired-cross-calibration-dec15`
+the new (−160,0,80) and (+200,0,40) mm simulations reuse all 500 donor
+decays and both alternating photon guides. Declaration
+d3c83f90d8dfcaaa5164c685752fc8f31ee73656e6c63e7a9d0ae31b2f27be2b,
+prepared 200e9163ee562c796d40f924308ff085a10a3140324a8670eb2e16bf55bfc032,
+transport 13804b838bff7e4593e686907e271664d8d1320db6482d02637104428b2c0a7f,
+native plan 96e4b05f3a0c654ed12e06f6b6820df6606fb00be1a39e6713703317d622e97b
+and native completion
+5cfda32fd6ffe905fea868242a1e0e0055b4370ba1eddfb1b4703e081d2f20ec
+bind 52 and 91 groups. Session 30289 collected 142 qualified currents.
+Parent 411 at +200 reached the step limit. Session 31092 used measurement
+declaration 6d0122c3854dc7b3e82ce929e8dc0e22578d7d6e832f1c8b10c821bdb60ca2e8
+and reused both original measured banks. Control reopened study
+7163e43a9827039d38416c78c74d4bc8d00d3cb1eed9a492f4442a00a37cfda2
+with execution/COMPLETE.json
+656ffe296e8ce7d7575207edceffe33833e445646688441d9eea418b44318fa2.
+
+In order −160, −200, +160, +200 the counts of zero deposits are
+448/431/448/409, measured triggers 50/69/47/90 and unknown currents
+0/0/2/1. The weighted trigger masses per initial parent are
+0.00695350, 0.00419421, 0.00652990–0.00679974 and 0.00548851–0.00554901.
+The ranges cover missing currents only. The four columns share parent
+ordinals. Centering within each guide preserves the paired covariance.
+Both original bank diagonals agree with the separate calculation.
+Left and right within-side response differences per direct interaction
+are 0.11256 and 0.29626 with sampling RMS 0.15393 and 0.15963.
+For shape given a trigger these become 0.11366 and 0.08731 with RMS
+0.10669 and 0.10613. These dimensionless comparisons provide calibration
+inputs only. Angle and distance change together. No source fit or
+interval coverage follows from them.
+
 **Energy and contact response by position.** `position-mark-response-dec15`
 declaration a5f1292d51484bc0b6180f1697e05e7f687ca009e3c693ff876e2a2edb8b5dc6,
 execution/COMPLETE.json

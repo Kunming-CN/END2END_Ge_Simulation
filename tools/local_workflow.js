@@ -4618,21 +4618,22 @@ function sourceStudyMixedActivity(data){
         node('p','The first column identifies the true side. Each ray uses the same simultaneous limits. A full width leaves the entire modeled distance possible. Undecided segments remain open and are shown separately.','muted'));
     }
   }
-  if(data.position_mark_response){
-    const g=data.position_mark_response;
+  for(const g of [data.position_mark_response,data.matched_cross_response].filter(Boolean)){
     const coords=k=>g.columns[k].position_mm.map(fmt).join(', ');
     const span=r=>r[0]===r[1]?fmt(r[0]):r.map(fmt).join(' – ');
-    panel.append(node('h4','Isolated cobalt calibration by incident position'),
-      sourceStudyRows(['Local XYZ (mm)','Input','Parents','Known triggers','Effective triggers','Trigger mass (%)'],
+    const paired=!!g.contrasts;
+    panel.append(node('h4',paired?'Matched off-axis cobalt responses':'Isolated cobalt calibration by incident position'),
+      sourceStudyRows(['Local XYZ (mm)','Input','Parents','Known triggers',paired?'Unknown':'Effective triggers','Trigger mass (%)'],
         g.order.map(k=>{
           const c=g.columns[k];
-          return [coords(k),c.source,c.parents,c.triggers,fmt(c.effective_triggers),span([100*c.mass,100*(c.mass+c.missing)])];
+          return [coords(k),c.source||'guided',c.parents,c.triggers,paired?c.unknown:fmt(c.effective_triggers),span([100*c.mass,100*(c.mass+c.missing)])];
         })),
-      node('p','The first comparison scales measured energy and contacts by the direct interaction probability. The second compares the distribution among known triggers. Angle and distance both change.'),
+      node('p',paired?'Each row uses the same original emissions. Sampling fluctuations account for pairing by decay and for both photon guides.':
+        'The first comparison scales measured energy and contacts by the direct interaction probability. The second compares the distribution among known triggers. Angle and distance both change.'),
       sourceStudyRows(['From XYZ (mm)','To XYZ (mm)','Comparison','Difference','With missing signals','Sampling RMS'],
-        g.comparisons.flatMap(pair=>['response','shape'].map(key=>{
+        (g.contrasts||g.comparisons).flatMap(pair=>['response','shape'].map(key=>{
           const v=pair[key];
-          return [coords(pair.anchor),coords(pair.target),key==='response'?'Per direct interaction':'Given a trigger',
+          return [coords(pair.first||pair.anchor),coords(pair.second||pair.target),key==='response'?'Per direct interaction':'Given a trigger',
             fmt(v.distance),span(v.completion),fmt(v.sampling_rms)];
         }))),
       node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));

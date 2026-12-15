@@ -9,9 +9,13 @@ Preserve both full-duration failures and all 152 open reference traces.
 End fit variations on these two examples. The independent comparison
 of measured contacts across positions is complete. The differences
 are comparable to sampling variation. Preserve the eight-position
-response and the coupled off-axis emissions. Obtain the missing
-matched response at the complementary cross positions using the same
-emission identities, transport settings and parent denominator.
+response and the coupled off-axis emissions. All four matched cross
+columns are now complete. The right-hand response differs more when
+the trigger rate is included. Carry the position-specific measured
+columns into the joint three-pose range and activity estimator.
+Propagate the shared parent covariance within the two photon guides.
+Use fresh independent inputs for evaluation. Preserve zero-source
+solutions and separate missing-current bounds from sampling errors.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
