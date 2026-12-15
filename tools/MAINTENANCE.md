@@ -3101,6 +3101,32 @@ Register the result as `continuous_pose_readout` with `equal_time_location`.
 Pulse overlap can change the distribution of the counts. This use of
 the isolated decision rule has no calibrated error guarantee.
 
+For isolated equal-time observations, `gegi_marked_pose_likelihood.py
+infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
+uses a pair of counts for each of A, B− and B+. First give the number
+of parents with any trigger, then the subset whose first trigger hits
+any of X1–8. The exposure T is in seconds per view. For the saved
+independent data use `study --declaration INPUT --output DIRECTORY`
+and register `marked_pose_likelihood` with `equal_time_location`.
+
+In each view let k of n calibration parents trigger and y be the new
+trigger count. The expected emission count μ equals the common activity
+in Bq times T. At fixed μ, profile efficiency p using the smaller root of
+μp² − (n+y+μ)p + k+y = 0. Pool marked counts conditional on triggering.
+Solve μ times the sum of efficiencies equal to the total observed count.
+Unused calibration blocks stay at their individual maxima. Compare all
+locations against the same saturated likelihood. Keep every completion
+of unclear parents, including the possibility of no trigger.
+
+Separately bound the total Poisson mean with a Garwood interval and each
+of three calibration efficiencies with a Clopper–Pearson interval.
+Divide the error budget equally over these four intervals. Divide the
+mean bounds by the corresponding opposite bounds on T times the sum of
+efficiencies. Take the outer envelope over all locations and completions.
+This marginal interval does not require choosing a position first. The
+position order sets remain separate. A relative likelihood of one means
+that a point maximized the likelihood, without establishing correctness.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

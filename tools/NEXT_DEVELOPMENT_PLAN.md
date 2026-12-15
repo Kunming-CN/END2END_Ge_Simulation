@@ -344,6 +344,17 @@ for the one unknown. Use exact count bounds for a separate conservative
 activity interval over all positions. Preserve the frozen position sets.
 No new cuts, sampling or confidence thresholds for selecting a winner.
 
+The profile is now saved. Preserve the wrong side at left near and the
+wide activity envelopes. Return to the original 70-card acquisition with
+the same measured X1–8 mark. A steady Poisson view cannot replace the
+actual 5,000-parent stop. Use the continuous fraction of Co60 in the
+Cs137/Co60 mixture, keeping the last birth distinct from the preceding
+ordered uniform clocks. Supply the two missing delay-dependent isolated
+Cs137 marks from their existing signed currents. Average eligibility
+over the uniform birth time and preserve all five missing current
+outcomes. Keep the fixed empirical likelihood separate from the
+finite-calibration bounds and original continuous readout.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
