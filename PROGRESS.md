@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured continuous positions.** In `spatial-mixed-clock-dec15/positions`,
+declaration e0aa47c12a80e76af40d7aa594c1f39fe40335cc90219f248bd21adce1721b01
+and session 73178 produced
+1e9f7426b3fff5479ab47870743f391fdc4ac2d2da431b1aa10156057c31ef77.
+The measured samples alone gave 31/1/18 conditional strip-center
+fits in A/B-minus/B-plus. Each contact has 29 samples and two free
+signed pole states (50000 and 20 ns). Orthogonal projection agreed
+with explicit subtraction for every saved mode. This removes tails
+of finished currents only. The 38 singles and 12 doubles had median
+projected RMS over the original samples of 111.35 and 208.98
+microvolts. Nominal noise is 15 microvolts. Fifteen best fits hit
+depth limits. Keep all 100 alternate starts and six incompatible
+branches including both for A 15. There are 14 unqualified energies,
+one larger topology, one failed allocation and one missing center
+(A 40, cell 2/31). The fitted positions are conditional crystal
+coordinates. They give no calibrated source error or photon labels.
+
 **Continuous sample response.** In `spatial-mixed-clock-dec15`,
 anonymous samples 42d28653a5f0b06540e134b055ef4877c32eed11c55b3f40732be2ec673ad0c6
 give 1247/29/667 distinct ADC frames with 34 contacts per frame.

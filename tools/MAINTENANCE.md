@@ -4380,6 +4380,16 @@ uses the existing quantized Gaussian bins on the unique retained
 sample times. The event-dependent window selection and unrecorded
 parts of the stream are outside this score.
 
+Run `gegi_spatial_stream_positions.py --declaration INPUT` on the
+anonymous samples alone. Use `gegi_spatial_stream_positions_v1_declaration`
+with samples, center, lines_keV, native_channels, native_response_identity,
+software and scope. The fit profiles both homogeneous voltage decays
+from the full residual at each trial depth and onset. It keeps the
+measured slow energies and all qualified pairings. A shared digital
+context, clipped window or missing center stays unresolved. No
+assumption of independent triggers is needed for the local fit.
+Additional active currents are outside the single-onset model.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

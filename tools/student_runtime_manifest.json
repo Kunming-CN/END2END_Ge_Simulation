@@ -287,6 +287,7 @@
       "tools/gegi_spatial_stream.py",
       "tools/gegi_spatial_recording.py",
       "tools/gegi_spatial_samples.py",
+      "tools/gegi_spatial_stream_positions.py",
       "tools/gegi_spatial_window_response.py",
       "tools/gegi_category_identifiability.py",
       "tools/gegi_cascade_endpoint_rates.py",

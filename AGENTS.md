@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The mixed continuous two-pole site fits in spatial-mixed-clock-dec15
+are complete. Preserve all 67 measured rows, 50 conditional fits
+and 17 unavailable results. Do not refit or use simulated histories
+as strip positions. Near-tied starts do not add observations.
+
 The anonymous mixed ADC export and conditional forward check in
 spatial-mixed-clock-dec15 are complete. Keep all 66062 measured
 codes and the two open clocks. Only samples.json supplies measured

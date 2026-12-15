@@ -120,15 +120,15 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The 67 measured windows and known-history response are
-sealed. Use the anonymous spatial-mixed-clock-dec15/samples.json
-directly. Preserve all 66062 codes. Earlier currents give substantial
-decaying voltage in A and B-plus. Next account for both homogeneous
-poles in the continuous position fit using measured samples alone.
-Model overlapping samples once. Keep all other triggers, both open
-watermarks and the full three-view availability separate. No truth
-from the forward check can enter the measured position fit. Fixed
-sample probabilities do not include the trigger selection law.
+The 67 mixed windows, two-pole forward check and anonymous
+position fits are sealed. The 38 single and 12 double conditional
+fits use measured samples only. Keep both open watermarks, all
+boundary solutions, flags and unavailable records. Reopen these
+results in Control with the paired isolated exposure. Keep the
+known-history check separate. Use the measured mixed topology only
+with a continuous calibration on the actual clock. Neither the
+fixed-sample probability nor conditional strip fits include
+selection. No new independent trial follows from the same decays.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
