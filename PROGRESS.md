@@ -95,6 +95,24 @@ PR171 merged as b912e5ce161c5be4957dd2b030483dbdee7acd2a. Release
 student-runtime-cbe79b7439cc includes the isolated archive measurement.
 PR172 merged as e608c130b3bbae4b767eabc43f564ebdb0cd5e05. Release
 student-runtime-724c13a15deb includes direct photon maps.
+PR173 merged as da26ada8eaab5a3710944b3e5243e1f2280aad1c. Release
+student-runtime-eed311ed6a07 includes archived X-strip contrast.
+
+**Conditional three-pose range.** Under `line-pose-projection-dec14/`
+declaration a1b9c8174a497b3ef667aa4979c684dd869c21be4687c25bc99ab9b686c72e29,
+execution/COMPLETE.json
+4b879d8a3461947d475998d900f55404833196c6358ac80a4e41986a1440aea9,
+reopened study 82c7e5b3469054196380094033fda61e4c34021ba1767fa156adb224e57bbeeb.
+Above-window A/B−/B+ counts are 1/6/1, 9/4/1, 2/0/7 and 5/0/2 for
+the four cases. All 4/1/1/12 count completions stay in the result.
+Under the projected constant per-line acceptance model, the 95%
+per-case construction retains only the correct far point at 113.137 mm
+in cases 1 and 3. Both near cases retain all four points. In case 2
+the maximum favors left far (56.569 mm error) with 83.52% of the class
+attributed to Ba leakage. Case 4 admits right near or far maxima across
+completions. The category was chosen after aggregate counts were seen.
+This exploratory result does not certify coverage or supersede the
+whole-parent sets. Keep the failures and all previous unknowns.
 
 **Archived measured strip contrast.** In `photon-strip-contrast-dec14/`
 declaration 03f5330fe2271b1e1636f0418e75e7fa49b752e36bbd7b220b70880b7a4004b7,

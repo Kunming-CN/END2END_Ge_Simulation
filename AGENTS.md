@@ -214,6 +214,10 @@ of the active whole-decay response and retain unknown signals.
 All 40 monoenergetic batches have a completed X contrast. Preserve the
 same-radius scope. A three-view line projection is exploratory and the
 conservative all-parent response sets remain in force.
+The above-window projection is complete. Reuse every completion.
+The left-near maximum selected left far with a large Ba contribution.
+Use the disjoint Ba observations to constrain it without assigning
+isotopes to recorded triggers.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

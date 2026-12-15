@@ -87,6 +87,7 @@ PARENT_MARK_LIKELIHOOD = 'gegi_parent_mark_likelihood_v1'
 ARCHIVE_COBALT_MARKS = 'gegi_archive_cobalt_marks_v1'
 FIRST_INTERACTION_MAP = 'gegi_first_interaction_map_v1'
 PHOTON_STRIP_CONTRAST = 'gegi_photon_strip_contrast_v1'
+LINE_POSE_PROJECTION = 'gegi_line_pose_projection_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -220,6 +221,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'archive_cobalt_marks': ARCHIVE_COBALT_MARKS,
                'first_interaction_map': FIRST_INTERACTION_MAP,
                'photon_strip_contrast': PHOTON_STRIP_CONTRAST,
+               'line_pose_projection': LINE_POSE_PROJECTION,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2849,6 +2851,17 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==LINE_POSE_PROJECTION:
+        _,cfg=read(value['declaration'])
+        _,prior=read(value['regions'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        W.require(value['first_interaction_map']==cfg['first_interaction_map']==refs.get('first_interaction_map')
+            and value['regions']==cfg['regions']==refs.get('parent_response_sets')
+            and value['matrix']==cfg['matrix']==prior['matrix']==refs.get('single_parent_matrix')
+            and [(c['case_id'],c['original_retained']) for c in value['cases']]==
+                [(c['case_id'],c['retained']) for c in prior['cases']],
+            'Use the original combined observations and keep the whole-parent position regions.')
         return 'bound'
     if kind==PHOTON_STRIP_CONTRAST:
         _,cfg=read(value['declaration'])
@@ -5916,6 +5929,10 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==LINE_POSE_PROJECTION:
+        cases=[dict(_pick(c,('case_id','example','above','unknown','highest','retained','distances_mm','errors_mm')),
+                    outcomes=len(c['completions'])) for c in value['cases']]
+        return dict(result,cases=cases,confidence=value['confidence'])
     if kind==PHOTON_STRIP_CONTRAST:
         return dict(result,summary=value['summary'])
     if kind==FIRST_INTERACTION_MAP:
@@ -7546,6 +7563,8 @@ def results(root, config):
             if r['kind']==FIRST_INTERACTION_MAP and r['binding_status']=='bound'),None)
         mixed_activity['photon_strip_contrast']=next((r['summary'] for r in artifacts
             if r['kind']==PHOTON_STRIP_CONTRAST and r['binding_status']=='bound'),None)
+        mixed_activity['line_pose_projection']=next((r['summary'] for r in artifacts
+            if r['kind']==LINE_POSE_PROJECTION and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts
