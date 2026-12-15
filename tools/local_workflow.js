@@ -4529,6 +4529,23 @@ function showMixedResponse(box,r){
       names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
     node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  if(r.views.some(v=>v.radial?.length||v.missing_radial_ids?.length)){
+    box.append(sourceStudyDetails('Measured cone crossings by trigger',panel=>{
+      const rows=[];
+      r.views.forEach((view,i)=>{
+        for(const card of view.radial||[]){
+          for(const hit of card.intersections){
+            const x=hit.interval_mm||hit.roots_mm;
+            rows.push([names[i],card.id,fmt(card.trigger_time_ns/1e3),hit.mode_index,hit.order_index,hit.side,
+              x.map(v=>String(v)).join(hit.interval_mm?' to ':', ')]);
+          }
+        }
+        for(const id of view.missing_radial_ids||[])rows.push([names[i],id,'—','—','—','—','Label only']);
+      });
+      panel.append(node('p','Radii are measured from the world origin. Rows with the same view and trigger ID are alternatives for one trigger. The crossings describe geometry. They cannot establish the source distance.'),
+        sourceStudyRows(['View','ID','Time (µs)','Mode','Order','Ray','World radii (mm)'],rows));
+    }));
+  }
   if(r.prefix_check||r.ba_clock_check){
     const byView=(point,pose)=>{
       const check=point==='initial_ba'?r.ba_clock_check:r.prefix_check;

@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured cone export and Control.** The synthetic two-site
+fixture in `spatial-reference-windows-dec15/clock-patterns/radial/control`
+uses a 662 keV sum, sites (0,5,0) and (0,12,0) mm, and a scatter
+cosine 5/85. Both signed crossings returned 84.85281374238572 mm,
+matching sqrt(7200). The standard pattern export is unchanged.
+The mixed export retained both solutions. Local Control example
+7111515f kept the first trigger and its two solutions, left the
+second trigger pending, and preserved the B-plus label without
+inventing a radius. Additional source coordinates did not enter
+the stored measurement. The local API, renderer and reopening
+passed. This is a deterministic software check only.
+
 **Continuous radial geometry.** In
 `spatial-reference-windows-dec15/clock-patterns/radial` declaration
 1dfb7cfdb542142e07bf39b7f42b0cd51d261850f00b7740198a87ec0cb113f2

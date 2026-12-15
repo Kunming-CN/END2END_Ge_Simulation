@@ -2,6 +2,10 @@
 
 ## Current continuation — 2026-12-15
 
+Anonymous mixed-source exports preserve the signed intersections.
+Reuse the analytic fixture and current Control reader. Prior
+label-only crossings have unknown radii. Never impute them.
+
 Continuous training radii are linked to all 361 recordings.
 Keep all 2185 signed solutions on 547 triggers. No new fit or
 single-root choice. Leave prior label-only measurements unchanged.

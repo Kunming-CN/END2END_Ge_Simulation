@@ -53,7 +53,7 @@ def clean(raw,expected):
     return dict(expected,views=views)
 
 
-def export(files,source):
+def export(files,source,*,include_intersections=False):
     """Use only measured window fits and the two declared segments. Do not score the source here."""
     import gegi_spatial_stream_angles as angles
     expected = template(files)
@@ -75,13 +75,20 @@ def export(files,source):
             W.require(event['id']==row['id'] and event['window_span']==row['window_span'],
                       'Keep the original measured trigger order.')
             if event['rejection'] is None:
-                label,_ = angles.pattern(row,model['settings']['incident_energies_keV'],segments[i])
+                label,hits = angles.pattern(row,model['settings']['incident_energies_keV'],segments[i])
                 cards.append(dict(id=row['id'],trigger_time_ns=event['trigger_time_ns'],pattern=label))
+                if include_intersections:
+                    cards[-1]['intersections'] = hits
         W.require(len(cards)==measured['committed']==view['committed'] and view['status']==measured['status']
                   and view['input_watermark_ns']==measured['input_watermark_ns'],'Keep every accepted trigger.')
         missing = [view['input_watermark_ns']] if view['status']=='open' else []
         views[name] = dict(status=view['status'],cards=cards,missing=missing)
-    return clean(dict(expected,views=views),expected)
+    result = clean(dict(expected,views=views),expected)
+    if include_intersections:
+        for name,view in views.items():
+            for card,raw_card in zip(result['views'][name]['cards'],view['cards'],strict=True):
+                card['intersections'] = raw_card['intersections']
+    return result
 
 
 def infer(files,path):

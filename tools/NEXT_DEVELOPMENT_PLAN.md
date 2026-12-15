@@ -120,16 +120,19 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The signed radial solutions are linked to all 361 training records.
-Preserve the original crossing modes, both roots, side and the
-per-trigger identity. The full-segment counts recover the original
-categories. Next make radial measurements available for new
-anonymous continuous exports. Preserve old label-only files and
-never infer a missing radius. Use the installed geometry, the
-original fitted order alternatives and only settled triggers. Keep
-the set of radial solutions together for each trigger and compare
-whole records under the paired activity model. Preserve purely
-geometric support separately from the likelihood of a source.
+New continuous mixed exports now preserve the measured radial
+sets. The analytic two-ray and Control fixtures are complete.
+Use those sets and the existing radial training index to model
+the cumulative number of crossing triggers on each world ray.
+Retain both set relations, entirely contained and intersecting,
+at every original radius. No distance bins, chosen root, assumed
+source assignment or free weighting of alternatives. Match the
+observation and training time support. Keep Ba alone and all four
+positions on paired schedules at common strengths. Check that
+the complete segments agree with the current five-category model.
+Keep any label-only input explicitly unresolved. Preserve every
+sealed observation and do not turn geometric support into a
+physical source likelihood or an independent distance interval.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

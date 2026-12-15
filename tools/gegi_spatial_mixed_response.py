@@ -33,11 +33,48 @@ def linked(timeline):
     return files,template
 
 
-def clean(raw,template):
+def clean_hits(hits,label,segments):
+    """Keep measured geometric alternatives only. A missing list is different from a measured empty set."""
+    W.require(isinstance(hits,list),'Supply a list of measured cone intersections.')
+    result = []
+    seen = set()
+    for hit in hits:
+        W.require(isinstance(hit,dict) and hit.get('side') in ('left','right') and
+                  all(type(hit.get(k)) is int and hit[k]>=0 for k in ('mode_index','order_index')),
+                  'Keep the measured mode, ordering and ray for each intersection.')
+        key = hit['side'],hit['mode_index'],hit['order_index']
+        W.require(key not in seen and ('interval_mm' in hit)!=('roots_mm' in hit),
+                  'Keep both roots of a cone on one ray together.')
+        seen.add(key)
+        field = 'interval_mm' if 'interval_mm' in hit else 'roots_mm'
+        xs = hit[field]
+        limits = segments[hit['side']]['radius_mm']
+        W.require(isinstance(xs,list) and 1<=len(xs)<=2
+                  and all(type(x) in (int,float) and limits[0]<=x<=limits[1] for x in xs)
+                  and xs==sorted(xs) and (field!='interval_mm' or xs==limits),
+                  'Keep ordered world radii in mm within the installed segment.')
+        result.append(dict(side=key[0],mode_index=key[1],order_index=key[2],**{field:xs}))
+    sides = {'left','right'} if label=='both' else {label} if label in ('left','right') else set()
+    W.require({h['side'] for h in result}==sides,'Keep all measured sides of the original trigger.')
+    return result
+
+
+def clean(raw,template,files=None):
     W.require(isinstance(raw,dict) and all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf
               for k in ('co_Bq','ba_initial_per_s')),'Give nonnegative finite Co and initial Ba rates in decays/s.')
     expected = dict(template,co_Bq=raw['co_Bq'],ba_initial_per_s=raw['ba_initial_per_s'])
     data = spatial.clean(raw,expected)
+    segments = None
+    for j,name in enumerate(NAMES):
+        cards = data['views'][name]['cards']
+        for card,source in zip(cards,raw['views'][name]['cards'],strict=True):
+            if 'intersections' in source:
+                if segments is None:
+                    W.require(files and files['prediction']['sha256']==expected['prediction_sha256'],
+                              'Use the installed continuous prediction geometry.')
+                    model = W.read(asset(W.ROOT,files['prediction']))
+                    segments = W.read(asset(W.ROOT,model['segments']))['segments']
+                card['intersections'] = clean_hits(source['intersections'],card['pattern'],segments[j])
     W.require(all(c['trigger_time_ns']%expected['sample_period_ns']==0 for v in data['views'].values()
                   for c in v['cards']),'Use the calibrated zero-phase ADC clock.')
     return data
@@ -155,7 +192,7 @@ def infer(files,path):
                   'Use the pure Ba reference on its original paired schedules.')
         actual['ba_clock'] = files['ba_clock']
     W.require(actual==files,'Preserve the linked background, training clocks and angular model.')
-    data = clean(W.read(path),template)
+    data = clean(W.read(path),template,files)
     index,rates,paired = [read(files[k]) for k in ('timeline','transfer','paired')]
     W.require(index['producer']==bind(Path(times.__file__)) and index['context_limit']==times.LIMIT
               and index['sample_period_ns']==times.DT and rates['producer']==bind(Path(times.transfer.__file__)),
@@ -167,14 +204,19 @@ def infer(files,path):
         watermark = min(v['missing'],default=None)
         stop = times.horizon(data['live_time_ns'],watermark)
         settled = [0]*len(data['labels'])
-        pending = []
+        pending,radial,missing_geometry = [],[],[]
         for card in v['cards']:
             if card['trigger_time_ns']<stop*times.DT:
                 settled[data['labels'].index(card['pattern'])] += 1
+                if card.get('intersections'):
+                    radial.append(card)
+                elif card['pattern'] in ('left','right','both'):
+                    missing_geometry.append(card['id'])
             else:
                 pending.append(card['id'])
         views.append(dict(status=v['status'],committed=len(v['cards']),patterns=settled,pending_ids=pending,
-                          stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark))
+                          stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark,
+                          radial=radial,missing_radial_ids=missing_geometry))
         if stop:
             for key,bank in paired['banks'].items():
                 if bank['pose']==i:
@@ -194,12 +236,12 @@ def infer(files,path):
 
 def export(timeline,positions,co,ba):
     files,template = linked(timeline)
-    data = spatial.export(files,positions)
+    data = spatial.export(files,positions,include_intersections=True)
     inputs = read(read(read(positions)['declaration'])['samples'])
     W.require(inputs['sample_period_ns']==template['sample_period_ns']
               and all(v['phase_ns']==template['phase_ns'] for v in inputs['views'].values()),
               'Keep the original zero phase and ADC period.')
-    return clean(dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba),template)
+    return clean(dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba),template,files)
 
 
 if __name__=='__main__':

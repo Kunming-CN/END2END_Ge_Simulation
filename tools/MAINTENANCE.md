@@ -4533,6 +4533,12 @@ Use the linked timeline for all accepted triggers, including other
 and neither. The radial index contains only finite crossings. Its
 bounds count whole triggers whose solutions are entirely or partly
 within a closed interval in world mm before an exclusive ADC tick.
+The mixed-source exporter automatically includes `intersections`
+on each measured card. Control displays the accepted solutions by
+trigger ID in Measured cone crossings by trigger. Each item retains
+its mode, order, ray and one or two radii, or a coincident segment.
+Older cards keep their label without inferred radii. Pending cards
+retain their solutions in the input only.
 
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in

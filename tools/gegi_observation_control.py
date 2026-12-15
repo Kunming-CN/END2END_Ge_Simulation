@@ -264,7 +264,7 @@ def analyze(studies,raw,method='marginal'):
     files = observation_files(root,method,settings)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed
-        clean = mixed.clean(raw,settings['template'])
+        clean = mixed.clean(raw,settings['template'],files)
     elif method=='spatial':
         import gegi_spatial_stream_control as spatial
         clean = spatial.clean(raw,settings['template'])
