@@ -96,6 +96,7 @@ POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
 CONTINUOUS_POSE_RANK = 'gegi_continuous_pose_rank_v1'
+CONTINUOUS_RATE_PROFILE = 'gegi_continuous_rate_profile_v1'
 CONTINUOUS_SPECTRA = 'gegi_continuous_spectra_v1'
 CLOCK_SPECTRA = 'gegi_clock_spectra_v1'
 LINE_TOPOLOGIES = 'gegi_measured_line_topologies_v1'
@@ -238,6 +239,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
                'continuous_pose_rank': CONTINUOUS_POSE_RANK,
+               'continuous_rate_profile': CONTINUOUS_RATE_PROFILE,
                'continuous_spectra': CONTINUOUS_SPECTRA,
                'clock_spectra': CLOCK_SPECTRA,
                'line_topologies': LINE_TOPOLOGIES,
@@ -2867,6 +2869,18 @@ def _identity(root, config, value, path, read):
                   and all(r['record']==study['recordings'][k]['record'] for k,r in value['views'].items())
                   and [r['views'] for r in value['cases']]==[r['views'] for r in study['cases']],
                   'Connect each continuous spectrum to its recorded exposure and keep the original archive separate.')
+        return 'bound'
+    if kind==CONTINUOUS_RATE_PROFILE:
+        _,prior=read(value['comparison'])
+        _,cfg=read(value['declaration'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        W.require(value['clock']==prior['clock']==refs.get('continuous_source_clock')
+                  and value['comparison']==refs.get('continuous_pose_rank') and cfg['reference']==prior['reference']
+                  and value['positions_mm']==prior['positions_mm']
+                  and [(c['case_id'],c['example']) for c in value['cases']]==
+                      [(c['case_id'],c['example']) for c in prior['cases']]
+                  and all(c['fits'].keys()==value['positions_mm'].keys() for c in value['cases']),
+                  'Keep every source candidate and the original continuous reference model.')
         return 'bound'
     if kind==WEIGHTED_SOURCE_CLOCK:
         _,base=read(value['clock'])
@@ -6046,6 +6060,12 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
     if kind in (MIXED_POSE_READOUT,INVENTORY_POSE_READOUT):
         return dict(result,**_pick(value,('positions_mm','cases','summary','recordings','poses','cesium_world_mm')))
+    if kind==CONTINUOUS_RATE_PROFILE:
+        fields=('status','co_Bq','ba_initial_per_s','boundary','outside','controlled_distance',
+                'squared_distance','gap','paired_reference_se')
+        cases=[dict(_pick(c,('case_id','status','lowest','example','distance_mm')),
+                    fits={k:_pick(v,fields) for k,v in c['fits'].items()}) for c in value['cases']]
+        return dict(result,cases=cases,**_pick(value,('rate_units','replicates')))
     if kind==WEIGHTED_SOURCE_CLOCK:
         banks={k:dict(**_pick(b,('position_mm','n','zero','positive_mass','quiet_mass')),
                       positive=len(b['marks'])) for k,b in value['banks'].items()}
@@ -7732,6 +7752,8 @@ def results(root, config):
             if r['kind']==WEIGHTED_SOURCE_CLOCK and r['binding_status']=='bound'),None)
         mixed_activity['continuous_pose_rank']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_POSE_RANK and r['binding_status']=='bound'),None)
+        mixed_activity['continuous_rate_profile']=next((r['summary'] for r in artifacts
+            if r['kind']==CONTINUOUS_RATE_PROFILE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_spectra']=next((r['summary'] for r in artifacts
             if r['kind']==CONTINUOUS_SPECTRA and r['binding_status']=='bound'),None)
         mixed_activity['clock_spectra']=next((r['summary'] for r in artifacts

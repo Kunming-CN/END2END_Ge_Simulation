@@ -2,6 +2,31 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR185 merged as 0e579ef8432e613b67ce7d764a315a45b090d9b3. Release
+student-runtime-225a376bd240 includes the paired reference update.
+Session 2354 exited 0 with 12 measured blocks. The automatic reviewer
+declined the contact join citing concurrent writes during native
+collection. Keep the first 11 joins. Batch the rest after the archive
+collection and measurement processes have finished.
+
+**Continuous two-rate profile.** Under `continuous-rate-profile-dec15/`
+declaration b1ffbd5b7d62fd96e29167128af1be1ad269f80844bc4270cd297a06f7d0f050,
+session 4841 completed execution/COMPLETE.json
+4c9dc27393edcb0fcbfcbce3868a7e6c2441dff92fa9ad0c7db4411ec550d89e,
+reopened study 0d3d33c1746e9f94a85c0228218f461c35194f536f53879b0909539aa1c9e0eb.
+The local mean response uses all original controlled readouts and
+observations, with simulated input counts confined to calibration.
+The lowest joint scores chose left near, left near, right near and
+left far, at Co rates 58.146, 32.628, 33.686 and 23.422 kBq.
+Only case 2 matched the simulated position. Cases 1 and 2 have minima
+outside the simulated input-count hull in at least one view. Every
+case has extrapolation in at least one candidate. The score gaps
+to the closest alternatives were 0.680, 4.866, 9.549 and 0.237,
+with paired simulation standard errors 1.955, 8.734, 8.569 and
+1.950. The errors describe finite reference fluctuations only.
+No stable distance or validated coverage follows. No new random
+draws or physics executions. Leave the controlled comparison sealed.
+
 PR184 merged as fb2d5ed092e784ff0d40b25af06000aa0eb91e12. Release
 student-runtime-a65b930518f1 includes the weighted deposit clock.
 Session 84960 completed measured block 10. Once it had exited with
