@@ -4570,12 +4570,14 @@ function showMixedResponse(box,r){
   const names=['A','B−','B+'],head=['Neither','Left only','Right only','Both','Other'];
   const fmt=v=>v==null?'—':v.toFixed(2);
   const source=k=>k==='initial_ba'?'Ba alone':'Co at ('+r.positions_mm[k].join(', ')+') mm';
+  const clocks=sourceStudyRows(['View','Readout','Settled time (ms)','Committed','Pending',...head],r.views.map((v,i)=>[
+    names[i],v.status==='completed'?'Complete':'Open at '+fmt(v.watermark_ns/1e6)+' ms',
+    fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns]));
   if(r.activity_fit){
     const fit=r.activity_fit;
     box.replaceChildren(node('h4','Joint Cs-137 and Co-60 activity fits'),
       node('p','Cs-137 in secular equilibrium supplies the initial Ba-137m inventory and new Cs families. Each row fits one pair of activities across all three views using the common readout.'),
-      sourceStudyRows(['View','Settled time (ms)','Pending',...head],r.views.map((v,i)=>[
-        names[i],fmt(v.stop_ns/1e6),v.pending_ids.length,...v.patterns])));
+      clocks);
     if(fit.missing_views.length){
       box.append(node('p','No settled time for '+fit.missing_views.map(i=>names[i]).join(', ')+'. Joint activity fit unavailable.'));
       return;
@@ -4595,8 +4597,7 @@ function showMixedResponse(box,r){
   }
   box.replaceChildren(node('h4','Mixed source response at supplied activities'),
     node('p','Co · '+fmt(r.co_Bq/1000)+' kBq · Initial Ba · '+fmt(r.ba_initial_per_s/1000)+' thousand decays/s. Each row uses the same clocks for the observation and the calibration. These are forward predictions. No source position is selected.'),
-    sourceStudyRows(['View','Input limit (ms)','Compared through (ms)','Committed','Pending',...head],r.views.map((v,i)=>[
-      names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
+    clocks,
     node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
   if(r.cs_clock){
     const b=r.cs_clock;

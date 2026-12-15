@@ -3764,6 +3764,13 @@ from anonymous positions use `gegi_spatial_mixed_response.py
 method requires the equilibrium Cs transfer. The fixed-rate
 template remains available for prediction.
 
+The **Readout** column shows the first missing input time for an
+open view. **Settled time** ends at the last point usable for the
+comparison. An open view can have zero pending triggers. For
+example, in the Cs-only control 0bea074e, A has 13 committed
+triggers and none pending, yet its input stops at 1.49 ms and
+only 1.33 ms enter the fit.
+
 Every candidate has one Cs activity across all views and one Co
 activity at a fixed calibrated position. The zero-Co hypothesis
 has no source position. Each fit uses one constrained sequential

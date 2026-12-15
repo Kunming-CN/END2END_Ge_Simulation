@@ -2,6 +2,16 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Incomplete readout in Control.** The two activity modes now
+display the same readout status, first missing input, settled
+time, committed triggers and pending counts. The Cs-only
+recording has no pending cards even though A and B-minus end
+at 1.492119 and 3.518686 ms. Their usable intervals end earlier.
+Reopening 0bea074e, f7488fac, 6120b092 and e6f3d9a0 reproduced
+the stored state and counts in all 12 rows. No fits or clocks
+were recomputed. PR 228 merged at 8bcec31 and published
+student-runtime-0f3a24a7b6db.
+
 **M5 independent Cs-only control with unknown activities.**
 Protocol 234a47465cd0551d51b2a68f3c5c3a9f9355a312253e84a9668d1432f4dee49a
 in `m5-cs-only-dec15` set equilibrium Cs-137 to 200 kBq and
