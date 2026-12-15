@@ -24,6 +24,33 @@ and the independent fixed-direction distance study.
 PR139 merged as 13add4b2d7145a2122e703ff1ab6ca0103dbfc37. The shared
 software release student-runtime-f692989f40d2 includes the two-energy
 response and the independent transport entry point.
+PR140 merged as 560af5eb318d4b871702e0311ddaca4b7521b419. The shared
+software release student-runtime-79fb12c182f3 contains the four-position
+photon analysis.
+
+**Whole Co60 finite grid.** In
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/cobalt-position-holdout-dec14/`,
+reuse the 500 original independent parents and 41 native groups at
+(40,0,40) mm. Session 13395 supplied only the other positions
+(-40,0,40), (80,0,80), (-80,0,80) mm, each with 500 complete decays.
+Their 38/11/8 positive parents each have one prompt group. Session
+46138 qualified all 57 in 75.45 s with zero field solves. The 2,000
+parents retain 1,902 zeros, 94 triggered, 4 known rejections and no
+unknown decisions. The quiet-start measurement uses the first accepted
+coincidence of each parent, with no incident energy labels.
+
+In the above order, the first 250 parents per point gave 19/15/6/3
+triggers with 6/9/2/3 X marks. The other 250 gave 19/22/5/5 triggers
+with 4/14/1/4 marks. The two-sided 95% Fisher sets at known exposure
+all retain both sides at the correct radius (56.569 or 113.137 mm).
+Conditional on triggering only the first case excludes the opposite
+side. All four retain both radii. The methods are separate. No joint
+location claim, population inference or continuous coverage follows.
+The reference geometry and reference library were already known.
+declaration.json 4371b30f11cc6fd101a86e2b89c3c23f84877ef2b99eaafd4504c5b7325c3f13.
+inputs/batch.json 42a97d6bcca780958e7e95ed543ec29c517d53173953048c06f4d3a2f4aac019.
+native/COMPLETE.json 6ac232d01e5bb5b42db2e73c26375b24f0649cc9ae0a34a988a4364967d62d52.
+position/COMPLETE.json 84bea83e2086e7f5bde32565fe2d80ccb993709fb57eaea0c7d9b5f1c5c64d52.
 
 **Four-position isolated-photon result.** Under
 `.local/gegi-reconstruction-v1/m3-candidates-dec03/transverse-line-holdout-dec14/`
