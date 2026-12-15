@@ -4353,6 +4353,17 @@ Context spans are half-open ADC sample intervals. Shared digital samples
 link the corresponding IDs. The short signed window may be unavailable
 even when the trigger itself was accepted.
 
+For a new three-view mixed readout include both
+`gegi_spatial_recording.py` and `gegi_spatial_stream.py` in the
+interior stream declaration inputs. Use the existing
+`gegi_interior_stream.py --declaration INPUT --output PLAN`.
+Run `gegi_spatial_recording.py --schedule PLAN/schedule.json
+--co-native CO --ba-native BA --output OUT` with both native
+completion files. The three view records carry the original cards
+and the spatial windows from one digitizer per view. The view
+summary distinguishes committed prefixes from complete counts.
+Keep each open checkpoint together with its linked spatial snapshot.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

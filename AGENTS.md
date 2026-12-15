@@ -2,10 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
-The streaming ADC window callback has passed the synthetic
-checkpoint example. Keep raw context overlap distinct from
-independent parent counts. Preserve all old stream producer
-identities. Integrate capture prospectively only.
+The single-clock recorder is complete in spatial-mixed-clock-dec15.
+Reuse 43 and 1 committed contexts on the two open views and 23
+on the complete view. Preserve both pole states, all three missing
+inputs, all 67 ADC windows and the original checkpoints. These
+signals share the angular cohort. No replay or additional exposure.
+Keep the original continuous producers and held-out results intact.
 
 The single M4 angular measurement in angular-holdout-dec15 is
 complete, scored and reopened in Control. Keep 92 first triggers,

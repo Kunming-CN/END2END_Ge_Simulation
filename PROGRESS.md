@@ -2,6 +2,23 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous mixed capture.** In `spatial-mixed-clock-dec15` declaration
+a3f7a08d5a07f500c56d7e8bb7d01a1ca574e51be5033da259f3fefd1264b500,
+schedule 98d0aadc59809aa7a6a32af2eae83318ffd4ead396e00b32050e86758896af1e,
+readout 5757c77539259bc12947136fec49568e9120ff27ca7491ee934a74ed80382ad3.
+The new recorder matched the original cards, ADC digests and full
+checkpoints on complete and interrupted synthetic inputs. The first
+continuous readout of the angular cohort reuses 23 Co and 76 initial
+Ba native groups. It is the same exposure as the isolated result.
+No transport, drift or past continuous recording was repeated.
+
+A has 43 committed triggers before the 6153118.754794 ns watermark.
+B-minus has one before 389716.264857 ns and another missing current
+at 2056271.379121 ns. B-plus completed with 23 triggers in
+6766756.756757 ns. All 67 signed windows were captured. The measured
+contexts do not overlap here. Two analog pole states still connect
+separated windows. Both open views have unknown full counts.
+
 **Mixed waveform input.** The streaming observer in
 `gegi_spatial_stream.py` uses the measured context callback.
 The software fixture in `spatial-input-dec15/stream/check.py`

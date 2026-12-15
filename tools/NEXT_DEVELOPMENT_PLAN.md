@@ -120,13 +120,19 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The measured 34-channel streaming callback is implemented
-and checked with synthetic pulses. Next connect it to new mixed
-three-pose recordings with the existing streaming electronics.
-Retain the same card, noise, time order, sample phase and open
-watermark. Bind the capture to each view and verify agreement of
-the full ADC digest and accepted IDs without replaying old runs.
-The callback alone has no continuous source likelihood. Do not
+The new continuous spatial recorder is complete. The first
+shared-clock readout of the 99 angular cohort groups is sealed
+in spatial-mixed-clock-dec15. A and B-minus stay open. B-plus
+is complete. Reuse the 67 captured contexts on the existing clocks.
+No extra independent acquisition or endpoint refit. Next export
+the measured windows without parent, source or history fields.
+Retain one sample per clock index and channel with overlap links,
+the original flags, timing, missed input boundaries and both pole
+states. Keep raw calibration and scoring identities out of the
+measured input. Use the saved signals for the physical response
+on those measured samples, preserving earlier pole contributions.
+Short-window probabilities alone omit selection and quiet intervals.
+Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
 Keep the old 26/30/31 and 47/62 evidence unchanged. Preserve parallel
