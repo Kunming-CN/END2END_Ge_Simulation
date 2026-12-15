@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The equilibrium Cs input for continuous mixed observations is
+complete. Reuse the old calibrated response. Keep projected
+initial inventory counts separate from new-family source totals.
+The e22c59d5 example is software evidence only.
+
 Reuse the linked twelve Cs and initial Ba clocks in m5-cs-activity-dec15.
 Use the isolated mean Ba rate only for the isolated rate projection.
 Continuous predictions use the rate at time zero. Never add simulated

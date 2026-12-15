@@ -60,9 +60,14 @@ def clean_hits(hits,label,segments):
 
 
 def clean(raw,template,files=None):
-    W.require(isinstance(raw,dict) and all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf
-              for k in ('co_Bq','ba_initial_per_s')),'Give nonnegative finite Co and initial Ba rates in decays/s.')
-    expected = dict(template,co_Bq=raw['co_Bq'],ba_initial_per_s=raw['ba_initial_per_s'])
+    W.require(isinstance(raw,dict) and ('ba_initial_per_s' in raw)!=('cs_equilibrium_Bq' in raw),
+              'Supply either the initial Ba rate or the Cs activity in secular equilibrium.')
+    key = 'cs_equilibrium_Bq' if 'cs_equilibrium_Bq' in raw else 'ba_initial_per_s'
+    W.require(all(type(raw.get(k)) in (float,int) and 0<=raw[k]<math.inf for k in ('co_Bq',key)),
+              'Give nonnegative finite rates in decays/s.')
+    expected = dict(template,co_Bq=raw['co_Bq'])
+    del expected['ba_initial_per_s']
+    expected[key] = raw[key]
     data = spatial.clean(raw,expected)
     segments = None
     for j,name in enumerate(NAMES):
@@ -209,6 +214,26 @@ def compare_prefix(model,data,views,paired):
     return dict(report,status='compared' if rows else 'no_settled_support',rows=rows)
 
 
+def equilibrium_budget(clock,template,activity):
+    """Only the initial population feeds this calibration. New families remain separate."""
+    import gegi_cs_inventory_clock as inventory
+    study = read(clock['inventory'])
+    inputs = read(study['schedule'])
+    law = next(iter(inputs['views'].values()))['start']['contract']
+    params = law['parameters']
+    W.require(law['policy']=='secular_equilibrium_poisson_daughters_v1'
+              and law['initial_mean_decay_rate_per_s']==template['ba_initial_per_s']
+              and law['cs137_activity_Bq']*params['feeding_probability']==law['initial_mean_decay_rate_per_s']
+              and study['cesium_world_mm']==template['initial_ba_mm']
+              and inputs['exposure_ns']==template['exposure_ns'] and inputs['live_time_ns']==template['live_time_ns']
+              and all(v['background']['decay_per_ns']==params['lambda_per_ns'] for v in clock['views'].values()),
+              'Use the calibrated initial inventory, source position and lifetime.')
+    budget = inventory.decay_budget(activity,params['feeding_probability'],params['mean_lifetime_ns'],
+                                    inputs['exposure_ns'],inputs['live_time_ns'])
+    return dict(budget,parameters_sha256=law['parameters_sha256'],producer=bind(Path(inventory.__file__)),
+                scope='Counts include initial Ba and Co only. New Cs families contribute to the source clock only.')
+
+
 def infer(files,path):
     import gegi_spatial_record_law as records
     import gegi_spatial_clock_patterns as times
@@ -247,6 +272,10 @@ def infer(files,path):
               and index['sample_period_ns']==times.DT and rates['producer']==bind(Path(times.transfer.__file__)),
               'Use the original ADC clock and conditional transfer.')
     clock = read(paired['clock'])
+    extra = {}
+    if 'cs_equilibrium_Bq' in data:
+        extra['cs_clock'] = equilibrium_budget(clock,template,data['cs_equilibrium_Bq'])
+        data['ba_initial_per_s'] = extra['cs_clock']['initial_rate_per_s']
     views,banks = [],[]
     for i,name in enumerate(NAMES):
         v = data['views'][name]
@@ -275,7 +304,7 @@ def infer(files,path):
     # Hold the initial inventory fixed. The separate background hypothesis always sets Co to zero.
     blank = compare_prefix(background,dict(data,co_Bq=0.),views,paired) if background else None
     return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
-                record_law=bind(Path(records.__file__)),prefix_check=check,ba_clock_check=blank,
+                record_law=bind(Path(records.__file__)),prefix_check=check,ba_clock_check=blank,**extra,
                 sample_period_ns=data['sample_period_ns'],
                 labels=data['labels'],co_Bq=data['co_Bq'],ba_initial_per_s=data['ba_initial_per_s'],banks=banks,
                 points=['initial_ba',*paired['points']],positions_mm=paired['positions_mm'],
@@ -283,14 +312,19 @@ def infer(files,path):
                       'No source selection, distance interval or experimental validation.')
 
 
-def export(timeline,positions,co,ba):
+def export(timeline,positions,co,ba=None,*,cs=None):
     files,template = linked(timeline)
     data = spatial.export(files,positions,include_intersections=True)
     inputs = read(read(read(positions)['declaration'])['samples'])
     W.require(inputs['sample_period_ns']==template['sample_period_ns']
               and all(v['phase_ns']==template['phase_ns'] for v in inputs['views'].values()),
               'Keep the original zero phase and ADC period.')
-    return clean(dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba),template,files)
+    W.require((cs is None)!=(ba is None),'Select one source activity for the initial inventory.')
+    raw = dict(template,views=data['views'],co_Bq=co,ba_initial_per_s=ba)
+    if cs is not None:
+        del raw['ba_initial_per_s']
+        raw['cs_equilibrium_Bq'] = cs
+    return clean(raw,template,files)
 
 
 if __name__=='__main__':
@@ -298,9 +332,11 @@ if __name__=='__main__':
     parser.add_argument('--timeline',type=Path,required=True)
     parser.add_argument('--positions',type=Path,required=True)
     parser.add_argument('--co-Bq',dest='co',type=float,required=True)
-    parser.add_argument('--ba-initial-per-s',dest='ba',type=float,required=True)
+    rate = parser.add_mutually_exclusive_group(required=True)
+    rate.add_argument('--ba-initial-per-s',dest='ba',type=float)
+    rate.add_argument('--cs-equilibrium-Bq',dest='cs',type=float,help='Cs activity supplying the initial Ba inventory')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
     path = args.output.resolve()
     W.require(path.is_relative_to(W.ROOT/'.local') and not path.exists(),'Use a fresh local export path.')
-    preserve(path,export(bind(args.timeline),bind(args.positions),args.co,args.ba))
+    preserve(path,export(bind(args.timeline),bind(args.positions),args.co,args.ba,cs=args.cs))

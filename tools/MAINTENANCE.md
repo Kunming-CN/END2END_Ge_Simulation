@@ -4568,6 +4568,13 @@ link-mixed --timeline TIMELINE`. Choose Continuous readout · Mixed
 source response in Control. Use the displayed measured card template
 or run `gegi_spatial_mixed_response.py --timeline TIMELINE --positions
 POSITIONS --co-Bq RATE --ba-initial-per-s RATE --output FILE`.
+For a source in secular equilibrium, replace the initial Ba option
+with `--cs-equilibrium-Bq 185000` or set `cs_equilibrium_Bq` in
+the measured input instead of `ba_initial_per_s`. Control preserves
+the supplied parent value and computes the initial rate using the
+linked feeding probability. Only initial Ba and Co enter the
+calibrated detector prediction. The separate new-family entries
+are expected nuclear decays, including delays into the readout tail.
 Enter rates in decays/s, using initial Ba before decay. Keep the
 matching geometry, 20 ns sampling at phase zero and 4096-frame
 context bound. Include every accepted card in chronological order.
