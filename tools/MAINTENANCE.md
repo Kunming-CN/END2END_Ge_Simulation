@@ -3042,6 +3042,27 @@ each two-sided test to half the per-ray error budget. Keep both points
 when either order is unresolved. These retrospective examples do not
 measure coverage or infer a direction.
 
+For a common three-pose design, use the same whole-parent transport
+and native collector for the four missing local coordinates only.
+Run `gegi_three_pose_location.py study --declaration INPUT --native
+COMPLETE.json --output DIRECTORY` with the original four-position and
+two-pose results bound in the declaration. Register `three_pose_location`
+in the same study as `two_pose_distance`. For new matched Co60 exposures,
+run `gegi_three_pose_location.py infer --result COMPLETE.json --counts
+A B_MINUS B_PLUS`. Use counts of parents with at least one trigger
+under the same isolated response and equal emission counts in all views.
+
+The detector centres in global mm are (0,0,0), (−120,0,120) and
+(120,0,120). Rotate each translated detector by 180 degrees around Y.
+The command needs no direction or true case ID. It compares all three
+pairs for each source point. Exclusion requires significantly opposed
+calibration and observation orders, each at the two-sided threshold
+0.05/3. A wrong order in either test costs at most 0.05/6 in the
+corresponding tail. Summing these two bounds over the three pairs
+controls false exclusion at a given true grid point under this model.
+Shared evaluation blocks make the examples dependent. Keep every
+retained position and distinguish the finite set from a distance interval.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

@@ -75,6 +75,7 @@ MIXED_POSITION_ACTIVITY = 'gegi_mixed_position_activity_v1'
 PROMPT_MIXED_POSITION = 'gegi_prompt_mixed_position_v1'
 STRIP_ACTIVITY_PROFILE = 'gegi_strip_activity_profile_v1'
 TWO_POSE_DISTANCE = 'gegi_two_pose_distance_v1'
+THREE_POSE_LOCATION = 'gegi_three_pose_location_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -185,6 +186,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'prompt_mixed_position': PROMPT_MIXED_POSITION,
                'strip_activity_profile': STRIP_ACTIVITY_PROFILE,
                'two_pose_distance': TWO_POSE_DISTANCE,
+               'three_pose_location': THREE_POSE_LOCATION,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2716,6 +2718,19 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==THREE_POSE_LOCATION:
+        _,cfg=read(value['declaration'])
+        _,two=read(cfg['known_rays'])
+        _,stage=read(value['readout'])
+        W.require(cfg['known_rays']==next((_pick(a,('ref','sha256')) for a in config['artifacts']
+                                            if a.get('role')=='two_pose_distance'),None)
+                  and stage['declaration']==value['declaration'] and stage['native']==value['native']
+                  and stage['producer']==value['producer'] and value['positions_mm']==two['positions_mm']
+                  and value['poses']==cfg['poses'] and value['rotation_about_y_degrees']==cfg['rotation_about_y_degrees']
+                  and value['local_positions_mm']=={p['id']:p['source_mm'] for p in cfg['cases']}
+                  and value['status']=='matched_three_pose_isolated_grid',
+                  'Bind all positions to the same three detector poses and original detector responses.')
+        return 'bound'
     if kind==TWO_POSE_DISTANCE:
         _,cfg=read(value['declaration'])
         _,co=read(cfg['cobalt'])
@@ -5612,6 +5627,8 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==THREE_POSE_LOCATION:
+        return dict(result,**_pick(value,('positions_mm','cases','confidence','rotation_about_y_degrees','poses')))
     if kind==TWO_POSE_DISTANCE:
         return dict(result,**_pick(value,('positions_mm','cases','confidence','rotation_to_second')))
     if kind==STRIP_ACTIVITY_PROFILE:
@@ -7154,6 +7171,8 @@ def results(root, config):
             if r['kind']==STRIP_ACTIVITY_PROFILE and r['binding_status']=='bound'),None)
         mixed_activity['two_pose']=next((r['summary'] for r in artifacts
             if r['kind']==TWO_POSE_DISTANCE and r['binding_status']=='bound'),None)
+        mixed_activity['three_pose']=next((r['summary'] for r in artifacts
+            if r['kind']==THREE_POSE_LOCATION and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])
