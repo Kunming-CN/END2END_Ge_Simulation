@@ -207,6 +207,10 @@ One current-boundary cobalt archive worker has started. Consult state,
 native/plan.json and the latest block store before any continuation.
 Preserve original archive IDs and failures. Resume missing groups only.
 Reduce completed blocks under the same isolated measurement model.
+Direct first-interaction maps for eight positions and four lines are
+sealed. The ideal equal-time pose shares are distinct from measured
+trigger fractions. Keep the old 662 keV archive electronics independent
+of the active whole-decay response and retain unknown signals.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.

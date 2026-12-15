@@ -4336,6 +4336,50 @@ function sourceStudyMixedActivity(data){
         Object.entries(g.comparison).map(([k,r])=>[k,r.n,r.known_triggers,Object.values(r.unseen).reduce((a,b)=>a+b,0)])),
       node('p','The independent archive represents only this local source position. Other detector poses retain their original calibration.','muted'));
   }
+  if(data.first_interaction_map){
+    const g=data.first_interaction_map,source=node('select'),line=node('select'),view=node('div');
+    const pct=x=>(100*x).toFixed(4)+'%',local=k=>'('+g.positions_mm[k].join(', ')+')';
+    const energies=g.rows[g.comparison[0].key].map(r=>r.energy_keV);
+    for(const key of Object.keys(g.rows))source.add(new Option(local(key)+' mm',key));
+    for(const energy of energies)line.add(new Option(energy+' keV',String(energy)));
+    source.value=g.comparison[0].key;line.value='662';
+    source.setAttribute('aria-label','Source in detector coordinates');
+    line.setAttribute('aria-label','Photon energy');
+    function showMap(){
+      const energy=Number(line.value),r=g.rows[source.value].find(row=>row.energy_keV===energy);
+      const edges=g.grid.xy_edges_mm,peak=Math.max(...r.cells.flat());
+      const plot=node('canvas'),cx=plot.getContext('2d');
+      plot.width=560;plot.height=496;plot.style.width='min(100%, 350px)';
+      plot.setAttribute('role','img');
+      plot.setAttribute('aria-label','Direct first interaction probability by crystal region for '+local(source.value)+' mm, '+energy+' keV');
+      cx.fillStyle='#f5f8fb';cx.fillRect(0,0,560,496);
+      r.cells.forEach((column,i)=>column.forEach((p,j)=>{
+        if(p===0)return;
+        cx.fillStyle='hsl(197 74% '+(96-67*p/peak)+'%)';
+        cx.fillRect(275+4.5*edges[i],222-4.5*edges[j+1],4.5*(edges[i+1]-edges[i])-.6,4.5*(edges[j+1]-edges[j])-.6);
+      }));
+      cx.fillStyle='#15334a';cx.font='18px sans-serif';cx.textAlign='center';
+      for(const tick of [-45,0,45]){
+        cx.fillText(tick,275+4.5*tick,450);cx.fillText(tick,49,228-4.5*tick);
+      }
+      cx.fillText('X (mm)',275,482);cx.fillText('Y (mm)',42,184);
+      view.replaceChildren(plot,node('p','Darker cells have higher probability per emitted photon. The darkest cell is '+
+        pct(peak)+'. Each region includes the full crystal depth. The outer bins include the periphery.','muted'),
+        sourceStudyRows(['Local XYZ (mm)','Any first interaction','Photoelectric','Compton','Rayleigh + pair'],
+          [[local(source.value),pct(r.total),pct(r.photoelectric),pct(r.compton),pct(r.rayleigh_and_pair)]]),
+        node('p','For equal exposures at the three poses, the predicted shares below cancel the common emission rate for this one photon energy.'),
+        sourceStudyRows(['World XYZ (mm)','A','B−','B+'],g.profiles.filter(p=>p.energy_keV===energy)
+          .map(p=>[position(p.key),...p.equal_exposure_fraction.map(pct)])));
+    }
+    source.onchange=line.onchange=showMap;
+    panel.append(node('h4','Direct photons · first interaction in germanium'),
+      node('p','Choose a local source and energy to see where an unscattered photon first interacts. This model stops before charge collection and triggering.'),
+      source,line,view,node('h4','Independent 662 keV transport'),
+      sourceStudyRows(['Local XYZ (mm)','Direct model','Any deposit','Fraction ± sampling error'],
+        g.comparison.map(c=>[local(c.key),pct(c.direct),c.nonzero+' / '+c.emitted,pct(c.fraction)+' ± '+pct(c.binomial_se)])),
+      node('p','Full transport counts all photons with a positive Ge deposit, including secondary paths. The two columns measure different outcomes. Only the transport fraction carries a binomial standard error.','muted'));
+    showMap();
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
