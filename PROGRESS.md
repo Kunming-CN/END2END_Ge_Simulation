@@ -2,6 +2,13 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Control reference table.** The new view groups the original
+paired evidence across A, B-minus and B-plus. The stored synthetic
+case c2a651d3 rendered with A partial, B-minus unavailable and B-plus
+complete. In-memory renderer checks covered missing calibrations,
+changed strengths, conflicting B-plus banks and older receipts.
+No additional inference, signal simulation or scoring was performed.
+
 **Background clock at zero Co.** Declaration
 deda864dfee2c39731c1f8491a66887464b6fd88a47fc9371239f096ceab0c4d
 and session 63384 in `spatial-reference-windows-dec15/clock-patterns/background`

@@ -4518,6 +4518,9 @@ The background row holds the supplied initial Ba rate fixed and
 sets Co to zero. Only the original Ba rate has this calibration.
 The two comparisons reuse clocks. Never combine them as independent
 tests or use a simulated control as an observed background.
+The reference table shows all hypotheses by view. A partial view
+uses only its settled interval. Open the cumulative count details
+to see the two B-plus inventories when the table reports disagreement.
 
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in

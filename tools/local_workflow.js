@@ -4529,6 +4529,23 @@ function showMixedResponse(box,r){
       names[i],v.watermark_ns==null?'Complete':fmt(v.watermark_ns/1e6),fmt(v.stop_ns/1e6),v.committed,v.pending_ids.length,...v.patterns])),
     node('p','Only settled trigger times enter the comparison. Pending marks stay in the saved input. Each calibration bank keeps its own background and electronic noise. Values outside training support are marked as extrapolated.'));
   if(!r.banks.length)box.append(node('p','No view has a settled interval yet. The original records remain open.'));
+  if(r.prefix_check||r.ba_clock_check){
+    const byView=(point,pose)=>{
+      const check=point==='initial_ba'?r.ba_clock_check:r.prefix_check;
+      if(!check)return 'No reference';
+      if(check.status==='different_rates')return 'Rate differs';
+      const view=r.views[pose];
+      if(!view.stop_ns)return 'No settled time';
+      const rows=check.rows.filter(v=>v.pose===pose&&v.point===point);
+      if(!rows.length)return 'No reference';
+      const count=rows.filter(v=>v.within).length;
+      const label=count===rows.length?'Within limit':count===0?'Outside limit':'Banks disagree';
+      return view.status==='open'?label+' (partial)':label;
+    };
+    box.append(node('h5','Reference comparisons by view'),
+      sourceStudyRows(['Source',...names],r.points.map(point=>[source(point),...names.map((_,pose)=>byView(point,pose))])),
+      node('p','Each cell compares the same settled time interval. Both B+ banks must agree for a shared result. The rows share noise and background. They cannot be counted as independent tests. Distance at unknown activity remains undetermined.'));
+  }
   for(const [check,blank] of [[r.prefix_check,false],[r.ba_clock_check,true]]){
     if(check?.status==='different_rates'){
       const model=blank?'The Ba-only comparison':'The mixed comparison';

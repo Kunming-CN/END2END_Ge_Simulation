@@ -120,15 +120,18 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The fixed-rate mixed and zero-Co clocks are both calibrated.
-Retain all 57 held controls, 76 training controls and 304 mixtures.
-The two largest discrepancies share the same reserved A clock and
-tick. Do not add their scores or interpret them as independent.
-For new Control inputs only, summarize each of the five hypotheses
-across the three views. Keep both B-plus inventories and report
-disagreement. A missing view, a partial recording or a changed rate
-must remain explicit. A single surviving reference does not
-establish a distance interval or a result at unknown activity.
+The three-view reference table is complete. The mixed and pure-Ba
+checks are calibration comparisons at fixed strengths. End threshold
+and summary variants. Next implement the discrete whole-record
+probability law for the five measured class totals at each view.
+Use the existing paired training clock and conditional arrival
+weights at common Co and initial Ba rates. At an open watermark
+use only the settled part, never the time of missing input as a mark.
+Keep each trigger vector intact. Account for unobserved outcomes and
+finite support before any joint activity fit. No new rate grid,
+pseudocounts, draws, tuning or external coverage claims. If the
+training records cannot support the measured likelihood, report
+it unavailable. Do not replace missing support with a narrow fit.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.
