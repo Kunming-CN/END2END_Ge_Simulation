@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The initial Ba offsets and common angular inputs in
+spatial-input-dec15/angular are complete. Keep all 11 columns,
+23800 known first triggers and unresolved masses. The 69126
+kinematic alternatives share 11521 modes. Never treat them as
+independent events or select a true order from calibration.
+
 The seven isolated spatial columns are complete in spatial-input-dec15.
 Reuse all 1081 verified first-trigger windows, the 33 masked ordinals
 and all original parent weights. Keep signal and truth inputs separate.

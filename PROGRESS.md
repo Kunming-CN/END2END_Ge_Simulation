@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured cone inputs.** Under `spatial-input-dec15/angular/initial`,
+declaration 593bc32f09625fad2d337b04d61aa053bf30f5ce11c676a575373832fa92a422
+and session 45471 gave
+e5f63251ec81548d4400b51f600e06beed84e98181bd3ad7c0a6edcdc83fba7c.
+The existing axial responses covered 136 modes in 48 initial Ba parents.
+In `angular` declaration
+97e1c49ffb87826d1f5fd85fa12e71db747fe7a99aba64073df038f2432ca71d
+and session 90656 gave
+c4d425635a2cc136a35e82b20a1e9b517f2a2d6372a9fdc8b29c42da809f098a.
+All 23800 known isolated triggers are represented across eight Co
+columns and three pooled Ba views. 5421 have detailed records and
+18379 remain in linked other-trigger totals. Of 69126 energy and
+order combinations on 11521 modes, 48274 passed nominal kinematics.
+Four parents have incomplete center modes and five have incomplete
+transverse modes. Usable sets number 4034 and 4033. Session 91322
+checked all detailed identities and waveform hashes, 48208 centered
+finite residuals against prior cones and 48196 transverse parallel
+residuals by independent vector angles. No truth selection or new data.
+
 **Within-strip fits.** Under `spatial-input-dec15/lateral/axes`,
 declaration 5ae160ac0099958bb86b21f06f99c72bd2c61c0408c108aeac6811de25cd8035
 and session 89493 gave

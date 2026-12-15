@@ -4268,6 +4268,19 @@ Link the comparison with `--axes RESULT` alongside the matching
 `gegi_observation_evidence.py`. The Control panel reports both changes
 in angle error and the number of fits reaching a displacement limit.
 
+Run `gegi_spatial_inventory_axes.py --declaration INPUT` with
+`gegi_spatial_inventory_axes_v1_declaration`, axes, background, scope
+and software. It applies the signed displacement model to the initial
+Ba first triggers pooled within each pose. Run
+`gegi_spatial_angular.py --declaration INPUT` with
+`gegi_spatial_angular_v1_declaration`, inventory_axes, scope and software.
+The 11 columns retain pairings, onsets, energy branches and weights.
+For each mode, `residuals(mark,point,model)` yields opening minus
+nominal scatter in degrees using local mm. Use `parallel=True` with
+a local vector toward the source for the far-field limit. A null
+residual retains an unavailable alternative. Both position models
+share triggers and must be analyzed separately.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
