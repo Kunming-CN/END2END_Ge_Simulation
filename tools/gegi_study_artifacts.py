@@ -106,6 +106,7 @@ POSITION_MARK_RESPONSE = 'gegi_position_mark_response_v1'
 MATCHED_CROSS_RESPONSE = 'gegi_matched_cross_response_v1'
 POSITION_PAIR = 'gegi_position_pair_v1'
 ALIGNED_COBALT_RESPONSE = 'gegi_aligned_cobalt_response_v1'
+MIDPOINT = 'gegi_midpoint_v1'
 POOLED_POSE_RESPONSE = 'gegi_pooled_pose_response_v1'
 CONTINUOUS_SOURCE_CLOCK = 'gegi_continuous_source_clock_v1'
 WEIGHTED_SOURCE_CLOCK = 'gegi_weighted_source_clock_v1'
@@ -263,6 +264,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'matched_cross_response': MATCHED_CROSS_RESPONSE,
                'position_pair': POSITION_PAIR,
                'aligned_cobalt_response': ALIGNED_COBALT_RESPONSE,
+               'midpoint': MIDPOINT,
                'pooled_pose_response': POOLED_POSE_RESPONSE,
                'continuous_source_clock': CONTINUOUS_SOURCE_CLOCK,
                'weighted_source_clock': WEIGHTED_SOURCE_CLOCK,
@@ -2997,6 +2999,26 @@ def _identity(root, config, value, path, read):
                   and [len(v['triggers']) for v in views]==value['profile']['observed']==[sum(c[:-1]) for c in count['counts']]
                   and [v['unknown'] for v in views]==value['profile']['unknown']==[c[-1] for c in count['counts']],
                   'Compare marked and count estimates from the same isolated exposure.')
+        return 'bound'
+    if kind==MIDPOINT:
+        _,inputs=read(value['inputs'])
+        _,cfg=read(inputs['declaration'])
+        _,cal=read(value['region'])
+        refs={a['role']:_pick(a,('ref','sha256')) for a in config['artifacts']}
+        _,aligned=read(refs['aligned_cobalt_response'])
+        W.require(cal['source']==value['calibration']==cfg['calibration']==aligned['calibration']
+                  and cfg['region']==value['region'] and [c['side'] for c in value['cases']]==[None,'left','right'],
+                  'Keep the three registered controls with the frozen response and joint bounds.')
+        for c in value['cases']:
+            _,fit=read(c['estimate'])
+            _,obs=read(c['observation'])
+            views=[obs['views'][k] for k in ('a','b_minus','b_plus')]
+            W.require(fit['observation']==c['observation'] and c['source_mm']==cfg['source_mm'].get(c['side'])
+                      and c['point']==_pick(fit['point'],('observed','unknown','best','status'))
+                      and c['region']==_pick(fit['region'],('status','regions','confidence'))
+                      and c['point']['observed']==[len(v['triggers']) for v in views]
+                      and c['point']['unknown']==[v['unknown'] for v in views],
+                      'Keep the measured view records, both rays and all boundary outcomes.')
         return 'bound'
     if kind==ALIGNED_COBALT_RESPONSE:
         _,cfg=read(value['declaration'])
@@ -6336,6 +6358,9 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
         return dict(result,**_pick(value,('order','columns','contrasts')))
     if kind==ALIGNED_COBALT_RESPONSE:
         return dict(result,columns=value['columns'])
+    if kind==MIDPOINT:
+        return dict(result,cases=[_pick(c,('side','source_mm','co_Bq','mean_ba_per_s','point','region','errors',
+                                           'joint_retained')) for c in value['cases']])
     if kind==POSITION_PAIR:
         return dict(result,cases=[_pick(c,('side','distance_mm','observed','unknown','status','best','errors','completion'))
                                   for c in value['cases']])
@@ -8054,6 +8079,8 @@ def results(root, config):
             if r['kind']==POSITION_PAIR and r['binding_status']=='bound'),None)
         mixed_activity['aligned_cobalt_response']=next((r['summary'] for r in artifacts
             if r['kind']==ALIGNED_COBALT_RESPONSE and r['binding_status']=='bound'),None)
+        mixed_activity['midpoint']=next((r['summary'] for r in artifacts
+            if r['kind']==MIDPOINT and r['binding_status']=='bound'),None)
         mixed_activity['pooled_pose_response']=next((r['summary'] for r in artifacts
             if r['kind']==POOLED_POSE_RESPONSE and r['binding_status']=='bound'),None)
         mixed_activity['continuous_source_clock']=next((r['summary'] for r in artifacts

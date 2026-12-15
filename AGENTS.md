@@ -59,6 +59,11 @@ The aligned Co calibration is sealed. Use its seven coupled positions,
 independent right-near archive and unchanged Ba pools on future inputs.
 Preserve guided parents 496 and 130 as step limits. Do not reclassify
 the original paired results as validation of this newer calibration.
+The simultaneous two-ray region and the midpoint controls are complete.
+Retain the Ba-only false positive point optimum, both 84.853 mm cases,
+the right boundary, all zero-Co solutions and the three unknown signals.
+The three examples share Ba and cannot establish conditional coverage.
+Keep detection and localization decisions separate. No case refits.
 
 ## Current owner update — 2026-12-14
 

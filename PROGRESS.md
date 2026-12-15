@@ -2,6 +2,36 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Ba control and symmetric midpoint observations.** The simultaneous
+estimator was frozen at 3d6348eb2fb230608bf34054b7d81cbd1fd4b1ac.
+Under `position-midpoint-dec15` declaration
+361e8a08e2a650e3f7912e120bda7ba0f6d79a90aa7428bdb105fb7ec7534c04
+binds the separate initial Ba store and new (±60,0,60) mm positions.
+Each is at the geometric midpoint of A and its same-side displaced
+pose. Keep the original r54 clock IDs and 250/244/246 parent schedules.
+Sessions 8279 and 50172 generated 12/12/2 and 8/2/11 positive Co
+parents. Sessions 10355 and 56409 qualified 46 of 47 native groups.
+Right A parent 143 reached the step limit. The same two unresolved
+Ba records 829 and 920 remain in all cases. Session 35576 consumed
+inputs 237bdfa490cc646f8cb3db993608c768631fc926d325fc2dddf1d8c90a8bf154.
+Control reopened study
+232dceb6747cb338600c267859bc745586385b60fb3971d554dc5a7d908d7b99
+and execution/COMPLETE.json
+041b8221b3243af312bd7827adb9b43ef03eef94464a130d380bc66c3d78fd81.
+
+The complete Ba-only measurement has 48/9/7 known first triggers.
+Its known-mark optimum assigns 25.216 kBq of Co at 69.035 mm right
+despite zero Co input. Never infer detection from this optimum.
+With 37 kBq of Co at 84.853 mm, the left 60/21/9 and right 54/11/18
+triggers yield known-mark minima at 73.539 mm left (−11.314 mm)
+and 113.137 mm right (+28.284 mm, boundary). Their fitted Co rates
+are 70.047 and 30.033 kBq. The simultaneous outer program admits
+the configured position and both rates jointly for each case,
+including the exposure-averaged initial Ba rate 175191.207/s.
+It also permits zero Co and every modeled distance on both rays
+for all three observations. These are shared comparisons, with one
+Ba sample and common clocks. They cannot establish coverage.
+
 **Joint position and rate regions.** In `position-region-dec15`
 declaration eb70aef57557255ce3ebbf11c116565c874f554d10df84248906209c3897760f,
 calibration b2013d1d2b2d21b6c6a94add9b47f15d3eb7e589b2e216076a855526590ac474

@@ -3663,6 +3663,21 @@ Each linear program shares a column across poses within an amplitude.
 Normalizing the two endpoint amplitudes to sum to one gives the
 distance projection when zero Co has been excluded.
 
+For one combined measurement run `gegi_joint_position.py --calibration
+CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
+Pass the derived aligned calibration, its matching simultaneous bounds
+and the original three-view isolated observation format. Read
+`decision` before interpreting `point`. If `zero_co_permitted` is true,
+the marked minimum cannot establish a cobalt position. The complete
+segment and activity projections are under `region`.
+
+For the symmetry comparison use `gegi_midpoint.py --inputs INPUTS
+--output RUN`. The first case comes from the separately saved Ba
+store. The other two add newly transported Co at symmetric detector
+coordinates. They share all Ba records. The program binds each
+measured fit before checking the configured activities and location
+together. Register `midpoint` alongside `aligned_cobalt_response`.
+
 For the paired interior study, `gegi_position_pair.py --inputs INPUTS
 --output RUN` reads the two new Co batches and their current stores.
 Keep each original view ID as a clock identifier. The position comes

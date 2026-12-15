@@ -4638,6 +4638,37 @@ function sourceStudyMixedActivity(data){
         }))),
       node('p','Differences and root mean square sampling fluctuations are dimensionless. The ranges cover unresolved marks only. The guided positions share emissions.','muted'));
   }
+  if(data.midpoint){
+    const cases=data.midpoint.cases,rows=[],reports=[],rates=[];
+    const intervals=(group,key)=>{
+      if(group.some(v=>v.status==='undecided'))return 'Undecided';
+      const spans=group.filter(v=>v[key]).map(v=>[v[key][0],v[key][1]??Infinity]).sort((a,b)=>a[0]-b[0]);
+      const parts=[];
+      for(const [lo,hi] of spans){
+        const last=parts.at(-1);
+        if(last&&lo<=last[1])last[1]=Math.max(last[1],hi);
+        else parts.push([lo,hi]);
+      }
+      return parts.map(([a,b])=>fmt(a/1000)+' – '+(b===Infinity?'∞':fmt(b/1000))).join(' or ')||'None';
+    };
+    for(const c of cases){
+      const label=c.side?c.side+' · '+fmt(Math.hypot(...c.source_mm))+' mm':'Ba only',p=c.point;
+      reports.push([label,c.region]);
+      const best=p.best.map(v=>v.source_mm?v.side+' · '+fmt(v.distance_mm)+' mm':'No cobalt').join(' or ');
+      const outcome=c.region.status==='background_permitted'?'No Co location established':c.region.status.replaceAll('_',' ');
+      rows.push([label,p.observed.join(' / '),p.unknown.join(' / '),best||p.status.replaceAll('_',' '),
+        outcome,c.joint_retained==null?'Undecided':c.joint_retained?'Yes':'No']);
+      for(const [ray,group] of Object.entries(c.region.regions)){
+        rates.push([label,ray,intervals(group,'co_Bq'),intervals(group,'mean_ba_per_s')]);
+      }
+    }
+    panel.append(node('h4','Joint position and activity regions'),
+      node('p','A best fit can assign a cobalt position even for barium alone. If background alone remains possible, no cobalt location is established. The joint check tests both configured rates and the source position when present.'),
+      sourceStudyRows(['Observation','Triggers','Unknown','Known fit','Outer region','Joint inputs retained'],rows),
+      sourceStudyRangeTable(data.pose_range_response.profiles,reports),
+      sourceStudyRows(['Observation','Ray','Co (kBq)','Mean Ba (thousand/s)'],rates),
+      node('p',fmt(100*cases[0].region.confidence)+'% nominal simultaneous bounds for isolated observations within the two-ray model. Rates are separate projections. All cases share the same barium signals and do not measure coverage.','muted'));
+  }
   if(data.aligned_cobalt_response){
     panel.append(node('h4','Aligned cobalt calibration with shared emissions'),
       sourceStudyRows(['Local XYZ (mm)','Pilot triggers','Guided parents','Known triggers','Effective triggers','Unknown','Trigger mass (%)'],

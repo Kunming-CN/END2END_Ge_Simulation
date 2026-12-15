@@ -24,11 +24,14 @@ separate, frozen calibration. Keep the independent right-near archive.
 Simultaneous uncertainty over both rays and source strengths is
 implemented, including zero Co, boundaries and unresolved marks.
 Use the sealed position-region calibration for new observations.
-Check the separately recorded initial Ba inventory as a background
-control. Keep its earlier use in the mixed cases explicit. Assess
-new source positions independently of the calibration. Keep all
-prior point fits sealed. M4 needs independent observations before
-any coverage claim.
+The initial Ba control and two midpoint observations are complete.
+All three allow background alone. Even the Ba-only point optimum
+reports a nonzero Co rate. Retain every fit and region as recorded.
+Next provide an explicit background-only test for a new independent
+measurement using the finite Ba calibration and full recorded marks.
+The unknown Ba activity must remain free. Keep the point fit separate
+from evidence for a source and from coverage. Avoid further position
+scans, test tuning or repeated comparisons on these shared cases.
 
 The archive, 121 off-axis responses and weighted comparison are
 complete. Updating the two empty training banks left all four
