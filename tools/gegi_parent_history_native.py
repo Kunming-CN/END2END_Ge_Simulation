@@ -49,6 +49,8 @@ def _decay_batch(batch):
     """Share one worker across whole-parent blocks with distinct local IDs."""
     declared=W.read(bound(batch['declaration']))
     old=W.read(bound(declared['reference_library']))
+    timed=declared.get('kind')=='gegi_poisson_pose_exposure_v1_schedule'
+    clocks={r['id']:r['births_ns'] for r in declared['exposures']} if timed else {}
     parents=[]
     census={}
     for case,ref in zip(declared['cases'],batch['blocks'],strict=True):
@@ -57,7 +59,7 @@ def _decay_batch(batch):
         source=block['source_contract']
         W.require(name==case['id'] and name not in census and source['id']==old['source_id']
                   and source['position_global_mm']==case['source_mm'] and block['seed']==case['seed']
-                  and block['initial_parent_count']==old['initial_parent_count']
+                  and block['initial_parent_count']==(len(clocks[name]) if timed else old['initial_parent_count'])
                   and block['model_contract']==old['model_contract']
                   and block['coordinate_transform']==old['coordinate_transform']
                   and block['provenance']['transport_inputs']['geometry.gdml']['sha256']
@@ -68,6 +70,8 @@ def _decay_batch(batch):
         for row in block['parents']:
             event=row['transport_event']
             event['transport_event_id']=event['event_id']
+            if timed:
+                row['parent_origin_absolute_ns']=clocks[name][event['event_id']]
             event['event_id']+=offset
             parents.append(row)
     return dict(parents=parents,census=census,initial_parent_count=len(parents)),old

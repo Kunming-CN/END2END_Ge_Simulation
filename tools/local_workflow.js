@@ -4130,6 +4130,18 @@ function sourceStudyMixedActivity(data){
   const rates=key=>data.activities_Bq[key].map(x=>fmt(x/1000)).join(' / ');
   const rank=r=>r.upper_rank+' / '+r.denominator;
   const available=data.independent.filter(r=>r.status==='available');
+  if(data.equal_time){
+    const study=data.equal_time,s=study.summary;
+    const counts=rows=>rows.map(b=>b[0]===b[1]?String(b[0]):b.join('–')).join(' / ');
+    panel.append(node('h4','Equal live times · independent Co-60 samples'),
+      node('p','Each view lasts '+fmt(1000*study.exposure_seconds)+' ms. Each case uses its own decays at A, B− and B+. The decision uses only the triggered-parent counts and the saved calibration.'),
+      sourceStudyRows(['Simulated source (mm)','A / B− / B+','Retained positions (mm)','Distances (mm)'],
+        study.cases.map(r=>[position(r.example),counts(r.counts),positions(r.retained),
+          r.distances_mm.map(fmt).join(' or ')||'No retained radius'])),
+      node('p',s.single_correct_radius+' of '+s.cases+' cases retained only the correct distance. '+
+        s.unique_correct+' retained only the correct position. '+s.unique_wrong+' selected a wrong position alone.'),
+      node('p','Count ranges include unresolved currents. The model uses isolated parents and a constant rate. A single case per position cannot establish interval coverage.','muted'));
+  }
   if(data.three_pose){
     const study=data.three_pose;
     const counts=rows=>rows.map(b=>b[0]===b[1]?String(b[0]):b.join('–')).join(' / ');

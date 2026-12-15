@@ -3063,6 +3063,32 @@ controls false exclusion at a given true grid point under this model.
 Shared evaluation blocks make the examples dependent. Keep every
 retained position and distinguish the finite set from a distance interval.
 
+For a steady Poisson source observed for the same duration at all three
+poses, use `gegi_equal_time_location.py infer --calibration FIXED_RESULT
+--counts A B_MINUS B_PLUS`. The calibration is the frozen three-pose
+result. Each count is the number of isolated emitting parents giving at
+least one trigger, allowing the full response to each emission. Under
+independent thinning, the counts are Poisson with means proportional
+to the pose efficiencies. Conditional on their sum, two views with
+equal response give a fair binomial split. The common activity and
+duration cancel. The order rule uses the original calibration signs and
+thresholds. Free-running trigger counts can differ when pulses overlap.
+
+To simulate independent observations, declare the fixed result, duration
+in seconds, activity in Bq, and distinct clock and transport seeds per
+view. Run `gegi_decay_position.py --schedule-only --declaration INPUT
+--output RUN` once. This saves Poisson counts and sorted uniform birth
+times in ns, including empty exposures. Use `gegi_decay_position.py
+--declaration RUN/schedule.json --output RUN/inputs` for the new blocks.
+Use the existing whole-parent native prepare and collect commands with
+`RUN/inputs/batch.json` and the declared detector reference. Then run
+`gegi_equal_time_location.py study --schedule RUN/schedule.json --native
+RUN/native/COMPLETE.json --output RUN/execution`. Register its result
+as `equal_time_location` with the original `three_pose_location`.
+Keep zero parents and bound each unresolved parent by zero or one hit.
+The four examples use independent physical inputs and share the original
+calibration. One example per position cannot estimate interval coverage.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the

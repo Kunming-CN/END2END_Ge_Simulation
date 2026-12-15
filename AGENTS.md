@@ -135,8 +135,11 @@ half splits. Keep new multi-view simulation separate from the original
 one-view data. The A, B-minus and B-plus common design and four off-axis
 inputs are now complete. Reuse all eight blocks and frozen comparisons.
 The four examples share evaluation blocks. Both near points remain
-ambiguous. Next use independent equal-time Poisson exposures with
-the same geometry, source model and original calibration. No tuning.
+ambiguous. Independent equal-time Poisson exposures with the same
+geometry and frozen calibration are complete. Retain the 3,003 parents,
+12 clocks, 95 groups and one step limit. Two near cases resolved the
+radius and no position was unique. Reuse these physical signals for
+continuous readout. No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
