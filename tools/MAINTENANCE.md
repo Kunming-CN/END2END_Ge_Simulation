@@ -4159,6 +4159,15 @@ An upper bound on expected missing inputs accompanies each retained
 segment. It does not reconstruct their signals. Use the usual holdout
 seal and score commands with a separate roster for this method.
 
+For the modeled centers only, run
+`python tools/gegi_stream_prediction_support.py --declaration INPUT`
+in the transport environment. The declaration binds the prediction
+file, implementation hashes and scope. Output `support.json` gives
+the span of each projected input at the nominal activities. A single
+rate pair explaining every knot pair is sufficient for full ambiguity.
+Its absence alone cannot establish resolution. Rates are free to
+differ between competing hypotheses in the actual interval calculation.
+
 To use the original local fit in Control, run
 `python tools/gegi_observation_control.py link-stream --calibration RUN/COMPLETE.json`.
 In **Analyze a three-view observation**, select **Continuous readout ·

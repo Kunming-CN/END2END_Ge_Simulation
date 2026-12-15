@@ -95,9 +95,9 @@ with two incomplete Co inputs. The full-window result stays unavailable.
 The five linked analyses on four exposure sets are now visible in
 Control. Do not add replacement trials. For new open recordings
 the complete views give an outer set separate from full-view
-estimates. Next determine whether the frozen predictive bands can
-separate the two rays and their radii at the modeled mean responses.
-Use the fixed reference rates and allow competing activities under
+estimates. The fixed-rate spans and universal rate pair test are
+complete. For actual separation at the modeled means let competing
+activities vary by position. Use the fixed reference centers under
 the original hulls. No new draws or observation fits. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,

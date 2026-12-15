@@ -2,6 +2,16 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous model centers.** In `continuous-uncertainty-dec15/centers`
+declaration c95760e9a69c8dc603e628e77d4269dbec2a0616967e5bf8a8b8596bb3c11118
+fixed the 37 kBq and initial 175193.8858/s reference strengths, the
+22 knots and the original seven coordinates. All nominal response
+centers satisfy their training hulls. The largest coordinate span is
+3.440111 scales at B-plus against 2.501654 allowed. No single pair
+of strengths explains every center at every candidate. This stronger
+condition differs from the actual free-rate problem. Result
+d2cbd598ea3be069f8501146d5ed6e5f6c0a07d7de24e31b0bb475fd37e4641a.
+
 **Incomplete-view limits.** New predictive imports keep the full
 result unavailable when any view is open. A separate outer set
 eliminates the unrestricted coordinates of the open records and
