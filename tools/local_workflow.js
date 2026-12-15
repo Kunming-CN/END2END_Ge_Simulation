@@ -4165,6 +4165,17 @@ function sourceStudyMixedActivity(data){
             range(p.relative_likelihood),range(p.activity_Bq,1000),range(p.activity_interval_Bq,1000)]))));
       }));
   }
+  if(data.inventory_pose){
+    const study=data.inventory_pose,s=study.summary;
+    const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');
+    panel.append(node('h4','Three views with initial Ba-137m'),
+      node('p','With Cs-137 in secular equilibrium at the start, '+s.deaths+' initial Ba-137m decays produced '+
+        s.in_window+' signal groups in the readout windows. '+s.closed+' complete recordings contain '+
+        s.closed_triggers+' triggers and '+s.closed_candidates+' candidates.'),
+      sourceStudyRows(['Cobalt XYZ (mm)','Ba groups A / B− / B+','Empty start triggers','Equilibrium triggers','Candidates recorded'],
+        study.cases.map(r=>[position(r.example),display(r,'in_window'),display(r,'prior_count'),display(r,'count'),display(r,'candidates')])),
+      node('p','The two runs share the same new parent decays and noise. Open recordings show only candidates observed before the first missing signal.','muted'));
+  }
   if(data.mixed_pose){
     const study=data.mixed_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

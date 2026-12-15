@@ -3121,6 +3121,22 @@ no extra current enters it. Reuse an open prefix only when no new
 current precedes its missing onset. The original position comparisons
 remain exploratory and do not identify the isotope of a trigger.
 
+For a source in secular equilibrium before opening, bind that result as
+`empty` in a `gegi_initial_pose_inventory_v1_declaration`. Supply the same
+`reference_library` and `native_reference`, a transport seed, a separate
+inventory seed per view in `inventory_seeds`, the producer bindings in
+`inputs` and the study scope. In the transport environment run
+`gegi_pose_inventory.py --declaration RUN/declaration.json --output RUN/inputs`.
+The saved schedule includes only deaths of already present Ba137m nuclei
+in each physical exposure. The electronics tail adds no new source time.
+The new Cs137 families and their actual delays remain in the original study.
+Use the same parent-native prepare and collect commands on
+`RUN/inputs/batch.json`, then run `gegi_inventory_pose_readout.py --schedule
+RUN/inputs/schedule.json --native RUN/native/COMPLETE.json --output RUN/execution`.
+Register the result as `inventory_pose_readout` alongside the original
+mixed and continuous recordings. Each view retains its noise seed, zero
+deposits and any unresolved prefix.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

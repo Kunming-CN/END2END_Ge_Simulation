@@ -177,6 +177,8 @@
       "tools/gegi_equal_time_location.py",
       "tools/gegi_continuous_pose_readout.py",
       "tools/gegi_mixed_pose_readout.py",
+      "tools/gegi_pose_inventory.py",
+      "tools/gegi_inventory_pose_readout.py",
       "tools/gegi_marked_pose_likelihood.py",
       "tools/gegi_count_stop_mixture.py",
       "tools/gegi_count_stop_holdout.py",

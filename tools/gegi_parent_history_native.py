@@ -96,7 +96,12 @@ def prepare(output,library_binding,reference_full_binding):
     decay=library.get('kind')=='gegi_decay_position_v1_batch'
     holdout=library.get('kind')=='gegi_independent_mixed_cases_v1_batch'
     cesium=library.get('kind')=='gegi_prompt_cesium_v1_batch'
-    if cesium:
+    inventory=library.get('kind')=='gegi_initial_pose_inventory_v1_batch'
+    if inventory:
+        import gegi_pose_inventory as barium
+        W.require(library['native_reference']==reference_full_binding,'Keep the same detector for initial daughters.')
+        admitted,library=barium.native_batch(library)
+    elif cesium:
         import gegi_prompt_cesium as prompt
         W.require(library['native_reference']==reference_full_binding,'Keep the current mixed detector response.')
         admitted,library=prompt.native_batch(library)
@@ -148,7 +153,7 @@ def prepare(output,library_binding,reference_full_binding):
             W.require(storage.encoded(group['steps'])==storage.encoded(original['expected_transport_steps']) and
                 group['group_origin_time_ns']==original['onset_from_parent_ns'],
                 'The native request must preserve every original transport step and internal parent clock.')
-            if holdout or cesium or timed_cesium:
+            if holdout or cesium or timed_cesium or inventory:
                 late=parent['parent_origin_absolute_ns']+group['group_origin_time_ns']>=admitted['live_time_ns']
                 if timed_cesium:
                     counts=admitted['census'][parent['source_parent_identity'][0]]
@@ -183,6 +188,13 @@ def prepare(output,library_binding,reference_full_binding):
             zero_parent_policy='Keep all zeros with their original angular weights. No density is assigned by this worker.',
             scope='One store for the two complete weighted position libraries. Separate denominators and local parent IDs.')
         plan['source_sha256']['tools/gegi_guided_cobalt.py']=W.sha(cobalt.__file__)
+    if inventory:
+        W.require(len(groups)==sum(c['in_window'] for c in admitted['census'].values()),
+                  'Preserve all initial daughter currents entering the window.')
+        plan.update(initial_pose_inventory=True,live_time_ns=admitted['live_time_ns'],
+                    zero_parent_policy='The census counts initial Ba137m deaths including all zeros per view.',
+                    scope='Initial Ba137m inventory only. Keep the original decay vertex and internal clock.')
+        plan['source_sha256']['tools/gegi_pose_inventory.py']=W.sha(barium.__file__)
     if holdout:
         plan.update(independent_mixed_cases=True,live_time_ns=admitted['live_time_ns'],
                     scope='Fresh independent cases with original parent clocks. Groups at or beyond the recording end stay in the transport census.')
@@ -282,7 +294,7 @@ def collect(output):
 def export(output,library_output):
     """Attach completed bindings in a new library; original records stay unchanged."""
     output,plan=checked(output,require_current_producers=False);library_output=Path(library_output).resolve()
-    W.require(not any(plan.get(k) for k in ('importance_batch','isolated_line_batch','decay_position_batch','independent_mixed_cases','prompt_cesium')),
+    W.require(not any(plan.get(k) for k in ('importance_batch','isolated_line_batch','decay_position_batch','independent_mixed_cases','prompt_cesium','initial_pose_inventory')),
               'Keep distinct position measures separate from a uniform parent library.')
     W.require(library_output.is_relative_to(W.ROOT/'.local') and library_output!=bound(plan['library']),
               'Export a new project-local native-bound library; preserve the original source declaration.')
