@@ -3643,6 +3643,12 @@ for Co. The unresolved suffix and zero-Co case are separate.
 The timing interval has marginal coverage only. The two displayed
 projections cannot be combined as independent activity intervals.
 
+In the shared-readout fraction panel, expand “Why the reference
+decision changes” to see which simulated reference inputs changed.
+Each comparison uses the archived ranks at the boundary and in
+the adjacent interval above it. The parent ordinal belongs to
+the simulated clock. The measured cards remain fixed.
+
 ### Fixed windows in a simulated mixture
 
 Open `mixed-window-contributions-dec15` in saved studies. The

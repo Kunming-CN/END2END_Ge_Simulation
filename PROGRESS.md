@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 common-readout decision.** In `common-readout-fraction-dec15/activity`
+declaration 5c130edcad0188bf925b8ebc2617a6c9483fc0e19b0a7d2364a36c7916dc6c2e
+gave d4054931065eeaeaa2c80a18d0c3efeb894b2efd4fbbd6307ac075ba13dbe4fb.
+The single decision change across all four columns occurred just
+above Cs share 0.14665590263746897 at right far. Reference 18
+lost Co ordinal 1829 group 0 and gained no in-window Cs group.
+Its marked and other counts changed from 33/68 to 33/67. The
+saved upper rank changed from 1 to 2 of 20. Observations stayed
+24/46. The lower edge is sensitive to one simulated trigger.
+Control reopened the exact boundary, both counts and all joint
+activity pieces. No score was reevaluated. Close this observation
+including the unresolved suffix. PR 208 merged at 824ba50 and
+student-runtime-363154677c46 shipped.
+
 **M5 saved waveform contributions.** Under
 `common-readout-fraction-dec15/activity/windows` the plain JSON
 checkpoint failed the initial compressed reader before computation.

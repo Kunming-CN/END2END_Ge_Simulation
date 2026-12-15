@@ -1,9 +1,48 @@
 """Coupled Cs and Co activities for a single previously scored count-stop recording."""
 from __future__ import annotations
 
+from bisect import bisect_left
+from contextlib import closing
+import json
 import math
+import sqlite3
 
 from scenario_workflow import require
+
+
+def boundary_changes(region,read):
+    """Explain saved rank decisions using only changes to in-window reference inputs."""
+    def saved(ref):
+        return read(ref)[1]
+    plan = saved(saved(region['execution'])['plan'])
+    store = read(saved(region['readout'])['store'],binary=True)
+    changes = []
+    with closing(sqlite3.connect(store.as_uri()+'?mode=ro',uri=True)) as db:
+        def counts(token):
+            if token in plan['reused']:
+                return saved(plan['reused'][token])['value']['counts']
+            row = db.execute('SELECT value FROM responses WHERE token=?',(token,)).fetchone()
+            return json.loads(row[0])['counts']
+
+        for key,column in region['columns'].items():
+            ranks = saved(column)['ranks']
+            for (f,before),(_,after) in zip(ranks,ranks[1:]):
+                if (before==1)==(after==1):
+                    continue
+                paired = []
+                for clock,path in zip(plan['clocks'],plan['paths'][key],strict=True):
+                    j = bisect_left(path,[f])
+                    if path[j][0]!=f:
+                        continue
+                    # At equality the old Co groups remain. Above f all tied switches apply together.
+                    def groups(rows):
+                        return [[r['ordinal'],r['group_index']] for r in rows if r['level']==f]
+                    paired.append(dict(index=clock['index'],remove_co=groups(clock['co'][key]),
+                                       add_cs=groups(clock['cs']),at=counts(path[j][1]),above=counts(path[j+1][1])))
+                require(paired and all(p['remove_co'] or p['add_cs'] for p in paired),
+                        'Keep all paired reference changes at a recorded fraction boundary.')
+                changes.append(dict(key=key,fraction=f,rank_at=before,rank_above=after,paired=paired))
+    return changes
 
 
 def interval(lower,upper,left=True,right=True):

@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+The sole M5 count-stop retention boundary is explained by
+one Co group removed from reference 18. End analysis of this
+recording. Use a distinct paired initial Ba control and Co addition
+for M5 with the frozen continuous references. Preserve any open
+watermarks. Treat the two inputs as one paired comparison.
+
 The fixed-window omission study is complete. Reuse all 68850
 digital values and the original 72 inputs. Keep the three Cs
 tail-only changes distinct from the one current overlap. The
