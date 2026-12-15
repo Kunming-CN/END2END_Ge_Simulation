@@ -200,6 +200,7 @@
       "tools/gegi_measured_mark_range.py",
       "tools/gegi_stream_mark_calibration.py",
       "tools/gegi_stream_mark_range.py",
+      "tools/gegi_stream_prefix.py",
       "tools/gegi_observed_stream_range.py",
       "tools/gegi_pooled_pose_response.py",
       "tools/gegi_measured_pose_inference.py",

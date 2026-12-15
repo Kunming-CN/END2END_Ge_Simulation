@@ -2,6 +2,24 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Conditional continuous comparison.** The same independent case
+has a separate result under `paired-holdout-dec15/continuous/prefix`.
+Declaration cc574d8a3de356b3e19c7b7ca2fc0832b43df1790d4bdf8a8d4e8c244fdc2d91
+uses the first missing onset. Session 8368 produced
+7e20c8da41d105e7c07095c5f74d4b84eea3a6553fdae26da8ed4cb4440d9022.
+All 228 B-plus reference rows use the original schedules, weights
+and noise. Shared empty Co prefixes reduce storage to 199 traces.
+All 537 reference cards matched the corresponding committed prefix
+of their original stream. The complete A and B-minus calibrations
+are unchanged. The full B-plus count remains unknown.
+
+Comparison 12622ce0310c6524713aa9b60fce71b3e51134f9e265dc69d853392513bc8d55
+retains the unique local fit at 97.017 mm left, +18.878 mm radial
+error with 75.151 kBq Co and 196375 initial Ba decays/s. Its
+predicted means fall inside the three reference supports. Treat
+this as conditional on the observed interruption, with possible
+selection effects. No calibrated interval or second trial follows.
+
 **Continuous measurement of the same independent case.** Under
 `paired-holdout-dec15/continuous` declaration
 732aab14d8144953c04f975a6deb503422f6e6913ff16630c4ed49a5d3a1213e

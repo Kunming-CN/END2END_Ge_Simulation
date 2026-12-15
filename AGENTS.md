@@ -87,6 +87,8 @@ for the declared continuous measurement of the same exposure.
 The full continuous result is unavailable with B-plus open at
 77205 frames. A and B-minus remain complete. Never finalize the
 missing onset or assign a full-window count from its two cards.
+The matching conditional B-plus prefix is sealed. Keep all 228 rows
+and 199 stored traces. Do not repeat, tune or count a second trial.
 
 ## Current owner update — 2026-12-14
 

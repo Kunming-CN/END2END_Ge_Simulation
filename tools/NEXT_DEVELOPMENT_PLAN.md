@@ -43,10 +43,11 @@ Its unique known-trigger fit chose the correct side and missed by
 +12.370 mm. The paired region preserves both full rays. Keep the
 background rejection separate. The continuous recording of the
 same clocks is complete with B-plus open and full-window inference
-unavailable. Use its measured unfinalized horizon for a separate
-conditional prefix. Reuse the original A and B-minus rows, all
-existing arrival draws, weights and noise. Keep every open count.
-This dependent recording adds no independent trial.
+unavailable. The conditional B-plus prefix uses the measured
+unfinalized horizon with all 228 original rows and a +18.878 mm
+error. This dependent recording adds no independent trial. Next
+show the sealed validation result and conditional comparison with
+the original saved observation, keeping truth out of inference.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

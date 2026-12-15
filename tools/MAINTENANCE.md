@@ -3480,6 +3480,18 @@ Import only the exported JSON in Control. Use the preselected paired
 method and seal the holdout roster before consulting source coordinates.
 The continuous readout of these same signals is a dependent measurement.
 
+If a complete continuous fit has status `open_observation`, use
+`gegi_stream_prefix.py --declaration DECLARATION --output PREFIX`
+for a separate conditional comparison. The declaration binds the
+full result, calibration, recording and affected code. Its `horizons`
+map uses the zero-based pose index, the first missing onset in ns and
+the number of processed frames in the saved open checkpoint. Retain
+the closed views verbatim. Each affected pose reuses its scheduled
+pulses, importance masses and noise at the same right-open sample
+boundary. Empty Co prefixes share one background trace per schedule.
+Only the number of cards emitted before this boundary enters the
+conditional fit. The saved full duration count remains unknown.
+
 For the paired left position, use `gegi_paired_interior.py --declaration
 PAIR --output LEFT/transport`. The declaration binds the original right
 transport and continuous clock, the reflected source coordinate and
