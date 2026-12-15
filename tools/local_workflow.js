@@ -4184,6 +4184,13 @@ function observationValidation(box,point,evidence){
     box.append(node('p','The configured position falls outside the two calibrated rays.'));
     return;
   }
+  if(row.point==='interval_only'){
+    const status=v=>v==null?'Undecided':v?'Retained':'Excluded';
+    box.append(sourceStudyRows(['Configured side','Distance (mm)','Position','Distance on either ray'],
+      [[row.side,fmt(row.distance_mm),status(row.position_retained),status(row.distance_retained)]]));
+    if(row.full_range)box.append(node('p','Every modeled distance remains possible. This observation gives no distance resolution.'));
+    return;
+  }
   const best=point.best.length===1?point.best[0]:null;
   const rows=[['Configured source',row.side,fmt(row.distance_mm),'—','—'],
     ['Isolated first triggers',best?.source_mm?best.side:row.point,distance(best?.distance_mm),
@@ -4233,8 +4240,8 @@ function showObservation(reply){
         x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
         x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
     box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
-    if(reply.validation)observationValidation(box,p,reply.validation);
   }
+  if(reply.validation)observationValidation(box,p,reply.validation);
   if(reply.validation_error)box.append(node('p',reply.validation_error,'notice'));
   const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
   box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{

@@ -3909,6 +3909,12 @@ Full ranges have their own count. A retained radius need not indicate
 a detection or a useful constraint on distance. The exposure IDs
 cannot certify that observations are independent of training.
 
+For **Cobalt cascade intervals** the scorer records `interval_only`
+and `not_applied` for the point and separate background test.
+Read position retention, distance retention and full-range counts.
+Keep an unavailable measurement in the denominator as a separate
+case. Seal each method and calibration version separately.
+
 Run `python tools/gegi_category_identifiability.py --limits BOUNDS.json
 --output .local/equality.json` to check near and far endpoints at
 equal source activities. At each endpoint the normalized geometry

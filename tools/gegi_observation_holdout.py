@@ -30,14 +30,24 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
-            hashes = {k:fit[k+'_sha256'] for k in ('calibration','region','reference')}
-            hashes.update(estimator=fit['producer']['sha256'],adapter=receipt['worker_sha256'])
+            region = fit['region']
+            if receipt.get('method')=='cascade':
+                require(region['kind']=='gegi_direct_pair_response_v1_region' and fit['decision']==region['decision'],
+                        'Keep the measured cascade region and its decision together.')
+                hashes = dict(region=fit['region_sha256'],estimator=region['producer']['sha256'])
+                views = region['observations']
+                row.update(interval_only=True,observed=[sum(v['marks'].values()) for v in views],
+                           unknown=[v['unknown'] for v in views],background='not_applied')
+            else:
+                hashes = {k:fit[k+'_sha256'] for k in ('calibration','region','reference')}
+                hashes.update(estimator=fit['producer']['sha256'])
+                point = fit['point']
+                row.update(best=point['best'],observed=point['observed'],unknown=point['unknown'],
+                           background=fit['background']['decision'])
+            hashes.update(adapter=receipt['worker_sha256'])
             require(version is None or version==hashes,'Keep analysis and calibration versions separate.')
             version = hashes
-            point = fit['point']
-            row.update(result_sha256=receipt['result_sha256'],best=point['best'],observed=point['observed'],
-                       unknown=point['unknown'],decision=fit['decision'],regions=fit['region']['regions'],
-                       background=fit['background']['decision'])
+            row.update(result_sha256=receipt['result_sha256'],decision=fit['decision'],regions=region['regions'])
         rows.append(row)
     uses = Counter(x for r in rows for x in r['exposures'])
     results = Counter(r['observation'] for r in rows if r['observation'])
@@ -81,7 +91,8 @@ def evaluate(row,xyz):
                 failure=row.get('failure'),unknown=row.get('unknown'),decision=row.get('decision'))
     peaks = row.get('best',[])
     unique = len(peaks)==1 and 'source_mm' in peaks[0]
-    item['point'] = ('unavailable' if row.get('failure') or not peaks else 'tie' if len(peaks)>1
+    item['point'] = ('interval_only' if row.get('interval_only') else
+                     'unavailable' if row.get('failure') or not peaks else 'tie' if len(peaks)>1
                      else 'position' if unique else 'no_cobalt')
     if xyz is None:
         return dict(item,group='background')

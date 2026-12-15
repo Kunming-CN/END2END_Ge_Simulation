@@ -70,8 +70,12 @@ transported. All seven positions have double deposits. Preserve
 the conditional support and the sparse off-axis limits. The native
 plan, isolated readout, paired complement and combined simultaneous
 calibration are complete. Control imports and reopens the new
-interval method. Carry interval-only results into independent
-validation without inventing a best point or background test.
+interval method. The interval-only scoring interface is complete.
+Use one prospective independent isolated observation for the new
+calibration, following the original three-clock holdout protocol.
+Freeze the source revision before drawing the position, then
+seal the measured inference before opening truth. Report full
+ranges and non-detections. End this comparison after one case.
 Keep the original
 seven paired columns and independent archive intact. Do not
 change the sealed estimator or use observed truth as calibration.

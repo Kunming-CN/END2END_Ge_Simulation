@@ -2,6 +2,15 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M4 interval-only validation.** The scorer seals and reopens a
+cascade region without requiring a point or a separate Ba test.
+The local software example and an explicitly missing case gave
+one retained full range and one unknown, both in the denominator.
+The first fixture put its saved validation links outside the
+expected private directory. Corrected the fixture paths and
+verified the saved comparison, display and both older result
+formats. No scientific observation entered these checks.
+
 **Control cascade intervals.** Linked the measured three-view
 profile 30c23c664b9224764b32a1f315b9391e831acb1df463614ffe4f5392f349b04c.
 The software example in `direct-pair-stratum-dec15/isolated/ui-fixture`
