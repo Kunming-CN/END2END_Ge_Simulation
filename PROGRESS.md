@@ -75,6 +75,26 @@ PR161 merged as e726c39d1effae89754ffd609102e3145896798f and records the
 missing center response.
 PR162 merged as 492583e2921681281bb2c1c1137973fefb9947e6. Release
 student-runtime-1508672a0cdc includes all-order geometry.
+PR163 merged as 577950c869492024b299a81f75561ca8c6d84652. Release
+student-runtime-ae3d1b875dcb includes measured strip footprints.
+
+**Continuous ambiguity in the original single view.** Reuse
+`strip-ray-bands-dec14/`, declaration
+b9419239a9aa8ec6e09e99a2e1de1baa73d0e5c6f281cb28702c1bd00a2d8cf5,
+execution/COMPLETE.json
+365e9f5acdb5f82dfb6a5eda3611b80904522da42eb4c40d2be4b833f61ca6b5
+and Control study 003a5f724643133cc206281556aed53f49d8437c4e02763cdd2306b19c1d4d23.
+All 115 interior paths propagated without new fits. On the (+1,0,+1)
+direction both original IDs 47 and 62 have paths passing the measured
+group rule at every detector-centered radius in (56.56854249,3534.11969237)
+mm. For each ID the right-far order 0 family alone spans that full open
+domain. The lower bound comes from the nearest input, the upper from the
+world screen. The near points and the parallel limit have separate witnesses.
+The opposite X sign has no demonstrated path passing that rule and remains
+undecided. Without the rule both rays have full geometric support. These
+families preserve flight lengths after the first site. Geometry alone cannot
+isolate distance for this pair under these assumptions. This result is
+independent of numerical precision in the old source integrals.
 
 **Grouped strip footprints.** In `strip-footprint-dec14/` reuse declaration
 7a67a61c8250110a32352e70346635f52a6586caff4b8ca6fae6809639036cde,

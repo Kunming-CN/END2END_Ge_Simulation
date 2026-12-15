@@ -3229,6 +3229,17 @@ An optimizer miss leaves that case undecided. Register `strip_footprint`
 beside `ordered_line_geometry`. Path counts are conditional constructions,
 independent of any source activity or probability model.
 
+`gegi_strip_ray_bands.py --declaration RUN/declaration.json --output
+RUN/execution` reads the completed footprint and its canonical geometry.
+At a first site with axial projection p and transverse offset h from the
+source ray, the incident angle to the parallel limit is atan2(h,r−p).
+Rotate all later points through its change t. Each strip or crystal
+halfspace becomes a cos(t) + b sin(t) < c. Intersect the connected open
+sectors containing each original witness, then union over those paths
+and intersect across events. The stored families and `at_radius` recover
+actual paths. Register `strip_ray_bands` with `strip_footprint`. Finite
+support is restricted to the nearest input through the world screen.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

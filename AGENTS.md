@@ -185,8 +185,10 @@ The 10,794 measured path comparisons and Control reopening are complete.
 Keep the 12 missing orders and all kinematic exclusions. A good angle can
 coexist with a large face imbalance. The 50 grouped assignments and 2,148
 path attempts are complete. Retain all results. Right near, right far and
-parallel all have joint witnesses under the measured group rule. Next
-propagate the existing paths along the source ray without new fits.
+parallel all have joint witnesses under the measured group rule. All 115
+radial families are sealed. The right ray has full geometric support over
+the declared open domain. Next connect those paths to the original pulse
+measurements. Keep split signals distinct from single-point native inputs.
 See tools/M3_SOURCE_LOCALIZATION.md for published experimental limits.
 No count, seed, exposure or threshold tuning.
 Preserve multiple solutions and far-field support.
