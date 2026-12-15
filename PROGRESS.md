@@ -2,6 +2,25 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**M5 standalone activity calibration.** The 86,364-byte
+`three-view-activity-model.json` has SHA-256
+c336a1c72ca65e1d719a0e2a4244fbac667f1d523ca42e14724aa60d4d87e9ad.
+It stores the first exclusive stop at which each of five counts
+increases, with the paired rates and support. All 380 references
+on 76 training clocks reproduce the 361 distinct count curves,
+including the common-readout changes. No private measurements,
+signal arrays, local file references or trigger IDs are included.
+
+With the normal calibration paths hidden from the software
+fixture, the five fitted solutions (de8d04a0) and the unavailable
+case (57526c9c) matched the saved examples. Both displayed in
+Control. The compact profile alone offered the fit template.
+The full profile still took precedence and the supplied-rate
+fixture retained its predictions, observed counts and prefix
+comparisons. The original linked blind result reopened unchanged.
+No new science run or blind fit. PR 219 merged at 0d0cedc and
+student-runtime-b862a6d5ea81 shipped.
+
 **M5 first independent activity fit.** In `m5-blind-activity-dec15`,
 protocol 5e88158b991c16ef5398dd58b935fb26989e9f90bc0965e88e57e5a09e730fdd
 specified 200 kBq Cs-137 and 32 kBq Co-60 with 6.756757 ms per

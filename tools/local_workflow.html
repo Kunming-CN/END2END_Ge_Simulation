@@ -1352,14 +1352,15 @@
                 <pre>{"id": 1, "trigger_time_ns": 20000, "pattern": "other"}</pre>
                 <p>Use the continuous site fits and the matching template for the selected method. The cone pattern method uses <code>gegi_spatial_stream_control.py</code> to export full-view inputs.</p>
                 <div id="gegi-mixed-card" hidden>
-                  <p>Supply <code>co_Bq</code> and the initial Ba rate in decays per second. For a Cs-137 source in secular equilibrium, replace <code>ba_initial_per_s</code> with the parent activity in becquerels. For example, use <code>"cs_equilibrium_Bq": 185000</code>. Supply only one of these two fields.</p>
+                  <p id="gegi-supplied-rates">Supply <code>co_Bq</code> and the initial Ba rate in decays per second. For a Cs-137 source in secular equilibrium, replace <code>ba_initial_per_s</code> with the parent activity in becquerels. For example, use <code>"cs_equilibrium_Bq": 185000</code>. Supply only one of these two fields.</p>
+                  <p id="gegi-compact-fit" hidden>The installed model fits unknown Cs-137 and Co-60 activities. Use the template above with the three measured views. Omit source rates. Only settled trigger times enter the fit.</p>
                   <details id="gegi-fit-input" hidden>
                     <summary>Unknown activities · Copy the Cs and Co fit template</summary>
                     <p>Use this template to fit both activities. Supply only the three measured views. Results include the zero-Co model and the four calibrated Co positions.</p>
                     <pre id="gegi-fit-template"></pre>
                   </details>
                   <p id="gegi-fit-unavailable">Fitting unknown activities requires the common equilibrium calibration.</p>
-                  <p>Export with <code>gegi_spatial_mixed_response.py --fit-activities</code> or supply rates with <code>--co-Bq</code> and either <code>--ba-initial-per-s</code> or <code>--cs-equilibrium-Bq</code>. Only settled times contribute. The original prediction includes Co and the initial Ba inventory. The linked common response also includes new Cs families.</p>
+                  <p id="gegi-mixed-export">Export with <code>gegi_spatial_mixed_response.py --fit-activities</code> or supply rates with <code>--co-Bq</code> and either <code>--ba-initial-per-s</code> or <code>--cs-equilibrium-Bq</code>. Only settled times contribute. The original prediction includes Co and the initial Ba inventory. The linked common response also includes new Cs families.</p>
                   <div id="gegi-cs-delay-reference"></div>
                 </div>
               </div>

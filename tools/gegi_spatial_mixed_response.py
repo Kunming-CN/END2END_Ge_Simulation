@@ -64,7 +64,7 @@ def fit_template(template):
                 fit_activities=True)
 
 
-def clean(raw,template,files=None):
+def clean(raw,template,files=None,*,segments=None):
     W.require(isinstance(raw,dict),'Provide a mixed-source measurement.')
     expected = dict(template)
     del expected['ba_initial_per_s']
@@ -81,7 +81,6 @@ def clean(raw,template,files=None):
         expected.update(co_Bq=raw['co_Bq'])
         expected[key] = raw[key]
     data = spatial.clean(raw,expected)
-    segments = None
     for j,name in enumerate(NAMES):
         cards = data['views'][name]['cards']
         for card,source in zip(cards,raw['views'][name]['cards'],strict=True):
@@ -312,7 +311,41 @@ def equilibrium_budget(clock,template,activity):
                 scope='Nuclear clock only. The separate common readout includes new Cs currents when available.')
 
 
+def settled_views(data):
+    import gegi_spatial_clock_patterns as times
+    views = []
+    for name in NAMES:
+        v = data['views'][name]
+        watermark = min(v['missing'],default=None)
+        stop = times.horizon(data['live_time_ns'],watermark)
+        settled = [0]*len(data['labels'])
+        pending,radial,missing_geometry = [],[],[]
+        for card in v['cards']:
+            if card['trigger_time_ns']<stop*times.DT:
+                settled[data['labels'].index(card['pattern'])] += 1
+                if card.get('intersections'):
+                    radial.append(dict(card,tick=round(card['trigger_time_ns']/times.DT)))
+                elif card['pattern'] in ('left','right','both'):
+                    missing_geometry.append(card['id'])
+            else:
+                pending.append(card['id'])
+        views.append(dict(status=v['status'],committed=len(v['cards']),patterns=settled,pending_ids=pending,
+                          stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark,
+                          radial=radial,missing_radial_ids=missing_geometry))
+    return views
+
+
+def fit_report(files,path,views,data,paired,result):
+    return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
+                activity_fit=result,labels=data['labels'],positions_mm=paired['positions_mm'],
+                scope='Local conditional fits on the supported training histories. No source selection, '
+                      'calibrated interval or classification threshold.')
+
+
 def infer(files,path):
+    if set(files)=={'cs_activity'}:
+        import gegi_cs_activity_model as portable
+        return portable.infer(files,path)
     import gegi_spatial_record_law as records
     import gegi_spatial_clock_patterns as times
     actual,template = linked(files['timeline'])
@@ -368,38 +401,20 @@ def infer(files,path):
                       and model['exposure_ns']==template['exposure_ns'],'Keep the original Cs delay calibration.')
             cs = data['cs_equilibrium_Bq']
             extra['new_family_deposits'] = model['reference'] if cs==model['reference_Bq'] else delays.project(model,cs)
-    views,banks = [],[]
-    for i,name in enumerate(NAMES):
-        v = data['views'][name]
-        watermark = min(v['missing'],default=None)
-        stop = times.horizon(data['live_time_ns'],watermark)
-        settled = [0]*len(data['labels'])
-        pending,radial,missing_geometry = [],[],[]
-        for card in v['cards']:
-            if card['trigger_time_ns']<stop*times.DT:
-                settled[data['labels'].index(card['pattern'])] += 1
-                if card.get('intersections'):
-                    radial.append(dict(card,tick=round(card['trigger_time_ns']/times.DT)))
-                elif card['pattern'] in ('left','right','both'):
-                    missing_geometry.append(card['id'])
-            else:
-                pending.append(card['id'])
-        views.append(dict(status=v['status'],committed=len(v['cards']),patterns=settled,pending_ids=pending,
-                          stop_ns=min(stop*times.DT,data['live_time_ns']),watermark_ns=watermark,
-                          radial=radial,missing_radial_ids=missing_geometry))
-        if stop and not data.get('fit_activities'):
-            for key,bank in paired['banks'].items():
-                if bank['pose']==i:
-                    banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
-                                               data['ba_initial_per_s'],views[-1],geometry))
+    views = settled_views(data)
     if data.get('fit_activities'):
         import gegi_cs_activity_fit as fit
         W.require('cs_activity' in files,'Install the common equilibrium activity response.')
         result = fit.fit(files,index,paired,clock,views)
-        return dict(kind=KIND,observation_sha256=W.sha(path),producer=bind(Path(__file__)),**files,views=views,
-                    activity_fit=result,labels=data['labels'],positions_mm=paired['positions_mm'],
-                    scope='Local conditional fits on the supported training histories. No source selection, '
-                          'calibrated interval or classification threshold.')
+        return fit_report(files,path,views,data,paired,result)
+    banks = []
+    for i,view in enumerate(views):
+        stop = times.horizon(data['live_time_ns'],view['watermark_ns'])
+        if stop:
+            for key,bank in paired['banks'].items():
+                if bank['pose']==i:
+                    banks.append(bank_response(index,paired,rates,clock,key,stop,data['co_Bq'],
+                                               data['ba_initial_per_s'],view,geometry))
     if 'cs_common' in files:
         extra['cs_readout'] = common_response(files,index,rates,paired,data,banks,views,clock)
     check = compare_prefix(calibration,data,views,paired) if calibration else None

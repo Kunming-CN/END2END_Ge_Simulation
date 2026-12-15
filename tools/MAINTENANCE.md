@@ -3825,6 +3825,23 @@ all saved alternatives before using the configuration to score
 them. The earlier paired control uses its original protocol
 and reference activities.
 
+### Install or build the three-view activity calibration
+
+For a clean student installation place `three-view-activity-model.json`
+in `.local/gegi-saved-inputs/` under the project root. Open a new
+three-view measurement in Control and select **Continuous readout ·
+Mixed source response**. With this file alone Control supplies the
+unknown-activities template. A full linked installation takes
+precedence and retains the earlier supplied-rate controls.
+
+Build the separate file from the installed linked training model
+with the scientific Python and
+`tools/gegi_cs_activity_model.py --output .local/three-view-activity-model.json`.
+Use the matching software version. The count step at tick k+1
+includes a trigger at tick k under the exclusive stopping rule.
+This representation keeps common curves shared across hypotheses.
+It includes no raw readout, saved observations or truth file.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The
