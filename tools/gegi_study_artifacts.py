@@ -6587,7 +6587,8 @@ def _summary(value, declaration=None, observation_partition=None, per_event_mixt
     if kind==INVENTORY_LOCATION:
         cases=[dict(_pick(r,('example','observation','maximizers','unavailable','retained','distances_mm','outer')),
                     completions=len(r['completions'])) for r in value['cases']]
-        return dict(result,cases=cases,confidence=value['confidence'],positions_mm=value['positions_mm'])
+        return dict(result,cases=cases,confidence=value['confidence'],positions_mm=value['positions_mm'],
+                    exposure_seconds=value['exposure_seconds'])
     if kind==CONTINUOUS_SPECTRA:
         cases=[_pick(r,('case_id','example','views','closest','scores','distances_mm','donor_choices'))
                for r in value['cases']]
@@ -7435,6 +7436,9 @@ def _artifact(root, binding, config):
         cases=[dict(copy.deepcopy(row),fit=_artifact(root,row['completion'],config)['summary']) for row in session_result['cases']]
         chain_fit_session=(session_plan,session_result,cases)
     summary = _summary(value, declaration, partition, mixture, known_inputs, arrival_inputs, refinement_source, projected_plan, chain_prepared, chain_fit, chain_proposal, chain_integral, chain_initialization, chain_fit_session)
+    if value.get('kind')==INVENTORY_POSE_READOUT and identity=='bound':
+        from gegi_cs_inventory_clock import link
+        summary['activity_clock']=link(value,saved)
     if value.get('kind')==READOUT_REGION and identity=='bound':
         from gegi_mixed_activity_sets import boundary_changes
         summary['switches']=boundary_changes(value,read)
@@ -8188,6 +8192,10 @@ def results(root, config):
             if r['kind']==INVENTORY_POSE_READOUT and r['binding_status']=='bound'),None)
         mixed_activity['inventory_location']=next((r['summary'] for r in artifacts
             if r['kind']==INVENTORY_LOCATION and r['binding_status']=='bound'),None)
+        if mixed_activity['inventory_location'] and mixed_activity['inventory_pose']:
+            from gegi_cs_inventory_clock import project_isolated
+            isolated=mixed_activity['inventory_location']
+            project_isolated(isolated,isolated['exposure_seconds'],mixed_activity['inventory_pose']['activity_clock']['budget'])
         mixed_activity['single_parent_matrix']=next((r['summary'] for r in artifacts
             if r['kind']==SINGLE_PARENT_MATRIX and r['binding_status']=='bound'),None)
         mixed_activity['parent_response_sets']=next((r['summary'] for r in artifacts
