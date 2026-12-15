@@ -3382,6 +3382,18 @@ An unobserved geometric class has no response estimate. After full
 completion register `cobalt_contact_response` with `cobalt_incidence`
 and `archive_cobalt_marks` for contact-specific bounds in Control.
 
+`gegi_cobalt_direct_parent.py --declaration INPUT --output RUN`
+uses the source tracks, exact birth energies and original pose roster.
+For each photon multiply the external survival by one minus the Ge
+survival along the chord. Propagate the probabilities of zero, one and
+two or more direct interactions by distinct source photons within a
+decay. Each line's X profile integrates its first-collision density
+between pitch boundaries and counts photons. The parent response
+counts a decay only once. Save the covariance of the eight mean
+probabilities because the emission sample is shared. The three-view
+share covariance uses first-order propagation. Register
+`cobalt_direct_parent` alongside `cobalt_incidence`.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number
