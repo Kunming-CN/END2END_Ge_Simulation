@@ -73,6 +73,7 @@ TWO_CELL_RECOIL = 'gegi_two_cell_recoil_v1'
 TWO_CELL_TERMINAL = 'gegi_two_cell_terminal_v1'
 MIXED_POSITION_ACTIVITY = 'gegi_mixed_position_activity_v1'
 PROMPT_MIXED_POSITION = 'gegi_prompt_mixed_position_v1'
+STRIP_ACTIVITY_PROFILE = 'gegi_strip_activity_profile_v1'
 PHOTON_CHAIN_FIT_CORE = 'gegi_fixed_atom_ordered_photon_chain_native_fit_v1'
 PHOTON_CHAIN_FIT_ALGORITHM = 'finite_chain_bounded_actual_native_backtracking_v1'
 PHOTON_CHAIN_FIT_SESSION = 'gegi_photon_chain_native_fit_session_v1'
@@ -181,6 +182,7 @@ STAGE_KINDS = {'latent_prepare': 'gegi_candidate_latent_integral_v1',
                'two_cell_terminal': TWO_CELL_TERMINAL,
                'mixed_position_activity': MIXED_POSITION_ACTIVITY,
                'prompt_mixed_position': PROMPT_MIXED_POSITION,
+               'strip_activity_profile': STRIP_ACTIVITY_PROFILE,
                'photon_chain_fit_session': PHOTON_CHAIN_FIT_SESSION,
                'photon_chain_initialization': PHOTON_CHAIN_INITIALIZATION,
                'photon_chain_proposal_preparation': PHOTON_CHAIN_PROPOSAL_PREPARATION,
@@ -2712,6 +2714,22 @@ def _rate_moment_identity(value,prior=None):
 
 def _identity(root, config, value, path, read):
     kind = value.get('kind')
+    if kind==STRIP_ACTIVITY_PROFILE:
+        _,cfg=read(value['declaration'])
+        _,prompt=read(cfg['prompt'])
+        _,mixed=read(cfg['mixed'])
+        _,base=read(mixed['declaration'])
+        _,stage=read(value['cesium_readout'])
+        W.require(cfg['kind']==kind+'_declaration' and cfg['prompt']==next(
+                  (_pick(a,('ref','sha256')) for a in config['artifacts'] if a.get('role')=='prompt_mixed_position'),None)
+                  and base['acquisition']==config['acquisition']['report'] and base['archive']==config['acquisition']['candidate_archive']
+                  and cfg['cobalt']==base['cobalt'] and stage['declaration']==value['declaration']
+                  and stage['producer']==value['producer'] and value['positions_mm']==mixed['positions_mm']==prompt['positions_mm']
+                  and value['cesium']['parents']==prompt['census']['parents']
+                  and [_pick(r,('id','decision','marked')) for r in value['cards']]==mixed['observed']['rows']
+                  and value['observed']['counts'][0]==len(value['cards']) and value['status']=='isolated_parent_outer_sets',
+                  'Keep the same measured roster and isolated calibration banks with their original positions.')
+        return 'bound'
     if kind==PROMPT_MIXED_POSITION:
         _,cfg=read(value['declaration'])
         _,activity=read(cfg['activity'])
@@ -5579,6 +5597,11 @@ def _mass_summary(value):
 def _summary(value, declaration=None, observation_partition=None, per_event_mixture=None, known_history_inputs=None, arrival_inputs=None, refinement_source=None, projected_plan=None, chain_prepared=None, chain_fit=None, chain_proposal=None, chain_integral=None, chain_initialization=None, chain_fit_session=None):
     kind = value.get('kind')
     result = _pick(value, ('kind', 'status', 'scope', 'original_trigger_id', 'source_mm', 'units'))
+    if kind==STRIP_ACTIVITY_PROFILE:
+        result.update(_pick(value,('positions_mm','confidence','observed','cesium','cobalt','marks')))
+        for key in ('fixed_bank','finite_calibration'):
+            result[key]=_pick(value[key],('profiles','retained','distance_set_mm'))
+        return result
     if kind==PROMPT_MIXED_POSITION:
         return dict(result,**_pick(value,('observed','independent','census','summary','positions_mm')))
     if kind==MIXED_POSITION_ACTIVITY:
@@ -7110,6 +7133,8 @@ def results(root, config):
     if mixed_activity:
         mixed_activity['prompt']=next((r['summary'] for r in artifacts
             if r['kind']==PROMPT_MIXED_POSITION and r['binding_status']=='bound'),None)
+        mixed_activity['strip_profile']=next((r['summary'] for r in artifacts
+            if r['kind']==STRIP_ACTIVITY_PROFILE and r['binding_status']=='bound'),None)
         summary.update(scientific_status=mixed_activity['status'],source_inference_status=mixed_activity['status'],
                        execution_status='completed_mixed_position_activity',ratio_available=False,
                        hypotheses=mixed_activity['positions_mm'],unresolved_original_trigger_ids=config['original_trigger_ids'])

@@ -41,6 +41,32 @@ software release student-runtime-2a549bf02592 includes the causal bounds.
 PR145 merged as 25f2cb54148222ff58829594e01bbaa5f0419033. The shared
 software release student-runtime-38610ac19d79 includes the two activity
 assignments in Control.
+PR146 merged as e85f8e90a2ddde65380b65ff56ad53af06b82cb7. The shared
+software release student-runtime-d5381e912b8c includes the early Cs137 bank.
+
+**Continuous Co60 activity fraction from measured contacts.** Session
+92668 used the original 70 accepted cards, including 45 noncandidates.
+X and Y prefixes and both guards are present on both card types.
+All 98 isolated Co60 responses were reused, with 8/37/11/38 triggers
+in left far, left near, right far, right near order, each per 500 parents.
+The new isolated Cs137 readout gives 77 triggers and 13 quiet records.
+Five missing currents and two birth-dependent delays remain open.
+The full Cs137 denominator is 300,000. No new native or transport work.
+
+The 35 simultaneous binomial bounds project analytically over all Co60
+fractions. Holding the simulated banks fixed leaves left near
+[0.127907,0.187433] and right near [0.125790,0.240863]. Including
+calibration sampling uncertainty gives left far [0.171078,1],
+left near [0.064581,0.490584], right far [0.153697,1] and right near
+[0.063333,0.516588]. Both radii survive. These 95% outer sets assume
+isolated single-card parents, fixed phase and no electronic noise.
+They do not give coverage for the shared continuous readout. Control
+reopened strip-activity-profile-dec14 with both projections. Under
+`.local/gegi-reconstruction-v1/m3-candidates-dec03/strip-activity-profile-dec14/`,
+declaration.json 7d094acfa525244f14704dd452cb694b1f4650e75abe5a1de21924a3919c669b.
+execution/cesium.json ac3a35f9ab68c90233377033402cca6df0bc0af9cc34606124c816036d989baa.
+execution/COMPLETE.json f2d0490a8bcc78a79e5067f2cc2bd59570e0501af06484fcdc669a6f20c60e8c.
+study.json e0e87aa8b13e7416c235c391e6bf69972b4fb6ff159b08bfa16e1b6b0fb0038b.
 
 **Early Cs137 response in the mixed acquisition.** Reused all 30
 archived cs137-left transport blocks from gegi-10m. Of 300,000 parents,

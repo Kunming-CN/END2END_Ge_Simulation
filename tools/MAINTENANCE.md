@@ -3002,6 +3002,25 @@ completion. Other incomplete tests remain unresolved. Register the
 result as `prompt_mixed_position` alongside the original
 `mixed_position_activity` to see both comparisons in Control.
 
+Run `gegi_strip_activity_profile.py --declaration INPUT --output DIRECTORY`
+in the readout environment. The saved Co60 first-step IDs give the exact
+union of the two strip lists and guards. Keep all accepted records, including
+noncandidates. Only the missing isolated Cs137 card responses need calculation.
+Register `strip_activity_profile` alongside `prompt_mixed_position`.
+
+This approximation gives each parent at most one card. For each face use
+the indicator of any contact in the first k strips for each k from 1 to 16.
+Include both guard indicators and total trigger incidence. Project the
+35 simultaneous Clopper–Pearson bounds onto the continuous Co60 fraction.
+Use the first N−1 births conditional on the final time, allowing zero or
+one hit from the final parent. Each unqualified or birth-dependent Cs137
+mark can contribute zero or one. For a fixed bank apply the Bonferroni
+correction over the measured marks. For independent finite parent samples
+include all five calibration populations in the correction. The projection
+is an outer set because the bounds do not force joint mark attainability.
+The timing interval is separate. The isolated calculation omits absolute
+phase effects, noise, pileup and multiple cards per parent.
+
 For a physical three-site fit initialized from a completed measured
 profile, use the physical declaration below with `saved_position_onset`.
 For absorption this object contains only `completion`, a binding to the
