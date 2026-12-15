@@ -69,6 +69,20 @@ PR158 merged as 0323df990b09e3b81a6018d32ab9f180d321c4ca. The shared
 software release student-runtime-17f58e4e3a8f includes continuous spectra.
 PR159 merged as f68dc64b761154a8f4497a383351c3f5a0ad77f6. The shared
 software release student-runtime-5381a6d49beb includes count-stop spectra.
+PR160 merged as cf88011c028f78385bf14ec40caef12e50eb338a. The shared
+software release student-runtime-bf5345e1c01b includes measured pairings.
+
+**Missing X14/Y02 calibration for 47.** Contact IDs (14,19) were absent
+from both source archives of the 216-cell center calibration. Session
+51580 reused the identical field and native response. All 11 original
+500 keV center injections at depths −5 through +5 mm ended at step_limit
+in 56.25 s total. None qualifies. Keep both unavailable pairings.
+No replacement template is available and no empty bank was merged.
+Under `measured-line-topologies-dec14/` retain cell-14-19.json
+1c70502236144a3f64719d91779571697a88c87b3853a36a4f62065b7ac9e731,
+cell-14-19/plan.json e9d6ecdb80a7cc3c9a445f018bd7e717ac7bbd30b4019da97699b41d3f6a7750
+and cell-14-19/native-complete.json
+cabe0b83736b0c3943f24c084326a9b4c2a54dd9a67131e7db7f8706fa83187c.
 
 **Measured line-region inputs and published methods.** See the
 [M3 literature and code comparison](tools/M3_SOURCE_LOCALIZATION.md).
