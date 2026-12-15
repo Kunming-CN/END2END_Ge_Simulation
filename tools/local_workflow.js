@@ -4327,6 +4327,15 @@ function sourceStudyMixedActivity(data){
           f.initial_barium_mean_rate_per_s?.toPrecision(4)??'—',f.log_relative?.toFixed(3)??'—',f.updates??'—',f.status]))),
       node('p','Each value is relative to saturated calibration and observed counts. A small update can occur at a poor fit. The bounds above retain the remaining unknowns.','muted'));
   }
+  if(data.archive_cobalt_marks){
+    const g=data.archive_cobalt_marks;
+    panel.append(node('h4','Independent Co-60 response at '+position(g.position)+' mm'),
+      node('p',g.n+' parents produced '+g.summary.trigger+' known triggers, '+g.quiet+' quiet outcomes and '+g.unknown+
+        ' unknown outcomes. The simultaneous trigger probability bounds are '+g.limits.trigger.map(x=>(100*x).toFixed(3)).join('–')+'%.'),
+      sourceStudyRows(['Original pilot split','Parents','Known triggers','Unseen in archive'],
+        Object.entries(g.comparison).map(([k,r])=>[k,r.n,r.known_triggers,Object.values(r.unseen).reduce((a,b)=>a+b,0)])),
+      node('p','The independent archive represents only this local source position. Other detector poses retain their original calibration.','muted'));
+  }
   if(data.inventory_pose){
     const study=data.inventory_pose,s=study.summary;
     const display=(row,key)=>row.views.map(id=>study.recordings[id][key]??'Open').join(' / ');

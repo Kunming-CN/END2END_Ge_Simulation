@@ -89,6 +89,12 @@ PR168 merged as 0afbdfbc594204ad78dfac064f910122faa20547. Release
 student-runtime-a60ab7b8e506 includes joint response regions.
 PR169 merged as 79cc5946957d948d7b4032d85f82e8c916481f6d. Release
 student-runtime-d094990fac57 includes isolated known-trigger likelihoods.
+PR170 merged as 8276eccff5446fd8ae238bd30bb16990f126b703. Release
+student-runtime-ff4b63258513 includes the current-boundary archive worker.
+The independent measurement reducer is implemented. Its declaration in
+`archive-cobalt-response-dec14/marks-declaration.json` is
+e17758f8ced1d80ce38b60c27fd2afd484cc0a50507e24cd93fb819c27c3442d.
+Read only completed blocks. Full readout and Control reopening are pending.
 
 **Current-boundary cobalt archive collection started.** Under
 `archive-cobalt-response-dec14/` the declaration is
