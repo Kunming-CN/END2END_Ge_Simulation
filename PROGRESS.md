@@ -81,6 +81,30 @@ PR164 merged as b347d24d3c347e6d65f1917d8b567f06c7c82210. Release
 student-runtime-814aa6710638 includes the continuous radial families.
 PR165 merged as 97591cfadf140e6f37d53482cf77ab7494b78066. Release
 student-runtime-a776befa84eb includes the nine waveform comparisons.
+PR166 merged as f5537e0c73a0dd85fd2af5f708578aced02e4e50. Release
+student-runtime-a9fbb6b3fe7e includes three-view pattern comparisons.
+
+**Single-parent measured response matrix.** Under
+`single-parent-matrix-dec14/` reuse declaration
+70fa5c58968a21281c789b8226762233fc484e031d8537a23856fcda1279f015,
+session 50123 exit 0, execution/COMPLETE.json
+e9561c700182dcc8caaf834c78dd212791c3e7aa1c43b9776576bb671ecd8c5e,
+reopened study 80333289be601e7f862153f0198b533903e07a6545e38166cac69b417399986f.
+Recovered the previously unsaved first-trigger energies on 506 isolated
+records with identical ADC digests, sample counts, flags and trigger
+decisions. No new random draws, transport or drift. The calibration Co
+half has 48 triggers in 2,000 parents with 40 distinct measured patterns
+(9 guard, 20 below, 19 above). The second half has 59 in 2,000 and stays
+separate. Independent Co observations have 92 triggers and 1 unknown in
+3,003 parents. Initial Ba deaths have 307 triggers and 5 unknowns in
+14,328 parents. Preserve their 66 guards and 27 other missing energies.
+Per exposure only the combined marks enter the observed counts.
+
+All 16 known two-rate response designs have rational rank 2 and all
+24 pairwise designs rank 3. These are empirical frequencies. A 0/250
+trigger block still has an upper simultaneous probability of 0.03102.
+Keep the per-case calibration envelopes and every quiet parent. Rank
+cannot assign a source or certify separation with finite calibration.
 
 **Three-view spatial marks.** Reuse `three-view-strip-patterns-dec14/`,
 declaration 92da5b8957829ecfb9d0c24ab0094b3420ce1842539f5fd4146bf568b8cfa526,

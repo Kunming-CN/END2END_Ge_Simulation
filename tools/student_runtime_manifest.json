@@ -180,6 +180,7 @@
       "tools/gegi_pose_inventory.py",
       "tools/gegi_inventory_pose_readout.py",
       "tools/gegi_initial_inventory_location.py",
+      "tools/gegi_single_parent_matrix.py",
       "tools/gegi_spectral_calibration.py",
       "tools/gegi_continuous_spectra.py",
       "tools/gegi_clock_spectra.py",

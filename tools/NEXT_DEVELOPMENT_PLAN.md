@@ -506,6 +506,16 @@ from continuous pileup. Establish the identifiable source parameters
 before another reconstruction or new simulation. Report failure and
 unavailability alongside position errors on independent cases.
 
+The response matrix is sealed. The known-frequency rate and position
+columns are independent, but high-dimensional marks remain sparse.
+Use the declared exclusive guard, missing, below, in-window and above
+classes for conservative joint limits. Retain the exact contact labels
+in the observation and response. Include both rates and their common
+exposure. Enforce that exclusive expected counts sum to the triggering
+intensity. Include silent probability in the per-parent calibration
+and unknowns in all limits. Compare independent cases without knowing
+the position during fitting. No extra exposures or replacement marks.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
