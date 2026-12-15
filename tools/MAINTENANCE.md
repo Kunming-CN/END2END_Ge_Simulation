@@ -3490,6 +3490,23 @@ three offsets before computing equal-exposure shares. Register
 and `single_parent_matrix`. The range control is conditional on either
 of the two known rays and describes direct interactions only.
 
+`gegi_pose_range_information.py --declaration INPUT --output RUN`
+uses the two-ray response, independent measurement calibration and
+original declared rates to model one independent exposure per pose.
+Register `pose_range_information` with `pose_range_response` and
+`pooled_pose_response`. For the rate vector a p(r) + h b, p is the
+direct Co offset vector, b contains Ba trigger probabilities and a,h
+are free amplitudes. Project onto w = p × b to remove both rate
+directions. The squared distance sensitivity is (a w·p′)². Divide
+the two projected noise terms by this sensitivity. With n exposures
+of T seconds, the counting variance in each measured rate is the
+rate divided by nT. Independent background calibration contributes
+h² b(1−b)/N, with its own fixed number N of calibration decays.
+The local Cramér–Rao bound applies to unbiased estimation inside a
+segment. The tool also solves for other positions and strengths with
+identical modeled means. Singular segments remain unresolved. This
+planning calculation excludes energy and contact information.
+
 `gegi_pose_range_profile.py --declaration INPUT --output RUN` combines
 the above `response` and the original `pooled` isolated measurements.
 Each segment joins two nonnegative Co columns in the presence of a

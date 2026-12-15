@@ -4461,6 +4461,38 @@ function sourceStudyMixedActivity(data){
     slider.oninput=showRange;
     showRange();
   }
+  if(data.pose_range_information){
+    const g=data.pose_range_information,side=node('select'),repeats=node('input'),table=node('div');
+    side.add(new Option('Left ray','left'));side.add(new Option('Right ray','right'));
+    side.setAttribute('aria-label','Source ray');
+    repeats.type='number';repeats.min='1';repeats.step='1';repeats.value='1';
+    repeats.setAttribute('aria-label','Number of independent exposures per pose');
+    const span=values=>Math.min(...values).toFixed(2)+'–'+Math.max(...values).toFixed(2);
+    function showInformation(){
+      const n=Number(repeats.value);
+      if(!Number.isSafeInteger(n)||n<=0){
+        table.replaceChildren(node('p','Enter a positive whole number of exposures.'));
+        return;
+      }
+      table.replaceChildren(node('p','Total time per pose '+fmt(n*g.seconds*1000)+' ms with the original background calibration.'),
+        sourceStudyRows(['Distance (mm)','Local SD lower bound (mm)','Limit at fixed calibration (mm)','Equal variance contributions (exposures)','Other exact matches'],
+          g.results.filter(r=>r.side===side.value).map(r=>{
+            const rows=r.completions,summary=r.summary;
+            if(!summary.sd_bound_mm)return [fmt(r.distance_mm),'Unidentified','—','—','—'];
+            return [r.distance_mm.toFixed(2),
+              span(rows.map(v=>Math.sqrt(v.count_variance_mm2/n+v.calibration_variance_mm2))),
+              span(summary.calibration_limit_mm),summary.equal_contribution_exposures?span(summary.equal_contribution_exposures):'—',
+              r.unresolved_cases?'Undecided':r.alternative_cases+' / '+rows.length+' cases'];
+          })));
+    }
+    const countLabel=node('label','Independent exposures per pose ');
+    countLabel.append(repeats);
+    panel.append(node('h4','Counting time and background calibration'),
+      node('p','This planning model uses three trigger totals with both rates unknown. Each exposure lasts '+fmt(1000*g.seconds)+
+        ' ms per pose. Changing the count here starts no simulations.'),side,countLabel,table,
+      node('p','SD means standard deviation for a locally unbiased distance estimate under the assumed response. The ranges span possible outcomes of the unknown calibration events. These bounds do not describe realized errors, confidence intervals or fits using energy and strip information.','muted'));
+    side.onchange=showInformation;repeats.oninput=showInformation;showInformation();
+  }
   if(data.interior_measurement){
     const g=data.interior_measurement,r=g.report;
     panel.append(node('h4','Independent interior exposure'),

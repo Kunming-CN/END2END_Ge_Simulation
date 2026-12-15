@@ -35,6 +35,9 @@ The interior 54 mm per axis Co and initial Ba transports are now
 complete. Preserve the fresh observations and their clocks. Collect
 the prepared 25 and 71 groups serially after the archive and the
 121 guided inputs. The measured fit uses only combined counts.
+The isolated three-count information calculation is sealed. Its
+local precision bounds assume exact geometry and finite background
+calibration. Preserve the independent exposure for actual inference.
 
 ## Current owner update — 2026-12-14
 
