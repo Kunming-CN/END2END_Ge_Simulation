@@ -2,6 +2,12 @@
 
 ## Current continuation — 2026-12-15
 
+Student import and export of measured cards are complete. Keep
+the same templates and observation IDs. Do not add old results,
+source rates or validation fields to the exported measurement.
+Stored positions are a separate upstream product. Use only the
+existing software examples for any new portable conversion.
+
 The measured-card import is complete in Control. Use source
 measurements only, never saved fit results or simulation truth.
 Older cone files lack some electronic clock fields. Preserve this

@@ -4177,6 +4177,8 @@ function observationControls(){
   list.disabled=observationBusy;
   $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!(file.files.length||useCards&&patternSources.has(list.value));
   $('gegi-observation-reopen').disabled=observationBusy||!list.value;
+  $('gegi-pattern-export').hidden=!patternSources.has(list.value);
+  $('gegi-pattern-export').disabled=observationBusy;
 }
 function observationExtensions(box,reply){
   if(reply.extensions_error)box.append(node('p',reply.extensions_error,'notice'));
@@ -4799,6 +4801,22 @@ function showObservation(reply){
       observation_sha256:r.observation_sha256,calibration_sha256:r.calibration_sha256,
       region_sha256:r.region_sha256,background_sha256:r.blank_sha256??r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
   }));
+}
+async function exportObservationPatterns(){
+  const key=$('gegi-observation-list').value;
+  if(observationBusy||!patternSources.has(key))return;
+  observationBusy=true;observationControls();
+  const status=$('gegi-observation-status');
+  try{
+    const url=observationRoute+'/patterns?id='+encodeURIComponent(key);
+    const response=await fetch(url,{headers:{'X-Control-Token':token},cache:'no-store'});
+    if(!response.ok)throw Error((await response.json()).error||'Could not export the measurement.');
+    const blob=URL.createObjectURL(await response.blob()),link=node('a');
+    link.href=blob;link.download='three-view-patterns.json';
+    link.click();setTimeout(()=>URL.revokeObjectURL(blob),1000);
+    status.textContent='Measurement export prepared. Choose Fit unknown activities or Predict at supplied activities when importing this file.';
+  }catch(error){status.textContent=error.message;}
+  finally{observationBusy=false;observationControls();}
 }
 async function observationBody(method,file){
   const mode=method==='mixed'&&patternImport?$('gegi-pattern-action').value:'';
@@ -6784,6 +6802,7 @@ $('gegi-pattern-action').onchange=()=>selectObservation(!$('gegi-observation-lis
 $('gegi-observation-list').onchange=()=>selectObservation(false);
 $('gegi-observation-analyze').onclick=()=>openObservation(true);
 $('gegi-observation-reopen').onclick=()=>openObservation(false);
+$('gegi-pattern-export').onclick=exportObservationPatterns;
 $('gegi-study-refresh').onclick=refreshSourceStudies;
 $('gegi-study-register').onclick=()=>registerSourceStudy();
 $('gegi-study-holdout').onclick=()=>registerSourceStudy(true);

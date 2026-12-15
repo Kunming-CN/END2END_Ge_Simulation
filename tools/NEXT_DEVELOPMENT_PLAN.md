@@ -2,20 +2,23 @@
 
 ## Continuous source inference — 2026-12-15
 
-M5 common-readout development, independent comparison, compact
-calibration and measured-card import are complete. Preserve the
-first blind boundary fit and the lower zero-Co residual. Keep
-position and activity accuracy unresolved. No new exposure,
-parameter search or scoring of earlier observations.
+The M5 student activity workflow and measured-card exchange
+are complete. End this round of interface changes. Use the
+combined calibration 6ac93e8714e1 and retain the earlier fit-only
+variant. Preserve the lower zero-Co residual of the first blind
+measurement and every boundary and open view. No new exposure,
+parameter search or accuracy claim.
 
-Finish the student measurement exchange by making the existing
-measured pattern cards available directly from a saved observation
-in Control. Save only measurement metadata and cards. Exclude
-activity settings, fitted results, source labels and validation.
-A saved cone-only measurement must retain its original metadata
-without an invented timeline. Exercise the export and re-import
-with the existing software examples only. Keep the same analysis
-IDs and stop this round of interface work when both modes agree.
+The position-to-pattern converter still depends on a development
+timeline. For a portable reconstruction, use the existing
+anonymous position result, its measured event clock, the matching
+center calibration identity and the original angular settings.
+Reuse the signed cone and pattern code. Supply any missing
+calibration constants separately from the software without
+exposing measured windows or histories. Keep all alternatives,
+unavailable energies and unresolved events. Use software examples
+only. Finish when the same position inputs yield the same cards
+without access to the development timeline.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

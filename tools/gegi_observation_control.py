@@ -375,19 +375,32 @@ def results(root,key):
     return dict(receipt=receipt,result=W.read(file('result.json')))
 
 
+def measured_patterns(root,key):
+    """Read just the normalized measurement of a saved analysis, without requiring its calibration."""
+    import gegi_spatial_stream_control as spatial
+    folder = directory(root,key)
+    receipt = W.read(safe_path(folder,'COMPLETE.json'))
+    path = safe_path(folder,'observation.json')
+    W.require(receipt['id']==key and receipt.get('method') in ('mixed','spatial')
+              and receipt['observation_sha256']==W.sha(path),'Use a saved measurement with cone patterns.')
+    source = W.read(path)
+    fields = ('calibration_input_sha256','prediction_sha256','poses_mm','rotation_y_deg','initial_ba_mm',
+              'exposure_ns','live_time_ns','labels','views')
+    result = {k:source[k] for k in fields}
+    # The mixed reader retains signed intersections. A cone-only record can contain labels alone.
+    for k in ('timeline_sha256','sample_period_ns','phase_ns','context_limit'):
+        if k in source:
+            result[k] = source[k]
+    return dict(result,kind=spatial.KIND+'_input')
+
+
 def import_patterns(root,request,template):
     """Reuse measured cards only. The requested analysis supplies its own activity fields."""
     import gegi_spatial_mixed_response as mixed
     W.require(('saved' in request)!=('measurement_json' in request),
               'Select one saved observation or one measured pattern file.')
     if 'saved' in request:
-        key = request['saved']
-        folder = directory(root,key)
-        receipt = W.read(safe_path(folder,'COMPLETE.json'))
-        path = safe_path(folder,'observation.json')
-        W.require(receipt['id']==key and receipt.get('method') in ('mixed','spatial')
-                  and receipt['observation_sha256']==W.sha(path),'Use a saved measurement with cone patterns.')
-        source = W.read(path)
+        source = measured_patterns(root,request['saved'])
     else:
         W.require(isinstance(request['measurement_json'],str),'Choose an observation JSON file.')
         source = W.decode_json(request['measurement_json'])
@@ -416,8 +429,12 @@ def analyze(studies,raw,method='marginal'):
     """Reserve the existing workflow while the installed scientific Python runs."""
     root,workflow = studies.root,studies.workflow
     settings = observation_profile(root,method)
-    if method=='mixed' and isinstance(raw,dict) and raw.get('kind')=='gegi_import_patterns_v1':
-        raw = import_patterns(root,raw,settings['template'])
+    if method=='mixed' and isinstance(raw,dict):
+        import gegi_spatial_stream_control as spatial
+        if raw.get('kind')=='gegi_import_patterns_v1':
+            raw = import_patterns(root,raw,settings['template'])
+        elif raw.get('kind')==spatial.KIND+'_input':
+            raise W.ControlError('This file has no activity settings. Choose Fit unknown activities or Predict at supplied activities.')
     files = observation_files(root,method,settings,raw)
     if method=='mixed':
         import gegi_spatial_mixed_response as mixed

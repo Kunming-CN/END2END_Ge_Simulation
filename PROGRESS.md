@@ -2,6 +2,17 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured-only exchange.** Control exports the normalized
+three-view patterns by saved ID without reading a fit, calibration
+or truth file. The supplied-rate and fit software examples yielded
+the same 1272 bytes (SHA-256
+d620211242eebbaedf7c1335ee9a83a60862974409a94b6a6e06ca140bfcbb66).
+The local HTTP round trip from the exported file and from a saved
+ID reopened c08a2fff and 7e996b48 unchanged. A legacy label-only
+fixture retained its absent clock extensions and radii. No physical
+data or downloads were initiated. PR 222 merged at fc5286c and
+student-runtime-6abc9071aaa7 shipped.
+
 **Three-view measurements in Control.** New activity analyses
 accept an existing mixed or cone-pattern file, or the measured
 input of a saved analysis. A new fit omits earlier rates. A

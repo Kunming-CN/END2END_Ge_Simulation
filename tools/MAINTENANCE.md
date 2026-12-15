@@ -3861,6 +3861,15 @@ calibration and the user's knowledge of the original sample
 clock for omitted electronics fields. Explicit clock mismatches
 are rejected. Use **Open saved result** for a read-only lookup.
 
+Use **Export measured patterns** on a selected saved result to
+download `three-view-patterns.json`. The local observation route
+`/patterns?id=ID` reads the normalized measurement and its receipt.
+It does not load the saved result, its validation attachment or
+the original calibration. The output has the cone-pattern input
+type with any recorded electronics fields and signed intersections.
+Choose an activity analysis at import time. Neither mode treats a
+second use of the same recording as an independent exposure.
+
 ### Three-view Cs activity and inventory
 
 Open `initial-inventory-location-dec14` in saved studies. The
