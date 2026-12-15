@@ -3445,6 +3445,17 @@ positions, distances in mm, Co activity in Bq and mean initial Ba
 death rate per second. An unbounded upper endpoint is null.
 Do not apply this calibration to its donors or to continuous streams.
 
+Add `--range-response RANGE/COMPLETE.json` with the matching geometric
+response to obtain `continuous_range`. Its known-only point fit can
+be estimated, background-only or unavailable. A feasible zero lower
+bound for the Co rate leaves both rays unconstrained, even when the
+known-only fit has a unique maximum. Otherwise the segment projection
+divides all intensities by the expected number of Co parents and uses
+the normalized right endpoint amplitude as its distance coordinate.
+Allowing separate Co calibration scales at the two ends gives a
+conservative outer interval. Retain any undecided segment and its
+solver status. The bounds apply only within the modeled rays.
+
 ### Continuous exposure clocks
 
 `gegi_pose_range_response.py --declaration INPUT --output RUN` uses

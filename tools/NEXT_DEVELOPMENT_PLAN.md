@@ -42,10 +42,9 @@ over each segment, retaining any needed relaxation explicitly. Keep
 the continuous electronics and isolated-parent experiments distinct.
 The two-ray isolated profile is now complete. All four saved zero-Co
 witnesses extend to both full segments. Keep cases 1 and 4 unavailable.
-Next carry the continuous range fit to the existing independent count
-interface and expose the exact distinction between unavailable,
-unconstrained and fitted distance. Keep the calibration donors out
-of new observations. Use independent input at an interior position
+The independent count interface accepts the continuous response and
+separates unavailable, unconstrained and fitted distance. Keep the
+calibration donors out of new observations. Use independent input at an interior position
 for M4, preserving the current single-worker ordering. Do not tune
 the two successful examples or recalculate the old four cases.
 

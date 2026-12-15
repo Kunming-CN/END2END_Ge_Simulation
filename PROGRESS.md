@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR188 merged as b4713bb926f3044ed064159def6618b9c8c7b41f. Release
+student-runtime-b3fe3e629ff3 includes the two-ray isolated profile.
+The first 15 native blocks retain 11706 groups and 11501 qualified.
+
+**Independent range input.** The optional `--range-response` input to
+`gegi_measured_pose_inference.py infer` now connects the two-ray
+fit to independent counts. It uses the sealed independent calibration
+and matching geometric endpoints. A zero lower Co bound at a feasible
+endpoint certifies the full bracket at all poses. Otherwise a linear
+fractional projection permits independent endpoint class scales, an
+outer relaxation. Independent measurement execution is pending. The
+four earlier examples contributed Ba donors and cannot serve as new
+measurements with this calibration.
+
 PR187 merged as af79679ad818f2d56f1ba8a73e15af0fb68cef03. Release
 student-runtime-a89420b385db includes the geometric range control.
 Session 95366 completed measured block 13. First 14 blocks have
