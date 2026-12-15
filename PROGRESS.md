@@ -2,6 +2,27 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Three-view measurement in Control.** Under Saved analyses →
+Source studies → Analyze a three-view observation, the existing joint
+position and conditional Ba routines now use the same isolated marks.
+The installed three-file profile has digest
+ab9f257d0f48777b9f09d4e21a4bb7d614093ddebfe7b9e954609338b15e98a2.
+Results reopen by measurement and calibration content. Both rays,
+the zero-Co possibility, activity bounds and background decision
+stay distinct from the known-signal optimum.
+
+In `observation-control-dec15` the local HTTP check used synthetic
+counts 1/1/0 with 0/0/1 unknown and one guard with missing energy.
+It stripped labels, rejected repeated contacts and reopened the saved
+analysis through both routes without rewriting the files. Receipt
+879ad2adb6316b1b2d72155eb64aa8e1a53eaf92461c1950f4e34c8d6806b8ce
+stays with the isolated UI fixture outside the observation list.
+The report renderer displayed both rays and both decisions in a
+scripted DOM check. The first profile write failed on a synced-drive
+hard link. The adapter now creates new inputs exclusively and verifies
+their contents. No archived observation was rescored. These checks
+provide no additional evidence of measurement accuracy.
+
 **Archived Co-only positive controls.** The background test was frozen
 at d70e9c2b6c804e6dfcc3be4338d0d0ba01b6dfae. Under
 `background-controls-dec15` declaration

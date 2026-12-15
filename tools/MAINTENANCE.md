@@ -3663,6 +3663,20 @@ Each linear program shares a column across poses within an amplitude.
 Normalizing the two endpoint amplitudes to sum to one gives the
 distance projection when zero Co has been excluded.
 
+For Control, place the matching three files under `.local/` and run
+`python tools/gegi_observation_control.py link --calibration CAL.json
+--limits BOUNDS.json --reference REFERENCE.json` from the project root.
+This records the installed files and their digests in
+`.local/gegi-saved-inputs/three-view.json`. Under Saved analyses →
+Source studies → Analyze a three-view observation, import the isolated
+JSON shown there. The existing transport environment runs both analyses
+on the same measured fields. The local record in `.local/gegi-observations/`
+uses the measurement and three calibration digests as its key. Changes
+to file names and truth labels leave the result unchanged. Reopening
+uses the original observation and result digests, even without the
+calibration installed. Calibration and observations stay outside the
+student software archive.
+
 For one combined measurement run `gegi_joint_position.py --calibration
 CAL.json --limits BOUNDS.json --observation INPUT.json --output RESULT.json`.
 Pass the derived aligned calibration, its matching simultaneous bounds

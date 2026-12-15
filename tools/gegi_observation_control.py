@@ -1,0 +1,199 @@
+"""Control adapter for independent isolated GeGI measurements at the three fixed poses."""
+from __future__ import annotations
+
+import argparse
+import math
+import os
+from pathlib import Path
+import re
+
+from local_ui_jobs import safe_path
+import scenario_workflow as W
+
+PROFILE = '.local/gegi-saved-inputs/three-view.json'
+OUTPUTS = '.local/gegi-observations'
+KIND = 'gegi_three_view_control_v1'
+POSES = ('a','b_minus','b_plus')
+INPUTS = ('calibration','limits','reference')
+ID = re.compile('[0-9a-f]{64}')
+
+
+def measurement(raw):
+    """Keep only the experimental fields. The estimation routines never receive labels."""
+    W.require(type(raw) is dict and raw.get('kind')=='gegi_measured_mark_range_v1_observation'
+              and type(raw.get('views')) is dict and set(raw['views'])==set(POSES),
+              'Use an isolated observation with views a, b_minus and b_plus.')
+    seconds = raw.get('seconds')
+    W.require(type(seconds) in (float,int) and 0<seconds<math.inf,
+              'Specify the same positive exposure in seconds for every view.')
+    views = {}
+    for name in POSES:
+        view = raw['views'][name]
+        W.require(type(view) is dict and type(view.get('unknown')) is int and view['unknown']>=0
+                  and type(view.get('triggers')) is list,
+                  f'Provide a trigger list and a nonnegative unknown count for {name}.')
+        triggers = []
+        for i,item in enumerate(view['triggers'],1):
+            W.require(type(item) is dict and 'energy_keV' in item,
+                      f'Provide energy_keV or null for {name} trigger {i}.')
+            e,guard = item['energy_keV'],item.get('guard')
+            flags,ids = item.get('energy_flags'),item.get('first_step_contacts')
+            W.require((e is None or type(e) in (float,int) and -math.inf<e<math.inf)
+                      and type(flags) is list and all(type(f) is str for f in flags)
+                      and type(guard) is bool and ('guard_collection' not in flags or guard)
+                      and type(ids) is list and all(type(c) is int and 1<=c<=34 for c in ids)
+                      and len(set(ids))==len(ids),
+                      f'Check energy, flags, guard and unique contacts 1–34 for {name} trigger {i}.')
+            triggers.append(dict(first_step_contacts=ids,energy_keV=e,guard=guard,energy_flags=flags))
+        views[name] = dict(unknown=view['unknown'],triggers=triggers)
+    return dict(kind=raw['kind'],seconds=seconds,views=views)
+
+
+def asset(root,ref):
+    W.require(ref['ref'].startswith('.local/'),'Keep measured calibration files in .local.')
+    path = safe_path(root,ref['ref'])
+    W.require(W.sha(path)==ref['sha256'],'Three-view calibration changed. Link its matching files again.')
+    return path
+
+
+def preserve(path,value):
+    # A synced project folder may not support the hard links used by write(fresh=True).
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if not path.exists():
+        with path.open('xb') as stream:
+            stream.write(W.encoded(value)+b'\n')
+    W.require(W.read(path)==value,'Preserve the existing three-view file. Its contents differ.')
+
+
+def link(calibration,limits,reference):
+    """Link three installed data products by content without copying training rows."""
+    files = {}
+    for k,path in zip(INPUTS,(calibration,limits,reference),strict=True):
+        ref = dict(ref=path.absolute().relative_to(W.ROOT).as_posix(),sha256=W.sha(path))
+        asset(W.ROOT,ref)
+        files[k] = ref
+    cal,band,bg = map(W.read,(calibration,limits,reference))
+    W.require(cal['kind']=='gegi_position_mark_range_v1_calibration' and 'aligned' in cal
+              and band['kind']=='gegi_position_region_v1_calibration'
+              and bg['kind']=='gegi_background_test_v1_reference'
+              and band['source']['sha256']==files['calibration']['sha256']==bg['calibration']['sha256']
+              and bg['limits']['sha256']==files['limits']['sha256'],
+              'Use the aligned calibration, its simultaneous bounds and matching Ba reference.')
+    for item in (cal,band,bg):
+        source = item['producer']
+        W.require(source['ref'].startswith('tools/') and W.sha(safe_path(W.ROOT,source['ref']))==source['sha256'],
+                  'Use calibration files from the matching software version.')
+    path = safe_path(W.ROOT,PROFILE)
+    data = dict(kind=KIND+'_inputs',files=files)
+    preserve(path,data)
+
+
+def directory(root,key):
+    W.require(type(key) is str and ID.fullmatch(key),'Select a saved three-view observation.')
+    return safe_path(root,OUTPUTS+'/'+key)
+
+
+def identity(raw,files):
+    return W.digest(dict(kind=KIND,measurement=raw,files={k:files[k]['sha256'] for k in INPUTS}))
+
+
+def options(root):
+    output = safe_path(root,OUTPUTS)
+    rows = []
+    if output.is_dir():
+        for item in output.iterdir():
+            if not ID.fullmatch(item.name):
+                continue
+            receipt = safe_path(root,OUTPUTS+'/'+item.name+'/COMPLETE.json')
+            if receipt.is_file():
+                entry = W.read(receipt)
+                rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed']))
+    return dict(ready=safe_path(root,PROFILE).is_file(),saved=sorted(rows,key=lambda r:r['created'],reverse=True))
+
+
+def results(root,key):
+    directory(root,key)
+    def file(name):
+        return safe_path(root,OUTPUTS+'/'+key+'/'+name)
+    receipt = W.read(file('COMPLETE.json'))
+    W.require(receipt['id']==key and receipt['result_sha256']==W.sha(file('result.json'))
+              and receipt['observation_sha256']==W.sha(file('observation.json')),
+              'Saved observation or result changed. Preserve this analysis.')
+    return dict(receipt=receipt,result=W.read(file('result.json')))
+
+
+def analyze(studies,raw):
+    """Reserve the existing workflow while the installed scientific Python runs."""
+    root,workflow = studies.root,studies.workflow
+    clean = measurement(raw)
+    profile = safe_path(root,PROFILE)
+    W.require(profile.is_file(),'Install the matching three-view calibration first.')
+    files = W.read(profile)['files']
+    key = identity(clean,files)
+    folder = directory(root,key)
+    with workflow._lock:
+        if (folder/'COMPLETE.json').exists():
+            return results(root,key)
+        workflow._idle()
+        workflow._active = 'three-view-'+key
+    try:
+        with W.execution_lease(root):
+            W.verify_dispatch_reservations(None,root)
+            for ref in files.values():
+                asset(root,ref)
+            folder.mkdir(parents=True,exist_ok=True)
+            obs = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
+            preserve(obs,clean)
+            argv = W.transport_prefix(root)+['env','OPENBLAS_NUM_THREADS=1','OMP_NUM_THREADS=1',
+                    'python','-B','../tools/gegi_observation_control.py','estimate',key]
+            log = safe_path(root,OUTPUTS+'/'+key+'/worker.log')
+            with log.open('a',encoding='utf-8') as stream:
+                result = studies.runner(argv,cwd=root,env=os.environ.copy(),on_output=stream.write,
+                                        on_spawn=lambda pid,identity:None)
+            W.require(result['exit_code']==0,'Analysis failed. Inspect '+log.relative_to(root).as_posix())
+            return results(root,key)
+    finally:
+        with workflow._lock:
+            workflow._active = None
+
+
+def estimate(key):
+    import gegi_joint_position as joint
+    import gegi_background_test as background
+    root = W.ROOT
+    folder = directory(root,key)
+    files = W.read(safe_path(root,PROFILE))['files']
+    paths = {k:asset(root,files[k]) for k in INPUTS}
+    observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
+    W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
+    dest = folder/'result.json'
+    if not dest.exists():
+        fit = joint.infer(paths['calibration'],paths['limits'],observed)
+        test = background.infer(paths['calibration'],W.read(paths['reference']),observed)
+        W.require(fit['observation_sha256']==test['observation_sha256']==W.sha(observed)
+                  and fit['point']['observed']==test['observed'] and fit['point']['unknown']==test['unknown'],
+                  'Use identical isolated measurements for the two decisions.')
+        profiles = {k:[dict(distance_mm=n['distance_mm']) for n in p['nodes']]
+                    for k,p in W.read(paths['limits'])['profiles'].items()}
+        W.write(dest,dict(fit,id=key,profiles=profiles,background=test,
+                          reference_sha256=files['reference']['sha256']))
+    report = W.read(dest)
+    W.require(report['id']==key and report['observation_sha256']==W.sha(observed)
+              and [report[k+'_sha256'] for k in ('calibration','region','reference')]==
+                  [files[k]['sha256'] for k in INPUTS],'Resume the same measurement and calibration.')
+    W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,created=W.utc(),observed=report['point']['observed'],
+            observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='mode',required=True)
+    setup = commands.add_parser('link')
+    for field in INPUTS:
+        setup.add_argument('--'+field,type=Path,required=True)
+    commands.add_parser('estimate').add_argument('id')
+    args = parser.parse_args()
+    if args.mode=='link':
+        link(args.calibration,args.limits,args.reference)
+    else:
+        estimate(args.id)

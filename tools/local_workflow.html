@@ -384,7 +384,7 @@
     .dual-pixel-map {
       margin-top:16px
     }
-    .dual-pixel-scroll {
+    .dual-pixel-scroll, #gegi-observation-report {
       max-width:100%;
       overflow-x:auto;
       margin:10px 0
@@ -1308,6 +1308,41 @@
           <summary id="gegi-studies-title">Source studies</summary>
           <p>Prepare a new source study, reuse prepared inputs, or reopen saved results.</p>
           <p id="gegi-study-context" class="muted">Open a GeGI acquisition above to inspect its candidates and saved interactions.</p>
+          <details id="gegi-observations">
+            <summary>Analyze a three-view observation</summary>
+            <p>Import isolated first triggers from three equal exposures. Fit the cobalt position and both activities, then check whether the initial barium background alone can explain the data.</p>
+            <div class="horizontal">
+              <label>Observation JSON
+                <input id="gegi-observation-file" type="file" accept=".json,application/json">
+              </label>
+              <label>Saved observations
+                <select id="gegi-observation-list"><option value="">Choose a result</option></select>
+              </label>
+            </div>
+            <div class="actions">
+              <button type="button" id="gegi-observation-analyze" disabled>Analyze observation</button>
+              <button type="button" id="gegi-observation-reopen" disabled>Open saved result</button>
+            </div>
+            <p id="gegi-observation-status" class="notice" role="status" aria-live="polite"></p>
+            <details>
+              <summary>View geometry and JSON format</summary>
+              <p>Use the calibrated GeGI detector with standard isolated readout, zero phase and no added noise. Positions A, B− and B+ in mm are (0, 0, 0), (−120, 0, 120) and (120, 0, 120). Rotate the two B views 180° about Y. The initial barium position is (−40, 0, 40) mm.</p>
+              <p>Supply a common exposure in seconds. Include every known first trigger, with contact IDs 1–34 and energy in keV or null. Count unresolved parents separately. Continuous readout cards require their own acquisition model.</p>
+              <pre>{
+  "kind": "gegi_measured_mark_range_v1_observation",
+  "seconds": 0.01,
+  "views": {
+    "a": {"unknown": 0, "triggers": [
+      {"first_step_contacts": [3, 22], "energy_keV": 510.4, "guard": false, "energy_flags": []}
+    ]},
+    "b_minus": {"unknown": 0, "triggers": []},
+    "b_plus": {"unknown": 1, "triggers": []}
+  }
+}</pre>
+              <p class="muted">This example shows the file format only. Control saves the measured fields locally. File names and source labels do not enter the fit.</p>
+            </details>
+            <div id="gegi-observation-report"></div>
+          </details>
           <details>
             <summary>Prepare a new source study</summary>
             <label for="gegi-study-preparation-name">

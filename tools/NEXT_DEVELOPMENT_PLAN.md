@@ -30,10 +30,11 @@ reports a nonzero Co rate. Retain every fit and region as recorded.
 The fixed background-only test rejected the Ba law in the two
 far Co-only controls but missed both near cases. Stop the comparison
 sequence. Preserve the frozen models for independent evidence.
-Next connect an unlabeled three-view observation directly to the
-joint position, activity and background results in Control. Reuse
-the existing application and measurement schema. Keep source truth
-out of the analysis and separate model compatibility from coverage.
+Control now accepts unlabeled isolated three-view observations and
+returns joint position, activity and background results. Its software
+fixture is separate from science data. Next score sealed results
+against separate position truth for M4. Preserve missed sides,
+non-detections, uninformative ranges and unknowns in the denominator.
 Do not rescore the old examples or add another position scan.
 
 The archive, 121 off-axis responses and weighted comparison are

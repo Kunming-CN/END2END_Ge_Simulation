@@ -4147,6 +4147,81 @@ function sourceStudyRangeTable(profiles,reports){
   return sourceStudyRows(['Observation','Ray','Retained (mm)','Undecided (mm)','Retained / modeled width (mm)'],
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
+const observationRoute='/api/workflow/gegi-studies/observations';
+let observationBusy=false,observationReady=false;
+function observationControls(){
+  const file=$('gegi-observation-file'),list=$('gegi-observation-list');
+  file.disabled=observationBusy||!observationReady;
+  list.disabled=observationBusy;
+  $('gegi-observation-analyze').disabled=observationBusy||!observationReady||!file.files.length;
+  $('gegi-observation-reopen').disabled=observationBusy||!list.value;
+}
+async function observationInventory(selected){
+  const v=await api(observationRoute);
+  observationReady=v.ready;
+  options('gegi-observation-list',[{id:'',label:'Choose a result'},...v.saved.map(x=>({id:x.id,
+    label:new Date(x.created).toLocaleString()+' · '+x.observed.join(' / ')+' · '+x.id.slice(0,8)}))]);
+  if(selected)$('gegi-observation-list').value=selected;
+  if(!selected)$('gegi-observation-status').textContent=v.ready?
+    'Calibration linked. Choose a JSON file up to 2 MiB or open a saved result.':
+    'New observations need the separate three-view calibration. Saved results can still be opened.';
+}
+function showObservation(reply){
+  const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
+  const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
+    excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
+  const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};
+  box.replaceChildren(node('h4',headings[r.decision.status]||'Position unresolved'));
+  const metrics=featureMetrics([['Exposure per view',fmt(1000*p.seconds)+' ms'],['Known triggers · A / B− / B+',p.observed.join(' / ')],
+    ['Unresolved parents',p.unknown.join(' / ')],['Barium-only test',test[t.decision]]]);
+  box.append(metrics);
+  if(r.decision.zero_co_permitted)box.append(node('p','The joint region includes zero cobalt activity. A fitted point can appear even when no cobalt is present.'));
+  if(t.decision!=='unavailable')box.append(node('p','The separate background test has an upper p-value of '+fmt(t.p_upper)+
+    ' at the '+fmt(100*t.alpha)+'% level. A rejection alone does not identify a source or give a distance.','muted'));
+  else box.append(node('p','Too few known triggers for a background comparison.','muted'));
+  box.append(node('h5',fmt(b.confidence*100)+'% nominal outer region'),
+    sourceStudyRangeTable(r.profiles,[['Measured',b]]),
+    node('p','These ranges allow for finite calibration, observation noise from counting statistics and unknown signals within the two modeled rays. Other directions and distances are outside this model.','muted'));
+  box.append(node('h5','Best fit using known triggers'));
+  if(!p.best.length)box.append(node('p','The fit could not distinguish the input responses.'));
+  else box.append(sourceStudyRows(['Side','XYZ (mm)','Distance (mm)','Co (kBq)','Mean Ba (thousand/s)','Local SD (mm)'],
+    p.best.map(x=>[x.source_mm?x.side:'No cobalt',x.source_mm?x.source_mm.map(fmt).join(', '):'—',
+      x.source_mm?fmt(x.distance_mm):'—',fmt(x.co_Bq/1000),fmt(x.mean_ba_per_s/1000),
+      x.local?fmt(x.local.sd_mm):x.status==='boundary'?'Boundary':'—'])));
+  box.append(node('p','Local standard deviation assumes the selected side and segment. The outer region above includes alternatives.','muted'));
+  const span=(v,scale)=>v?v.map(x=>x==null?'∞':fmt(x/scale)).join(' – '):'—';
+  box.append(sourceStudyDetails('Activity bounds by distance segment',panel=>{
+    panel.append(node('p','Co and Ba bounds are separate projections. Their extremes need not occur together.'),
+      sourceStudyRows(['Ray','Segment (mm)','Retained (mm)','Co (kBq)','Mean Ba (thousand/s)'],
+        Object.entries(b.regions).flatMap(([side,rows])=>rows.map(x=>[side,span(x.segment_mm,1),
+          x.distance_mm?span(x.distance_mm,1):x.status,span(x.co_Bq,1000),span(x.mean_ba_per_s,1000)]))));
+  }),sourceStudyDetails('Saved analysis and input identities',panel=>{
+    panel.append(node('pre',JSON.stringify({folder:'.local/gegi-observations/'+reply.receipt.id,
+      observation_sha256:r.observation_sha256,calibration_sha256:r.calibration_sha256,
+      region_sha256:r.region_sha256,background_sha256:r.reference_sha256,result_sha256:reply.receipt.result_sha256},null,2)));
+  }));
+}
+async function openObservation(upload){
+  if(observationBusy)return;
+  const info=$('gegi-observation-status');
+  observationBusy=true;observationControls();
+  $('gegi-observation-report').replaceChildren();
+  info.textContent=upload?'Analyzing the three measured views…':'Opening the saved observation…';
+  try{
+    let reply;
+    if(upload){
+      const file=$('gegi-observation-file').files[0];
+      if(!file||file.size>2*1024*1024)throw Error('Choose a JSON file up to 2 MiB.');
+      const response=await fetch(observationRoute,{method:'POST',headers:{'X-Control-Token':token,'Content-Type':'application/json'},body:await file.text()});
+      reply=await response.json();
+      if(!response.ok)throw Error(reply.error||'Could not analyze this observation.');
+    }else reply=await api(observationRoute+'?id='+encodeURIComponent($('gegi-observation-list').value));
+    showObservation(reply);
+    info.textContent='Saved result · '+new Date(reply.receipt.created).toLocaleString()+' · '+reply.receipt.id.slice(0,8);
+    if(upload)await observationInventory(reply.receipt.id);
+  }catch(error){info.textContent=error.message;}
+  finally{observationBusy=false;observationControls();}
+}
 function sourceStudyMixedActivity(data){
   const panel=node('section'),fmt=sourceStudyNumber,obs=data.observed,clock=data.clock;
   const position=id=>'('+data.positions_mm[id].map(fmt).join(', ')+')';
@@ -5869,6 +5944,25 @@ async function loadCandidateEvent(){
 function openSourceStudies(){openRunList();if($('gegi-studies').open)void refreshSourceStudies();else $('gegi-studies').open=true;$('gegi-studies').focus();$('gegi-studies').scrollIntoView({behavior:'smooth'});}
 $('gegi-studies').ontoggle=()=>{if($('gegi-studies').open&&!sourceStudyBusy)void refreshSourceStudies();};
 $('gegi-study-from-candidates').onclick=openSourceStudies;
+$('gegi-observations').ontoggle=async()=>{
+  if(!$('gegi-observations').open||observationBusy)return;
+  observationBusy=true;observationControls();
+  try{await observationInventory($('gegi-observation-list').value);}
+  catch(error){$('gegi-observation-status').textContent=error.message;}
+  finally{observationBusy=false;observationControls();}
+};
+function selectObservation(upload){
+  if(upload)$('gegi-observation-list').value='';
+  else $('gegi-observation-file').value='';
+  $('gegi-observation-report').replaceChildren();
+  $('gegi-observation-status').textContent=upload?'Use Analyze observation to process the selected file.':
+    'Use Open saved result to view the selected analysis.';
+  observationControls();
+}
+$('gegi-observation-file').onchange=()=>selectObservation(true);
+$('gegi-observation-list').onchange=()=>selectObservation(false);
+$('gegi-observation-analyze').onclick=()=>openObservation(true);
+$('gegi-observation-reopen').onclick=()=>openObservation(false);
 $('gegi-study-refresh').onclick=refreshSourceStudies;
 $('gegi-study-register').onclick=()=>registerSourceStudy();
 $('gegi-study-holdout').onclick=()=>registerSourceStudy(true);
