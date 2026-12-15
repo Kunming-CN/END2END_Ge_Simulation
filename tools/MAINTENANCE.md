@@ -4113,6 +4113,35 @@ Run `gegi_observed_stream_range.py --calibration RUN/COMPLETE.json
 --observation INPUT --output .local/three-view-result.json`. No Co
 truth coordinate, parent list or source activity goes into the fit.
 
+For measured spatial inputs from the seven isolated direct-pair
+columns, use `python tools/gegi_spatial_inputs.py --declaration INPUT`
+in the transport environment. Bind the isolated response, matching
+template, center calibration and software in a local
+`gegi_spatial_inputs_v1_declaration`. The complementary parents belong
+to three different native databases. Their weights in the emission
+ledger are importance multipliers. Divide by the original sample
+count to recover the stored mass of each parent. Direct-stratum
+weights already include membership and sampling. Preserve the
+excluded guided IDs and the original archive ordinals.
+
+Each column retains the first-trigger strip readings and the 34 by 29
+signed ADC window from −80 to +480 ns. The full ADC digest, first
+trigger time, contacts and energy must reproduce the original entry
+before a window is saved. Use `window_volts` to decode an entry. The
+seven donor columns exclude the independent archive, mixed readouts
+and background. No new drift, particle transport or acquisition runs.
+
+Run `python tools/gegi_spatial_sites.py --declaration INPUT` for a
+separate local `gegi_spatial_sites_v1_declaration` with the completed
+measurement reference, corrected center calibration, incident energies
+in keV and software hashes. The existing M1 strip-energy checks precede
+the joint all-channel waveform fit. The two lateral coordinates use
+the strip centers. Depth and common onset vary. Retain every pairing,
+sampled alternative, boundary and residual. Both orders are conditional
+on a single photon under either measured-sum absorption or two scatters
+and escape. The same parent can supply many alternatives and its mass
+must only enter the denominator once.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

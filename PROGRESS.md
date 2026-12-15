@@ -2,6 +2,38 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Measured two-cell alternatives.** In `spatial-input-dec15/sites`
+declaration 5d35ff7b94827758103143520cbe0bafa11b712ec31b6cee3974bd7658dad589
+and session 29471 used the 216 corrected centers and both original
+Co line energies. Result
+6211ab36aa57059c8df5cf98ba7e2cbb756a146557247bbcd820635c62f125fe
+preserves the 1081 first triggers. Among 241 distinct or shared
+two-cell candidates, 211 gave conditional positions, 22 failed
+allocation and eight require missing centers. Of 372 branches
+153 failed energy checks. The missing cells are (13,33) and (14,19)
+twice each plus (4,18), (3,32), (2,31) and (13,18) once each.
+All 605 fitted modes include both orders. Verified unit axes and
+vertices for 885 measured-sum and 1604 escape cones. The per-branch
+best RMS over all ADC codes was 3.81–170.20, median 51.78 codes.
+The lateral coordinates are fixed strip centers. No single-photon
+assignment, independent sample count or source position follows.
+
+**Measured isolated spatial inputs.** In `spatial-input-dec15`
+declaration f07c7f72eca6ae5cf913c41a85a4df3ee3a46d97aa36f972f0af491e9760a465
+stopped in 55228 before the first checkpoint. The ledger's importance
+multiplier requires division by 500 to match the saved parent mass.
+Session 73093 retained cross-minus-160 before the two earlier cross
+stores were located through the original off-axis clock. Declaration
+189199c5a09e63044dcc01a1d1d25a998292f447f14b6c1ce4060fdf9c1ef342
+and session 37055 reused the first column. Result
+30dd4a334bbfa06f3a1a9439c2246766fa6b79fa44c35009ca8175cf4a7407bc
+contains all seven direct and complementary columns. All 1081 first
+triggers matched the complete ADC digests. Their 34 by 29 short
+windows also decoded and matched. Preserve 3692 silent, 23 quiet,
+12 unknown and 33 masked entries. Of 821 qualified records, 131 have
+two strips on each face, 110 have one shared face, 484 have one strip
+per face and 96 have higher multiplicity. No new particle or drift run.
+
 **Free-rate range ambiguity.** The same center calculation with
 different feasible rates per candidate is sealed. Declaration
 60177b37d3c9e0719ed55a90835fe8ff12e7a9cf4d5d89fef3b9f68d8418ebe4

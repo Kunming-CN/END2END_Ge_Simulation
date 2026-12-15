@@ -97,9 +97,12 @@ Control. Do not add replacement trials. For new open recordings
 the complete views give an outer set separate from full-view
 estimates. With free activities every nominal modeled center retains
 the whole correct ray under the frozen bands. End work on this
-estimator. For the next source constraint use spatial information
-from the measured interactions themselves. Start with saved signals,
-keep joint alternatives for paired faces, orders and finite vertices.
+estimator. All 1081 isolated calibration windows are now available.
+The 211 conditional two-cell results retain joint alternatives for
+paired faces, orders and finite vertices. Next evaluate whether the
+measured vertices resolve parallax between the two known ranges.
+Freeze all alternatives before joining geometry. Use the original
+response masses and preserve the far-field limit and unknowns.
 Do not rerun the previous 26/30/31 or 47/62 analyses. Keep the original
 paired complete reference recordings as units.
 Separate finite response fluctuations from observation fluctuations,

@@ -2,6 +2,14 @@
 
 ## Current continuation — 2026-12-15
 
+The seven isolated spatial columns are complete in spatial-input-dec15.
+Reuse all 1081 verified first-trigger windows, the 33 masked ordinals
+and all original parent weights. Keep signal and truth inputs separate.
+The spatial-input-dec15/sites measurement is sealed. Keep all 372
+branches, 605 modes, 22 failed allocations and eight missing center
+cases. The 211 conditional positions have substantial ADC residuals.
+Do not count alternatives as independent observations.
+
 The whole-record prediction calibration is sealed in
 continuous-uncertainty-dec15. Keep 304 training rows grouped on 76
 clocks, 228 reserved rows on 57 clocks and all 19 three-view maxima.
