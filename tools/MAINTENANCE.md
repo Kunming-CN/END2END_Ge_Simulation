@@ -3406,6 +3406,33 @@ missing calibration category can prevent that estimate while the
 region remains available. Register `pooled_pose_response` alongside
 `cobalt_direct_parent`, `single_parent_matrix` and `parent_response_sets`.
 
+### Estimate a new isolated mixed exposure
+
+Use `gegi_measured_pose_inference.py export --declaration INPUT --output RUN`
+once for a new-data calibration. The export pools all twelve Ba donor
+exposures by detector pose and retains only the original Co training
+halves. Supply the resulting calibration with the same isolated
+electronics, no added noise, fixed Ba position (−40,0,40) mm and an
+independent equal-live-time recording at each of the three poses.
+
+```text
+python tools/gegi_measured_pose_inference.py infer --calibration RUN/COMPLETE.json
+    --seconds T --a G M B L H U --b-minus G M B L H U --b-plus G M B L H U
+    --output RESULT.json
+```
+
+Use one command line. T is the live time in seconds per pose. A is
+at the origin. B− and B+ are at (−120,0,120) and (120,0,120) mm,
+rotated 180 degrees about Y. Supply separate integer counts for each
+pose. Count the first trigger per parent once. G includes guard events,
+then M covers missing energy, B covers energy below 660 keV, L covers
+[660,663) keV and H covers energy at or above 663 keV. U counts
+unresolved parent responses. Known silent parents have no trigger.
+The result preserves unavailable estimates and reports the retained
+positions, distances in mm, Co activity in Bq and mean initial Ba
+death rate per second. An unbounded upper endpoint is null.
+Do not apply this calibration to its donors or to continuous streams.
+
 For isolated equal-time observations, `gegi_marked_pose_likelihood.py
 infer --calibration FIXED_RESULT --seconds T --counts A MA BM MBM BP MBP`
 uses a pair of counts for each of A, B− and B+. First give the number

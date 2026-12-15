@@ -616,6 +616,15 @@ Ba donor blocks may enter calibration once. Never use this full donor
 set to evaluate the earlier cases. Retain the disjoint splits and
 empirical failure evidence for those observations.
 
+The independent-input command and calibration export are complete.
+End isolated count variations. Continue the cobalt archive and restore
+the link to continuous readout. The five open recordings lost later
+data after incomplete currents. Establish from the actual electronics
+whether any later samples can be recovered exactly without assuming
+zero missing charge or resetting the readout state. Reuse all sealed
+prefixes. If the response has persistent state, preserve it and
+proceed with the known time intervals and their exact acquisition law.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
