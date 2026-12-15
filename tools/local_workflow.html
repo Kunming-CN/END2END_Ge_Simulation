@@ -1347,11 +1347,18 @@
               <summary>Continuous readout · Copy the calibrated JSON template</summary>
               <p>Keep the exposure, live time, poses and initial barium position from this template. Set each status to <code>completed</code> or <code>open</code>. For an open view, list the missing signal onset times in ns under <code>missing</code>. Leave that list empty for a completed view.</p>
               <pre id="gegi-stream-template"></pre>
+              <div id="gegi-spatial-card" hidden>
+                <p>Use one measured cone pattern per accepted trigger. Include every trigger in clock order. Choose <code>neither</code>, <code>left</code>, <code>right</code> or <code>both</code> for the segments crossed by any retained cone. Use <code>other</code> when a full cone set is unavailable. Preserve the first missing input time in every open view.</p>
+                <pre>{"id": 1, "trigger_time_ns": 20000, "pattern": "other"}</pre>
+                <p>Export these labels from the measured continuous site fits with <code>gegi_spatial_stream_control.py</code>. The model uses one set of five totals per recording. The reported ranges are conditional on this calibration.</p>
+              </div>
+              <div id="gegi-energy-card">
               <p>Include all accepted triggers under <code>cards</code> in time order, including noncandidates and guard collection. Use null when the measured energy is unavailable. This example shows one card.</p>
               <pre>{"id": 1, "trigger_time_ns": 20000, "energy_keV": null,
  "event_energy_flags": ["guard_collection", "required_slow_energy_unavailable"],
  "guard_contact_ids": [17], "x_collecting_strips": [3], "y_collecting_strips": [22]}</pre>
               <p>Use the calibrated continuous electronics in all three views. An open view leaves the full-duration estimate unavailable. The local fit gives point estimates. Whole-record prediction gives conditional distance and activity ranges within the training data. Neither method establishes experimental coverage.</p>
+              </div>
             </details>
             <details id="gegi-isolated-format">
               <summary>Isolated first triggers · Geometry and JSON format</summary>

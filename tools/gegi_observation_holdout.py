@@ -30,10 +30,12 @@ def seal(roster,root=ROOT):
         else:
             reply = control.results(root,key)
             fit,receipt = reply['result'],reply['receipt']
-            if receipt.get('method')=='prediction':
+            if receipt.get('method') in ('prediction','spatial'):
+                expected = ('gegi_spatial_stream_prediction_v1_control' if receipt['method']=='spatial'
+                            else 'gegi_stream_prediction_region_v1')
                 views = fit['views']
                 opened = any(v['count'] is None for v in views)
-                require(fit['kind']=='gegi_stream_prediction_region_v1' and len(views)==3
+                require(fit['kind']==expected and len(views)==3
                         and receipt['observed']==[v['committed'] for v in views]
                         and opened==(fit['status']=='open_observation') and opened==('regions' not in fit),
                         'Preserve the predictive intervals and all three continuous clocks.')

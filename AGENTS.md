@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The continuous cone-pattern import, export and post-fit scoring
+are complete. The two software fixtures are outside science data.
+Keep previous cohort results sealed. For joint activities use the
+parent law on training schedules, never independent trigger counts.
+
 The whole-record angular calibration and the first open mixed
 projection are sealed. Preserve both full rays and the background
 solution. No new fit to these measurements. Reuse the calibration

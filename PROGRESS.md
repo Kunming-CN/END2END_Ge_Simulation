@@ -2,6 +2,20 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Anonymous continuous angular input.** Control profile
+68aab2aac338c258bc3073c90301bc51206ec978db3effe09fb7e44bb3cda654
+links the sealed whole-record spatial model. In
+`spatial-reference-windows-dec15/control`, the measured export
+preserved the input watermark and rejected no accepted triggers
+on the software fixture. The first fixture script referenced an
+incorrect helper for the post-check after saving the closed result.
+The corrected alias reused the saved result. HTTP, retrieval,
+rendering and scoring checks passed for closed 4a2a64f1 and open
+5b4889a2. Truth labels were stripped before inference. Duplicate
+inputs returned existing results unchanged and shared clocks
+did not enter the independent count. Both test cases were archived
+outside the measured observation folder. No new physical result.
+
 **Continuous spatial projection.** In `spatial-reference-windows-dec15/prediction`
 declaration e02b347f73b988df697cca4e6cc0c4083e0dc6fd9f777b01470b2137566aa52b
 produced fed094929373e19c92b787401a96a5a0f395005fae75da6935867f4903248c8a.

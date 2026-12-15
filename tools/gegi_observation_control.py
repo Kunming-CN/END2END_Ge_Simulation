@@ -15,7 +15,8 @@ PROFILES = {'marginal':PROFILE,'paired':'.local/gegi-saved-inputs/three-view-pai
             'cascade':'.local/gegi-saved-inputs/three-view-cascade.json',
             'matched':'.local/gegi-saved-inputs/three-view-matched.json',
             'stream':'.local/gegi-saved-inputs/three-view-stream.json',
-            'prediction':'.local/gegi-saved-inputs/three-view-prediction.json'}
+            'prediction':'.local/gegi-saved-inputs/three-view-prediction.json',
+            'spatial':'.local/gegi-saved-inputs/three-view-spatial.json'}
 OUTPUTS = '.local/gegi-observations'
 KIND = 'gegi_three_view_control_v1'
 POSES = ('a','b_minus','b_plus')
@@ -112,6 +113,12 @@ def link_stream(path,method='stream'):
     import gegi_observed_stream_range as stream
     ref = stream.bind(path)
     files = {}
+    if method=='spatial':
+        import gegi_spatial_stream_control as spatial
+        files = dict(prediction=ref,calibration=W.read(asset(W.ROOT,ref))['calibration'])
+        preserve(safe_path(W.ROOT,PROFILES[method]),dict(kind=KIND+'_'+method,files=files,
+                 template=spatial.template(files)))
+        return
     if method=='prediction':
         files['prediction'] = ref
         params = W.read(asset(W.ROOT,ref))
@@ -179,9 +186,10 @@ def options(root):
                 entry = W.read(receipt)
                 rows.append(dict(id=item.name,created=entry['created'],observed=entry['observed'],
                                  method=entry.get('method','marginal')))
-    methods = [key for key in ('paired','cascade','marginal','stream','prediction','matched') if safe_path(root,PROFILES[key]).is_file()]
+    methods = [key for key in ('paired','cascade','marginal','stream','prediction','spatial','matched')
+               if safe_path(root,PROFILES[key]).is_file()]
     reply = dict(ready=bool(methods),methods=methods,saved=sorted(rows,key=lambda r:r['created'],reverse=True))
-    for method in ('stream','prediction'):
+    for method in ('stream','prediction','spatial'):
         if method in methods:
             reply[method+'_template'] = W.read(safe_path(root,PROFILES[method]))['template']
     if 'matched' in methods:
@@ -214,7 +222,10 @@ def analyze(studies,raw,method='marginal'):
     W.require(profile.is_file(),'Install the matching three-view calibration first.')
     settings = W.read(profile)
     files = settings['files']
-    if method in ('stream','prediction'):
+    if method=='spatial':
+        import gegi_spatial_stream_control as spatial
+        clean = spatial.clean(raw,settings['template'])
+    elif method in ('stream','prediction'):
         import gegi_observed_stream_range as stream
         clean = stream.clean(raw,settings['template'])
     elif method=='matched':
@@ -272,7 +283,7 @@ def estimate(key,method='marginal'):
     folder = directory(root,key)
     files = W.read(safe_path(root,PROFILES[method]))['files']
     required = {'cascade':('limits',),'stream':('calibration',),'prediction':('calibration','prediction'),
-                'matched':('limits','blank')}.get(method,INPUTS)
+                'spatial':('calibration','prediction'),'matched':('limits','blank')}.get(method,INPUTS)
     paths = {k:asset(root,files[k]) for k in required}
     observed = safe_path(root,OUTPUTS+'/'+key+'/observation.json')
     W.require(identity(W.read(observed),files)==key,'The observation or selected calibration changed.')
@@ -280,9 +291,12 @@ def estimate(key,method='marginal'):
     def complete(counts):
         W.write(folder/'COMPLETE.json',dict(kind=KIND,id=key,method=method,created=W.utc(),observed=counts,
                 observation_sha256=W.sha(observed),result_sha256=W.sha(dest),worker_sha256=W.sha(__file__)))
-    if method in ('stream','prediction'):
+    if method in ('stream','prediction','spatial'):
         if not dest.exists():
-            if method=='prediction':
+            if method=='spatial':
+                from gegi_spatial_stream_control import infer
+                result = infer(files,observed)
+            elif method=='prediction':
                 from gegi_stream_prediction_region import infer
                 result = infer(files['prediction'],observed)
             else:
@@ -337,6 +351,7 @@ if __name__=='__main__':
     commands.add_parser('link-cascade').add_argument('--limits',type=Path,required=True)
     commands.add_parser('link-stream').add_argument('--calibration',type=Path,required=True)
     commands.add_parser('link-prediction').add_argument('--prediction',type=Path,required=True)
+    commands.add_parser('link-spatial').add_argument('--prediction',type=Path,required=True)
     commands.add_parser('link-blank').add_argument('--blank',type=Path,required=True)
     run = commands.add_parser('estimate')
     run.add_argument('id')
@@ -350,6 +365,8 @@ if __name__=='__main__':
         link_stream(args.calibration)
     elif args.mode=='link-prediction':
         link_stream(args.prediction,'prediction')
+    elif args.mode=='link-spatial':
+        link_stream(args.prediction,'spatial')
     elif args.mode=='link-blank':
         link_blank(args.blank)
     else:

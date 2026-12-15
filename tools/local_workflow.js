@@ -4148,7 +4148,7 @@ function sourceStudyRangeTable(profiles,reports){
     reports.flatMap(([label,report])=>sourceStudyRangeRows(profiles,label,report)));
 }
 const observationRoute='/api/workflow/gegi-studies/observations';
-const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',matched:'Cascade intervals · Matched barium background'};
+const observationMethods={paired:'Paired trigger bounds',cascade:'Cobalt cascade intervals',marginal:'Original marginal bounds',stream:'Continuous readout · Local fit',prediction:'Continuous readout · Whole-record prediction',spatial:'Continuous readout · Cone patterns',matched:'Cascade intervals · Matched barium background'};
 let observationTemplates={};
 let observationBusy=false,observationReady=false;
 function observationControls(){
@@ -4156,7 +4156,9 @@ function observationControls(){
   file.disabled=observationBusy||!observationReady;
   $('gegi-observation-method').disabled=file.disabled;
   const method=$('gegi-observation-method').value;
-  const stream=['stream','prediction'].includes(method);
+  const stream=['stream','prediction','spatial'].includes(method);
+  $('gegi-spatial-card').hidden=method!=='spatial';
+  $('gegi-energy-card').hidden=method==='spatial';
   $('gegi-stream-template').textContent=stream?JSON.stringify(observationTemplates[method],null,2):'';
   $('gegi-stream-format').hidden=!stream;
   $('gegi-matched-format').hidden=$('gegi-observation-method').value!=='matched';
@@ -4358,7 +4360,7 @@ async function observationInventory(selected){
   showSpatialCalibration(v);
   if($('gegi-held-out').open)observationComparisons();
   observationReady=v.ready;
-  observationTemplates={stream:v.stream_template,prediction:v.prediction_template};
+  observationTemplates={stream:v.stream_template,prediction:v.prediction_template,spatial:v.spatial_template};
   if(v.blank){
     $('gegi-blank-clocks').textContent='Blank exposures · '+v.blank.exposures.join(' / ');
     $('gegi-blank-template').textContent=JSON.stringify({seconds:v.blank.seconds,transfer:v.blank.transfer,
@@ -4434,6 +4436,12 @@ function showPrediction(box,r,reply){
   box.replaceChildren(node('h4',status[r.status]));
   box.append(sourceStudyRows(['View','Committed triggers','Total triggers','Missing signal onsets (ns)'],
     r.views.map((v,i)=>[['A','B−','B+'][i],v.committed,v.count??'Unknown',v.missing.map(m=>m.onset_ns).join(', ')||'—'])));
+  if(r.labels){
+    box.append(node('h5','Measured cone patterns · confirmed triggers'),
+      sourceStudyRows(['View','Neither','Left only','Right only','Both','Other'],
+        r.views.map((v,j)=>[['A','B−','B+'][j],...v.patterns])),
+      node('p','Each accepted trigger enters one column. The model compares complete records. Open counts are lower bounds.'));
+  }
   if(r.regions){
     box.append(sourceStudyRangeTable(r.profiles,[['Whole records',r]]),
       node('p','Only rates inside the training range of every view are evaluated. Undecided segments need additional support. A full range gives no distance resolution.'),
@@ -4512,7 +4520,7 @@ function showStreamObservation(box,r,reply){
 function showObservation(reply){
   const box=$('gegi-observation-report'),r=reply.result,p=r.point,b=r.region,t=r.background,fmt=sourceStudyNumber;
   if(reply.receipt.method==='stream')return showStreamObservation(box,r,reply);
-  if(reply.receipt.method==='prediction')return showPrediction(box,r,reply);
+  if(['prediction','spatial'].includes(reply.receipt.method))return showPrediction(box,r,reply);
   const headings={background_permitted:'No cobalt position established',undecided:'Part of the range is unresolved',
     excluded:'No compatible position on the two rays',both_sides:'Both sides remain possible',one_side:'One side remains possible'};
   const test={background_not_rejected:'Not rejected',background_rejected:'Rejected',unavailable:'Unavailable'};

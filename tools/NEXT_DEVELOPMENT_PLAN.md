@@ -120,16 +120,19 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The continuous five-pattern prediction is sealed. Reuse the
-531 distinct recordings and all 19 held schedule groups. B-plus
-alone cannot exclude either ray or zero Co. Control displays the
-open limits, not a full observation. End comparisons on this cohort.
-Next connect anonymous measured continuous spatial input to the
-established Control import, result and reopening path. Use the
-same declared calibration and geometry and keep open outcomes
-distinct. Verify the software on a deterministic fixture only.
-Do not regenerate observations, refit this example or tune the
-angular categories, solver budget, seed, exposure or rank.
+Whole-record angular calibration, anonymous Control import and
+the open mixed projection are complete. Keep all 19 paired held
+groups and both full rays in the measured envelope. No new fit on
+that example. The next physical dependency is the joint Co and
+initial Ba activity response on the continuous clock. Use only
+the original training schedules to represent changes in the two
+arrival intensities at fixed geometry. Keep the exact qualified
+parent law, missing-input probability, shared background and ADC
+noise, and all zero records. Do not apply independent Poisson laws
+to triggers. Determine which activity changes have support before
+using any rate transfer. Preserve the held schedules for prediction
+and the separately sealed population calculations. No parameter
+ladder, threshold, acquisition or refit of the existing cases.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

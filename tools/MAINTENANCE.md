@@ -4427,6 +4427,18 @@ Link the resulting COMPLETE file with `--mixed-prediction FILE`
 beside the two mixed readout arguments. Unfinished views display
 their original confirmed counts but supply no full-view discrepancy.
 
+For a new unlabeled continuous observation, link the fitted spatial
+model with `gegi_observation_control.py link-spatial --prediction MODEL`.
+Export `gegi_spatial_stream_control.py --prediction MODEL --positions
+POSITIONS --output FILE` from a matching measured continuous site fit.
+Choose Continuous readout · Cone patterns in Control and import FILE.
+The template keeps the model identity, poses, clocks and initial
+Ba position. Provide one ordered card per accepted trigger with id,
+trigger_time_ns and pattern (neither, left, right, both or other).
+An open view includes its first input watermark in missing. The
+full count stays unknown. Keep the exposure identities together
+when sealing a holdout for post-fit scoring.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,

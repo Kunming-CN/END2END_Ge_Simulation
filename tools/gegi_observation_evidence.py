@@ -443,7 +443,7 @@ def summary(root,receipt,links,*,include_clocks=False):
     result = dict(case=row,scores_sha256=links['scores']['sha256'])
     if include_clocks:
         result['exposures'] = source['exposures']
-    if receipt.get('method') in ('stream','prediction'):
+    if receipt.get('method') in ('stream','prediction','spatial'):
         key = 'continuous' if receipt['method']=='stream' else 'prediction'
         W.require(row[key]==source[key] and row['views']==source['views']
                   and not any(k in links for k in ('prefix','measurement','continuous')),
