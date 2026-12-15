@@ -67,6 +67,10 @@ The measured-mark mixture interface is ready. After the isolated fit
 use its output and original rows with the measured-mark-range-dec15
 declaration. Continue the independent continuous inference path using
 complete simulated electronics traces and their actual parent clocks.
+The full-duration calibration input is sealed. After weighted readout
+assemble only the 74 deferred contributions. Use the measured spectrum
+and collecting strips for an independent continuous range fit. Keep
+input-rate extrapolation and missing currents explicit.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed

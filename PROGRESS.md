@@ -2,6 +2,22 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR194 merged as 7e24637df3b4d623932455217845ca4a4419e4ed. Release
+student-runtime-92c49847cf85 includes the independent mixed mark interface.
+
+**Complete-clock calibration.** Under `stream-mark-calibration-dec15/`,
+declaration b7e356644469c2d6a94a7f46af2b277b8946c286755a82309ca8dd78004d5e79,
+session 70721 saved execution/prepared.json
+fd73f580292c035f9367202982a4ce2ef482b2d739a6c653734eebd460e878e5.
+Seven windows share the full duration. Keep the other five open
+horizons separately. The 458 ready position/replicate entries retain
+14827 accepted cards including shared traces. Of 532 total entries,
+74 await the original weighted update. No new readout or draws.
+The independent target pools 4764/4844/4720 initial Ba parent records
+per pose, giving known mean current counts 63.6090/14.1734/4.0126
+and unavailable means 0.4969/0.7331/0. Finish assembly only after
+weighted reference collection. No fitted continuous location yet.
+
 PR193 merged as ba1777f5a8796e19aced124d8d48eda841969cd6. Release
 student-runtime-69609cec86ef contains the reserved marked comparison.
 Readout session 35104 completed block 19. Twenty native blocks
