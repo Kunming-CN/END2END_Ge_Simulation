@@ -2760,6 +2760,18 @@ positive-deposit masses are w/N, including failures. Their complement
 is the zero-voltage atom. The registered study shows both the raw
 census and the weighted estimate of a deposit before selection.
 
+For an off-axis pair, use `orientation=balanced_offaxis` in the
+angular declaration with an even parent count. The grid supplies
+`cases`. Each position references the grid ID in `bank` and has
+its own ID prefixed with `guided-`. An optional `build` binding
+reuses the serial generator from a previous operation. Its source
+and executable must match the build receipt. Keep the same emission
+donor and the original per-position transport seeds with MTwist.
+The two photon guides alternate by parent ordinal. Evaluate both
+densities on the same rotated decay, averaging before the inverse
+weight. The isotropic component covers emission outside the projected
+crystal. Use the original denominator for each position separately.
+
 For conditional emission sampling, the paired positions declaration
 includes `conditional_marks` with the previous paired result, Palm law,
 observed union and physical mixture mass. At every Co arrival in a

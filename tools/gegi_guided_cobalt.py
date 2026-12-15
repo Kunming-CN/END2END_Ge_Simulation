@@ -1,4 +1,4 @@
-"""Whole-decay angular importance sampling on the negative-x Co-60 grid.
+"""Whole-decay angular importance sampling for Co-60 point sources.
 
 The at-rest model has no external orientation. Conditional on the intrinsic
 decay shape, the hardest emitted gamma has a uniform direction and the
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from itertools import product
 import json
 import math
 from pathlib import Path
@@ -83,7 +84,47 @@ def orient(p, half_y, half_z, isotropic):
                 slope_density_per_sr=rectangle, target_over_proposal=1/(4*math.pi*q))
 
 
-def emissions(row, library, index, slopes, isotropic):
+def projection(source, bounds):
+    """Enclose the perspective projection of the Ge box in local slopes."""
+    frame = _frame(_unit([-s for s in source]))
+    vertices = []
+    for corner in product(*zip(bounds[::2], bounds[1::2], strict=True)):
+        ray = [v-s for v,s in zip(corner, source, strict=True)]
+        x,y,z = (_dot(axis,ray) for axis in frame)
+        W.require(x>0, 'The complete crystal must lie ahead of the source plane.')
+        vertices.append((abs(y/x),abs(z/x)))
+    return frame, tuple(map(max,zip(*vertices)))
+
+
+def offaxis(photons, index, frame, slopes, isotropic):
+    """Balance hard and soft gamma guides over an even number of parents.
+
+    Each guide is a density on the orientation of the complete decay.
+    Both densities are evaluated at that same orientation before weighting.
+    For one photon the two guides coincide.
+    """
+    ordered = sorted(photons,key=lambda t:-t['ekin'])
+    W.require(len(ordered) in (1,2),'Require the original one- or two-gamma branches.')
+    anchor = ordered[index%len(ordered)]
+    local = orient([anchor[k] for k in MOMENTUM], *slopes, isotropic)
+    a,b = slopes
+    densities = []
+    for photon in ordered:
+        p = [photon[k] for k in MOMENTUM]
+        x,y,z = _unit([_dot(axis,p) for axis in local['rotation']])
+        inside = x>0 and abs(y)<=a*x and abs(z)<=b*x
+        densities.append(1/(4*a*b*x**3) if inside else 0.)
+    rectangle = math.fsum(densities)/len(densities)
+    q = isotropic/(4*math.pi)+(1-isotropic)*rectangle
+    # Convert the entire rotation into detector coordinates with F^T.
+    rotation = [[_dot(axis,col) for col in zip(*local['rotation'])] for axis in zip(*frame)]
+    return anchor, dict(component=local['component'],rotation=rotation,
+                        direction=[_dot(axis,local['direction']) for axis in zip(*frame)],
+                        gamma_slope_densities_per_sr=densities,slope_density_per_sr=rectangle,
+                        q_per_sr=q,target_over_proposal=1/(4*math.pi*q))
+
+
+def emissions(row, library, index, slopes, isotropic, frame=None):
     event = row['transport_event']
     tracks = {item['trackid']: item for item in event['tracks']}
     root = tracks[1]
@@ -110,8 +151,11 @@ def emissions(row, library, index, slopes, isotropic):
     photons = [t for t in chain if t['particle'] == 22]
     decay_ids = {t['track_id'] for t in event['decay_photons'] if t['creation_process'] == 'RadioactiveDecay'}
     W.require(decay_ids == {t['trackid'] for t in photons}, 'Lost nuclear gamma ancestry.')
-    anchor = max(photons, key=lambda tr: tr['ekin'])
-    proposal = orient([anchor[k] for k in MOMENTUM], *slopes, isotropic)
+    if frame is None:
+        anchor = max(photons, key=lambda tr: tr['ekin'])
+        proposal = orient([anchor[k] for k in MOMENTUM], *slopes, isotropic)
+    else:
+        anchor,proposal = offaxis(photons,index,frame,slopes,isotropic)
     parents = {t['parent_trackid'] for t in chain}
     particles = []
     for t in chain:
@@ -130,6 +174,9 @@ def prepare(folder):
     lib = W.read(bound(cfg['source']))
     grid = W.read(bound(cfg['grid']))
     mixture = cfg['isotropic_fraction']
+    guided = cfg.get('orientation')=='balanced_offaxis'
+    if guided:
+        W.require(cfg['parents']%2==0,'Both photon guides need equal allocations.')
     W.require(cfg['kind'] == KIND+'_declaration' and 0 < mixture < 1 and
               lib['source_id'] == 'co60_point_decay_v1' and lib['initial_parent_count'] == cfg['parents']
               and cfg['engine'] == 'MTwist' and cfg['seed'] == lib['seed'] and
@@ -139,26 +186,33 @@ def prepare(folder):
     xmin, xmax, ymin, ymax, zmin, zmax = lib['model_contract']['bounds_mm']
     records = bound(lib['records'])
     roster = []
-    for point, item in zip(grid['source_points'], cfg['positions'], strict=True):
+    if guided:
+        poses = {r['id']:r for r in grid['cases']}
+        points = [poses[r['bank']] for r in cfg['positions']]
+    else:
+        points = grid['source_points']
+    for point, item in zip(points, cfg['positions'], strict=True):
         meta = W.read(bound(item['reference']))
         source = point['source_mm']
         distance = xmin-source[0]
-        W.require(item['id'] == point['id'] and meta['model_contract'] == lib['model_contract']
+        paired = (item['id']=='guided-'+point['id'] and meta['seed']==point['seed'] if guided else
+                  item['id']==point['id'] and source[1:]==[0,0] and ymin==-ymax and zmin==-zmax
+                  and distance>0 and meta['seed']==cfg['seed'])
+        W.require(paired and meta['model_contract'] == lib['model_contract']
                   and meta['coordinate_transform'] == lib['coordinate_transform']
-                  and source == meta['source_position_global_mm'] and source[1:] == [0,0]
-                  and ymin == -ymax and zmin == -zmax and distance > 0
-                  and meta['seed'] == cfg['seed'] and meta['primary_count'] == cfg['parents']
+                  and source == meta['source_position_global_mm'] and meta['primary_count'] == cfg['parents']
                   and all(meta['files_sha256'][name] == item[key]['sha256']
                           for name, key in (('geometry.gdml','geometry'), ('run.mac','macro'))),
                   'Keep the paired position, crystal, parent denominator and transport settings.')
         out = folder/item['id']
         out.mkdir()
-        slopes = ymax/distance, zmax/distance
+        frame,slopes = (projection(source,lib['model_contract']['bounds_mm']) if guided
+                        else (None,(ymax/distance,zmax/distance)))
         counts = Counter()
         weights = []
         with records.open('rb') as rows, (out/'parents.jsonl').open('xb') as log, (out/'emissions.dat').open('x') as data:
             for i, line in enumerate(rows):
-                history = emissions(json.loads(line), lib, i, slopes, mixture)
+                history = emissions(json.loads(line), lib, i, slopes, mixture, frame)
                 log.write(W.encoded(history)+b'\n')
                 leaves = [t for t in history['particles'] if t['propagate']]
                 print(i, len(leaves), *source, 0, file=data)
@@ -191,8 +245,9 @@ def propagate(folder):
     import gegi_source as physical
     plan = W.read(folder/'prepared.json')
     cfg = W.read(bound(plan['declaration']))
-    build = W.read(folder/'build/build.json')
-    binary = (folder/'build/gegi-emissions').resolve()
+    receipt_path = bound(cfg['build']) if 'build' in cfg else folder/'build/build.json'
+    build = W.read(receipt_path)
+    binary = (receipt_path.parent/'gegi-emissions').resolve()
     W.require(build['status'] == 'complete' and build['source_sha256'] == plan['generator']['sha256']
               and W.sha(binary) == build['executable_sha256'], 'Use the declared serial emission generator.')
     for entry, item in zip(plan['positions'], cfg['positions'], strict=True):
@@ -213,7 +268,7 @@ def propagate(folder):
         cmd[0] = str(binary)
         cmd.remove('--flat-output')  # Python wrapper option, native remage already emits flat tables.
         t0 = time.monotonic()
-        result = dict(kind=KIND+'_transport', prepared=bind(folder/'prepared.json'), build=bind(folder/'build/build.json'),
+        result = dict(kind=KIND+'_transport', prepared=bind(folder/'prepared.json'), build=bind(receipt_path),
                       id=entry['id'], command=cmd, status='failed', runner=bind(Path(__file__)))
         with (out/'transport.log').open('x') as log:
             result['returncode'] = subprocess.run(cmd, cwd=out, stdout=log, stderr=subprocess.STDOUT).returncode
