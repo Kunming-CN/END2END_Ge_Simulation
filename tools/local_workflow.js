@@ -4200,6 +4200,16 @@ function sourceStudyMixedActivity(data){
             g.common[k]?'Path found':'Undecided'])),
         node('p','Counts show interior paths found / supported orders tried for groups passing the energy check. A path uses one effective location per group and full absorption. Missing paths remain undecided. Counts do not measure probabilities or resolve charge sharing.','muted'));
     }
+    if(data.strip_ray_bands){
+      const g=data.strip_ray_bands;
+      const intervals=rows=>rows.map(b=>'('+b.map(x=>x.toFixed(2)).join(', ')+')').join(' ∪ ')||'Undecided';
+      panel.append(node('h4','Single view · continuous radial solutions'),
+        sourceStudyRows(['Unit direction','All assignments (mm)','Energy check passed (mm)','Parallel with energy check'],
+          g.rays.map(r=>[r.unit.map(x=>x.toFixed(3)).join(', '),intervals(r.all_paths.common_mm),
+            intervals(r.group_rule.common_mm),r.group_rule.parallel?'Path found':'Undecided'])),
+        node('p','Each interval contains paths for all events. The calculation rotates '+g.families+
+          ' saved paths about their first interaction, preserving scatter angles and flight lengths. Open intervals span at most the nearest input to the simulation boundary. Their endpoints do not measure distance uncertainty. Uncovered distances remain undecided.','muted'));
+    }
     if(scores.length)panel.append(node('h4','Single view · source activity and distance'),
       sourceStudyRows(['Cs / Co (kBq)','Co-60 (mm)','Triggers','No energy','Mean gap','Closest in group'],scores),
       node('p','Each template uses the original parent count and last arrival time. Smaller gaps indicate closer cumulative spectra. One paired simulation per hypothesis cannot establish a confidence interval.','muted'));

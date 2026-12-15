@@ -472,6 +472,15 @@ strip and crystal constraint and combine the resulting distance bands
 across the original events. Keep the limit separate and label uncovered
 distances undecided. Do not add source grid points or optimizer starts.
 
+The right ray is continuously ambiguous under this geometric model.
+Proceed to the measured pulses. Use the actual saved near, far and
+parallel solutions satisfying the group energy rule. Reuse their
+positions, energies, orders and first-site clock origin. Preserve the
+distinction between a group with several strips and a point response.
+Compare full signals under an explicit forward model, retaining unknown
+drift responses. Neither a geometric solution nor a best timing offset
+qualifies as a calibrated source likelihood.
+
 The saved common-source output, paired numerical errors and Control action
 are implemented and the old period-sum derivation is complete in Control.
 Each hypothesis keeps all IDs and
