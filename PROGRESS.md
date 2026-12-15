@@ -2,6 +2,18 @@
 
 ## Continuous acquisition — 2026-12-15
 
+PR197 merged as 0b211244be8d5c6621725d4dddc12bbd389b6558. Release
+student-runtime-b5a6daa91827 contains the paired transport.
+
+**Shared background readout.** Under `paired-interior-left-dec15/`
+stream/schedule.json 1a5e31f2299125b68f66df330d0e7fb707214801cc02e90a075b75f67f576973
+retains all 71 Ba arrival triples exactly from the right schedule.
+The three left views have 71/16/8 scheduled inputs, including the
+24 new Co groups. The paired isolated reader obtains the original
+Ba marks by reference from the right result. The two consumers are
+implemented. Only clock preparation has run. No independent trigger
+or fitted position has been obtained from the new inputs.
+
 PR196 merged as df1beedf02d32aa84c5cb68347f4507daef2a2e9. Release
 student-runtime-c4ac339c1b57 contains the continuous range estimator.
 Readout session 79369 completed block 21. The first 22 native blocks
