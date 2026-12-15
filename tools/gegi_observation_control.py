@@ -377,13 +377,16 @@ def results(root,key):
 
 def measured_patterns(root,key):
     """Read just the normalized measurement of a saved analysis, without requiring its calibration."""
-    import gegi_spatial_stream_control as spatial
     folder = directory(root,key)
     receipt = W.read(safe_path(folder,'COMPLETE.json'))
     path = safe_path(folder,'observation.json')
     W.require(receipt['id']==key and receipt.get('method') in ('mixed','spatial')
               and receipt['observation_sha256']==W.sha(path),'Use a saved measurement with cone patterns.')
-    source = W.read(path)
+    return pattern_file(W.read(path))
+
+
+def pattern_file(source):
+    import gegi_spatial_stream_control as spatial
     fields = ('calibration_input_sha256','prediction_sha256','poses_mm','rotation_y_deg','initial_ba_mm',
               'exposure_ns','live_time_ns','labels','views')
     result = {k:source[k] for k in fields}

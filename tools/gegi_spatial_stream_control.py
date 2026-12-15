@@ -55,15 +55,21 @@ def clean(raw,expected):
 
 def export(files,source,*,include_intersections=False):
     """Use only measured window fits and the two declared segments. Do not score the source here."""
-    import gegi_spatial_stream_angles as angles
     expected = template(files)
     model = stream.read(files['prediction'])
     segments = stream.read(model['segments'])['segments']
     data = stream.read(source)
     cfg = stream.read(data['declaration'])
     raw = stream.read(cfg['samples'])
+    W.require(data['settings']==model['settings'] and cfg['center']==model['center'],
+              'Use the original position calibration and angular settings.')
+    return measured_cards(expected,segments,data,raw,include_intersections=include_intersections)
+
+
+def measured_cards(expected,segments,data,raw,*,include_intersections):
+    """Keep every accepted trigger aligned with its measured position alternatives."""
+    import gegi_spatial_stream_angles as angles
     W.require(data['kind']==angles.positions.KIND and data['producer']==stream.bind(Path(angles.positions.__file__))
-              and data['settings']==model['settings'] and cfg['center']==model['center']
               and raw['live_time_ns']==expected['live_time_ns'] and raw['exposure_ns']==expected['exposure_ns'],
               'Use the matching anonymous position result and electronics exposure.')
     views = {}
@@ -75,7 +81,7 @@ def export(files,source,*,include_intersections=False):
             W.require(event['id']==row['id'] and event['window_span']==row['window_span'],
                       'Keep the original measured trigger order.')
             if event['rejection'] is None:
-                label,hits = angles.pattern(row,model['settings']['incident_energies_keV'],segments[i])
+                label,hits = angles.pattern(row,data['settings']['incident_energies_keV'],segments[i])
                 cards.append(dict(id=row['id'],trigger_time_ns=event['trigger_time_ns'],pattern=label))
                 if include_intersections:
                     cards[-1]['intersections'] = hits

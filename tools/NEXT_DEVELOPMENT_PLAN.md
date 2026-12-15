@@ -2,23 +2,21 @@
 
 ## Continuous source inference — 2026-12-15
 
-The M5 student activity workflow and measured-card exchange
-are complete. End this round of interface changes. Use the
-combined calibration 6ac93e8714e1 and retain the earlier fit-only
-variant. Preserve the lower zero-Co residual of the first blind
-measurement and every boundary and open view. No new exposure,
-parameter search or accuracy claim.
+The three-view common activity software, first blind measurement,
+compact calibration, measured-card exchange and portable position
+converter are complete. Preserve the negative and boundary results.
+No estimator changes, new exposures or repeated observations.
 
-The position-to-pattern converter still depends on a development
-timeline. For a portable reconstruction, use the existing
-anonymous position result, its measured event clock, the matching
-center calibration identity and the original angular settings.
-Reuse the signed cone and pattern code. Supply any missing
-calibration constants separately from the software without
-exposing measured windows or histories. Keep all alternatives,
-unavailable energies and unresolved events. Use software examples
-only. Finish when the same position inputs yield the same cards
-without access to the development timeline.
+Connect an existing anonymous three-view samples file to the
+same converter. The current position solver requires a manual
+development declaration even when both calibrations are installed.
+Prepare that input from the original measured clock, the linked
+center response and existing line configuration. Keep saved
+position fits reusable. Use only a small deterministic software
+fixture, with no real measurement or production acquisition.
+Finish when one command can take an anonymous recording through
+positions to the existing import, and a repeated command reuses
+the same result. End the portable workflow there.
 
 The paired interior evaluation and common prefix are sealed. Both
 count regions permit the full range. Isolated marks and the conditional

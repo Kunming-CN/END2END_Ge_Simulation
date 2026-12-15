@@ -8,6 +8,32 @@ import gegi_observation_control as control
 
 W = control.W
 
+# Digest of the template, segments, angular settings and center response in
+# the original three-view prediction. The calibration supplies the values.
+POSITION_MODEL = 'aafddf9bc778d7813acf56afde3b1996242ae80863e17cb1cf20c7848026438f'
+
+
+def export_positions(path,calibration):
+    """Convert saved position fits with their own clock and the standalone activity model."""
+    import gegi_spatial_mixed_response as mixed
+    model = W.read(calibration)
+    W.require(model['kind']==control.PORTABLE_KIND and model.pop('content_sha256')==W.digest(model),
+              'Use the separate three-view activity calibration.')
+    template,segments = model['template'],model['segments']
+    positions = W.read(path)
+    cfg = mixed.read(positions['declaration'])
+    identity = dict(template=template,segments=segments,settings=positions['settings'],
+                    center_sha256=cfg['center']['sha256'])
+    W.require(W.digest(identity)==POSITION_MODEL,'Use the matching angular and center calibrations.')
+    raw = mixed.read(cfg['samples'])
+    W.require(raw['sample_period_ns']==template['sample_period_ns']
+              and set(raw['views'])==set(positions['views'])==set(control.POSES)
+              and all(v['phase_ns']==template['phase_ns'] for v in raw['views'].values()),
+              'Match the three measured views, phase and sampling period.')
+    data = mixed.spatial.measured_cards(mixed.fit_template(template),segments,positions,raw,
+                                       include_intersections=True)
+    return control.pattern_file(mixed.clean(data,template,segments=segments))
+
 
 def export(path):
     import gegi_interior_measurement as isolated
@@ -85,11 +111,15 @@ if __name__=='__main__':
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--measurement',type=Path)
     source.add_argument('--recording',type=Path)
+    source.add_argument('--positions',type=Path)
     parser.add_argument('--calibration',type=Path)
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
-    if bool(args.recording)!=bool(args.calibration):
-        parser.error('Supply --calibration with --recording only.')
+    if not args.positions and bool(args.recording)!=bool(args.calibration):
+        parser.error('Supply --calibration with --recording or optionally with --positions.')
     W.require(args.output.resolve().is_relative_to(W.ROOT/'.local'),'Keep the observation in .local.')
-    value = export_stream(args.recording,args.calibration) if args.recording else export(args.measurement)
+    if args.positions:
+        value = export_positions(args.positions,args.calibration or W.ROOT/control.PORTABLE)
+    else:
+        value = export_stream(args.recording,args.calibration) if args.recording else export(args.measurement)
     control.preserve(args.output,value)
