@@ -2,6 +2,21 @@
 
 ## Continuous acquisition — 2026-12-15
 
+**Continuous training timelines.** In
+`spatial-reference-windows-dec15/clock-patterns` declaration
+85f049dd8a9b8263b87332268942764cc205203b52e42d64e390de3e5db41760
+and session 21768 produced
+a7c7dcd887b78328524ad2d70f8b5c94fa25849091dca4f55d8a9e48907e3159.
+The 361 distinct complete recordings have 9648 accepted triggers,
+none rejected. Every five-category total reassembled by sample
+time and ID. The largest recorded context was 100 frames. The
+open-clock rule uses the declared 4096-frame capacity, independent
+of this observed maximum. In the deterministic overlap fixture
+the open 220000 ns checkpoint contained four committed contexts.
+The three before exclusive pivot 2803 retained their original
+hashes and overlap flags after the six-context final readout.
+No old signal was replayed or rescored.
+
 **Continuous activity transfer.** In `spatial-reference-windows-dec15/transfer`,
 declaration 26e90adaee960964b1ba97827ad9291fc1d1fbda2c364b55e8b9d501b9c5c9c1
 produced a7a38f050b902db628816632c076aab8de27821d12b0d12c767f7b8d0407d208.

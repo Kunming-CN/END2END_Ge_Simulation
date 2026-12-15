@@ -120,17 +120,15 @@ first triggers. All four positions and background alone survive the
 uncertainty calculation. End this endpoint sequence. Do not apply
 the isolated model to a continuous trigger stream.
 
-The qualified arrival model and conditional positive-Co response
-are sealed. At the reference initial Ba rate all four positions
-are inside the observed input hulls at 37 kBq. The same model
-predicts frequent missing currents. Never use a numerical drift
-failure as a source discriminator. Next use committed continuous
-measurements in a new joint mixed forward response, including
-records that end at an open input watermark. Preserve the actual
-time and accepted IDs. Treat completed and pending contexts
-separately and retain the conditional full-record calibration.
-Only new inputs and deterministic fixtures may use a new analysis.
-Do not refit old observations or change their original projections.
+The 361 distinct closed training timelines are sealed. Reuse
+their 9648 ordered triggers on the existing shared clocks. Keep
+the complete mixed and paired background counts together. For new
+measurements only, use settled trigger pivots before open input
+watermarks. Do not finalize the stream or discard the pending
+counts. Match each training record to the same absolute time
+support, retaining the original full-input arrival weights.
+Keep the no-missing probability separate. Do not use simulated
+failure times as evidence or apply the new model to old signals.
 Do not
 replay the full calibration, refit old
 observations or treat accepted triggers as independent parents.

@@ -2,6 +2,11 @@
 
 ## Current continuation — 2026-12-15
 
+The 361 training timelines and overlap fixture are complete in
+spatial-reference-windows-dec15/clock-patterns. Use original
+unfinalized input clocks and the declared context capacity for
+new measurements. Pending marks cannot be assumed quiet.
+
 The paired conditional rate transfer in spatial-reference-windows-dec15/
 transfer is sealed. Keep its support distinct from a measured
 interval. Missing-current probabilities describe the simulation

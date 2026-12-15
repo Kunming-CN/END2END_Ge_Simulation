@@ -4481,6 +4481,16 @@ These are self-normalized finite-bank estimates at fixed positions.
 Do not use the weights as independent observations or interpret an
 interpolation domain as a measured activity interval.
 
+Use `gegi_spatial_clock_patterns.py --declaration INPUT` with
+`gegi_spatial_clock_patterns_v1_declaration`, transfer, software,
+context_limit and scope. The timeline stores one accepted trigger
+per row as ADC index, trigger ID and category index. An open
+measurement must use standard zero phase and the same context
+bound. The settled pivot cutoff leaves room for the current
+context, one possible overlapping context and the quiet and fast
+filters. All later entries remain pending for this comparison.
+Completed views use the whole live time.
+
 For a separate whole-record prediction calibration use
 `python tools/gegi_stream_prediction.py --declaration INPUT` in
 the transport environment. Bind the original continuous calibration,
