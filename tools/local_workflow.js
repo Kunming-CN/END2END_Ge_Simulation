@@ -4461,6 +4461,16 @@ function sourceStudyMixedActivity(data){
     slider.oninput=showRange;
     showRange();
   }
+  if(data.pose_range_profile){
+    const g=data.pose_range_profile;
+    panel.append(node('h4','Range fit to isolated decay measurements'),
+      sourceStudyRows(['Simulated XYZ (mm)','Best fit XYZ (mm)','Distance (mm)','Co (kBq)','Unknown','Allowed range'],
+        g.cases.map(c=>[position(c.example),c.maxima.map(m=>m.source_mm.map(fmt).join(', ')).join(' or ')||c.status,
+          c.maxima.map(m=>fmt(m.distance_mm)).join(' or ')||'—',
+          c.maxima.map(m=>fmt(m.fit.cobalt_Bq/1000)).join(' or ')||'—',c.unknown.reduce((s,n)=>s+n,0),
+          c.region==='both_entire_rays'?'Both full segments':'Unresolved'])),
+      node('p','Point fits use known measurements only. A background-only solution within the simultaneous limits leaves the entire modeled interval possible on both rays. Neither endpoint bounds the distance outside this model.','muted'));
+  }
   if(data.cobalt_direct_parent){
     const g=data.cobalt_direct_parent,pct=x=>(100*x).toFixed(4)+'%';
     panel.append(node('h4','Direct interactions per Co-60 decay'),

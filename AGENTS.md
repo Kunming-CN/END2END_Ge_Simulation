@@ -28,6 +28,9 @@ after native collection and readout have both exited.
 The geometry at the two rays is sealed, including 36 new local maps.
 Reuse these intervals for continuous position and rate estimation.
 The geometry alone does not measure an event or locate the source.
+The isolated two-ray profile is complete. All four simultaneous
+regions allow a zero-Co solution. Preserve the two known-only maxima
+and two unavailable cases. Advance independent range inputs.
 
 ## Current owner update — 2026-12-14
 

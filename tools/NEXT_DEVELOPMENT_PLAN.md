@@ -40,6 +40,14 @@ all minima, zero-source ambiguities and unsupported observations.
 For uncertainty project the existing simultaneous response limits
 over each segment, retaining any needed relaxation explicitly. Keep
 the continuous electronics and isolated-parent experiments distinct.
+The two-ray isolated profile is now complete. All four saved zero-Co
+witnesses extend to both full segments. Keep cases 1 and 4 unavailable.
+Next carry the continuous range fit to the existing independent count
+interface and expose the exact distinction between unavailable,
+unconstrained and fitted distance. Keep the calibration donors out
+of new observations. Use independent input at an interior position
+for M4, preserving the current single-worker ordering. Do not tune
+the two successful examples or recalculate the old four cases.
 
 The streaming electronics retain the prior analog state. Preserve
 the five original cutoffs and seven complete records. Use the sealed
