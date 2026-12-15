@@ -115,9 +115,11 @@ all 76 continuous readouts. Its unique finite-grid result assumes
 known activities and an empirical parent law. Independent physical
 holdouts are complete. One returned the correct radius with both
 directions, three are unavailable. Reuse all 20,000 fresh parents,
-161 native records, five unresolved traces and four outcomes. Address
-the missing surface charge response in the plan. Never tune the
-rank statistic or regenerate the original 76 draws.
+161 native records, five unresolved traces and four outcomes. The
+uncensored prefixes and full-count completion bounds are sealed.
+All four positions remain possible in the three partial cases.
+Never tune the rank or regenerate the original 76 draws. Next address
+activity and distance on the actual mixed-source clock.
 Preserve multiple solutions and far-field support.
 Continue the current plan without increasing quadrature, draws, budgets or seeds.
 No inferred multiplicity, trigger independence or calibrated source position.
